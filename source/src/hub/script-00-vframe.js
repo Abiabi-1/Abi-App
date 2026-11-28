@@ -126,7 +126,7 @@
     var SHIM = {
       window: 1, self: 1, frames: 1, globalThis: 1, document: 1, parent: 1, top: 1, frameElement: 1, location: 1, scrollTo: 1, scroll: 1, scrollBy: 1, scrollX: 1, scrollY: 1, pageXOffset: 1, pageYOffset: 1,
       innerWidth: 1, innerHeight: 1, outerHeight: 1, addEventListener: 1, removeEventListener: 1, dispatchEvent: 1, setTimeout: 1, setInterval: 1, clearTimeout: 1, clearInterval: 1, requestAnimationFrame: 1, cancelAnimationFrame: 1,
-      getSelection: 1, eval: 1, length: 1, name: 1, closed: 1, opener: 1, visualViewport: 1
+      getSelection: 1, length: 1, name: 1, closed: 1, opener: 1, visualViewport: 1
     };
     var W = new Proxy(T, {
       has: function (t, k) {

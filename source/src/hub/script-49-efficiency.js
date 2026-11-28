@@ -109,7 +109,7 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, target = null;
   function trackFocus(doc) { doc.addEventListener('focusin', function (e) { var t = e.target; if (t && t.tagName === 'TEXTAREA') target = t; }, true); }
   trackFocus(document);
-  function hook() { Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && !f.contentDocument.__efF) { f.contentDocument.__efF = 1; trackFocus(f.contentDocument); } } catch (e) {} }); }
+  function hook() { Array.prototype.forEach.call(document.querySelectorAll('iframe, .vframe'), function (f) { try { if (f.contentDocument && !f.contentDocument.__efF) { f.contentDocument.__efF = 1; trackFocus(f.contentDocument); } } catch (e) {} }); }
   setInterval(hook, 3000); hook();
   items.push({ label: function () { return 'Voice note' + (SR ? (rec ? ' (listening – tap to stop)' : '') : ' (not supported here)'); }, icon: '☎', fn: function () {
     if (!SR) { toast('Voice typing is not supported in this browser'); return; }

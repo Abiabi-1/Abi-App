@@ -13,7 +13,7 @@ async function scenario(dist, kind, vp) {
   await ctx.addInitScript(t0 => { const RD = Date, s0 = RD.now(); class D extends RD { constructor(...a) { if (!a.length) super(t0 + (RD.now() - s0)); else super(...a); } static now() { return t0 + (RD.now() - s0); } } window.Date = D; }, T0);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://legacy.local' }).catch(() => {});
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(2500);
+  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(4000);
   const F = async id => (kind === 'old' ? (await (await p.$('#' + id)).contentFrame()) : p.locator('#' + id));
   const R = {};
   // 1. a Day End task entry through the open hour block
@@ -63,6 +63,14 @@ async function scenario(dist, kind, vp) {
   const moon = p.locator('#hbMoon, .hb-moon, #moonFloat').first();
   if (await moon.count()) { const bb = await moon.boundingBox(); if (bb) { await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(600); } }
   R.moonQa = await p.evaluate(() => { const c = window.current; return c; });
+  // 9. colour palette reaches the sections; Day End Quick Add from anywhere; calm mode
+  await p.evaluate(() => { try { window.hubPalette.apply('blue'); } catch (e) {} }); await p.waitForTimeout(700);
+  R.palDay = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; return getComputedStyle(d.documentElement).getPropertyValue('--accent').trim(); });
+  R.palDeals = await p.evaluate(() => { const d = document.getElementById('fDeals').contentDocument; return getComputedStyle(d.documentElement).getPropertyValue('--accent').trim(); });
+  await p.evaluate(() => { try { window.hubPalette.apply('crimson'); } catch (e) {} }); await p.waitForTimeout(400);
+  await p.evaluate(() => window.hubShow('tasks')); await p.waitForTimeout(400);
+  await p.evaluate(() => { try { window.hubOpenDayQA(); } catch (e) {} }); await p.waitForTimeout(800);
+  R.qaAnywhere = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const q = d.getElementById('qaPanel'); return !!(q && q.classList.contains('open')) + '/' + window.current; });
   // stored data (the important part)
   const ls = await p.evaluate(() => { const o = {}; ['dayEndReport_v6', 'dealsTracker_v1', 'smartText_v1'].forEach(k => o[k] = localStorage.getItem(k)); return o; });
   const norm = s => String(s || '').replace(/"(at|ts|t|updated|created|last|lastAt|time)":\d{9,}/g, '"$1":0').replace(/"id":"[^"]+"/g, '"id":"x"').replace(/\d{13}/g, '0');
