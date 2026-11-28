@@ -72,6 +72,7 @@
     this.make();
   }
   VFrame.prototype.make = function () {
+    var t0m = performance.now();
     var vf = this, host = this.host, sr = this.sr, gen = ++this.gen;
     this.listeners = []; this.timers = []; this.loaded = false; this.ready = 'loading'; this.queued = [];
     var T = {}, DT = {}, local = new EventTarget(), declared = {};
@@ -126,7 +127,7 @@
     var SHIM = {
       window: 1, self: 1, frames: 1, globalThis: 1, document: 1, parent: 1, top: 1, frameElement: 1, location: 1, scrollTo: 1, scroll: 1, scrollBy: 1, scrollX: 1, scrollY: 1, pageXOffset: 1, pageYOffset: 1,
       innerWidth: 1, innerHeight: 1, outerHeight: 1, addEventListener: 1, removeEventListener: 1, dispatchEvent: 1, setTimeout: 1, setInterval: 1, clearTimeout: 1, clearInterval: 1, requestAnimationFrame: 1, cancelAnimationFrame: 1,
-      getSelection: 1, length: 1, name: 1, closed: 1, opener: 1, visualViewport: 1
+      getSelection: 1, length: 1, name: 1, closed: 1, opener: 1, visualViewport: 1, localStorage: 1
     };
     var W = new Proxy(T, {
       has: function (t, k) {
@@ -134,7 +135,8 @@
         if (k in t || declared[k] || SHIM[k]) return true;
         if (k === '__W' || k === '__D' || k === '__X' || k === '__s') return false;
         if (PRISTINE[k] || k === 'undefined' || k === 'NaN' || k === 'Infinity' || k === 'arguments') return false;
-        return k in REALWIN;   // a main-page global: the old section did not see it, so it stays the section's own
+        if (k in REALWIN) return true;   // a main-page global: the old section did not see it, so it stays the section's own
+        return !!(vf.sr && /^[A-Za-z_$][\w$-]*$/.test(k) && sr.getElementById(k));   // an element's id is a global name in a page
       },
       get: function (t, k) {
         if (typeof k !== 'string') return t[k];
@@ -152,6 +154,7 @@
           case 'innerWidth': return host.clientWidth || REALWIN.innerWidth;
           case 'innerHeight': case 'outerHeight': return host.clientHeight || REALWIN.innerHeight;
           case 'visualViewport': return visual();
+          case 'localStorage': return vf.ls || (vf.ls = storageFor(vf.name));
           case 'addEventListener': return function (type, fn, opt) { vf.listen(W, type, fn, opt); };
           case 'removeEventListener': return function (type, fn, opt) { vf.unlisten(W, type, fn, opt); };
           case 'dispatchEvent': return function (e) { return local.dispatchEvent(e); };
@@ -169,6 +172,7 @@
           case 'name': return '';
         }
         if (declared[k]) return undefined;
+        if (!PRISTINE[k]) { var byId = sr.getElementById(k); if (byId) return byId; }   // window.<id> = that element, as in a page
         if (PRISTINE[k] || !(k in REALWIN)) {
           var v = REALWIN[k];
           if (typeof v === 'function' && !/^[A-Z]/.test(k) && !v.prototype) return v.bind(REALWIN);   // window methods need the real window
@@ -202,7 +206,7 @@
       '.vf-scroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}' +
       '.vf-html{display:block;min-height:100%;' + reset.join(';') + '}.vf-head{display:none!important}';
     sr.appendChild(base);
-    var css = REALDOC.createElement('style'); css.textContent = scopeCss(data.css); css.__vfDone = css.textContent; sr.appendChild(css);
+    var css = REALDOC.createElement('style'); css.textContent = data.cssScoped ? data.css : scopeCss(data.css); css.__vfDone = css.textContent; sr.appendChild(css);
     var head = REALDOC.createElement('div'); head.className = 'vf-head'; sr.appendChild(head);
     var scroller = REALDOC.createElement('div'); scroller.className = 'vf-scroll'; sr.appendChild(scroller);
     var html = REALDOC.createElement('div'); html.className = 'vf-html';
@@ -216,13 +220,26 @@
     if (this.mo) this.mo.disconnect();
     this.mo = new MutationObserver(function (list) { list.forEach(function (m) { var nodes = m.type === 'characterData' ? [m.target.parentNode] : [m.target].concat([].slice.call(m.addedNodes)); nodes.forEach(function (n) { if (n && n.nodeName === 'STYLE') vf.fixStyle(n); else if (n && n.querySelectorAll && m.type === 'childList') [].forEach.call(n.querySelectorAll('style'), function (s) { vf.fixStyle(s); }); }); }); });
     this.mo.observe(sr, { childList: true, subtree: true, characterData: true });
+    // the old embedded page's window got 'focus' when focus moved into it and 'blur' when it left (or the app lost focus)
+    if (!this.focusHooked) {
+      this.focusHooked = true;
+      var fire = function (t) { try { vf.local.dispatchEvent(new FocusEvent(t)); } catch (e) { vf.local.dispatchEvent(new Event(t)); } };
+      sr.addEventListener('focusin', function (e) { if (!vf.hasFocus) { vf.hasFocus = true; fire('focus'); } });
+      sr.addEventListener('pointerdown', function () { if (!vf.hasFocus) { vf.hasFocus = true; fire('focus'); } }, true);
+      sr.addEventListener('focusout', function (e) { var r = e.relatedTarget; if (!r || !(sr.contains(r))) { vf.hasFocus = false; fire('blur'); } });
+      REALWIN.addEventListener('blur', function () { if (vf.hasFocus) { vf.hasFocus = false; fire('blur'); } });
+      REALDOC.addEventListener('pointerdown', function (e) { if (vf.hasFocus && e.composedPath && e.composedPath().indexOf(host) < 0) { vf.hasFocus = false; fire('blur'); } }, true);
+    }
     [].forEach.call(body.querySelectorAll('style'), function (s) { vf.fixStyle(s); });
+    (window.__vfT = window.__vfT || {})[vf.name + ':make'] = Math.round(performance.now() - t0m);
   };
   VFrame.prototype.fixStyle = function (s) { if (!s || s.hasAttribute('data-vf-base')) return; var t = s.textContent; if (s.__vfDone === t) return; var o = scopeCss(t); s.__vfDone = o; if (o !== t) s.textContent = o; };
   VFrame.prototype.listen = function (who, type, fn, opt) {
     if (!fn) return; var vf = this, target;
     if (type === 'DOMContentLoaded' || type === 'readystatechange' || (who === vf.W && type === 'load')) { if (!vf.loaded) vf.queued.push([type, fn]); return; }
-    if (who === vf.W && type === 'scroll') target = vf.scroller;
+    if (who === vf.W && type === 'storage') target = vf.local;
+    else if (who === vf.W && (type === 'focus' || type === 'blur')) target = vf.local;   // the section's window gains / loses focus (see make())
+    else if (who === vf.W && type === 'scroll') target = vf.scroller;
     else if (who === vf.D && type === 'scroll') target = vf.scroller;
     else if (UI_EVENTS.test(type)) target = vf.sr;
     else if (who === vf.D) target = DOC_REAL.test(type) ? REALDOC : vf.sr;
@@ -235,6 +252,7 @@
     var vf = this; vf.listeners = vf.listeners.filter(function (l) { if (l[1] === type && l[2] === fn) { l[0].removeEventListener(type, fn, opt); if (l[0] === REALWIN) vf.local.removeEventListener(type, fn, opt); return false; } return true; });
   };
   VFrame.prototype.run = function () {
+    var t0 = performance.now();
     var vf = this, code = REALWIN.__vfCode && REALWIN.__vfCode[vf.name];
     (vf.data.names || []).forEach(function (n) { vf.declared[n] = 1; });
     vf.ready = 'loading';
@@ -245,6 +263,7 @@
     vf.ready = 'complete'; vf.loaded = true;
     q.filter(function (x) { return x[0] === 'load'; }).forEach(function (x) { try { x[1].call(vf.W, new Event('load')); } catch (e) { console.error(e); } });
     vf.host.dispatchEvent(new Event('load'));
+    (window.__vfT = window.__vfT || {})[vf.name + ':run'] = Math.round(performance.now() - t0);
   };
   /** the old "reload the embedded page": rebuild the section in place (no page reload). */
   VFrame.prototype.reload = function () {
@@ -254,6 +273,35 @@
     vf.make(); vf.run();
     vf.scroller.scrollTop = y;
   };
+
+  // ---- storage events: the browser told the OTHER pages about every localStorage change; the old sections and the main
+  // page relied on that (settings, snippets, phrases, tasks…). Within one page the browser does not, so it is done here:
+  // a change by the main page reaches the sections, a change by a section reaches the main page and the other section.
+  var LS0 = REALWIN.localStorage, SP = Storage.prototype, set0 = SP.setItem, rem0 = SP.removeItem, clr0 = SP.clear;
+  function storageFor(name) {
+    return new Proxy(LS0, {
+      get: function (t, k) {
+        if (k === 'setItem' || k === 'removeItem' || k === 'clear') return function () { var prev = REALWIN.__vfWriter; REALWIN.__vfWriter = name; try { return SP[k].apply(LS0, arguments); } finally { REALWIN.__vfWriter = prev; } };
+        var v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
+      },
+      set: function (t, k, v) { var prev = REALWIN.__vfWriter; REALWIN.__vfWriter = name; try { LS0.setItem(k, v); } finally { REALWIN.__vfWriter = prev; } return true; },
+      deleteProperty: function (t, k) { var prev = REALWIN.__vfWriter; REALWIN.__vfWriter = name; try { LS0.removeItem(k); } finally { REALWIN.__vfWriter = prev; } return true; }
+    });
+  }
+  function tell(key, oldV, newV) {
+    if (oldV === newV) return;
+    var writer = REALWIN.__vfWriter || 'main';
+    setTimeout(function () {   // the browser delivers these as a separate task too
+      var mk = function () { var e; try { e = new StorageEvent('storage', { key: key, oldValue: oldV, newValue: newV, url: REALWIN.location.href, storageArea: LS0 }); } catch (x) { e = new Event('storage'); e.key = key; e.newValue = newV; e.oldValue = oldV; } e.__vf = 1; return e; };
+      Object.keys(frames).forEach(function (id) { var f = frames[id]; if (id !== writer && f.loaded) try { f.local.dispatchEvent(mk()); } catch (x) {} });
+      if (writer !== 'main') try { REALWIN.dispatchEvent(mk()); } catch (x) {}
+    }, 0);
+  }
+  SP.setItem = function (k, v) { if (this !== LS0) return set0.apply(this, arguments); var o = LS0.getItem(k); var r = set0.apply(this, arguments); tell(String(k), o, LS0.getItem(k)); return r; };
+  SP.removeItem = function (k) { if (this !== LS0) return rem0.apply(this, arguments); var o = LS0.getItem(k); var r = rem0.apply(this, arguments); if (o !== null) tell(String(k), o, null); return r; };
+  SP.clear = function () { if (this !== LS0) return clr0.apply(this, arguments); var r = clr0.apply(this, arguments); tell(null, null, null); return r; };
+  // real changes from other tabs reach the sections too
+  REALWIN.addEventListener('storage', function (e) { if (e.__vf) return; Object.keys(frames).forEach(function (id) { var f = frames[id]; if (!f.loaded) return; try { var c = new StorageEvent('storage', { key: e.key, oldValue: e.oldValue, newValue: e.newValue, url: e.url, storageArea: e.storageArea }); c.__vf = 1; f.local.dispatchEvent(c); } catch (x) {} }); });
 
   var frames = {};
   window.__vf = {

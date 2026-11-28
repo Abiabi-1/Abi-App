@@ -2,14 +2,14 @@
    The bottom bar is an exact copy of the top bar: section tabs as text only (no icons), borderless, the active one white
    with the soft red glow; the actions at the end as small borderless icons; Quick Add is the one filled red button. */
 @media (max-width: 820px) {
-  html body.dk49 { --dk-h: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  html body.dk49 { --dk-h: calc(64px + env(safe-area-inset-bottom, 0px)); }   /* Round 49: bigger than the old 56 px bar */
   html body.dk49 #dock49 { height: var(--dk-h); padding: 0 6px env(safe-area-inset-bottom, 0px); gap: 0; align-items: center;
     background: linear-gradient(0deg, var(--bg) 55%, rgba(0, 0, 0, 0)); }
   html body.dk49 #dock49::before { display: none; }
   /* section tabs: the top bar's tab look */
   html body.dk49 #dock49 .dk-sc { align-items: center; gap: 2px; height: 100%; padding: 0 2px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent); }
-  html body.dk49 #dock49 .dk-sc .dk-i { flex: 0 0 auto; min-width: 0; max-width: none; height: 38px; flex-direction: row; gap: 6px; padding: 8px 14px;
+  html body.dk49 #dock49 .dk-sc .dk-i { flex: 0 0 auto; min-width: 0; max-width: none; height: 44px; flex-direction: row; gap: 6px; padding: 8px 14px;
     border: 1px solid transparent; border-radius: 999px; background: none !important; color: var(--text2, #ab9fa2); opacity: 1; }
   html body.dk49 #dock49 .dk-sc .dk-i .dk-ic { display: none; }
   html body.dk49 #dock49 .dk-sc .dk-i .dk-lb { font-size: 13.3px; font-weight: 400; letter-spacing: .01em; line-height: 1; overflow: visible; }
@@ -22,14 +22,14 @@
   html body.dk49 #dock49 .dk-sc .dk-i[data-dk="sec:tasks"] .dk-bd { color: #fff; background: rgba(var(--accent-rgb), .55); }
   /* actions at the end: borderless icons, glow when pressed */
   html body.dk49 #dock49 .dk-pn { align-items: center; gap: 0; height: 100%; }
-  html body.dk49 #dock49 .dk-pn .dk-i { flex: 0 0 auto; min-width: 0; width: 38px; height: 38px; padding: 0; border-radius: 999px; background: none !important; color: var(--text2, #ab9fa2); opacity: 1; }
+  html body.dk49 #dock49 .dk-pn .dk-i { flex: 0 0 auto; min-width: 0; width: 42px; height: 44px; padding: 0; border-radius: 999px; background: none !important; color: var(--text2, #ab9fa2); opacity: 1; }
   html body.dk49 #dock49 .dk-pn .dk-i .dk-lb { display: none; }
   html body.dk49 #dock49 .dk-pn .dk-i svg { width: 19px; height: 19px; }
   html body.dk49 #dock49 .dk-pn .dk-i:active, html body.dk49 #dock49 .dk-pn .dk-i:focus-visible { color: var(--text); filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .7)); }
   html body.dk49 #dock49 .dk-pn .dk-i.on { color: #fff; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .7)); }
   /* Quick Add: the one filled (red) button */
-  html body.dk49 #dock49 .dk-q { width: 42px !important; height: 42px !important; margin-left: 4px; }
-  html body.dk49 #dock49 .dk-q .dk-ic { width: 42px; height: 42px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+  html body.dk49 #dock49 .dk-q { width: 46px !important; height: 46px !important; margin-left: 4px; }
+  html body.dk49 #dock49 .dk-q .dk-ic { width: 46px; height: 46px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
     background: linear-gradient(135deg, var(--t2, #fe5968), var(--t1, #e12a39) 55%, var(--t3, #860a1a)); box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); }
   html body.dk49 #dock49 .dk-q .dk-ic svg { width: 20px; height: 20px; }
   html body.dk49 #dock49 .dk-sy { top: 6px; right: 6px; }

@@ -536,3 +536,8 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Day End Report and Won Deals run inside the main page (no embedded pages); each keeps its own look; all existing code works unchanged.
 - Sync fixes inside the app's own engine: merge-on-save, entries merged with their times, safety record survives a cleared database, in-place updates (no reloads, no "Update ready" wait), live connection gets refreshed tokens and reconnects on wake, unsent changes sent on leaving / next start. Two-device test on a fake cloud.
 - Phone: the bottom bar is the rebuild's copy of the top bar (text tabs, glow, red Quick Add). PC untouched.
+
+## Round 65 – Every round's features checked; regressions fixed (see FEATURES_V65_FULL_FEATURE_AUDIT_AND_REGRESSION_FIXES.md)
+- All 67 feature tests (Rounds 3–56) run on the old app and the current app: 66 identical, 1 random on both. The tests that need the cloud were run on sync-enabled builds of both: identical.
+- Fixed, all caused by the Round 64 merge: changes made in one part not reaching the others (snippets, settings…), the sections' focus / blur signals, element ids as names inside the sections, and the phone bar height (64 px).
+- Test tools: `source/tests/run_py.py`, `run_all_both.sh`, `compare_runs.py`.

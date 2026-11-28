@@ -38,6 +38,32 @@ def build_iframe(fr):
     return ''.join(out)
 
 
+def _tr_sel(sel):
+    """same rules as scopeCss() in src/hub/script-00-vframe.js: html / :root -> .vf-html, body -> .vf-body"""
+    sel = re.sub(r'(^|[\s>+~,(])(?:html|:root)(?![\w-])', r'\1.vf-html', sel)
+    sel = re.sub(r'(^|[^\w.#-])body(?![\w-])', r'\1.vf-body', sel)
+    sel = re.sub(r'(^|,)(\s*)(\[data-(?:theme|pal|calm)[^\]]*\])', lambda m: m.group(1) + m.group(2) + '.vf-html' + m.group(3), sel)
+    return sel
+
+
+def scope_css(css):
+    out, pos = [], 0
+    for m in re.finditer(r'/\*[\s\S]*?\*/|[{}]|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', css):
+        tok = m.group(0)
+        if tok[0] in '/"\'': continue
+        chunk = css[pos:m.start()]
+        if tok == '{':
+            clean = re.sub(r'/\*[\s\S]*?\*/', '', chunk)
+            k = max(clean.rfind(';'), clean.rfind('}'))
+            head, sel = (clean[:k + 1], clean[k + 1:]) if k >= 0 else ('', clean)
+            out.append(head + (sel if re.match(r'^\s*@', sel) else _tr_sel(sel)) + '{')
+        else:
+            out.append(re.sub(r'/\*[\s\S]*?\*/', '', chunk) + '}')
+        pos = m.end()
+    out.append(css[pos:])
+    return ''.join(out)
+
+
 def build_vframe(fr):
     """Round 64 (one whole app): a section that used to be an embedded page becomes data (its HTML + CSS) and code that
     runs in the main page (see src/hub/script-00-vframe.js). Returns (data_json_script, code_script)."""
@@ -64,7 +90,7 @@ def build_vframe(fr):
     prep = subprocess.run(['node', os.path.join(ROOT, 'tools', 'vframe_prep.js')], input=json.dumps({'scripts': scripts}).encode(), capture_output=True)
     if prep.returncode: raise SystemExit(prep.stderr.decode())
     res = json.loads(prep.stdout)
-    data = {'css': '\n'.join(css), 'html': body, 'htmlAttrs': html_attrs, 'bodyAttrs': body_attrs, 'names': res['names']}
+    data = {'css': scope_css('\n'.join(css)), 'cssScoped': True, 'html': body, 'htmlAttrs': html_attrs, 'bodyAttrs': body_attrs, 'names': res['names']}
     js_data = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     data_tag = '<script type="application/json" id="vfData-%s">%s</script>' % (fr['name'], js_data)
     code = '\n;\n'.join(res['code'])

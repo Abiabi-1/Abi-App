@@ -23,7 +23,7 @@ async function scenario(dist, kind, vp) {
   await sec.locator('[data-f="deal"]').fill('Omega Bistro'); await sec.locator('[data-f="notes"]').fill('Interested, sent the price list');
   await sec.locator('select[data-f="stage"]').selectOption('Interested').catch(() => {});
   await sec.locator('.btn-add').first().click({ force: true }); await p.waitForTimeout(400);
-  R.report = (await day.locator('#reportPreview').textContent()).split('\n').filter(l => /Omega/.test(l)).join('|');
+  R.report = (await day.locator('#reportPreview').textContent()).split('\n').filter(l => /Omega/.test(l)).join('|').replace(/\[[^\]]*\]/g, '[time]');
   // 2. a support call entry
   const calls = day.locator('.hour-block.open .section[data-section="calls"]').first();
   await calls.locator('input').first().fill('Zeta Shop'); await calls.locator('input').nth(1).fill('Printer not printing');
