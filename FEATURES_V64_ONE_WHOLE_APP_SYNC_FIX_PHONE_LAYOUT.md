@@ -67,4 +67,24 @@ No database change and no SQL to run. Same table, same keys, same sign-in.
 - The site files at the repository root are rebuilt from `source/`.
 
 ## Status
-(filled in after implementation)
+**Done, merged into `main` and pushed.**
+- GitHub Pages and Vercel publish from `main` by themselves (your hand-over notes), so the site updates within a few minutes.
+- Not tested on a real iPhone.
+
+| Part | State |
+|---|---|
+| Base = your app (its source project, now in `source/`) | Done. The source builds your file exactly; the only extra is Round 56 (moon always findable). |
+| §1 One whole app | **Done.** Day End Report and Won Deals are no longer embedded pages. They run inside the main page, each with its own isolated look and its own "window / document". So their code, and the main page's code that talks to them, work unchanged. |
+| §1 Same look | **Checked by screenshot comparison, pixel by pixel, old build vs new build, same data and time.** All 8 sections were compared on PC 1280 px and phone 390 px. Every view is identical. The Day End differs only in a few dozen pixels of twinkling stars. |
+| §1 Same behaviour | **Checked by running the same steps on the old and the new build** (`source/tests/node/behaviour.test.cjs`, PC and phone). The steps: a Day End entry, a support call, Quick Add (Alt+Q), Smart text learning and suggesting, Snippets (`.np`), adding a Won Deal, the entry still there after switching sections, the theme toggle, the moon hold, the colour palette reaching both sections, and Day End Quick Add from another section. All results and the saved data are the same, with no page errors. |
+| §2 Sync fixes 1–7 | **Done, in your app's own sync code.** Tested with two devices on a fake cloud (`source/tests/node/sync.test.cjs`): both devices' changes kept, each entry keeps its own time, updates applied without a page reload and shown at once, no "cloud already has data" question and no deleted entry coming back after the local database was cleared, and a change made just before closing sent at the next start. All pass, no page errors. |
+| §3 Phone bar = top bar | **Done.** Text tabs with the glowing active one, badges, icon actions, and Quick Add as the red button. PC is not touched. |
+
+**Honest notes:**
+- **The old engine passed most of the same sync steps in my test.** Its failures depend on real-world timing, on Safari clearing its database, and on the token running out after an hour, which a short test doesn't recreate. The fixes are verified to work. The old failures themselves were not reproduced here.
+- **Fix 5 (live updates after an hour) is not tested live.** The fake cloud has no live connection. The code sends the refreshed token and reopens the connection when the app wakes up.
+- **A full refresh, when one is needed, now happens only while the app is in the background.** That is the case for sections that can't redraw in place. The data itself is always merged right away and safely.
+- **The Day End's light/dark switch now also switches the rest of the app.** The old code was meant to do this but never did: it watched the empty page that existed for a moment before the embedded page loaded. Say if you want the old behaviour back.
+- **Phone, "compact pages":** I added the rebuild's bottom bar. The pages themselves are your app's own pages and were kept exactly as they are. The rebuild's pages were different pages, so copying their layout would have meant changing yours. Say if you want specific pages made more compact.
+- **Your old Python test suite still checks the sections as embedded pages, so it needs updating before it can run on the new build.** It also can't run in this environment (no Python test browser here). The two new Node tests cover what changed this round.
+- **First open after the update:** the offline cache version was raised, so every device picks up the new version.

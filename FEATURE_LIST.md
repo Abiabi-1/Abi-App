@@ -530,3 +530,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 63 – Back to exactly the way it was before (see FEATURES_V63_BACK_TO_EXACTLY_BEFORE.md)
 - Site root restored byte-for-byte to the old app (abi-deploy.zip): all old designs and features (Quick Add, full Analytics …). The rebuild is kept at next/ and app/ and is no longer the main page.
+
+## Round 64 – Your app made into one whole app, sync fixed, the rebuild's phone bar (see FEATURES_V64_ONE_WHOLE_APP_SYNC_FIX_PHONE_LAYOUT.md)
+- Base = your app's own source (now in `source/`); look and behaviour checked identical to before (pixel comparison of every section, PC + phone; same-steps behaviour test).
+- Day End Report and Won Deals run inside the main page (no embedded pages); each keeps its own look; all existing code works unchanged.
+- Sync fixes inside the app's own engine: merge-on-save, entries merged with their times, safety record survives a cleared database, in-place updates (no reloads, no "Update ready" wait), live connection gets refreshed tokens and reconnects on wake, unsent changes sent on leaving / next start. Two-device test on a fake cloud.
+- Phone: the bottom bar is the rebuild's copy of the top bar (text tabs, glow, red Quick Add). PC untouched.

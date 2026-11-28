@@ -368,3 +368,13 @@ No lost feature · same data after migration (row counts + spot checks) · priva
 6. OK to move hosting updates to git push (Claude Code pushes to GitHub, Vercel auto-deploys) so she no longer uploads zips? [yes, with her approval of each release].
 7. Daily automatic backup: to Supabase storage, or e-mailed to her? [Supabase storage + manual download button].
 8. Can Claude Code test against a **separate** Supabase project (not her live data) [yes – create a second free project for dev/staging].
+
+---
+
+## Round 64 notes (one whole app)
+- **No more iframes.** `src/index.template.html` has `<div id="fDay">@@VFRAME:fDay@@</div>` (same for fDeals). `tools/build.py` → `build_vframe()` turns each section into a data block (`vfData-<name>`: HTML + CSS + global names) and a code block (`window.__vfCode[name]`), prepared by `tools/vframe_prep.js` (needs `@babel/parser` from `../app/node_modules`).
+- **Runtime:** `src/hub/script-00-vframe.js` (first script in the page). Each section lives in a shadow root (`host > .vf-scroll > .vf-html > .vf-body`) with its own `window` (Proxy) and `document` (Proxy). `f.contentWindow`, `f.contentDocument`, `'load'`, `contentWindow.eval`, `location.reload()` (= rebuild in place) all still work. CSS `html`/`:root` → `.vf-html`, `body` → `.vf-body` (also for styles added later). Coordinates (`getBoundingClientRect`, mouse/touch `clientX/Y`) are section-relative, as in an iframe; `el.ownerDocument` of section nodes returns the section's document.
+- **Tests:** Python tests that use `pg.frame(name='fDay')` need locators instead (`page.locator('#fDay …')` pierces the shadow root). New Node tests: `tests/node/behaviour.test.cjs <old dist> <new dist>` and `tests/node/sync.test.cjs <old cloud build> <new cloud build>` (fake Supabase, never the real project).
+- **Sync (script-10):** `cloud_base_meta_v1` safety record, `zipSlot/unzipSlot` (entry + time merged together), `ST.stale` + `staleMerge` (merge-on-save), `refreshInPlace`, `rtToken/rtWake`, keepalive on hide.
+- **Phone bar:** `src/hub/style-20-r64-phone.css`.
+- **Deploy:** `python3 tools/build.py --deploy <dir>` then copy `index.html`, `sw.js`, `manifest.webmanifest` to the repo root (icons are kept; `cloud/logo.png` is not in the repo).

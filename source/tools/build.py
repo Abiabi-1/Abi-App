@@ -115,6 +115,8 @@ def deploy(outdir):
             continue                      # Round 48: config.js is NOT shipped any more (it would overwrite the user's saved keys on upload); the app also remembers the keys in the browser
         shutil.copy(os.path.join(ROOT, 'cloud', n), dst)
     # Round 44: the app icon is Abi's own artwork (cloud/logo.png)
+    if not os.path.exists(os.path.join(ROOT, 'cloud', 'logo.png')):   # Round 64: the icons already in the site are kept
+        return
     logo = Image.open(os.path.join(ROOT, 'cloud', 'logo.png')).convert('RGB')
     for size, name in ((16, 'favicon-16.png'), (32, 'favicon-32.png'), (48, 'favicon-48.png'), (180, 'icon-180.png'), (192, 'icon-192.png'), (512, 'icon-512.png')):
         logo.resize((size, size), Image.LANCZOS).save(os.path.join(outdir, name), optimize=True)
