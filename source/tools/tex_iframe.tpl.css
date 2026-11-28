@@ -1,0 +1,39 @@
+/* Round 12: the same filigree + pure-black look inside this frame (dark only) */
+:root{--fil:url(@@FIL@@);--gly:url(@@GLY@@);
+ --texbg:linear-gradient(180deg,rgba(0,0,0,.40),rgba(0,0,0,.66)),var(--fil) 0 0/170px,#000;
+ --texbg2:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.80)),var(--fil) 40px 30px/160px,#000;
+ --texin:linear-gradient(rgba(0,0,0,.84),rgba(0,0,0,.92)),var(--fil) 0 0/160px,#000}
+:root:not([data-theme="light"]) body :is(@@BOX@@){background:var(--texbg)!important;border-color:rgba(var(--t1-rgb),.30)!important}
+:root:not([data-theme="light"]) body :is(.hour-block,.entry,.section-head.sub){background-color:#000}
+:root:not([data-theme="light"]) body :is(.hour-block,.section,.report-card,.stat-tile,.act-tile){box-shadow:inset 0 1px 0 rgba(var(--t4-rgb),.10),0 0 0 1px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]) body :is(.hour-body-inner,.hour-block.open .hour-body){background:var(--texbg2)!important}
+:root:not([data-theme="light"]) body :is(input[type=text],input[type=number],input[type=time],input[type=date],input:not([type]),select,textarea){background:var(--texin)!important}
+:root:not([data-theme="light"]) body :is(.report-title,.section-title,.hour-time){background:linear-gradient(rgba(var(--t2-rgb),.70),rgba(var(--t2-rgb),.70)),var(--gly) center/230px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+:root:not([data-theme="light"]) body .section-icon{background:#000!important;border:1px solid rgba(var(--t1-rgb),.45)!important;color:var(--t2)!important;box-shadow:inset 0 1px 0 rgba(var(--t4-rgb),.25),0 0 10px rgba(var(--t1-rgb),.25)!important}
+:root:not([data-theme="light"]) body .section-icon svg{stroke:var(--t2)!important;color:var(--t2)!important}
+/* Round 20: heading icon + title are black/red with no tile or border */
+:root:not([data-theme="light"]) body .brand-logo{background:none!important;border:0!important;box-shadow:none!important;color:var(--t2)!important;animation:none!important}
+:root:not([data-theme="light"]) body .brand-logo svg{width:34px;height:34px;stroke:var(--t2)!important;filter:drop-shadow(0 0 7px rgba(var(--t1-rgb),.75))}
+:root:not([data-theme="light"]) body .brand h1,:root:not([data-theme="light"]) body .brand h1 *{background:linear-gradient(rgba(var(--t2-rgb),.70),rgba(var(--t2-rgb),.70)),var(--gly) center/230px;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 9px rgba(var(--t1-rgb),.38))}
+
+/* Round 28: same heading sizes as the hub (H1 1.5rem/800, section titles .95rem/700) */
+body .brand h1{font-size:1.5rem!important;font-weight:800!important;letter-spacing:-.01em!important}
+body :is(.section-title,.report-title){font-size:.95rem!important;font-weight:700!important}
+
+/* Round 32: Black palette = truly black (no filigree), stars in white-grey */
+html[data-pal=mono]:not([data-theme="light"]){--star:#e9e9ef;--star-rgb:233,233,239;--star2:#b4b4bc;--star2-rgb:180,180,188}
+html[data-pal=mono]:not([data-theme="light"]) body{background:#000!important}
+html[data-pal=mono]:not([data-theme="light"]) body .brand h1,html[data-pal=mono]:not([data-theme="light"]) body .brand h1 *{background:none!important;-webkit-text-fill-color:#ececf1!important;color:#ececf1!important;filter:none!important}
+html[data-pal=mono]:not([data-theme="light"]) body :is(.section-title,.report-title,.hour-label,.act-title){color:#d8d8de!important}
+html[data-pal=mono]:not([data-theme="light"]) body .plus-btn{background:#0a0a0a!important;color:#e4e4e8!important;border-color:rgba(255,255,255,.18)!important}
+html[data-pal=mono]:not([data-theme="light"]) body :is(#countdownLabel,.countdown-label){color:#cfcfd8!important}
+html[data-pal=mono]:not([data-theme="light"]) body :is(.section-title,.report-title,.section-title *){background:none!important;-webkit-text-fill-color:#e2e2e8!important;color:#e2e2e8!important;filter:none!important}
+
+/* Round 34: Black palette layers – page = pure black; panels/cards/designs = soft near-black with a quiet edge so every box is identifiable and blended */
+html[data-pal=mono]:not([data-theme="light"]){--texbg:#0a0a0c;--texbg2:#0f0f12;--texin:#050506;--fil:linear-gradient(180deg,#121216,#0a0a0d);--border:rgba(255,255,255,.085);--border-strong:rgba(255,255,255,.17);--panel:#0a0a0c;--line:rgba(255,255,255,.1);--card-edge:0 0 0 1px rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.65)}
+html[data-pal=mono]:not([data-theme="light"]) body{background:#000!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(.card,.report-card,.shift-card,.hour-block,.section,.tc-modal,.ld-modal,.kt-pop,.tp-sh,.bk-md,.hr-sh,.ef-box,.dv-card,.an-card,.dbw,.tk-card,.cm-pc,.cm-colh,.tc-wrap>.tc-tbl){background:linear-gradient(180deg,#121216,#0a0a0d)!important;box-shadow:var(--card-edge)!important;border-color:rgba(255,255,255,.08)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:#050506!important;border-color:rgba(255,255,255,.12)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(.cm-col){background:#060607!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:16px}
+html[data-pal=mono]:not([data-theme="light"]) :is(.entry,.hr-it,.hr-grid>div,.hr-card,.hr-sr,.ef-row){background:#0c0c0f!important;border-color:rgba(255,255,255,.08)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(#bar,.hb-topbar,#noticeBar .kt-note){background:rgba(0,0,0,.82)!important}

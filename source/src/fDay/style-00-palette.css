@@ -1,0 +1,4 @@
+/* Round 21: palette tokens (defaults = the original blood red; the palette button overrides them live) */
+:root{--t0:#5a0511;--t0-rgb:90,5,17;--t1:#e12a39;--t1-rgb:225,42,57;--t2:#fe5968;--t2-rgb:254,89,104;--t3:#860a1a;--t3-rgb:134,10,26;--t4:#ff8791;--t4-rgb:255,135,145;--on-t:#fff}
+[data-calm] #hbNight,[data-calm] #hbMoonLight,[data-calm] .ns-sky{display:none!important}
+[data-calm] *,[data-calm] *::before,[data-calm] *::after{animation:none!important}

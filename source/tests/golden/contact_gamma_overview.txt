@@ -1,0 +1,43 @@
+Customers
+Contacts · Deals · Activities · Notes · Tasks
+← Contacts
+Edit
+Archive
+Gamma Traders
+Gamma Traders
++960-777-2001 ★+960-777-2002gamma@example.com
+Overview
+Deals (1)
+Activities
+Notes
+Tasks (0)
+Information
+1
+TOTAL DEALS
+1
+WON DEALS
+$990
+TOTAL DEAL VALUE
+0
+OPEN TASKS
+0
+OVERDUE
+Deal stage
+Closed Won All
+Last contacted (last task added)
+10 Nov 2026, 11:00
+Last interaction
+—
+Next scheduled activity
+—
+Next follow-up date
+—
+Latest Day End note
+Annual deal, 2 registers
+Recent timeline
+Closed Won All · Gamma Traders Day End task
+10 Nov 2026, 11:00
+Annual deal, 2 registers
+Deal: Gamma Traders Deal
+10 Nov 2026, 11:00
+Professional (Annual) · $990

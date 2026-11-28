@@ -1,0 +1,35 @@
+/* ===== Cloud sign-in + sync status ===== */
+#bar .cl-pill { margin-left: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.cl-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a8f98; flex: none; }
+.cl-pill[data-s="synced"] .cl-dot { background: #3ecf8e; }
+.cl-pill[data-s="syncing"] .cl-dot { background: #f5b942; animation: clPulse 1s infinite; }
+.cl-pill[data-s="offline"] .cl-dot, .cl-pill[data-s="pending"] .cl-dot { background: #f5b942; }
+.cl-pill[data-s="error"] .cl-dot { background: #ef5b5b; }
+@keyframes clPulse { 50% { opacity: .35; } }
+@media (max-width: 640px) { #bar .cl-pill { margin-left: 0; } .cl-pill .cl-lb { display: none; } }
+.cl-login { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--bg, #0f1115); font-family: 'Sora', system-ui, sans-serif; color: var(--text, #e8e8ea); overflow: auto; }
+.cl-card { width: 100%; max-width: 380px; background: var(--bar, #181b21); border: 1px solid var(--accent, #6c8cff); border-radius: 18px; padding: 28px 24px; box-shadow: 0 24px 70px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 12px; }
+.cl-card h2 { margin: 0; font-size: 1.25rem; }
+.cl-sub, .cl-small { margin: 0; font-size: .8rem; opacity: .7; line-height: 1.45; }
+.cl-card label { display: flex; flex-direction: column; gap: 5px; font-size: .78rem; opacity: .9; }
+.cl-card input { font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; }
+.cl-card input:focus { outline: none; border-color: var(--accent, #6c8cff); }
+.cl-go { width: 100%; padding: 12px; font-size: .9rem; }
+.cl-msg { min-height: 1.1em; font-size: .8rem; }
+.cl-msg.bad { color: #ef5b5b; } .cl-msg.ok { color: #3ecf8e; }
+.cl-links { display: flex; justify-content: space-between; font-size: .8rem; }
+.cl-links a, .cl-skip { color: var(--accent, #6c8cff); text-decoration: none; }
+.cl-skip { text-align: center; font-size: .75rem; opacity: .7; }
+.cl-menu { position: fixed; top: 54px; right: 12px; z-index: 2147481000; min-width: 220px; max-width: 86vw; background: var(--bar, #181b21); color: var(--text, #e8e8ea); border: 1px solid var(--accent, #6c8cff); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font: 500 .8rem 'Sora', system-ui, sans-serif; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.cl-menu button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; cursor: pointer; text-align: left; }
+.cl-menu button:hover { border-color: var(--accent, #6c8cff); }
+.cl-banner { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2147481000; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 92vw; background: var(--bar, #181b21); color: var(--text, #e8e8ea); border: 1px solid var(--accent, #6c8cff); border-radius: 12px; padding: 10px 14px; font: 500 .8rem 'Sora', system-ui, sans-serif; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.cl-card .cb, .cl-banner .cb { font: 600 .85rem 'Sora', system-ui, sans-serif; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(128,128,128,.45); background: transparent; color: inherit; cursor: pointer; }
+.cl-card .cb.p, .cl-banner .cb.p { background: var(--accent, #6c8cff); border-color: var(--accent, #6c8cff); color: var(--on-t,#fff); }
+.cl-card .cb:disabled { opacity: .6; cursor: default; }
+
+/* Round 48: the "Sync" set-up button stays visible on a phone (the normal pill is hidden there) */
+#barRight .cl-pill.cl-setup,#bar .cl-pill.cl-setup{display:inline-flex!important}
+.cl-pill.cl-setup .cl-lb{display:inline!important}
+@media (max-width:400px){.cl-pill.cl-setup .cl-lb,.cl-pill.cl-setup .cl-dot{display:none!important}.cl-pill.cl-setup::before{content:"\2601";font-size:1.05rem;line-height:1}#barRight .cl-pill.cl-setup,#bar .cl-pill.cl-setup{min-width:36px;padding-left:8px;padding-right:8px}}
+@media (max-width:340px){#barRight .cl-pill.cl-setup,#bar .cl-pill.cl-setup{display:none!important}}   /* only very narrow phones: the tab strip needs the room (the button shows from 341px up) */

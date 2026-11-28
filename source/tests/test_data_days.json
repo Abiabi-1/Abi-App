@@ -1,0 +1,185 @@
+{
+ "v": 6,
+ "days": {
+  "2026-10-28": {
+   "shiftStart": "09:00",
+   "shiftEnd": "21:00",
+   "hours": {
+    "10:00": {
+     "tasks": [
+      {
+       "number": "+960-777-1001",
+       "deal": "Alpha Mart",
+       "notes": "Signed up and paid",
+       "stage": "Closed Won All",
+       "plan": "Starter",
+       "billing": "Monthly",
+       "price": "29",
+       "mvr": "450",
+       "id": "t1"
+      },
+      {
+       "number": "+960-777-1002",
+       "deal": "Beta Cafe",
+       "notes": "Did not pick up, will retry",
+       "stage": "No response",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      }
+     ],
+     "calls": [
+      "+960-777-1003: billing question"
+     ],
+     "whatsapp": [
+      "+960-777-1004: asked for demo"
+     ],
+     "tickets": [
+      "Printer setup at Beta Cafe"
+     ],
+     "other": [
+      "Team meeting"
+     ]
+    }
+   }
+  },
+  "2026-11-10": {
+   "shiftStart": "09:00",
+   "shiftEnd": "21:00",
+   "hours": {
+    "11:00": {
+     "tasks": [
+      {
+       "number": "+960-777-2001",
+       "deal": "Gamma Traders",
+       "notes": "Annual deal, 2 registers",
+       "stage": "Closed Won All",
+       "plan": "Professional",
+       "billing": "Annual",
+       "price": "990",
+       "mvr": "15300",
+       "regs": "2",
+       "phones": [
+        "+960-777-2002"
+       ],
+       "email": "gamma@example.com",
+       "id": "t2"
+      },
+      {
+       "number": "+960-777-2003",
+       "deal": "Delta Foods",
+       "notes": "Demo done, waiting on owner",
+       "stage": "Demo Completed",
+       "plan": "",
+       "billing": "",
+       "price": "",
+       "email": "delta@example.com"
+      }
+     ],
+     "calls": [],
+     "whatsapp": [],
+     "tickets": [],
+     "other": []
+    },
+    "14:00": {
+     "tasks": [
+      {
+       "number": "+960-777-3001",
+       "deal": "Epsilon Hardware",
+       "notes": "Number 1 - wants free plan; Number 2 - manager phone",
+       "stage": "Closed Won All",
+       "plan": "Free",
+       "billing": "",
+       "price": "",
+       "phones": [
+        "+960-777-3002"
+       ],
+       "id": "t3"
+      },
+      {
+       "number": "+960-777-3003",
+       "deal": "Zeta Salon",
+       "notes": "Cancelled subscription, too expensive",
+       "stage": "Closed Lost All",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      },
+      {
+       "number": "+960-777-3004",
+       "deal": "Eta Pharmacy",
+       "notes": "Switched off",
+       "stage": "No response",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      },
+      {
+       "number": "+960-777-3005",
+       "deal": "Theta Books",
+       "notes": "Waiting for their reply",
+       "stage": "Waiting on Contact",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      }
+     ],
+     "calls": [
+      "+960-777-3006: how to add stock"
+     ],
+     "whatsapp": [],
+     "tickets": [
+      "Training at Eta Pharmacy"
+     ],
+     "other": []
+    }
+   }
+  },
+  "2026-11-15": {
+   "shiftStart": "09:00",
+   "shiftEnd": "21:00",
+   "hours": {
+    "10:00": {
+     "tasks": [
+      {
+       "number": "+960-777-4001",
+       "deal": "Iota Store",
+       "notes": "Paid 6 months",
+       "stage": "Closed Won All",
+       "plan": "Starter",
+       "billing": "Biannual",
+       "price": "150",
+       "mvr": "2300",
+       "pricing": "custom",
+       "id": "t4"
+      },
+      {
+       "number": "+960-777-4002",
+       "deal": "Kappa Gym",
+       "notes": "Interested, call back Friday",
+       "stage": "Interested",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      },
+      {
+       "number": "+960-777-4003",
+       "deal": "Lambda Spa",
+       "notes": "No stage note only",
+       "stage": "",
+       "plan": "",
+       "billing": "",
+       "price": ""
+      }
+     ],
+     "calls": [],
+     "whatsapp": [
+      "+960-777-4004: pricing inquiry"
+     ],
+     "tickets": [],
+     "other": []
+    }
+   }
+  }
+ }
+}

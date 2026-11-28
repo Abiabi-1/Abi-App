@@ -1,0 +1,22 @@
+import datetime
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1280,'height':800}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.clock.install(time=datetime.datetime(2026,11,21,15,0,0))
+    pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(2000)
+    ok=lambda c,m:print(('PASS ' if c else 'FAIL ')+m)
+    ok(pg.evaluate("!!document.getElementById('hbToday')"),'today button')
+    pg.keyboard.press('t'); pg.wait_for_timeout(300); ok(pg.evaluate("document.getElementById('wfToday').classList.contains('open')"),'T opens Today')
+    ok(pg.evaluate("document.querySelectorAll('#wfToday .wf-c').length")==5,'5 cards (incl. forecast)')
+    pg.screenshot(path='/tmp/sc/pal/today.png')
+    pg.keyboard.press('Escape'); ok(not pg.evaluate("document.getElementById('wfToday').classList.contains('open')"),'Esc closes')
+    pg.keyboard.press('?'); ok(pg.evaluate("document.getElementById('wfHelp').classList.contains('open')"),'? help'); pg.keyboard.press('Escape')
+    pg.keyboard.press('g'); pg.keyboard.press('c'); pg.wait_for_timeout(300); ok(pg.evaluate("window.current")!='crm','G C no longer opens Contacts (removed in Round 47)')
+    pg.evaluate("hubShow('dealboard')"); pg.wait_for_timeout(1200)
+    pg.screenshot(path='/tmp/sc/pal/rec.png')
+    pg.evaluate("hubPalette.calm(true)"); ok(pg.evaluate("document.documentElement.hasAttribute('data-calm')&&document.getElementById('fDay').contentDocument.documentElement.hasAttribute('data-calm')"),'calm reaches frames'); pg.evaluate("hubPalette.calm(false)")
+    pg.click('#hbPal'); pg.wait_for_timeout(300); ok(pg.evaluate("document.getElementById('hbPalPop').classList.contains('open')"),'palette popup'); pg.click('.pl-s[data-pal=blue]'); pg.wait_for_timeout(600)
+    ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")!='','palette applied via popup'); pg.screenshot(path='/tmp/sc/pal/popup.png')
+    pg.reload(); pg.wait_for_timeout(2500); ok(pg.evaluate("hubPalette.current()")=='blue','persisted after reload')
+    ok(pg.evaluate("document.getElementById('fDay').contentDocument.documentElement.getAttribute('data-pal')")=='blue','frame follows after reload')
+    print('errors',errs)

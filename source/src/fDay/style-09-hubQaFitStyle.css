@@ -1,0 +1,37 @@
+
+  /* ===== Added: main page moves + compresses when Quick Add opens (also on mid-width screens) · additional notes without an extra number ===== */
+  body { transition: background .5s var(--ease), color .4s, padding-right .35s var(--ease); }
+  @media screen and (min-width: 760px) and (max-width: 999px) { body.qa-open { padding-right: calc(var(--qa-w) + 20px); } }
+  .phone-row:empty + .ph-addnotes { display: flex; }
+  .ph-notebar { margin-top: 8px; }
+  .phone-row:not(:empty) ~ .ph-notebar { display: none; }
+  .ph-notebar .ph-tools { display: flex; }
+  .ph-notebar .ph-tools .ph-addnote { opacity: 1; }
+  .ph-notebar { min-height: 30px; }
+  .ph-notebar .ph-tools { opacity: 0; transition: opacity .15s; }
+  .ph-notebar:hover .ph-tools, .ph-notebar:focus-within .ph-tools { opacity: 1; }
+  @media (hover: none) { .ph-notebar .ph-tools { opacity: 1; } }
+
+/* ===== V7: compact Quick Add header so the Details part is fully visible without scrolling ===== */
+.qa-panel .qa-head { padding: 12px 16px 8px; }
+.qa-panel .qa-top { padding: 0 16px 8px; }
+.qa-panel .qa-lbl { margin: 8px 0 5px; font-size: .6rem; }
+.qa-panel .qa-body .qa-lbl { margin-top: 8px !important; }
+.qa-panel .qa-daynav { gap: 6px; flex-wrap: nowrap; }
+.qa-panel .qa-daynav input[type=date] { height: 34px; padding: 0 8px; font-size: .78rem; min-width: 0; flex: 1 1 auto; }
+.qa-panel .qa-daynav button { height: 34px; min-width: 32px; padding: 0 10px; font-size: .8rem; }
+.qa-panel .qa-hours { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.qa-panel .qa-chip { padding: 6px 0; font-size: .68rem; border-radius: 8px; }
+.qa-panel .qa-types { flex-wrap: nowrap; gap: 5px; }
+.qa-panel .qa-type { padding: 6px 8px; gap: 4px; font-size: .7rem; flex: 1 1 auto; justify-content: center; min-width: 0; }
+.qa-panel .qa-type svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.qa-panel .qa-type em { padding: 0 4px; font-size: .56rem; }
+.qa-panel .qa-body { padding: 0 16px 10px; }
+.qa-panel .qa-foot { padding: 8px 16px 10px; }
+.qa-panel .qa-hint { display: none; }
+/* if the screen is really short, the whole panel scrolls (header + details together), never the details alone */
+@media (max-height: 760px) {
+  .qa-panel { overflow-y: auto; }
+  .qa-panel .qa-body { overflow: visible; flex: 0 0 auto; }
+  .qa-panel .qa-foot { position: sticky; bottom: 0; }
+}

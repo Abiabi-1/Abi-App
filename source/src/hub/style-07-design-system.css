@@ -1,0 +1,222 @@
+/* ===== Round 8: shared design system (visual only) =====
+   Extracted from Day End / Contacts / Tasks (style-02) and applied, scoped per section id, to
+   Dashboard, Analytics, Deals, Lost Deals and Tickets. No markup, id, handler or data changes. */
+:root{--ds-r-ctl:9px;--ds-r-card:16px;--ds-r-item:12px;--ds-pad:24px 20px 80px;--ds-max:1200px;--ds-h:38px}
+/* page panel */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView){background:var(--bg-glow) top center/100% 620px no-repeat var(--bg);padding:var(--ds-pad);line-height:1.5}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-wrap,.an-wrap,.ld-wrap){max-width:var(--ds-max);width:100%}
+html body #dashView #dbMain{max-width:var(--ds-max);margin:0 auto}
+/* page header: icon tile + gradient title + subtitle (same as Day End) */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head){display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:14px;align-items:center;margin:0 0 22px}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::before{content:'';grid-row:1/3;width:46px;height:46px;border-radius:13px;background:var(--dv-ico) center/22px no-repeat,linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px var(--glow1),inset 0 1px 0 rgba(255,255,255,.25);animation:dvGlow 4s ease-in-out infinite}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head) h1{grid-column:2;margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;display:block;background:linear-gradient(120deg,var(--text) 30%,var(--accent) 70%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head) :is(.tc-sub2,.ld-sub2){grid-column:2;margin:2px 0 0;opacity:1;color:var(--text2);font-size:.82rem}
+/* toolbars */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-bar,.ld-bar){background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:var(--ds-r-card);padding:12px 14px;box-shadow:var(--shadow);margin:0 0 14px;gap:10px}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-tools,.ld-tools){gap:10px;margin:0 0 16px}
+/* buttons: secondary / primary / destructive */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-tools button,.ld-tools button,.ld-tools select,.dl-btn,.an-act button,.tc-modal button,.ld-modal button,.ld-qapanel button,.ld-act button,.tc-st button,.dbw-bar button,.db-card button,.dbw-b){border:1px solid var(--border);background:var(--input-bg);color:var(--text);padding:9px 16px;min-height:var(--ds-h);border-radius:var(--ds-r-ctl);font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s,filter .2s,box-shadow .2s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-tools button,.ld-tools button,.dl-btn,.an-act button,.tc-modal button,.ld-modal button,.ld-act button,.dbw-bar button,.db-card button):hover{background:var(--card2);border-color:var(--border-strong);color:var(--text)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-tools button,.ld-tools button,.dl-btn,.an-act button,.tc-modal button,.ld-modal button,.ld-act button,.dbw-bar button,.db-card button):active{transform:scale(.96)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(button.tc-p,button.ld-p,.dl-btn.p,.dl-btn.dl-p,.ld-go){background:linear-gradient(120deg,var(--btn1),var(--btn2))!important;color:var(--on-t,#fff)!important;border-color:transparent!important;font-weight:700;box-shadow:0 4px 14px rgba(var(--accent-rgb),.3)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(button.tc-p,button.ld-p,.dl-btn.p,.dl-btn.dl-p,.ld-go):hover{filter:brightness(1.1)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(button.d,button.danger,button[data-a=del],button[data-a=rm],button[data-a=delete]):hover{color:var(--rose);border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.1)}
+/* segmented controls / tabs (pill chips like Contacts + Tasks) */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-seg,.ld-tabs,.ld-seg){background:none;border:0;border-radius:0;padding:0;gap:6px;overflow:visible}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-seg,.ld-tabs,.ld-seg,.an-pills) button{background:var(--chip-bg);border:1px solid var(--border);color:var(--text2);padding:6px 14px;min-height:34px;border-radius:999px;font-family:var(--dv-mono);font-size:.76rem;font-weight:500;box-shadow:none;transition:background .2s,border-color .2s,color .2s,transform .15s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-seg,.ld-tabs,.ld-seg,.an-pills) button:hover{border-color:var(--border-strong);color:var(--text)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-seg,.ld-tabs,.ld-seg,.an-pills) button.on{color:var(--accent);border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12);font-weight:700}
+/* inputs */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-bar input[type=search],.tc-bar select,.ld-bar input,.ld-tools select,.an-bar select,.an-bar input,.tc-modal input,.tc-modal textarea,.tc-modal select,.ld-modal input,.ld-modal textarea,.ld-modal select,.ld-qapanel input,.ld-qapanel textarea,.ld-qapanel select,.dl-grid input,.dl-grid select){background:var(--card-solid);border:1px solid var(--border);color:var(--text);border-radius:var(--ds-r-ctl);font-family:inherit;transition:border-color .2s,box-shadow .2s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-bar input[type=search],.tc-bar select,.ld-bar input,.an-bar select,.an-bar input){padding:9px 12px;min-height:var(--ds-h)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(input,select,textarea):hover{border-color:var(--border-strong)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) input[type=checkbox]{accent-color:var(--accent)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-modal label,.ld-modal label,.ld-qapanel label,.an-bar label,.dl-grid label){font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:700;opacity:1}
+/* cards */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.ld-card,.ld-tile,.ld-bd,.db-tile,.db-card,.an-c,.tc-tbl,.dbw-h,.dl-bulk){background:var(--card-solid);border:1px solid var(--border);border-radius:var(--ds-r-item);box-shadow:none;transition:border-color .2s,background .2s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.db-card,.an-c,.ld-card,.tc-tbl){border-radius:var(--ds-r-card)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.ld-card,.db-card,.an-c):hover{border-color:var(--border-strong)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.ld-tile,.db-tile) :is(.ld-n,b){font-family:var(--dv-mono);font-weight:700;line-height:1.2}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.ld-l,.db-tile span){font-size:.72rem;opacity:1;color:var(--text2)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .ld-tile.bad .ld-n{color:var(--rose)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .ld-tile.good .ld-n{color:var(--green)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .ld-reason{color:var(--text2);border-left:2px solid var(--border-strong);padding-left:10px}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .ld-notes{border-left:2px solid var(--border-strong)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.ld-tag,.tc-cat,.tc-pri,.tc-due){font-family:var(--dv-mono);font-size:.7rem;font-weight:500;padding:3px 10px;background:var(--chip-bg);border-radius:999px}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .tc-urgent{color:var(--rose);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .tc-high{color:var(--amber);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .od{color:var(--rose)}
+/* kanban (shared with Contacts pipeline) */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-col{background:var(--card);border:1px solid var(--border);border-radius:var(--ds-r-card);padding:12px;box-shadow:var(--shadow);transition:border-color .2s,background .2s,box-shadow .2s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-col.over{border-color:var(--accent);background:rgba(var(--accent-rgb),.10);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.14)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-colh{padding:2px 4px 10px;margin-bottom:10px;border-bottom:1px solid var(--border);font-weight:600;color:var(--text)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-colh b{color:var(--text);font-weight:700}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-colh .cm-sub{font-family:var(--dv-mono);font-size:.72rem;color:var(--text3)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pc{background:var(--card-solid);border:1px solid var(--border);border-radius:var(--ds-r-item);padding:12px;transition:border-color .2s,box-shadow .25s}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pc:hover{border-color:var(--border-strong);box-shadow:var(--shadow)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pc select,html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .dl-mv{background:var(--card-solid);border-radius:var(--ds-r-ctl);font-family:var(--dv-mono);font-size:.76rem}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-sub{color:var(--text2)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pill{font-family:var(--dv-mono);font-size:.7rem;padding:3px 10px;border:1px solid rgba(var(--accent-rgb),.25)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pill.r{border-color:rgba(248,113,113,.3)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-pill.g{border-color:rgba(74,222,128,.3)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .cm-empty{font-size:.8rem}
+/* tables / lists */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-tr,.dl-tr){transition:background .2s;border-bottom:1px solid var(--border)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .tc-th{background:var(--card2);color:var(--text3);font-weight:700;letter-spacing:.1em;opacity:1;padding-top:13px;padding-bottom:13px}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .tc-tr:not(.tc-th):hover{background:rgba(var(--accent-rgb),.08)}
+/* empty states */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-empty,.ld-empty){background:var(--card);border:1px dashed var(--border-strong);border-radius:var(--ds-r-card);padding:34px 16px;opacity:1;color:var(--text2)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-empty,.ld-empty)::before{content:'';display:block;width:28px;height:28px;margin:0 auto 10px;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* modals / drawers */
+html body :is(.tc-ov,.ld-ov){background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body :is(.tc-modal,.ld-modal){background:var(--card-solid);border:1px solid var(--border-strong);border-radius:var(--ds-r-card);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:dvPop .35s var(--ease) both;max-height:92vh;max-height:92dvh}
+html body :is(.tc-modal,.ld-modal) h3{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+html body :is(.tc-mb,.ld-mb){padding-top:12px;border-top:1px solid var(--border);margin-top:8px}
+html body .ld-qapanel{background:var(--card-solid);border-left:1px solid var(--border-strong)}
+html body :is(.tc-h,.dl-li){border-bottom:1px solid var(--border)}
+/* Dashboard bits */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .db-bar i{background:linear-gradient(90deg,var(--accent),rgba(var(--accent-rgb),.4))}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) .db-card h3{font-size:.95rem;font-weight:700}
+/* quiet motion */
+@media (prefers-reduced-motion:reduce){
+  html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView)::before,html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) *,html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) *::before{animation:none!important;transition:none!important}
+  html body :is(.tc-modal,.ld-modal){animation:none!important}
+}
+/* phones */
+@media (max-width:640px){
+  :root{--ds-pad:16px 12px 90px}
+  html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head) h1{font-size:1.45rem}
+  html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head){margin-bottom:16px;column-gap:12px}
+  html body :is(#dealsView,#ticketsView) .tc-head h1,html body #lostView .ld-head h1{font-size:1.45rem;margin-bottom:0}
+  html body :is(#dealsView,#ticketsView) .tc-sub2,html body #lostView .ld-sub2{display:block;font-size:.76rem}
+  html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-bar,.ld-bar){padding:10px 12px}
+  html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-seg,.ld-tabs,.ld-seg,.an-pills) button{min-height:36px}
+  .tc-ov,.ld-ov{padding:8px}
+}
+html body #dashView :is(.tc-head,.ld-head,.an-head){--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1'/%3E%3C/svg%3E")}
+html body #analyticsView :is(.tc-head,.ld-head,.an-head){--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M7 15l4-4 3 3 5-6'/%3E%3C/svg%3E")}
+html body #dealsView :is(.tc-head,.ld-head,.an-head){--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7' cy='7' r='1.5'/%3E%3C/svg%3E")}
+html body #lostView :is(.tc-head,.ld-head,.an-head){--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E")}
+html body #ticketsView :is(.tc-head,.ld-head,.an-head){--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-3a3 3 0 0 1 0-6V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z'/%3E%3Cpath d='M13 5v14' stroke-dasharray='2 3'/%3E%3C/svg%3E")}
+/* Dashboard overview: tile grid + Today / Needs attention */
+html body #dashView .db-tiles{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-bottom:12px}
+html body #dashView .db-tile b{font-family:var(--dv-mono)}
+html body #dashView .db-att{margin-bottom:16px}
+html body #dashView .db-att-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+html body #dashView .db-att-n{background:var(--card);border:1px solid var(--border);border-radius:var(--ds-r-item);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:border-color .2s,background .2s}
+html body #dashView .db-att-n:hover{border-color:var(--border-strong);background:var(--card2)}
+html body #dashView .db-att-n b{font:700 1.5rem var(--dv-mono);line-height:1.2}
+html body #dashView .db-att-n.hot b{color:var(--rose)}
+html body #dashView .db-att-n span{font-size:.72rem;color:var(--text2)}
+html body #dashView .db-att-l{margin-top:12px;display:flex;flex-direction:column}
+html body #dashView .db-att-r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--border);cursor:pointer;font-size:.84rem;min-width:0}
+html body #dashView .db-att-r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+html body #dashView .db-att-r i{font:500 .72rem var(--dv-mono);color:var(--text3);font-style:normal}
+html body #dashView .db-att-c{font:500 .68rem var(--dv-mono);padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--chip-bg);color:var(--text2)}
+html body #dashView .db-att-c.od{color:var(--rose);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
+/* Deals/Tickets: the view-switch row should not be an empty bar */
+html body :is(#dealsView,#ticketsView) .tc-bar:not(:has(input,select)):has(.tc-seg){background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;margin-bottom:12px}
+/* fix: kanban cards must not shrink inside the scrolling column (they overlapped on phones) */
+html body :is(#dealsView,#ticketsView,#crmView) .cm-cards>*{flex:0 0 auto}
+html body :is(#dealsView,#ticketsView,#crmView) :is(.cm-pc,.tc-card){min-width:0;overflow-wrap:anywhere}
+html body :is(#dealsView,#ticketsView) .cm-col{min-width:0}
+/* pop-ups live on <body>, outside the section ids: same recipe for their fields, labels and buttons */
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) :is(input,select,textarea){background:var(--card-solid);border:1px solid var(--border);color:var(--text);border-radius:var(--ds-r-ctl);transition:border-color .2s,box-shadow .2s}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) :is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) label{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:700}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) input[type=checkbox]{accent-color:var(--accent)}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) button{border:1px solid var(--border);background:var(--input-bg);color:var(--text);padding:9px 16px;min-height:var(--ds-h);border-radius:var(--ds-r-ctl);font-weight:600;transition:background .2s,border-color .2s,transform .15s}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) button:hover{background:var(--card2);border-color:var(--border-strong)}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) :is(button.tc-p,button.ld-p,.ld-go){background:linear-gradient(120deg,var(--btn1),var(--btn2))!important;color:var(--on-t,#fff)!important;border-color:transparent!important;font-weight:700;box-shadow:0 4px 14px rgba(var(--accent-rgb),.3)}
+html body :is(.tc-modal,.ld-modal,.ld-qapanel) :is(input,select,textarea){font-weight:400}
+
+/* ===== Round 9: refined surfaces, soft separation, Dashboard + Analytics polish ===== */
+/* header tile: calm glow, no constant animation (Day End itself is untouched) */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::before,html body .dv-logo,html body #tasksView .tk-top>div:first-child::before{animation:none;box-shadow:0 6px 18px var(--glow1),inset 0 1px 0 rgba(255,255,255,.22)}
+/* stage tones: meaningful colours (won green, lost rose, in-progress blue, waiting amber), quiet stripes */
+[data-tone]{--tone-rgb:var(--accent-rgb)}
+[data-tone=green]{--tone-rgb:74,222,128}[data-tone=rose]{--tone-rgb:248,113,113}[data-tone=blue]{--tone-rgb:96,165,250}[data-tone=amber]{--tone-rgb:251,191,36}
+html body .tc-col[data-tone],html body .cm-col[data-tone]{border-top:2px solid rgba(var(--tone-rgb),.5)}
+html body :is(.tc-col,.cm-col)[data-tone] :is(.tc-ch,.cm-colh){color:var(--text)}
+html body :is(.tc-col,.cm-col)[data-tone] :is(.tc-ch,.cm-colh)>b:first-child::before,html body :is(.tc-col,.cm-col)[data-tone] .tc-ch::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:rgba(var(--tone-rgb),.9);box-shadow:0 0 8px rgba(var(--tone-rgb),.35)}
+html body :is(.tc-col,.cm-col)[data-tone] :is(.tc-card,.cm-pc,.cm-card){border-left:2px solid rgba(var(--tone-rgb),.3)}
+/* separators that blend in */
+html body :is(#navDrawer){border-right:1px solid var(--border);background:linear-gradient(160deg,rgba(var(--accent-rgb),.07),transparent 45%),var(--bar)}
+html body #navBtn{border-color:var(--border);background:var(--chip-bg)}
+html body .kt-pop{background:var(--card-solid);border-color:var(--border-strong);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+html body .kt-note{background:rgba(var(--accent-rgb),.07);border-bottom:1px solid var(--border)}
+html body :is(.kt-undo,.cm-toast,.bk-toast,.fu-rem){border-color:var(--border-strong);background:var(--card-solid)}
+html body .dl-bulk{border-color:rgba(var(--accent-rgb),.3);background:rgba(var(--accent-rgb),.06)}
+html body .ld-notes{border-left:2px solid var(--border-strong)}
+html body .hl-assoc{background:var(--card);border-color:var(--border)}
+html body :is(.hl-sub){background:var(--card-solid);border-color:var(--border)}
+html body .hl-sub button.on{background:rgba(var(--accent-rgb),.14);color:var(--accent)}
+/* raised cards: faint charcoal gradient + inner highlight, soft ambient shadow only on elevated things */
+html body :is(#dashView .db-card,#dashView .db-tile,#analyticsView .an-c,#analyticsView .an-k,#lostView .ld-tile,#lostView .ld-card,#lostView .ld-bd){background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),var(--card-solid);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+html[data-theme="light"] body :is(#dashView .db-card,#dashView .db-tile,#analyticsView .an-c,#analyticsView .an-k,#lostView .ld-tile,#lostView .ld-card,#lostView .ld-bd){background:#fff;box-shadow:0 1px 2px rgba(30,45,90,.05),0 6px 18px rgba(30,45,90,.05)}
+/* Dashboard */
+html body #dashView .db-sec{display:flex;align-items:center;gap:10px;margin:22px 2px 10px;font:600 .68rem var(--dv-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+html body #dashView .db-sec::after{content:'';flex:1;height:1px;background:var(--border)}
+html body #dashView .db-sec:first-child{margin-top:4px}
+html body #dashView .db-tiles{margin-bottom:0;gap:12px}
+html body #dashView .db-tile{padding:14px 16px;min-height:84px;justify-content:space-between;gap:6px}
+html body #dashView .db-tile b{font:700 1.6rem var(--dv-mono);letter-spacing:-.02em;line-height:1.1}
+html body #dashView .db-tile span{font-size:.74rem;line-height:1.3}
+html body #dashView .db-tile b[style*="3ecf8e"]{color:var(--green)!important}
+html body #dashView .db-tile b[style*="ef5b5b"]{color:var(--rose)!important}
+html body #dashView .db-tile b[style*="f5b942"]{color:var(--amber)!important}
+html body #dashView .db-tile b[style*="var(--accent)"]{color:var(--accent)!important}
+html body #dashView .db-two{gap:12px;margin:12px 0}
+html body #dashView .db-card{padding:16px 18px}
+html body #dashView .db-card h3{margin:0 0 12px;font-size:.92rem;font-weight:700;letter-spacing:-.005em}
+html body #dashView .db-bar i{height:8px;border-radius:99px;background:linear-gradient(90deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.45))}
+html body #dashView .db-bar{margin:8px 0}
+html body #dashView .dl-li{padding:9px 2px;border-bottom:1px solid var(--border)}
+html body #dashView .dl-li:last-child{border-bottom:0}
+html body #dashView .db-att{background:linear-gradient(135deg,rgba(var(--accent-rgb),.07),transparent 55%),var(--card-solid)}
+html[data-theme="light"] body #dashView .db-att{background:linear-gradient(135deg,rgba(var(--accent-rgb),.06),transparent 55%),#fff}
+html body #dashView .db-att-n{background:rgba(255,255,255,.03)}
+html[data-theme="light"] body #dashView .db-att-n{background:#f6f8fc}
+/* Analytics */
+html body #analyticsView .an-bar{background:var(--card);border:1px solid var(--border);border-radius:var(--ds-r-card);padding:14px;box-shadow:none}
+html[data-theme="light"] body #analyticsView .an-bar{background:#fff}
+html body #analyticsView .an-bar label{font-size:.64rem}
+html body #analyticsView .an-bar :is(select,input){background:var(--input-bg);border-color:var(--border)}
+html body #analyticsView .an-sh{background:var(--card-solid);border-color:var(--border);transition:border-color .2s,background .2s,color .2s}
+html body #analyticsView .an-sh:hover{border-color:var(--border-strong)}
+html body #analyticsView .an-sh.on{border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12)}
+html body #analyticsView .an-ks{gap:12px;margin-bottom:16px}
+html body #analyticsView .an-k{padding:14px 16px}
+html body #analyticsView .an-k span{font:600 .68rem var(--dv-mono);letter-spacing:.08em;opacity:1;color:var(--text3)}
+html body #analyticsView .an-k b{font:700 1.65rem var(--dv-mono);letter-spacing:-.02em;color:var(--text);margin-top:6px}
+html body #analyticsView .an-ks .an-k:first-child b{color:var(--accent)}
+html body #analyticsView .an-grid{gap:16px;margin-bottom:16px}
+html body #analyticsView .an-c{padding:16px 18px;border-radius:var(--ds-r-card)}
+html body #analyticsView .an-ch{font-size:.92rem;font-weight:700;margin-bottom:12px}
+html body #analyticsView .hc-b i{height:8px;background:linear-gradient(90deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.42))}
+html body #analyticsView .hc-col i{width:62%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.3))}
+html body #analyticsView .hc-ax{stroke:var(--border);stroke-dasharray:3 4}
+html body #analyticsView .hc-ar{fill:rgba(var(--accent-rgb),.12)}
+html body #analyticsView .hc-ln{stroke-width:2.25}
+html body #analyticsView .hc-pt{stroke-width:1.75}
+html body #analyticsView .hc-lg div{padding:4px 0}
+html body #analyticsView .hc-tb th{opacity:1;color:var(--text3);font-family:var(--dv-mono);letter-spacing:.08em}
+html body #analyticsView .hc-tb td{border-top:1px solid var(--border)}
+html body #analyticsView .hc-d{border-color:var(--border);font-family:var(--dv-mono);font-size:.74rem}
+html body #analyticsView .hc-cmp b,html body #analyticsView .hc-rc b{color:var(--text)}
+/* chips: quiet, one shape */
+html body :is(#lostView,#ticketsView,#dealsView,#crmView,#tasksView) :is(.cm-pill,.ld-tag,.tc-cat,.tc-pri,.tc-due,.tk-chip){border-color:var(--border);background:var(--chip-bg);color:var(--text2)}
+html body :is(#lostView,#ticketsView,#dealsView,#crmView) .cm-pill.g{color:var(--green);border-color:rgba(74,222,128,.28);background:rgba(74,222,128,.08)}
+html body :is(#lostView,#ticketsView,#dealsView,#crmView) .cm-pill.r{color:var(--rose);border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.08)}
+/* tables */
+html body :is(#crmView .cm-tbl,#ticketsView .tc-tbl){background:var(--card)}
+html body #crmView .cm-tbl th{background:rgba(255,255,255,.035)}
+html[data-theme="light"] body #crmView .cm-tbl th{background:#f4f6fb}
+html body #crmView .cm-tbl tr[data-a=open]:hover{background:rgba(255,255,255,.04)}
+html[data-theme="light"] body #crmView .cm-tbl tr[data-a=open]:hover{background:#f4f6fb}
+@media (prefers-reduced-motion:reduce){html body :is(#dashView,#analyticsView) *{transition:none!important}}
+
+/* sub-section rows align with the page content column */
+html body #crmView>:is(.hl-sub,.hl-rec){margin-left:max(0px,calc((100% - 1100px)/2))}
+html body :is(#dealsView,#ticketsView)>:is(.hl-sub,.hl-rec){margin-left:max(0px,calc((100% - var(--ds-max))/2))}

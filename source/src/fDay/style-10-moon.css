@@ -1,0 +1,51 @@
+/* Round 11: blood-moon countdown (the ring stays in the page, hidden) */
+.countdown-wrap{width:164px;height:164px;filter:none}
+.countdown-wrap svg{display:none}
+#moonCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.countdown-center{z-index:1}
+.countdown-time{color:#fff;font-size:1.32rem;text-shadow:0 0 12px #000,0 0 4px #000,0 0 18px rgba(var(--t1-rgb),.65)}
+.countdown-label{color:#ffc2c8;text-shadow:0 0 8px #000,0 0 3px #000}
+.countdown-wrap.overtime .countdown-label{color:var(--on-t,#fff);background:rgba(var(--t1-rgb),.92);padding:2px 10px;border-radius:999px;text-shadow:none;letter-spacing:.16em;animation:moonOver 2.4s ease-in-out infinite}
+@keyframes moonOver{50%{box-shadow:0 0 18px rgba(var(--t1-rgb),.85)}}
+@media (prefers-reduced-motion:reduce){.countdown-wrap.overtime .countdown-label{animation:none}}
+/* Round 11: Quick Add buttons stay inside the panel */
+.qa-panel,.qa-panel *{min-width:0;box-sizing:border-box}
+.qa-panel .qa-body,.qa-panel .qa-foot,.qa-panel .qa-top{overflow-x:hidden}
+.qa-panel .qa-types{gap:5px}
+.qa-panel .qa-type{padding:6px 9px;font-size:.72rem;max-width:100%;white-space:nowrap}
+.qa-panel .qa-body input:not([type=checkbox]):not([type=radio]),.qa-panel .qa-body textarea{max-width:100%;padding-right:34px}
+.qa-panel .qa-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qa-panel button{max-width:100%}
+
+/* ===== Round 12: night-sky shift card (red + black stars, glow rises with the moon) ===== */
+html:not([data-theme="light"]) .shift-card{position:relative;overflow:hidden;background:#000;
+ background-image:
+  radial-gradient(2.6px 2.6px at 12% 22%,rgba(var(--t4-rgb),.95),transparent 60%),radial-gradient(2px 2px at 27% 68%,rgba(var(--t2-rgb),.8),transparent 60%),
+  radial-gradient(2.8px 2.8px at 41% 30%,rgba(255,150,150,.9),transparent 60%),radial-gradient(2px 2px at 58% 78%,rgba(var(--t2-rgb),.8),transparent 60%),
+  radial-gradient(2.4px 2.4px at 71% 18%,rgba(var(--t4-rgb),.9),transparent 60%),radial-gradient(2px 2px at 84% 55%,rgba(var(--t2-rgb),.8),transparent 60%),
+  radial-gradient(2.6px 2.6px at 93% 82%,rgba(var(--t4-rgb),.9),transparent 60%),radial-gradient(2px 2px at 6% 80%,rgba(var(--t2-rgb),.7),transparent 60%),
+  radial-gradient(2px 2px at 49% 8%,rgba(var(--t2-rgb),.8),transparent 60%),radial-gradient(2px 2px at 66% 46%,rgba(var(--t2-rgb),.6),transparent 60%),
+  radial-gradient(circle at var(--moon-x,120px) var(--moon-y,50%),rgba(var(--t1-rgb),calc(.12 + .55*var(--moon-lit,.1))) 0,rgba(var(--t3-rgb),calc(.06 + .30*var(--moon-lit,.1))) 14%,rgba(var(--t0-rgb),calc(.03 + .14*var(--moon-lit,.1))) 36%,transparent 68%),
+  radial-gradient(ellipse 60% 80% at 0% 0%,rgba(70,0,12,.35),transparent 70%)}
+html:not([data-theme="light"]) .shift-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(2px 2px at 20% 40%,var(--t4),transparent 60%),radial-gradient(2px 2px at 52% 62%,var(--t2),transparent 60%),radial-gradient(2.4px 2.4px at 78% 30%,var(--t4),transparent 60%),radial-gradient(2px 2px at 35% 88%,var(--t2),transparent 60%);animation:nsTw 3.6s ease-in-out infinite alternate}
+@keyframes nsTw{from{opacity:.15}to{opacity:1}}
+.shift-card>*{position:relative;z-index:1}
+
+/* Round 13: stars appear as the shift goes on; light spreads from the moon */
+.ns-sky{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ns-sky i{position:absolute;border-radius:50%;background:var(--t4);box-shadow:0 0 6px rgba(var(--t2-rgb),.9);opacity:0;transition:opacity 2.5s ease}
+.ns-sky i.on{opacity:.9;animation:nsTw 3.6s ease-in-out infinite alternate}
+html[data-theme="light"] .ns-sky{display:none}
+@media (prefers-reduced-motion:reduce) and (pointer:fine){.ns-sky i.on{animation:none}}   /* Round 34: touch screens keep the gentle twinkle (phones often have "reduce motion" on) */
+
+/* Round 32: Black palette stars + glow are white-grey (the palette greys were nearly black, so stars vanished) */
+html[data-pal=mono]:not([data-theme="light"]) .shift-card{background-color:#000;background-image:
+  radial-gradient(2.6px 2.6px at 12% 22%,rgba(255,255,255,.95),transparent 60%),radial-gradient(2px 2px at 27% 68%,rgba(220,220,230,.8),transparent 60%),
+  radial-gradient(2.8px 2.8px at 41% 30%,rgba(255,255,255,.9),transparent 60%),radial-gradient(2px 2px at 58% 78%,rgba(220,220,230,.8),transparent 60%),
+  radial-gradient(2.4px 2.4px at 71% 18%,rgba(255,255,255,.9),transparent 60%),radial-gradient(2px 2px at 84% 55%,rgba(220,220,230,.8),transparent 60%),
+  radial-gradient(2.6px 2.6px at 93% 82%,rgba(255,255,255,.9),transparent 60%),radial-gradient(2px 2px at 6% 80%,rgba(220,220,230,.7),transparent 60%),
+  radial-gradient(2px 2px at 49% 8%,rgba(220,220,230,.8),transparent 60%),radial-gradient(2px 2px at 66% 46%,rgba(220,220,230,.6),transparent 60%),
+  radial-gradient(circle at var(--moon-x,120px) var(--moon-y,50%),rgba(255,255,255,calc(.03 + .10*var(--moon-lit,.1))) 0,rgba(255,255,255,calc(.015 + .05*var(--moon-lit,.1))) 20%,transparent 60%)}
+html[data-pal=mono]:not([data-theme="light"]) .shift-card::after{background-image:radial-gradient(2px 2px at 20% 40%,#fff,transparent 60%),radial-gradient(2px 2px at 52% 62%,#cfcfd8,transparent 60%),radial-gradient(2.4px 2.4px at 78% 30%,#fff,transparent 60%),radial-gradient(2px 2px at 35% 88%,#cfcfd8,transparent 60%)}
+html[data-pal=mono] .ns-sky i{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}

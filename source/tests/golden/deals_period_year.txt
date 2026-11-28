@@ -1,0 +1,48 @@
+Deals Report — 2026
+
+Deals: 4
+
+— October 2026 (1)
+1. Alpha Mart
+  • Day: Wed, 28 Oct 2026
+  • Number: +960-777-1001
+  • Plan: Starter (Monthly)
+  • Notes: Signed up and paid
+  • Price: $29 (450 MVR)
+
+
+— November 2026 (3)
+1. Gamma Traders
+  • Day: Tue, 10 Nov 2026
+  • Number: +960-777-2001
+  • Extra numbers: +960-777-2002
+  • Email: gamma@example.com
+  • Plan: Professional (Annual)
+  • Notes: Annual deal, 2 registers
+  • Price: $990 (15,300 MVR)
+  • Registers: +2
+
+2. Epsilon Hardware
+  • Day: Tue, 10 Nov 2026
+  • Number: +960-777-3001
+  • Extra numbers: +960-777-3002
+  • Plan: Free
+  • Notes: Number 1 - wants free plan; Number 2 - manager phone
+
+3. Iota Store
+  • Day: Sun, 15 Nov 2026
+  • Number: +960-777-4001
+  • Plan: Starter (Biannual)
+  • Notes: Paid 6 months
+  • Price: $150 (2,300 MVR)
+
+─────────────────────
+Totals
+Deals: 4
+By month: Oct 1 · Nov 3
+
+Plans
+  Free: 1
+  Starter: 2 (Monthly 1 · Biannual 1 · Annual 0)
+  Professional: 1 (Monthly 0 · Biannual 0 · Annual 1)
+Total price: $1,169 (18,050 MVR)

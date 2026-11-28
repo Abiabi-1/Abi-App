@@ -1,0 +1,146 @@
+
+/* ===== Polish: Customers + Tasks match the Deals Tracker / Day End look, and seamless section switching ===== */
+:root{--accent2:var(--t3);--btn1:var(--t1);--btn2:var(--t3);--green:#4ade80;--amber:#fbbf24;--rose:#f87171;--ease:cubic-bezier(.22,1,.36,1);
+  --card:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),#000;--card-solid:#000;--card2:rgba(255,255,255,.05);--border-strong:rgba(255,255,255,.17);--text3:#756a6d;
+  --shadow:0 10px 30px rgba(0,0,0,.75);--input-bg:#000;--chip-bg:rgba(255,255,255,.04);--glow1:rgba(var(--t1-rgb),.30);--glow2:rgba(var(--t1-rgb),.46);
+  --bg-glow:radial-gradient(ellipse 70% 100% at 50% 0%,rgba(var(--t3-rgb),.17),transparent 70%);--dv-mono:'JetBrains Mono',ui-monospace,monospace}
+:root[data-theme="light"]{--accent2:#8b5cf6;--btn1:var(--accent);--btn2:#7c6cf6;--card:#ffffff;--card-solid:#ffffff;--card2:#f4f6fb;
+  --border:rgba(20,30,60,.09);--border-strong:rgba(20,30,60,.17);--text3:#8b93ab;--shadow:0 10px 34px rgba(30,45,90,.10);--input-bg:rgba(20,30,60,.04);--chip-bg:rgba(20,30,60,.04);
+  --glow1:rgba(90,120,255,.35);--glow2:rgba(139,92,246,.5);--bg-glow:none}
+html body #crmView,html body #tasksView,html body .fu-ov,html body .fu-rems{--border:rgba(255,255,255,.085)}
+html[data-theme="light"] body #crmView,html[data-theme="light"] body #tasksView,html[data-theme="light"] body .fu-ov,html[data-theme="light"] body .fu-rems{--border:rgba(20,30,60,.09)}
+@keyframes dvPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dvGlow{0%,100%{box-shadow:0 8px 24px var(--glow1),inset 0 1px 0 rgba(255,255,255,.25)}50%{box-shadow:0 8px 34px var(--glow2),inset 0 1px 0 rgba(255,255,255,.25)}}
+
+/* ---- panels ---- */
+html body #crmView,html body #tasksView{background:var(--bg-glow) top center/100% 620px no-repeat var(--bg);padding:24px 20px 60px;line-height:1.5}
+html body #crmView #crmMain{max-width:1100px;margin:0 auto}
+html body #crmView:has(#crmBody>.cm-board) #crmMain{height:calc(100% - 82px)}
+
+/* ---- headers (logo tile + gradient title, like the Deals Tracker) ---- */
+html body #crmView .dv-head{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto 22px}
+.dv-logo,html body #tasksView .tk-top>div:first-child::before{content:'';display:block;flex:0 0 46px;width:46px;height:46px;border-radius:13px;
+  background:var(--dv-ico) center/22px no-repeat,linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px var(--glow1),inset 0 1px 0 rgba(255,255,255,.25);animation:dvGlow 4s ease-in-out infinite}
+.dv-logo.crm{--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E")}
+html body #tasksView .tk-top>div:first-child{--dv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3Cpath d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/%3E%3C/svg%3E");
+  display:grid;grid-template-columns:46px 1fr;column-gap:14px;align-items:center;flex:1 1 260px}
+html body #tasksView .tk-top>div:first-child::before{grid-row:1/3}
+html body #tasksView .tk-top{align-items:center;gap:16px;margin-bottom:22px}
+html body #tasksView .tk-h,html body #crmView .dv-title{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;background:linear-gradient(120deg,var(--text) 30%,var(--accent) 70%,var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;grid-column:2}
+html body #tasksView .tk-s,html body #crmView .dv-sub{color:var(--text2);font-size:.82rem;margin-top:2px;grid-column:2}
+
+/* ---- buttons ---- */
+html body #crmView .cb,html body #tasksView .tk-b,html body .fu-btn{border:1px solid var(--border);background:var(--input-bg);color:var(--text);padding:9px 16px;border-radius:9px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s,filter .2s,box-shadow .2s}
+html body #crmView .cb:hover,html body #tasksView .tk-b:hover,html body .fu-btn:hover{background:var(--card2);border-color:var(--border-strong);color:var(--text)}
+html body #crmView .cb:active,html body #tasksView .tk-b:active,html body .fu-btn:active{transform:scale(.96)}
+html body #crmView .cb.p,html body #tasksView .tk-b.p,html body .fu-btn.p{background:linear-gradient(120deg,var(--btn1),var(--btn2));color:var(--on-t,#fff);border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(var(--accent-rgb),.3)}
+html body #crmView .cb.p:hover,html body #tasksView .tk-b.p:hover,html body .fu-btn.p:hover{filter:brightness(1.1);color:var(--on-t,#fff);background:linear-gradient(120deg,var(--btn1),var(--btn2))}
+html body #crmView .cb.d:hover,html body #tasksView .tk-b.d:hover{color:var(--rose);border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.1)}
+html body #tasksView .tk-act .tk-b{padding:5px 12px;font-size:.72rem}
+
+/* ---- segmented chips (List/Pipeline, profile tabs, Open/Done/All) ---- */
+html body #crmView .cm-seg,html body #tasksView .tk-seg{display:inline-flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible}
+html body #crmView .cm-tabs{gap:6px;margin:14px 0}
+html body #crmView .cm-seg .cb,html body #crmView .cm-tabs .cb,html body #tasksView .tk-seg button{background:var(--chip-bg);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:999px;font-family:var(--dv-mono);font-size:.76rem;font-weight:500;box-shadow:none;transition:background .2s,border-color .2s,color .2s,transform .15s}
+html body #crmView .cm-seg .cb:hover,html body #crmView .cm-tabs .cb:hover,html body #tasksView .tk-seg button:hover{border-color:var(--border-strong);color:var(--text)}
+html body #crmView .cm-seg .cb.on,html body #crmView .cm-tabs .cb.on,html body #tasksView .tk-seg button.on{color:var(--accent);border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12);font-weight:700}
+
+/* ---- glass cards / toolbars ---- */
+html body #crmView .cm-bar,html body #tasksView .tk-bar{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:14px;gap:10px}
+html body #crmView .cm-card{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+html body #crmView h2{font-weight:800;letter-spacing:-.02em;font-size:1.35rem}
+html body #crmView h3{font-size:.95rem;font-weight:700;margin:20px 2px 10px}
+html body #crmView .cm h3{margin:0 0 4px;font-size:1rem}
+html body #crmView .cm-sub{color:var(--text2)}
+
+/* ---- inputs ---- */
+html body #crmView .cm-bar input[type=search],html body #crmView .cm input,html body #crmView .cm select,html body #crmView .cm textarea,html body #tasksView .tk-q{background:var(--card-solid);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:9px;font-family:inherit;font-size:.88rem;transition:border-color .2s,box-shadow .2s}
+html body #crmView .cm-bar select{background:var(--card-solid);border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-family:var(--dv-mono);font-size:.78rem;font-weight:500;color:var(--text);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+html body #crmView .cm-bar input[type=search]:focus,html body #crmView .cm input:focus,html body #crmView .cm select:focus,html body #crmView .cm textarea:focus,html body #crmView .cm-bar select:focus,html body #tasksView .tk-q:focus,html body .fu-card input:focus,html body .fu-card textarea:focus,html body .fu-card select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+html body #crmView .cm-bar select:hover{border-color:var(--border-strong)}
+html body #crmView input[type=checkbox],html body #tasksView input[type=checkbox]{accent-color:var(--accent)}
+html body #crmView .cm label,html body .fu-card label{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:700}
+html body #crmView .cm-bar label.cm-sub{text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:500;color:var(--text2);display:inline-flex;align-items:center;gap:6px}
+
+/* ---- list table ---- */
+html body #crmView .cm-tbl th{background:var(--card2);color:var(--text3);font-weight:700;letter-spacing:.1em;padding:13px 12px;border-bottom:1px solid var(--border)}
+html body #crmView .cm-tbl td{padding:12px;border-bottom:1px solid var(--border)}
+html body #crmView .cm-tbl tbody tr:last-child td{border-bottom:0}
+html body #crmView .cm-tbl tr[data-a=open]{transition:background .2s}
+html body #crmView .cm-tbl tr[data-a=open]:hover{background:rgba(var(--accent-rgb),.08)}
+
+/* ---- pipeline ---- */
+html body #crmView .cm-col{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:var(--shadow);transition:border-color .2s,background .2s,box-shadow .2s}
+html body #crmView .cm-col.over{border-color:var(--accent);background:rgba(var(--accent-rgb),.10);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.14)}
+html body #crmView .cm-colh{padding:2px 4px 10px;margin-bottom:10px;border-bottom:1px solid var(--border);font-weight:600}
+html body #crmView .cm-pc{background:var(--card-solid);border:1px solid var(--border);border-radius:12px;padding:12px;transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
+html body #crmView .cm-pc:hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:var(--shadow)}
+html body #crmView .cm-pc.drag{transform:none}
+html body #crmView .cm-pc select{background:var(--card-solid);border-radius:9px;font-family:var(--dv-mono)}
+
+/* ---- profile ---- */
+html body #crmView .cm-grid{gap:12px}
+html body #crmView .cm-stat{background:var(--card-solid);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+html body #crmView .cm-stat b{font-family:var(--dv-mono);font-size:1.6rem;font-weight:700;line-height:1.2;margin-bottom:4px}
+html body #crmView .cm-stat span{font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--text3)}
+html body #crmView .cm-pill{font-family:var(--dv-mono);font-size:.7rem;padding:3px 10px;border:1px solid rgba(var(--accent-rgb),.25)}
+html body #crmView .cm-pill.r{border-color:rgba(248,113,113,.3)}
+html body #crmView .cm-pill.g{border-color:rgba(74,222,128,.3)}
+html body #crmView .cm-tl{border-left:2px solid var(--border-strong)}
+html body #crmView .cm-tl>div:before{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+html body #crmView .cm-row{padding:12px 0}
+
+/* ---- Customers pop-ups ---- */
+html body #crmView .cm-ov{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body #crmView .cm{background:var(--card-solid);border:1px solid var(--border-strong);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:dvPop .35s var(--ease) both}
+html body .cm-toast,html body .fu-toast{background:var(--card-solid);border-color:var(--border-strong);border-radius:12px}
+
+/* ---- Tasks ---- */
+html body #tasksView .tk-folders{gap:10px;margin-bottom:14px}
+html body #tasksView .tk-fo{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:.82rem;box-shadow:var(--shadow);transition:border-color .2s,background .2s,color .2s,transform .25s var(--ease)}
+html body #tasksView .tk-fo:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+html body #tasksView .tk-fo.on{color:var(--accent);border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12)}
+html body #tasksView .tk-n{font-family:var(--dv-mono)}
+html body #tasksView .tk-g{display:flex;align-items:center;gap:10px;margin:24px 2px 10px;font-weight:700;letter-spacing:.1em;color:var(--text3)}
+html body #tasksView .tk-g::after{content:'';flex:1;height:1px;background:var(--border)}
+html body #tasksView .tk-g.od{color:var(--rose)}
+html body #tasksView .tk-card{background:var(--card-solid);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;transition:border-color .2s,transform .25s var(--ease),box-shadow .25s}
+html body #tasksView .tk-card:hover{border-color:var(--border-strong);transform:translateY(-1px);box-shadow:var(--shadow)}
+html body #tasksView .tk-card.done{opacity:.6}
+html body #tasksView .tk-chk{border:2px solid var(--border-strong);transition:background .2s,border-color .2s,box-shadow .2s,transform .15s}
+html body #tasksView .tk-chk:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+html body #tasksView .tk-chk:active{transform:scale(.9)}
+html body #tasksView .tk-card.done .tk-chk{box-shadow:0 3px 10px rgba(34,197,94,.35)}
+html body #tasksView .tk-ctx{border-left:2px solid var(--border-strong)}
+html body #tasksView .tk-chip{font-family:var(--dv-mono);font-size:.7rem;font-weight:500;padding:3px 10px}
+html body #tasksView .tk-chip:not(.od):not(.hi):not(.au):not(.ok){background:var(--chip-bg)}
+html body #tasksView .tk-fi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:10px}
+html body #tasksView .tk-sh{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin:16px 0 10px;transition:border-color .2s}
+html body #tasksView .tk-sh:hover{border-color:var(--border-strong)}
+html body #tasksView .tk-empty{background:var(--card);border:1px dashed var(--border-strong);border-radius:16px;padding:34px 16px}
+
+/* ---- Tasks pop-ups ---- */
+html body .fu-ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body .fu-card{background:var(--card-solid);border:1px solid var(--border-strong);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:dvPop .35s var(--ease) both}
+html body .fu-rem{background:var(--card-solid);box-shadow:var(--shadow)}
+
+@media (max-width:560px){
+  html body #crmView,html body #tasksView{padding:16px 12px 50px}
+  html body #tasksView .tk-h,html body #crmView .dv-title{font-size:1.45rem}
+}
+
+/* ---- seamless section switching: sliding tab pill + crossfading panels ---- */
+#frames{overflow:hidden}
+#bar .tab{position:relative;z-index:1}
+#tabInd{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;pointer-events:none;z-index:0;opacity:0;
+  background:linear-gradient(120deg,var(--accent),rgba(var(--accent-rgb),.55));box-shadow:0 4px 18px rgba(var(--accent-rgb),.35),inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1),opacity .3s,background .4s}
+#bar.ind-on #tabInd{opacity:1}
+#bar.ind-on .tab.active{background:transparent;border-color:transparent;box-shadow:none}
+#bar.ind-on .tab{transition:color .3s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s,transform .15s}
+@media (prefers-reduced-motion:reduce){#tabInd{transition:none}}
+
+/* ---- Day End task notes shown on Contacts (note line under the name, latest note in the overview) ---- */
+html body #crmView .cm-ln{margin-top:3px;max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+html body #crmView .cm-pc .cm-ln{max-width:none}
+html body #crmView .cm-lnb{max-width:62%;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Won Deals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="hubPalStyle">@@INCLUDE:fDeals/style-00-palette.css@@</style>
+<style>@@INCLUDE:fDeals/style-01-deals-main.css@@</style>
+<script>@@INCLUDE:fDeals/script-20-calm.js@@</script>
+<script>@@INCLUDE:fDeals/script-19-privacy.js@@</script>
+<script>@@INCLUDE:fDeals/script-21-links55.js@@</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+      </div>
+      <div>
+        <h1>Won Deals</h1>
+        <div class="subtitle">HubSpot link · Deal · Notes · Plan</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="sync" id="sync">Connecting…</div>
+      <div class="date-pill" id="dateLabel"></div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="note" id="offlineNote" style="display:none"><b>This browser is blocking storage.</b> Deals won’t be kept after you close the page. Open this file directly in Chrome, Edge, Firefox or Safari (not inside a preview or in-app viewer), and use <b>Export all days</b> to keep a copy.</div>
+
+  <div class="day-card">
+    <div class="day-row">
+      <button class="btn" id="prevDay" aria-label="Previous day">←</button>
+      <input type="date" id="dayPick" aria-label="Pick or add a day">
+      <button class="btn" id="nextDay" aria-label="Next day">→</button>
+      <button class="btn" id="todayBtn">Today</button>
+      <div class="day-label" id="dayLabel"></div>
+    </div>
+    <div class="day-chips" id="dayChips"></div>
+  </div>
+
+  <div class="deals-card">
+    <div class="card-head">
+      <div class="head-left">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg></div>
+        <div><div class="section-title">Deals</div><div class="section-sub">Add every deal here</div></div>
+      </div>
+      <div class="section-count" id="count">0</div>
+    </div>
+    <div class="card-body">
+      <div class="form" id="form">
+        <div class="field"><label for="fNumber">HubSpot deal link</label><div class="inline-add"><input id="fNumber" type="text" inputmode="url" placeholder="Paste the HubSpot deal link" autocomplete="off"><button type="button" class="plus-btn open-link" id="openLinkBtn" title="Open the HubSpot deal link" aria-label="Open the HubSpot deal link">↗</button></div></div>
+        <input id="fEmail" type="hidden" value="">
+        <div class="field"><label for="fDeal">Deal name</label><input id="fDeal" type="text" placeholder="Deal name" autocomplete="off"></div>
+        <div class="field"><label for="fPlan">Plan</label><select id="fPlan"><option value="">Select plan</option><option value="Free">Free</option><option value="Starter">Starter</option><option value="Professional">Professional</option></select></div>
+        <div class="field hidden" id="billingField"><label for="fBilling">Billing</label><select id="fBilling"><option value="">Select billing</option><option value="Monthly">Monthly</option><option value="Biannual">Biannual</option><option value="Annual">Annual</option></select></div>
+        <div class="field wide hidden" id="phoneField"><label>Extra numbers</label><div class="phone-list" id="phoneList"></div></div>
+        <div class="field wide"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Notes"></textarea></div>
+        <div class="field hidden" id="pricingField"><label for="fPricing">Pricing</label><select id="fPricing"><option value="">Standard price</option><option value="custom">Custom price</option></select></div>
+        <div class="field"><label for="fPrice">Price (USD)</label><input id="fPrice" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="field"><label for="fMvr">Price (MVR)</label><input id="fMvr" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="field hidden" id="regsField"><label>Extra registers</label><div class="regs"><button type="button" id="regDn" aria-label="Fewer registers">▼</button><b id="regsVal">0</b><button type="button" id="regUp" aria-label="More registers">▲</button><small>Professional only · $20 / 300 MVR per month each (×6 biannual, ×12 annual)</small></div><input type="hidden" id="fRegs" value=""></div>
+        <div class="form-actions">
+          <button class="btn" id="cancelBtn" style="display:none">Cancel</button>
+          <button class="btn-add" id="addBtn">Add</button>
+        </div>
+      </div>
+      <div class="entries" id="entries"></div>
+    </div>
+  </div>
+
+  <div class="deals-card" id="statsCard">
+    <div class="card-head">
+      <div class="head-left">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15v3"></path><path d="M12 9v9"></path><path d="M17 5v13"></path></svg></div>
+        <div><div class="section-title">Plan Breakdown</div><div class="section-sub" id="statsSub"></div></div>
+      </div>
+      <div class="seg" id="statScope"><button data-s="all" class="active">All time</button><button data-s="day">Day</button><button data-s="month">Month</button><button data-s="year">Year</button></div>
+    </div>
+    <div class="card-body"><div class="stat-grid" id="statGrid"></div><div class="stat-foot" id="statFoot"></div></div>
+  </div>
+
+  <div class="report-card">
+    <div class="card-head">
+      <div class="section-title">Final Report</div>
+      <div class="actions">
+        <button class="btn btn-reset" id="resetBtn">Reset day</button>
+        <button class="btn btn-excel" id="importBtn" title="Import an Excel export, a Download Report .html, or a Monthly/Yearly .txt">Import file</button>
+        <button class="btn btn-excel" id="pasteBtn" title="Paste the text of a Final Report to import it">Paste report</button>
+        <button class="btn btn-excel" id="excelDayBtn">Export day</button>
+        <button class="btn btn-excel" id="excelBtn">Export all days</button>
+        <button class="btn" id="saveAppBtn">Save App HTML</button>
+        <button class="btn" id="downloadBtn">Download Report</button>
+        <button class="btn btn-copy" id="copyBtn">Copy</button>
+      </div>
+    </div>
+    <div class="report-preview" id="reportPreview"></div>
+  </div>
+
+  <div class="report-card" id="periodCard">
+    <div class="card-head">
+      <div class="section-title">Monthly &amp; Yearly Report</div>
+      <div class="seg" id="periodMode"><button data-m="month" class="active">Monthly</button><button data-m="year">Yearly</button><button data-m="all">All days</button></div>
+    </div>
+    <div class="period-row">
+      <select id="pMonth" aria-label="Month"></select>
+      <select id="pYear" aria-label="Year"></select>
+      <div class="actions" style="margin-left:auto">
+        <button class="btn btn-excel" id="pImportBtn" title="Import an Excel export, a Download Report .html, or a report .txt">Import file</button>
+        <button class="btn btn-excel" id="pPasteBtn" title="Paste the text of a Monthly, Yearly or All days report to import it">Paste report</button>
+        <button class="btn btn-excel" id="pExcelBtn">Export Excel</button>
+        <button class="btn" id="pTxtBtn">Download report</button>
+        <button class="btn" id="pHtmlBtn">Download HTML</button>
+        <button class="btn btn-copy" id="pCopyBtn">Copy</button>
+      </div>
+    </div>
+    <div class="report-preview" id="periodPreview"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".xlsx,.html,.htm,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/html,text/plain" style="display:none">
+
+<script>@@INCLUDE:fDeals/script-02-deals-main.js@@</script>
+<style id="qaStyle">@@INCLUDE:fDeals/style-03-qaStyle.css@@</style>
+<button type="button" class="qa-tab" id="qaTab" aria-expanded="false" aria-controls="qaPanel" title="Quick Add (Alt+Q)">⚡ Quick Add</button>
+<aside class="qa-panel" id="qaPanel" aria-label="Quick add deal" aria-hidden="true">
+  <div class="qa-head">
+    <div><div class="qa-title">⚡ Quick Add · Deal</div><div class="qa-sub" id="qaDate"></div></div>
+    <button type="button" class="qa-x" id="qaClose" aria-label="Close quick add">✕</button>
+  </div>
+  <div class="qa-top">
+    <div class="qa-lbl"><span>1 · Pick the day</span><button type="button" id="qaView" title="Show this day in the main view">View this day</button></div>
+    <div class="qa-daynav">
+      <button type="button" id="qaPrev" aria-label="Previous day">‹</button>
+      <input type="date" id="qaPick" aria-label="Pick any date">
+      <button type="button" id="qaNext" aria-label="Next day">›</button>
+      <div class="qa-days" id="qaDays"></div>
+    </div>
+  </div>
+  <div class="qa-body">
+    <div class="qa-lbl" style="margin-top:12px">2 · Deal details</div>
+    <div class="qa-form" id="qaForm">
+      <div class="field"><label for="qNumber">HubSpot deal link</label><div class="qa-inline"><input id="qNumber" type="text" inputmode="url" placeholder="Paste the HubSpot deal link" autocomplete="off"><button type="button" class="plus-btn open-link" id="qAddPhone" title="Open the HubSpot deal link" aria-label="Open the HubSpot deal link">↗</button></div></div>
+      <div class="field hidden" id="qPhoneF"><label>Extra numbers</label><div class="phone-list" id="qPhoneList"></div></div>
+      <input id="qEmail" type="hidden" value="">
+      <div class="field"><label for="qDeal">Deal name</label><input id="qDeal" type="text" placeholder="Deal name" autocomplete="off"></div>
+      <div class="field"><label for="qPlan">Plan</label><select id="qPlan"><option value="">Select plan</option><option value="Free">Free</option><option value="Starter">Starter</option><option value="Professional">Professional</option></select></div>
+      <div class="field hidden" id="qBillingF"><label for="qBilling">Billing</label><select id="qBilling"><option value="">Select billing</option><option value="Monthly">Monthly</option><option value="Biannual">Biannual</option><option value="Annual">Annual</option></select></div>
+      <div class="field hidden" id="qRegsF"><label>Extra registers</label><div class="regs"><button type="button" id="qRegDn" aria-label="Fewer registers">▼</button><b id="qRegsVal">0</b><button type="button" id="qRegUp" aria-label="More registers">▲</button><small>Professional only · $20 / 300 MVR per month each (×6 biannual, ×12 annual)</small></div><input type="hidden" id="qRegs" value=""></div>
+      <div class="field hidden" id="qPricingF"><label for="qPricing">Pricing</label><select id="qPricing"><option value="">Standard price</option><option value="custom">Custom price</option></select></div>
+      <div class="field"><label for="qPrice">Price (USD)</label><input id="qPrice" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+      <div class="field"><label for="qMvr">Price (MVR)</label><input id="qMvr" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+      <div class="field"><label for="qNotes">Notes</label><textarea id="qNotes" placeholder="Notes"></textarea></div>
+    </div>
+  </div>
+  <div class="qa-foot">
+    <button type="button" class="btn-add qa-submit" id="qaAdd">+ Add deal</button>
+    <div class="qa-hint">Enter adds the deal · Alt+Q shows or hides this panel</div>
+  </div>
+</aside>
+<script>@@INCLUDE:fDeals/script-04-deals-quick-add.js@@</script>
+
+<style id="hubEnhStyle">@@INCLUDE:fDeals/style-05-hubEnhStyle.css@@</style>
+<script id="hubEnhScript">@@INCLUDE:fDeals/script-06-hubEnhScript.js@@</script>
+<style id="hubNotesStyle">@@INCLUDE:fDeals/style-07-hubNotesStyle.css@@</style>
+<script id="hubNotesScript">@@INCLUDE:fDeals/script-08-hubNotesScript.js@@</script>
+<script id="hubCopyBtnScript">@@INCLUDE:fDeals/script-09-hubCopyBtnScript.js@@</script>
+<script id="hubBillingScript">@@INCLUDE:fDeals/script-10-billing.js@@</script>
+<style id="hubTexStyle">@@INCLUDE:fDeals/style-11-tex.css@@</style>
+<style id="hubGlass40Style">@@INCLUDE:fDeals/style-13-glass.css@@</style>
+<script id="hubPhoneFmtScript">@@INCLUDE:fDeals/script-11-phonefmt.js@@</script>
+<script id="hubCopyChipsScript">@@INCLUDE:fDeals/script-12-copy-chips.js@@</script>
+<script id="hubHScrollScript">@@INCLUDE:fDeals/script-13-hscroll.js@@</script>
+<script id="hubSnippetsScript">@@INCLUDE:fDeals/script-14-snippets.js@@</script>
+<script id="hubOrderScript">@@INCLUDE:fDeals/script-15-order.js@@</script>
+<script id="hubTyping37Script">@@INCLUDE:fDeals/script-16-typing.js@@</script>
+<script id="hubQn39Script">@@INCLUDE:fDeals/script-17-qn39.js@@</script>
+<script id="hubEntry41Script">@@INCLUDE:fDeals/script-18-entry41.js@@</script>
+<style id="hubTheme47">@@INCLUDE:fDeals/style-14-theme47.css@@</style>
+</body>
+</html>

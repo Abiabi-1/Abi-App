@@ -1,0 +1,36 @@
+/* ===== Round 34: phone layout – compact notices, round list checkboxes, list rows as cards, pipeline jump bar, quick-add button, consistent new sections ===== */
+html body :is(input.bk-cb,input.tk-sel,input[data-a=sel],input[data-a=selall],.tc-tbl input[type=checkbox],#crmView input[type=checkbox],#ticketsView input[type=checkbox],#lostView input[type=checkbox],#dealsView input[type=checkbox],#analyticsView input[type=checkbox],.hl-sub input[type=checkbox],.im-ck input[type=checkbox],.tp-sh input[type=checkbox],.ef-box input[type=checkbox],#hrOv input[type=checkbox]){
+ width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;border-radius:50%!important;flex:0 0 22px;align-self:center;padding:0!important;display:inline-block}
+html body :is(.tc-tbl,#dealsView,#crmView,#ticketsView,#lostView,.tp-sh,#hrOv) input[type=checkbox]:checked::after{left:6.5px!important;top:2.5px!important;width:5px!important;height:10px!important}
+@media (max-width:640px){
+ /* backup / notices: one slim line */
+ #noticeBar .kt-note{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:5px 10px!important;font-size:.74rem;line-height:1.25}
+ #noticeBar .kt-note button{padding:4px 10px!important;min-height:28px!important;font-size:.72rem!important;white-space:nowrap}
+ #noticeBar .kt-note>span,#noticeBar .kt-note>div:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ /* deals / contacts / tickets list rows become cards */
+ #dealsView .dl-th,#ticketsView .tc-th{display:none!important}
+ #dealsView .tc-tr.dl-tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px!important;grid-template-columns:none!important}
+ #dealsView .tc-tr.dl-tr>span{min-width:0;flex:0 1 auto;font-size:.76rem;opacity:.9;overflow:hidden;text-overflow:ellipsis}
+ #dealsView .tc-tr.dl-tr>span:empty{display:none}
+ #dealsView .tc-tr.dl-tr>span:nth-child(1){flex:0 0 26px}
+ #dealsView .tc-tr.dl-tr>span:nth-child(2){flex:1 1 55%;font-size:.92rem;opacity:1}
+ #dealsView .tc-tr.dl-tr>span:nth-child(3){flex:0 0 auto}
+ #dealsView .tc-tr.dl-tr>span:nth-child(n+4){flex:1 1 30%;max-width:100%}
+ #dealsView .tc-tbl,#dealsView .tc-wrap{overflow-x:hidden}
+ /* pipeline */
+ #dealsView.dl-board .cm-board{padding-bottom:calc(14px + env(safe-area-inset-bottom));min-height:60vh}
+ #dealsView.dl-board .cm-col.cm-ec{display:none}
+ .cm-jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 0 4px;scrollbar-width:none;position:sticky;top:0;z-index:4}
+ .cm-jump::-webkit-scrollbar{display:none}
+ .cm-jump button{flex:0 0 auto;font:inherit;font-size:.74rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.2));background:var(--panel,rgba(0,0,0,.6));color:inherit;white-space:nowrap}
+ .cm-jump button em{font-style:normal;opacity:.65;margin-left:5px}
+ .cm-jump button.on{border-color:var(--accent,#e12a39);background:rgba(var(--accent-rgb,225,42,57),.2);color:#fff}
+ .cm-jump button.zero{opacity:.55}
+ #dealsView .tc-tr.dl-tr.dl-th,#dealsView .tc-tr.dl-th{display:none!important}
+ .cm-jump{order:7;flex:0 0 auto}
+}
+/* quick-add button: always reachable on phones */
+#hbFab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--accent,#e12a39),var(--accent2,#860a1a));color:#fff;font-size:30px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(var(--accent-rgb,225,42,57),.45),0 0 0 4px rgba(0,0,0,.35);cursor:pointer;padding:0}
+html[data-pal=mono] #hbFab{background:#fff;color:#000;box-shadow:0 6px 22px rgba(255,255,255,.18),0 0 0 4px rgba(0,0,0,.6)}
+@media (max-width:760px){#hbFab{display:flex}html.hr-lock #hbFab,body.wf-open #hbFab,body.nv-open #hbFab{display:none}}
+#hbFab:active{transform:scale(.94)}

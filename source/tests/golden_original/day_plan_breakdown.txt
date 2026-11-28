@@ -1,0 +1,70 @@
+Deal Stage Breakdown
+All days · 11 tasks
+All time
+Day
+Month
+Year
+OVERDUE
+0
+CHURN
+0
+LEAD
+0
+NO RESPONSE
+2
+INTERESTED
+1
+DEMO COMPLETED
+1
+GOING LIVE
+0
+WAITING ON CONTACT
+1
+CLOSED WON ALL
+4
+View deals →
+CLOSED LOST ALL
+1
+NO STAGE
+1
+CLOSED WON ALL · PLANS
+FREE
+1
+STARTER
+2
+1
+MONTHLY
+1
+BIANNUAL
+0
+ANNUAL
+Total price · $179 (2,750 MVR)
+PROFESSIONAL
+1
+0
+MONTHLY
+0
+BIANNUAL
+1
+ANNUAL
+Total price · $990 (15,300 MVR)
+SUPPORT CALLS · WHATSAPP · TICKETS · OTHER
+SUPPORT CALLS
+2
+Unique callers
+2
+Repeat callers
+0
+WHATSAPP INQUIRIES
+2
+Unique senders
+2
+Repeat senders
+0
+TICKETS ATTENDED
+2
+No type
+2
+OTHER
+1
+Total tasks: 11 · Total price: $1,169 (18,050 MVR)

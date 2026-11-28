@@ -1,0 +1,12 @@
+
+  /* ===== Added: hold an hour in Quick Add to jump to it · extra notes under multiple numbers ===== */
+  #qaHours .qa-chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .hour-block { scroll-margin-top: 12px; }
+  .hour-block.qa-flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ph-addnotes { margin-top: 8px; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .phone-row:empty + .ph-addnotes { display: none; }
+  .ph-anrow { display: flex; align-items: center; gap: 6px; }
+  .ph-anrow input { flex: 1; min-width: 0; }
+  .ph-tools .ph-addnote { opacity: 0; transition: opacity .15s; }
+  .ph-tools:hover .ph-addnote, .ph-tools:focus-within .ph-addnote { opacity: 1; }
+  @media (hover: none) { .ph-tools .ph-addnote { opacity: 1; } }

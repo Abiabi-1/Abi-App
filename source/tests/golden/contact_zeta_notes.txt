@@ -1,0 +1,27 @@
+Customers
+Contacts · Deals · Activities · Notes · Tasks
+← Contacts
+Edit
+Archive
+Zeta Salon
+Zeta Salon
++960-777-3003 ★
+Overview
+Deals (0)
+Activities
+Notes
+Tasks (0)
+Information
++ Add note
+
+No notes yet. Each note is its own record.
+
+From Day End tasks
+
+Read-only. These come from this contact's Day End tasks; edit them in the Day End Report.
+
+Closed Lost All · Zeta Salon
+Day End
+10 Nov 2026, 14:00
+
+Cancelled subscription, too expensive

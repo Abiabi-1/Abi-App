@@ -1,0 +1,205 @@
+/* ===== Round 11: filigree design, HubSpot-style boards, compact toolbars, stage colours, moon pop-up, row-count pop-up ===== */
+:root{--fil:url(@@FIL@@);--gly:url(@@GLY@@);
+  --texbg:linear-gradient(180deg,rgba(0,0,0,.40),rgba(0,0,0,.66)),var(--fil) 0 0/170px,#000;
+  --texbg2:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.80)),var(--fil) 40px 30px/160px,#000;
+  --texin:linear-gradient(rgba(0,0,0,.84),rgba(0,0,0,.92)),var(--fil) 0 0/160px,#000}
+/* ---------- filigree on every box (dark theme) ---------- */
+html:not([data-theme="light"]) body :is(#dashView .db-card,#dashView .db-tile,#analyticsView .an-c,#analyticsView .an-k,#lostView .ld-tile,#lostView .ld-card,#crmView .cm-card,#crmView .cm-stat,.cm-col,.tc-col,.tc-modal,.tc-tbl,#tasksView .tk-card,#tasksView .tk-col,#tasksView .tk-bar,#crmView .cm-bar.cm-filt,.dl-sec){background:var(--texbg)!important}
+html:not([data-theme="light"]) body :is(.cm-pc,.tc-card,.cm-card .cm-card,#crmView .cm-pc,#tasksView .tk-item,.dl-li){background:var(--texbg2)!important}
+html:not([data-theme="light"]) body :is(#dealsView,#ticketsView,#crmView,#tasksView,#dashView,#analyticsView,#lostView) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--texin)!important}
+html:not([data-theme="light"]) body :is(.tc-modal,.tc-ov>div,#navDrawer,.qa-panel,.hb-pop){background:var(--texbg)!important}
+/* textured crimson headings */
+html:not([data-theme="light"]) body :is(#dealsView .tc-head h1,#ticketsView .tc-head h1,#lostView .ld-head h1,#analyticsView .an-head h1,#dashView .dv-title,#crmView .dv-title,#tasksView .tk-top h1,.cm-colh>b,.tc-modal h3,#navDrawer .nv-hd b){background:linear-gradient(rgba(var(--t2-rgb),.70),rgba(var(--t2-rgb),.70)),var(--gly) center/230px!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 9px rgba(var(--t1-rgb),.38))}
+html:not([data-theme="light"]) body :is(#dashView .db-sec,#analyticsView .an-sec){color:var(--t4)}
+/* ---------- stage colours (cold to hot, green = done) ---------- */
+[data-stg=lead]{--tone-rgb:150,150,160}[data-stg=interested]{--tone-rgb:96,165,250}[data-stg=demo]{--tone-rgb:251,191,36}[data-stg=live]{--tone-rgb:251,120,40}
+[data-stg=won]{--tone-rgb:74,222,128}[data-stg=noresp]{--tone-rgb:167,139,250}[data-stg=waiting]{--tone-rgb:45,212,191}[data-stg=overdue]{--tone-rgb:248,70,80}
+[data-stg=churn]{--tone-rgb:190,18,60}[data-stg=lost]{--tone-rgb:136,50,70}[data-stg=pending]{--tone-rgb:251,191,36}[data-stg=waitus]{--tone-rgb:251,120,40}
+html body .tc-col[data-stg],html body .cm-col[data-stg]{border-top:2px solid rgba(var(--tone-rgb),.8)}
+html body :is(.tc-col,.cm-col)[data-stg] :is(.tc-card,.cm-pc,.cm-card){border-left:2px solid rgba(var(--tone-rgb),.55)}
+html body :is(.tc-col,.cm-col)[data-stg] .cm-colh>b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;background:rgb(var(--tone-rgb));box-shadow:0 0 10px rgba(var(--tone-rgb),.8);-webkit-text-fill-color:initial}
+/* ---------- compact toolbar, same on Deals / Tickets / Contacts ---------- */
+html body :is(#dealsView,#ticketsView,#crmView:has(#crmMain>.cm-bar))[style*="display: block"]{display:flex!important}
+html body :is(#dealsView,#ticketsView,#crmView:has(#crmMain>.cm-bar)){flex-direction:row!important;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px 10px}
+html body :is(#dealsView,#ticketsView,#crmView:has(#crmMain>.cm-bar))::before{content:'';order:1;flex:0 0 100%;height:0}
+html body :is(#dealsView,#ticketsView,#crmView:has(#crmMain>.cm-bar)) .hl-sub,html body :is(#dealsView,#ticketsView,#crmView:has(#crmMain>.cm-bar)) .hl-rec{order:0;margin:0}
+html body :is(#dealsView #dlMain,#ticketsView>.tc-wrap){order:2;flex:1 1 100%;min-width:0}
+html body :is(#dealsView,#ticketsView) .tc-wrap{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px 10px;padding:0!important;max-width:none!important}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-bar{display:contents}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head{order:1;flex:0 0 auto;margin:0;grid-template-columns:40px minmax(0,auto)!important;column-gap:12px;align-items:center}
+html body :is(#dealsView,#ticketsView) .tc-head h1{font-size:1.3rem;line-height:1.1;margin:0}
+html body :is(#dealsView,#ticketsView) .tc-head .tc-sub2{display:block;font:600 .68rem var(--dv-mono);color:var(--text3);margin:2px 0 0}
+html body :is(#dealsView,#ticketsView) .tc-head::before{width:40px!important;height:40px!important;border-radius:13px!important;flex:0 0 40px}
+html body :is(#dealsView,#ticketsView) .tc-head::after{width:20px!important;height:20px!important}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar>*{order:6}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar+.tc-bar>input[type=search]{order:2;flex:1 1 200px;max-width:340px;min-width:150px;width:auto}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar+.tc-bar>.fk-row{order:3;margin:0}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar+.tc-bar>.tc-tools{order:4;margin:0;margin-left:auto}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-note{order:7;flex:1 1 100%;margin:0!important;font-size:.7rem;opacity:.6}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.cm-board,html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-tbl,html body :is(#dealsView,#ticketsView) .tc-wrap>.dl-bulk{order:8;flex:1 1 100%}
+/* contacts */
+html body #crmView:has(#crmMain>.cm-bar) #crmMain{display:contents}
+html body #crmView:has(#crmMain>.cm-bar) .dv-head{order:1;flex:0 0 auto;margin:0;display:flex;align-items:center;gap:12px}
+html body #crmView:has(#crmMain>.cm-bar) .dv-title{font-size:1.3rem;line-height:1.1;margin:0}
+html body #crmView:has(#crmMain>.cm-bar) .dv-sub{display:none}
+html body #crmView:has(#crmMain>.cm-bar) .dv-logo{width:40px!important;height:40px!important;border-radius:13px!important}
+html body #crmView:has(#crmMain>.cm-bar) .cm-bar:not(.cm-filt){order:2;flex:1 1 380px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html body #crmView:has(#crmMain>.cm-bar) #crmQ{flex:1 1 200px;max-width:320px;min-width:150px;width:auto}
+html body #crmView:has(#crmMain>.cm-bar) .fk-row{order:3;flex:1 1 100%;margin:0}
+html body #crmView:has(#crmMain>.cm-bar) .cm-bar.cm-filt{order:4;flex:1 1 100%}
+html body #crmView:has(#crmMain>.cm-bar) #crmBody{order:5;flex:1 1 100%;min-width:0}
+/* ---------- HubSpot-style board: fixed columns, each scrolls inside, lane fills the screen ---------- */
+@media (min-width:761px){
+html body :is(#dealsView,#ticketsView,#crmView) .cm-board{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding:2px 2px 12px;height:var(--bh,70vh);scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.65) transparent}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar{height:9px}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar-thumb{background:rgba(var(--t1-rgb),.55);border-radius:9px}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-col,html body :is(#dealsView,#ticketsView,#crmView) .cm-col.cm-ec{flex:0 0 272px!important;width:272px!important;min-width:272px!important;max-width:272px!important;display:flex!important;flex-direction:column;max-height:100%;padding:12px 10px 10px!important}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-colh{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;position:sticky;top:0}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-colh>b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:.92rem}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-colh .cm-sub{flex:0 0 auto}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.4) transparent}
+}
+/* ---------- deal reach tiles: same place on every deal; black = not sent, green = sent, red = cannot send ---------- */
+.dl-acts{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:110px}
+.dl-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:11px;color:var(--t1);text-decoration:none;box-shadow:var(--bevel);background:var(--tile-bg);transition:transform .2s var(--ease),box-shadow .2s,color .2s;flex:0 0 32px}
+.dl-ic svg{width:16px;height:16px;filter:drop-shadow(0 0 4px rgba(var(--t1-rgb),.5))}
+.dl-ic.st-none{color:#b9aeb1;background:#000}
+.dl-ic.st-none svg{filter:none}
+.dl-ic.st-sent{color:#4ade80;background:radial-gradient(circle at 30% 20%,rgba(74,222,128,.22),transparent 65%),#000;box-shadow:var(--bevel),0 0 14px rgba(74,222,128,.28)}
+.dl-ic.st-sent svg{filter:drop-shadow(0 0 5px rgba(74,222,128,.6))}
+.dl-ic.st-bad{color:var(--t2);background:radial-gradient(circle at 30% 20%,rgba(var(--t2-rgb),.24),transparent 65%),#000;opacity:.8;cursor:not-allowed}
+a.dl-ic:hover{transform:translateY(-1px)}
+a.dl-ic:active{transform:scale(.94)}
+.dl-cr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 2px}
+.dl-cr .dl-acts{width:auto}.dl-cr .dl-ic{width:28px;height:28px;flex-basis:28px;border-radius:10px}.dl-cr .dl-ic svg{width:14px;height:14px}
+/* ---------- rows-per-page ---------- */
+.pg-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:10px 2px;font-size:.78rem;color:var(--text2)}
+.pg-bar button{font:inherit;font-weight:600;color:var(--text);background:#000;border:1px solid var(--border-strong);border-radius:11px;padding:6px 12px;cursor:pointer;box-shadow:var(--bevel)}
+.pg-bar button:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.pg-bar button:disabled{opacity:.35;cursor:default}
+.pg-hide{display:none!important}
+.pg-ov{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pg-box{width:min(340px,92vw);border:1px solid var(--border-strong);border-radius:22px;padding:18px;box-shadow:var(--bevel),0 24px 60px rgba(0,0,0,.7);background:var(--texbg);color:var(--text)}
+.pg-box h3{margin:0 0 12px;font-size:1.05rem}
+.pg-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pg-opts button,.pg-box .pg-go{font:inherit;font-weight:700;color:var(--text);background:#000;border:1px solid var(--border-strong);border-radius:12px;padding:10px 6px;cursor:pointer;box-shadow:var(--bevel)}
+.pg-opts button.on{border-color:var(--accent);box-shadow:var(--bevel),0 0 16px rgba(var(--accent-rgb),.4);color:#fff}
+.pg-row{display:flex;gap:8px}.pg-row input{flex:1;min-width:0;border:1px solid var(--border-strong);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;background:var(--texin)}
+.pg-box .pg-go{background:linear-gradient(180deg,var(--btn1),var(--btn2));border-color:transparent;padding:10px 16px}
+/* ---------- floating blood moon (other sections) ---------- */
+#hbMoon{position:fixed;left:14px;bottom:14px;width:118px;height:118px;z-index:60;border-radius:50%;background:none!important;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:none;transition:left .3s var(--ease)}
+#hbMoon.show{display:block;animation:hbRise .5s var(--ease) both}
+#hbMoon.drag{cursor:grabbing;transition:none}
+body.nv-open #hbMoon:not(.moved){left:calc(var(--nvw) + 14px)}
+#hbMoon{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
+#hbMoon canvas{position:absolute;inset:-30%;width:160%;height:160%;pointer-events:none}
+#hbMoon .mn-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#hbMoon .mn-t{font:700 .92rem var(--dv-mono);color:#fff;text-shadow:0 0 10px #000,0 0 3px #000,0 0 14px rgba(var(--t1-rgb),.7);letter-spacing:-.02em}
+#hbMoon .mn-l{font:700 .56rem var(--dv-mono);letter-spacing:.14em;text-transform:uppercase;color:#ffc2c8;text-shadow:0 0 6px #000;font-style:normal;margin-top:2px}
+#hbMoon.over .mn-l{color:var(--on-t,#fff);background:rgba(var(--t1-rgb),.9);padding:1px 7px;border-radius:99px;text-shadow:none}
+#hbMoon .mn-x{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.85);color:#fff;font-size:14px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s;display:flex;align-items:center;justify-content:center;padding:0}
+#hbMoon:hover .mn-x,#hbMoon:focus-within .mn-x{opacity:1}
+@media (hover:none){#hbMoon .mn-x{display:none}}   /* Round 34: no X on touch screens - double tap the moon to hide it */
+#hbMoonTab{position:fixed;left:0;bottom:36px;z-index:60;display:none;width:32px;height:40px;border:1px solid var(--border-strong);border-left:0;border-radius:0 14px 14px 0;background:#000;color:var(--t2);font-size:16px;cursor:pointer;box-shadow:var(--bevel)}
+#hbMoonTab.show{display:flex}
+/* Round 56: the restore tab is easy to see – label, accent glow, a short pulse when it appears */
+#hbMoonTab{width:auto;height:40px;padding:0 14px 0 10px;align-items:center;gap:6px;font:600 .74rem var(--dv-mono,inherit);color:#fff;border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 14px rgba(var(--accent-rgb),.45),var(--bevel)}
+#hbMoonTab .mt-i{font-size:17px;color:rgb(var(--accent-rgb));text-shadow:0 0 8px rgba(var(--accent-rgb),.9)}
+#hbMoonTab .mt-l{letter-spacing:.06em;text-shadow:0 0 8px rgba(var(--accent-rgb),.6)}
+#hbMoonTab.show{animation:hbMoonTab 1.4s ease-out 2}
+@keyframes hbMoonTab{0%,100%{box-shadow:0 0 14px rgba(var(--accent-rgb),.45),var(--bevel)}50%{box-shadow:0 0 26px rgba(var(--accent-rgb),.95),var(--bevel)}}
+@media (prefers-reduced-motion:reduce){#hbMoonTab.show{animation:none}}
+@media (max-width:760px){#hbMoon{width:92px;height:92px}#hbMoon .mn-t{font-size:.74rem}}
+@media (prefers-reduced-motion:reduce){#hbMoon.show{animation:none}}
+/* ---------- Quick Add panels (Deals/Contacts/Tickets/Lost) keep every button inside ---------- */
+.ld-qapanel,.ld-qapanel *{min-width:0;box-sizing:border-box}
+.ld-qapanel{overflow-x:hidden}
+.ld-qapanel button,.ld-qapanel input,.ld-qapanel select,.ld-qapanel textarea{max-width:100%}
+/* phones: toolbar stacks cleanly */
+@media (max-width:760px){
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar+.tc-bar>input[type=search],html body #crmView #crmQ{flex:1 1 100%;max-width:none;order:2}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar+.tc-bar>.tc-tools{margin-left:0;flex:1 1 auto}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-head+.tc-bar>*{order:6}
+.dl-acts{width:auto}
+}
+
+/* ===== Round 12: moon light across the app ===== */
+#hbMoonLight{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:var(--ml,0);transition:opacity .6s ease;mix-blend-mode:screen;
+ background:radial-gradient(circle at var(--mx,90%) var(--my,90%),rgba(var(--t1-rgb),.30) 0,rgba(var(--t3-rgb),.16) 18%,rgba(var(--t0-rgb),.07) 42%,rgba(0,0,0,0) 72%)}
+html[data-theme="light"] #hbMoonLight{display:none}
+
+/* ===== Round 14: night sky around the moon after it rests for 5 seconds ===== */
+#hbNight{position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity 2.2s ease;
+ -webkit-mask-image:radial-gradient(circle 62vmax at var(--mx,90%) var(--my,90%),#000 0,rgba(0,0,0,.92) 14%,rgba(0,0,0,.6) 38%,rgba(0,0,0,.22) 64%,transparent 100%);
+ mask-image:radial-gradient(circle 62vmax at var(--mx,90%) var(--my,90%),#000 0,rgba(0,0,0,.92) 14%,rgba(0,0,0,.6) 38%,rgba(0,0,0,.22) 64%,transparent 100%);
+ background:radial-gradient(circle 70vmax at var(--mx,90%) var(--my,90%),rgba(0,0,0,.34),rgba(0,0,0,.22) 40%,rgba(0,0,0,0) 100%)}
+#hbNight.on{opacity:1}
+#hbNight i{position:absolute;border-radius:50%;background:var(--t4);box-shadow:0 0 6px rgba(var(--t2-rgb),.9);opacity:0;transition:opacity 2.5s ease}
+#hbNight i.on{opacity:.9;animation:nsTw 3.4s ease-in-out infinite alternate}
+@keyframes nsTw{from{opacity:.15}to{opacity:1}}
+html[data-theme="light"] #hbNight{display:none}
+
+@media (max-width:760px){#hbMoon:not(.moved){bottom:64px}} /* keeps the moon clear of the round scroll button on phones */
+
+/* ===== Round 19: seamless top bar, soft glow instead of a bordered pill ===== */
+html:not([data-theme="light"]) body #bar{box-shadow:none!important;border:0!important}
+html:not([data-theme="light"]) body #tabInd{background:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(var(--t1-rgb),.50),rgba(var(--t1-rgb),.20) 55%,rgba(var(--t1-rgb),0) 100%)!important;box-shadow:none!important;border:0!important;filter:blur(7px);opacity:.95}
+html:not([data-theme="light"]) body #bar .tab.active{color:#fff;text-shadow:0 0 12px rgba(var(--t2-rgb),.75),0 0 3px rgba(255,160,170,.45)}
+
+/* ===== Round 20: borderless top bar + menu, glow on hover ===== */
+html:not([data-theme="light"]) body #bar .tab:hover{background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb),.20),rgba(var(--t1-rgb),0) 100%);border-color:transparent!important;color:var(--on-t,#fff);text-shadow:0 0 10px rgba(var(--t2-rgb),.55)}
+html:not([data-theme="light"]) body #bar .tab:active{color:var(--on-t,#fff);text-shadow:0 0 12px rgba(var(--t2-rgb),.9),0 0 3px rgba(255,160,170,.55);background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb),.32),rgba(var(--t1-rgb),0) 100%)}
+html:not([data-theme="light"]) body #bar :is(.st-open,.hb-btn,#navBtn){border:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:background .25s,text-shadow .25s,filter .25s,color .2s}
+html:not([data-theme="light"]) body #bar :is(.st-open,.hb-btn,#navBtn):hover,html:not([data-theme="light"]) body #bar :is(.st-open,.hb-btn,#navBtn):focus-visible{background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(var(--t1-rgb),.18),rgba(var(--t1-rgb),0) 100%)!important;border:0!important;box-shadow:none!important;color:var(--on-t,#fff);text-shadow:0 0 9px rgba(var(--t2-rgb),.6);filter:drop-shadow(0 0 5px rgba(var(--t1-rgb),.45));outline:0}
+html:not([data-theme="light"]) body #bar :is(.st-open,.hb-btn,#navBtn):active{background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(var(--t1-rgb),.30),rgba(var(--t1-rgb),0) 100%)!important}
+/* navigation menu: borderless, slimmer */
+:root{--nvw:244px}
+html:not([data-theme="light"]) body #navDrawer{border:0!important;box-shadow:22px 0 60px rgba(0,0,0,.55)!important;background:radial-gradient(ellipse 130% 30% at 30% 104%,rgba(var(--t3-rgb),.30),transparent 72%),#000!important;border-radius:0 22px 22px 0}
+html:not([data-theme="light"]) body #navDrawer .nv-i{padding:5px 8px;gap:10px;border-radius:14px;border:0!important}
+html:not([data-theme="light"]) body #navDrawer .nv-i svg{width:30px;height:30px;padding:7px;border-radius:10px;background:transparent;box-shadow:none;filter:drop-shadow(0 0 4px rgba(var(--t1-rgb),.45))}
+html:not([data-theme="light"]) body #navDrawer .nv-i:hover{background:radial-gradient(ellipse 90% 90% at 30% 50%,rgba(var(--t1-rgb),.16),rgba(var(--t1-rgb),0) 100%);color:var(--on-t,#fff);text-shadow:0 0 9px rgba(var(--t2-rgb),.5)}
+html:not([data-theme="light"]) body #navDrawer .nv-i.on{box-shadow:none!important;background:radial-gradient(ellipse 90% 90% at 30% 50%,rgba(var(--t1-rgb),.26),rgba(var(--t1-rgb),0) 100%);text-shadow:0 0 10px rgba(var(--t2-rgb),.7)}
+html:not([data-theme="light"]) body #navDrawer .nv-i.on svg{box-shadow:none;filter:drop-shadow(0 0 7px rgba(var(--t1-rgb),.8))}
+html:not([data-theme="light"]) body #navDrawer .nv-i em{border:0!important;background:transparent}
+html:not([data-theme="light"]) body #navDrawer .nv-sub .nv-i svg{width:26px;height:26px;padding:6px}
+/* section headings: black + red icon and title, no tile, no borders */
+html:not([data-theme="light"]) body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::before,html:not([data-theme="light"]) body .dv-logo,html:not([data-theme="light"]) body #tasksView .tk-top>div:first-child::before{background:none!important;box-shadow:none!important;border:0!important}
+html:not([data-theme="light"]) body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::after,html:not([data-theme="light"]) body .dv-logo::after,html:not([data-theme="light"]) body #tasksView .tk-top>div:first-child::after{width:34px;height:34px;filter:drop-shadow(0 0 7px rgba(var(--t1-rgb),.7))}
+html:not([data-theme="light"]) body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::after,html:not([data-theme="light"]) body .dv-logo::after,html:not([data-theme="light"]) body #tasksView .tk-top>div:first-child::after{background:linear-gradient(160deg,var(--t2),var(--t1) 70%,var(--t3))!important}
+html:not([data-theme="light"]) body #navDrawer .nv-f :is(button,a){border:0!important;background:transparent!important;box-shadow:none!important}
+html:not([data-theme="light"]) body #navDrawer .nv-f :is(button,a):hover{background:radial-gradient(ellipse 80% 90% at 50% 50%,rgba(var(--t1-rgb),.2),rgba(var(--t1-rgb),0) 100%)!important;text-shadow:0 0 9px rgba(var(--t2-rgb),.55)}
+html:not([data-theme="light"]) body #navDrawer :is(.nv-h,.nv-f){border-color:transparent!important}
+
+/* Round 32: Black palette = truly black (no filigree), stars/moon light in white-grey */
+html[data-pal=mono]:not([data-theme="light"]){--star:#e9e9ef;--star-rgb:233,233,239;--star2:#b4b4bc;--star2-rgb:180,180,188}
+html[data-pal=mono]:not([data-theme="light"]) body{background:#000!important}
+html[data-pal=mono] #hbNight i{background:#fff!important;box-shadow:0 0 6px rgba(255,255,255,.75)!important}
+html[data-pal=mono] #hbMoonLight{opacity:calc(var(--ml,0)*.35)}
+html[data-pal=mono] #hbMoon .mn-l{color:#d6d6dd}
+
+/* Round 32: small clocked-in / break line under the moon's time left */
+#hbMoon .mn-s{display:block;margin-top:2px;font:700 .46rem var(--dv-mono);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 6px #000;white-space:nowrap}
+#hbMoon .mn-s:empty{display:none}
+#hbMoon[data-clk=work] .mn-s{color:#3ddc84}#hbMoon[data-clk=break] .mn-s{color:#ffb020}
+#hbMoon[data-clk] .mn-l{color:#ffc2c8!important}
+html[data-pal=mono] #hbMoon[data-clk] .mn-l{color:#d6d6dd!important}
+
+/* Round 34: Black palette layers – page = pure black; panels/cards/designs = soft near-black with a quiet edge so every box is identifiable and blended */
+html[data-pal=mono]:not([data-theme="light"]){--texbg:#0a0a0c;--texbg2:#0f0f12;--texin:#050506;--fil:linear-gradient(180deg,#121216,#0a0a0d);--border:rgba(255,255,255,.085);--border-strong:rgba(255,255,255,.17);--panel:#0a0a0c;--line:rgba(255,255,255,.1);--card-edge:0 0 0 1px rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.65)}
+html[data-pal=mono]:not([data-theme="light"]) body{background:#000!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(.card,.report-card,.shift-card,.hour-block,.section,.tc-modal,.ld-modal,.kt-pop,.tp-sh,.bk-md,.hr-sh,.ef-box,.dv-card,.an-card,.dbw,.tk-card,.cm-pc,.cm-colh,.tc-wrap>.tc-tbl){background:linear-gradient(180deg,#121216,#0a0a0d)!important;box-shadow:var(--card-edge)!important;border-color:rgba(255,255,255,.08)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:#050506!important;border-color:rgba(255,255,255,.12)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(.cm-col){background:#060607!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:16px}
+html[data-pal=mono]:not([data-theme="light"]) :is(.entry,.hr-it,.hr-grid>div,.hr-card,.hr-sr,.ef-row){background:#0c0c0f!important;border-color:rgba(255,255,255,.08)!important}
+html[data-pal=mono]:not([data-theme="light"]) :is(#bar,.hb-topbar,#noticeBar .kt-note){background:rgba(0,0,0,.82)!important}
+
+/* Round 48: WhatsApp / Email icons with one confirmation button beneath (✓ / ✗ / not toggled) */
+.rx-p{display:inline-flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto}
+.rx-p .dl-ic{cursor:default}
+.rx-t{box-sizing:border-box;width:26px;height:14px;min-height:0;padding:0;border-radius:7px;border:1px solid rgba(var(--t1-rgb,255,255,255),.28);background:transparent;color:var(--t2,#b9aeb1);font-weight:700;font-size:.6rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,color .15s}
+.rx-t:hover{border-color:rgba(var(--t1-rgb,255,255,255),.6)}
+.rx-t[data-s="y"]{color:#4ade80;border-color:rgba(74,222,128,.6);background:rgba(74,222,128,.14)}
+.rx-t[data-s="n"]{color:#f87171;border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.14)}
+.dl-cr .rx-t{width:24px}
+.rx-rc{vertical-align:top}.rx-rc .rc-a{cursor:default}.rx-rc .rc-a.rx-y{color:#4ade80}.rx-rc .rc-a.rx-n{color:#f87171}
+.rc-acts .rx-rc .rx-t{margin:0 auto}

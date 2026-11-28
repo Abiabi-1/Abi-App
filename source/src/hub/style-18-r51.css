@@ -1,0 +1,47 @@
+/* ===== Round 51 (hub) ===== */
+/* Task folders: one compact drop-down with a short scrolling list (the chips and the native select are hidden) */
+#tasksView .tk-folders{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative}
+#tasksView .tk-folders .tk-fsel2,#tasksView .tk-folders .tk-fo:not(.tk-fm){display:none!important}
+.tkdd{position:relative;display:inline-block;flex:1 1 180px;max-width:300px;min-width:150px}
+.tkdd-b{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:6px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card,var(--bar));color:var(--text);font:inherit;font-size:.82rem;cursor:pointer;text-align:left}
+.tkdd-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkdd-b i{flex:0 0 auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+.tkdd.open .tkdd-b{border-color:var(--accent)}
+.tkdd-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:208px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;border:1px solid var(--border-strong,var(--border));background:var(--card-solid,var(--bar));box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:220px;scrollbar-width:thin}
+.tkdd.open .tkdd-l{display:block}
+.tkdd-i{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkdd-i:hover,.tkdd-i.on{background:rgba(var(--accent-rgb),.16)}
+.tkdd-i.on{color:var(--accent)}
+body.dk49 #tasksView .tk-folders{flex-wrap:nowrap;overflow:visible}
+body.dk49 .tkdd{flex:1 1 0;min-width:0;max-width:none}
+html body.dk49 #tasksView .tk-folders{flex-wrap:wrap!important}
+html body.dk49 #tasksView .tkdd{flex:1 1 150px}
+/* Filters & more: one button, one pop-up (centred on a computer, bottom sheet on a phone) */
+.fk-panel.fk-pop.open{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:82vh;overflow:auto;margin:0!important;z-index:2147480500;align-content:flex-start;animation:none}
+.fk-panel.fk-pop .fk-h{flex:1 1 100%;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:4px 0 0}
+.fk-panel.fk-pop .tc-more{display:flex!important;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.fk-panel.fk-pop .tc-more>button{flex:0 1 auto}
+@media (max-width:640px){.fk-panel.fk-pop.open{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:78vh}}
+/* Tickets / Deals header on a computer: one tidy order — title, pipeline, board/list, types, search, Filters & more, + New, Select */
+@media (min-width:821px){
+  html body :is(#ticketsView,#dealsView) .tc-wrap>.tc-head{order:1;margin-right:auto}
+  html body :is(#ticketsView,#dealsView) .tc-wrap>.tc-head+.tc-bar>.tc-seg:first-child{order:2}
+  html body :is(#ticketsView,#dealsView) .tc-wrap>.tc-head+.tc-bar>.tc-seg:last-child{order:3}
+  html body :is(#ticketsView,#dealsView) .tc-wrap>.tt-bar{order:4;flex:1 1 100%}
+  html body :is(#ticketsView) #tcQ,html body #dealsView #dlQ{order:5;flex:1 1 240px;min-width:180px;max-width:420px}
+  html body :is(#ticketsView,#dealsView) .fk-row{order:6}
+  html body :is(#ticketsView,#dealsView) .tc-tools{order:7}
+  html body :is(#ticketsView,#dealsView) .bk-toggle{order:7}
+}
+.fk-panel.fk-pop .tc-more>button,.fk-panel.fk-pop .ld-more>button{background:var(--bar);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:7px 12px;font:inherit;font-size:.78rem;cursor:pointer}
+.fk-panel.fk-pop .tc-more>button:hover,.fk-panel.fk-pop .ld-more>button:hover{border-color:var(--accent)}
+@media (min-width:821px){
+  html body #dealsView .tc-wrap>.tc-bar>:is(label,select,.hc-dir){order:8}
+}
+/* the tick under each deal icon looks exactly like the icon tile above it */
+html .rx-t{border:0;background:#000;color:#b9aeb1;box-shadow:var(--bevel,none)}
+html .rx-t[data-s="y"]{color:#4ade80;background:radial-gradient(circle at 30% 20%,rgba(74,222,128,.22),transparent 65%),#000;box-shadow:var(--bevel,none),0 0 14px rgba(74,222,128,.28)}
+html .rx-t[data-s="n"]{color:#f87171;background:radial-gradient(circle at 30% 20%,rgba(248,113,113,.22),transparent 65%),#000;box-shadow:var(--bevel,none),0 0 14px rgba(248,113,113,.25)}
+
+/* Round 51 – Deals "Move to…" smaller, never over the card's name/copy button */
+html body #dealsView .cm-pc .dl-mv,html body #ticketsView .tc-card .dl-mv{width:auto;max-width:112px;margin-top:6px;font-size:.66rem;padding:2px 6px;height:24px;min-height:0;display:block}

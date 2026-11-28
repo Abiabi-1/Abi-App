@@ -1,0 +1,17 @@
+Customers
+Contacts · Deals · Activities · Notes · Tasks
+← Contacts
+Edit
+Archive
+Gamma Traders
+Gamma Traders
++960-777-2001 ★+960-777-2002gamma@example.com
+Overview
+Deals (1)
+Activities
+Notes
+Tasks (0)
+Information
++ Add note
+
+No notes yet. Each note is its own record.

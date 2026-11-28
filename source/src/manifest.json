@@ -1,0 +1,576 @@
+{
+  "source_sha256": null,
+  "top": {
+    "skeleton": "index.template.html",
+    "blocks": [
+      {
+        "path": "hub/style-00-palette.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-01-hub-shell.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-02-hubPolishStyle.css",
+        "mode": null
+      },
+      {
+        "path": "hub/script-71-calm.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-70-privacy.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-74-links55.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-03-hub-sync.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-04-smart-text.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-05-customers-crm.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-06-tasks-and-scroll-nav.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-07-hubCopyBtnScript.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-08-hubPolishScript.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-31-palette.js",
+        "mode": null
+      },
+      {
+        "path": "hub/style-12-workflow.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-13-hr.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-14-mobile34.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-15-glass.css",
+        "mode": null
+      },
+      {
+        "path": "hub/script-32-workflow.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-33-bulk.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-34-templates.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-35-import.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-36-safety.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-37-sales.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-38-polish.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-39-hr.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-40-aids.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-41-views-tables.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-42-reports.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-43-phonefmt.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-44-rowcopy.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-45-hscroll.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-46-snippets.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-47-snippets-ui.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-48-icons.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-49-efficiency.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-50-efficiency2.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-51-sky.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-52-mobile.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-53-insights.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-54-batch3.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-55-calls.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-56-auto2.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-57-moonecho.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-58-insights2.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-59-extras.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-60-workflow2.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-61-tools3.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-62-typing.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-63-moonhold.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-64-qn39.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-65-tplpage.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-66-mob41.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-67-msgauto.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-68-flows.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-69-settings.js",
+        "mode": null
+      },
+      {
+        "path": "hub/style-16-theme47.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-17-mobile49.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-18-r51.css",
+        "mode": null
+      },
+      {
+        "path": "hub/style-19-r52.css",
+        "mode": null
+      },
+      {
+        "path": "hub/script-71-r49.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-72-dock.js",
+        "mode": null
+      },
+      {
+        "path": "hub/script-73-r52.js",
+        "mode": null
+      }
+    ]
+  },
+  "iframes": [
+    {
+      "name": "fDay",
+      "skeleton": "fDay/index.template.html",
+      "gap_modes": [
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain"
+      ],
+      "blocks": [
+        {
+          "path": "fDay/style-00-palette.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-01-day-main.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-27-calm.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-26-privacy.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-28-links55.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-02-day-main.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-03-qaStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-04-day-quick-add.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-05-hubEnhStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-06-hubEnhScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-07-hubHoldNotesStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-08-hubHoldNotesScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-09-hubQaFitStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-10-hubExtraNotesScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-11-hubCopyBtnScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-10-moon.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-12-moon.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-11-tex.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-12-clock.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-13-glass.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-14-acttiles.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-14-clock.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-15-entry-aids.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-16-phonefmt.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-17-copy-emails.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-18-hscroll.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-19-snippets.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-20-typing.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-21-reach.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-22-moonhold.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-23-entry41.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-24-msgtick.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-25-qa46.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-28-m49.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-15-theme47.css",
+          "mode": "plain"
+        }
+      ]
+    },
+    {
+      "name": "fDeals",
+      "skeleton": "fDeals/index.template.html",
+      "gap_modes": [
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain"
+      ],
+      "blocks": [
+        {
+          "path": "fDeals/style-00-palette.css",
+          "mode": "x27"
+        },
+        {
+          "path": "fDeals/style-01-deals-main.css",
+          "mode": "x27"
+        },
+        {
+          "path": "fDeals/script-20-calm.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-19-privacy.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-21-links55.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-02-deals-main.js",
+          "mode": "x27"
+        },
+        {
+          "path": "fDeals/style-03-qaStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-04-deals-quick-add.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-05-hubEnhStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-06-hubEnhScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-07-hubNotesStyle.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-08-hubNotesScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-09-hubCopyBtnScript.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-10-billing.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-11-tex.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-13-glass.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-11-phonefmt.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-12-copy-chips.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-13-hscroll.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-14-snippets.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-15-order.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-16-typing.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-17-qn39.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-18-entry41.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-14-theme47.css",
+          "mode": "plain"
+        }
+      ]
+    }
+  ]
+}

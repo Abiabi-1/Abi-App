@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day End Report + Won Deals</title>
+<style id="hubPalStyle">@@INCLUDE:hub/style-00-palette.css@@</style>
+<style>@@INCLUDE:hub/style-01-hub-shell.css@@</style>
+<style id="hubPolishStyle">@@INCLUDE:hub/style-02-hubPolishStyle.css@@</style>
+<script>@@INCLUDE:hub/script-71-calm.js@@</script>
+<script>@@INCLUDE:hub/script-70-privacy.js@@</script>
+<script>@@INCLUDE:hub/script-74-links55.js@@</script>
+<style id="hubBackupStyle">@@INCLUDE:hub/style-03-backup-restore.css@@</style>
+<style id="hubCloudStyle">@@INCLUDE:hub/style-04-cloud-sync.css@@</style>
+<style id="hubKitStyle">@@INCLUDE:hub/style-06-kit.css@@</style>
+<style id="hubMobileStyle">@@INCLUDE:hub/style-05-mobile-polish.css@@</style>
+<style id="hubDesignStyle">@@INCLUDE:hub/style-07-design-system.css@@</style>
+<style id="hubBlackoutStyle">@@INCLUDE:hub/style-08-blackout.css@@</style>
+<style id="hubSpotStyle">@@INCLUDE:hub/style-09-hubspot.css@@</style>
+<style id="hubRecordStyle">@@INCLUDE:hub/style-10-record.css@@</style>
+<style id="hubWorkflowStyle">@@INCLUDE:hub/style-12-workflow.css@@</style>
+<style id="hubHrStyle">@@INCLUDE:hub/style-13-hr.css@@</style>
+<style id="hubMobile34Style">@@INCLUDE:hub/style-14-mobile34.css@@</style>
+<style id="hubGlass40Style">@@INCLUDE:hub/style-15-glass.css@@</style>
+<script>@@INCLUDE:hub/script-03-hub-sync.js@@</script>
+<script>@@INCLUDE:hub/script-04-smart-text.js@@</script>
+</head>
+<body>
+<div id="bar">
+  <button class="tab active" data-t="day">Day End Report</button>
+  <button class="tab" data-t="dashboard">Dashboard</button>
+  <button class="tab" data-t="analytics">Analytics</button>
+  <button class="tab" data-t="deals">Won Deals <span class="badge" id="dealBadge">0</span></button>
+  <button class="tab" data-t="dealboard">Deals <span class="badge" id="dealBoardBadge">0</span></button>
+  <button class="tab" data-t="lost">Lost Deals <span class="badge" id="lostBadge">0</span></button>
+  <button class="tab" data-t="tickets">Tickets <span class="badge" id="ticketBadge">0</span></button>
+  <button class="tab" data-t="tasks">Tasks <span class="badge" id="taskBadge">0</span></button>
+  <span id="hint">Closed Won deals sync between both views</span>
+</div>
+<div id="frames">
+<iframe id="fDay" allow="clipboard-write" srcdoc="@@IFRAME:fDay@@"></iframe>
+<iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="@@IFRAME:fDeals@@"></iframe>
+<div id="crmView"></div>
+<div id="tasksView"></div>
+<div id="lostView"></div>
+<div id="ticketsView"></div>
+<div id="dealsView"></div>
+<div id="dashView"></div>
+<div id="analyticsView"></div>
+</div>
+<script>@@INCLUDE:hub/script-05-customers-crm.js@@</script>
+<script>@@INCLUDE:hub/script-06-tasks-and-scroll-nav.js@@</script>
+<script id="hubLibScript">@@INCLUDE:hub/script-11a-lib.js@@</script>
+<script id="hubKitScript">@@INCLUDE:hub/script-11b-kit.js@@</script>
+<script id="hubXfScript">@@INCLUDE:hub/script-25-filters.js@@</script>
+<script id="hubLostScript">@@INCLUDE:hub/script-11-lost-deals.js@@</script>
+<script id="hubTicketsScript">@@INCLUDE:hub/script-12-tickets.js@@</script>
+<script id="hubDealsScript">@@INCLUDE:hub/script-13-deals.js@@</script>
+<script id="hubLinksScript">@@INCLUDE:hub/script-21-links.js@@</script>
+<script id="hubDashScript">@@INCLUDE:hub/script-17-dashboard.js@@</script>
+<script id="hubChartsScript">@@INCLUDE:hub/script-22-charts.js@@</script>
+<script id="hubDashBuilderScript">@@INCLUDE:hub/script-20-dash-builder.js@@</script>
+<script id="hubAnalyticsScript">@@INCLUDE:hub/script-23-analytics.js@@</script>
+<script id="hubRulesScript">@@INCLUDE:hub/script-18-rules.js@@</script>
+<script id="hubRulesUiScript">@@INCLUDE:hub/script-19-automations-ui.js@@</script>
+<script id="hubToolsScript">@@INCLUDE:hub/script-16-tools.js@@</script>
+<script id="hubHeaderScript">@@INCLUDE:hub/script-15-header.js@@</script>
+<script id="hubMobileScript">@@INCLUDE:hub/script-14-mobile-polish.js@@</script>
+<script id="hubCopyBtnScript">@@INCLUDE:hub/script-07-hubCopyBtnScript.js@@</script>
+<script id="hubPolishScript">@@INCLUDE:hub/script-08-hubPolishScript.js@@</script>
+<script id="hubNavScript">@@INCLUDE:hub/script-24-nav.js@@</script>
+<script id="hubSubnavScript">@@INCLUDE:hub/script-26-subnav.js@@</script>
+<script id="hubAmbientScript">@@INCLUDE:hub/script-27-ambient.js@@</script>
+<script id="hubSpotScript">@@INCLUDE:hub/script-28-hubspot.js@@</script>
+<script id="hubMoonScript">@@INCLUDE:hub/script-29-moon.js@@</script>
+<script id="hubRecordScript">@@INCLUDE:hub/script-30-record.js@@</script>
+<script id="hubPaletteScript">@@INCLUDE:hub/script-31-palette.js@@</script>
+<script id="hubWorkflowScript">@@INCLUDE:hub/script-32-workflow.js@@</script>
+<script id="hubBulkScript">@@INCLUDE:hub/script-33-bulk.js@@</script>
+<script id="hubTemplatesScript">@@INCLUDE:hub/script-34-templates.js@@</script>
+<script id="hubImportScript">@@INCLUDE:hub/script-35-import.js@@</script>
+<script id="hubSafetyScript">@@INCLUDE:hub/script-36-safety.js@@</script>
+<script id="hubSalesScript">@@INCLUDE:hub/script-37-sales.js@@</script>
+<script id="hubPolishScript">@@INCLUDE:hub/script-38-polish.js@@</script>
+<script id="hubHrScript">@@INCLUDE:hub/script-39-hr.js@@</script>
+<script id="hubAidsScript2">@@INCLUDE:hub/script-40-aids.js@@</script>
+<script id="hubViewsScript">@@INCLUDE:hub/script-41-views-tables.js@@</script>
+<script id="hubReportsScript">@@INCLUDE:hub/script-42-reports.js@@</script>
+<script id="hubPhoneFmtScript">@@INCLUDE:hub/script-43-phonefmt.js@@</script>
+<script id="hubRowCopyScript">@@INCLUDE:hub/script-44-rowcopy.js@@</script>
+<script id="hubHScrollScript">@@INCLUDE:hub/script-45-hscroll.js@@</script>
+<script id="hubSnippetsScript">@@INCLUDE:hub/script-46-snippets.js@@</script>
+<script id="hubSnippetsUiScript">@@INCLUDE:hub/script-47-snippets-ui.js@@</script>
+<script id="hubIconsScript">@@INCLUDE:hub/script-48-icons.js@@</script>
+<script id="hubEffScript">@@INCLUDE:hub/script-49-efficiency.js@@</script>
+<script id="hubEff2Script">@@INCLUDE:hub/script-50-efficiency2.js@@</script>
+<script id="hubSkyScript">@@INCLUDE:hub/script-51-sky.js@@</script>
+<script id="hubMob34Script">@@INCLUDE:hub/script-52-mobile.js@@</script>
+<script id="hubInsScript">@@INCLUDE:hub/script-53-insights.js@@</script>
+<script id="hubB3Script">@@INCLUDE:hub/script-54-batch3.js@@</script>
+<script id="hubCallsScript">@@INCLUDE:hub/script-55-calls.js@@</script>
+<script id="hubAuto2Script">@@INCLUDE:hub/script-56-auto2.js@@</script>
+<script id="hubMoonEchoScript">@@INCLUDE:hub/script-57-moonecho.js@@</script>
+<script id="hubIns2Script">@@INCLUDE:hub/script-58-insights2.js@@</script>
+<script id="hubExtrasScript">@@INCLUDE:hub/script-59-extras.js@@</script>
+<script id="hubWork2Script">@@INCLUDE:hub/script-60-workflow2.js@@</script>
+<script id="hubTools3Script">@@INCLUDE:hub/script-61-tools3.js@@</script>
+<script id="hubTyping37Script">@@INCLUDE:hub/script-62-typing.js@@</script>
+<script id="hubMoonHoldScript">@@INCLUDE:hub/script-63-moonhold.js@@</script>
+<script id="hubQn39Script">@@INCLUDE:hub/script-64-qn39.js@@</script>
+<script id="hubTplPageScript">@@INCLUDE:hub/script-65-tplpage.js@@</script>
+<script id="hubMob41Script">@@INCLUDE:hub/script-66-mob41.js@@</script>
+<script id="hubMsgAutoScript">@@INCLUDE:hub/script-67-msgauto.js@@</script>
+<script id="hubFlowsScript">@@INCLUDE:hub/script-68-flows.js@@</script>
+<script id="hubSettings46Script">@@INCLUDE:hub/script-69-settings.js@@</script>
+<style id="hubTheme47">@@INCLUDE:hub/style-16-theme47.css@@</style>
+<style id="hubMobile49">@@INCLUDE:hub/style-17-mobile49.css@@</style>
+<style id="hubR51">@@INCLUDE:hub/style-18-r51.css@@</style>
+<style id="hubR52">@@INCLUDE:hub/style-19-r52.css@@</style>
+<script>@@INCLUDE:hub/script-71-r49.js@@</script>
+<script id="hubDock49">@@INCLUDE:hub/script-72-dock.js@@</script>
+<script id="hubR52js">@@INCLUDE:hub/script-73-r52.js@@</script>
+<script id="hubBackupScript">@@INCLUDE:hub/script-09-backup-restore.js@@</script>
+<script id="hubCloudScript">@@INCLUDE:hub/script-10-cloud-sync.js@@</script>
+</body>
+</html>

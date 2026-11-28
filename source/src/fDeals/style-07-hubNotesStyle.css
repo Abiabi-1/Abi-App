@@ -1,0 +1,8 @@
+
+  /* ===== Added: extra notes under multiple numbers ===== */
+  .ph-addnotes { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .ph-anrow { display: flex; align-items: center; gap: 6px; }
+  .ph-anrow input { flex: 1; min-width: 0; }
+  .ph-tools .ph-addnote { opacity: 0; transition: opacity .15s; }
+  .ph-tools:hover .ph-addnote, .ph-tools:focus-within .ph-addnote { opacity: 1; }
+  @media (hover: none) { .ph-tools .ph-addnote { opacity: 1; } }

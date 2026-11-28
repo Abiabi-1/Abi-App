@@ -1,0 +1,27 @@
+Customers
+Contacts · Deals · Activities · Notes · Tasks
+← Contacts
+Edit
+Archive
+Beta Cafe
+Beta Cafe
++960-777-1002 ★
+Overview
+Deals (0)
+Activities
+Notes
+Tasks (0)
+Information
++ Add note
+
+No notes yet. Each note is its own record.
+
+From Day End tasks
+
+Read-only. These come from this contact's Day End tasks; edit them in the Day End Report.
+
+No response · Beta Cafe
+Day End
+28 Oct 2026, 10:00
+
+Did not pick up, will retry
