@@ -108,6 +108,7 @@
           case 'nodeType': return 9;
           case 'nodeName': return '#document';
         }
+        if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(REALDOC, k)) return undefined;   // marks the main page put on its own document
         var v = REALDOC[k]; return typeof v === 'function' ? v.bind(REALDOC) : v;
       },
       set: function (t, k, v) { if (k === 'title') DT.__title = v; else t[k] = v; return true; }
