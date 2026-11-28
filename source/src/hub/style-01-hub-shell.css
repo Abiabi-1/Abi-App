@@ -12,6 +12,7 @@
   #hint { margin-left: auto; font-size: 0.72rem; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #frames { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; }
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  #frames > .vframe { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }   /* Round 64: the sections are part of the page now */
   @media (max-width: 640px) { #hint { display: none; } .tab { padding: 7px 12px; } #bar { gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } #bar::-webkit-scrollbar { display: none; } .tab, .st-open { flex: 0 0 auto; white-space: nowrap; } }
 
   /* ---- theme-matched scrollbars ---- */

@@ -38,11 +38,54 @@ def build_iframe(fr):
     return ''.join(out)
 
 
+def build_vframe(fr):
+    """Round 64 (one whole app): a section that used to be an embedded page becomes data (its HTML + CSS) and code that
+    runs in the main page (see src/hub/script-00-vframe.js). Returns (data_json_script, code_script)."""
+    import subprocess
+    skel = INC.sub(lambda m: read(m.group(1)), read(fr['skeleton']))
+    attrs = lambda t: dict((a, (v1 if v1 is not None else v2)) for a, v1, v2 in re.findall(r'([\w:-]+)(?:="([^"]*)"|=\'([^\']*)\')?', t) if a)
+    mh = re.search(r'<html([^>]*)>', skel, re.I); html_attrs = {k: (v or '') for k, v in attrs(mh.group(1)).items()} if mh else {}
+    hb = skel.split('<body', 1)
+    head, rest = hb[0], '<body' + hb[1]
+    mb = re.match(r'<body([^>]*)>', rest, re.I); body_attrs = {k: (v or '') for k, v in attrs(mb.group(1)).items()} if mb else {}
+    body = rest[mb.end():]
+    body = re.sub(r'</body>\s*</html>\s*$', '', body.strip(), flags=re.I)
+    css, scripts = [], []
+    def take(m):
+        tag_attrs, inner = m.group(1), m.group(2)
+        if re.search(r'type=["\'](?!text/javascript)', tag_attrs): return m.group(0)
+        scripts.append(inner)
+        mid = re.search(r'id="([^"]+)"', tag_attrs)
+        return '<script type="text/x-vf"%s></script>' % (' id="%s"' % mid.group(1) if mid else '')
+    head = re.sub(r'<script([^>]*)>([\s\S]*?)</script>', take, head)
+    for m in re.finditer(r'<style([^>]*)>([\s\S]*?)</style>', head): css.append(m.group(2))
+    body = re.sub(r'<script([^>]*)>([\s\S]*?)</script>', take, body)
+    # body <style> blocks stay in place (they are scoped at run time)
+    prep = subprocess.run(['node', os.path.join(ROOT, 'tools', 'vframe_prep.js')], input=json.dumps({'scripts': scripts}).encode(), capture_output=True)
+    if prep.returncode: raise SystemExit(prep.stderr.decode())
+    res = json.loads(prep.stdout)
+    data = {'css': '\n'.join(css), 'html': body, 'htmlAttrs': html_attrs, 'bodyAttrs': body_attrs, 'names': res['names']}
+    js_data = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    data_tag = '<script type="application/json" id="vfData-%s">%s</script>' % (fr['name'], js_data)
+    code = '\n;\n'.join(res['code'])
+    assert '</script' not in code.lower(), 'a script of ' + fr['name'] + ' contains </script'
+    code_tag = ('<script>(window.__vfCode = window.__vfCode || {})[%s] = function (__W, __D, __X) {\nwith (__W) {\n%s\n;__X.ev = function (__s) { return eval(__s); };\n}\n};</script>'
+                % (json.dumps(fr['name']), code))
+    return data_tag, code_tag
+
+
 def build():
     man = json.load(open(os.path.join(SRC, 'manifest.json'), encoding='utf8'))
     top = read(man['top']['skeleton'])
+    tail = []
     for fr in man['iframes']:
-        top = top.replace('@@IFRAME:%s@@' % fr['name'], build_iframe(fr))   # str.replace: no escape surprises
+        if '@@VFRAME:%s@@' % fr['name'] in top:
+            data_tag, code_tag = build_vframe(fr)
+            top = top.replace('@@VFRAME:%s@@' % fr['name'], '')
+            tail += [data_tag, code_tag]
+        else:
+            top = top.replace('@@IFRAME:%s@@' % fr['name'], build_iframe(fr))   # str.replace: no escape surprises
+    top = top.replace('@@VFRAME_CODE@@', '\n'.join(tail))
     return INC.sub(lambda m: read(m.group(1)), top)
 
 
