@@ -551,3 +551,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 81 – Graphify set up fully
 - Plugin (hooks + local MCP server) already enabled; added the graphify rules to `CLAUDE.md` (query the graph first, `graphify update .` after code changes) and refreshed `graphify-out/graph.json`. The command that writes hooks into `.claude/settings.json` was NOT used (the plugin already provides them; it would run twice). Not in the graph yet: the md notes and named clusters (need a model; run `/graphify .` in a session).
+
+## Round 82 – RuFlo core plugin (project-level, owner's explicit choice)
+- `.claude/settings.json` adds the RuFlo marketplace (github.com/ruvnet/ruflo, MIT) and enables only `ruflo-core@ruflo`: ruflo MCP server (300+ tools) and hooks on every Bash command and file edit that call `ruflo` / `npx ruflo@latest` (unpinned). Installed after the owner was told the risk. Tested: marketplace added, plugin installed and enabled in a clean test home. Not seen working in a session yet. No change to the app.

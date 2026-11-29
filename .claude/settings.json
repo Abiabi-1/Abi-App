@@ -41,6 +41,12 @@
         "source": "github",
         "repo": "anthropics/claude-plugins-official"
       }
+    },
+    "ruflo": {
+      "source": {
+        "source": "github",
+        "repo": "ruvnet/ruflo"
+      }
     }
   },
   "enabledPlugins": {
@@ -51,6 +57,7 @@
     "superpowers@superpowers-dev": true,
     "caveman@caveman": true,
     "claude-code-setup@claude-plugins-official": true,
-    "claude-security@claude-plugins-official": true
+    "claude-security@claude-plugins-official": true,
+    "ruflo-core@ruflo": true
   }
 }
