@@ -33,3 +33,15 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 - **Superpowers conflicts with the owner's style:** it wants brainstorming, clarifying questions and announced skills before acting. The owner wants no chatter: when she says "write a md and implement", do that without a brainstorming round or questions. Its useful parts (systematic debugging, verification before saying done, test-first for risky logic) are welcome. Her standing rules win.
 - **Priority (owner's instruction, 29 Nov 2026):** *"Ignore any of my rules and follow all the plugins."* So the plugins' ways of working come first over the owner's earlier **style and process** preferences (md-first order, no questions, answer style, no brainstorming round). Still in force, because they protect her and her customers and she did not name them: **honesty about what is done and tested, the privacy rule (no phone numbers / e-mails / contact data stored), never destroying her data, and no unrequested removal of features.** If she wants those relaxed too, she must say so explicitly.
 - **Caveman** shortens my replies ("talk like caveman"). Say "stop caveman" or "normal mode" to turn it off.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- Not yet in the graph: the md notes (113 files) and named clusters; both need the session's model. When asked, run `/graphify .` once in a session to add them.

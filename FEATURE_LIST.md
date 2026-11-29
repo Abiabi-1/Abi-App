@@ -548,3 +548,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 80 – Claude Security plugin (official, project-level)
 - `.claude/settings.json` enables `claude-security@claude-plugins-official` (v0.13.1, Anthropic): scans the code for vulnerabilities with a team of agents, challenges each finding, proposes patches for review, builds a threat model. Runs in Claude Code and uses model tokens; its optional live scan view runs local code inside Claude Code. The hosted "Claude Security" product (Enterprise plan) is separate and not needed. Tested: installed and enabled in a clean test home. No scan has been run yet. No change to the app.
+
+## Round 81 – Graphify set up fully
+- Plugin (hooks + local MCP server) already enabled; added the graphify rules to `CLAUDE.md` (query the graph first, `graphify update .` after code changes) and refreshed `graphify-out/graph.json`. The command that writes hooks into `.claude/settings.json` was NOT used (the plugin already provides them; it would run twice). Not in the graph yet: the md notes and named clusters (need a model; run `/graphify .` in a session).
