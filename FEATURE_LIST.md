@@ -513,3 +513,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 69b – Vercel
 - `vercel.json` at the root: the site is plain files (no build). In the Vercel project the Root Directory must be empty (it was `app`, a folder of the old rebuild that no longer exists, so every Vercel deploy failed).
+
+## Round 70 – Glowing scroll bars; session fix (see FEATURES_V70_GLOWING_SCROLLBARS_AND_SESSION_FIX.md)
+- All scroll bars: 11 px, glowing core in the secondary colour (accent2), fading to both sides; per-list "thin" bars removed so every list gets it.
+- Sign-in: windows share the saved session safely (single-use refresh tokens): adopt the newer session, retry once, never delete a newer saved session.

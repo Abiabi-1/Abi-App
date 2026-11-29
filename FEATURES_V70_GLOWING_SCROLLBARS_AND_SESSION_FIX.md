@@ -26,4 +26,13 @@ Request (29 Nov 2026): *"I want all scroll bars to emit a little light and be on
 Nothing else about signing in changed. If you sign out yourself, or use "Sign out" on another device, it works as before. If you still see the message, it means the cloud really did end the sign-in (for example you changed the password or pressed "Sign out all other devices"), and I'd need to know when.
 
 ## Status
-(filled in at the end)
+**Done, merged into `main` and pushed.** Not tested on a real iPhone, and not against your real cloud.
+
+| Part | State |
+|---|---|
+| Glowing secondary-colour scroll bars (hub, Day End, Won Deals) | Done. Checked on a rendered screenshot in Chromium: glowing red core fading to both sides, vertical and horizontal. Not checked in every palette or in the light theme by eye; they use the same colour variable as the rest of the palette. |
+| Phone scroll bars | Not changeable: the phone draws its own (see §1). |
+| "Your session ended" | Fixed. The test opens two windows that share one sign-in against a cloud that accepts each token once: **the old app signs window 2 out and deletes the saved sign-in; the new one stays signed in in both.** |
+| Earlier tests (check, sync2, sync, hourly) | Pass on the final build. |
+
+**What I could not confirm:** that two windows are what signed you out. It is the cause I could reproduce. If the message comes back, tell me when and which device.

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="31c3a0e8d4ae">
+<meta name="app-build" content="72520feb9df8">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1182,14 +1182,14 @@ html body #crmView:has(#crmMain>.cm-bar) .cm-bar.cm-filt{order:4;flex:1 1 100%}
 html body #crmView:has(#crmMain>.cm-bar) #crmBody{order:5;flex:1 1 100%;min-width:0}
 /* ---------- HubSpot-style board: fixed columns, each scrolls inside, lane fills the screen ---------- */
 @media (min-width:761px){
-html body :is(#dealsView,#ticketsView,#crmView) .cm-board{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding:2px 2px 12px;height:var(--bh,70vh);scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.65) transparent}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-board{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding:2px 2px 12px;height:var(--bh,70vh);}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar{height:9px}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar-thumb{background:rgba(var(--t1-rgb),.55);border-radius:9px}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-col,html body :is(#dealsView,#ticketsView,#crmView) .cm-col.cm-ec{flex:0 0 272px!important;width:272px!important;min-width:272px!important;max-width:272px!important;display:flex!important;flex-direction:column;max-height:100%;padding:12px 10px 10px!important}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;position:sticky;top:0}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh>b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:.92rem}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh .cm-sub{flex:0 0 auto}
-html body :is(#dealsView,#ticketsView,#crmView) .cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.4) transparent}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;}
 }
 /* ---------- deal reach tiles: same place on every deal; black = not sent, green = sent, red = cannot send ---------- */
 .dl-acts{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:110px}
@@ -1690,7 +1690,7 @@ html[data-theme=light] .hr-tmenu{background:#fff}html[data-theme=light] .hr-tmen
 html[data-theme=light] .cz-sw i{background:#fff}
 #czL .kt-row{align-items:center}#czL .kt-s{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 
-.nv-hrsub{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,225,42,57),.5) transparent}
+.nv-hrsub{max-height:44vh;overflow-y:auto;overscroll-behavior:contain}
 
 .nv-hi{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;color:var(--text);font:inherit;font-size:.86rem;padding:9px 12px;cursor:pointer}.nv-hi:hover{background:rgba(var(--accent-rgb),.1)}
 
@@ -1759,17 +1759,16 @@ html[data-pal=mono] #hbFab{background:#fff;color:#000;box-shadow:0 6px 22px rgba
 @media (max-width:760px){#hbFab{display:flex}html.hr-lock #hbFab,body.wf-open #hbFab,body.nv-open #hbFab{display:none}}
 #hbFab:active{transform:scale(.94)}
 </style>
-<style id="hubGlass40Style">/* Round 40: glass scrollbars – transparent track, no lines/arrows, thin translucent thumb. Same in hub, Day End, Won Deals. */
-:root{--sb-thumb:rgba(255,255,255,.22);--sb-thumb-h:rgba(255,255,255,.40);--sb-thumb-a:rgba(255,255,255,.55)}
-:root[data-theme="light"]{--sb-thumb:rgba(20,30,60,.24);--sb-thumb-h:rgba(20,30,60,.42);--sb-thumb-a:rgba(20,30,60,.58)}
-*::-webkit-scrollbar{width:8px!important;height:8px!important;background:transparent!important}
+<style id="hubGlass40Style">/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
+*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;background-clip:padding-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px;transition:background .2s}
-*::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-h)!important;background-clip:padding-box!important}
-*::-webkit-scrollbar-thumb:active{background:var(--sb-thumb-a)!important;background-clip:padding-box!important}
-/* elements that earlier asked for the standard (accent) bar */
-html body :is(#dealsView,#ticketsView,#crmView) .cm-board,html body :is(#dealsView,#ticketsView,#crmView) .cm-cards,.nv-hrsub{scrollbar-color:var(--sb-thumb) transparent!important}
+*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
+*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
+*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
@@ -6940,17 +6939,16 @@ html[data-pal=mono] #countdownWrap[data-clk] .countdown-label{color:#cfcfd8!impo
  .shift-card .countdown-wrap{width:128px;height:128px}
 }
 &lt;/style&gt;
-&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 40: glass scrollbars – transparent track, no lines/arrows, thin translucent thumb. Same in hub, Day End, Won Deals. */
-:root{--sb-thumb:rgba(255,255,255,.22);--sb-thumb-h:rgba(255,255,255,.40);--sb-thumb-a:rgba(255,255,255,.55)}
-:root[data-theme=&quot;light&quot;]{--sb-thumb:rgba(20,30,60,.24);--sb-thumb-h:rgba(20,30,60,.42);--sb-thumb-a:rgba(20,30,60,.58)}
-*::-webkit-scrollbar{width:8px!important;height:8px!important;background:transparent!important}
+&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
+*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;background-clip:padding-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px;transition:background .2s}
-*::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-h)!important;background-clip:padding-box!important}
-*::-webkit-scrollbar-thumb:active{background:var(--sb-thumb-a)!important;background-clip:padding-box!important}
-/* elements that earlier asked for the standard (accent) bar */
-html body :is(#dealsView,#ticketsView,#crmView) .cm-board,html body :is(#dealsView,#ticketsView,#crmView) .cm-cards,.nv-hrsub{scrollbar-color:var(--sb-thumb) transparent!important}
+*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
+*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
+*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
@@ -11101,17 +11099,16 @@ html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(.cm-col){background:
 html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(.entry,.hr-it,.hr-grid&gt;div,.hr-card,.hr-sr,.ef-row){background:#0c0c0f!important;border-color:rgba(255,255,255,.08)!important}
 html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(#bar,.hb-topbar,#noticeBar .kt-note){background:rgba(0,0,0,.82)!important}
 &lt;/style&gt;
-&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 40: glass scrollbars – transparent track, no lines/arrows, thin translucent thumb. Same in hub, Day End, Won Deals. */
-:root{--sb-thumb:rgba(255,255,255,.22);--sb-thumb-h:rgba(255,255,255,.40);--sb-thumb-a:rgba(255,255,255,.55)}
-:root[data-theme=&quot;light&quot;]{--sb-thumb:rgba(20,30,60,.24);--sb-thumb-h:rgba(20,30,60,.42);--sb-thumb-a:rgba(20,30,60,.58)}
-*::-webkit-scrollbar{width:8px!important;height:8px!important;background:transparent!important}
+&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
+*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;background-clip:padding-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px;transition:background .2s}
-*::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-h)!important;background-clip:padding-box!important}
-*::-webkit-scrollbar-thumb:active{background:var(--sb-thumb-a)!important;background-clip:padding-box!important}
-/* elements that earlier asked for the standard (accent) bar */
-html body :is(#dealsView,#ticketsView,#crmView) .cm-board,html body :is(#dealsView,#ticketsView,#crmView) .cm-cards,.nv-hrsub{scrollbar-color:var(--sb-thumb) transparent!important}
+*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
+*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
+*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
+*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
@@ -23525,7 +23522,7 @@ html body.dk49:has(#noticeBar .kt-note) #frames{top:calc(env(safe-area-inset-top
 .tkdd-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkdd-b i{flex:0 0 auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
 .tkdd.open .tkdd-b{border-color:var(--accent)}
-.tkdd-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:208px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;border:1px solid var(--border-strong,var(--border));background:var(--card-solid,var(--bar));box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:220px;scrollbar-width:thin}
+.tkdd-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:208px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;border:1px solid var(--border-strong,var(--border));background:var(--card-solid,var(--bar));box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:220px}
 .tkdd.open .tkdd-l{display:block}
 .tkdd-i{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkdd-i:hover,.tkdd-i.on{background:rgba(var(--accent-rgb),.16)}
@@ -24176,17 +24173,35 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
     var u = j.user || (prev && prev.user) || null;
     return { access: j.access_token, refresh: j.refresh_token || (prev && prev.refresh), exp: j.expires_at ? j.expires_at * 1000 : Date.now() + (j.expires_in || 3600) * 1000, user: u ? { id: u.id, email: u.email } : null };
   }
-  function saveSession() { if (S) lset(LS_SESSION, JSON.stringify(S)); else ldel(LS_SESSION); }
+  // Round 70 (stops "Your session ended"): Supabase refresh tokens are single-use. When the app is open in two windows (or the
+  // installed app + a browser tab) they share this saved session; the second window used to try the token the first one had already
+  // used, was refused, signed itself out AND deleted the good saved session for both. Now every window first looks at the saved
+  // session, uses a newer one if there is one, and only signs out when the saved session itself is refused.
+  function storedSess() { try { var o = JSON.parse(lget(LS_SESSION) || 'null'); return o && o.refresh && o.access ? o : null; } catch (e) { return null; } }
+  function adoptNewer() { var o = storedSess(); if (o && S && (o.refresh !== S.refresh || o.exp > S.exp)) { S = o; try { rtToken(); } catch (x) {} return true; } return false; }
+  function saveSession() { if (S) lset(LS_SESSION, JSON.stringify(S)); else { var st = storedSess(); if (!st || !signingOutFrom || st.refresh === signingOutFrom) ldel(LS_SESSION); } }
+  var signingOutFrom = '';
   async function ensureToken() { if (S && S.exp - Date.now() < 60000) await refresh(); }
   function refresh() {
     if (!S) return Promise.resolve();
     if (refreshing) return refreshing;
     refreshing = (async function () {
       try {
-        var j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: S.refresh } });
+        if (adoptNewer() && S.exp - Date.now() > 60000) return;   // another window already refreshed: use its session
+        var j = null, tries = 0;
+        while (true) {
+          var used = S.refresh;
+          try { j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: used } }); break; }
+          catch (e) {
+            if (e.offline || !(e.status === 400 || e.status === 401 || e.status === 403)) throw e;
+            if (adoptNewer() && S.refresh !== used) { if (S.exp - Date.now() > 60000) return; continue; }   // refused because another window had just used it: take that window's session
+            if (tries++ < 1) { await new Promise(function (r) { setTimeout(r, 1500); }); if (adoptNewer() && S.refresh !== used) { if (S.exp - Date.now() > 60000) return; } continue; }   // one more try before giving up
+            throw e;
+          }
+        }
         S = sessFrom(j, S); saveSession(); try { rtToken(); } catch (x) {}
       } catch (e) {
-        if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { S = null; saveSession(); showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
+        if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { signingOutFrom = S ? S.refresh : ''; S = null; saveSession(); signingOutFrom = ''; showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
         throw e;
       } finally { refreshing = null; }
     })();
@@ -24729,7 +24744,8 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
-    ST.onVis = function () { if (!document.hidden) { ST.lastPull = 0; rtWake(); cycle(false); } else cycle(true); };   // leaving the app: push everything now
+    window.addEventListener('storage', function (ev) { if (ev && ev.key === LS_SESSION) { try { adoptNewer(); } catch (e) {} } });   // Round 70: another window refreshed the session
+    ST.onVis = function () { if (!document.hidden) { try { adoptNewer(); } catch (e) {} ST.lastPull = 0; rtWake(); cycle(false); } else cycle(true); };   // leaving the app: push everything now
     document.addEventListener('visibilitychange', ST.onVis); window.addEventListener('focus', ST.onVis); window.addEventListener('online', ST.onVis); window.addEventListener('pagehide', function () { cycle(true); });
     rtStart(); hookWrites(); dvStart();
     window.addEventListener('offline', function () { setStatus('offline'); });
