@@ -10,7 +10,7 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(10000);
   check('same version online: no update bar', !(await p.$('#appUpdBar')));
   const f = path.join(dir, 'index.html'); let h = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, h.replace(/name="app-build" content="[a-f0-9]+"/, 'name="app-build" content="aaaaaaaaaaaa"'));
-  await p.waitForTimeout(116000); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(2500);
+  await p.waitForTimeout(125000); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(2500);
   check('a newer version online: the update bar appears', !!(await p.$('#appUpdBar')));
   await p.evaluate(() => document.querySelector('#appUpdBar button').click()); await p.waitForTimeout(4000);
   check('Update now reloads onto the new version', await p.evaluate(() => document.querySelector('meta[name=app-build]').content) === 'aaaaaaaaaaaa');
