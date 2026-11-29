@@ -190,6 +190,7 @@
     h += '<p class="st6-d">Signed in as <b>' + esc(C.email()) + '</b> · status: ' + esc(C.status()) + (C.live() ? ' · live connection on' : '') + '</p>' +
       '<div class="st6-r"><div class="m"><b>Apply updates automatically when I pause</b><i>Updates from your other device are applied in place, never while you type. Off: they wait until you tap “Apply now”.</i></div><div class="s">' + sw('auto', C.autoOn()) + '</div></div>' +
       '<div class="st6-r"><div class="m"><b>Sync now</b></div><div class="s"><button type="button" class="st6-b p" data-act="syncnow">Sync now</button></div></div>' +
+      '<div class="st6-sub">Sync check</div><div id="st6-ck"><div class="st6-r"><div class="m"><b>Is this device the same as the cloud?</b><i>Shows, for every part of the app, whether this device and the cloud agree, and why an update is waiting. Do it on the phone and on the PC.</i></div><div class="s"><button type="button" class="st6-b p" data-act="chk">Check now</button></div></div></div>' +
       '<div class="st6-sub">Hourly backup</div><div id="st6-hb"><div class="st6-note">Loading…</div></div>' +
       '<div class="st6-sub">Devices signed in</div><div id="st6-dev"><div class="st6-note">Loading…</div></div>';
     return h;
@@ -203,6 +204,19 @@
       '<div class="st6-r"><div class="m"><b>Download</b><i>The All days report as text, or the data to rebuild it.</i></div><div class="s"><button type="button" class="st6-b" data-act="hbtxt"' + (i.hasReport ? '' : ' disabled') + '>Report (.txt)</button> <button type="button" class="st6-b" data-act="hbjson"' + (i.hasData ? '' : ' disabled') + '>Data (.json)</button></div></div>' +
       (B.signedIn() ? '<div class="st6-r"><div class="m"><b>Restore from a cloud backup</b><i>Adds the days, entries and Won Deals that are missing. Nothing that is there now is removed, and this device is backed up first.</i></div><div class="s"><button type="button" class="st6-b" data-act="hblist">Show cloud backups</button></div></div><div id="st6-hbl"></div>' : '');
   }
+  // Round 68: sync check – where this device and the cloud differ
+  var CK_NAME = { dayEndReport_v6: 'Day End Report', dealsTracker_v1: 'Won Deals', crm_v1: 'CRM', followTasks_v1: 'Follow-up tasks', lostDeals_v1: 'Lost deals', tickets_v1: 'Tickets', smartText_v1: 'Smart text', deals_v1: 'Deals' };
+  var ckLast = null;
+  function drawCheck(r) {
+    var box = $('st6-ck'); if (!box) return; ckLast = r;
+    if (!r) { box.innerHTML = '<div class="st6-note">Checking…</div>'; return; }
+    if (!r.ok) { box.innerHTML = '<div class="st6-note">' + esc(r.err || r.msg || 'Could not check') + '</div><div class="st6-r"><div class="m"></div><div class="s"><button type="button" class="st6-b p" data-act="chk">Try again</button></div></div>'; return; }
+    var bad = r.rows.filter(function (x) { return !x.same; }), h = '<div class="st6-r"><div class="m"><b>' + (bad.length ? bad.length + ' part' + (bad.length === 1 ? ' differs' : 's differ') + ' from the cloud' : 'Everything on this device matches the cloud') + '</b><i>Account group <b>' + esc(r.ws) + '</b> · device <b>' + esc(r.device) + '</b> · status ' + esc(r.status) + (r.live ? ' · live connection on' : ' · live connection off') + (r.auto ? '' : ' · automatic apply is OFF') + (r.why ? '<br>An update is waiting because: <b>' + esc(r.why) + '</b>' : '') + '<br>The “Account group” code must be the same on every device. If it differs, the devices are signed in to different accounts.</i></div><div class="s"><button type="button" class="st6-b p" data-act="fixnow">Fix now</button> <button type="button" class="st6-b" data-act="chk">Check again</button> <button type="button" class="st6-b" data-act="chkcopy">Copy report</button></div></div>';
+    h += r.rows.map(function (x) { return '<div class="st6-r"><div class="m"><b>' + esc(CK_NAME[x.key] || x.key) + (x.same ? ' · same' : '') + '</b><i>' + (x.same ? esc(x.here) : 'This device: ' + esc(x.here) + ' · cloud: ' + esc(x.cloud) + '<br>' + esc(x.state)) + '</i></div></div>'; }).join('');
+    box.innerHTML = h;
+  }
+  function runCheck(fix) { drawCheck(null); (fix ? window.hubCloud.fixNow() : window.hubCloud.check()).then(drawCheck).catch(function () { drawCheck({ ok: false, err: 'Could not check' }); }); }
+  function ckText() { var r = ckLast; if (!r || !r.ok) return ''; return ['Sync check ' + new Date().toISOString(), 'group ' + r.ws + ' device ' + r.device + ' status ' + r.status + ' live ' + r.live + ' auto ' + r.auto + (r.why ? ' waiting: ' + r.why : '')].concat(r.rows.map(function (x) { return x.key + ' | ' + x.state + ' | here ' + x.here + ' | cloud ' + x.cloud + ' | v' + x.ver + ' base ' + x.base; })).join('\n'); }
   function drawBackupList() {
     var box = $('st6-hbl'); if (!box) return; box.innerHTML = '<div class="st6-note">Loading…</div>';
     window.hubCloudBackup.list().then(function (L) {
@@ -309,6 +323,9 @@
     else if (a === 'hbjson') { if (!window.hubCloudBackup.download('json')) toast('No backup yet'); }
     else if (a === 'hblist') { drawBackupList(); }
     else if (a.indexOf('hbrest|') === 0) { var hk = a.slice(7); if (confirm('Add the days, entries and Won Deals that are missing from this backup? Nothing that is there now is removed.')) window.hubCloudBackup.restore(hk).then(function (r) { if (!r.ok) return toast(r.msg); toast(r.added || r.won ? 'Restored: ' + r.added + ' entries/days and ' + r.won + ' Won Deals added – reloading' : 'Nothing was missing'); if (r.added || r.won) setTimeout(function () { location.reload(); }, 1200); }); }
+    else if (a === 'chk') { runCheck(false); }
+    else if (a === 'fixnow') { runCheck(true); }
+    else if (a === 'chkcopy') { var ct = ckText(); try { navigator.clipboard.writeText(ct).then(function () { toast('Report copied'); }, function () { toast('Could not copy'); }); } catch (x) { toast('Could not copy'); } }
     else if (a === 'syncnow') { window.hubCloud.syncNow().then(function () { toast('Synced'); paint(); }); }
     else if (a === 'rename') { var nm = window.prompt('Name this device', window.hubCloud.devices.info().name); if (nm != null) window.hubCloud.devices.rename(nm).then(drawDevices); }
     else if (a === 'rmothers') { if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to sign out all others'; return; } b.disabled = true; window.hubCloud.devices.removeOthers().then(function () { toast('Other devices signed out'); drawDevices(); }, function () { toast('Could not sign them out'); b.disabled = false; }); }

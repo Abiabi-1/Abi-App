@@ -260,7 +260,7 @@
     if (!on) { if (b) b.remove(); return; }
     if (b) return;
     b = document.createElement('div'); b.id = 'cloudBanner'; b.className = 'cl-banner';
-    b.innerHTML = '<span>An update from your other device is waiting. It applies by itself when you pause.</span><button type="button" class="cb p" id="cloudApplyNow">Apply now</button><span class="cl-small">Half-typed text in a box is kept until you add or clear it.</span>';
+    b.innerHTML = '<span>An update from your other device is waiting. It applies by itself when you pause.<b id="cloudWhy" style="display:block;font-weight:600;opacity:.8"></b></span><button type="button" class="cb p" id="cloudApplyNow">Apply now</button><span class="cl-small">Half-typed text in a box is kept until you add or clear it.</span>';
     document.body.appendChild(b);
     $('cloudApplyNow').addEventListener('click', function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; cycle(true); });
   }
@@ -408,9 +408,11 @@
     if (!plan.length) { ST.waitSince = 0; banner(false); return false; }
     var needsIdle = plan.some(function (p) { return VOLATILE.indexOf(p.k) < 0; }), full = plan.some(function (p) { return VOLATILE.indexOf(p.k) < 0 && LIVE.indexOf(p.k) < 0 && !FRAME_OF[p.k]; });
     var heavy = plan.some(function (p) { return !!FRAME_OF[p.k] || (VOLATILE.indexOf(p.k) < 0 && LIVE.indexOf(p.k) < 0); });
-    if (!ST.forced && ((autoOff() && needsIdle) || drafts() && needsIdle || (heavy && !idleEnough()) || tooBusyLoop() || (full && Date.now() < (ST.holdUntil || 0)))) {
+    var why = ST.forced ? '' : (autoOff() && needsIdle) ? 'automatic apply is switched off' : (drafts() && needsIdle) ? 'a box on this device has text in it (or a pop-up is open)' : (heavy && !idleEnough()) ? 'the app is in use' : tooBusyLoop() ? 'too many updates in one minute' : (full && Date.now() < (ST.holdUntil || 0)) ? 'waiting after a reload' : '';
+    ST.why = why;
+    if (why) {
       if (!ST.waitSince) ST.waitSince = Date.now();
-      if (Date.now() - ST.waitSince > 20000 || autoOff()) { banner(true); setStatus('pending'); }
+      if (Date.now() - ST.waitSince > 20000 || autoOff()) { banner(true); setStatus('pending'); try { var cw = $('cloudWhy'); if (cw) cw.textContent = 'Waiting because: ' + why + '.'; } catch (e) {} }
       return false;
     }
     var frames = {};
@@ -421,7 +423,7 @@
       lset(p.k, p.merged); await bput({ key: p.k, ws: ST.ws, version: p.R.version, value: p.R.value }); delete ST.needApply[p.k];
       if (FRAME_OF[p.k]) frames[FRAME_OF[p.k]] = 1;
     }
-    ST.forced = false; ST.waitSince = 0; banner(false); (ST.applyLog = ST.applyLog || []).push(Date.now());
+    ST.forced = false; ST.waitSince = 0; ST.why = ''; banner(false); (ST.applyLog = ST.applyLog || []).push(Date.now());
     window.__cloudApplying = true; setTimeout(function () { window.__cloudApplying = false; }, 2500);
     notifyHub(plan.map(function (p) { return p.k; }));
     if (full) { if (cloudReload(300)) return true; }
@@ -463,6 +465,29 @@
       if (oldN > b.entries && oldN > bestN) { if (await hbUpsert(kBest, old.value)) lset(HB_BEST_N, String(oldN)); }   // only when the data got smaller
     }
     return !!(await hbUpsert(kLatest, JSON.stringify(b)));
+  }
+  // ---------- Round 68: "Sync check" – shows exactly where this device and the cloud differ, and why an update is waiting ----------
+  function rowCnt(k, v) {
+    try { var o = JSON.parse(v); if (k === 'dayEndReport_v6') { var c = hbCount(v); return c.days + ' days · ' + c.entries + ' entries'; } if (Array.isArray(o)) return o.length + ' items'; if (o && typeof o === 'object') return Object.keys(o).length + ' items'; } catch (e) {}
+    return v == null ? 'none' : String(v).length + ' chars';
+  }
+  async function syncCheck() {
+    if (!S || !ST.ws) return { ok: false, msg: 'Not signed in' };
+    var out = { ok: true, ws: String(ST.ws).slice(0, 8), device: devId().slice(0, 6), status: ST.status, why: ST.why || '', waiting: Object.keys(ST.needApply), lastPull: ST.lastPull || 0, auto: !autoOff(), live: !!RT.on, rows: [], err: '' };
+    var rows = []; try { rows = await fetchRows(ST.ws, false); } catch (e) { out.ok = false; out.err = e.offline ? 'offline' : String(e.message || e).slice(0, 80); return out; }
+    var by = {}; rows.forEach(function (r) { by[r.key] = r; });
+    for (var i = 0; i < SYNC_KEYS.length; i++) {
+      var k = SYNC_KEYS[i], L = lget(k), R = by[k], B = await bget(k); if (L == null && !R) continue;
+      var st, same = L != null && R && sameData(L, R.value), baseOk = B && B.ws === ST.ws, mine = L != null && !(baseOk && sameData(B.value, L)), theirs = R && !(baseOk && B.version === R.version);
+      st = same ? 'same' : !R ? 'only on this device (not sent yet)' : L == null ? 'only in the cloud (not here yet)' : mine && theirs ? 'both changed' : mine ? 'this device has changes not sent' : theirs ? 'the cloud has changes not applied here' : 'differs';
+      out.rows.push({ key: k, state: st, same: !!same, here: rowCnt(k, L), cloud: R ? rowCnt(k, R.value) : 'none', ver: R ? R.version : null, base: baseOk ? B.version : null });
+    }
+    return out;
+  }
+  async function fixNow() {   // send what this device has, bring in what the cloud has (nothing is removed on either side), apply it now
+    ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; ST.fullPull = true; ST.lastPull = 0;
+    await cycle(true); ST.forced = true; await cycle(true); ST.forced = false;
+    return syncCheck();
   }
   var hbBusy = false;
   async function hbRun(force) {
@@ -577,11 +602,16 @@
     var R = await fetchRow(ST.ws, k); if (R) ST.needApply[k] = R;     // somebody else saved first: merge below
   }
   async function pullAll() {
+    if (ST.fullPull) {   // Round 68 "Fix now": compare every row's content, not just its version number
+      ST.fullPull = false; var all = await fetchRows(ST.ws, false);
+      for (var j = 0; j < all.length; j++) { var q = all[j]; if (SYNC_KEYS.indexOf(q.key) < 0) continue; var Lq = lget(q.key); if (Lq == null || !sameData(Lq, q.value)) ST.needApply[q.key] = q; else { var Bq = await bget(q.key); if (!Bq || Bq.ws !== ST.ws || Bq.version !== q.version) await bput({ key: q.key, ws: ST.ws, version: q.version, value: q.value }); } }
+      ST.lastPull = Date.now(); return;
+    }
     var rows = await fetchRows(ST.ws, true);
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i]; if (SYNC_KEYS.indexOf(r.key) < 0) continue;
       var B = await bget(r.key);
-      if (!B || B.ws !== ST.ws || r.version > B.version) { var R = await fetchRow(ST.ws, r.key); if (R) ST.needApply[r.key] = R; }
+      if (!B || B.ws !== ST.ws || r.version !== B.version) { var R = await fetchRow(ST.ws, r.key); if (R) ST.needApply[r.key] = R; }   // Round 68: !== (was >): a row that was re-created in the cloud has a LOWER version and was never pulled again
     }
     ST.lastPull = Date.now();
   }
@@ -743,7 +773,7 @@
     pill();
     window.hubCloudBackup = { run: hbRun, info: hbInfo, download: hbDownload, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
     hbStart();
-    window.hubCloud = { devices: { id: devId, info: devInfo, list: dvList, remove: dvRemove, removeOthers: dvRemoveOthers, rename: dvRename, supported: function () { return DV.ok !== false; }, beat: dvBeat }, setAuto: function (on) { if (on) ldel('hub_cloud_auto'); else lset('hub_cloud_auto', '0'); }, autoOn: function () { return !autoOff(); }, signedIn: function () { return !!S; }, email: function () { return S && S.user ? S.user.email : ''; }, applyNow: function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; return cycle(true); }, live: function () { return RT.on; }, syncNow: function () { return cycle(true); }, status: function () { return ST.status; }, pending: function () { return ST.pendN || 0; }, signOut: signOut, mergeStr: mergeStr, debug: function () { return { busy: ST.busy, busyFor: ST.busy ? Date.now() - (ST.busyAt || 0) : 0, needApply: Object.keys(ST.needApply), status: ST.status, loops: ST.loops, hist: ST.hist || [] }; } };
+    window.hubCloud = { devices: { id: devId, info: devInfo, list: dvList, remove: dvRemove, removeOthers: dvRemoveOthers, rename: dvRename, supported: function () { return DV.ok !== false; }, beat: dvBeat }, setAuto: function (on) { if (on) ldel('hub_cloud_auto'); else lset('hub_cloud_auto', '0'); }, autoOn: function () { return !autoOff(); }, signedIn: function () { return !!S; }, email: function () { return S && S.user ? S.user.email : ''; }, applyNow: function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; return cycle(true); }, live: function () { return RT.on; }, syncNow: function () { return cycle(true); }, check: syncCheck, fixNow: fixNow, status: function () { return ST.status; }, pending: function () { return ST.pendN || 0; }, signOut: signOut, mergeStr: mergeStr, debug: function () { return { busy: ST.busy, busyFor: ST.busy ? Date.now() - (ST.busyAt || 0) : 0, needApply: Object.keys(ST.needApply), status: ST.status, loops: ST.loops, hist: ST.hist || [] }; } };
     // password-reset link from the email (Supabase puts the tokens in the address after #)
     var hp = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
     if (hp.get('type') === 'recovery' && hp.get('access_token')) {
