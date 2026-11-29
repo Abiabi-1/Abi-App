@@ -33,3 +33,8 @@ Owner wants the top nav bar look on most buttons: borderless, glow on hover, glo
 
 ## Round 86
 - One card design: title, one info line, chips, ⋯ menu, side panel (drawer on PC, bottom sheet ≤ 820 px). `style-23-r86.css`.
+
+## Round 87
+- Scroll bars: the glow bar is `::-webkit-scrollbar` styling (style-15-glass). In Chrome ANY `scrollbar-width` other than `auto` (or `none` to hide) turns it off and shows the plain bar. R85 had set `thin` on sideways rows; fixed. `r87.test` audits every scroller.
+- Number boxes: native spinners hidden; `#r87Step` pill (script-79) floats under the box (above on touch); copy float hidden on number boxes < 120 px.
+

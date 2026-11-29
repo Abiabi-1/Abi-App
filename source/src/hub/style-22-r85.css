@@ -63,7 +63,9 @@ html[data-theme=light] :is(#dashView,#analyticsView,#dealsView,#lostView,#ticket
 html[data-theme=light] :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(input,select,textarea):not(#r85z):focus{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.55),0 0 0 3px rgba(var(--accent-rgb),.15)!important}
 
 /* 9. glow scroll bars on sideways scrollers too (thin) */
-:is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles){scrollbar-width:thin!important}
+/* Round 87: 'auto' – any other value switches the glow bar off and shows the plain browser bar (this rule said 'thin' in Round 85) */
+:is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles){scrollbar-width:auto!important}
+@supports (-moz-appearance:none){:is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles){scrollbar-width:thin!important}}
 :is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles)::-webkit-scrollbar{display:block!important;height:6px!important}
 :is(.tk-dcs,.tt-row,.stt52,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row){padding-bottom:6px!important}
 

@@ -576,3 +576,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Dashboard: What's next, Saturday check-in, hold-and-drag tiles. Settings Overview (5 cards), backup health, Pick items… restore, text size Large, offline dot.
 - Day End: copy preview + ✓ Sent. Won Deals: monthly chart + ⋯ menu. Tickets: due glow, close with a note.
 - Audit fixes: one deal per name+link, lost deals once per deal, no phone numbers copied into tasks. Not done: faster start (measured: ≤ 14 % possible, risky).
+
+## Round 87 – Glow scroll bars everywhere, themed number boxes (see FEATURES_V87_SCROLLBARS_NUMBER_BOXES.md)
+- Fixed my Round 85 mistake: `scrollbar-width: thin` on sideways scrollers switched the glow bar off (plain browser bar on the Deals / Tickets boards, type tabs, HR tabs, segment rows). Back to `auto`; an audit test checks every scroller in every section and pop-up.
+- Number boxes: browser up/down arrows hidden everywhere; themed − / + pill under (phone: above) the box, hold to repeat, never covers the box; copy button not drawn on number boxes under 120 px. Check boxes / sliders use the app colour. Browser-drawn pop-ups (drop-down lists, calendar, keyboard) cannot be styled.

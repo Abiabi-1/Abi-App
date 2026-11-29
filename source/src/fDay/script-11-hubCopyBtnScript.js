@@ -28,9 +28,9 @@
   function place() {
     if (!cur || !document.documentElement.contains(cur)) { hide(); return; }
     var r = cur.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    if (r.width < 50 || r.height < 14 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) { hide(); return; }
+    if (r.width < 50 || r.height < 14 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw || (cur.tagName === 'INPUT' && cur.type === 'number' && r.width < 120)) { hide(); return; }   // Round 87: on a narrow number box the copy button would cover the number
     btn.style.display = 'flex';
-    var pad = (cur.tagName === 'INPUT' && cur.type === 'number') ? 22 : 0;
+    var pad = 0;   // Round 87: the browser's own up/down arrows are hidden now
     var x = Math.min(r.right - 24 - 5 - pad, vw - 26);
     var y = isArea(cur) ? r.top + 5 : r.top + (r.height - 24) / 2;
     btn.style.left = Math.max(2, x) + 'px'; btn.style.top = Math.max(2, y) + 'px';

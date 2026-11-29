@@ -1,0 +1,15 @@
+/* ===== Round 87: number boxes without the browser's up/down arrows; a themed − / + pill under the box instead (see FEATURES_V87_SCROLLBARS_NUMBER_BOXES.md) ===== */
+html{accent-color:var(--t1,#e12a39)}
+html[data-theme=light]{accent-color:var(--accent,#3b6fe0)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0;display:none}
+#r87Step{position:fixed;z-index:2147483200;display:none;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#0d0d10;border:1px solid rgba(var(--t1-rgb,225,42,57),.45);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 16px rgba(var(--t1-rgb,225,42,57),.3);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#r87Step.on{display:flex}
+#r87Step button{width:34px;height:30px;min-width:0;min-height:0;padding:0;border:0;border-radius:999px;background:transparent;color:#f2f2f4;font:700 1.15rem/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;transition:background .15s,color .15s}
+#r87Step button:is(:hover,:active){background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),rgba(var(--t1-rgb,225,42,57),0) 100%);color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.8)}
+#r87Step i{width:1px;height:16px;background:rgba(255,255,255,.14)}
+@media (pointer:coarse){#r87Step button{width:46px;height:42px}}
+html[data-theme=light] #r87Step{background:#fff;border-color:rgba(var(--accent-rgb,59,111,224),.4);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+html[data-theme=light] #r87Step button{color:#17171a}
+html[data-theme=light] #r87Step button:is(:hover,:active){background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--accent-rgb,59,111,224),.22),rgba(var(--accent-rgb,59,111,224),0) 100%);color:var(--accent,#3b6fe0);text-shadow:none}
+html[data-theme=light] #r87Step i{background:rgba(0,0,0,.12)}
