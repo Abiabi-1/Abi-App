@@ -510,3 +510,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 69 – The app notices a newer version (see FEATURES_V69_APP_UPDATES_ITSELF.md)
 - Build stamp in the page; an open app checks the site (after 8 s, on return, every 10 min) and shows "A new version of the app is ready. [Update now]". `sw.js` (dayend-v5) always asks the site for the newest page.
+
+## Round 69b – Vercel
+- `vercel.json` at the root: the site is plain files (no build). In the Vercel project the Root Directory must be empty (it was `app`, a folder of the old rebuild that no longer exists, so every Vercel deploy failed).
