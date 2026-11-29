@@ -23,12 +23,19 @@
         "source": "github",
         "repo": "AgriciDaniel/claude-obsidian"
       }
+    },
+    "superpowers-dev": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers"
+      }
     }
   },
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "graphify@graphify": true,
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
-    "claude-obsidian@agricidaniel-claude-obsidian": true
+    "claude-obsidian@agricidaniel-claude-obsidian": true,
+    "superpowers@superpowers-dev": true
   }
 }

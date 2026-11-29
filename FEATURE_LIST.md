@@ -535,3 +535,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 76 – Claude Obsidian plugin (project-level)
 - `.claude/settings.json` adds the Claude Obsidian marketplace (github.com/AgriciDaniel/claude-obsidian, MIT) and enables `claude-obsidian@agricidaniel-claude-obsidian` (v3.0.1). Its two hooks are silent unless an Obsidian vault is configured; no network in the core. Tested: marketplace added, plugin installed and enabled in a clean test home. No change to the app.
+
+## Round 77 – Superpowers plugin (project-level)
+- `.claude/settings.json` adds the Superpowers marketplace (github.com/obra/superpowers, MIT) and enables `superpowers@superpowers-dev` (v7.0.2): 15 skills (brainstorming, planning, test-first, debugging, code review, verification…) and one start-up hook that loads its intro skill; no network. Tested: marketplace added, plugin installed and enabled in a clean test home. `CLAUDE.md` says the owner's rules win over its "brainstorm / ask first" habit. No change to the app.
