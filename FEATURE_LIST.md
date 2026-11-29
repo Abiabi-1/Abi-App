@@ -526,3 +526,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 73 – Graphify plugin (project-level)
 - `.claude/settings.json` also adds the Graphify marketplace (github.com/Graphify-Labs/graphify, Apache-2.0) and enables `graphify@graphify`. Its hooks and local MCP server run through `uvx` (package `graphifyy` 0.9.123 from PyPI). No change to the app. Remove: delete the two `graphify` lines in `.claude/settings.json`, or `/plugin remove graphify`.
+
+## Round 74 – Graphify map of the repository
+- `graphify-out/graph.json` + `GRAPH_REPORT.md`: code map of the project (3845 nodes, 9184 edges, 160 communities; code only, built offline, no LLM). `.graphifyignore` leaves out the generated root build files. Refresh after code changes: `graphify update .`.

@@ -1,0 +1,7 @@
+# generated single-file build and installable-app files (the same code is in source/src)
+/index.html
+/sw.js
+/manifest.webmanifest
+*.zip
+node_modules/
+docs/rebuild-history/
