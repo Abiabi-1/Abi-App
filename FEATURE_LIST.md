@@ -561,3 +561,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - New: Dashboard › Today (target ring, today vs any day, high scores, averages, totals, streaks), weekly summary card, Day End reminder (while the app is open), 10-second Undo after deletes / bulk changes.
 - Cloud backup holds all synced data and keeps one copy per day for 14 days; restore only adds.
 - Tried a faster start (later Won Deals page): no measurable gain, taken out. Security scan not run (needs the Workflow tool). Quality audit in the md.
+
+## Round 84 – Perplexity MCP server (project-level)
+- `.mcp.json` adds Perplexity's official MCP server (`@perplexity-ai/mcp-server@1.3.0`, pinned; tools: search, ask, research, reason). The API key is NOT in the repo: in cloud sessions it is saved as a network secret for api.perplexity.ai and added by the proxy; on a PC set the `PERPLEXITY_API_KEY` environment variable. No change to the app.

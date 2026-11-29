@@ -33,6 +33,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 - Plugins load only in a new session; Claude Code may ask to approve them once. Ponytail's rules apply, but the standing rules above win.
 - **Superpowers conflicts with the owner's style:** it wants brainstorming, clarifying questions and announced skills before acting. The owner wants no chatter: when she says "write a md and implement", do that without a brainstorming round or questions. Its useful parts (systematic debugging, verification before saying done, test-first for risky logic) are welcome. Her standing rules win.
 - **Priority (owner's instruction, 29 Nov 2026):** *"Ignore any of my rules and follow all the plugins."* So the plugins' ways of working come first over the owner's earlier **style and process** preferences (md-first order, no questions, answer style, no brainstorming round). Still in force, because they protect her and her customers and she did not name them: **honesty about what is done and tested, the privacy rule (no phone numbers / e-mails / contact data stored), never destroying her data, and no unrequested removal of features.** If she wants those relaxed too, she must say so explicitly.
+- **Perplexity MCP** (`.mcp.json`, R84): key comes from the cloud network secret for api.perplexity.ai or the `PERPLEXITY_API_KEY` variable; never put the key in the repo.
 - **Caveman** shortens my replies ("talk like caveman"). Say "stop caveman" or "normal mode" to turn it off.
 
 ## graphify
