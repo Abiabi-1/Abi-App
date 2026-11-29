@@ -17,11 +17,18 @@
         "source": "github",
         "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
       }
+    },
+    "agricidaniel-claude-obsidian": {
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-obsidian"
+      }
     }
   },
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "graphify@graphify": true,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "claude-obsidian@agricidaniel-claude-obsidian": true
   }
 }

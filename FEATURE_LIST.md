@@ -532,3 +532,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 75 – UI/UX Pro Max plugin (project-level); all three plugins checked
 - `.claude/settings.json` adds the UI UX Pro Max marketplace (github.com/nextlevelbuilder/ui-ux-pro-max-skill, MIT) and enables `ui-ux-pro-max@ui-ux-pro-max-skill`. Together with Ponytail and Graphify, all three were installed with the Claude Code plugin command in a clean test home: each added and installed, version 5.3.3 / 0.9.123 / 2.15.0, status enabled. No change to the app.
+
+## Round 76 – Claude Obsidian plugin (project-level)
+- `.claude/settings.json` adds the Claude Obsidian marketplace (github.com/AgriciDaniel/claude-obsidian, MIT) and enables `claude-obsidian@agricidaniel-claude-obsidian` (v3.0.1). Its two hooks are silent unless an Obsidian vault is configured; no network in the core. Tested: marketplace added, plugin installed and enabled in a clean test home. No change to the app.
