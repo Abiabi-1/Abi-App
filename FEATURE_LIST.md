@@ -520,3 +520,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 71 – Soft moon-glow scroll bars (see FEATURES_V71_SOFT_MOON_GLOW_SCROLLBARS.md)
 - Scroll bars: 14 px, faint radial glow in the secondary colour with no hard edge (like the active-tab glow); hover/drag a little stronger.
+
+## Round 72 – Ponytail plugin (project-level)
+- `.claude/settings.json` adds the public Ponytail marketplace (github.com/DietrichGebert/ponytail, MIT) and enables `ponytail@ponytail` for Claude Code sessions in this repository. No change to the app. Remove: delete `.claude/settings.json`, or run `/plugin remove ponytail`.
