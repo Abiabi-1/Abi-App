@@ -27,3 +27,5 @@ Deployed: yes (root files rebuilt, `main` updated). Tested only in a test browse
 **4. Other plain browser controls – partly.** Check boxes, radio buttons and sliders now use the app colour (`accent-color`). Date / time boxes were already dark-themed. **Not possible to style (drawn by the browser):** the open list of a drop-down (`<select>`), the calendar pop-up of a date box, the colour picker window, and the phone's on-screen keyboard. Nothing else plain was found in the audit.
 
 The two embedded pages have no number boxes of their own today (their price boxes are text boxes with a number keypad); the pill is installed there anyway for any that appear.
+
+Tests on the final build: r87 (20 checks), r86, r83, check, hourly, sync2, session, appupdate all ok; fuzz seed 1 ok; sync only the known baseline failure (fix 4). r85 failed 2 checks once while another job was running and passed on two reruns (timing).
