@@ -186,12 +186,29 @@
   function ago(t) { var m = Math.floor((Date.now() - new Date(t).getTime()) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var h = Math.floor(m / 60); if (h < 24) return h + ' h ago'; return Math.floor(h / 24) + ' d ago'; }
   function secSync() {
     var C = window.hubCloud, h = '<h4>Sync & devices</h4>';
-    if (!C || !C.signedIn()) return h + '<p class="st6-d">You are not signed in to the cloud on this device. Use the cloud pill at the top to sign in.</p>';
+    if (!C || !C.signedIn()) return h + '<p class="st6-d">You are not signed in to the cloud on this device. Use the cloud pill at the top to sign in.</p><div class="st6-sub">Hourly backup</div><div id="st6-hb"><div class="st6-note">Loading…</div></div>';
     h += '<p class="st6-d">Signed in as <b>' + esc(C.email()) + '</b> · status: ' + esc(C.status()) + (C.live() ? ' · live connection on' : '') + '</p>' +
       '<div class="st6-r"><div class="m"><b>Apply updates automatically when I pause</b><i>Updates from your other device are applied in place, never while you type. Off: they wait until you tap “Apply now”.</i></div><div class="s">' + sw('auto', C.autoOn()) + '</div></div>' +
       '<div class="st6-r"><div class="m"><b>Sync now</b></div><div class="s"><button type="button" class="st6-b p" data-act="syncnow">Sync now</button></div></div>' +
+      '<div class="st6-sub">Hourly backup</div><div id="st6-hb"><div class="st6-note">Loading…</div></div>' +
       '<div class="st6-sub">Devices signed in</div><div id="st6-dev"><div class="st6-note">Loading…</div></div>';
     return h;
+  }
+  // Round 67: the hourly backup of the All days report (this device + cloud), download and restore
+  function hbWhen(t) { if (!t) return 'not yet'; var d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+  function drawBackup() {
+    var box = $('st6-hb'); if (!box) return; var B = window.hubCloudBackup; if (!B) { box.innerHTML = '<div class="st6-note">Not available.</div>'; return; }
+    var i = B.info(), cloud = B.signedIn() ? (i.cloudOk ? 'saved in the cloud' : (i.cloudErr ? 'cloud: ' + esc(i.cloudErr) : 'cloud: waiting')) : 'cloud: sign in to keep a copy in the cloud too';
+    box.innerHTML = '<div class="st6-r"><div class="m"><b>The All days report is saved every hour</b><i>Last backup: <b>' + esc(hbWhen(i.at)) + '</b> · ' + i.days + ' days · ' + i.entries + ' entries · on this device · ' + cloud + '. Each backup replaces the one before, so it never fills up. The cloud also keeps the fullest copy that was replaced.</i></div><div class="s"><button type="button" class="st6-b p" data-act="hbnow">Back up now</button></div></div>' +
+      '<div class="st6-r"><div class="m"><b>Download</b><i>The All days report as text, or the data to rebuild it.</i></div><div class="s"><button type="button" class="st6-b" data-act="hbtxt"' + (i.hasReport ? '' : ' disabled') + '>Report (.txt)</button> <button type="button" class="st6-b" data-act="hbjson"' + (i.hasData ? '' : ' disabled') + '>Data (.json)</button></div></div>' +
+      (B.signedIn() ? '<div class="st6-r"><div class="m"><b>Restore from a cloud backup</b><i>Adds the days, entries and Won Deals that are missing. Nothing that is there now is removed, and this device is backed up first.</i></div><div class="s"><button type="button" class="st6-b" data-act="hblist">Show cloud backups</button></div></div><div id="st6-hbl"></div>' : '');
+  }
+  function drawBackupList() {
+    var box = $('st6-hbl'); if (!box) return; box.innerHTML = '<div class="st6-note">Loading…</div>';
+    window.hubCloudBackup.list().then(function (L) {
+      box = $('st6-hbl'); if (!box) return;
+      box.innerHTML = L.length ? L.map(function (x, n) { return '<div class="st6-r"><div class="m"><b>' + (x.best ? 'Fullest copy' : 'Latest') + (x.mine ? '' : ' · other device') + (x.name ? ' · ' + esc(x.name) : '') + '</b><i>' + esc(hbWhen(x.at)) + ' · ' + x.days + ' days · ' + x.entries + ' entries' + (x.hasData ? '' : ' · report only') + '</i></div><div class="s"><button type="button" class="st6-b' + (x.hasData ? '' : '" disabled="disabled') + '" data-act="hbrest|' + esc(x.key) + '">Restore missing</button></div></div>'; }).join('') : '<div class="st6-note">No cloud backup yet. The first one is made within an hour (or press Back up now).</div>';
+    }).catch(function () { box = $('st6-hbl'); if (box) box.innerHTML = '<div class="st6-note">Could not read the cloud backups (offline?).</div>'; });
   }
   function drawDevices() {
     var box = $('st6-dev'); if (!box) return; var C = window.hubCloud; if (!C) return;
@@ -264,7 +281,7 @@
     if (!api || !api.el.parentNode) return; var main = api.body.querySelector('.st6-main'); if (!main) return;
     var keep = main.scrollTop; main.innerHTML = DRAW[cur]();
     api.body.querySelectorAll('.st6-nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === cur); });
-    if (cur === 'sync') drawDevices();
+    if (cur === 'sync') { drawBackup(); drawDevices(); }
     if (focusKey) { var t = main.querySelector('#st6-' + focusKey); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); focusKey = ''; } else main.scrollTop = keep;
   }
   function openSettings(sec, focus) {
@@ -287,6 +304,11 @@
     var a = b.getAttribute('data-act'); if (!a) return; var ap = a.split('|');
     if (a === 'qareset') { window.hubQaCfg.reset(); paint(); toast('Quick Add reset'); }
     else if (a === 'hlrun') { var hn = 0; try { hn = window.hubLinkTasks.run(); } catch (x) {} toast(hn ? hn + ' task' + (hn === 1 ? '' : 's') + ' made' : 'Every deal already has a link or a task'); }
+    else if (a === 'hbnow') { toast('Backing up…'); window.hubCloudBackup.run(true).then(function (r) { toast(r ? (r.cloud ? 'Backed up (device + cloud)' : 'Backed up on this device' + (r.err ? ' · cloud: ' + r.err : '')) : 'Nothing to back up'); drawBackup(); }); }
+    else if (a === 'hbtxt') { if (!window.hubCloudBackup.download('txt')) toast('No backup yet'); }
+    else if (a === 'hbjson') { if (!window.hubCloudBackup.download('json')) toast('No backup yet'); }
+    else if (a === 'hblist') { drawBackupList(); }
+    else if (a.indexOf('hbrest|') === 0) { var hk = a.slice(7); if (confirm('Add the days, entries and Won Deals that are missing from this backup? Nothing that is there now is removed.')) window.hubCloudBackup.restore(hk).then(function (r) { if (!r.ok) return toast(r.msg); toast(r.added || r.won ? 'Restored: ' + r.added + ' entries/days and ' + r.won + ' Won Deals added – reloading' : 'Nothing was missing'); if (r.added || r.won) setTimeout(function () { location.reload(); }, 1200); }); }
     else if (a === 'syncnow') { window.hubCloud.syncNow().then(function () { toast('Synced'); paint(); }); }
     else if (a === 'rename') { var nm = window.prompt('Name this device', window.hubCloud.devices.info().name); if (nm != null) window.hubCloud.devices.rename(nm).then(drawDevices); }
     else if (a === 'rmothers') { if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to sign out all others'; return; } b.disabled = true; window.hubCloud.devices.removeOthers().then(function () { toast('Other devices signed out'); drawDevices(); }, function () { toast('Could not sign them out'); b.disabled = false; }); }

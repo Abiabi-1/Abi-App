@@ -80,7 +80,7 @@
   function autoBackup() {
     try {
       var today = ymd(new Date()), A = JSON.parse(ls.g('hub_autobk_v1') || '[]'); if (A.length && A[0].day === today) return;
-      var data = {}, size = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k === 'hub_autobk_v1' || k === 'hub_slip_img_v1' || !/^(dayEndReport_|dealsTracker_|followTasks_|crm_|tickets_|rules_|tools_|smartText_|hub_)/.test(k)) continue; var v = localStorage.getItem(k); size += v.length; data[k] = v; }
+      var data = {}, size = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k === 'hub_autobk_v1' || k === 'hub_hourly_v1' || k === 'hub_slip_img_v1' || !/^(dayEndReport_|dealsTracker_|followTasks_|crm_|tickets_|rules_|tools_|smartText_|hub_)/.test(k)) continue; var v = localStorage.getItem(k); size += v.length; data[k] = v; }
       if (size > 900000) return; A.unshift({ day: today, ts: Date.now(), data: data }); A = A.slice(0, 3);
       while (A.length && !ls.s('hub_autobk_v1', JSON.stringify(A))) A.pop();
     } catch (e) {}

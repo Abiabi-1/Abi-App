@@ -497,3 +497,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - The repository is the app in the zip (byte-identical source in `source/`). The rebuild and Rounds 64/65 are on the branch `backup-before-round66`; their mds are in `docs/rebuild-history/`.
 - Phone bottom bar = copy of the top bar (separate style block, phone only). PC unchanged (0 pixel difference).
 - Sync: live connection refreshed token + reconnect on wake, safety record in localStorage, small saves finish while the app closes.
+
+## Round 67 – Sync data-loss fix; hourly All days backup (see FEATURES_V67_SYNC_DATA_LOSS_FIX_AND_HOURLY_BACKUP.md)
+- Sync: "Use the cloud data" no longer throws away this device's unsent data (both choices keep everything); a deleted day stays deleted in the merge; safety record of the last synced version; guard backup before an update would shrink the Day End; live connection token refresh; versions raised on every save.
+- A device that was only opened (just the built-in starter days) is treated as empty when it first connects.
+- Hourly backup: every hour the All days report + the data to rebuild it is saved on the device and in ONE replaced cloud row per device (plus a "fullest copy" row kept only when data shrinks). Settings → Sync & devices → Hourly backup: back up now, download .txt/.json, restore from a cloud backup (adds only what is missing). Normal sync never downloads these rows.
+- Tests: `source/tests/node/fuzz.test.cjs` (random two-device stress), `hourly.test.cjs`.

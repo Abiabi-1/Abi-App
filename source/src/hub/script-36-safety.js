@@ -4,7 +4,7 @@
   var KS = 'hub_snaps', KEEP = 6, MAXB = 700000;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m, undo) { try { if (undo) { var t = document.createElement('div'); t.className = 'sf-toast'; t.innerHTML = '<span>' + esc(m) + '</span><button type="button">Undo</button>'; document.body.appendChild(t); var k = setTimeout(function () { t.remove(); }, 15000); t.querySelector('button').addEventListener('click', function () { clearTimeout(k); t.remove(); undo(); }); } else window.hubLib.toast(m); } catch (e) {} }
-  function skip(k) { return k === KS || k === 'hub_hr_files' || k === 'hub_synced_v1' || /^cloud_|^sb-|supabase|hub_palette|hub_calm|quickAdd_/.test(k); }
+  function skip(k) { return k === KS || k === 'hub_hourly_v1' || k === 'hub_hr_files' || k === 'hub_synced_v1' || /^cloud_|^sb-|supabase|hub_palette|hub_calm|quickAdd_/.test(k); }
   function dump() { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!skip(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
   function list() { try { var v = JSON.parse(localStorage.getItem(KS)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function put(L) { try { localStorage.setItem(KS, JSON.stringify(L)); return true; } catch (e) { return false; } }

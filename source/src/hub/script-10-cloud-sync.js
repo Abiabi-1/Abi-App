@@ -13,6 +13,7 @@
   else { var sv = cfgGet(); if (sv) CFG = Object.assign({}, CFG || {}, sv); }
   // Round 51: the project address + public (publishable) key are built in, so a new device only asks for e-mail and password. Anything in config.js or saved on the device still wins.
   if (CFG && CFG.disabled === true) return;   // (used only by the test copy of the app: dist/config.js)
+  var HB_PREFIX = 'hourly_alldays_';
   var BUILTIN = { url: 'https://xlogoqrnnqhxeuufpeqc.supabase.co', anonKey: 'sb_publishable_IEZqyzKEzsOtLq23KvMt3w_3r-gZ0Ke' };
   if (!CFG || !CFG.url || !CFG.anonKey) CFG = Object.assign({}, BUILTIN);
   if (!CFG || !CFG.url || !CFG.anonKey) { setupOnly(); return; }
@@ -87,6 +88,7 @@
   function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
   function idOf(x) { return isObj(x) && x.id != null && typeof x.id !== 'object' ? String(x.id) : null; }
+  function isCont(x) { return x !== null && typeof x === 'object'; }
   function allIds(a) { var seen = {}; for (var i = 0; i < a.length; i++) { var d = idOf(a[i]); if (d === null || seen[d]) return false; seen[d] = 1; } return true; }
   function merge3(b, l, r, path, cf) {
     if (eq(l, r)) return l;
@@ -98,8 +100,12 @@
       Object.keys(ks).forEach(function (k) {
         var hl = k in l, hr = k in r, hb = k in bb;
         if (hl && hr) out[k] = merge3(bb[k], l[k], r[k], path + '/' + k, cf);
-        else if (hl) { if (!(hb && eq(l[k], bb[k]))) out[k] = l[k]; }          // gone in the cloud: drop it only if we did not change it
-        else if (hr) { if (!(hb && eq(r[k], bb[k]))) out[k] = r[k]; }          // gone here: drop it only if the cloud did not change it
+        // Round 67 (sync fix): when one side no longer has a whole day / list (the Day End drops a day with no entries left) and
+        // the other side changed something small in it (a shift time, one new entry), the whole thing used to be kept – and
+        // every entry the first side had deleted came back. Now the part that was removed stays removed: the changed side is
+        // merged against "nothing", so only what it really added or changed survives.
+        else if (hl) { if (!(hb && eq(l[k], bb[k]))) out[k] = (hb && isCont(l[k]) && isCont(bb[k])) ? merge3(bb[k], l[k], Array.isArray(l[k]) ? [] : {}, path + '/' + k, cf) : l[k]; }          // gone in the cloud: drop it only if we did not change it
+        else if (hr) { if (!(hb && eq(r[k], bb[k]))) out[k] = (hb && isCont(r[k]) && isCont(bb[k])) ? merge3(bb[k], Array.isArray(r[k]) ? [] : {}, r[k], path + '/' + k, cf) : r[k]; }          // gone here: drop it only if the cloud did not change it
       });
       return out;
     }
@@ -210,14 +216,14 @@
 
   // ---------- rows ----------
   var enc = encodeURIComponent;
-  async function fetchRows(ws, light) { return (await http('/rest/v1/kv?workspace_id=eq.' + ws + '&select=' + (light ? 'key,version' : 'key,value,version'))) || []; }
+  async function fetchRows(ws, light) { return (await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=not.like.' + HB_PREFIX + '*&select=' + (light ? 'key,version' : 'key,value,version'))) || []; }
   async function fetchRow(ws, key) { var a = await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=eq.' + enc(key) + '&select=key,value,version'); return (a && a[0]) || null; }
   async function insertRow(ws, key, value) {
     try { var a = await http('/rest/v1/kv', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { workspace_id: ws, key: key, value: value } }); return (a && a[0]) || null; }
     catch (e) { if (e.status === 409) return null; throw e; }
   }
   async function updateRow(ws, key, value, ver) {
-    var a = await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=eq.' + enc(key) + '&version=eq.' + ver, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: { value: value } });
+    var a = await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=eq.' + enc(key) + '&version=eq.' + ver, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: { value: value, version: (+ver || 0) + 1 } });   // Round 67: the version is raised here too, so two devices saving at once are noticed even if the cloud's own counter is missing
     return (a && a[0]) || null;
   }
 
@@ -347,7 +353,7 @@
     return new Promise(function (res) {
       var o = document.createElement('div'); o.className = 'cl-login'; o.id = 'cloudChoice';
       o.innerHTML = '<div class="cl-card"><h2>Your cloud already has data</h2><p class="cl-sub">This device also has saved data, and the two are different. What should happen?</p>' +
-        '<button type="button" class="cb p cl-go" data-c="cloud">Use the cloud data (recommended for a new device)</button>' +
+        '<button type="button" class="cb p cl-go" data-c="cloud">Use the cloud data (recommended for a new device) – anything only on this device is kept too</button>' +
         '<button type="button" class="cb cl-go" data-c="merge">Combine both</button>' +
         '<button type="button" class="cb cl-go" data-c="cancel">Cancel and sign out</button>' +
         '<p class="cl-small">A backup of this device\'s data is downloaded first, so nothing is lost.</p></div>';
@@ -409,7 +415,10 @@
     }
     var frames = {};
     for (i = 0; i < plan.length; i++) {
-      var p = plan[i]; logConflicts(p.k, p.cf); lset(p.k, p.merged); await bput({ key: p.k, ws: ST.ws, version: p.R.version, value: p.R.value }); delete ST.needApply[p.k];
+      var p = plan[i]; logConflicts(p.k, p.cf);
+      // Round 67: if an update from the cloud would leave this device with FEWER Day End entries, this device's current data is backed up first (the backup keeps the fullest copy)
+      if (p.k === 'dayEndReport_v6') { try { if (hbCount(p.merged).entries < hbCount(lget(p.k)).entries) await hbRun(true); } catch (e) {} }
+      lset(p.k, p.merged); await bput({ key: p.k, ws: ST.ws, version: p.R.version, value: p.R.value }); delete ST.needApply[p.k];
       if (FRAME_OF[p.k]) frames[FRAME_OF[p.k]] = 1;
     }
     ST.forced = false; ST.waitSince = 0; banner(false); (ST.applyLog = ST.applyLog || []).push(Date.now());
@@ -419,6 +428,105 @@
     Object.keys(frames).forEach(reloadFrame);
     return false;
   }
+
+  // ---------- Round 67: hourly backup (the "All days" report + the data to rebuild it), replaced every hour ----------
+  // Saved on this device and in the cloud (one row per device that is replaced in place, so it never grows), plus one extra
+  // row that keeps the FULLEST copy that was replaced – so if the data ever shrinks, the full copy is still there.
+  var HB_LS = 'hub_hourly_v1', HB_AT = 'hub_hourly_at', HB_BEST_N = 'hub_hourly_bestn', HB_EVERY = 3600e3;
+  function hbCount(daysJson) {
+    var n = 0, d = 0; try { var o = JSON.parse(daysJson || 'null') || {}; var ds = o.days || {}; Object.keys(ds).forEach(function (k) { var c = 0, hs = (ds[k] && ds[k].hours) || {}; Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) { c += ((hs[h] || {})[sk] || []).length; }); }); if (c) { d++; n += c; } }); } catch (e) {}
+    return { days: d, entries: n };
+  }
+  function hbReportText() {
+    try { var f = $('fDay'), w = f && f.contentWindow; if (w) { var t = w.eval("(function(){var m=periodMode;periodMode='all';try{return periodReportText()}finally{periodMode=m}})()"); if (t && String(t).length > 20) return String(t); } } catch (e) {}
+    return '';
+  }
+  function hbMake() {
+    var dj = lget('dayEndReport_v6'), wj = lget('dealsTracker_v1'), c = hbCount(dj), text = hbReportText();
+    return { v: 1, at: new Date().toISOString(), device: devId(), name: lget('hub_device_name') || '', days: c.days, entries: c.entries, text: text, data: { dayEndReport_v6: dj, dealsTracker_v1: wj } };
+  }
+  function hbSaveLocal(b) {
+    var s = JSON.stringify(b); if (lset(HB_LS, s)) return true;
+    b = { v: b.v, at: b.at, device: b.device, name: b.name, days: b.days, entries: b.entries, text: b.text, data: null }; return lset(HB_LS, JSON.stringify(b));   // no room for the data: at least the report
+  }
+  async function hbUpsert(key, value) {
+    var r = await fetchRow(ST.ws, key);
+    if (!r) { var row = await insertRow(ST.ws, key, value); if (row) return row; r = await fetchRow(ST.ws, key); if (!r) return null; }
+    return await updateRow(ST.ws, key, value, r.version);
+  }
+  async function hbCloud(b) {
+    if (!S || !ST.ws) return false;
+    var me = devId(), kLatest = HB_PREFIX + me, kBest = HB_PREFIX + 'best_' + me, old = await fetchRow(ST.ws, kLatest);
+    if (old) {   // the copy that is about to be replaced is kept as the "fullest" copy when it holds more than the one kept so far
+      var oldN = 0; try { oldN = (JSON.parse(old.value) || {}).entries || 0; } catch (e) {}
+      var bestN = +lget(HB_BEST_N); if (isNaN(bestN)) { var br = await fetchRow(ST.ws, kBest); bestN = 0; try { bestN = br ? (JSON.parse(br.value) || {}).entries || 0 : 0; } catch (e) {} }
+      if (oldN > b.entries && oldN > bestN) { if (await hbUpsert(kBest, old.value)) lset(HB_BEST_N, String(oldN)); }   // only when the data got smaller
+    }
+    return !!(await hbUpsert(kLatest, JSON.stringify(b)));
+  }
+  var hbBusy = false;
+  async function hbRun(force) {
+    if (hbBusy) return null; hbBusy = true;
+    try {
+      var last = +lget(HB_AT) || 0; if (!force && Date.now() - last < HB_EVERY - 30000) return null;
+      var b = hbMake(); if (!b.text && !b.entries && !force) return null;
+      hbSaveLocal(b); lset(HB_AT, String(Date.now()));
+      var cloud = false, err = '';
+      try { cloud = await hbCloud(b); } catch (e) { err = e.offline ? 'offline' : String(e.message || e).slice(0, 80); }
+      lset('hub_hourly_cloud', JSON.stringify({ at: b.at, ok: cloud, err: err }));
+      return { backup: b, cloud: cloud, err: err };
+    } catch (e) { return null; } finally { hbBusy = false; }
+  }
+  function hbInfo() {
+    var b = null, c = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} try { c = JSON.parse(lget('hub_hourly_cloud') || 'null'); } catch (e) {}
+    return { at: b && b.at, days: b ? b.days : 0, entries: b ? b.entries : 0, hasData: !!(b && b.data), cloudOk: !!(c && c.ok), cloudAt: c && c.at, cloudErr: c && c.err, hasReport: !!(b && b.text) };
+  }
+  function hbDownload(kind) {
+    var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} if (!b) return false;
+    var day = String(b.at || '').slice(0, 10), name = kind === 'json' ? 'day-end-backup-' + day + '.json' : 'day-end-all-days-' + day + '.txt', body = kind === 'json' ? JSON.stringify(b) : (b.text || '');
+    try { var blob = new Blob([body], { type: kind === 'json' ? 'application/json' : 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500); return true; } catch (e) { return false; }
+  }
+  async function hbList() {
+    if (!S || !ST.ws) return [];
+    var rows = (await http('/rest/v1/kv?workspace_id=eq.' + ST.ws + '&key=like.' + HB_PREFIX + '*&select=key,version')) || [], out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = await fetchRow(ST.ws, rows[i].key), o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o) continue;
+      out.push({ key: rows[i].key, at: o.at, days: o.days || 0, entries: o.entries || 0, name: o.name || '', best: rows[i].key.indexOf(HB_PREFIX + 'best_') === 0, mine: rows[i].key.slice(-devId().length) === devId(), hasData: !!o.data });
+    }
+    return out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  }
+  // restoring only ADDS what is missing (days, entries, Won Deals); nothing that is there now is removed
+  function hbUnion(cur, bak) {
+    var added = 0, o = {}; try { o = JSON.parse(cur || 'null') || {}; } catch (e) { o = {}; } o.v = o.v || 6; o.days = o.days || {};
+    var b = {}; try { b = JSON.parse(bak || 'null') || {}; } catch (e) {}
+    Object.keys(b.days || {}).forEach(function (k) {
+      var bd = b.days[k]; if (!bd) return;
+      if (!o.days[k]) { o.days[k] = bd; added++; return; }
+      var hs = bd.hours || {}; o.days[k].hours = o.days[k].hours || {};
+      Object.keys(hs).forEach(function (h) {
+        var cs = o.days[k].hours[h]; if (!cs) { o.days[k].hours[h] = hs[h]; added++; return; }
+        ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) {
+          var have = (cs[sk] = cs[sk] || []).map(function (x) { return JSON.stringify(x && x.id != null ? x.id : x); }), at = hs[h].at && hs[h].at[sk];
+          (hs[h][sk] || []).forEach(function (e, i) { var key = JSON.stringify(e && e.id != null ? e.id : e); if (have.indexOf(key) >= 0) return; cs[sk].push(e); added++; if (at && at[i] != null) { cs.at = cs.at || {}; cs.at[sk] = cs.at[sk] || []; while (cs.at[sk].length < cs[sk].length - 1) cs.at[sk].push(null); cs.at[sk].push(at[i]); } });
+        });
+      });
+    });
+    return { text: JSON.stringify(o), added: added };
+  }
+  function hbUnionWon(cur, bak) {
+    var a = [], b = []; try { a = JSON.parse(cur || '[]') || []; b = JSON.parse(bak || '[]') || []; } catch (e) {} if (!Array.isArray(a)) a = []; if (!Array.isArray(b)) b = [];
+    var ids = {}; a.forEach(function (x) { if (x && x.id != null) ids[x.id] = 1; }); var n = 0; b.forEach(function (x) { if (x && (x.id == null || !ids[x.id])) { a.push(x); n++; } });
+    return { text: JSON.stringify(a), added: n };
+  }
+  async function hbRestore(key) {
+    var r = await fetchRow(ST.ws, key); if (!r) return { ok: false, msg: 'That backup is no longer in the cloud.' };
+    var o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o || !o.data) return { ok: false, msg: 'That backup has no data to restore (only the report).' };
+    await hbRun(true);   // this device's current data is backed up first
+    var u = hbUnion(lget('dayEndReport_v6'), o.data.dayEndReport_v6), w = o.data.dealsTracker_v1 ? hbUnionWon(lget('dealsTracker_v1'), o.data.dealsTracker_v1) : { text: null, added: 0 };
+    if (u.added) lset('dayEndReport_v6', u.text); if (w.added && w.text) lset('dealsTracker_v1', w.text);
+    return { ok: true, added: u.added, won: w.added };
+  }
+  function hbStart() { if (hbStart.on) return; hbStart.on = true; setTimeout(function () { hbRun(false); }, 45000); setInterval(function () { hbRun(false); }, 5 * 60000); }
   async function connect() {
     setStatus('syncing');
     ST.ws = await ensureWs();
@@ -431,15 +539,30 @@
       if (!(B && B.ws === ST.ws) && MM[k] && MM[k].ws === ST.ws && remote[k] && remote[k].version === MM[k].version) { await bput({ key: k, ws: ST.ws, version: remote[k].version, value: remote[k].value }); B = { ws: ST.ws }; }   // the cloud is unchanged since our last sync: it is the base
       if (!(B && B.ws === ST.ws)) fresh.push(k);
     }
-    var differ = fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value; });
+    // A device that was only opened (never used) holds the Day End's built-in starter days. That is not "its own data":
+    // it must not be merged into the cloud (it would bring back days that were deleted there), so it counts as empty.
+    function starterOnly(k, L) {
+      if (k !== 'dayEndReport_v6' || L == null) return false;
+      try {
+        var w = document.getElementById('fDay').contentWindow, seed = w.eval('SEED_DAYS'), d = JSON.parse(L).days || {}, ks = Object.keys(d);
+        function cnt(day) { var n = 0; Object.keys((day && day.hours) || {}).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sec) { n += (day.hours[h][sec] || []).length; }); }); return n; }
+        return ks.every(function (x) { return seed[x] && cnt(d[x]) <= cnt(seed[x]); });
+      } catch (e) { return false; }
+    }
+    var differ = fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value && !starterOnly(k, lget(k)); });
     if (differ) { choice = await askChoice(); if (choice === 'cancel') { await signOut(); return; } backupLocal(); }
     var reload = false;
     for (i = 0; i < fresh.length; i++) {
       k = fresh[i]; L = lget(k); R = remote[k];
       if (!R && L == null) continue;
       if (!R) { var row = await insertRow(ST.ws, k, L); if (row) await bput({ key: k, ws: ST.ws, version: row.version, value: L }); continue; }
-      if (L == null || L === R.value || choice === 'cloud') { if (L !== R.value) { lset(k, R.value); reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); continue; }
-      var cf = [], merged = mergeStr(null, L, R.value, cf); logConflicts(k, cf);
+      if (L == null || L === R.value || starterOnly(k, L)) { if (L !== R.value) { lset(k, R.value); reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); continue; }
+      // Round 67 (sync fix, DATA LOSS): "Use the cloud data" used to REPLACE this device's data with the cloud copy, so everything
+      // this device had not sent yet (a day of offline work, a phone that was cleared) was thrown away – and then removed on the
+      // other devices too. Both choices now keep everything: the cloud copy wins where the two disagree, and anything that exists
+      // only on this device is added to it. A copy of this device's data is also kept in the browser (hub_preconnect_v1).
+      var cf = [], merged = choice === 'cloud' ? mergeStr(null, R.value, L, cf) : mergeStr(null, L, R.value, cf); logConflicts(k, cf);
+      try { var pc = JSON.parse(lget('hub_preconnect_v1') || '{}'); if (!pc[k]) { pc[k] = L; lset('hub_preconnect_v1', JSON.stringify(pc)); } } catch (e) {}
       lset(k, merged); reload = true; await bput({ key: k, ws: ST.ws, version: R.version, value: R.value });
     }
     if (reload) { toast('Loading your cloud data…'); window.__cloudApplying = true; if (cloudReload(400)) return; }
@@ -618,6 +741,8 @@
   }
   function init() {
     pill();
+    window.hubCloudBackup = { run: hbRun, info: hbInfo, download: hbDownload, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
+    hbStart();
     window.hubCloud = { devices: { id: devId, info: devInfo, list: dvList, remove: dvRemove, removeOthers: dvRemoveOthers, rename: dvRename, supported: function () { return DV.ok !== false; }, beat: dvBeat }, setAuto: function (on) { if (on) ldel('hub_cloud_auto'); else lset('hub_cloud_auto', '0'); }, autoOn: function () { return !autoOff(); }, signedIn: function () { return !!S; }, email: function () { return S && S.user ? S.user.email : ''; }, applyNow: function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; return cycle(true); }, live: function () { return RT.on; }, syncNow: function () { return cycle(true); }, status: function () { return ST.status; }, pending: function () { return ST.pendN || 0; }, signOut: signOut, mergeStr: mergeStr, debug: function () { return { busy: ST.busy, busyFor: ST.busy ? Date.now() - (ST.busyAt || 0) : 0, needApply: Object.keys(ST.needApply), status: ST.status, loops: ST.loops, hist: ST.hist || [] }; } };
     // password-reset link from the email (Supabase puts the tokens in the address after #)
     var hp = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));

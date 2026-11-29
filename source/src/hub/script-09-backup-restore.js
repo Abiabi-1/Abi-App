@@ -7,7 +7,7 @@
   var PREFIXES = ['dayEndReport_', 'dealsTracker_', 'followTasks_', 'hub_', 'crm_', 'smartText_', 'quickAdd_', 'lostDeals_', 'tickets_', 'deals_', 'tools_', 'billing_', 'rules_', 'dash_', 'links_'];
   var FORMAT = 'day-end-report-crm-backup', VERSION = 1;
   var $ = function (i) { return document.getElementById(i); };
-  function mine(k) { for (var i = 0; i < PREFIXES.length; i++) if (String(k).indexOf(PREFIXES[i]) === 0) return true; return false; }
+  function mine(k) { if (k === 'hub_hourly_v1') return false; for (var i = 0; i < PREFIXES.length; i++) if (String(k).indexOf(PREFIXES[i]) === 0) return true; return false; }
   function keysNow() { var o = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (mine(k)) o.push(k); } } catch (e) { return null; } return o.sort(); }
   function stamp() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); }
   function toast(m) {
