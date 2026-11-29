@@ -523,3 +523,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 72 – Ponytail plugin (project-level)
 - `.claude/settings.json` adds the public Ponytail marketplace (github.com/DietrichGebert/ponytail, MIT) and enables `ponytail@ponytail` for Claude Code sessions in this repository. No change to the app. Remove: delete `.claude/settings.json`, or run `/plugin remove ponytail`.
+
+## Round 73 – Graphify plugin (project-level)
+- `.claude/settings.json` also adds the Graphify marketplace (github.com/Graphify-Labs/graphify, Apache-2.0) and enables `graphify@graphify`. Its hooks and local MCP server run through `uvx` (package `graphifyy` 0.9.123 from PyPI). No change to the app. Remove: delete the two `graphify` lines in `.claude/settings.json`, or `/plugin remove graphify`.
