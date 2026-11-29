@@ -507,3 +507,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 68 – Sync check, Fix now, stuck updates (see FEATURES_V68_SYNC_CHECK_AND_STUCK_UPDATES.md)
 - Pull a cloud row whenever its version differs (a re-created row has a lower version and was never pulled).
 - The "Update ready" bar says why an update waits; Settings → Sync & devices → Sync check (per-part comparison, Account group code, Fix now, Copy report).
+
+## Round 69 – The app notices a newer version (see FEATURES_V69_APP_UPDATES_ITSELF.md)
+- Build stamp in the page; an open app checks the site (after 8 s, on return, every 10 min) and shows "A new version of the app is ready. [Update now]". `sw.js` (dayend-v5) always asks the site for the newest page.

@@ -22,4 +22,12 @@ Because the old app has no update check, **this one time you have to refresh by 
 From then on, updates arrive by themselves with the red bar.
 
 ## Status
-(filled in at the end)
+**Done, merged into `main` and pushed.** Not tested on a real iPhone.
+
+| Part | State |
+|---|---|
+| Build stamp + "Update now" bar | Done. Tested: no bar when the version is the same; the bar appears when a newer version is online; Update now reloads onto it. |
+| `sw.js` asks the site for the newest page (`dayend-v5`) | Done. |
+| Earlier tests (check, sync2, hourly) | Pass on the final build. |
+
+**Limit:** the phone and PC that still run the old app cannot tell they are old, so the one-time manual refresh in §3 is needed. After it, updates announce themselves.
