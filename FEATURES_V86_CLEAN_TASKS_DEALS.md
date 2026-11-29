@@ -49,7 +49,7 @@ The owner said yes to all of these (29 Nov 2026). Phone (≤ 820 px) and PC, lig
 Only add and fix; nothing removed that was not named – features moved into menus stay reachable. No contact data. Never destroy data. Honest Status.
 
 ## Status (29 Nov 2026)
-Deployed: yes (root files rebuilt, `main` updated). Tested only in a test browser with made-up data and a fake cloud – **not on a real iPhone, not on your real data, not against the real cloud.** Code: `hub/script-77-r86.js`, `script-78-r86b.js`, `style-23-r86.css` (+ small edits in Deals, Lost Deals, Tickets, Tasks, Settings, cloud sync, search). Test: `source/tests/node/r86.test.cjs` (54 checks).
+Deployed: yes (root files rebuilt, `main` updated). Tested only in a test browser with made-up data and a fake cloud – **not on a real iPhone, not on your real data, not against the real cloud.** Code: `hub/script-77-r86.js`, `script-78-r86b.js`, `style-23-r86.css` (+ small edits in Deals, Lost Deals, Tickets, Tasks, Settings, cloud sync, search). Test: `source/tests/node/r86.test.cjs` (67 checks).
 
 **Not done:** **18 faster start** – measured and NOT built (see below). Everything else you said yes to is in.
 
@@ -89,4 +89,4 @@ Deployed: yes (root files rebuilt, `main` updated). Tested only in a test browse
 | 36 | Done | Settings → Sync & devices → cloud backups → **Pick items…**: lists only what is missing here (tasks, tickets, deals, lost deals, won deals), restores the ones you tick. Phone numbers and e-mails are stripped from restored items. |
 
 Not wanted (your answers): 21, 22, 30, 34.
-Tests: r86 54/54, r85, r83 (adapted: the old Delete button is now inside ⋯), check, hourly, sync2, session, appupdate, fuzz; sync only the known baseline failure. See FEATURE_LIST.
+Tests: r86 (67 checks), r85, r83 (adapted: the old Delete button is now inside ⋯), check, hourly, sync2, session, appupdate all ok. fuzz (random two-device test): seeds 1–2 ok, one run of seed 2 failed once and passed on two reruns – it also fails sometimes on the previous build (timing). sync: only the known baseline failure (fix 4).
