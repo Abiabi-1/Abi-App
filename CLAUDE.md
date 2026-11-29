@@ -1,0 +1,32 @@
+# CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app)
+
+Read this first. The owner is not a developer, works mostly from a phone, and wants short answers with no chatter. Questions only when blocked.
+
+## What this is
+One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won Deals `fDeals`), cloud sync through Supabase (`kv` table), installable on phone and PC. No server of its own.
+- **Live site:** Vercel project `abi-app` → `abi-app-nine.vercel.app` (publishes from `main`, plain static files, `vercel.json`, Root Directory must stay empty). The old project `abi-app-xhib` was deleted.
+- **Repository root = the deployed files** (`index.html`, `sw.js`, `manifest.webmanifest`, icons, `schema.sql`). **`source/` = the real source.** Never edit root `index.html` by hand.
+- Build: `cd source && python3 tools/build.py --deploy <dir>` then copy `index.html`, `sw.js`, `manifest.webmanifest` to the repo root. The build stamps a version in the page (the open app shows "Update now" when a newer one is online).
+- Code map: `graphify-out/graph.json` + `GRAPH_REPORT.md` (`graphify explain "name()"`; refresh with `graphify update .`).
+
+## Standing rules (obey every round)
+1. **Only add and fix. Never change or remove anything not explicitly named.** (Ponytail's "deletion beats addition" does NOT apply.)
+2. **Write an md first** (`FEATURES_V<N>_<TOPIC>.md`), then implement, then fill its `## Status` honestly (done / tested / not done / not tested on a real iPhone / not tested against the real cloud). Append a block to `FEATURE_LIST.md`. Send the md to the owner (SendUserFile).
+3. Highest quality first time; implement everything in the md.
+4. Every feature on **phone (≤ 820 px) and PC**, in every section where it applies; the newest/best version of a design becomes the baseline everywhere.
+5. Design: pitch-black base, the nav-bar glow is the base for buttons/tabs, soft neutral separators, glow scroll bars in the secondary colour, no overflow, popups never cover the box being typed in. The moon must work everywhere. **No automatic light/dark by time of day.**
+6. **PRIVACY (hard):** never store phone numbers, e-mails or other contact data anywhere (data, exports, templates, examples, tests). Keep only deal names, ticket names and the HubSpot deal link.
+7. Never mention the reference mobile app (Ewity) anywhere.
+8. Be honest about what is not done or not verified. Say what is deployed and what is not.
+9. **Standing permission:** merge to `main` and deploy without asking. Develop on a branch (`claude/...`), push it, fast-forward `main`, push. No pull request unless asked. Commit messages end with the attribution lines the session gives. No model names in repo files.
+
+## Tests
+`source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
+
+## State (29 Nov 2026, Rounds 66–75)
+- R66 repo restored to the owner's zip (+ phone bottom bar, small sync hardening). R67 sync data-loss fixes (two causes) + **hourly All-days backup** (Settings → Sync & devices). R68 **Sync check / Fix now**, pull on any version change. R69 app notices a new version. R70 sign-in fix (single-use refresh tokens with two windows). R70/71 glow scroll bars. R72–75 plugins: Ponytail, Graphify, UI UX Pro Max (all enabled in `.claude/settings.json`) + the graph.
+- The owner lost 6 days of data earlier; recovery paths were given (Restore points, Restore automatic backup, downloaded backups). Unknown whether recovered.
+- The `devices` table was created in Supabase (the quote-character problem was fixed by `$$Device$$`).
+- Known limit: after the browser clears its sync memory, entries deleted on another device can come back (nothing is lost).
+- **Open:** confirm the phone now uses `abi-app-nine`, then run Settings → Sync & devices → Sync check on phone and PC and compare the Account group code; ask for the Copy-report text if anything differs. Never tested on a real iPhone.
+- Plugins load only in a new session; Claude Code may ask to approve them once. Ponytail's rules apply, but the standing rules above win.
