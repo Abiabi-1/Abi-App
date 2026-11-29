@@ -76,4 +76,4 @@ Deployed: yes (root files rebuilt, `main` updated). Tested in a test browser wit
 | 30 | Done | One size scale for section titles, headings, tile numbers and labels (smaller on phone). |
 
 Also fixed: the ticket pop-up's "Type" rows showed the tick above the name – now side by side (old bug).
-Other tests: r83 ok, check ok; hourly / sync2 / session / sync / fuzz / appupdate – see FEATURE_LIST entry.
+Other tests: r83, check, hourly, sync2, session, appupdate, fuzz (seed 5) all ok; sync only the known baseline failure (fix 4).

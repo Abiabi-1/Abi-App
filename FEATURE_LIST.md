@@ -564,3 +564,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 84 – Perplexity MCP server (project-level)
 - `.mcp.json` adds Perplexity's official MCP server (`@perplexity-ai/mcp-server@1.3.0`, pinned; tools: search, ask, research, reason). The API key is NOT in the repo: in cloud sessions it is saved as a network secret for api.perplexity.ai and added by the proxy; on a PC set the `PERPLEXITY_API_KEY` environment variable. No change to the app.
+
+## Round 85 – One design everywhere + Today extras + phone comfort (see FEATURES_V85_DESIGN_UNIFY.md)
+- Nav-bar glow baseline everywhere: sliding glow pill on toggle rows and the phone bottom bar, nav-look buttons inside Day End / Won Deals and pop-ups, pop-ups and small messages restyled, one search box, borderless inputs, one badge style, one empty-list style, one spinner, glow at the top of each section, thin glow scroll bars on sideways rows, one header and font scale.
+- Card edges and stage colours = shades of the app colour (from the palette); task edge by priority; dots on task groups.
+- Rings for Analytics goals (same numbers as the bars) and Time-clock hours; Today: streak flame, Sun–Sat week strip, target-reached glow + banner, record pulse; numbers count up.
+- Phone: sticky title bar with search / Top, 44 px tap areas; PC: keys 1–6 and Esc. Fixed: ticket pop-up Type rows. Not done: 3, 19, 23 (no), 22 (not answered).
