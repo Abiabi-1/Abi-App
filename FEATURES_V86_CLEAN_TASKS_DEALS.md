@@ -1,4 +1,4 @@
-# Round 86 – Cleaner Tasks and Deals, one card design, search everywhere (draft – more items may be added)
+# Round 86 – Cleaner Tasks and Deals, one card design, search everywhere, safety and comfort
 
 The owner said yes to all of these (29 Nov 2026). Phone (≤ 820 px) and PC, light and dark, nav-bar glow baseline.
 
@@ -28,7 +28,22 @@ The owner said yes to all of these (29 Nov 2026). Phone (≤ 820 px) and PC, lig
 19. Audit fixes: one deal never split into two cards; lost deals counted once per deal; old phone numbers never copied into tasks.
 20. Weekly check-in card on **Saturdays**: last week vs the week before, best day.
 
-## More (to be added after the owner answers the next list)
+## More (owner said yes)
+23. Copy-report preview: before the Day End is copied, a clean preview shows exactly what will be sent.
+24. "Sent" tick after copying the Day End (feeds the reminder and the weekly card).
+25. Won Deals: same card design and header as Deals (one line per deal, "⋯" menu, side panel).
+26. Monthly won chart at the top of Won Deals: a bar per month and the total value.
+27. Tickets: due-soon glow – due today / overdue get a brighter edge and sort to the top.
+28. Tickets: one-tap close with a short "Closed" note box.
+29. Dashboard: tap-and-hold a tile and drag it to reorder (phone too).
+31. Recent items: the last 5 deals / tasks / tickets opened, shown in the search box before you type.
+32. Offline badge: a small glowing dot when there is no internet ("changes will sync later").
+33. Bigger text option in Settings: Normal / Large.
+35. Backup health card in Settings: last cloud backup, last daily copy, in-sync state.
+36. Restore one item from a daily copy: pick one deleted task / deal / ticket and bring back only that.
+
+## Not wanted (owner said no)
+21 one-line quick entry in Day End, 22 fold past hour blocks, 30 Analytics tabs, 34 night look.
 
 ## Rules kept
 Only add and fix; nothing removed that was not named – features moved into menus stay reachable. No contact data. Never destroy data. Honest Status.
