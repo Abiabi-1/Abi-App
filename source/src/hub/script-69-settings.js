@@ -129,8 +129,8 @@
   }
   function sw(id, on, label) { return '<label class="cz-sw"><input type="checkbox" data-sw="' + id + '"' + (on ? ' checked' : '') + '><i></i><span>' + esc(label || (on ? 'On' : 'Off')) + '</span></label>'; }
   function mv(act, key, i, n) { return '<button type="button" class="kt-btn st6-b" data-mv="' + act + '|' + esc(key) + '|up" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="kt-btn st6-b" data-mv="' + act + '|' + esc(key) + '|dn" aria-label="Move down"' + (i < n - 1 ? '' : ' disabled') + '>↓</button>'; }
-  var SECS = [['qa', 'Quick Add'], ['feat', 'Features on / off'], ['tools', 'Tools menu'], ['menus', 'Menus & sections'], ['sync', 'Sync & devices'], ['auto', 'Automations'], ['look', 'Appearance & phone'], ['priv', 'Privacy'], ['data', 'Data & safety']];
-  var api = null, cur = 'qa', focusKey = '', devState = null, split = null;
+  var SECS = [['home', 'Overview'], ['qa', 'Quick Add'], ['feat', 'Features on / off'], ['tools', 'Tools menu'], ['menus', 'Menus & sections'], ['sync', 'Sync & devices'], ['auto', 'Automations'], ['look', 'Appearance & phone'], ['priv', 'Privacy'], ['data', 'Data & safety']];
+  var api = null, cur = 'home', focusKey = '', devState = null, split = null;
 
   function selOpts(list, val) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
   function secQa() {
@@ -221,7 +221,7 @@
     var box = $('st6-hbl'); if (!box) return; box.innerHTML = '<div class="st6-note">Loading…</div>';
     window.hubCloudBackup.list().then(function (L) {
       box = $('st6-hbl'); if (!box) return;
-      box.innerHTML = L.length ? L.map(function (x, n) { return '<div class="st6-r"><div class="m"><b>' + (x.best ? 'Fullest copy' : x.daily ? 'Daily copy' : 'Latest') + (x.mine ? '' : ' · other device') + (x.name ? ' · ' + esc(x.name) : '') + '</b><i>' + esc(hbWhen(x.at)) + ' · ' + x.days + ' days · ' + x.entries + ' entries' + (x.hasData ? '' : ' · report only') + '</i></div><div class="s"><button type="button" class="st6-b' + (x.hasData ? '' : '" disabled="disabled') + '" data-act="hbrest|' + esc(x.key) + '">Restore missing</button></div></div>'; }).join('') : '<div class="st6-note">No cloud backup yet. The first one is made within an hour (or press Back up now).</div>';
+      box.innerHTML = L.length ? L.map(function (x, n) { return '<div class="st6-r"><div class="m"><b>' + (x.best ? 'Fullest copy' : x.daily ? 'Daily copy' : 'Latest') + (x.mine ? '' : ' · other device') + (x.name ? ' · ' + esc(x.name) : '') + '</b><i>' + esc(hbWhen(x.at)) + ' · ' + x.days + ' days · ' + x.entries + ' entries' + (x.hasData ? '' : ' · report only') + '</i></div><div class="s"><button type="button" class="st6-b' + (x.hasData ? '' : '" disabled="disabled') + '" data-act="hbrest|' + esc(x.key) + '">Restore missing</button>' + (x.hasData ? ' <button type="button" class="st6-b" data-r86s="pick" data-key="' + esc(x.key) + '">Pick items…</button>' : '') + '</div></div>'; }).join('') : '<div class="st6-note">No cloud backup yet. The first one is made within an hour (or press Back up now).</div>';
     }).catch(function () { box = $('st6-hbl'); if (box) box.innerHTML = '<div class="st6-note">Could not read the cloud backups (offline?).</div>'; });
   }
   function drawDevices() {
@@ -290,12 +290,14 @@
       '<div class="st6-r"><div class="m"><b>Download a backup</b></div><div class="s"><button type="button" class="st6-b p" data-act="bk">Download</button></div></div>';
     return h;
   }
-  var DRAW = { qa: secQa, feat: secFeat, tools: secTools, menus: secMenus, sync: secSync, auto: secAuto, look: secLook, priv: secPriv, data: secData };
+  function secHome() { try { return window.hubR86b.settingsHome(); } catch (e) { return '<h4>Overview</h4><p class="st6-d">Pick a group on the left.</p>'; } }   // Round 86
+  var DRAW = { home: secHome, qa: secQa, feat: secFeat, tools: secTools, menus: secMenus, sync: secSync, auto: secAuto, look: secLook, priv: secPriv, data: secData };
   function paint() {
     if (!api || !api.el.parentNode) return; var main = api.body.querySelector('.st6-main'); if (!main) return;
     var keep = main.scrollTop; main.innerHTML = DRAW[cur]();
     api.body.querySelectorAll('.st6-nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === cur); });
     if (cur === 'sync') { drawBackup(); drawDevices(); }
+    if (cur === 'home') { try { window.hubR86b.settingsHomeAfter(main); } catch (e) {} }
     if (focusKey) { var t = main.querySelector('#st6-' + focusKey); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); focusKey = ''; } else main.scrollTop = keep;
   }
   function openSettings(sec, focus) {

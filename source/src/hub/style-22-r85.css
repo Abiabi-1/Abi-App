@@ -135,7 +135,7 @@ html[data-theme=light] #r85Sticky{background:rgba(255,255,255,.94);border-color:
 /* 29. bigger tap areas on phone (at least 44 px) */
 @media (max-width:820px){
   :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#r83Sub,#hbTrail) :is(button,a.tk-b):not(#r85z):not(.tk-chk){min-height:44px!important}
-  :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView) button:not(#r85z):is(:empty,[aria-label]){min-width:44px}
+  :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView) button:not(#r85z):not(.tk-chk):not(.r86-dots):not(.rx-t):is(:empty,[aria-label]){min-width:44px}
   #tasksView .tk-chk{position:relative}#tasksView .tk-chk::after{content:'';position:absolute;inset:-9px}
   :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView) :is(select,input:not([type=checkbox]):not([type=radio])):not(#r85z){min-height:44px}
 }

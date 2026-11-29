@@ -24,3 +24,4 @@ Day End Report + Won Deals + CRM in one web app. Live: Vercel project `abi-app` 
 
 ## Rounds
 - [[Dev Logs/2026-11-29 Round 83]]
+- [[Dev Logs/2026-11-29 Round 86]]

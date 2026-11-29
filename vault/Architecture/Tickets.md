@@ -29,3 +29,7 @@ Support tickets with pipelines, types, board and list views.
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- Due today / overdue: `data-due` on the card (glow) and sorted first in the column. `hubTickets.close(id, note)` + menu "Close ticket…".
+- Card tap still opens the ticket record page (script-30), not the new panel.

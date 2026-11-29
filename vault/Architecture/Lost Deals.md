@@ -30,3 +30,6 @@ Lost and churned deals from Day End plus hand-added ones.
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- `entries()` keeps ONE lost (or churn) entry per deal name (the latest); manual entries are never merged.

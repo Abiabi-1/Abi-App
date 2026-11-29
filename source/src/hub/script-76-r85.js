@@ -25,11 +25,11 @@
     var stops = [[0, t0], [0.6, t1], [0.85, t2], [1, t4]];
     function at(k) { for (var i = 1; i < stops.length; i++) if (k <= stops[i][0]) { var a = stops[i - 1], b = stops[i], f = (k - a[0]) / (b[0] - a[0]); return a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * f); }).join(','); } return t4.join(','); }
     var css = [100, 85, 70, 60, 50, 40, 30, 20, 15].map(function (n) { return '--r85-s' + n + ':' + at(n / 100); }).join(';');
-    [D].concat(frames()).forEach(function (d) { var s = d.getElementById('r85Shades'); if (!s) { s = d.createElement('style'); s.id = 'r85Shades'; (d.head || d.documentElement).appendChild(s); } s.textContent = ':root{' + css + '}'; });
+    [D].concat(frames()).forEach(function (d) { var s = d.getElementById('r85Shades'); if (!s) { s = d.createElement('style'); s.id = 'r85Shades'; (d.head || d.documentElement).appendChild(s); } s.textContent = 'html:root{' + css + '}'; });   /* html:root = higher than the defaults in the stylesheets that come later in the page */
   }
 
   // ---------------------------------------------------------------- 1 + 14. sliding glowing pill
-  var HOSTS = '#r83Sub, #ticketsView .tc-seg, #dealsView .tc-seg, #tasksView .tk-seg, #tasksView .tk-dcs, #tasksView .tk-dn, #lostView .ld-seg, #ticketsView .tt-row, #hbTrail, #dock49 .dk-sc, .i2-seg';
+  var HOSTS = '#r83Sub, #ticketsView .tc-seg, #dealsView .tc-seg, #tasksView .tk-seg, #tasksView .tk-dcs, #lostView .ld-seg, #ticketsView .tt-row, #hbTrail, #dock49 .dk-sc, .i2-seg';
   function placePills() {
     Array.prototype.forEach.call(D.querySelectorAll(HOSTS), function (h) {
       if (!h.offsetParent && h.id !== 'r83Sub') return;
@@ -45,6 +45,7 @@
 
   // ---------------------------------------------------------------- 4 (+8, 12, 15, 16). the same look inside the Day End and Won Deals pages
   var FRAME_CSS = [
+    'html[data-text=large]{font-size:112.5%}',
     ':root{--r85-glow:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.34),rgba(var(--t1-rgb,225,42,57),.12) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%)}',
     'button:not(#r85z):not(#r85y):not(.btn-add,.qa-tab,.qa-submit,.plus-btn,.r83-keep,[style*=background],[class*=swatch],[class*=pal-]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:background .18s,color .18s,text-shadow .18s}',
     'button:not(#r85z):not(#r85y):not(.btn-add,.qa-tab,.qa-submit,.plus-btn,.r83-keep,[style*=background],[class*=swatch],[class*=pal-]):is(:hover,:active,.on,.active,[aria-pressed=true],[aria-selected=true]){background:var(--r85-glow)!important;color:var(--on-t,#fff)!important;text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.85)}',
@@ -124,14 +125,14 @@
     T.classList.toggle('r85-done', td >= g);
     // 18. record pulse once per day per tile
     var pz = jg('hub_r85_pulse', {}), list = pz[t] || [], changed = false;
-    Array.prototype.forEach.call(T.querySelectorAll('.r83-t.rec, .r83-t.hs'), function (c) { var lab = (c.querySelector('span') || {}).textContent || '', isNow = c.classList.contains('rec') || /today!/.test(c.textContent); if (!isNow) return; var id = (c.classList.contains('hs') ? 'hs:' : 'rec:') + lab; if (list.indexOf(id) >= 0) return; list.push(id); changed = true; c.classList.add('r85-pulse'); });
+    Array.prototype.forEach.call(T.querySelectorAll('.r83-t.rec, .r83-t.hs'), function (c) { var lab = (c.querySelector('span') || {}).textContent || '', isNow = c.classList.contains('rec') || /today!/.test(c.textContent); if (!isNow) return; var id = (c.classList.contains('hs') ? 'hs:' : 'rec:') + lab; if (list.indexOf(id) >= 0) return; list.push(id); changed = true; c.classList.add('r85-pulse'); try { window.hubExtras.buzz(22); } catch (e) {} });
     if (changed) { pz = {}; pz[t] = list; ls('hub_r85_pulse', JSON.stringify(pz)); }
   }
   // 25. "Target reached" banner, once a day, wherever you are
   function targetCheck() {
     if (!window.hubToday) return; var t = today(); if (lg('hub_r85_tgt') === t) return;
     var g = Object.assign({ day: 30 }, jg('hub_goals_v1', {})).day || 30, P = window.hubToday.perDay(), n = (P[t] && P[t].entries) || 0; if (n < g) return;
-    ls('hub_r85_tgt', t); var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    ls('hub_r85_tgt', t); try { window.hubExtras.buzz([30, 40, 30]); } catch (e) {} var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
     b.innerHTML = '<span><b>Target reached!</b> ' + n + ' entries today. Every extra one is a bonus.</span><button type="button">Nice</button><i class="r83-tm"></i>';
     D.body.appendChild(b); b.querySelector('button').onclick = function () { b.remove(); }; setTimeout(function () { b.remove(); }, 8000);
   }

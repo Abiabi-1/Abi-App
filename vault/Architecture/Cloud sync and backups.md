@@ -31,3 +31,6 @@ Sync through Supabase `kv` table; hourly backup; restore.
 
 ## Open Questions
 - Never tested against the real cloud project; tests use a fake Supabase only.
+
+## Round 86
+- `hubCloudBackup.get(key)`; Settings → Sync & devices → Pick items… restores single tasks / tickets / deals from a daily copy (adds only what is missing; phone numbers and e-mails are stripped). Settings → Overview shows a health card.

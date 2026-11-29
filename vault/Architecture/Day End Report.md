@@ -31,3 +31,6 @@ Hourly log of the day: tasks (deal updates with stage), calls, WhatsApp, tickets
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- Copy shows a preview first (frame `fDay`, switch off in Settings → Overview), then marks the day as sent (`hub_r86_sent_v1`, synced). Sent feeds the Day End reminder and the weekly cards.

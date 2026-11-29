@@ -32,3 +32,6 @@ One record per customer that was won; the number every "won" count must match.
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- Frame `fDeals`: the parent script adds a 12-month chart, ⋯ menu and side panel to each `.entry` (the original buttons stay, hidden).

@@ -29,3 +29,8 @@ Deal board/list built live from Day End plus hand-added deals (`deals_v1`).
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- Cards: WhatsApp / Email / call = one row of 3 small icons (the ✓/✗ button is an invisible overlay on the icon), best-time pill = clock icon (text kept as tip), Move to = ⋯ menu. Header: pipeline and Order are moved into the Filters panel, the note line is a `?` tip.
+- Duplicate fix (`deals()`): an unlinked deal (key starts with `|`) joins the single linked deal with the same name, display only (nothing in storage changes; notes/meta of the merged key still show).
+- Touch drag: long-press 420 ms on a board card (Deals and Tickets), edge auto-scroll, drops by setting the card's own `select.dl-mv` (so the normal move logic runs).

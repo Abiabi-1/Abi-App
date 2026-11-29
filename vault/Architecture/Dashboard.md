@@ -30,3 +30,6 @@ Overview of the day, pipeline, win rate, MRR, renewals, follow-ups; Round 83 add
 
 ## Open Questions
 - None recorded.
+
+## Round 86
+- `#r86Next` What's next (3 cards: overdue / due-today tasks, overdue tickets, follow-ups, stuck deals), `#r86Sat` Saturday check-in (Sun–Sat week vs the week before), tiles can be dragged after a 450 ms hold (writes `hub_dtile_v1` like the old Arrange mode).

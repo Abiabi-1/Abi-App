@@ -30,3 +30,6 @@ Owner wants the top nav bar look on most buttons: borderless, glow on hover, glo
 
 ## Open Questions
 - Inside the embedded Day End and Won Deals pages and in pop-ups the old button look is unchanged (not asked yet).
+
+## Round 86
+- One card design: title, one info line, chips, ⋯ menu, side panel (drawer on PC, bottom sheet ≤ 820 px). `style-23-r86.css`.

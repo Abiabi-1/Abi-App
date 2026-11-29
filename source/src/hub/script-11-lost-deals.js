@@ -36,6 +36,9 @@
           plan: ov(m, 'plan', t.plan || ''), billing: ov(m, 'billing', t.billing || ''), regs: ov(m, 'regs', t.regs || ''), price: ov(m, 'price', t.price || ''), mvr: ov(m, 'mvr', t.mvr || ''), reason: m.reason || '', value: m.value || '', note2: m.note || '' });
       });
     } catch (e) {}
+    // Round 86: a deal marked lost (or churned) in several Day End entries is ONE lost deal – the latest entry stands for it (was: one per entry, which made the win rate too low)
+    (function () { var latest = {}; out.forEach(function (e) { if (e.src !== 'day') return; var nm = String(e.deal || '').trim().toLowerCase(); if (nm.length < 2) return; var k = e.kind + '|' + nm; if (!latest[k] || e.ts > latest[k].ts) latest[k] = e; });
+      out = out.filter(function (e) { if (e.src !== 'day') return true; var nm = String(e.deal || '').trim().toLowerCase(); return nm.length < 2 || latest[e.kind + '|' + nm] === e; }); })();
     // Round 83: "won" = the Won Deals page list (one per customer, as merged there), not every Day End task marked won (that double-counted: 66 vs 37)
     try { var W = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); if (Array.isArray(W) && W.length) won = W.filter(function (d) { return d && typeof d === 'object'; }).map(function (d) { return { day: String(d.day || ''), hk: d.hk || '', deal: String(d.deal || ''), number: lnk(d.number), notes: String(d.notes || ''), plan: d.plan || '', billing: d.billing || '', price: d.price || '' }; }); } catch (e) {}
     D.manual.forEach(function (m) { out.push({ id: m.id, src: 'manual', kind: m.kind === 'churn' ? 'churn' : 'lost', day: m.day || today(), hk: '', ts: Date.parse((m.day || today()) + 'T12:00:00') || 0, number: lnk(m.number), phones: [], email: '', deal: m.deal || '', notes: m.notes || '', plan: m.plan || '', billing: m.billing || '', regs: m.regs || '', price: m.price || '', mvr: m.mvr || '', reason: m.reason || '', value: m.value || '', note2: '' }); });

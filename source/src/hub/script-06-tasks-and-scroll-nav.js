@@ -348,7 +348,7 @@ function installScrollNav(win, doc, getScroller) {
         r = tr[j];
         if (!nm && r.d.name) nm = r.d.name;
         if (!st && r.d.stage) st = r.d.stage;
-        r.d.nums.forEach(function (n) { var p = pk(n); if (p && !seenN[p] && nums.length < 3) { seenN[p] = 1; nums.push(String(n).trim()); } });
+        r.d.nums.forEach(function (n) { var p = pk(n); if (p && !seenN[p] && nums.length < 3 && /^(?:https?:\/\/|www\.)\S+$/i.test(String(n).trim())) { seenN[p] = 1; nums.push(String(n).trim()); } });   // Round 86: privacy – only the HubSpot link, never a phone number
       }
       out.push({ key: root, keys: Object.keys(g.keys), name: nm, nums: nums, stage: st || 'No stage', lastTs: last.ts, lastDay: keyOfDate(new Date(last.ts)),
         reason: hit ? hit.label : '', matched: hit ? hit.m : '', note: lt ? lt.text : '', src: { day: srcR.day, hk: srcR.hk, sk: srcR.sk, i: srcR.i } });
@@ -701,7 +701,7 @@ function installScrollNav(win, doc, getScroller) {
     }
     try { if (window.hubCalls && !t.done) { var hd = window.hubCalls.dealForTask(t); if (hd) chips.push(window.hubCalls.pill(hd)); } } catch (e) {}
     var ctx = [src.deal, src.number].filter(Boolean).join(' · ');
-    var del = armed === t.id ? 'Sure?' : (t.folder ? 'Remove' : 'Delete'), tel = t.folder && (t.nums || [])[0] ? String(t.nums[0]).replace(/[^\d+]/g, '') : '';
+    var del = armed === t.id ? 'Sure?' : (t.folder ? 'Remove' : 'Delete'), tel = t.folder && (t.nums || [])[0] && !/^(?:https?:\/\/|www\.)/i.test(String(t.nums[0]).trim()) ? String(t.nums[0]).replace(/[^\d+]/g, '') : '';   // Round 86: a HubSpot link is not a phone number
     return '<div class="tk-card' + (t.done ? ' done' : '') + (selMode && SEL[t.id] ? ' bk-picked' : '') + '" data-id="' + esc(t.id) + '">' + (selMode ? '<input type="checkbox" class="tk-sel" data-a="sel" aria-label="Select task"' + (SEL[t.id] ? ' checked' : '') + '>' : '') + '<button type="button" class="tk-chk" data-a="toggle" aria-label="' + (t.done ? 'Mark as not done' : 'Mark as done') + '">✓</button>' +
       '<div class="tk-main"><div class="tk-title">' + esc(t.title) + '</div>' + (t.notes ? '<div class="tk-notes">' + esc(t.notes) + '</div>' : '') +
       (src.label || ctx ? '<div class="tk-ctx">' + esc(src.label || ctx) + '</div>' : '') +

@@ -77,7 +77,8 @@
     function sum(a, b) { var o = zero(), k = a; while (k <= b) { var x = S.P[k]; if (x) M.forEach(function (m) { o[m[0]] += x[m[0]]; }); k = add(k, 1); } return o; }
     function closed(a, b) { var n = 0; ((jg('tickets_v1', {}) || {}).tickets || []).forEach(function (x) { if (x && x.closed) { var k = ymd(new Date(x.closed)); if (k >= a && k <= b) n++; } }); return n; }
     function act(a, b) { var n = 0, k = a; while (k <= b) { if (S.P[k] && S.P[k].entries) n++; k = add(k, 1); } return n; }
-    var a = sum(mon, t), b = sum(lmon, lsun), rows = [['Won deals', a.won, b.won], ['Tickets closed', closed(mon, t), closed(lmon, lsun)], ['Day End entries', a.entries, b.entries], ['Days with entries', act(mon, t), act(lmon, lsun)], ['Tasks done', a.done, b.done]];
+    var a = sum(mon, t), b = sum(lmon, lsun); var sm = jg('hub_r86_sent_v1', {}) || {}; function sent(x, y) { var n = 0, k = x; while (k <= y) { if (sm[k]) n++; k = add(k, 1); } return n; }
+    var rows = [['Won deals', a.won, b.won], ['Tickets closed', closed(mon, t), closed(lmon, lsun)], ['Day End entries', a.entries, b.entries], ['Days with entries', act(mon, t), act(lmon, lsun)], ['Tasks done', a.done, b.done], ['Day End sent', sent(mon, t), sent(lmon, lsun)]];
     return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
       rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div></div>';
   }
@@ -120,6 +121,7 @@
   function remCheck() {
     var r = rem(); if (!r.on || !r.time || $('r83RemBar')) return;
     var t = today(); if (lg('hub_r83_remdone') === t) return;
+    try { if ((JSON.parse(lg('hub_r86_sent_v1') || '{}') || {})[t]) return; } catch (e) {}   // Round 86: already marked as sent
     var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < r.time) return;
     var sn = +lg('hub_r83_remsnooze') || 0; if (sn > Date.now()) return;
     if (lg('hub_r83_remshown') === t && !sn) return;   // already shown today and not snoozed: no nagging
@@ -153,7 +155,7 @@
     var old = $('r83Undo'); if (old) old.remove(); clearTimeout(undoT);
     var after = {}; keys.forEach(function (k) { after[k] = lg(k); });   // what the delete left; Undo only puts back a key nobody (e.g. a sync update) has changed since
     var b = document.createElement('div'); b.id = 'r83Undo'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
-    b.innerHTML = '<span>' + (s.kind === 'del' ? 'Deleted.' : 'Change made.') + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
+    b.innerHTML = '<span>' + (s.label || (s.kind === 'del' ? 'Deleted.' : 'Change made.')) + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
     document.body.appendChild(b);
     b.querySelector('button').addEventListener('click', function () {
       var skip = keys.filter(function (k) { return lg(k) !== after[k]; }); keys = keys.filter(function (k) { return skip.indexOf(k) < 0; });
@@ -173,4 +175,5 @@
   var prev = window.hubShow; if (typeof prev === 'function') window.hubShow = function (w) { var r = prev.apply(this, arguments); if (w === 'dashboard') soon(); return r; };
   setTimeout(function () { tagAdds(); paint(); }, 800);
   window.hubToday = { stats: stats, perDay: perDay, paint: paint };
+  window.hubUndo = { snap: take, show: function (label, v) { var ch = changed(v); if (ch.length) { showUndo({ kind: 'x', label: label, v: v }, ch); try { window.hubExtras.buzz(8); } catch (e) {} } } };   // Round 86: other features can offer Undo too
 })();

@@ -45,7 +45,7 @@
     var q = o.querySelector('#gsQ'), R = o.querySelector('#gsR'), shown = [];
     function run() {
       var t = q.value.trim().toLowerCase(), dg = t.replace(/\D/g, ''); shown = [];
-      if (t.length < 2) { R.innerHTML = '<div class="tc-note">Type at least 2 letters or 3 digits.</div>'; return; }
+      if (t.length < 2) { var rc = ''; try { rc = window.hubR86 ? window.hubR86.recentHtml() : ''; } catch (e) {} R.innerHTML = rc || '<div class="tc-note">Type at least 2 letters or 3 digits.</div>'; return; }   /* Round 86: recent items first */
       rows.forEach(function (r) { if (r.hay.toLowerCase().indexOf(t) >= 0 || (dg.length >= 3 && digits(r.hay).indexOf(dg) >= 0)) shown.push(r); });
       var by = {}; shown.slice(0, 80).forEach(function (r) { (by[r.sec] = by[r.sec] || []).push(r); });
       R.innerHTML = shown.length ? '<div class="gs-chips">' + Object.keys(by).map(function (k) { return '<button type="button" data-gj="' + esc(k) + '">' + esc(k) + ' ' + by[k].length + '</button>'; }).join('') + '</div>' + Object.keys(by).map(function (k) { return '<div class="tc-note gs-g" data-g="' + esc(k) + '" style="margin-top:8px"><b>' + esc(k) + '</b> (' + by[k].length + ')</div>' + by[k].map(function (r) { return '<div class="dl-li gs-r" data-i="' + shown.indexOf(r) + '" style="cursor:pointer"><b>' + esc(r.title) + '</b><i>' + esc(r.sub) + '</i></div>'; }).join(''); }).join('') : '<div class="tc-note">Nothing found.</div>';
