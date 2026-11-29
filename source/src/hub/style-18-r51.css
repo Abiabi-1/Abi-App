@@ -7,7 +7,7 @@
 .tkdd-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkdd-b i{flex:0 0 auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
 .tkdd.open .tkdd-b{border-color:var(--accent)}
-.tkdd-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:208px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;border:1px solid var(--border-strong,var(--border));background:var(--card-solid,var(--bar));box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:220px;scrollbar-width:thin}
+.tkdd-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:208px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;border:1px solid var(--border-strong,var(--border));background:var(--card-solid,var(--bar));box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:220px}
 .tkdd.open .tkdd-l{display:block}
 .tkdd-i{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkdd-i:hover,.tkdd-i.on{background:rgba(var(--accent-rgb),.16)}

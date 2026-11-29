@@ -25,6 +25,12 @@ function fakeSupabase() {
     const req = route.request(), url = req.url(), u = new URL(url), m = req.method(); S.calls++;
     const json = (o, st = 200) => route.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(o) });
     if (S.offline) return route.abort();
+    if (u.pathname.startsWith('/auth/v1/token') && S.rotate && u.searchParams.get('grant_type') === 'refresh_token') {   // Supabase-style single-use refresh tokens (Round 70 test)
+      let sent = ''; try { sent = JSON.parse(req.postData() || '{}').refresh_token; } catch (e) {}
+      S.curRef = S.curRef || 'ref'; S.refreshes = (S.refreshes || 0) + 1;
+      if (sent !== S.curRef) return json({ error: 'invalid_grant', error_description: 'Invalid Refresh Token: Already Used' }, 400);
+      S.curRef = 'ref' + S.refreshes; return json({ access_token: 'tok' + S.clock + '_' + S.refreshes, refresh_token: S.curRef, expires_in: 3600, user: S.users.u1 });
+    }
     if (u.pathname.startsWith('/auth/v1/token')) return json({ access_token: 'tok' + S.clock, refresh_token: 'ref', expires_in: 3600, user: S.users.u1 });
     if (u.pathname === '/auth/v1/logout') return json({});
     if (u.pathname === '/rest/v1/rpc/ensure_workspace') return json('ws1');

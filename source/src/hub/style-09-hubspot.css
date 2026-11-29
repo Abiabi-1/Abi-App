@@ -50,14 +50,14 @@ html body #crmView:has(#crmMain>.cm-bar) .cm-bar.cm-filt{order:4;flex:1 1 100%}
 html body #crmView:has(#crmMain>.cm-bar) #crmBody{order:5;flex:1 1 100%;min-width:0}
 /* ---------- HubSpot-style board: fixed columns, each scrolls inside, lane fills the screen ---------- */
 @media (min-width:761px){
-html body :is(#dealsView,#ticketsView,#crmView) .cm-board{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding:2px 2px 12px;height:var(--bh,70vh);scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.65) transparent}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-board{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding:2px 2px 12px;height:var(--bh,70vh);}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar{height:9px}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-board::-webkit-scrollbar-thumb{background:rgba(var(--t1-rgb),.55);border-radius:9px}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-col,html body :is(#dealsView,#ticketsView,#crmView) .cm-col.cm-ec{flex:0 0 272px!important;width:272px!important;min-width:272px!important;max-width:272px!important;display:flex!important;flex-direction:column;max-height:100%;padding:12px 10px 10px!important}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;position:sticky;top:0}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh>b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:.92rem}
 html body :is(#dealsView,#ticketsView,#crmView) .cm-colh .cm-sub{flex:0 0 auto}
-html body :is(#dealsView,#ticketsView,#crmView) .cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(var(--t1-rgb),.4) transparent}
+html body :is(#dealsView,#ticketsView,#crmView) .cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;}
 }
 /* ---------- deal reach tiles: same place on every deal; black = not sent, green = sent, red = cannot send ---------- */
 .dl-acts{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:110px}

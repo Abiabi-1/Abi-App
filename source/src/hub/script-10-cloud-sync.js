@@ -182,17 +182,35 @@
     var u = j.user || (prev && prev.user) || null;
     return { access: j.access_token, refresh: j.refresh_token || (prev && prev.refresh), exp: j.expires_at ? j.expires_at * 1000 : Date.now() + (j.expires_in || 3600) * 1000, user: u ? { id: u.id, email: u.email } : null };
   }
-  function saveSession() { if (S) lset(LS_SESSION, JSON.stringify(S)); else ldel(LS_SESSION); }
+  // Round 70 (stops "Your session ended"): Supabase refresh tokens are single-use. When the app is open in two windows (or the
+  // installed app + a browser tab) they share this saved session; the second window used to try the token the first one had already
+  // used, was refused, signed itself out AND deleted the good saved session for both. Now every window first looks at the saved
+  // session, uses a newer one if there is one, and only signs out when the saved session itself is refused.
+  function storedSess() { try { var o = JSON.parse(lget(LS_SESSION) || 'null'); return o && o.refresh && o.access ? o : null; } catch (e) { return null; } }
+  function adoptNewer() { var o = storedSess(); if (o && S && (o.refresh !== S.refresh || o.exp > S.exp)) { S = o; try { rtToken(); } catch (x) {} return true; } return false; }
+  function saveSession() { if (S) lset(LS_SESSION, JSON.stringify(S)); else { var st = storedSess(); if (!st || !signingOutFrom || st.refresh === signingOutFrom) ldel(LS_SESSION); } }
+  var signingOutFrom = '';
   async function ensureToken() { if (S && S.exp - Date.now() < 60000) await refresh(); }
   function refresh() {
     if (!S) return Promise.resolve();
     if (refreshing) return refreshing;
     refreshing = (async function () {
       try {
-        var j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: S.refresh } });
+        if (adoptNewer() && S.exp - Date.now() > 60000) return;   // another window already refreshed: use its session
+        var j = null, tries = 0;
+        while (true) {
+          var used = S.refresh;
+          try { j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: used } }); break; }
+          catch (e) {
+            if (e.offline || !(e.status === 400 || e.status === 401 || e.status === 403)) throw e;
+            if (adoptNewer() && S.refresh !== used) { if (S.exp - Date.now() > 60000) return; continue; }   // refused because another window had just used it: take that window's session
+            if (tries++ < 1) { await new Promise(function (r) { setTimeout(r, 1500); }); if (adoptNewer() && S.refresh !== used) { if (S.exp - Date.now() > 60000) return; } continue; }   // one more try before giving up
+            throw e;
+          }
+        }
         S = sessFrom(j, S); saveSession(); try { rtToken(); } catch (x) {}
       } catch (e) {
-        if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { S = null; saveSession(); showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
+        if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { signingOutFrom = S ? S.refresh : ''; S = null; saveSession(); signingOutFrom = ''; showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
         throw e;
       } finally { refreshing = null; }
     })();
@@ -735,7 +753,8 @@
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
-    ST.onVis = function () { if (!document.hidden) { ST.lastPull = 0; rtWake(); cycle(false); } else cycle(true); };   // leaving the app: push everything now
+    window.addEventListener('storage', function (ev) { if (ev && ev.key === LS_SESSION) { try { adoptNewer(); } catch (e) {} } });   // Round 70: another window refreshed the session
+    ST.onVis = function () { if (!document.hidden) { try { adoptNewer(); } catch (e) {} ST.lastPull = 0; rtWake(); cycle(false); } else cycle(true); };   // leaving the app: push everything now
     document.addEventListener('visibilitychange', ST.onVis); window.addEventListener('focus', ST.onVis); window.addEventListener('online', ST.onVis); window.addEventListener('pagehide', function () { cycle(true); });
     rtStart(); hookWrites(); dvStart();
     window.addEventListener('offline', function () { setStatus('offline'); });

@@ -151,7 +151,7 @@ html[data-theme=light] .hr-tmenu{background:#fff}html[data-theme=light] .hr-tmen
 html[data-theme=light] .cz-sw i{background:#fff}
 #czL .kt-row{align-items:center}#czL .kt-s{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 
-.nv-hrsub{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,225,42,57),.5) transparent}
+.nv-hrsub{max-height:44vh;overflow-y:auto;overscroll-behavior:contain}
 
 .nv-hi{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;color:var(--text);font:inherit;font-size:.86rem;padding:9px 12px;cursor:pointer}.nv-hi:hover{background:rgba(var(--accent-rgb),.1)}
 
