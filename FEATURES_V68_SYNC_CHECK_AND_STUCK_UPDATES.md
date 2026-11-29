@@ -32,4 +32,14 @@ I cannot open your phone or your cloud from here, so I cannot tell which of the 
 Everything else (pages, the phone bar, the Round 67 backup and sync fixes) is as before.
 
 ## Status
-(filled in at the end)
+**Done, merged into `main` and pushed.** Not tested on a real iPhone or against your real cloud (fake cloud only).
+
+| Part | State |
+|---|---|
+| Pull on any version change | Done. Tested: a cloud row re-created with a lower version number is pulled. |
+| Reason shown for a waiting update | Done. Tested: a half-typed box blocks the update, the check names the reason, the part shows "cloud has changes not applied here". |
+| Fix now | Done. Tested: the update is applied and every part then matches. |
+| Sync check in Settings | Done. Tested on the page (result, Account group, Fix now). |
+| Earlier tests | `sync2`, `sync`, `hourly` pass. Random two-device test: seeds 1 and 3 exact; seed 2 again only brought back an entry that had been deleted (the Round 67 limit); nothing lost. |
+
+**What I could not do:** find out which of these hit your phone. Run the Sync check on both devices (§4) and send me the copied reports if anything still differs.

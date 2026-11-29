@@ -34,7 +34,7 @@ const mkDays = n => { const days = {}; for (let i = 0; i < n; i++) { const d = '
   const res2 = await A.evaluate(k => window.hubCloudBackup.restore(k), key);
   check('restoring again adds nothing (no duplicates)', res2.ok && res2.added === 0, JSON.stringify(res2));
   // settings panel shows it
-  await A.evaluate(() => window.hubSettings.open('sync')); await A.waitForTimeout(800);
+  await A.evaluate(() => window.hubSettings.open('sync')); await A.waitForFunction(() => /every hour/.test((document.querySelector('#st6-hb') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
   const txt = await A.evaluate(() => (document.querySelector('#st6-hb') || {}).textContent || '');
   check('Settings → Sync & devices shows the hourly backup with a Back up now button', /every hour/.test(txt) && /Back up now/.test(txt) && /6 days/.test(txt), txt.slice(0, 200));
   check('no page errors', !A.__e.length && !B.__e.length, A.__e.concat(B.__e).join('|'));

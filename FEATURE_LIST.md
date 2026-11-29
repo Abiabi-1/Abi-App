@@ -503,3 +503,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - A device that was only opened (just the built-in starter days) is treated as empty when it first connects.
 - Hourly backup: every hour the All days report + the data to rebuild it is saved on the device and in ONE replaced cloud row per device (plus a "fullest copy" row kept only when data shrinks). Settings → Sync & devices → Hourly backup: back up now, download .txt/.json, restore from a cloud backup (adds only what is missing). Normal sync never downloads these rows.
 - Tests: `source/tests/node/fuzz.test.cjs` (random two-device stress), `hourly.test.cjs`.
+
+## Round 68 – Sync check, Fix now, stuck updates (see FEATURES_V68_SYNC_CHECK_AND_STUCK_UPDATES.md)
+- Pull a cloud row whenever its version differs (a re-created row has a lower version and was never pulled).
+- The "Update ready" bar says why an update waits; Settings → Sync & devices → Sync check (per-part comparison, Account group code, Fix now, Copy report).
