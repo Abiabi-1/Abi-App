@@ -39,8 +39,7 @@
 </div>
 <div id="frames">
 <iframe id="fDay" allow="clipboard-write" srcdoc="@@IFRAME:fDay@@"></iframe>
-<iframe id="fDeals" allow="clipboard-write" style="display:none" data-srcdoc="@@IFRAME:fDeals@@"></iframe>
-<script>/* Round 83: faster start – the hidden Won Deals page is built 1.2 s after the app has loaded (or at once when it is opened), not during start-up */window.__loadDeals=function(){var f=document.getElementById("fDeals");if(f&&!f.getAttribute("srcdoc")&&f.hasAttribute("data-srcdoc")){f.setAttribute("srcdoc",f.getAttribute("data-srcdoc"));f.removeAttribute("data-srcdoc")}};addEventListener("load",function(){setTimeout(window.__loadDeals,1200)});</script>
+<iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="@@IFRAME:fDeals@@"></iframe>
 <div id="crmView"></div>
 <div id="tasksView"></div>
 <div id="lostView"></div>

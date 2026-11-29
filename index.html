@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="53ed680f9f63">
+<meta name="app-build" content="2ab6fe0a0bea">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1536,6 +1536,11 @@ html[data-theme=light] :is(.bk-toggle){background:#fff}
 html[data-theme=light] #wfToday{background:#f4f4f6}
 html[data-theme=light] :is(.pl-s,.pl-c){color:#17171a}
 html[data-theme=light] .pl-h{color:var(--accent,#e12a39)}
+
+/* Round 83: smooth section switch (replaces the skeleton shimmer) */
+@keyframes r83in{from{opacity:0}to{opacity:1}}   /* opacity only: a transform would move fixed pop-ups inside the section */
+.r83-in{animation:r83in .22s ease-out both}
+@media (prefers-reduced-motion:reduce){.r83-in{animation:none}}
 </style>
 <style id="hubHrStyle">/* Round 25 — HR & time clock (palette-aware) */
 #hbClock .hb-lb{font-variant-numeric:tabular-nums}
@@ -13678,7 +13683,9 @@ function installScrollNav(win, doc, getScroller) {
     o.addEventListener('click', function (e) { if (e.target === o || (e.target.getAttribute && e.target.getAttribute('data-x'))) o.remove(); });
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = ta.value; if (!v.trim()) return; o.remove(); onOk(v); });
   }
-  window.hubLib = { PLANS: PLANS, CYCLES: CYCLES, isPaid: isPaid, hasRegs: hasRegs, calcPrice: calcPrice, normPlan: normPlan, normCycle: normCycle, num: num, money: money, esc: esc, today: today, toast: toast, download: download, xlsx: xlsx, copy: copy, reportHtml: reportHtml, pickFile: pickFile, table: table, parseCsv: parseCsv, ask: ask, textOfReportHtml: textOfReportHtml };
+  window.hubLib = { PLANS: PLANS, CYCLES: CYCLES, isPaid: isPaid, hasRegs: hasRegs, calcPrice: calcPrice, normPlan: normPlan, normCycle: normCycle, num: num, money: money, esc: esc, today: today, toast: toast, download: download, xlsx: xlsx, copy: copy, reportHtml: reportHtml, pickFile: pickFile, table: table, parseCsv: parseCsv, ask: ask, textOfReportHtml: textOfReportHtml,
+    // Round 83: the Won Deals page list – the one source for every "won" count (from/to = 'YYYY-MM-DD', both optional)
+    won: function (from, to) { var a = []; try { a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); } catch (e) {} return (Array.isArray(a) ? a : []).filter(function (d) { var k = d && String(d.day || ''); return d && typeof d === 'object' && (!from || k >= from) && (!to || k <= to); }); } };
 })();
 </script>
 <script id="hubKitScript">// ===== hubKit: shared popup / bottom sheet, notice bar, undo toast, compact filters =====
@@ -13881,6 +13888,8 @@ function installScrollNav(win, doc, getScroller) {
           plan: ov(m, 'plan', t.plan || ''), billing: ov(m, 'billing', t.billing || ''), regs: ov(m, 'regs', t.regs || ''), price: ov(m, 'price', t.price || ''), mvr: ov(m, 'mvr', t.mvr || ''), reason: m.reason || '', value: m.value || '', note2: m.note || '' });
       });
     } catch (e) {}
+    // Round 83: "won" = the Won Deals page list (one per customer, as merged there), not every Day End task marked won (that double-counted: 66 vs 37)
+    try { var W = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); if (Array.isArray(W) && W.length) won = W.filter(function (d) { return d && typeof d === 'object'; }).map(function (d) { return { day: String(d.day || ''), hk: d.hk || '', deal: String(d.deal || ''), number: lnk(d.number), notes: String(d.notes || ''), plan: d.plan || '', billing: d.billing || '', price: d.price || '' }; }); } catch (e) {}
     D.manual.forEach(function (m) { out.push({ id: m.id, src: 'manual', kind: m.kind === 'churn' ? 'churn' : 'lost', day: m.day || today(), hk: '', ts: Date.parse((m.day || today()) + 'T12:00:00') || 0, number: lnk(m.number), phones: [], email: '', deal: m.deal || '', notes: m.notes || '', plan: m.plan || '', billing: m.billing || '', regs: m.regs || '', price: m.price || '', mvr: m.mvr || '', reason: m.reason || '', value: m.value || '', note2: '' }); });
     return { list: out, won: won, D: D };
   }
@@ -17475,10 +17484,12 @@ function installScrollNav(win, doc, getScroller) {
     var o = { follow: [], stuck: [], won: 0, rev: 0, map: {} };
     (r.list || []).forEach(function (d) {
       var m = (D.meta || {})[d.key] || {}, f = m.follow || d.follow, st = d.stage || '';
-      if (CLOSED.indexOf(st) >= 0) { if (st === 'Closed Won All' && last(d, D) >= mk) { o.won++; o.rev += parseFloat(String(d.price || '').replace(/[^\d.]/g, '')) || 0; } return; }
+      if (CLOSED.indexOf(st) >= 0) { return; }
       if (f && f <= td) o.follow.push({ d: d, f: f });
       var days = Math.floor((now - last(d, D)) / DAY); if (last(d, D) && days >= N) { o.stuck.push({ d: d, days: days }); o.map[d.key] = days; }
     });
+    // Round 83: won this month = Won Deals page entries dated this month (was: deals whose latest stage is won, which disagreed with the Won Deals page)
+    try { window.hubLib.won(td.slice(0, 8) + '01', td).forEach(function (w) { o.won++; o.rev += parseFloat(String(w.price || '').replace(/[^\d.]/g, '')) || 0; }); } catch (e) {}
     o.follow.sort(function (a, b) { return a.f < b.f ? -1 : 1; }); o.stuck.sort(function (a, b) { return b.days - a.days; }); return o;
   }
   // ---- stuck badges on deal cards / rows ----
@@ -18004,7 +18015,7 @@ function installScrollNav(win, doc, getScroller) {
   // ---------- empty states ----------
   var ES = [
     { view: 'crmView', has: 'tr[data-id]', host: '#crmMain', icon: '👤', t: 'No contacts yet', s: 'Add one, or import your deals or a CSV file.', b: [['+ New contact', '[data-a="new"]'], ['Import CSV', function () { window.hubImport.open('contacts'); }]] },
-    { view: 'ticketsView', has: '.cm-pc[data-id],tr[data-id]', host: '.tc-wrap', icon: '🎫', t: 'No tickets yet', s: 'Tickets appear here when you create one or a Day End entry needs it.', b: [['+ New ticket', '[data-a="new"]']] },
+    { view: 'ticketsView', has: '.cm-pc[data-id],tr[data-id],.tc-tr[data-id]', host: '.tc-wrap', icon: '🎫', t: 'No tickets yet', s: 'Tickets appear here when you create one or a Day End entry needs it.', b: [['+ New ticket', '[data-a="new"]']] },
     { view: 'lostView', has: '.ld-card[data-id]', host: '.ld-wrap', icon: '📭', t: 'No lost deals in this period', s: 'Lost and churned deals from Day End show up here.', b: [] }
   ];
   var busy = false, tm;
@@ -18023,10 +18034,12 @@ function installScrollNav(win, doc, getScroller) {
   }
   function soon() { clearTimeout(tm); tm = setTimeout(checkEmpty, 120); }
   // ---------- skeleton shimmer after switching section (never blocks clicks) ----------
+  // Round 83: no grey skeleton bars any more – the real content fades in softly instead (owner's wish)
   function skeleton(id) {
-    var v = $(id); if (!v || v.querySelector('.wf-skwrap') || document.documentElement.hasAttribute('data-calm')) return;
-    var w = document.createElement('div'); w.className = 'wf-skwrap'; w.innerHTML = '<i class="wf-skel" style="height:34px;width:42%"></i><i class="wf-skel" style="height:64px"></i><i class="wf-skel" style="height:64px"></i><i class="wf-skel" style="height:64px;width:80%"></i>'; v.appendChild(w); setTimeout(function () { w.remove(); }, 380);
+    var v = $(id); if (!v || document.documentElement.hasAttribute('data-calm')) return;
+    v.classList.remove('r83-in'); void v.offsetWidth; v.classList.add('r83-in'); clearTimeout(v.__r83); v.__r83 = setTimeout(function () { v.classList.remove('r83-in'); }, 260);
   }
+
   var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView' };
   // ---------- light workflows ----------
   var KW = 'hub_wf', KSEEN = 'hub_wf_seen';
@@ -19101,7 +19114,11 @@ function cpIco(l) {
   function show(row) {
     var key = row.getAttribute('data-key'), ch = key ? chipsOf(key) : []; if (!ch.length) ch = scrape(row); if (!ch.length) return;
     clearTimeout(hideT); cur = row; fl.innerHTML = ''; ch.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = cpIco(c[0]); b.title = 'Copy ' + c[2].toLowerCase(); b.setAttribute('aria-label', 'Copy ' + c[2].toLowerCase()); b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); copyText(c[1], c[2]); b.classList.add('ok'); setTimeout(function () { b.classList.remove('ok'); }, 900); }); fl.appendChild(b); });
-    var r = row.getBoundingClientRect(); fl.style.top = Math.max(4, Math.min(r.bottom - 26, window.innerHeight - 28)) + 'px'; fl.style.right = Math.max(8, window.innerWidth - r.right + 8) + 'px'; fl.classList.add('show');
+    var r = row.getBoundingClientRect(), top = r.bottom - 26, right = window.innerWidth - r.right + 8;
+    // Round 83: never on top of the row's own buttons (Delete / Remove / Edit…): sit left of them, or just above them when they fill the row (phones)
+    var act = row.querySelector('.tk-act,.tc-act,.ld-act,.dl-act,.cm-act'), a = act && act.offsetParent ? act.getBoundingClientRect() : null;
+    if (a && a.width) { if (a.left - r.left > ch.length * 30 + 24) { right = window.innerWidth - a.left + 8; top = a.bottom - 26; } else top = a.top - 30; }
+    fl.style.top = Math.max(4, Math.min(top, window.innerHeight - 28)) + 'px'; fl.style.right = Math.max(8, right) + 'px'; fl.classList.add('show');
   }
   function hide() { hideT = setTimeout(function () { fl.classList.remove('show'); cur = null; }, 160); }
   document.addEventListener('mouseover', function (e) {
@@ -19666,7 +19683,7 @@ function cpIco(l) {
   function monthReport() {
     var now = new Date(), pre = now.getFullYear() + '-' + pad(now.getMonth() + 1), n = 0, by = {}, touched = {}; deals().forEach(function (d) { (d.entries || []).forEach(function (e) { if (String(e.day).indexOf(pre) === 0) { n++; touched[d.key] = 1; var s = e.stage || d.stage || 'No stage'; by[s] = (by[s] || 0) + 1; } }); });
     var L = ['Month-end report ' + pre, 'Entries: ' + n + ' · Deals/contacts touched: ' + Object.keys(touched).length]; Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).forEach(function (s) { L.push('- ' + s + ': ' + by[s]); });
-    var won = deals().filter(function (d) { return /won/i.test(d.stage || ''); }).length; L.push('Won deals (all time): ' + won); return L.join('\n');
+    var won = window.hubLib.won().length;   // Round 83: same number as the Won Deals page L.push('Won deals (all time): ' + won); return L.join('\n');
   }
   function csv() {
     var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }, rows = [['Name', 'Numbers', 'Email', 'Stage', 'Plan', 'Price', 'Follow-up', 'Last activity', 'Entries'].map(q).join(',')];
@@ -19790,7 +19807,7 @@ function cpIco(l) {
   }
   function streak(m, g) { var n = 0, d = new Date(); if ((m[ymd(d)] || 0) < g) d.setDate(d.getDate() - 1); while ((m[ymd(d)] || 0) >= g && n < 400) { n++; d.setDate(d.getDate() - 1); } return n; }
   function monthSum(m, off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), s = 0; Object.keys(m).forEach(function (k) { if (k.indexOf(pre) === 0) s += m[k]; }); return s; }
-  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
+  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; try { return window.hubLib.won(pre + '-01', pre + '-31').length; } catch (e) {} /* Round 83: same list as Won Deals */ deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
   function noAns(t) { return /no answer|did not pick|didn't pick|not pick|no response|unreachable|left message|voicemail/i.test(String(t || '')); }
   function section() {
     var per = ls('hub_ins_per', '90'), F = funnel(per), g = goals(), m = entriesByDay(), t = ymd(new Date()), L = deals();
@@ -20624,6 +20641,7 @@ function cpIco(l) {
     var L = deals(), ents = 0, nd = 0, won = 0, days = {}; L.forEach(function (d) { if ((d.first || 0) >= a && (d.first || 0) < b) nd++; var w = false; (d.entries || []).forEach(function (e) { var t = e.at || e.ts || 0; if (t >= a && t < b) { ents++; days[e.day] = 1; } if (!w && e.stage === 'Closed Won All' && t >= a && t < b) { w = true; } }); if (w) won++; });
     var ev = [], ans = 0, tot = 0; try { ev = window.hubCalls.events().filter(function (e) { return e.ts >= a && e.ts < b && e.oc !== 'Wrong number'; }); ev.forEach(function (e) { tot++; if (e.oc === 'Answered' || e.oc === 'Call back') ans++; }); } catch (e) {}
     var hrs = 0; try { for (var t = a; t < b; t += 864e5) { var c = window.hubHR.calc(ymd(new Date(t))); hrs += c.worked / 36e5; } } catch (e) {}
+    try { won = window.hubLib.won(ymd(new Date(a)), ymd(new Date(b - 1))).length; } catch (e) {}   // Round 83: same source as the Won Deals page
     return { entries: ents, newDeals: nd, won: won, calls: tot, rate: tot ? ans / tot : null, hours: hrs, perHour: hrs > 0 ? ents / hrs : null, activeDays: Object.keys(days).length };
   }
   function monthRange(off) { var n = new Date(), s = new Date(n.getFullYear(), n.getMonth() + off, 1), e = new Date(n.getFullYear(), n.getMonth() + off + 1, 1); return [s.getTime(), e.getTime(), s]; }
@@ -21141,11 +21159,11 @@ function cpIco(l) {
   // =========================================================== N14 empty states
   var ES = [
     ['#crmView', 'tbody tr, .cm-card, .cm-row', 'No contacts here yet', 'Add a contact or import a list. Clear the filters if you expected some.', 'Add contact', function () { var b = document.querySelector('#crmView [data-a="add"], #crmView .cm-add, #crmView button[id*="Add"]'); if (b) b.click(); }],
-    ['#ticketsView', '.tk-row, tbody tr, .tc-card, .cm-card', 'No tickets', 'Open tickets will appear here. Clear the filters if you expected some.', null],
-    ['#lostView', 'tbody tr, .ld-row, .cm-card', 'No lost deals', 'Deals marked Closed Lost or Churn are listed here with the reason.', null]
+    ['#ticketsView', '.tk-row, tbody tr, .tc-card, .cm-card, .cm-pc[data-id], .tc-tr[data-id]', 'No tickets', 'Open tickets will appear here. Clear the filters if you expected some.', null],
+    ['#lostView', 'tbody tr, .ld-row, .cm-card, .ld-card', 'No lost deals', 'Deals marked Closed Lost or Churn are listed here with the reason.', null]
   ];
   function emptyScan() {
-    ES.forEach(function (c) { var v = document.querySelector(c[0]); if (!v || v.offsetParent === null) return; var has = v.querySelector(c[1]), txt = v.querySelector('.tc-empty,.tk-empty,.cm-empty,.dl-empty,.es59,.ld-empty'), host = v.querySelector('.cm-body,.cm-wrap,tbody,.ld-body') || v; var old = v.querySelector('.es59');
+    ES.forEach(function (c) { var v = document.querySelector(c[0]); if (!v || v.offsetParent === null) return; var has = v.querySelector(c[1]), txt = v.querySelector('.tc-empty,.tk-empty,.cm-empty,.dl-empty,.ld-empty,.es-box')   /* Round 83: not .es59 itself – counting its own box made it remove and re-add itself every 0.5 s (the blink / jumping list) */, host = v.querySelector('.cm-body,.cm-wrap,tbody,.ld-body') || v; var old = v.querySelector('.es59');
       if (has || txt) { if (old) old.remove(); return; } if (old || v.querySelector('table') && v.querySelector('table tbody tr')) return; var e = document.createElement('div'); e.className = 'es59'; e.innerHTML = '<b>' + esc(c[2]) + '</b><span>' + esc(c[3]) + '</span>' + (c[5] ? '<button type="button" class="w2-b pri" data-es>' + esc(c[4]) + '</button>' : ''); var par = host.tagName === 'TBODY' ? v : host; par.appendChild(e); if (c[5]) e.querySelector('[data-es]').addEventListener('click', c[5]); });
   }
   var ET = null; new MutationObserver(function () { if (!ET) ET = setTimeout(function () { ET = 0; emptyScan(); }, 500); }).observe(document.body, { childList: true, subtree: true });
@@ -23118,7 +23136,7 @@ function cpIco(l) {
     var box = $('st6-hbl'); if (!box) return; box.innerHTML = '<div class="st6-note">Loading…</div>';
     window.hubCloudBackup.list().then(function (L) {
       box = $('st6-hbl'); if (!box) return;
-      box.innerHTML = L.length ? L.map(function (x, n) { return '<div class="st6-r"><div class="m"><b>' + (x.best ? 'Fullest copy' : 'Latest') + (x.mine ? '' : ' · other device') + (x.name ? ' · ' + esc(x.name) : '') + '</b><i>' + esc(hbWhen(x.at)) + ' · ' + x.days + ' days · ' + x.entries + ' entries' + (x.hasData ? '' : ' · report only') + '</i></div><div class="s"><button type="button" class="st6-b' + (x.hasData ? '' : '" disabled="disabled') + '" data-act="hbrest|' + esc(x.key) + '">Restore missing</button></div></div>'; }).join('') : '<div class="st6-note">No cloud backup yet. The first one is made within an hour (or press Back up now).</div>';
+      box.innerHTML = L.length ? L.map(function (x, n) { return '<div class="st6-r"><div class="m"><b>' + (x.best ? 'Fullest copy' : x.daily ? 'Daily copy' : 'Latest') + (x.mine ? '' : ' · other device') + (x.name ? ' · ' + esc(x.name) : '') + '</b><i>' + esc(hbWhen(x.at)) + ' · ' + x.days + ' days · ' + x.entries + ' entries' + (x.hasData ? '' : ' · report only') + '</i></div><div class="s"><button type="button" class="st6-b' + (x.hasData ? '' : '" disabled="disabled') + '" data-act="hbrest|' + esc(x.key) + '">Restore missing</button></div></div>'; }).join('') : '<div class="st6-note">No cloud backup yet. The first one is made within an hour (or press Back up now).</div>';
     }).catch(function () { box = $('st6-hbl'); if (box) box.innerHTML = '<div class="st6-note">Could not read the cloud backups (offline?).</div>'; });
   }
   function drawDevices() {
@@ -23910,6 +23928,270 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<style id="hubR83">/* ===== Round 83: buttons take the top navigation bar look (borderless, soft glow on hover, glowing when pressed / chosen).
+   Add buttons (+ New task, + New deal, + Add …) keep their solid accent look. ===== */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView,#hbTrail,.hl-rec,#r83Sub) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add],[style*=background],.tk-wa,.tk-em,[class*=swatch],[class*=pal-],.hc-oc,.dl-hs,.r83-undo){
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--text2,#c9c9cf)!important;
+  transition:background .18s ease,color .18s ease,text-shadow .18s ease,transform .12s ease}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView,#hbTrail,.hl-rec,#r83Sub) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add],[style*=background],.tk-wa,.tk-em,[class*=swatch],[class*=pal-],.hc-oc,.dl-hs,.r83-undo):hover{
+  background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.20),rgba(var(--t1-rgb,225,42,57),0) 100%)!important;color:var(--on-t,#fff)!important;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.55)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView,#hbTrail,.hl-rec,#r83Sub) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add],[style*=background],.tk-wa,.tk-em,[class*=swatch],[class*=pal-],.hc-oc,.dl-hs,.r83-undo):is(:active,.on,.active,.open,[aria-pressed=true],[aria-selected=true]){
+  background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.32),rgba(var(--t1-rgb,225,42,57),0) 100%)!important;color:var(--on-t,#fff)!important;text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.9),0 0 3px rgba(255,160,170,.55)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add]):active{transform:scale(.97)}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(button,a.tk-b):not(#r83z):not(#r83y):focus-visible{outline:2px solid rgba(var(--t2-rgb,254,89,104),.7)!important;outline-offset:2px}
+/* the boxes that held buttons (segmented controls) lose their frame too, like the nav bar */
+html body :is(#ticketsView,#dealsView,#tasksView,#lostView) :is(.tc-seg,.tk-seg,.ld-seg,.dl-seg):not(#r83z){border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+/* light mode ("moon" off): same borderless idea, softer glow */
+html[data-theme=light] body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView,#hbTrail,.hl-rec,#r83Sub) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add],[style*=background],.tk-wa,.tk-em,[class*=swatch],[class*=pal-],.hc-oc,.dl-hs,.r83-undo){color:#3a3a42!important}
+html[data-theme=light] body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView,#hbTrail,.hl-rec,#r83Sub) :is(button,a.tk-b):not(#r83z):not(#r83y):not(.tab,.tk-chk,.tk-sel,.tc-p,.p,.pri,.primary,.r83-keep,[data-a=new],[data-a=add],[style*=background],.tk-wa,.tk-em,[class*=swatch],[class*=pal-],.hc-oc,.dl-hs,.r83-undo):is(:hover,:active,.on,.active,.open,[aria-pressed=true],[aria-selected=true]){
+  background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--accent-rgb,225,42,57),.16),rgba(var(--accent-rgb,225,42,57),0) 100%)!important;color:var(--accent,#e12a39)!important;text-shadow:0 0 8px rgba(var(--accent-rgb,225,42,57),.25)}
+
+/* ===== Tasks: tidy on phones – one Filters button (the ⚙ one opens the same panel), Owner box never cut off ===== */
+#tasksView .tk-bar:has(.fk-btn) #tkFBtn{display:none!important}
+html body .vw-bar .vw-owner{min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis}
+#tasksView .tk-card .tk-act{flex-wrap:wrap;gap:6px}
+#tasksView .tk-card .tk-chips{min-width:0}
+
+/* ===== Dashboard › Overview | Today ===== */
+.r83-sub-bar{display:flex;gap:4px;margin:0 0 14px;padding:2px 0;flex-wrap:wrap}
+.r83-sub-bar button{font:700 .86rem inherit;font-family:inherit;padding:8px 16px;border-radius:999px;min-height:36px;cursor:pointer;border:0}
+#dashView.r83-today>*:not(#r83Sub):not(#r83Today){display:none!important}
+#dashView:not(.r83-today)>#r83Today{display:none}
+#r83Week{margin:0 0 16px}
+.r83-wk{border-radius:18px;padding:14px 16px;background:radial-gradient(ellipse 80% 120% at 0% 0%,rgba(var(--t1-rgb,225,42,57),.10),transparent 70%),var(--card,rgba(255,255,255,.03));border:1px solid var(--border,rgba(255,255,255,.08))}
+.r83-wkh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.r83-wkh b{font-size:1rem}.r83-wkh span{font-size:.78rem;color:var(--text3,#9a9a9a)}
+.r83-wkh .r83-link{margin-left:auto}
+.r83-wkg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.r83-wkg>div,.r83-t{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--border,rgba(255,255,255,.07))}
+.r83-wkg span,.r83-t span{font:600 .68rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--text3,#9a9a9a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r83-wkg b,.r83-t b{font:700 1.5rem var(--dv-mono,ui-monospace,monospace);line-height:1.15}
+.r83-wkg small,.r83-t small{font-size:.72rem;color:var(--text3,#9a9a9a);overflow:hidden;text-overflow:ellipsis}
+.r83-wkg em,.r83-t em{font-style:normal;font-size:.74rem;font-weight:700}
+em.up{color:#4ade80}em.dn{color:#fb7185}em.eq{color:var(--text3,#9a9a9a)}
+.r83-link{font:700 .8rem inherit;font-family:inherit;color:var(--t2,#fe5968);border:0;padding:6px 10px;border-radius:999px;cursor:pointer;min-height:32px}
+#r83Today{display:flex;flex-direction:column;gap:6px}
+.r83-hero{display:flex;gap:22px;align-items:center;padding:18px;border-radius:22px;background:radial-gradient(ellipse 70% 120% at 15% 50%,rgba(var(--t1-rgb,225,42,57),.18),transparent 70%),var(--card,rgba(255,255,255,.03));border:1px solid var(--border,rgba(255,255,255,.08))}
+.r83-hr{min-width:0;flex:1}.r83-hr h2{margin:0 0 4px;font-size:1.25rem}
+.r83-line{margin:0 0 10px;font-size:1rem;line-height:1.45;color:var(--text,#eee)}
+.r83-ring{position:relative;width:132px;height:132px;flex:0 0 132px}
+.r83-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.r83-ring circle{fill:none;stroke-width:10}.r83-ring .bg{stroke:rgba(255,255,255,.08)}
+.r83-ring .fg{stroke:var(--t1,#e12a39);stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(var(--t2-rgb,254,89,104),.7));transition:stroke-dasharray .6s ease}
+.r83-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.r83-ring b{font:700 1.3rem var(--dv-mono,ui-monospace,monospace)}.r83-ring span{font-size:.7rem;color:var(--text3,#9a9a9a)}
+.r83-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.r83-chip{font-size:.78rem;padding:5px 11px;border-radius:999px;background:rgba(var(--t1-rgb,225,42,57),.10);color:var(--text2,#ccc)}.r83-chip b{color:var(--text,#fff)}
+.r83-goal,.r83-cmp{font-size:.8rem;color:var(--text2,#bbb);display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r83-goal input{width:72px}.r83-goal input,.r83-cmp input,.r83-rem input[type=time]{background:var(--texin,#0b0b0d);color:var(--text,#eee);border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;padding:6px 8px;font:inherit;min-height:34px}
+.r83-h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px}.r83-h3 h3{margin:0;font-size:1rem}.r83-sub{font-size:.76rem;color:var(--text3,#9a9a9a)}.r83-h3 .r83-cmp{margin-left:auto}
+.r83-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.r83-t{position:relative}
+.r83-t.rec{border-color:rgba(var(--t2-rgb,254,89,104),.55);box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.25)}
+.r83-new{position:absolute;top:8px;right:8px;font:700 .6rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:#fff;background:var(--t1,#e12a39);border-radius:999px;padding:2px 7px;box-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.7)}
+.r83-t.hs b{color:var(--t2,#fe5968);text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.45)}
+.r83-rem{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;border:1px solid var(--border,rgba(255,255,255,.08))}
+.r83-rem small{flex:1 1 100%;color:var(--text3,#9a9a9a);font-size:.74rem}.r83-sw{display:inline-flex;gap:6px;align-items:center;font-size:.86rem}
+/* bars at the bottom: Undo, Day End reminder (sit above the phone bottom bar, never over the box being typed in: they are at the bottom edge, inputs scroll above them) */
+.r83-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:16px;background:#0d0d10;color:#f2f2f4;border:1px solid rgba(var(--t1-rgb,225,42,57),.45);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(var(--t1-rgb,225,42,57),.28);font:600 .86rem system-ui,sans-serif;animation:r83in .2s ease-out}
+.r83-bar button{font:700 .84rem inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-radius:999px;padding:7px 12px;min-height:36px;cursor:pointer}
+.r83-bar button:hover,.r83-bar button:active{background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.32),rgba(var(--t1-rgb,225,42,57),0) 100%);text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.9)}
+.r83-bar .r83-undo{color:var(--t4,#ff8791)}
+.r83-tm{position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:rgba(var(--t2-rgb,254,89,104),.7);transform-origin:left;animation:r83tm 10s linear forwards}
+@keyframes r83tm{to{transform:scaleX(0)}}
+@media (min-width:821px){.r83-bar{bottom:24px}}
+html[data-theme=light] .r83-bar{background:#fff;color:#17171a}html[data-theme=light] .r83-bar button{color:#17171a}
+html[data-theme=light] .r83-wkg>div,html[data-theme=light] .r83-t{background:#fff}
+html[data-theme=light] .r83-ring .bg{stroke:rgba(0,0,0,.08)}html[data-theme=light] .r83-ring .fg{stroke:var(--accent,#e12a39);filter:drop-shadow(0 0 6px rgba(var(--accent-rgb,225,42,57),.45))}
+html[data-theme=light] :is(.r83-goal,.r83-cmp,.r83-rem) input{background:#fff!important;color:#17171a!important;border-color:rgba(0,0,0,.15)!important}
+html[data-theme=light] .r83-hero,html[data-theme=light] .r83-wk{background:radial-gradient(ellipse 70% 120% at 15% 50%,rgba(var(--accent-rgb,225,42,57),.10),transparent 70%),#fff}
+html[data-theme=light] .r83-chip{background:rgba(var(--accent-rgb,225,42,57),.10);color:#3a3a42}html[data-theme=light] .r83-chip b{color:#17171a}
+html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}html[data-theme=light] .r83-line{color:#17171a}
+@media (max-width:820px){
+  .r83-wkg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r83-hero{flex-direction:column;align-items:stretch;text-align:left;padding:14px;gap:14px}.r83-ring{margin:0 auto}
+  .r83-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r83-h3 .r83-cmp{margin-left:0}
+  .r83-wkg b,.r83-t b{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){.r83-bar,.r83-tm{animation:none}.r83-ring .fg{transition:none}}
+</style>
+<script id="hubR83js">// ===== Round 83: Dashboard › Today (motivation), weekly summary card, Day End reminder, Undo bar, add-button tags for the nav-bar button look =====
+// Only adds things. Reads the app's own data; writes only its own keys (hub_r83_*), the shared daily goal (hub_goals_v1.day) when the owner edits it,
+// and – only when Undo is pressed – the values that were there a moment before.
+(function () {
+  'use strict';
+  if (window.__r83) return; window.__r83 = true;
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ls(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function jg(k, d) { try { var v = JSON.parse(lg(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function add(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function today() { return ymd(new Date()); }
+  function nice(k) { var d = new Date(k + 'T12:00:00'); return isNaN(d) ? k : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
+
+  // ------------------------------------------------------------------ numbers per day
+  var M = [['entries', 'Entries'], ['tasks', 'Deal updates'], ['calls', 'Calls'], ['whatsapp', 'WhatsApp'], ['tickets', 'Tickets'], ['won', 'Won deals'], ['done', 'Tasks done']];
+  function perDay() {   // { 'YYYY-MM-DD': {entries, tasks, calls, whatsapp, tickets, won, done} }
+    var out = {}; function at(k) { return out[k] || (out[k] = { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }); }
+    var days = (jg('dayEndReport_v6', {}) || {}).days || {};
+    Object.keys(days).forEach(function (k) { var hs = (days[k] && days[k].hours) || {}; Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { var n = ((hs[h] || {})[f] || []).length; if (!n) return; var o = at(k); o.entries += n; if (o[f] != null) o[f] += n; }); }); });
+    try { window.hubLib.won().forEach(function (w) { if (w.day) at(String(w.day)).won++; }); } catch (e) {}
+    ((jg('followTasks_v1', {}) || {}).tasks || []).forEach(function (t) { if (t && t.done && t.doneAt) at(ymd(new Date(t.doneAt))).done++; });
+    return out;
+  }
+  function zero() { return { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }; }
+  function goal() { var g = jg('hub_goals_v1', {}) || {}; return +g.day > 0 ? +g.day : 30; }
+  function setGoal(n) { var g = jg('hub_goals_v1', {}) || {}; g.day = n; ls('hub_goals_v1', JSON.stringify(g)); }
+  function streak(P, from) {   // days in a row with at least one entry, counting back from `from`
+    var n = 0, k = from; while (P[k] && P[k].entries > 0) { n++; k = add(k, -1); } return n;
+  }
+  function bestStreak(P) { var ks = Object.keys(P).filter(function (k) { return P[k].entries > 0; }).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; }); return best; }
+  function stats() {
+    var P = perDay(), t = today(), ks = Object.keys(P).sort(), active = ks.filter(function (k) { return P[k].entries > 0 || P[k].won > 0 || P[k].done > 0; });
+    var tot = zero(), best = {}, bestPrev = {};
+    M.forEach(function (m) { best[m[0]] = { v: 0, k: '' }; bestPrev[m[0]] = 0; });
+    ks.forEach(function (k) { M.forEach(function (m) { var v = P[k][m[0]]; tot[m[0]] += v; if (v > best[m[0]].v) best[m[0]] = { v: v, k: k }; if (k < t && v > bestPrev[m[0]]) bestPrev[m[0]] = v; }); });
+    var avg = {}; M.forEach(function (m) { avg[m[0]] = active.length ? tot[m[0]] / active.length : 0; });
+    var cur = P[t] && P[t].entries ? streak(P, t) : streak(P, add(t, -1));
+    return { P: P, t: t, tot: tot, best: best, bestPrev: bestPrev, avg: avg, active: active.length, streak: cur, bestStreak: bestStreak(P) };
+  }
+
+  // ------------------------------------------------------------------ Dashboard sub-tabs: Overview | Today
+  var TABK = 'hub_r83_dtab', CMPK = 'hub_r83_cmp';
+  function dtab() { return lg(TABK) === 'today' ? 'today' : 'overview'; }
+  function line(S) {
+    var td = S.P[S.t] || zero(), g = goal(), left = g - td.entries;
+    if (!td.entries) return 'A fresh day. Your first entry starts the count' + (S.streak ? ' – and keeps your ' + S.streak + '-day streak going.' : '.');
+    if (left > 0) return left + ' more ' + (left === 1 ? 'entry' : 'entries') + ' to reach today’s target. You’ve got this.';
+    var recs = M.filter(function (m) { return td[m[0]] > 0 && td[m[0]] > S.bestPrev[m[0]]; });
+    if (recs.length) return 'Target reached and a new personal best in ' + recs.map(function (m) { return m[1].toLowerCase(); }).join(', ') + '!';
+    return 'Target reached! Every extra entry now is a bonus.';
+  }
+  function ring(p, big, small) {
+    var r = 52, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, p));
+    return '<div class="r83-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" class="bg"/><circle cx="60" cy="60" r="' + r + '" class="fg" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg><div><b>' + esc(big) + '</b><span>' + esc(small) + '</span></div></div>';
+  }
+  function arrow(a, b) { if (a === b) return '<em class="eq">= same</em>'; var d = a - b; return '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲ +' : '▼ ') + d + '</em>'; }
+  function f1(x) { return x >= 10 ? Math.round(x) : Math.round(x * 10) / 10; }
+  function todayHtml() {
+    var S = stats(), t = S.t, td = S.P[t] || zero(), g = goal(), cmp = lg(CMPK) || '', ck = cmp && cmp < t ? cmp : add(t, -1), cd = S.P[ck] || zero();
+    var h = '<div class="r83-hero"><div class="r83-hl">' + ring(td.entries / g, td.entries + ' / ' + g, 'entries today') + '</div><div class="r83-hr"><h2>' + esc(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h2><p class="r83-line">' + esc(line(S)) + '</p>' +
+      '<div class="r83-chips"><span class="r83-chip"><b>' + S.streak + '</b> day streak</span><span class="r83-chip">best streak <b>' + S.bestStreak + '</b></span><span class="r83-chip"><b>' + S.active + '</b> active days</span></div>' +
+      '<label class="r83-goal">Daily target <input type="number" min="1" max="999" inputmode="numeric" id="r83Goal" value="' + g + '" aria-label="Daily target (entries)"> entries</label></div></div>';
+    h += '<div class="r83-h3"><h3>Today vs ' + esc(ck === add(t, -1) ? 'yesterday' : nice(ck)) + '</h3><label class="r83-cmp">Compare with <input type="date" id="r83Cmp" max="' + add(t, -1) + '" value="' + ck + '"></label></div>' +
+      '<div class="r83-grid">' + M.map(function (m) { var v = td[m[0]], rec = v > 0 && v > S.bestPrev[m[0]]; return '<div class="r83-t' + (rec ? ' rec' : '') + '"><span>' + m[1] + '</span><b>' + v + '</b>' + arrow(v, cd[m[0]]) + '<small>' + esc(ck === add(t, -1) ? 'yesterday' : nice(ck)) + ': ' + cd[m[0]] + '</small>' + (rec ? '<i class="r83-new">New record</i>' : '') + '</div>'; }).join('') + '</div>';
+    h += '<div class="r83-h3"><h3>High scores</h3><span class="r83-sub">your best single day</span></div><div class="r83-grid">' + M.map(function (m) { var b = S.best[m[0]]; return '<div class="r83-t hs"><span>' + m[1] + '</span><b>' + b.v + '</b><small>' + (b.k ? esc(nice(b.k)) + (b.k === t ? ' · today!' : '') : 'no record yet') + '</small></div>'; }).join('') + '</div>';
+    h += '<div class="r83-h3"><h3>Averages &amp; all-time totals</h3><span class="r83-sub">average per active day</span></div><div class="r83-grid">' + M.map(function (m) { return '<div class="r83-t"><span>' + m[1] + '</span><b>' + f1(S.avg[m[0]]) + '</b><small>a day · ' + S.tot[m[0]].toLocaleString() + ' in total</small></div>'; }).join('') + '</div>';
+    h += '<div class="r83-h3"><h3>Day End reminder</h3><span class="r83-sub">a notice while the app is open</span></div>' + remHtml();
+    return h;
+  }
+  function weekHtml() {
+    var S = stats(), t = S.t, d = new Date(t + 'T12:00:00'), mon = add(t, -((d.getDay() + 6) % 7)), lmon = add(mon, -7), lsun = add(mon, -1);
+    function sum(a, b) { var o = zero(), k = a; while (k <= b) { var x = S.P[k]; if (x) M.forEach(function (m) { o[m[0]] += x[m[0]]; }); k = add(k, 1); } return o; }
+    function closed(a, b) { var n = 0; ((jg('tickets_v1', {}) || {}).tickets || []).forEach(function (x) { if (x && x.closed) { var k = ymd(new Date(x.closed)); if (k >= a && k <= b) n++; } }); return n; }
+    function act(a, b) { var n = 0, k = a; while (k <= b) { if (S.P[k] && S.P[k].entries) n++; k = add(k, 1); } return n; }
+    var a = sum(mon, t), b = sum(lmon, lsun), rows = [['Won deals', a.won, b.won], ['Tickets closed', closed(mon, t), closed(lmon, lsun)], ['Day End entries', a.entries, b.entries], ['Days with entries', act(mon, t), act(lmon, lsun)], ['Tasks done', a.done, b.done]];
+    return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
+      rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div></div>';
+  }
+  var painting = false;
+  function paint() {
+    var v = $('dashView'); if (!v || painting) return; painting = true;
+    try {
+      var bar = $('r83Sub'), tab = dtab();
+      if (!bar || bar.parentNode !== v) { bar = document.createElement('div'); bar.id = 'r83Sub'; bar.className = 'r83-sub-bar'; bar.setAttribute('role', 'tablist'); bar.innerHTML = '<button type="button" role="tab" data-r83="overview">Overview</button><button type="button" role="tab" data-r83="today">Today</button>'; v.insertBefore(bar, v.firstChild); }
+      Array.prototype.forEach.call(bar.children, function (b) { var on = b.getAttribute('data-r83') === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      v.classList.toggle('r83-today', tab === 'today');
+      var wk = $('r83Week'), wrap = v.querySelector('#dbMain>.tc-wrap'), hd = wrap && wrap.firstElementChild;   // under the Dashboard title
+      if (!wk) { wk = document.createElement('div'); wk.id = 'r83Week'; }
+      if (hd && hd !== wk) { if (hd.nextSibling !== wk) wrap.insertBefore(wk, hd.nextSibling); } else if (wk.parentNode !== v) v.insertBefore(wk, bar.nextSibling);
+      wk.innerHTML = weekHtml();
+      var tp = $('r83Today'); if (!tp || tp.parentNode !== v) { tp = document.createElement('div'); tp.id = 'r83Today'; v.appendChild(tp); }
+      if (tab === 'today' && !(tp.contains(document.activeElement))) tp.innerHTML = todayHtml();
+    } catch (e) {}
+    setTimeout(function () { painting = false; }, 0);
+  }
+  var PT = 0; function soon() { clearTimeout(PT); PT = setTimeout(paint, 60); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r83]'); if (!b) return; var w = b.getAttribute('data-r83');
+    if (w === 'overview' || w === 'today') { ls(TABK, w); paint(); var v = $('dashView'); if (v) { v.classList.remove('r83-in'); void v.offsetWidth; v.classList.add('r83-in'); setTimeout(function () { v.classList.remove('r83-in'); }, 260); } try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) {} }
+    else if (w === 'remsave') remSave();
+    else if (w === 'remdone') { ls('hub_r83_remdone', today()); hideRem(); }
+    else if (w === 'remlater') { ls('hub_r83_remsnooze', String(Date.now() + 30 * 6e4)); hideRem(); }
+    else if (w === 'remopen') { hideRem(); try { (window.hubShow || function () {})('day'); } catch (x) {} }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'r83Goal') { var n = Math.round(+e.target.value); if (n > 0 && n < 1000) { setGoal(n); toast('Daily target: ' + n + ' entries'); var tp = $('r83Today'); if (tp) tp.innerHTML = todayHtml(); } }
+    else if (e.target.id === 'r83Cmp') { ls(CMPK, e.target.value || ''); var tp2 = $('r83Today'); if (tp2) tp2.innerHTML = todayHtml(); }
+  });
+
+  // ------------------------------------------------------------------ Day End reminder (works while the app is open on this device)
+  function rem() { var r = jg('hub_r83_rem', null); return r && typeof r === 'object' ? r : { on: false, time: '17:30' }; }
+  function remHtml() { var r = rem(); return '<div class="r83-rem"><label class="r83-sw"><input type="checkbox" id="r83RemOn"' + (r.on ? ' checked' : '') + '> Remind me</label><label>at <input type="time" id="r83RemT" value="' + esc(r.time || '17:30') + '"></label><button type="button" class="r83-link" data-r83="remsave">Save</button><small>If today’s Day End is not marked done by then, a notice appears. Only while the app is open.</small></div>'; }
+  function remSave() { var on = $('r83RemOn'), t = $('r83RemT'); ls('hub_r83_rem', JSON.stringify({ on: !!(on && on.checked), time: (t && t.value) || '17:30' })); toast(on && on.checked ? 'Reminder set for ' + ((t && t.value) || '17:30') : 'Reminder off'); }
+  function hideRem() { var b = $('r83RemBar'); if (b) b.remove(); }
+  function remCheck() {
+    var r = rem(); if (!r.on || !r.time || $('r83RemBar')) return;
+    var t = today(); if (lg('hub_r83_remdone') === t) return;
+    var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < r.time) return;
+    var sn = +lg('hub_r83_remsnooze') || 0; if (sn > Date.now()) return;
+    if (lg('hub_r83_remshown') === t && !sn) return;   // already shown today and not snoozed: no nagging
+    ls('hub_r83_remshown', t); ls('hub_r83_remsnooze', '0');
+    var P = perDay()[t] || zero(), b = document.createElement('div'); b.id = 'r83RemBar'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span><b>Day End time.</b> ' + (P.entries ? P.entries + ' entries today – finish and send your report.' : 'Nothing entered today yet.') + '</span><button type="button" data-r83="remopen">Open Day End</button><button type="button" data-r83="remlater">In 30 min</button><button type="button" data-r83="remdone">Done for today</button>';
+    document.body.appendChild(b);
+  }
+  setTimeout(remCheck, 5000); setInterval(remCheck, 30000);
+
+  // ------------------------------------------------------------------ Undo bar after a delete or a bulk change (10 seconds)
+  var DATA = ['dayEndReport_v6', 'dealsTracker_v1', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'deals_v1', 'hub_lost_v1', 'hub_calls_v1', 'billing_v1', 'hub_invoices_v1', 'hub_msgauto_v1', 'tools_v1', 'hub_snippets_v1', 'links_v1', 'dash_v1', 'rules_v1', 'hub_templates', 'hub_lists', 'hub_views', 'hub_hr_v1', 'smartText_v1'];
+  var DEL = /^\s*(?:🗑\s*)?(?:delete|remove|sure\??|clear|merge|archive)\b/i, BULK = '#tkBulk,.dl-bulk,#bkBar,.bk-bar,[class*="bulk"],.bk-md';
+  var snap = null, watchT = 0, undoT = 0;
+  function take() { var o = {}; DATA.forEach(function (k) { o[k] = lg(k); }); return o; }
+  function changed(a) { return DATA.filter(function (k) { return lg(k) !== a[k]; }); }
+  function onPress(e) {
+    var b = e.target && e.target.closest && e.target.closest('button,[role=button],a,input[type=submit]'); if (!b || b.closest('#r83Undo')) return;
+    var da = b.getAttribute('data-a') || '';
+    var isDel = DEL.test(b.textContent || b.value || '') || /^(del|remove|rm|delete)$/i.test(da) || /delete|remove/i.test(b.getAttribute('aria-label') || ''), isBulk = !!b.closest(BULK);
+    if (!isDel && !isBulk) return;
+    if (!snap || Date.now() - snap.at > 30000) snap = { at: Date.now(), v: take(), kind: isDel ? 'del' : 'bulk' };
+    var until = Date.now() + (isBulk ? 30000 : 4000); clearInterval(watchT);
+    watchT = setInterval(function () { if (!snap) { clearInterval(watchT); return; } var ch = changed(snap.v); if (ch.length) { clearInterval(watchT); showUndo(snap, ch); snap = null; } else if (Date.now() > until) { clearInterval(watchT); snap = null; } }, 400);
+  }
+  function hook(doc) { if (!doc || doc.__r83u) return; doc.__r83u = 1; doc.addEventListener('click', onPress, true); }
+  hook(document);
+  function hookFrames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = $(id); if (f && f.contentDocument) hook(f.contentDocument); if (f && !f.__r83l) { f.__r83l = 1; f.addEventListener('load', function () { try { hook(f.contentDocument); } catch (e) {} }); } } catch (e) {} }); }
+  setTimeout(hookFrames, 1500); setTimeout(hookFrames, 6000);
+  function showUndo(s, keys) {
+    var old = $('r83Undo'); if (old) old.remove(); clearTimeout(undoT);
+    var after = {}; keys.forEach(function (k) { after[k] = lg(k); });   // what the delete left; Undo only puts back a key nobody (e.g. a sync update) has changed since
+    var b = document.createElement('div'); b.id = 'r83Undo'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>' + (s.kind === 'del' ? 'Deleted.' : 'Change made.') + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
+    document.body.appendChild(b);
+    b.querySelector('button').addEventListener('click', function () {
+      var skip = keys.filter(function (k) { return lg(k) !== after[k]; }); keys = keys.filter(function (k) { return skip.indexOf(k) < 0; });
+      keys.forEach(function (k) { if (s.v[k] == null) { try { localStorage.removeItem(k); } catch (e) {} } else ls(k, s.v[k]); try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: s.v[k], storageArea: window.localStorage })); } catch (e) {} });
+      var fr = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' }; keys.forEach(function (k) { var id = fr[k]; if (id) { try { $(id).contentWindow.location.reload(); } catch (e) {} } });
+      try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (e) {}
+      b.remove(); toast(skip.length ? 'Could not undo: the data changed again (for example a sync update) – nothing was overwritten' : 'Undone');
+    });
+    undoT = setTimeout(function () { b.remove(); }, 10000);
+  }
+
+  // ------------------------------------------------------------------ add buttons keep their solid look; everything else gets the nav-bar look (CSS)
+  var ADD = /^\s*(?:\+\s*)?(?:new|add)\b/i;
+  function tagAdds(root) { Array.prototype.forEach.call((root || document).querySelectorAll('button:not(.r83-keep):not(.r83-chk)'), function (b) { b.classList.add('r83-chk'); if (ADD.test(b.textContent || '') && !/folder/i.test(b.textContent || '')) b.classList.add('r83-keep'); }); }
+  var TG = 0; new MutationObserver(function (ms) { var dash = false; ms.forEach(function (m) { if (m.target && m.target.closest && m.target.closest('#dashView') && !m.target.closest('#r83Today,#r83Week,#r83Sub') && !Array.prototype.every.call(m.addedNodes, function (n) { return n.id === 'r83Week' || n.id === 'r83Sub' || n.id === 'r83Today'; })) dash = true; }); if (dash) soon(); if (!TG) TG = setTimeout(function () { TG = 0; tagAdds(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('storage', function (e) { if (e.key && /dayEndReport_v6|dealsTracker_v1|followTasks_v1|tickets_v1|hub_goals_v1/.test(e.key)) soon(); });
+  var prev = window.hubShow; if (typeof prev === 'function') window.hubShow = function (w) { var r = prev.apply(this, arguments); if (w === 'dashboard') soon(); return r; };
+  setTimeout(function () { tagAdds(); paint(); }, 800);
+  window.hubToday = { stats: stats, perDay: perDay, paint: paint };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -24448,9 +24730,12 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
   }
   function hbMake() {
     var dj = lget('dayEndReport_v6'), wj = lget('dealsTracker_v1'), c = hbCount(dj), text = hbReportText();
-    return { v: 1, at: new Date().toISOString(), device: devId(), name: lget('hub_device_name') || '', days: c.days, entries: c.entries, text: text, data: { dayEndReport_v6: dj, dealsTracker_v1: wj } };
+    var data = { dayEndReport_v6: dj, dealsTracker_v1: wj };
+    SYNC_KEYS.forEach(function (k) { if (data[k] == null) { var v = lget(k); if (v != null) data[k] = v; } });   // Round 83: the backup holds everything that syncs (tickets, tasks, lost deals, notes…), not only Day End + Won Deals
+    return { v: 1, at: new Date().toISOString(), device: devId(), name: lget('hub_device_name') || '', days: c.days, entries: c.entries, text: text, data: data };
   }
   function hbSaveLocal(b) {
+    b = Object.assign({}, b, { data: b.data ? { dayEndReport_v6: b.data.dayEndReport_v6, dealsTracker_v1: b.data.dealsTracker_v1 } : null });   // Round 83: the copy kept on this device stays as before (Day End + Won Deals) so it still fits; the cloud copy has everything
     var s = JSON.stringify(b); if (lset(HB_LS, s)) return true;
     b = { v: b.v, at: b.at, device: b.device, name: b.name, days: b.days, entries: b.entries, text: b.text, data: null }; return lset(HB_LS, JSON.stringify(b));   // no room for the data: at least the report
   }
@@ -24467,7 +24752,10 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
       var bestN = +lget(HB_BEST_N); if (isNaN(bestN)) { var br = await fetchRow(ST.ws, kBest); bestN = 0; try { bestN = br ? (JSON.parse(br.value) || {}).entries || 0 : 0; } catch (e) {} }
       if (oldN > b.entries && oldN > bestN) { if (await hbUpsert(kBest, old.value)) lset(HB_BEST_N, String(oldN)); }   // only when the data got smaller
     }
-    return !!(await hbUpsert(kLatest, JSON.stringify(b)));
+    var ok = !!(await hbUpsert(kLatest, JSON.stringify(b)));
+    // Round 83: one copy per day for the last 14 days (14 slots that are reused in turn, so nothing has to be deleted); the newest copy of the day replaces the earlier one of that day
+    try { var dn = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); await hbUpsert(HB_PREFIX + 'day' + (dn % 14) + '_' + me, JSON.stringify(b)); } catch (e) {}
+    return ok;
   }
   // ---------- Round 68: "Sync check" – shows exactly where this device and the cloud differ, and why an update is waiting ----------
   function rowCnt(k, v) {
@@ -24519,7 +24807,7 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
     var rows = (await http('/rest/v1/kv?workspace_id=eq.' + ST.ws + '&key=like.' + HB_PREFIX + '*&select=key,version')) || [], out = [];
     for (var i = 0; i < rows.length; i++) {
       var r = await fetchRow(ST.ws, rows[i].key), o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o) continue;
-      out.push({ key: rows[i].key, at: o.at, days: o.days || 0, entries: o.entries || 0, name: o.name || '', best: rows[i].key.indexOf(HB_PREFIX + 'best_') === 0, mine: rows[i].key.slice(-devId().length) === devId(), hasData: !!o.data });
+      out.push({ key: rows[i].key, at: o.at, days: o.days || 0, entries: o.entries || 0, name: o.name || '', best: rows[i].key.indexOf(HB_PREFIX + 'best_') === 0, daily: /^hourly_alldays_day\d+_/.test(rows[i].key), mine: rows[i].key.slice(-devId().length) === devId(), hasData: !!o.data });
     }
     return out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
   }
@@ -24546,13 +24834,27 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
     var ids = {}; a.forEach(function (x) { if (x && x.id != null) ids[x.id] = 1; }); var n = 0; b.forEach(function (x) { if (x && (x.id == null || !ids[x.id])) { a.push(x); n++; } });
     return { text: JSON.stringify(a), added: n };
   }
+  // Round 83: generic "add what is missing" merge for any saved value (lists matched by id, otherwise by content; settings already here win)
+  function hbUnionAny(cur, bak) {
+    var a, b, n = 0; try { b = JSON.parse(bak); } catch (e) { return { text: null, added: 0 }; }
+    if (cur == null) return { text: bak, added: 1 }; try { a = JSON.parse(cur); } catch (e) { return { text: null, added: 0 }; }
+    function sig(x) { return x && typeof x === 'object' && x.id != null ? 'id:' + x.id : 'j:' + JSON.stringify(x); }
+    function mg(x, y) {
+      if (Array.isArray(x) && Array.isArray(y)) { var have = {}; x.forEach(function (e) { have[sig(e)] = 1; }); y.forEach(function (e) { if (!have[sig(e)]) { x.push(e); n++; } }); return x; }
+      if (x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x) && !Array.isArray(y)) { Object.keys(y).forEach(function (k) { if (!(k in x)) { x[k] = y[k]; n++; } else x[k] = mg(x[k], y[k]); }); return x; }
+      return x;
+    }
+    var out = mg(a, b); return { text: n ? JSON.stringify(out) : null, added: n };
+  }
   async function hbRestore(key) {
     var r = await fetchRow(ST.ws, key); if (!r) return { ok: false, msg: 'That backup is no longer in the cloud.' };
     var o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o || !o.data) return { ok: false, msg: 'That backup has no data to restore (only the report).' };
     await hbRun(true);   // this device's current data is backed up first
     var u = hbUnion(lget('dayEndReport_v6'), o.data.dayEndReport_v6), w = o.data.dealsTracker_v1 ? hbUnionWon(lget('dealsTracker_v1'), o.data.dealsTracker_v1) : { text: null, added: 0 };
     if (u.added) lset('dayEndReport_v6', u.text); if (w.added && w.text) lset('dealsTracker_v1', w.text);
-    return { ok: true, added: u.added, won: w.added };
+    // Round 83: the other data in the backup (tickets, tasks, lost deals…) is ADDED the same way: whatever is missing comes back, nothing that is here now is removed or changed
+    var more = 0; Object.keys(o.data).forEach(function (k) { if (k === 'dayEndReport_v6' || k === 'dealsTracker_v1' || SYNC_KEYS.indexOf(k) < 0 || o.data[k] == null) return; var r = hbUnionAny(lget(k), o.data[k]); if (r.added && r.text) { lset(k, r.text); more += r.added; } });
+    return { ok: true, added: u.added + more, won: w.added };
   }
   function hbStart() { if (hbStart.on) return; hbStart.on = true; setTimeout(function () { hbRun(false); }, 45000); setInterval(function () { hbRun(false); }, 5 * 60000); }
   async function connect() {

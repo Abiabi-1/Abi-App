@@ -554,3 +554,10 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 82 – RuFlo core plugin (project-level, owner's explicit choice)
 - `.claude/settings.json` adds the RuFlo marketplace (github.com/ruvnet/ruflo, MIT) and enables only `ruflo-core@ruflo`: ruflo MCP server (300+ tools) and hooks on every Bash command and file edit that call `ruflo` / `npx ruflo@latest` (unpinned). Installed after the owner was told the risk. Tested: marketplace added, plugin installed and enabled in a clean test home. Not seen working in a session yet. No change to the app.
+
+## Round 83 – Bug fixes, nav-bar buttons, Dashboard › Today, full daily cloud backups (see FEATURES_V83_PLAN_BUGS_DESIGN_TODAY.md)
+- Fixed: tickets list jumping and "No lost deals" blinking (two empty-list helpers fighting); won deals counted the same as the Won Deals page everywhere (was 66 vs 37); Analytics "Closed this month"; task copy icons over the Delete button; duplicate Filters button and cut-off Owner box on phones.
+- Skeleton bars replaced by a soft fade. Most buttons take the nav-bar look (borderless, glow); add buttons stay solid.
+- New: Dashboard › Today (target ring, today vs any day, high scores, averages, totals, streaks), weekly summary card, Day End reminder (while the app is open), 10-second Undo after deletes / bulk changes.
+- Cloud backup holds all synced data and keeps one copy per day for 14 days; restore only adds.
+- Tried a faster start (later Won Deals page): no measurable gain, taken out. Security scan not run (needs the Workflow tool). Quality audit in the md.

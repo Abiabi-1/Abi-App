@@ -24,7 +24,7 @@ One record per customer that was won; the number every "won" count must match.
 ## Design
 - Embedded page `fDeals`, data key `dealsTracker_v1` (array). Built from Day End by `deriveDeals()` (script-03): the FIRST Closed Won All per deal name/number is the deal, later tasks go into its history.
 - Round 83: `hubLib.won(from, to)` (script-11a-lib) is the one source for every won count (Dashboard, Lost Deals win rate, Analytics, Today, weekly card, workflow goals). Before, other sections counted every won Day End task (66 vs 37).
-- Round 83: the page is built 1.2 s after start-up, or at once when opened (`window.__loadDeals`).
+- Round 83: building this page later at start-up was tried and measured: no gain (start is slow because of the hub's own scripts), so it was taken out again.
 
 ## Files
 - `source/src/fDeals/*`

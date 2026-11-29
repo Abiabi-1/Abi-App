@@ -214,7 +214,6 @@ function hubSplitTask(tid) {
   return { ok: true, msg: isWon(hit) ? 'Now its own deal again' : 'Removed from the deal history' };
 }
 function hubShow(which) {
-  if (which === 'deals' && window.__loadDeals) window.__loadDeals();   // Round 83: Won Deals is built on first use if start-up has not done it yet
   var from = current;
   if (which !== from) {
     syncNow(from);
