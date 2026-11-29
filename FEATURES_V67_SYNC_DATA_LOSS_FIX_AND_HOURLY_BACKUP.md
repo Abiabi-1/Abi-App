@@ -68,4 +68,15 @@ To add the missing **devices table** in the cloud (so the device list works): Su
 Everything else is exactly as in your zip: the pages, the phone bottom bar from Round 66, all features.
 
 ## Status
-(filled in at the end)
+**Done, merged into `main` and pushed** (GitHub Pages / Vercel publish from `main`). Not tested on a real iPhone, and not against your real cloud (all tests ran on a fake cloud).
+
+| Part | State |
+|---|---|
+| Sync fixes S1–S7 | Done. Random two-device test, 12 runs: **0 runs lost any entry**; 9 ended exactly right; 3 only brought back entries that had been deleted (the limit in §2). Your zip: 5 of 6 runs lost entries. |
+| One more fix found while testing | A device that was only opened (it holds just the app's built-in starter days) counts as empty when it first connects, so the starter days are not pushed into your cloud. |
+| Hourly backup | Done. Tests: one replaced row per device, the fullest copy kept when data shrinks, restore adds only what is missing, the Settings panel. All pass. The row format was tested only on the fake cloud; real Supabase should accept it (same table, same calls as normal sync), but I have not seen it there. |
+| Other sync tests | `sync2` passes. `sync`: passes apart from the known Round 64 check for a feature that was not brought back. |
+| Page opens, no errors | Yes. `sw.js` cache name `dayend-v4` as in Round 66 (new `index.html` is picked up on update). |
+| Your 6 lost days | I cannot recover them from here; see §4. |
+
+**What I still don't know:** whether the data loss you had came from exactly these two causes. They are the ones I could reproduce, and both are fixed. If something goes missing again, tell me which device and what you did just before.
