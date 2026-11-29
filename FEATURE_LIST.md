@@ -545,3 +545,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 79 – Claude Code Setup plugin (official, project-level)
 - `.claude/settings.json` adds Anthropic's official marketplace (`claude-plugins-official`) and enables `claude-code-setup@claude-plugins-official` (v1.0.0): one skill that analyses a codebase and recommends Claude Code automations (hooks, skills, MCP servers, subagents). Skills and reference notes only: no hooks, no scripts, no network. The official marketplace follows its main branch and cannot be pinned to the commit in the link. Tested: added, installed and enabled in a clean test home. No change to the app.
+
+## Round 80 – Claude Security plugin (official, project-level)
+- `.claude/settings.json` enables `claude-security@claude-plugins-official` (v0.13.1, Anthropic): scans the code for vulnerabilities with a team of agents, challenges each finding, proposes patches for review, builds a threat model. Runs in Claude Code and uses model tokens; its optional live scan view runs local code inside Claude Code. The hosted "Claude Security" product (Enterprise plan) is separate and not needed. Tested: installed and enabled in a clean test home. No scan has been run yet. No change to the app.
