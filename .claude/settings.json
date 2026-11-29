@@ -29,6 +29,12 @@
         "source": "github",
         "repo": "obra/superpowers"
       }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "juliusbrussee/caveman"
+      }
     }
   },
   "enabledPlugins": {
@@ -36,6 +42,7 @@
     "graphify@graphify": true,
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
     "claude-obsidian@agricidaniel-claude-obsidian": true,
-    "superpowers@superpowers-dev": true
+    "superpowers@superpowers-dev": true,
+    "caveman@caveman": true
   }
 }

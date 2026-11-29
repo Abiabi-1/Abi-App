@@ -538,3 +538,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 77 – Superpowers plugin (project-level)
 - `.claude/settings.json` adds the Superpowers marketplace (github.com/obra/superpowers, MIT) and enables `superpowers@superpowers-dev` (v7.0.2): 15 skills (brainstorming, planning, test-first, debugging, code review, verification…) and one start-up hook that loads its intro skill; no network. Tested: marketplace added, plugin installed and enabled in a clean test home. `CLAUDE.md` says the owner's rules win over its "brainstorm / ask first" habit. No change to the app.
+
+## Round 78 – Caveman plugin (project-level); plugin priority
+- `.claude/settings.json` adds the Caveman marketplace (github.com/juliusbrussee/caveman) and enables `caveman@caveman` (v5.0.0): terse reply style + skills; start-up/session hooks run local Node scripts. Its separate CLI sends usage stats by default; the CLI is NOT installed. Tested: marketplace added, plugin installed and enabled in a clean test home.
+- `CLAUDE.md`: the owner's instruction that the plugins' ways of working come first over her earlier style/process rules; honesty, privacy and data safety stay. No change to the app.
