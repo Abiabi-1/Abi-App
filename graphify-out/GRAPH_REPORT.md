@@ -1,177 +1,197 @@
 # Graph Report - Abi-App  (2026-11-29)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 369 files · ~544,789 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 22 file(s) not represented in the graph (top: (none) 16, .base 4, .ico 1)
 
 ## Summary
-- 3845 nodes · 9184 edges · 160 communities (134 shown, 26 thin omitted)
+- 4033 nodes · 9369 edges · 178 communities (150 shown, 28 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 822 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0f65200c`
+- Built from commit: `f5e01317`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Community 0
-- Community 1
-- Community 2
-- Community 3
-- Community 4
-- Community 5
-- Community 6
-- Community 7
-- Community 8
-- Community 9
-- Community 10
-- Community 11
-- Community 12
-- Community 13
-- Community 14
-- Community 15
-- Community 16
-- Community 17
-- Community 18
-- Community 19
-- Community 20
-- Community 21
-- Community 22
-- Community 23
-- Community 24
-- Community 25
-- Community 26
-- Community 27
-- Community 28
-- Community 29
-- Community 30
-- Community 31
-- Community 32
-- Community 33
-- Community 34
-- Community 35
-- Community 36
-- Community 37
-- Community 38
-- Community 39
-- Community 40
-- Community 41
-- Community 42
-- Community 43
-- Community 44
-- Community 45
-- Community 46
-- Community 47
-- Community 48
-- Community 49
-- Community 50
-- Community 51
-- Community 52
-- Community 53
-- Community 54
-- Community 55
-- Community 56
-- Community 57
-- Community 58
-- Community 59
-- Community 60
-- Community 61
-- Community 62
-- Community 63
-- Community 64
-- Community 65
-- Community 66
-- Community 67
-- Community 68
-- Community 69
-- Community 70
-- Community 71
-- Community 72
-- Community 73
-- Community 74
-- Community 75
-- Community 76
-- Community 77
-- Community 78
-- Community 79
-- Community 80
-- Community 81
-- Community 82
-- Community 83
-- Community 84
-- Community 85
-- Community 86
-- Community 87
-- Community 88
-- Community 89
-- Community 90
-- Community 91
-- Community 92
-- Community 93
-- Community 94
-- Community 95
-- Community 96
-- Community 97
-- Community 98
-- Community 99
-- Community 100
-- Community 101
-- Community 102
-- Community 103
-- Community 104
-- Community 105
-- Community 106
-- Community 107
-- Community 108
-- Community 109
-- Community 110
-- Community 111
-- Community 112
-- Community 113
-- Community 114
-- Community 115
-- Community 116
-- Community 117
-- Community 118
-- Community 119
-- Community 120
-- Community 121
-- Community 122
-- Community 123
-- Community 124
-- Community 125
-- Community 126
-- Community 127
-- Community 128
-- Community 130
-- Community 131
-- Community 132
-- Community 133
-- Community 134
-- Community 136
-- Community 137
-- Community 138
-- Community 139
-- Community 140
-- Community 141
-- Community 142
-- Community 143
-- Community 145
-- Community 147
-- Community 148
-- Community 149
+- script-39-hr.js
+- script-02-deals-main.js
+- script-10-cloud-sync.js
+- script-05-customers-crm.js
+- script-06-tasks-and-scroll-nav.js
+- playwright_sync_api
+- script-68-flows.js
+- script-60-workflow2.js
+- script-21-reach.js
+- script-13-deals.js
+- VFrame
+- script-12-tickets.js
+- script-55-calls.js
+- script-04-smart-text.js
+- script-33-bulk.js
+- script-61-tools3.js
+- script-58-insights2.js
+- script-69-settings.js
+- script-03-hub-sync.js
+- script-11-lost-deals.js
+- test_cloud.py
+- script-67-msgauto.js
+- script-17-copy-emails.js
+- script-11a-lib.js
+- script-18-entry41.js
+- script-18-rules.js
+- script-65-tplpage.js
+- script-20-dash-builder.js
+- script-56-auto2.js
+- script-02-day-main.js
+- script-16-tools.js
+- script-26-privacy.js
+- script-19-privacy.js
+- script-50-efficiency2.js
+- script-70-privacy.js
+- privacy.tpl.js
+- script-72-dock.js
+- script31.tpl.js
+- script-21-links.js
+- script-16-typing.js
+- typing37.tpl.js
+- os
+- schema.sql
+- script-15-header.js
+- script-30-record.js
+- sys
+- script-23-entry41.js
+- script-17-qn39.js
+- script-64-qn39.js
+- entry41.tpl.js
+- qn39.tpl.js
+- script-49-efficiency.js
+- script-66-mob41.js
+- snippets.tpl.js
+- test_features.py
+- renderBlocks
+- script-31-palette.js
+- fDay/script-06-hubEnhScript.js
+- script-41-views-tables.js
+- test_v27.py
+- script-32-workflow.js
+- script-17-dashboard.js
+- script-34-templates.js
+- script-37-sales.js
+- script-53-insights.js
+- script-62-typing.js
+- addEntry
+- script-59-extras.js
+- renderReport
+- script-19-snippets.js
+- script-14-snippets.js
+- script-46-snippets.js
+- script-54-batch3.js
+- importExcel
+- reportEntry
+- script-04-day-quick-add.js
+- fDeals/script-06-hubEnhScript.js
+- script-11b-kit.js
+- script-23-analytics.js
+- _h.cjs
+- test_v28.py
+- script-35-import.js
+- H
+- script-42-reports.js
+- make_assets.py
+- script-11-hubCopyBtnScript.js
+- script-14-clock.js
+- script-09-hubCopyBtnScript.js
+- script-07-hubCopyBtnScript.js
+- script-22-charts.js
+- script-36-safety.js
+- test_v45_studio.py
+- dayBodyLines
+- sync2.test.cjs
+- sync.test.cjs
+- script29.tpl.js
+- check.test.cjs
+- script-04-deals-quick-add.js
+- script-09-backup-restore.js
+- script-28-hubspot.js
+- script-45-hscroll.js
+- fuzz.test.cjs
+- script-25-qa46.js
+- script-44-rowcopy.js
+- script-47-snippets-ui.js
+- pricingSync
+- script-28-links55.js
+- script-15-order.js
+- script-21-links55.js
+- script-73-r52.js
+- script-74-links55.js
+- links55.tpl.js
+- appupdate.test.cjs
+- behaviour.test.cjs
+- script-12-moon.js
+- script-08-hubPolishScript.js
+- script-25-filters.js
+- script-71-r49.js
+- buildXlsx
+- parseTaskLine
+- script-22-moonhold.js
+- script-27-calm.js
+- script-20-calm.js
+- script-63-moonhold.js
+- script-71-calm.js
+- calm.tpl.js
+- script-12-copy-chips.js
+- manifest.json
+- vercel.json
+- script-24-msgtick.js
+- script-48-icons.js
+- moon.core.js
+- script-08-hubHoldNotesScript.js
+- script-10-hubExtraNotesScript.js
+- script-14-mobile-polish.js
+- script-26-subnav.js
+- script-27-ambient.js
+- script-52-mobile.js
+- script-57-moonecho.js
+- fakeSupabase
+- test_v48.py
+- script12moon.tpl.js
+- test_v26b.py
+- run_all_both.sh
+- run_all_tests.sh
+- serve.sh
+- Day End Report + Deals Tracker → HubSpot-style CRM
+- <% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>
+- Engineering.md
+- Claude Operating Manual - Abi's Vault
+- <% tp.file.title %>
+- <% tp.file.title %>
+- Bug - <% tp.file.title %>
+- <% tp.file.title %>
+- index.md
+- Dev Log - <% tp.date.now("YYYY-MM-DD") %>
+- <% tp.file.title %>
+- 1. Recommendation: app first, or add features to the HTML?
+- 7. Tickets (new section)
+- 3. Fix: task notes are not merged into Customers (becomes Contacts)
+- 10. Decisions
+- 5b. Won Deals (rename) and Lost Deals (new)
+- CLAUDE.md
+- 2026-11-29.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `onClick()` - 44 edges
-2. `VFrame` - 40 edges
-3. `changed()` - 30 edges
-4. `toast()` - 29 edges
-5. `render()` - 28 edges
-6. `save()` - 27 edges
-7. `init()` - 27 edges
-8. `audit()` - 26 edges
-9. `render()` - 25 edges
-10. `lget()` - 25 edges
+1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 81 edges
+2. `onClick()` - 44 edges
+3. `VFrame` - 40 edges
+4. `changed()` - 30 edges
+5. `toast()` - 29 edges
+6. `render()` - 28 edges
+7. `save()` - 27 edges
+8. `init()` - 27 edges
+9. `audit()` - 26 edges
+10. `render()` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `saveLocal()` --indirect_call--> `deals()`  [INFERRED]
@@ -188,561 +208,625 @@
 ## Import Cycles
 - None detected.
 
-## Communities (160 total, 26 thin omitted)
+## Communities (178 total, 28 thin omitted)
 
-### Community 0 - "Community 0"
+### Community 0 - "script-39-hr.js"
 Cohesion: 0.06
 Nodes (131): act(), actAt(), addDays(), addPunch(), adjust(), analytics(), askNotif(), att() (+123 more)
 
-### Community 1 - "Community 1"
+### Community 1 - "script-02-deals-main.js"
 Cohesion: 0.05
 Nodes (116): addPhoneInput(), addReportDeals(), afterHubChange(), armed(), buildXlsx(), sheetXml(), calcPrice(), cellStr() (+108 more)
 
-### Community 2 - "Community 2"
+### Community 2 - "script-10-cloud-sync.js"
 Cohesion: 0.06
 Nodes (105): adoptNewer(), allIds(), askChoice(), autoOff(), backupLocal(), banner(), bclear(), bget() (+97 more)
 
-### Community 3 - "Community 3"
+### Community 3 - "script-05-customers-crm.js"
 Cohesion: 0.07
 Nodes (103): addCustomers(), anyFilter(), board(), bodyHtml(), byDeal(), card(), click(), clip() (+95 more)
 
-### Community 4 - "Community 4"
+### Community 4 - "script-06-tasks-and-scroll-nav.js"
 Cohesion: 0.06
 Nodes (84): addDays(), agoText(), askPerm(), beep(), bulkAct(), bulkBar(), checkReminders(), clip() (+76 more)
 
-### Community 6 - "Community 6"
+### Community 6 - "script-68-flows.js"
 Cohesion: 0.07
 Nodes (69): A2(), acDef(), addLog(), allTasks(), baseVars(), blank(), bump(), chipsC() (+61 more)
 
-### Community 7 - "Community 7"
+### Community 7 - "script-60-workflow2.js"
 Cohesion: 0.08
 Nodes (63): act(), at(), augmentMenu(), bdayCard(), bdays(), bestHour(), buzz(), chips() (+55 more)
 
-### Community 8 - "Community 8"
+### Community 8 - "script-21-reach.js"
 Cohesion: 0.06
 Nodes (50): bar(), body(), hide(), mount(), ok(), place(), sched(), step() (+42 more)
 
-### Community 9 - "Community 9"
+### Community 9 - "script-13-deals.js"
 Cohesion: 0.11
 Nodes (59): addManual(), addMonths(), allTags(), buildQuick(), fillF(), paint(), cardH(), contactsOf() (+51 more)
 
-### Community 10 - "Community 10"
+### Community 10 - "VFrame"
 Cohesion: 0.06
 Nodes (18): abort(), _api(), continue_(), fallback(), fix_sel(), frame(), frame_locator(), frames() (+10 more)
 
-### Community 11 - "Community 11"
+### Community 11 - "script-12-tickets.js"
 Cohesion: 0.14
 Nodes (58): addImported(), buildQuick(), fillQ(), paint(), candidates(), cardH(), classify(), cleanP() (+50 more)
 
-### Community 12 - "Community 12"
+### Community 12 - "script-55-calls.js"
 Cohesion: 0.09
 Nodes (57): asDeal(), bars(), best(), blank(), build(), bust(), card(), classify() (+49 more)
 
-### Community 13 - "Community 13"
+### Community 13 - "script-04-smart-text.js"
 Cohesion: 0.11
 Nodes (52): attach(), accept(), commit(), fireInput(), hide(), isField(), options(), place() (+44 more)
 
-### Community 14 - "Community 14"
+### Community 14 - "script-33-bulk.js"
 Cohesion: 0.08
 Nodes (50): dur(), end(), hm(), light(), lsg(), lss(), moonDraw(), moonImg() (+42 more)
 
-### Community 15 - "Community 15"
+### Community 15 - "script-61-tools3.js"
 Cohesion: 0.09
 Nodes (48): addShortcutItems(), applyTileOrder(), coForm(), colIdx(), dayCount(), dayLines(), deals(), decorateDash() (+40 more)
 
-### Community 16 - "Community 16"
+### Community 16 - "script-58-insights2.js"
 Cohesion: 0.12
 Nodes (51): arrow(), badNumbers(), bar(), deals(), dupGroups(), dupPanel(), esc(), fixNumbers() (+43 more)
 
-### Community 17 - "Community 17"
+### Community 17 - "script-69-settings.js"
 Cohesion: 0.11
 Nodes (45): ago(), ckText(), conMove(), css(), devGet(), devName(), devSet(), docs() (+37 more)
 
-### Community 18 - "Community 18"
+### Community 18 - "script-03-hub-sync.js"
 Cohesion: 0.13
 Nodes (46): applyDeal(), deriveDeals(), dmAbsorb(), dmGroups(), dmHas(), dmKeys(), dmMatch(), dmName() (+38 more)
 
-### Community 19 - "Community 19"
+### Community 19 - "script-11-lost-deals.js"
 Cohesion: 0.12
 Nodes (47): addEntry(), addImported(), breakdown(), buildQuick(), card(), cleanDeal(), curSet(), dayFrom() (+39 more)
 
-### Community 20 - "Community 20"
+### Community 20 - "test_cloud.py"
 Cohesion: 0.05
 Nodes (9): start(), State, tok(), both(), ls(), _Q, wait(), _Q (+1 more)
 
-### Community 21 - "Community 21"
+### Community 21 - "script-67-msgauto.js"
 Cohesion: 0.11
 Nodes (46): addDays(), bar(), barHtml(), build(), cfg(), clip(), counts(), digits() (+38 more)
 
-### Community 22 - "Community 22"
+### Community 22 - "script-17-copy-emails.js"
 Cohesion: 0.07
 Nodes (37): chips(), chipsFor(), copyText(), fb(), cpIco(), deals(), decorateAll(), decorateEntries() (+29 more)
 
-### Community 23 - "Community 23"
+### Community 23 - "script-11a-lib.js"
 Cohesion: 0.08
 Nodes (33): ask(), calcPrice(), copy(), esc(), hasRegs(), parseCsv(), pickFile(), r2() (+25 more)
 
-### Community 24 - "Community 24"
+### Community 24 - "script-18-entry41.js"
 Cohesion: 0.10
 Nodes (41): addM(), allRows(), chip(), decorate(), diff(), info(), load(), money() (+33 more)
 
-### Community 25 - "Community 25"
+### Community 25 - "script-18-rules.js"
 Cohesion: 0.10
 Nodes (41): addFolder(), addM(), blankRule(), clip(), deleteFolder(), deleteRule(), dueOf(), evalRule() (+33 more)
 
-### Community 26 - "Community 26"
+### Community 26 - "script-65-tplpage.js"
 Cohesion: 0.15
 Nodes (40): addCat(), all(), badge(), byU(), card(), catMgr(), body(), catOk() (+32 more)
 
-### Community 27 - "Community 27"
+### Community 27 - "script-20-dash-builder.js"
 Cohesion: 0.12
 Nodes (38): el(), sync(), apply(), applyR(), blank(), body(), decorate(), editor() (+30 more)
 
-### Community 28 - "Community 28"
+### Community 28 - "script-56-auto2.js"
 Cohesion: 0.12
 Nodes (36): act(), addLog(), blank(), C(), dealsList(), describe(), dueOf(), editor() (+28 more)
 
-### Community 29 - "Community 29"
+### Community 29 - "script-02-day-main.js"
 Cohesion: 0.06
 Nodes (38): CAT_LABELS, cleanDay(), closePasteImport(), countdownLabel, countdownTime, countdownWrap, CYCLES, days (+30 more)
 
-### Community 30 - "Community 30"
+### Community 30 - "script-16-tools.js"
 Cohesion: 0.12
 Nodes (34): backupBanner(), backupNow(), boot(), dayDeals(), digits(), dupes(), fmt(), gather() (+26 more)
 
-### Community 31 - "Community 31"
+### Community 31 - "script-26-privacy.js"
 Cohesion: 0.12
 Nodes (37): areaOf(), bump(), cfg(), cleanKeyValue(), cleanLink(), cleanText(), cleanTickets(), one() (+29 more)
 
-### Community 32 - "Community 32"
+### Community 32 - "script-19-privacy.js"
 Cohesion: 0.12
 Nodes (37): areaOf(), bump(), cfg(), cleanKeyValue(), cleanLink(), cleanText(), cleanTickets(), one() (+29 more)
 
-### Community 33 - "Community 33"
+### Community 33 - "script-50-efficiency2.js"
 Cohesion: 0.15
 Nodes (35): action(), bar(), close(), contactBtns(), csv(), days(), dealNotes(), deals() (+27 more)
 
-### Community 34 - "Community 34"
+### Community 34 - "script-70-privacy.js"
 Cohesion: 0.12
 Nodes (37): areaOf(), bump(), cfg(), cleanKeyValue(), cleanLink(), cleanText(), cleanTickets(), one() (+29 more)
 
-### Community 35 - "Community 35"
+### Community 35 - "privacy.tpl.js"
 Cohesion: 0.12
 Nodes (37): areaOf(), bump(), cfg(), cleanKeyValue(), cleanLink(), cleanText(), cleanTickets(), one() (+29 more)
 
-### Community 36 - "Community 36"
+### Community 36 - "script-72-dock.js"
 Cohesion: 0.12
 Nodes (34): badge(), build(), close(), go(), html(), hrRow(), row(), isExp() (+26 more)
 
-### Community 37 - "Community 37"
+### Community 37 - "script31.tpl.js"
 Cohesion: 0.13
 Nodes (34): fit(), pages(), pop(), apply(), put(), run(), short(), slug() (+26 more)
 
-### Community 38 - "Community 38"
+### Community 38 - "script-21-links.js"
 Cohesion: 0.14
 Nodes (33): add(), auto(), link(), bars(), blockHtml(), closeOverlays(), cName(), contactList() (+25 more)
 
-### Community 39 - "Community 39"
+### Community 39 - "script-16-typing.js"
 Cohesion: 0.12
 Nodes (27): bar(), body(), hide(), mount(), ok(), place(), sched(), step() (+19 more)
 
-### Community 40 - "Community 40"
+### Community 40 - "typing37.tpl.js"
 Cohesion: 0.12
 Nodes (27): bar(), body(), hide(), mount(), ok(), place(), sched(), step() (+19 more)
 
-### Community 41 - "Community 41"
+### Community 41 - "os"
 Cohesion: 0.12
 Nodes (14): parse(), build(), build_iframe(), deploy(), esc(), read(), main(), save() (+6 more)
 
-### Community 42 - "Community 42"
+### Community 42 - "schema.sql"
 Cohesion: 0.14
 Nodes (24): kv_bump, public.devices, public.ensure_workspace(), public.is_member(), public.kv, public.kv_bump(), public.workspace_members, public.workspaces (+16 more)
 
-### Community 43 - "Community 43"
+### Community 43 - "script-15-header.js"
 Cohesion: 0.14
 Nodes (28): applyOrder(), attach(), build(), currentOrder(), customize(), mv(), nm(), paint() (+20 more)
 
-### Community 44 - "Community 44"
+### Community 44 - "script-30-record.js"
 Cohesion: 0.17
 Nodes (30): actH(), actions(), b(), assocH(), box(), close(), compH(), contactModel() (+22 more)
 
-### Community 45 - "Community 45"
+### Community 45 - "sys"
 Cohesion: 0.08
 Nodes (8): noleak(), ok(), run(), ok(), run(), ok(), prep(), run()
 
-### Community 46 - "Community 46"
+### Community 46 - "script-23-entry41.js"
 Cohesion: 0.15
 Nodes (25): ago(), all(), cfg(), ctx(), deals(), dg(), esc(), feat() (+17 more)
 
-### Community 47 - "Community 47"
+### Community 47 - "script-17-qn39.js"
 Cohesion: 0.14
 Nodes (24): addTask(), apply(), complete(), digits(), edit(), fill(), row(), esc() (+16 more)
 
-### Community 48 - "Community 48"
+### Community 48 - "script-64-qn39.js"
 Cohesion: 0.14
 Nodes (24): addTask(), apply(), complete(), digits(), edit(), fill(), row(), esc() (+16 more)
 
-### Community 49 - "Community 49"
+### Community 49 - "entry41.tpl.js"
 Cohesion: 0.15
 Nodes (25): ago(), all(), cfg(), ctx(), deals(), dg(), esc(), feat() (+17 more)
 
-### Community 50 - "Community 50"
+### Community 50 - "qn39.tpl.js"
 Cohesion: 0.14
 Nodes (24): addTask(), apply(), complete(), digits(), edit(), fill(), row(), esc() (+16 more)
 
-### Community 51 - "Community 51"
+### Community 51 - "script-49-efficiency.js"
 Cohesion: 0.16
 Nodes (24): autoBackup(), bar(), checkVer(), close(), dashboard(), row(), sec(), dayOf() (+16 more)
 
-### Community 52 - "Community 52"
+### Community 52 - "script-66-mob41.js"
 Cohesion: 0.16
 Nodes (22): apply(), barDraw(), boot(), cfg(), docs(), frameWin(), hashGo(), hookLinks() (+14 more)
 
-### Community 53 - "Community 53"
+### Community 53 - "snippets.tpl.js"
 Cohesion: 0.12
 Nodes (20): away(), bind(), leave(), openQA(), scan(), ask(), build(), ctxOf() (+12 more)
 
-### Community 55 - "Community 55"
+### Community 55 - "renderBlocks"
 Cohesion: 0.13
 Nodes (26): addPhoneField(), applyImport(), atDel(), buildSection(), captureUI(), clearEditing(), daysWithEntries(), deAcc() (+18 more)
 
-### Community 56 - "Community 56"
+### Community 56 - "script-31-palette.js"
 Cohesion: 0.20
 Nodes (24): apply(), done(), boot(), build(), calm(), hex(), hsl2rgb(), isCalm() (+16 more)
 
-### Community 57 - "Community 57"
+### Community 57 - "fDay/script-06-hubEnhScript.js"
 Cohesion: 0.17
 Nodes (21): clip(), closePop(), collect(), followUp(), goEntry(), h(), idPart(), inHub() (+13 more)
 
-### Community 58 - "Community 58"
+### Community 58 - "script-41-views-tables.js"
 Cohesion: 0.17
 Nodes (23): apply(), applyView(), cellText(), cmp(), collect(), dlg(), esc(), gridCols() (+15 more)
 
-### Community 59 - "Community 59"
+### Community 59 - "test_v27.py"
 Cohesion: 0.14
 Nodes (15): chk(), hue(), ok(), closeall(), lint(), ok(), redish(), run() (+7 more)
 
-### Community 60 - "Community 60"
+### Community 60 - "script-32-workflow.js"
 Cohesion: 0.18
 Nodes (19): badges(), bsoon(), close(), data(), esc(), last(), ls(), mount() (+11 more)
 
-### Community 61 - "Community 61"
+### Community 61 - "script-17-dashboard.js"
 Cohesion: 0.20
 Nodes (19): addDays(), attention(), between(), build(), data(), cnt(), dayItems(), dayStats() (+11 more)
 
-### Community 62 - "Community 62"
+### Community 62 - "script-34-templates.js"
 Cohesion: 0.24
 Nodes (20): cats(), catSel(), close(), ctxOf(), digits(), esc(), fill(), load() (+12 more)
 
-### Community 63 - "Community 63"
+### Community 63 - "script-37-sales.js"
 Cohesion: 0.25
 Nodes (21): addTo(), askNotify(), counts(), drawBanner(), dueFollow(), dueTasks(), editWeights(), esc() (+13 more)
 
-### Community 64 - "Community 64"
+### Community 64 - "script-53-insights.js"
 Cohesion: 0.22
 Nodes (20): bars(), chart14(), closesIn(), deals(), entriesByDay(), funnel(), goalBar(), goals() (+12 more)
 
-### Community 65 - "Community 65"
+### Community 65 - "script-62-typing.js"
 Cohesion: 0.19
 Nodes (18): ensure(), featOn(), hideBar(), isLong(), kbH(), labelOf(), mk(), offsetIn() (+10 more)
 
-### Community 66 - "Community 66"
+### Community 66 - "addEntry"
 Cohesion: 0.15
 Nodes (21): addEntry(), atGet(), atSet(), atSuffix(), clockCells(), copyText(), downloadBlob(), downloadPeriodHtml() (+13 more)
 
-### Community 67 - "Community 67"
+### Community 67 - "script-59-extras.js"
 Cohesion: 0.19
 Nodes (19): buzz(), calData(), calHtml(), closeMenu(), digits(), esc(), hash(), jget() (+11 more)
 
-### Community 68 - "Community 68"
+### Community 68 - "renderReport"
 Cohesion: 0.15
 Nodes (20): activityLines(), actStats(), clockLines(), cycLine(), fmt12(), fmtDay(), idKey(), parseKey() (+12 more)
 
-### Community 69 - "Community 69"
+### Community 69 - "script-19-snippets.js"
 Cohesion: 0.16
 Nodes (15): ask(), build(), ctxOf(), finish(), fmt(), insertSnippet(), getClip(), go() (+7 more)
 
-### Community 70 - "Community 70"
+### Community 70 - "script-14-snippets.js"
 Cohesion: 0.16
 Nodes (15): ask(), build(), ctxOf(), finish(), fmt(), insertSnippet(), getClip(), go() (+7 more)
 
-### Community 71 - "Community 71"
+### Community 71 - "script-46-snippets.js"
 Cohesion: 0.16
 Nodes (15): ask(), build(), ctxOf(), finish(), fmt(), insertSnippet(), getClip(), go() (+7 more)
 
-### Community 72 - "Community 72"
+### Community 72 - "script-54-batch3.js"
 Cohesion: 0.21
 Nodes (16): close(), csvRows(), deals(), dueRecur(), importCsv(), ls(), lw(), modal() (+8 more)
 
-### Community 73 - "Community 73"
+### Community 73 - "importExcel"
 Cohesion: 0.19
 Nodes (19): cellStr(), cycleOf(), editFields(), fmtNum(), hasVal(), headKey(), importExcel(), inferPricing() (+11 more)
 
-### Community 74 - "Community 74"
+### Community 74 - "reportEntry"
 Cohesion: 0.14
 Nodes (19): cycleMark(), entryHtml(), entrySig(), entryTags(), entryText(), escapeHtml(), linkOf(), markBtns() (+11 more)
 
-### Community 75 - "Community 75"
+### Community 75 - "script-04-day-quick-add.js"
 Cohesion: 0.23
 Nodes (17): addPhone(), buildForm(), defaultHour(), defOf(), focusFirst(), nowHk(), readVals(), refresh() (+9 more)
 
-### Community 76 - "Community 76"
+### Community 76 - "fDeals/script-06-hubEnhScript.js"
 Cohesion: 0.20
 Nodes (14): closePop(), dealCtx(), followUp(), goDeal(), h(), inHub(), installScrollNav(), rectOf() (+6 more)
 
-### Community 77 - "Community 77"
+### Community 77 - "script-11b-kit.js"
 Cohesion: 0.18
 Nodes (9): activeOf(), attachOne(), paint(), barFix(), firstVal(), K, paint(), run() (+1 more)
 
-### Community 78 - "Community 78"
+### Community 78 - "script-23-analytics.js"
 Cohesion: 0.28
 Nodes (17): blankSpec(), card(), change(), click(), css(), delta(), fCount(), fOpen() (+9 more)
 
-### Community 79 - "Community 79"
+### Community 79 - "_h.cjs"
 Cohesion: 0.14
 Nodes (7): { chromium }, context(), fs, mime(), NEXT, path, results
 
-### Community 80 - "Community 80"
+### Community 80 - "test_v28.py"
 Cohesion: 0.22
 Nodes (11): diff(), rec(), run(), probe(), settle(), diff(), headings(), light_fixes() (+3 more)
 
-### Community 81 - "Community 81"
+### Community 81 - "script-35-import.js"
 Cohesion: 0.27
 Nodes (15): close(), digits(), doImport(), esc(), existing(), guess(), open(), got() (+7 more)
 
-### Community 83 - "Community 83"
+### Community 83 - "script-42-reports.js"
 Cohesion: 0.32
 Nodes (13): addM(), bars(), board(), callLog(), calls(), dur(), esc(), jget() (+5 more)
 
-### Community 85 - "Community 85"
+### Community 85 - "script-11-hubCopyBtnScript.js"
 Cohesion: 0.26
 Nodes (11): clearField(), doCopy(), fallback(), hide(), isArea(), place(), say(), schedHide() (+3 more)
 
-### Community 86 - "Community 86"
+### Community 86 - "script-14-clock.js"
 Cohesion: 0.29
 Nodes (13): apply(), askTime(), dayDate(), esc(), hm(), hr(), mount(), pad() (+5 more)
 
-### Community 87 - "Community 87"
+### Community 87 - "script-09-hubCopyBtnScript.js"
 Cohesion: 0.26
 Nodes (11): clearField(), doCopy(), fallback(), hide(), isArea(), place(), say(), schedHide() (+3 more)
 
-### Community 88 - "Community 88"
+### Community 88 - "script-07-hubCopyBtnScript.js"
 Cohesion: 0.26
 Nodes (11): clearField(), doCopy(), fallback(), hide(), isArea(), place(), say(), schedHide() (+3 more)
 
-### Community 89 - "Community 89"
+### Community 89 - "script-22-charts.js"
 Cohesion: 0.37
 Nodes (12): bars(), cols(), compare(), donut(), draw(), line(), mark(), none() (+4 more)
 
-### Community 90 - "Community 90"
+### Community 90 - "script-36-safety.js"
 Cohesion: 0.30
 Nodes (12): daily(), dump(), esc(), guard(), panel(), draw(), put(), restore() (+4 more)
 
-### Community 91 - "Community 91"
+### Community 91 - "test_v45_studio.py"
 Cohesion: 0.15
 Nodes (4): add(), sec(), tasks(), setup()
 
-### Community 92 - "Community 92"
+### Community 92 - "dayBodyLines"
 Cohesion: 0.22
 Nodes (13): dayBodyLines(), dayFromText(), ensureInShift(), generateHours(), importAny(), importReportText(), keyOf(), minToTime() (+5 more)
 
-### Community 93 - "Community 93"
+### Community 93 - "sync2.test.cjs"
 Cohesion: 0.21
 Nodes (10): device(), edit(), ls(), path, probe(), seedDays, seedWon, settle() (+2 more)
 
-### Community 94 - "Community 94"
+### Community 94 - "sync.test.cjs"
 Cohesion: 0.23
 Nodes (10): days(), device(), harness(), path, results, run(), seedDays, sync() (+2 more)
 
-### Community 95 - "Community 95"
+### Community 95 - "script29.tpl.js"
 Cohesion: 0.29
 Nodes (12): dur(), end(), hm(), light(), lsg(), lss(), night(), pad() (+4 more)
 
-### Community 96 - "Community 96"
+### Community 96 - "check.test.cjs"
 Cohesion: 0.18
 Nodes (7): device(), ls(), path, seedDays, seedWon, slot(), T0
 
-### Community 97 - "Community 97"
+### Community 97 - "script-04-deals-quick-add.js"
 Cohesion: 0.29
 Nodes (7): clearForm(), pickDay(), renderDaysQ(), setOpen(), short(), submit(), sync()
 
-### Community 98 - "Community 98"
+### Community 98 - "script-09-backup-restore.js"
 Cohesion: 0.42
 Nodes (9): backup(), download(), keysNow(), mine(), restore(), setup(), snapshot(), stamp() (+1 more)
 
-### Community 99 - "Community 99"
+### Community 99 - "script-28-hubspot.js"
 Cohesion: 0.36
 Nodes (10): fit(), pages(), pop(), apply(), put(), run(), short(), slug() (+2 more)
 
-### Community 100 - "Community 100"
+### Community 100 - "script-45-hscroll.js"
 Cohesion: 0.33
 Nodes (9): bar(), body(), hide(), mount(), ok(), place(), sched(), step() (+1 more)
 
-### Community 101 - "Community 101"
+### Community 101 - "fuzz.test.cjs"
 Cohesion: 0.22
 Nodes (7): boot(), DAYS, device(), pick(), rnd(), seedDays, T0
 
-### Community 102 - "Community 102"
+### Community 102 - "script-25-qa46.js"
 Cohesion: 0.36
 Nodes (8): cfg(), deals(), dg(), esc(), fixAll(), fixRow(), recents(), soon()
 
-### Community 103 - "Community 103"
+### Community 103 - "script-44-rowcopy.js"
 Cohesion: 0.31
 Nodes (7): chipsOf(), copyText(), done(), fb(), cpIco(), scrape(), show()
 
-### Community 104 - "Community 104"
+### Community 104 - "script-47-snippets-ui.js"
 Cohesion: 0.44
 Nodes (9): draw(), esc(), folders(), form(), list(), open(), toast(), uid() (+1 more)
 
-### Community 105 - "Community 105"
+### Community 105 - "pricingSync"
 Cohesion: 0.39
 Nodes (9): calcPrice(), hasRegs(), isPaid(), makeTask(), numStr(), pricingSync(), r2(), regMult() (+1 more)
 
-### Community 106 - "Community 106"
+### Community 106 - "script-28-links55.js"
 Cohesion: 0.39
 Nodes (7): clean(), dataKey(), fix(), id(), key(), migrate(), same()
 
-### Community 107 - "Community 107"
+### Community 107 - "script-15-order.js"
 Cohesion: 0.47
 Nodes (6): apply(), dueMap(), fitOf(), num(), P(), prof()
 
-### Community 108 - "Community 108"
+### Community 108 - "script-21-links55.js"
 Cohesion: 0.39
 Nodes (7): clean(), dataKey(), fix(), id(), key(), migrate(), same()
 
-### Community 109 - "Community 109"
+### Community 109 - "script-73-r52.js"
 Cohesion: 0.39
 Nodes (7): build(), cnt(), init(), nm(), phone(), run(), typeTabs()
 
-### Community 110 - "Community 110"
+### Community 110 - "script-74-links55.js"
 Cohesion: 0.39
 Nodes (7): clean(), dataKey(), fix(), id(), key(), migrate(), same()
 
-### Community 111 - "Community 111"
+### Community 111 - "links55.tpl.js"
 Cohesion: 0.39
 Nodes (7): clean(), dataKey(), fix(), id(), key(), migrate(), same()
 
-### Community 112 - "Community 112"
+### Community 112 - "appupdate.test.cjs"
 Cohesion: 0.25
 Nodes (4): dir, fs, os, path
 
-### Community 113 - "Community 113"
+### Community 113 - "behaviour.test.cjs"
 Cohesion: 0.29
 Nodes (5): fx, harness(), path, scenario(), T0
 
-### Community 114 - "Community 114"
+### Community 114 - "script-12-moon.js"
 Cohesion: 0.46
 Nodes (7): frac(), moonDraw(), moonImg(), moonPhaseName(), pcol(), sync(), tick()
 
-### Community 115 - "Community 115"
+### Community 115 - "script-08-hubPolishScript.js"
 Cohesion: 0.50
 Nodes (7): keyOf(), panels(), placeInd(), settle(), setup(), transition(), visible()
 
-### Community 116 - "Community 116"
+### Community 116 - "script-25-filters.js"
 Cohesion: 0.39
 Nodes (6): bind(), days(), esc(), pass(), st(), ui()
 
-### Community 117 - "Community 117"
+### Community 117 - "script-71-r49.js"
 Cohesion: 0.50
 Nodes (7): auto(), folderId(), jget(), run(), setAuto(), slug(), today()
 
-### Community 118 - "Community 118"
+### Community 118 - "buildXlsx"
 Cohesion: 0.38
 Nodes (7): buildXlsx(), sheetXml(), colLetter(), crc32(), utf8(), xmlEsc(), zipStore()
 
-### Community 119 - "Community 119"
+### Community 119 - "parseTaskLine"
 Cohesion: 0.43
 Nodes (7): fixMergedDays(), fixMergedEntry(), fixMergedObject(), parseTaskLine(), splitDealNotes(), splitPriceText(), splitStagedDeal()
 
-### Community 120 - "Community 120"
+### Community 120 - "script-22-moonhold.js"
 Cohesion: 0.43
 Nodes (5): away(), bind(), leave(), openQA(), scan()
 
-### Community 121 - "Community 121"
+### Community 121 - "script-27-calm.js"
 Cohesion: 0.52
 Nodes (6): Calm(), dbg(), nm(), noisy(), sig(), textOnly()
 
-### Community 122 - "Community 122"
+### Community 122 - "script-20-calm.js"
 Cohesion: 0.52
 Nodes (6): Calm(), dbg(), nm(), noisy(), sig(), textOnly()
 
-### Community 123 - "Community 123"
+### Community 123 - "script-63-moonhold.js"
 Cohesion: 0.43
 Nodes (5): away(), bind(), leave(), openQA(), scan()
 
-### Community 124 - "Community 124"
+### Community 124 - "script-71-calm.js"
 Cohesion: 0.52
 Nodes (6): Calm(), dbg(), nm(), noisy(), sig(), textOnly()
 
-### Community 125 - "Community 125"
+### Community 125 - "calm.tpl.js"
 Cohesion: 0.52
 Nodes (6): Calm(), dbg(), nm(), noisy(), sig(), textOnly()
 
-### Community 126 - "Community 126"
+### Community 126 - "script-12-copy-chips.js"
 Cohesion: 0.47
 Nodes (3): copyText(), fb(), say()
 
-### Community 127 - "Community 127"
+### Community 127 - "manifest.json"
 Cohesion: 0.33
 Nodes (5): iframes, source_sha256, top, blocks, skeleton
 
-### Community 128 - "Community 128"
+### Community 128 - "vercel.json"
 Cohesion: 0.33
 Nodes (5): buildCommand, cleanUrls, framework, installCommand, outputDirectory
 
-### Community 130 - "Community 130"
+### Community 130 - "script-24-msgtick.js"
 Cohesion: 0.70
 Nodes (4): P(), paint(), scan(), soon()
 
-### Community 131 - "Community 131"
+### Community 131 - "script-48-icons.js"
 Cohesion: 0.70
 Nodes (4): fix(), keep(), run(), svg()
 
-### Community 132 - "Community 132"
+### Community 132 - "moon.core.js"
 Cohesion: 0.60
 Nodes (3): moonDraw(), moonImg(), pcol()
 
-### Community 134 - "Community 134"
+### Community 134 - "script-10-hubExtraNotesScript.js"
 Cohesion: 0.83
 Nodes (3): ensureBar(), queue(), scan()
 
-### Community 137 - "Community 137"
+### Community 137 - "script-26-subnav.js"
 Cohesion: 0.83
 Nodes (3): init(), mark(), trail()
 
-### Community 138 - "Community 138"
+### Community 138 - "script-27-ambient.js"
 Cohesion: 0.83
 Nodes (3): build(), init(), show()
 
-### Community 140 - "Community 140"
+### Community 140 - "script-57-moonecho.js"
 Cohesion: 0.83
 Nodes (3): moon(), scan(), sync()
 
-### Community 141 - "Community 141"
+### Community 141 - "fakeSupabase"
 Cohesion: 0.83
 Nodes (4): fakeSupabase(), filt(), handle(), match()
 
-### Community 143 - "Community 143"
+### Community 143 - "script12moon.tpl.js"
 Cohesion: 0.83
 Nodes (3): frac(), sync(), tick()
 
+### Community 160 - "Day End Report + Deals Tracker → HubSpot-style CRM"
+Cohesion: 0.03
+Nodes (76): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+68 more)
+
+### Community 161 - "<% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>"
+Cohesion: 0.17
+Nodes (11): 🔴 #1 -, 🟡 #2 -, 🟢 #3 -, 🌙 Evening Review, For future agent, ✅ Habits, 🌅 Morning, 🏠 Personal (+3 more)
+
+### Community 162 - "Engineering.md"
+Cohesion: 0.20
+Nodes (8): 📥 Backlog, ✅ Done, 🔨 In Progress, 🏃 Sprint, 🧠 Abi's Builder Vault, ⚡ Quick Navigation, 📅 Recent Daily Notes, 📊 Vault Stats
+
+### Community 163 - "Claude Operating Manual - Abi's Vault"
+Cohesion: 0.20
+Nodes (9): Auto-Save Rules, Claude Operating Manual - Abi's Vault, Folder Map, Kanban Convention, Key Files, Naming Conventions, Privacy (hard rule from the owner), Propagation Rules (+1 more)
+
+### Community 164 - "<% tp.file.title %>"
+Cohesion: 0.22
+Nodes (8): Architecture, For future agent, Key Decisions, Links, Overview, Recent Activity, Related Tasks, <% tp.file.title %>
+
+### Community 165 - "<% tp.file.title %>"
+Cohesion: 0.25
+Nodes (7): Constraints, Design, For future agent, Open Questions, Problem, <% tp.file.title %>, Tradeoffs
+
+### Community 166 - "Bug - <% tp.file.title %>"
+Cohesion: 0.25
+Nodes (7): Bug - <% tp.file.title %>, Fix, For future agent, Investigation, Repro, Root Cause, Symptom
+
+### Community 167 - "<% tp.file.title %>"
+Cohesion: 0.25
+Nodes (7): About, For future agent, How We Can Help Each Other, Interactions, Notes, <% tp.file.title %>, What They Care About
+
+### Community 168 - "index.md"
+Cohesion: 0.29
+Nodes (5): Boards, Core, For future agent, Templates, For future agent
+
+### Community 169 - "Dev Log - <% tp.date.now("YYYY-MM-DD") %>"
+Cohesion: 0.29
+Nodes (6): Decisions Made, Dev Log - <% tp.date.now("YYYY-MM-DD") %>, For future agent, Next Steps, Problems Solved, What I Worked On
+
+### Community 170 - "<% tp.file.title %>"
+Cohesion: 0.29
+Nodes (6): Delivered, For future agent, Implementation Notes, Related, Requirements, <% tp.file.title %>
+
+### Community 171 - "1. Recommendation: app first, or add features to the HTML?"
+Cohesion: 0.33
+Nodes (6): 1. Recommendation: app first, or add features to the HTML?, Cheaper alternative (not recommended for the full scope), Cloud notes, Recommended order, Status, Why the single HTML file is the wrong place for this
+
+### Community 172 - "7. Tickets (new section)"
+Cohesion: 0.40
+Nodes (5): 7. Tickets (new section), Default pipeline (your list), Ticket record, Views, Working with tickets
+
+### Community 173 - "3. Fix: task notes are not merged into Customers (becomes Contacts)"
+Cohesion: 0.50
+Nodes (4): 3. Fix: task notes are not merged into Customers (becomes Contacts), Acceptance tests, Required behavior, What is wrong today
+
+### Community 174 - "10. Decisions"
+Cohesion: 0.67
+Nodes (3): 10. Decisions, Made, Still open
+
+### Community 175 - "5b. Won Deals (rename) and Lost Deals (new)"
+Cohesion: 0.67
+Nodes (3): 5b. Won Deals (rename) and Lost Deals (new), Lost Deals (cancellations), managed the same way as won deals, Rename
+
 ## Knowledge Gaps
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `build()` connect `Community 36` to `Community 17`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Should `Community 0` be split into smaller, more focused modules?**
+- **Why does `W()` connect `script-11a-lib.js` to `script-20-dash-builder.js`?**
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Should `script-39-hr.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06188511583624246 - nodes in this community are weakly interconnected._
-- **Why does `lab()` connect `Community 17` to `Community 36`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Should `Community 1` be split into smaller, more focused modules?**
+- **Why does `byId()` connect `script-72-dock.js` to `script-05-customers-crm.js`?**
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Should `script-02-deals-main.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05053515783769137 - nodes in this community are weakly interconnected._
-- **Why does `byId()` connect `Community 36` to `Community 3`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Should `Community 2` be split into smaller, more focused modules?**
+- **Why does `build()` connect `script-72-dock.js` to `script-69-settings.js`?**
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Should `script-10-cloud-sync.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06252123683316343 - nodes in this community are weakly interconnected._
-- **Should `Community 3` be split into smaller, more focused modules?**
+- **Should `script-05-customers-crm.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06684981684981685 - nodes in this community are weakly interconnected._
