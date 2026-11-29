@@ -542,3 +542,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 78 – Caveman plugin (project-level); plugin priority
 - `.claude/settings.json` adds the Caveman marketplace (github.com/juliusbrussee/caveman) and enables `caveman@caveman` (v5.0.0): terse reply style + skills; start-up/session hooks run local Node scripts. Its separate CLI sends usage stats by default; the CLI is NOT installed. Tested: marketplace added, plugin installed and enabled in a clean test home.
 - `CLAUDE.md`: the owner's instruction that the plugins' ways of working come first over her earlier style/process rules; honesty, privacy and data safety stay. No change to the app.
+
+## Round 79 – Claude Code Setup plugin (official, project-level)
+- `.claude/settings.json` adds Anthropic's official marketplace (`claude-plugins-official`) and enables `claude-code-setup@claude-plugins-official` (v1.0.0): one skill that analyses a codebase and recommends Claude Code automations (hooks, skills, MCP servers, subagents). Skills and reference notes only: no hooks, no scripts, no network. The official marketplace follows its main branch and cannot be pinned to the commit in the link. Tested: added, installed and enabled in a clean test home. No change to the app.

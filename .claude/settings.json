@@ -35,6 +35,12 @@
         "source": "github",
         "repo": "juliusbrussee/caveman"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "enabledPlugins": {
@@ -43,6 +49,7 @@
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
     "claude-obsidian@agricidaniel-claude-obsidian": true,
     "superpowers@superpowers-dev": true,
-    "caveman@caveman": true
+    "caveman@caveman": true,
+    "claude-code-setup@claude-plugins-official": true
   }
 }
