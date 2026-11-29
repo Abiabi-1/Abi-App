@@ -29,7 +29,7 @@
   }
   function streak(m, g) { var n = 0, d = new Date(); if ((m[ymd(d)] || 0) < g) d.setDate(d.getDate() - 1); while ((m[ymd(d)] || 0) >= g && n < 400) { n++; d.setDate(d.getDate() - 1); } return n; }
   function monthSum(m, off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), s = 0; Object.keys(m).forEach(function (k) { if (k.indexOf(pre) === 0) s += m[k]; }); return s; }
-  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
+  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; try { return window.hubLib.won(pre + '-01', pre + '-31').length; } catch (e) {} /* Round 83: same list as Won Deals */ deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
   function noAns(t) { return /no answer|did not pick|didn't pick|not pick|no response|unreachable|left message|voicemail/i.test(String(t || '')); }
   function section() {
     var per = ls('hub_ins_per', '90'), F = funnel(per), g = goals(), m = entriesByDay(), t = ymd(new Date()), L = deals();

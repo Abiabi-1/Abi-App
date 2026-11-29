@@ -9,7 +9,7 @@
   // ---------- empty states ----------
   var ES = [
     { view: 'crmView', has: 'tr[data-id]', host: '#crmMain', icon: '👤', t: 'No contacts yet', s: 'Add one, or import your deals or a CSV file.', b: [['+ New contact', '[data-a="new"]'], ['Import CSV', function () { window.hubImport.open('contacts'); }]] },
-    { view: 'ticketsView', has: '.cm-pc[data-id],tr[data-id]', host: '.tc-wrap', icon: '🎫', t: 'No tickets yet', s: 'Tickets appear here when you create one or a Day End entry needs it.', b: [['+ New ticket', '[data-a="new"]']] },
+    { view: 'ticketsView', has: '.cm-pc[data-id],tr[data-id],.tc-tr[data-id]', host: '.tc-wrap', icon: '🎫', t: 'No tickets yet', s: 'Tickets appear here when you create one or a Day End entry needs it.', b: [['+ New ticket', '[data-a="new"]']] },
     { view: 'lostView', has: '.ld-card[data-id]', host: '.ld-wrap', icon: '📭', t: 'No lost deals in this period', s: 'Lost and churned deals from Day End show up here.', b: [] }
   ];
   var busy = false, tm;
@@ -28,10 +28,12 @@
   }
   function soon() { clearTimeout(tm); tm = setTimeout(checkEmpty, 120); }
   // ---------- skeleton shimmer after switching section (never blocks clicks) ----------
+  // Round 83: no grey skeleton bars any more – the real content fades in softly instead (owner's wish)
   function skeleton(id) {
-    var v = $(id); if (!v || v.querySelector('.wf-skwrap') || document.documentElement.hasAttribute('data-calm')) return;
-    var w = document.createElement('div'); w.className = 'wf-skwrap'; w.innerHTML = '<i class="wf-skel" style="height:34px;width:42%"></i><i class="wf-skel" style="height:64px"></i><i class="wf-skel" style="height:64px"></i><i class="wf-skel" style="height:64px;width:80%"></i>'; v.appendChild(w); setTimeout(function () { w.remove(); }, 380);
+    var v = $(id); if (!v || document.documentElement.hasAttribute('data-calm')) return;
+    v.classList.remove('r83-in'); void v.offsetWidth; v.classList.add('r83-in'); clearTimeout(v.__r83); v.__r83 = setTimeout(function () { v.classList.remove('r83-in'); }, 260);
   }
+
   var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView' };
   // ---------- light workflows ----------
   var KW = 'hub_wf', KSEEN = 'hub_wf_seen';

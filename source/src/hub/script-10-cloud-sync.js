@@ -463,9 +463,12 @@
   }
   function hbMake() {
     var dj = lget('dayEndReport_v6'), wj = lget('dealsTracker_v1'), c = hbCount(dj), text = hbReportText();
-    return { v: 1, at: new Date().toISOString(), device: devId(), name: lget('hub_device_name') || '', days: c.days, entries: c.entries, text: text, data: { dayEndReport_v6: dj, dealsTracker_v1: wj } };
+    var data = { dayEndReport_v6: dj, dealsTracker_v1: wj };
+    SYNC_KEYS.forEach(function (k) { if (data[k] == null) { var v = lget(k); if (v != null) data[k] = v; } });   // Round 83: the backup holds everything that syncs (tickets, tasks, lost deals, notes…), not only Day End + Won Deals
+    return { v: 1, at: new Date().toISOString(), device: devId(), name: lget('hub_device_name') || '', days: c.days, entries: c.entries, text: text, data: data };
   }
   function hbSaveLocal(b) {
+    b = Object.assign({}, b, { data: b.data ? { dayEndReport_v6: b.data.dayEndReport_v6, dealsTracker_v1: b.data.dealsTracker_v1 } : null });   // Round 83: the copy kept on this device stays as before (Day End + Won Deals) so it still fits; the cloud copy has everything
     var s = JSON.stringify(b); if (lset(HB_LS, s)) return true;
     b = { v: b.v, at: b.at, device: b.device, name: b.name, days: b.days, entries: b.entries, text: b.text, data: null }; return lset(HB_LS, JSON.stringify(b));   // no room for the data: at least the report
   }
@@ -482,7 +485,10 @@
       var bestN = +lget(HB_BEST_N); if (isNaN(bestN)) { var br = await fetchRow(ST.ws, kBest); bestN = 0; try { bestN = br ? (JSON.parse(br.value) || {}).entries || 0 : 0; } catch (e) {} }
       if (oldN > b.entries && oldN > bestN) { if (await hbUpsert(kBest, old.value)) lset(HB_BEST_N, String(oldN)); }   // only when the data got smaller
     }
-    return !!(await hbUpsert(kLatest, JSON.stringify(b)));
+    var ok = !!(await hbUpsert(kLatest, JSON.stringify(b)));
+    // Round 83: one copy per day for the last 14 days (14 slots that are reused in turn, so nothing has to be deleted); the newest copy of the day replaces the earlier one of that day
+    try { var dn = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); await hbUpsert(HB_PREFIX + 'day' + (dn % 14) + '_' + me, JSON.stringify(b)); } catch (e) {}
+    return ok;
   }
   // ---------- Round 68: "Sync check" – shows exactly where this device and the cloud differ, and why an update is waiting ----------
   function rowCnt(k, v) {
@@ -534,7 +540,7 @@
     var rows = (await http('/rest/v1/kv?workspace_id=eq.' + ST.ws + '&key=like.' + HB_PREFIX + '*&select=key,version')) || [], out = [];
     for (var i = 0; i < rows.length; i++) {
       var r = await fetchRow(ST.ws, rows[i].key), o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o) continue;
-      out.push({ key: rows[i].key, at: o.at, days: o.days || 0, entries: o.entries || 0, name: o.name || '', best: rows[i].key.indexOf(HB_PREFIX + 'best_') === 0, mine: rows[i].key.slice(-devId().length) === devId(), hasData: !!o.data });
+      out.push({ key: rows[i].key, at: o.at, days: o.days || 0, entries: o.entries || 0, name: o.name || '', best: rows[i].key.indexOf(HB_PREFIX + 'best_') === 0, daily: /^hourly_alldays_day\d+_/.test(rows[i].key), mine: rows[i].key.slice(-devId().length) === devId(), hasData: !!o.data });
     }
     return out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
   }
@@ -561,13 +567,27 @@
     var ids = {}; a.forEach(function (x) { if (x && x.id != null) ids[x.id] = 1; }); var n = 0; b.forEach(function (x) { if (x && (x.id == null || !ids[x.id])) { a.push(x); n++; } });
     return { text: JSON.stringify(a), added: n };
   }
+  // Round 83: generic "add what is missing" merge for any saved value (lists matched by id, otherwise by content; settings already here win)
+  function hbUnionAny(cur, bak) {
+    var a, b, n = 0; try { b = JSON.parse(bak); } catch (e) { return { text: null, added: 0 }; }
+    if (cur == null) return { text: bak, added: 1 }; try { a = JSON.parse(cur); } catch (e) { return { text: null, added: 0 }; }
+    function sig(x) { return x && typeof x === 'object' && x.id != null ? 'id:' + x.id : 'j:' + JSON.stringify(x); }
+    function mg(x, y) {
+      if (Array.isArray(x) && Array.isArray(y)) { var have = {}; x.forEach(function (e) { have[sig(e)] = 1; }); y.forEach(function (e) { if (!have[sig(e)]) { x.push(e); n++; } }); return x; }
+      if (x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x) && !Array.isArray(y)) { Object.keys(y).forEach(function (k) { if (!(k in x)) { x[k] = y[k]; n++; } else x[k] = mg(x[k], y[k]); }); return x; }
+      return x;
+    }
+    var out = mg(a, b); return { text: n ? JSON.stringify(out) : null, added: n };
+  }
   async function hbRestore(key) {
     var r = await fetchRow(ST.ws, key); if (!r) return { ok: false, msg: 'That backup is no longer in the cloud.' };
     var o = null; try { o = JSON.parse(r.value); } catch (e) {} if (!o || !o.data) return { ok: false, msg: 'That backup has no data to restore (only the report).' };
     await hbRun(true);   // this device's current data is backed up first
     var u = hbUnion(lget('dayEndReport_v6'), o.data.dayEndReport_v6), w = o.data.dealsTracker_v1 ? hbUnionWon(lget('dealsTracker_v1'), o.data.dealsTracker_v1) : { text: null, added: 0 };
     if (u.added) lset('dayEndReport_v6', u.text); if (w.added && w.text) lset('dealsTracker_v1', w.text);
-    return { ok: true, added: u.added, won: w.added };
+    // Round 83: the other data in the backup (tickets, tasks, lost deals…) is ADDED the same way: whatever is missing comes back, nothing that is here now is removed or changed
+    var more = 0; Object.keys(o.data).forEach(function (k) { if (k === 'dayEndReport_v6' || k === 'dealsTracker_v1' || SYNC_KEYS.indexOf(k) < 0 || o.data[k] == null) return; var r = hbUnionAny(lget(k), o.data[k]); if (r.added && r.text) { lset(k, r.text); more += r.added; } });
+    return { ok: true, added: u.added + more, won: w.added };
   }
   function hbStart() { if (hbStart.on) return; hbStart.on = true; setTimeout(function () { hbRun(false); }, 45000); setInterval(function () { hbRun(false); }, 5 * 60000); }
   async function connect() {

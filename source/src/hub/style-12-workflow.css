@@ -127,3 +127,8 @@ html[data-theme=light] :is(.bk-toggle){background:#fff}
 html[data-theme=light] #wfToday{background:#f4f4f6}
 html[data-theme=light] :is(.pl-s,.pl-c){color:#17171a}
 html[data-theme=light] .pl-h{color:var(--accent,#e12a39)}
+
+/* Round 83: smooth section switch (replaces the skeleton shimmer) */
+@keyframes r83in{from{opacity:0}to{opacity:1}}   /* opacity only: a transform would move fixed pop-ups inside the section */
+.r83-in{animation:r83in .22s ease-out both}
+@media (prefers-reduced-motion:reduce){.r83-in{animation:none}}

@@ -15,10 +15,12 @@
     var o = { follow: [], stuck: [], won: 0, rev: 0, map: {} };
     (r.list || []).forEach(function (d) {
       var m = (D.meta || {})[d.key] || {}, f = m.follow || d.follow, st = d.stage || '';
-      if (CLOSED.indexOf(st) >= 0) { if (st === 'Closed Won All' && last(d, D) >= mk) { o.won++; o.rev += parseFloat(String(d.price || '').replace(/[^\d.]/g, '')) || 0; } return; }
+      if (CLOSED.indexOf(st) >= 0) { return; }
       if (f && f <= td) o.follow.push({ d: d, f: f });
       var days = Math.floor((now - last(d, D)) / DAY); if (last(d, D) && days >= N) { o.stuck.push({ d: d, days: days }); o.map[d.key] = days; }
     });
+    // Round 83: won this month = Won Deals page entries dated this month (was: deals whose latest stage is won, which disagreed with the Won Deals page)
+    try { window.hubLib.won(td.slice(0, 8) + '01', td).forEach(function (w) { o.won++; o.rev += parseFloat(String(w.price || '').replace(/[^\d.]/g, '')) || 0; }); } catch (e) {}
     o.follow.sort(function (a, b) { return a.f < b.f ? -1 : 1; }); o.stuck.sort(function (a, b) { return b.days - a.days; }); return o;
   }
   // ---- stuck badges on deal cards / rows ----

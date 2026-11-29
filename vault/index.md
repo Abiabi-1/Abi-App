@@ -24,3 +24,21 @@ Catalog of every page in this vault. Read this first when navigating. Regenerate
 - [[Templates/Person]] - person note (no contact data, see privacy rule)
 - [[Templates/Project]] - project note
 - [[Templates/Task]] - task note
+
+## Project
+- [[Projects/Abi App]] - the app, its sections and rounds
+
+## Architecture
+- [[Architecture/Day End Report]]
+- [[Architecture/Won Deals]]
+- [[Architecture/Dashboard]]
+- [[Architecture/Analytics]]
+- [[Architecture/Deals]]
+- [[Architecture/Lost Deals]]
+- [[Architecture/Tickets]]
+- [[Architecture/Tasks]]
+- [[Architecture/Cloud sync and backups]]
+- [[Architecture/Buttons and design]]
+
+## Dev Logs
+- [[Dev Logs/2026-11-29 Round 83]] - Round 83 work

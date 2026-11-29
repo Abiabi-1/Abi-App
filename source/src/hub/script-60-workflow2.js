@@ -249,11 +249,11 @@
   // =========================================================== N14 empty states
   var ES = [
     ['#crmView', 'tbody tr, .cm-card, .cm-row', 'No contacts here yet', 'Add a contact or import a list. Clear the filters if you expected some.', 'Add contact', function () { var b = document.querySelector('#crmView [data-a="add"], #crmView .cm-add, #crmView button[id*="Add"]'); if (b) b.click(); }],
-    ['#ticketsView', '.tk-row, tbody tr, .tc-card, .cm-card', 'No tickets', 'Open tickets will appear here. Clear the filters if you expected some.', null],
-    ['#lostView', 'tbody tr, .ld-row, .cm-card', 'No lost deals', 'Deals marked Closed Lost or Churn are listed here with the reason.', null]
+    ['#ticketsView', '.tk-row, tbody tr, .tc-card, .cm-card, .cm-pc[data-id], .tc-tr[data-id]', 'No tickets', 'Open tickets will appear here. Clear the filters if you expected some.', null],
+    ['#lostView', 'tbody tr, .ld-row, .cm-card, .ld-card', 'No lost deals', 'Deals marked Closed Lost or Churn are listed here with the reason.', null]
   ];
   function emptyScan() {
-    ES.forEach(function (c) { var v = document.querySelector(c[0]); if (!v || v.offsetParent === null) return; var has = v.querySelector(c[1]), txt = v.querySelector('.tc-empty,.tk-empty,.cm-empty,.dl-empty,.es59,.ld-empty'), host = v.querySelector('.cm-body,.cm-wrap,tbody,.ld-body') || v; var old = v.querySelector('.es59');
+    ES.forEach(function (c) { var v = document.querySelector(c[0]); if (!v || v.offsetParent === null) return; var has = v.querySelector(c[1]), txt = v.querySelector('.tc-empty,.tk-empty,.cm-empty,.dl-empty,.ld-empty,.es-box')   /* Round 83: not .es59 itself – counting its own box made it remove and re-add itself every 0.5 s (the blink / jumping list) */, host = v.querySelector('.cm-body,.cm-wrap,tbody,.ld-body') || v; var old = v.querySelector('.es59');
       if (has || txt) { if (old) old.remove(); return; } if (old || v.querySelector('table') && v.querySelector('table tbody tr')) return; var e = document.createElement('div'); e.className = 'es59'; e.innerHTML = '<b>' + esc(c[2]) + '</b><span>' + esc(c[3]) + '</span>' + (c[5] ? '<button type="button" class="w2-b pri" data-es>' + esc(c[4]) + '</button>' : ''); var par = host.tagName === 'TBODY' ? v : host; par.appendChild(e); if (c[5]) e.querySelector('[data-es]').addEventListener('click', c[5]); });
   }
   var ET = null; new MutationObserver(function () { if (!ET) ET = setTimeout(function () { ET = 0; emptyScan(); }, 500); }).observe(document.body, { childList: true, subtree: true });

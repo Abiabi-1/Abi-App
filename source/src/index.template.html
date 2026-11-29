@@ -39,7 +39,8 @@
 </div>
 <div id="frames">
 <iframe id="fDay" allow="clipboard-write" srcdoc="@@IFRAME:fDay@@"></iframe>
-<iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="@@IFRAME:fDeals@@"></iframe>
+<iframe id="fDeals" allow="clipboard-write" style="display:none" data-srcdoc="@@IFRAME:fDeals@@"></iframe>
+<script>/* Round 83: faster start – the hidden Won Deals page is built 1.2 s after the app has loaded (or at once when it is opened), not during start-up */window.__loadDeals=function(){var f=document.getElementById("fDeals");if(f&&!f.getAttribute("srcdoc")&&f.hasAttribute("data-srcdoc")){f.setAttribute("srcdoc",f.getAttribute("data-srcdoc"));f.removeAttribute("data-srcdoc")}};addEventListener("load",function(){setTimeout(window.__loadDeals,1200)});</script>
 <div id="crmView"></div>
 <div id="tasksView"></div>
 <div id="lostView"></div>
@@ -121,6 +122,8 @@
 <script>@@INCLUDE:hub/script-71-r49.js@@</script>
 <script id="hubDock49">@@INCLUDE:hub/script-72-dock.js@@</script>
 <script id="hubR52js">@@INCLUDE:hub/script-73-r52.js@@</script>
+<style id="hubR83">@@INCLUDE:hub/style-21-r83.css@@</style>
+<script id="hubR83js">@@INCLUDE:hub/script-75-r83.js@@</script>
 <script id="hubBackupScript">@@INCLUDE:hub/script-09-backup-restore.js@@</script>
 <script id="hubCloudScript">@@INCLUDE:hub/script-10-cloud-sync.js@@</script>
 </body>

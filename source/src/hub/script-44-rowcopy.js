@@ -38,7 +38,11 @@ function cpIco(l) {
   function show(row) {
     var key = row.getAttribute('data-key'), ch = key ? chipsOf(key) : []; if (!ch.length) ch = scrape(row); if (!ch.length) return;
     clearTimeout(hideT); cur = row; fl.innerHTML = ''; ch.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = cpIco(c[0]); b.title = 'Copy ' + c[2].toLowerCase(); b.setAttribute('aria-label', 'Copy ' + c[2].toLowerCase()); b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); copyText(c[1], c[2]); b.classList.add('ok'); setTimeout(function () { b.classList.remove('ok'); }, 900); }); fl.appendChild(b); });
-    var r = row.getBoundingClientRect(); fl.style.top = Math.max(4, Math.min(r.bottom - 26, window.innerHeight - 28)) + 'px'; fl.style.right = Math.max(8, window.innerWidth - r.right + 8) + 'px'; fl.classList.add('show');
+    var r = row.getBoundingClientRect(), top = r.bottom - 26, right = window.innerWidth - r.right + 8;
+    // Round 83: never on top of the row's own buttons (Delete / Remove / Edit…): sit left of them, or just above them when they fill the row (phones)
+    var act = row.querySelector('.tk-act,.tc-act,.ld-act,.dl-act,.cm-act'), a = act && act.offsetParent ? act.getBoundingClientRect() : null;
+    if (a && a.width) { if (a.left - r.left > ch.length * 30 + 24) { right = window.innerWidth - a.left + 8; top = a.bottom - 26; } else top = a.top - 30; }
+    fl.style.top = Math.max(4, Math.min(top, window.innerHeight - 28)) + 'px'; fl.style.right = Math.max(8, right) + 'px'; fl.classList.add('show');
   }
   function hide() { hideT = setTimeout(function () { fl.classList.remove('show'); cur = null; }, 160); }
   document.addEventListener('mouseover', function (e) {

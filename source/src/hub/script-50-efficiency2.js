@@ -89,7 +89,7 @@
   function monthReport() {
     var now = new Date(), pre = now.getFullYear() + '-' + pad(now.getMonth() + 1), n = 0, by = {}, touched = {}; deals().forEach(function (d) { (d.entries || []).forEach(function (e) { if (String(e.day).indexOf(pre) === 0) { n++; touched[d.key] = 1; var s = e.stage || d.stage || 'No stage'; by[s] = (by[s] || 0) + 1; } }); });
     var L = ['Month-end report ' + pre, 'Entries: ' + n + ' · Deals/contacts touched: ' + Object.keys(touched).length]; Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).forEach(function (s) { L.push('- ' + s + ': ' + by[s]); });
-    var won = deals().filter(function (d) { return /won/i.test(d.stage || ''); }).length; L.push('Won deals (all time): ' + won); return L.join('\n');
+    var won = window.hubLib.won().length;   // Round 83: same number as the Won Deals page L.push('Won deals (all time): ' + won); return L.join('\n');
   }
   function csv() {
     var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }, rows = [['Name', 'Numbers', 'Email', 'Stage', 'Plan', 'Price', 'Follow-up', 'Last activity', 'Entries'].map(q).join(',')];

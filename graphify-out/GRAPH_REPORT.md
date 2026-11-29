@@ -1,17 +1,17 @@
 # Graph Report - Abi-App  (2026-11-29)
 
 ## Corpus Check
-- 369 files · ~544,789 words
+- 387 files · ~553,929 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 16, .base 4, .ico 1)
 
 ## Summary
-- 4033 nodes · 9369 edges · 178 communities (150 shown, 28 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 822 edges (avg confidence: 0.85)
+- 4205 nodes · 9630 edges · 195 communities (165 shown, 30 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 831 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f5e01317`
+- Built from commit: `7b472467`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -162,6 +162,7 @@
 - run_all_both.sh
 - run_all_tests.sh
 - serve.sh
+- script-75-r83.js
 - Day End Report + Deals Tracker → HubSpot-style CRM
 - <% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>
 - Engineering.md
@@ -178,37 +179,53 @@
 - 3. Fix: task notes are not merged into Customers (becomes Contacts)
 - 10. Decisions
 - 5b. Won Deals (rename) and Lost Deals (new)
-- CLAUDE.md
+- .claude/CLAUDE.md
 - 2026-11-29.md
+- script-38-polish.js
+- Round 83 – Plan: bug fixes, nav-bar button design, Today section, backups, speed, checks
+- Analytics
+- Buttons and design
+- Dashboard
+- Deals
+- Tasks
+- Tickets
+- CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app)
+- Cloud sync and backups
+- Day End Report
+- Lost Deals
+- r83.test.cjs
+- Abi App
+- statusline.sh
+- exclude
 
 ## God Nodes (most connected - your core abstractions)
-1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 81 edges
+1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 82 edges
 2. `onClick()` - 44 edges
 3. `VFrame` - 40 edges
 4. `changed()` - 30 edges
 5. `toast()` - 29 edges
 6. `render()` - 28 edges
-7. `save()` - 27 edges
-8. `init()` - 27 edges
+7. `init()` - 27 edges
+8. `save()` - 27 edges
 9. `audit()` - 26 edges
-10. `render()` - 25 edges
+10. `lget()` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `saveLocal()` --indirect_call--> `deals()`  [INFERRED]
-  source/src/fDeals/script-02-deals-main.js → source/src/fDeals/script-18-entry41.js
-- `close()` --indirect_call--> `tm()`  [INFERRED]
-  source/src/hub/script-60-workflow2.js → source/src/hub/script-29-moon.js
-- `build()` --indirect_call--> `lab()`  [INFERRED]
-  source/src/hub/script-24-nav.js → source/src/hub/script-69-settings.js
+- `Design` --references--> `deriveDeals()`  [INFERRED]
+  vault/Architecture/Won Deals.md → source/src/hub/script-03-hub-sync.js
+- `Design` --references--> `hbUnion()`  [INFERRED]
+  vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
+- `Design` --references--> `hbUnionWon()`  [INFERRED]
+  vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
+- `Design` --references--> `hbUnionAny()`  [INFERRED]
+  vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
 - `drawBanner()` --indirect_call--> `banner()`  [INFERRED]
   source/src/hub/script-37-sales.js → source/src/hub/script-10-cloud-sync.js
-- `openMenu()` --indirect_call--> `off()`  [INFERRED]
-  source/src/hub/script-10-cloud-sync.js → source/src/hub/script-30-record.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (178 total, 28 thin omitted)
+## Communities (195 total, 30 thin omitted)
 
 ### Community 0 - "script-39-hr.js"
 Cohesion: 0.06
@@ -220,7 +237,7 @@ Nodes (116): addPhoneInput(), addReportDeals(), afterHubChange(), armed(), build
 
 ### Community 2 - "script-10-cloud-sync.js"
 Cohesion: 0.06
-Nodes (105): adoptNewer(), allIds(), askChoice(), autoOff(), backupLocal(), banner(), bclear(), bget() (+97 more)
+Nodes (109): adoptNewer(), allIds(), askChoice(), autoOff(), backupLocal(), banner(), bclear(), bget() (+101 more)
 
 ### Community 3 - "script-05-customers-crm.js"
 Cohesion: 0.07
@@ -263,8 +280,8 @@ Cohesion: 0.11
 Nodes (52): attach(), accept(), commit(), fireInput(), hide(), isField(), options(), place() (+44 more)
 
 ### Community 14 - "script-33-bulk.js"
-Cohesion: 0.08
-Nodes (50): dur(), end(), hm(), light(), lsg(), lss(), moonDraw(), moonImg() (+42 more)
+Cohesion: 0.11
+Nodes (38): dur(), end(), hm(), light(), lsg(), lss(), moonDraw(), moonImg() (+30 more)
 
 ### Community 15 - "script-61-tools3.js"
 Cohesion: 0.09
@@ -275,12 +292,12 @@ Cohesion: 0.12
 Nodes (51): arrow(), badNumbers(), bar(), deals(), dupGroups(), dupPanel(), esc(), fixNumbers() (+43 more)
 
 ### Community 17 - "script-69-settings.js"
-Cohesion: 0.11
-Nodes (45): ago(), ckText(), conMove(), css(), devGet(), devName(), devSet(), docs() (+37 more)
+Cohesion: 0.08
+Nodes (61): badge(), build(), close(), go(), html(), hrRow(), row(), isExp() (+53 more)
 
 ### Community 18 - "script-03-hub-sync.js"
-Cohesion: 0.13
-Nodes (46): applyDeal(), deriveDeals(), dmAbsorb(), dmGroups(), dmHas(), dmKeys(), dmMatch(), dmName() (+38 more)
+Cohesion: 0.10
+Nodes (53): applyDeal(), deriveDeals(), dmAbsorb(), dmGroups(), dmHas(), dmKeys(), dmMatch(), dmName() (+45 more)
 
 ### Community 19 - "script-11-lost-deals.js"
 Cohesion: 0.12
@@ -351,8 +368,8 @@ Cohesion: 0.12
 Nodes (37): areaOf(), bump(), cfg(), cleanKeyValue(), cleanLink(), cleanText(), cleanTickets(), one() (+29 more)
 
 ### Community 36 - "script-72-dock.js"
-Cohesion: 0.12
-Nodes (34): badge(), build(), close(), go(), html(), hrRow(), row(), isExp() (+26 more)
+Cohesion: 0.23
+Nodes (18): bindDock(), btn(), byId(), catalog(), customize(), paint(), draw(), init() (+10 more)
 
 ### Community 37 - "script31.tpl.js"
 Cohesion: 0.13
@@ -519,8 +536,8 @@ Cohesion: 0.28
 Nodes (17): blankSpec(), card(), change(), click(), css(), delta(), fCount(), fOpen() (+9 more)
 
 ### Community 79 - "_h.cjs"
-Cohesion: 0.14
-Nodes (7): { chromium }, context(), fs, mime(), NEXT, path, results
+Cohesion: 0.13
+Nodes (8): device(), { chromium }, context(), fs, mime(), NEXT, path, results
 
 ### Community 80 - "test_v28.py"
 Cohesion: 0.22
@@ -579,8 +596,8 @@ Cohesion: 0.29
 Nodes (12): dur(), end(), hm(), light(), lsg(), lss(), night(), pad() (+4 more)
 
 ### Community 96 - "check.test.cjs"
-Cohesion: 0.18
-Nodes (7): device(), ls(), path, seedDays, seedWon, slot(), T0
+Cohesion: 0.20
+Nodes (6): ls(), path, seedDays, seedWon, slot(), T0
 
 ### Community 97 - "script-04-deals-quick-add.js"
 Cohesion: 0.29
@@ -746,9 +763,13 @@ Nodes (4): fakeSupabase(), filt(), handle(), match()
 Cohesion: 0.83
 Nodes (3): frac(), sync(), tick()
 
+### Community 150 - "script-75-r83.js"
+Cohesion: 0.12
+Nodes (39): add(), arrow(), bestStreak(), changed(), dtab(), esc(), f1(), goal() (+31 more)
+
 ### Community 160 - "Day End Report + Deals Tracker → HubSpot-style CRM"
 Cohesion: 0.03
-Nodes (76): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+68 more)
+Nodes (77): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+69 more)
 
 ### Community 161 - "<% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>"
 Cohesion: 0.17
@@ -779,8 +800,8 @@ Cohesion: 0.25
 Nodes (7): About, For future agent, How We Can Help Each Other, Interactions, Notes, <% tp.file.title %>, What They Care About
 
 ### Community 168 - "index.md"
-Cohesion: 0.29
-Nodes (5): Boards, Core, For future agent, Templates, For future agent
+Cohesion: 0.13
+Nodes (14): Decisions Made, Dev Log - 2026-11-29 - Round 83, For future agent, Next Steps, Problems Solved, What I Worked On, Architecture, Boards (+6 more)
 
 ### Community 169 - "Dev Log - <% tp.date.now("YYYY-MM-DD") %>"
 Cohesion: 0.29
@@ -810,23 +831,79 @@ Nodes (3): 10. Decisions, Made, Still open
 Cohesion: 0.67
 Nodes (3): 5b. Won Deals (rename) and Lost Deals (new), Lost Deals (cancellations), managed the same way as won deals, Rename
 
+### Community 178 - "script-38-polish.js"
+Cohesion: 0.32
+Nodes (12): checkEmpty(), esc(), init(), ls(), panel(), draw(), rules(), runRules() (+4 more)
+
+### Community 179 - "Round 83 – Plan: bug fixes, nav-bar button design, Today section, backups, speed, checks"
+Cohesion: 0.15
+Nodes (12): Round 83 – Plan: bug fixes, nav-bar button design, Today section, backups, speed, checks, Rules kept, Status, Step 1 – Bugs she reported, Step 2 – Smoother section switching, Step 3 – Buttons look like the top navigation bar, Step 4 – Today (new subsection of the Dashboard), Step 5 – Data safety / daily use (+4 more)
+
+### Community 180 - "Analytics"
+Cohesion: 0.25
+Nodes (7): Analytics, Constraints, Design, Files, For future agent, Open Questions, Problem
+
+### Community 181 - "Buttons and design"
+Cohesion: 0.25
+Nodes (7): Buttons and design, Constraints, Design, Files, For future agent, Open Questions, Problem
+
+### Community 182 - "Dashboard"
+Cohesion: 0.25
+Nodes (7): Constraints, Dashboard, Design, Files, For future agent, Open Questions, Problem
+
+### Community 183 - "Deals"
+Cohesion: 0.25
+Nodes (7): Constraints, Deals, Design, Files, For future agent, Open Questions, Problem
+
+### Community 184 - "Tasks"
+Cohesion: 0.25
+Nodes (7): Constraints, Design, Files, For future agent, Open Questions, Problem, Tasks
+
+### Community 185 - "Tickets"
+Cohesion: 0.25
+Nodes (7): Constraints, Design, Files, For future agent, Open Questions, Problem, Tickets
+
+### Community 186 - "CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app)"
+Cohesion: 0.29
+Nodes (6): CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app), graphify, Standing rules (obey every round), State (29 Nov 2026, Rounds 66–75), Tests, What this is
+
+### Community 187 - "Cloud sync and backups"
+Cohesion: 0.29
+Nodes (6): Cloud sync and backups, Constraints, Files, For future agent, Open Questions, Problem
+
+### Community 188 - "Day End Report"
+Cohesion: 0.29
+Nodes (7): Constraints, Day End Report, Design, Files, For future agent, Open Questions, Problem
+
+### Community 189 - "Lost Deals"
+Cohesion: 0.29
+Nodes (7): Constraints, Design, Files, For future agent, Lost Deals, Open Questions, Problem
+
+### Community 190 - "r83.test.cjs"
+Cohesion: 0.70
+Nodes (3): pad(), seed(), ymd()
+
+### Community 191 - "Abi App"
+Cohesion: 0.50
+Nodes (4): Abi App, For future agent, Rounds, Sections
+
 ## Knowledge Gaps
-- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `W()` connect `script-11a-lib.js` to `script-20-dash-builder.js`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Why does `Cloud sync and backups` connect `Cloud sync and backups` to `script-10-cloud-sync.js`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `script-39-hr.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06188511583624246 - nodes in this community are weakly interconnected._
-- **Why does `byId()` connect `script-72-dock.js` to `script-05-customers-crm.js`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Why does `Design` connect `script-10-cloud-sync.js` to `Cloud sync and backups`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `script-02-deals-main.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05053515783769137 - nodes in this community are weakly interconnected._
-- **Why does `build()` connect `script-72-dock.js` to `script-69-settings.js`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Why does `Won Deals` connect `script-03-hub-sync.js` to `index.md`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `script-10-cloud-sync.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06252123683316343 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05941845764854614 - nodes in this community are weakly interconnected._
 - **Should `script-05-customers-crm.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06684981684981685 - nodes in this community are weakly interconnected._

@@ -60,6 +60,7 @@
     var L = deals(), ents = 0, nd = 0, won = 0, days = {}; L.forEach(function (d) { if ((d.first || 0) >= a && (d.first || 0) < b) nd++; var w = false; (d.entries || []).forEach(function (e) { var t = e.at || e.ts || 0; if (t >= a && t < b) { ents++; days[e.day] = 1; } if (!w && e.stage === 'Closed Won All' && t >= a && t < b) { w = true; } }); if (w) won++; });
     var ev = [], ans = 0, tot = 0; try { ev = window.hubCalls.events().filter(function (e) { return e.ts >= a && e.ts < b && e.oc !== 'Wrong number'; }); ev.forEach(function (e) { tot++; if (e.oc === 'Answered' || e.oc === 'Call back') ans++; }); } catch (e) {}
     var hrs = 0; try { for (var t = a; t < b; t += 864e5) { var c = window.hubHR.calc(ymd(new Date(t))); hrs += c.worked / 36e5; } } catch (e) {}
+    try { won = window.hubLib.won(ymd(new Date(a)), ymd(new Date(b - 1))).length; } catch (e) {}   // Round 83: same source as the Won Deals page
     return { entries: ents, newDeals: nd, won: won, calls: tot, rate: tot ? ans / tot : null, hours: hrs, perHour: hrs > 0 ? ents / hrs : null, activeDays: Object.keys(days).length };
   }
   function monthRange(off) { var n = new Date(), s = new Date(n.getFullYear(), n.getMonth() + off, 1), e = new Date(n.getFullYear(), n.getMonth() + off + 1, 1); return [s.getTime(), e.getTime(), s]; }

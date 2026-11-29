@@ -76,5 +76,7 @@
     o.addEventListener('click', function (e) { if (e.target === o || (e.target.getAttribute && e.target.getAttribute('data-x'))) o.remove(); });
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = ta.value; if (!v.trim()) return; o.remove(); onOk(v); });
   }
-  window.hubLib = { PLANS: PLANS, CYCLES: CYCLES, isPaid: isPaid, hasRegs: hasRegs, calcPrice: calcPrice, normPlan: normPlan, normCycle: normCycle, num: num, money: money, esc: esc, today: today, toast: toast, download: download, xlsx: xlsx, copy: copy, reportHtml: reportHtml, pickFile: pickFile, table: table, parseCsv: parseCsv, ask: ask, textOfReportHtml: textOfReportHtml };
+  window.hubLib = { PLANS: PLANS, CYCLES: CYCLES, isPaid: isPaid, hasRegs: hasRegs, calcPrice: calcPrice, normPlan: normPlan, normCycle: normCycle, num: num, money: money, esc: esc, today: today, toast: toast, download: download, xlsx: xlsx, copy: copy, reportHtml: reportHtml, pickFile: pickFile, table: table, parseCsv: parseCsv, ask: ask, textOfReportHtml: textOfReportHtml,
+    // Round 83: the Won Deals page list – the one source for every "won" count (from/to = 'YYYY-MM-DD', both optional)
+    won: function (from, to) { var a = []; try { a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); } catch (e) {} return (Array.isArray(a) ? a : []).filter(function (d) { var k = d && String(d.day || ''); return d && typeof d === 'object' && (!from || k >= from) && (!to || k <= to); }); } };
 })();
