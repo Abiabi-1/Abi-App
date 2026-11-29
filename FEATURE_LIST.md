@@ -529,3 +529,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 74 – Graphify map of the repository
 - `graphify-out/graph.json` + `GRAPH_REPORT.md`: code map of the project (3845 nodes, 9184 edges, 160 communities; code only, built offline, no LLM). `.graphifyignore` leaves out the generated root build files. Refresh after code changes: `graphify update .`.
+
+## Round 75 – UI/UX Pro Max plugin (project-level); all three plugins checked
+- `.claude/settings.json` adds the UI UX Pro Max marketplace (github.com/nextlevelbuilder/ui-ux-pro-max-skill, MIT) and enables `ui-ux-pro-max@ui-ux-pro-max-skill`. Together with Ponytail and Graphify, all three were installed with the Claude Code plugin command in a clean test home: each added and installed, version 5.3.3 / 0.9.123 / 2.15.0, status enabled. No change to the app.
