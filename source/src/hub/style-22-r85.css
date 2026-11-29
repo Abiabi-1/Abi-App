@@ -1,0 +1,152 @@
+/* ===== Round 85: one design everywhere – the top nav bar's glow is the baseline (see FEATURES_V85_DESIGN_UNIFY.md) ===== */
+:root{--r85-glow:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.34),rgba(var(--t1-rgb,225,42,57),.12) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%);
+  --r85-fs-title:1.45rem;--r85-fs-h2:1.15rem;--r85-fs-h3:1rem;--r85-fs-num:1.5rem;--r85-fs-label:.68rem;--r85-fs-body:.88rem;--r85-fs-small:.74rem;
+  /* stage / priority shades of the app colour (JS fills them from the current palette; these are the defaults) */
+  --r85-s100:255,135,145;--r85-s85:254,89,104;--r85-s70:236,60,75;--r85-s60:225,42,57;--r85-s50:190,30,45;--r85-s40:150,20,34;--r85-s30:120,14,26;--r85-s20:95,8,18;--r85-s15:80,6,15}
+@media (max-width:820px){:root{--r85-fs-title:1.25rem;--r85-fs-h2:1.05rem;--r85-fs-num:1.3rem}}
+html[data-theme=light]{--r85-glow:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--accent-rgb,225,42,57),.20),rgba(var(--accent-rgb,225,42,57),.06) 55%,rgba(var(--accent-rgb,225,42,57),0) 100%)}
+
+/* 1 + 14. sliding glowing pill behind the chosen toggle (rows of toggles and the phone bottom bar) */
+.r85-host{position:relative;isolation:isolate}
+.r85-pill{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;pointer-events:none;z-index:-1;background:var(--r85-glow);filter:blur(5px);opacity:0;transition:transform .28s cubic-bezier(.3,.7,.3,1),width .28s cubic-bezier(.3,.7,.3,1),height .2s,opacity .2s}
+.r85-host.r85-has>.r85-pill{opacity:1}
+.r85-host.r85-has>:is(button,a).on,.r85-host.r85-has>:is(button,a).active,.r85-host.r85-has>:is(button,a)[aria-selected=true]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+@media (prefers-reduced-motion:reduce){.r85-pill{transition:none}}
+html body.dk49 #dock49 .dk-sc.r85-host>.r85-pill{filter:blur(6px)}
+
+/* 2. glowing dots on group headings (task groups; deal / ticket columns already have them) */
+#tasksView .tk-g{display:flex;align-items:center;gap:8px}
+#tasksView .tk-g::before{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:rgb(var(--r85-s60));box-shadow:0 0 10px rgba(var(--r85-s60),.85)}
+#tasksView .tk-g.od::before{background:rgb(var(--r85-s100));box-shadow:0 0 12px rgba(var(--r85-s100),.95)}
+
+/* 4 + 11. pop-ups: pitch-black card, soft glow at the edge, nav-bar buttons inside */
+:is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov)>:is(form,div,section):first-child:not(#r85z){background:#050506!important;border:1px solid rgba(var(--t1-rgb,225,42,57),.28)!important;border-radius:20px!important;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 34px rgba(var(--t1-rgb,225,42,57),.22),inset 0 1px 0 rgba(255,255,255,.05)!important;background-image:radial-gradient(ellipse 80% 140px at 50% 0,rgba(var(--t1-rgb,225,42,57),.12),transparent 70%)!important}
+:is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov)>:first-child :is(h2,h3,.ef-h b,.tp-h b,.kt-h b):first-of-type{font-size:var(--r85-fs-h2)!important;letter-spacing:.01em}
+:is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov,#hrOv) :is(button):not(#r85z):not(#r85y):not(.tc-p,.p,.pri,.primary,.r83-keep,[type=submit],[data-a=new],[style*=background],[class*=swatch],[class*=pal-],.tk-chk,.btn-add){background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:background .18s,color .18s,text-shadow .18s}
+:is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov,#hrOv) :is(button):not(#r85z):not(#r85y):not(.tc-p,.p,.pri,.primary,.r83-keep,[type=submit],[data-a=new],[style*=background],[class*=swatch],[class*=pal-],.tk-chk,.btn-add):is(:hover,:active,.on,.active,[aria-pressed=true],[aria-selected=true]){background:var(--r85-glow)!important;color:var(--on-t,#fff)!important;text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.8)}
+html[data-theme=light] :is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov)>:is(form,div,section):first-child:not(#r85z){background:#fff!important;color:#17171a;border-color:rgba(var(--accent-rgb),.25)!important;box-shadow:0 20px 50px rgba(0,0,0,.18),0 0 26px rgba(var(--accent-rgb),.18)!important;background-image:radial-gradient(ellipse 80% 140px at 50% 0,rgba(var(--accent-rgb),.08),transparent 70%)!important}
+html[data-theme=light] :is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov,#hrOv) :is(button):not(#r85z):not(#r85y):not(.tc-p,.p,.pri,.primary,.r83-keep,[type=submit],[data-a=new],[style*=background],[class*=swatch],[class*=pal-],.tk-chk,.btn-add):is(:hover,:active,.on,.active,[aria-pressed=true],[aria-selected=true]){color:var(--accent)!important;text-shadow:none}
+
+/* 5. soft glow at the top of every section (behind the header, like the Today hero) */
+#r85Top{position:absolute;left:0;right:0;top:0;height:340px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 55% 100% at 18% 0,rgba(var(--t1-rgb,225,42,57),.20),rgba(var(--t1-rgb,225,42,57),.06) 50%,transparent 80%)}
+html[data-theme=light] #r85Top{background:radial-gradient(ellipse 55% 100% at 18% 0,rgba(var(--accent-rgb,225,42,57),.12),transparent 75%)}
+
+/* 6. glowing rings (Analytics goals, HR hours) */
+.r85-rings{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-around;margin:4px 0 12px}
+.r85-ring{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px}
+.r85-ring>div{position:relative;width:92px;height:92px}
+.r85-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.r85-ring circle{fill:none;stroke-width:9}.r85-ring .bg{stroke:rgba(255,255,255,.08)}
+.r85-ring .fg{stroke:var(--t1,#e12a39);stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(var(--t2-rgb,254,89,104),.7));transition:stroke-dasharray .6s ease}
+.r85-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 .95rem var(--dv-mono,ui-monospace,monospace)}
+.r85-ring span{font:600 var(--r85-fs-label) var(--dv-mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--text3,#9a9a9a);text-align:center}
+html[data-theme=light] .r85-ring .bg{stroke:rgba(0,0,0,.08)}html[data-theme=light] .r85-ring .fg{stroke:var(--accent);filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.4))}
+.r85-hring{display:flex;justify-content:center;margin:6px 0 2px}
+
+/* 7. coloured left edge = shades of the app colour (bright = good, dim = closed / lost) */
+[data-stg=won]{--tone-rgb:var(--r85-s100)!important}[data-stg=live]{--tone-rgb:var(--r85-s85)!important}[data-stg=demo]{--tone-rgb:var(--r85-s70)!important}
+[data-stg=interested]{--tone-rgb:var(--r85-s60)!important}[data-stg=lead]{--tone-rgb:var(--r85-s50)!important}[data-stg=waitus]{--tone-rgb:var(--r85-s60)!important}
+[data-stg=pending]{--tone-rgb:var(--r85-s50)!important}[data-stg=noresp],[data-stg=waiting]{--tone-rgb:var(--r85-s40)!important}[data-stg=overdue]{--tone-rgb:var(--r85-s70)!important}
+[data-stg=churn]{--tone-rgb:var(--r85-s20)!important}[data-stg=lost],[data-stg=closed]{--tone-rgb:var(--r85-s15)!important}
+#tasksView .tk-card{border-left:3px solid rgba(var(--r85-s50),.75)!important}
+#tasksView .tk-card[data-r85pri=high]{border-left-color:rgba(var(--r85-s100),.95)!important;box-shadow:-6px 0 16px -10px rgba(var(--r85-s100),.9)}
+#tasksView .tk-card[data-r85pri=low]{border-left-color:rgba(var(--r85-s30),.8)!important}
+#tasksView .tk-card.done{border-left-color:rgba(var(--r85-s15),.8)!important}
+#lostView .ld-card{border-left:3px solid rgba(var(--r85-s20),.9)!important}
+#lostView .ld-card[data-r85k=churn]{border-left-color:rgba(var(--r85-s15),.9)!important}
+
+/* 8 + 15. one search box and borderless inputs: dark, no grey border, glow ring when typing */
+:is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):not(#r85z){background:var(--texin,#0b0b0d)!important;border:1px solid transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important;border-radius:12px;transition:box-shadow .18s,background .18s}
+:is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(input,select,textarea):not(#r85z):focus{outline:0!important;box-shadow:inset 0 0 0 1px rgba(var(--t2-rgb,254,89,104),.55),0 0 0 3px rgba(var(--t1-rgb,225,42,57),.18),0 0 18px rgba(var(--t1-rgb,225,42,57),.25)!important}
+:is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) input[type=search]:not(#r85z){border-radius:14px!important;min-height:40px;padding-left:14px!important;padding-right:14px!important}
+html[data-theme=light] :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):not(#r85z){background:#fff!important;color:#17171a!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)!important}
+html[data-theme=light] :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#crmView) :is(input,select,textarea):not(#r85z):focus{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.55),0 0 0 3px rgba(var(--accent-rgb),.15)!important}
+
+/* 9. glow scroll bars on sideways scrollers too (thin) */
+:is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles){scrollbar-width:thin!important}
+:is(.tk-dcs,.tt-row,.stt52,.cm-board,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row,.r83-grid,.db-tiles)::-webkit-scrollbar{display:block!important;height:6px!important}
+:is(.tk-dcs,.tt-row,.stt52,.tc-seg,.hr-tabs,.cm-jump,.i2-seg,.tpg-chips,.q39-row){padding-bottom:6px!important}
+
+/* 10. one empty-list style: icon, one line, one glowing action – no dashed boxes */
+:is(.es-box,.es59,.tk-empty,.tc-empty,.ld-empty,.kt-empty,.rc-empty,.cm-empty):not(#r85z){border:0!important;background:radial-gradient(ellipse 60% 90% at 50% 0,rgba(var(--t1-rgb,225,42,57),.10),transparent 75%)!important;box-shadow:none!important;border-radius:18px!important;text-align:center;padding:26px 16px!important;color:var(--text2,#c9c9cf)}
+:is(.tk-empty,.tc-empty,.ld-empty,.kt-empty,.rc-empty,.es59):not(#r85z)::before{content:'';display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:12px;background:radial-gradient(circle,rgba(var(--t2-rgb,254,89,104),.55),rgba(var(--t1-rgb,225,42,57),.12) 60%,transparent 72%);box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.35)}
+:is(.es-box,.es59) button:not(#r85z){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--on-t,#fff)!important;padding:8px 16px;border-radius:999px;font-weight:700}
+:is(.es-box,.es59) button:not(#r85z):is(:hover,:active){background:var(--r85-glow)!important;text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.85)}
+html[data-theme=light] :is(.es-box,.es59) button:not(#r85z){color:var(--accent)!important}
+
+/* 12. small messages = the Undo bar look (black pill, glowing edge, timer line) */
+:is(.bk-toast,.sf-toast,.ef-toast,.cm-toast,.fu-toast,.toast):not(#r85z){background:#0d0d10!important;color:#f2f2f4!important;border:1px solid rgba(var(--t1-rgb,225,42,57),.45)!important;border-radius:999px!important;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(var(--t1-rgb,225,42,57),.28)!important;overflow:hidden;padding:10px 18px!important;font-weight:600}
+:is(.bk-toast,.sf-toast,.ef-toast,.cm-toast,.fu-toast,.toast):not(#r85z)::after{content:'';position:absolute;left:16px;right:16px;bottom:3px;height:2px;border-radius:2px;background:rgba(var(--t2-rgb,254,89,104),.7);transform-origin:left;animation:r83tm 3.4s linear forwards}
+:is(.bk-toast,.sf-toast,.ef-toast,.cm-toast,.fu-toast):not(#r85z){position:fixed}
+html[data-theme=light] :is(.bk-toast,.sf-toast,.ef-toast,.cm-toast,.fu-toast,.toast):not(#r85z){background:#fff!important;color:#17171a!important;border-color:rgba(var(--accent-rgb),.4)!important}
+
+/* 13 + 30. one section header and one size scale */
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head) h1,html body #tasksView .tk-h{font-size:var(--r85-fs-title)!important;line-height:1.15!important;letter-spacing:.005em}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::before{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:14px!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.30)!important}
+html body #tasksView .tk-top>div:first-child::before{box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.30)!important}
+@media (max-width:820px){html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-head,.ld-head,.an-head)::before{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:11px!important}}
+html body :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView) :is(.tc-sub2,.ld-sub2),html body #tasksView .tk-s{font-size:var(--r85-fs-small)!important}
+.r85-cnt{display:block;font:600 var(--r85-fs-label) var(--dv-mono,ui-monospace,monospace);letter-spacing:.06em;color:var(--text3,#9a9a9a);margin-top:2px}
+:is(#dashView,#analyticsView,#r83Today) :is(h2):not(.r83-hero h2){font-size:var(--r85-fs-h2)}
+:is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#r83Today) h3{font-size:var(--r85-fs-h3)}
+#dbMain :is(.db-tile,.db-att-n)>b,.r83-t>b,.r83-wkg b{font-size:var(--r85-fs-num)!important}
+.r83-t>span,.r83-wkg span{font-size:var(--r85-fs-label)!important}
+
+/* 16. one badge style: small glowing pill */
+:is(.badge,.tk-n,.tt-chip>em,.r85-badge):not(#r85z){display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 7px;border-radius:999px;font:700 .68rem var(--dv-mono,ui-monospace,monospace);background:rgba(var(--t1-rgb,225,42,57),.22)!important;color:#ffd0d5!important;border:0!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.35)!important}
+html[data-theme=light] :is(.badge,.tk-n,.tt-chip>em,.r85-badge):not(#r85z){background:rgba(var(--accent-rgb),.14)!important;color:var(--accent)!important;box-shadow:none!important}
+
+/* 18 + 25. record pulse, target sweep */
+@keyframes r85pulse{0%{box-shadow:0 0 0 0 rgba(var(--t2-rgb,254,89,104),.0)}35%{box-shadow:0 0 0 4px rgba(var(--t2-rgb,254,89,104),.35),0 0 34px rgba(var(--t1-rgb,225,42,57),.65)}100%{box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.25)}}
+.r85-pulse{animation:r85pulse 1.6s ease-out 1}
+@keyframes r85sweep{0%{filter:drop-shadow(0 0 4px rgba(var(--t2-rgb,254,89,104),.5))}50%{filter:drop-shadow(0 0 18px rgba(var(--t2-rgb,254,89,104),1))}100%{filter:drop-shadow(0 0 6px rgba(var(--t2-rgb,254,89,104),.7))}}
+.r85-done .r83-ring .fg{animation:r85sweep 1.8s ease-in-out 2}
+.r85-done .r83-ring{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.20),transparent 68%);border-radius:50%}
+
+/* 24. streak flame */
+.r85-flame{display:inline-block;width:14px;height:16px;margin-right:4px;vertical-align:-3px;transform-origin:50% 100%;filter:drop-shadow(0 0 6px rgba(255,140,60,.8))}
+.r85-flame path{fill:url(#r85fg)}
+
+/* 26. week strip Sun–Sat */
+.r85-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:64px;margin:8px 0 0;max-width:320px}
+.r85-week>div{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.r85-week i{display:block;width:100%;max-width:22px;min-height:3px;border-radius:6px;background:rgba(var(--t1-rgb,225,42,57),.35);transition:height .5s ease}
+.r85-week .td i{background:var(--t1,#e12a39);box-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.7)}
+.r85-week .hit i{background:rgba(var(--t2-rgb,254,89,104),.75)}
+.r85-week small{font:600 .6rem var(--dv-mono,ui-monospace,monospace);color:var(--text3,#9a9a9a)}
+.r85-week .td small{color:var(--text,#fff)}
+html[data-theme=light] .r85-week i{background:rgba(var(--accent-rgb),.25)}html[data-theme=light] .r85-week .td i{background:var(--accent);box-shadow:none}
+
+/* 20 + 28. one loading spinner (pull-to-sync, "Loading…", "Syncing…") */
+@keyframes r85spin{to{transform:rotate(360deg)}}
+.r85-spin,.r85-loading::before,.m41-ptr::before{content:'';display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid rgba(var(--t2-rgb,254,89,104),.2);border-top-color:rgb(var(--t2-rgb,254,89,104));box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.45);animation:r85spin .8s linear infinite}
+.m41-ptr:not(#r85z){background:#0d0d10!important;color:#f2f2f4!important;border:1px solid rgba(var(--t1-rgb,225,42,57),.45)!important;border-radius:999px!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.3)!important;padding:8px 16px!important}
+@media (prefers-reduced-motion:reduce){.r85-spin,.r85-loading::before,.m41-ptr::before{animation-duration:2.4s}}
+
+/* 21. sticky header on phone */
+#r85Sticky{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,.82));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#r85Sticky.on{display:flex}
+#r85Sticky b{flex:1;min-width:0;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text,#fff)}
+#r85Sticky button{border:0;background:transparent;color:var(--text2,#ccc);min-width:44px;min-height:40px;border-radius:999px;font:700 .82rem inherit;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#r85Sticky button:active{background:var(--r85-glow);color:#fff}
+html[data-theme=light] #r85Sticky{background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.08)}html[data-theme=light] #r85Sticky b{color:#17171a}html[data-theme=light] #r85Sticky button{color:#3a3a42}
+@media (min-width:821px){#r85Sticky{display:none!important}}
+
+/* 29. bigger tap areas on phone (at least 44 px) */
+@media (max-width:820px){
+  :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView,#r83Sub,#hbTrail) :is(button,a.tk-b):not(#r85z):not(.tk-chk){min-height:44px!important}
+  :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView) button:not(#r85z):is(:empty,[aria-label]){min-width:44px}
+  #tasksView .tk-chk{position:relative}#tasksView .tk-chk::after{content:'';position:absolute;inset:-9px}
+  :is(#dashView,#analyticsView,#dealsView,#lostView,#ticketsView,#tasksView) :is(select,input:not([type=checkbox]):not([type=radio])):not(#r85z){min-height:44px}
+}
+
+/* 27. shortcut help line */
+.r85-kbd{font:600 .7rem var(--dv-mono,ui-monospace,monospace);padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+#lostView .ld-head>.r85-cnt{grid-column:2}
+/* Round 85 fix: ticket "Type" rows – tick and name side by side (were stacked) */
+.tt-form .tt-fr{display:flex!important;align-items:center;gap:10px}
+.tt-form .tt-fr>.tc-chk{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;flex:1 1 auto;min-width:0;text-align:left}
+.tt-form .tt-fr>select{flex:0 1 46%;min-width:0}
+html[data-theme=light] :is(.es-box,.es59,.tk-empty,.tc-empty,.ld-empty,.kt-empty,.rc-empty,.cm-empty):not(#r85z){background:radial-gradient(ellipse 60% 90% at 50% 0,rgba(var(--accent-rgb),.08),transparent 75%)!important;color:#3a3a42}
+html[data-theme=light] :is(.tk-empty,.tc-empty,.ld-empty,.kt-empty,.rc-empty,.es59):not(#r85z)::before{background:radial-gradient(circle,rgba(var(--accent-rgb),.5),rgba(var(--accent-rgb),.1) 60%,transparent 72%);box-shadow:0 0 16px rgba(var(--accent-rgb),.3)}
+html[data-theme=light] #tasksView .tk-g::before{background:rgb(var(--r85-s60));box-shadow:0 0 8px rgba(var(--r85-s60),.6)}
