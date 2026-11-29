@@ -492,3 +492,8 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 55
 - HubSpot links lose `?taskId=…` automatically (typing, paste, saves, saved data); "Use last details", "Already in Deals" and the "Seen N×" line recognise a deal by its HubSpot id; same-link duplicates and task-id-split deals merge. `hubLink` helper (`tools/links55.tpl.js`), test `tests/test_v55.py`. See `FEATURES_V55_*.md`. Not deployed.
+
+## Round 66 – Back to the app in abi-deploy.zip; new bottom bar; sync hardening (see FEATURES_V66_BACK_TO_THE_ZIP_NEW_BOTTOM_BAR_SYNC_HARDENING.md)
+- The repository is the app in the zip (byte-identical source in `source/`). The rebuild and Rounds 64/65 are on the branch `backup-before-round66`; their mds are in `docs/rebuild-history/`.
+- Phone bottom bar = copy of the top bar (separate style block, phone only). PC unchanged (0 pixel difference).
+- Sync: live connection refreshed token + reconnect on wake, safety record in localStorage, small saves finish while the app closes.

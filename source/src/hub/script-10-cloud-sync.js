@@ -65,9 +65,23 @@
     });
     return idbP;
   }
-  function bget(k) { return idb().then(function (db) { if (!db) return mem[k] || null; return new Promise(function (res) { try { var r = db.transaction('base').objectStore('base').get(k); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; } catch (e) { res(mem[k] || null); } }); }); }
-  function bput(rec) { return idb().then(function (db) { if (!db) { mem[rec.key] = rec; return; } return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').put(rec); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { mem[rec.key] = rec; res(); } }); }); }
-  function bclear() { mem = {}; return idb().then(function (db) { if (!db) return; return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').clear(); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { res(); } }); }); }
+  // Round 66 (sync hardening): a tiny record of the last synced version of each key is also kept in localStorage
+  // ({ws, version, h = fingerprint of the synced text}). Safari clears IndexedDB for sites not opened for a while; without
+  // the merge base a deletion looks like an addition and the "cloud already has data" question comes back. If this device's
+  // copy still has the recorded fingerprint, that copy IS the base.
+  var META = 'cloud_base_meta_v1';
+  function fp(s) { s = String(s == null ? '' : s); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
+  function metaAll() { try { return JSON.parse(lget(META) || '{}') || {}; } catch (e) { return {}; } }
+  function metaPut(rec) { if (!rec || !rec.key || rec.key === '__ws') return; var m = metaAll(); m[rec.key] = { ws: rec.ws, version: rec.version, h: fp(rec.value) }; lset(META, JSON.stringify(m)); }
+  function bget(k) { return bget0(k).then(function (r) {
+    if (r || k === '__ws') return r;
+    var m = metaAll()[k], L = lget(k);
+    if (m && L != null && fp(L) === m.h) return { key: k, ws: m.ws, version: m.version, value: L, fromMeta: true };
+    return null;
+  }); }
+  function bget0(k) { return idb().then(function (db) { if (!db) return mem[k] || null; return new Promise(function (res) { try { var r = db.transaction('base').objectStore('base').get(k); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; } catch (e) { res(mem[k] || null); } }); }); }
+  function bput(rec) { metaPut(rec); return idb().then(function (db) { if (!db) { mem[rec.key] = rec; return; } return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').put(rec); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { mem[rec.key] = rec; res(); } }); }); }
+  function bclear(keepWs) { mem = {}; if (keepWs) { var m0 = metaAll(), m1 = {}; Object.keys(m0).forEach(function (k) { if (m0[k] && m0[k].ws === keepWs) m1[k] = m0[k]; }); lset(META, JSON.stringify(m1)); } else ldel(META); return idb().then(function (db) { if (!db) return; return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').clear(); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { res(); } }); }); }
 
   // ---------- three-way merge: base = last synced, local = this device, remote = cloud ----------
   function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
@@ -144,7 +158,9 @@
     if (o.headers) Object.keys(o.headers).forEach(function (k) { h[k] = o.headers[k]; });
     var res;
     var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, CFG.timeoutMs || 20000) : 0;
-    try { res = await fetch(BASE + path, { method: o.method || 'GET', headers: h, body: o.body == null ? undefined : JSON.stringify(o.body), signal: ac ? ac.signal : undefined }); }
+    var bodyS = o.body == null ? undefined : JSON.stringify(o.body);
+    var keep = !!(document.hidden && bodyS && bodyS.length < 60000);   // Round 66: a small save sent while the app is closing is allowed to finish (bigger ones stay marked as unsent and go out at the next start)
+    try { res = await fetch(BASE + path, { method: o.method || 'GET', headers: h, body: bodyS, signal: ac ? ac.signal : undefined, keepalive: keep }); }
     catch (e) { clearTimeout(tm); var er = new Error('offline'); er.offline = true; throw er; }
     var txt0; try { txt0 = await res.text(); } catch (e) { clearTimeout(tm); var er2 = new Error('offline'); er2.offline = true; throw er2; } clearTimeout(tm);
     var txt = txt0, data = null;
@@ -168,7 +184,7 @@
     refreshing = (async function () {
       try {
         var j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: S.refresh } });
-        S = sessFrom(j, S); saveSession();
+        S = sessFrom(j, S); saveSession(); try { rtToken(); } catch (x) {}
       } catch (e) {
         if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { S = null; saveSession(); showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
         throw e;
@@ -406,10 +422,15 @@
   async function connect() {
     setStatus('syncing');
     ST.ws = await ensureWs();
-    var w = await bget('__ws'); if (!w || w.ws !== ST.ws) { await bclear(); await bput({ key: '__ws', ws: ST.ws }); }
+    var w = await bget('__ws'); if (!w || w.ws !== ST.ws) { await bclear(!w ? ST.ws : null); await bput({ key: '__ws', ws: ST.ws }); }   // Round 66: a lost local database of the same account keeps the safety record
     var rows = await fetchRows(ST.ws), remote = {}; rows.forEach(function (r) { remote[r.key] = r; });
     var fresh = [], k, i, L, R, B, choice = 'cloud';
-    for (i = 0; i < SYNC_KEYS.length; i++) { k = SYNC_KEYS[i]; B = await bget(k); if (!(B && B.ws === ST.ws)) fresh.push(k); }
+    var MM = metaAll();
+    for (i = 0; i < SYNC_KEYS.length; i++) {
+      k = SYNC_KEYS[i]; B = await bget(k);
+      if (!(B && B.ws === ST.ws) && MM[k] && MM[k].ws === ST.ws && remote[k] && remote[k].version === MM[k].version) { await bput({ key: k, ws: ST.ws, version: remote[k].version, value: remote[k].value }); B = { ws: ST.ws }; }   // the cloud is unchanged since our last sync: it is the base
+      if (!(B && B.ws === ST.ws)) fresh.push(k);
+    }
     var differ = fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value; });
     if (differ) { choice = await askChoice(); if (choice === 'cancel') { await signOut(); return; } backupLocal(); }
     var reload = false;
@@ -478,6 +499,7 @@
         RT.hb = setInterval(function () { send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++RT.ref) }); }, 25000);
       };
       w.onmessage = function (m) {
+        RT.last = Date.now();
         var d; try { d = JSON.parse(m.data); } catch (e) { return; }
         if (d.event === 'phx_reply' && d.topic === 'realtime:hub-kv') { RT.on = d.payload && d.payload.status === 'ok'; if (RT.on) RT.retry = 0; rtLabel(); }
         else if (d.event === 'postgres_changes') { ST.lastPull = 0; cycle(false); }
@@ -486,6 +508,17 @@
       w.onclose = down; w.onerror = function () { try { w.close(); } catch (e) {} };
     } catch (e) { RT.ws = null; }
   }
+  // Round 66 (sync hardening): the live connection used the sign-in token it was opened with and went quiet when that token
+  // expired (about an hour), and a phone that slept kept a dead connection. It now gets every refreshed token, and it is
+  // checked (and reopened) whenever the app wakes up.
+  function rtToken() { var w = RT.ws; if (!w || w.readyState !== 1 || !S) return; try { w.send(JSON.stringify({ topic: 'realtime:hub-kv', event: 'access_token', payload: { access_token: S.access }, ref: String(++RT.ref) })); } catch (e) {} }
+  function rtWake() {
+    if (!S || !ST.loops) return;
+    var w = RT.ws, quiet = !RT.last || Date.now() - RT.last > 60000;
+    if (w && (w.readyState > 1 || (quiet && w.readyState === 1))) { try { w.close(); } catch (e) {} RT.ws = null; RT.on = false; clearInterval(RT.hb); }
+    if (!RT.ws) { clearTimeout(RT.timer); RT.retry = 0; rtStart(); }
+  }
+  setInterval(function () { try { if (S && RT.ws && RT.ws.readyState === 1 && S.exp - Date.now() < 5 * 60000) refresh().catch(function () {}); } catch (e) {} }, 60000);
   function rtStop() { clearTimeout(RT.timer); var w = RT.ws; RT.ws = null; RT.on = false; clearInterval(RT.hb); try { if (w) w.close(); } catch (e) {} }
   function rtLabel() { try { var p = $('cloudPill'); if (p) p.setAttribute('data-live', RT.on ? '1' : '0'); } catch (e) {} }
   function hookWrites() {
@@ -549,7 +582,7 @@
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
-    ST.onVis = function () { if (!document.hidden) { ST.lastPull = 0; cycle(false); } else cycle(true); };   // leaving the app: push everything now
+    ST.onVis = function () { if (!document.hidden) { ST.lastPull = 0; rtWake(); cycle(false); } else cycle(true); };   // leaving the app: push everything now
     document.addEventListener('visibilitychange', ST.onVis); window.addEventListener('focus', ST.onVis); window.addEventListener('online', ST.onVis); window.addEventListener('pagehide', function () { cycle(true); });
     rtStart(); hookWrites(); dvStart();
     window.addEventListener('offline', function () { setStatus('offline'); });
