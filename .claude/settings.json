@@ -59,5 +59,9 @@
     "claude-code-setup@claude-plugins-official": true,
     "claude-security@claude-plugins-official": true,
     "ruflo-core@ruflo": true
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/statusline.sh\""
   }
 }
