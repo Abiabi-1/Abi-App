@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="72520feb9df8">
+<meta name="app-build" content="53ed680f9f63">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1759,16 +1759,14 @@ html[data-pal=mono] #hbFab{background:#fff;color:#000;box-shadow:0 6px 22px rgba
 @media (max-width:760px){#hbFab{display:flex}html.hr-lock #hbFab,body.wf-open #hbFab,body.nv-open #hbFab{display:none}}
 #hbFab:active{transform:scale(.94)}
 </style>
-<style id="hubGlass40Style">/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
-:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
-*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
+<style id="hubGlass40Style">/* Round 70 (revised): scroll bars are a faint, soft glow in the theme's SECONDARY colour – the same kind of glow as the active tab in the top bar: no hard edge, brightest in the middle, fading out to every side. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.45);--sb-glow:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(var(--sb-rgb),.60),rgba(var(--sb-rgb),.24) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-h:radial-gradient(ellipse 66% 74% at 50% 50%,rgba(var(--sb-rgb),.78),rgba(var(--sb-rgb),.34) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-a:radial-gradient(ellipse 70% 78% at 50% 50%,rgba(var(--sb-rgb),.92),rgba(var(--sb-rgb),.44) 55%,rgba(var(--sb-rgb),0) 100%)}
+*::-webkit-scrollbar{width:14px!important;height:14px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
-*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
-*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
+*::-webkit-scrollbar-thumb{background:var(--sb-glow)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:44px;min-width:44px}
+*::-webkit-scrollbar-thumb:hover{background:var(--sb-glow-h)!important}
+*::-webkit-scrollbar-thumb:active{background:var(--sb-glow-a)!important}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
@@ -6939,16 +6937,14 @@ html[data-pal=mono] #countdownWrap[data-clk] .countdown-label{color:#cfcfd8!impo
  .shift-card .countdown-wrap{width:128px;height:128px}
 }
 &lt;/style&gt;
-&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
-:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
-*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
+&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70 (revised): scroll bars are a faint, soft glow in the theme's SECONDARY colour – the same kind of glow as the active tab in the top bar: no hard edge, brightest in the middle, fading out to every side. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.45);--sb-glow:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(var(--sb-rgb),.60),rgba(var(--sb-rgb),.24) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-h:radial-gradient(ellipse 66% 74% at 50% 50%,rgba(var(--sb-rgb),.78),rgba(var(--sb-rgb),.34) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-a:radial-gradient(ellipse 70% 78% at 50% 50%,rgba(var(--sb-rgb),.92),rgba(var(--sb-rgb),.44) 55%,rgba(var(--sb-rgb),0) 100%)}
+*::-webkit-scrollbar{width:14px!important;height:14px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
-*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
-*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
+*::-webkit-scrollbar-thumb{background:var(--sb-glow)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:44px;min-width:44px}
+*::-webkit-scrollbar-thumb:hover{background:var(--sb-glow-h)!important}
+*::-webkit-scrollbar-thumb:active{background:var(--sb-glow-a)!important}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
@@ -11099,16 +11095,14 @@ html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(.cm-col){background:
 html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(.entry,.hr-it,.hr-grid&gt;div,.hr-card,.hr-sr,.ef-row){background:#0c0c0f!important;border-color:rgba(255,255,255,.08)!important}
 html[data-pal=mono]:not([data-theme=&quot;light&quot;]) :is(#bar,.hb-topbar,#noticeBar .kt-note){background:rgba(0,0,0,.82)!important}
 &lt;/style&gt;
-&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
-:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
-*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
+&lt;style id=&quot;hubGlass40Style&quot;&gt;/* Round 70 (revised): scroll bars are a faint, soft glow in the theme's SECONDARY colour – the same kind of glow as the active tab in the top bar: no hard edge, brightest in the middle, fading out to every side. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.45);--sb-glow:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(var(--sb-rgb),.60),rgba(var(--sb-rgb),.24) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-h:radial-gradient(ellipse 66% 74% at 50% 50%,rgba(var(--sb-rgb),.78),rgba(var(--sb-rgb),.34) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-a:radial-gradient(ellipse 70% 78% at 50% 50%,rgba(var(--sb-rgb),.92),rgba(var(--sb-rgb),.44) 55%,rgba(var(--sb-rgb),0) 100%)}
+*::-webkit-scrollbar{width:14px!important;height:14px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
-*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
-*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
+*::-webkit-scrollbar-thumb{background:var(--sb-glow)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:44px;min-width:44px}
+*::-webkit-scrollbar-thumb:hover{background:var(--sb-glow-h)!important}
+*::-webkit-scrollbar-thumb:active{background:var(--sb-glow-a)!important}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}

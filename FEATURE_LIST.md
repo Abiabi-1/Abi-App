@@ -517,3 +517,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 70 – Glowing scroll bars; session fix (see FEATURES_V70_GLOWING_SCROLLBARS_AND_SESSION_FIX.md)
 - All scroll bars: 11 px, glowing core in the secondary colour (accent2), fading to both sides; per-list "thin" bars removed so every list gets it.
 - Sign-in: windows share the saved session safely (single-use refresh tokens): adopt the newer session, retry once, never delete a newer saved session.
+
+## Round 71 – Soft moon-glow scroll bars (see FEATURES_V71_SOFT_MOON_GLOW_SCROLLBARS.md)
+- Scroll bars: 14 px, faint radial glow in the secondary colour with no hard edge (like the active-tab glow); hover/drag a little stronger.

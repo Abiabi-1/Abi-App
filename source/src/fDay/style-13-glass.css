@@ -1,13 +1,11 @@
-/* Round 70: scroll bars glow in the theme's SECONDARY colour (accent2): a bright core that fades softly to both sides, like a thin light. Same in hub, Day End, Won Deals. */
-:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.70);--sb-thumb-h:rgba(var(--sb-rgb),.92);--sb-thumb-a:rgba(var(--sb-rgb),1);--sb-glow:rgba(var(--sb-rgb),.85)}
-*::-webkit-scrollbar{width:11px!important;height:11px!important;background:transparent!important}
+/* Round 70 (revised): scroll bars are a faint, soft glow in the theme's SECONDARY colour – the same kind of glow as the active tab in the top bar: no hard edge, brightest in the middle, fading out to every side. Same in hub, Day End, Won Deals. */
+:root{--sb-rgb:var(--accent2-rgb,225,42,57);--sb-thumb:rgba(var(--sb-rgb),.45);--sb-glow:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(var(--sb-rgb),.60),rgba(var(--sb-rgb),.24) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-h:radial-gradient(ellipse 66% 74% at 50% 50%,rgba(var(--sb-rgb),.78),rgba(var(--sb-rgb),.34) 55%,rgba(var(--sb-rgb),0) 100%);--sb-glow-a:radial-gradient(ellipse 70% 78% at 50% 50%,rgba(var(--sb-rgb),.92),rgba(var(--sb-rgb),.44) 55%,rgba(var(--sb-rgb),0) 100%)}
+*::-webkit-scrollbar{width:14px!important;height:14px!important;background:transparent!important}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner,*::-webkit-scrollbar-resizer{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 *::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
-*::-webkit-scrollbar-thumb{background:var(--sb-thumb)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:36px;min-width:36px}
-*::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,rgba(var(--sb-rgb),0) 0,rgba(var(--sb-rgb),.28) 24%,var(--sb-glow) 50%,rgba(var(--sb-rgb),.28) 76%,rgba(var(--sb-rgb),0) 100%)!important}
-*::-webkit-scrollbar-thumb:hover{filter:brightness(1.25) saturate(1.1)}
-*::-webkit-scrollbar-thumb:active{filter:brightness(1.45) saturate(1.15)}
+*::-webkit-scrollbar-thumb{background:var(--sb-glow)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;outline:0!important;min-height:44px;min-width:44px}
+*::-webkit-scrollbar-thumb:hover{background:var(--sb-glow-h)!important}
+*::-webkit-scrollbar-thumb:active{background:var(--sb-glow-a)!important}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent!important}}
 /* Round 40 design base: shared tokens and defaults for anything not styled by its own class (zero specificity, so real component styles win) */
 :root{--line:var(--border,rgba(255,255,255,.12))}
