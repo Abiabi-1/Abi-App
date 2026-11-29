@@ -69,7 +69,7 @@ function seed() {
 
   // 5. Undo after a delete
   await P.evaluate(() => window.hubTasksAdd({ id: 'u83', title: 'Undo me', due: '', priority: 'normal' })); await P.waitForTimeout(600);
-  const del = async () => { await P.evaluate(() => { const c = document.querySelector('#tasksView .tk-card[data-id="u83"]'); c.querySelector('[data-a="del"]').click(); }); await P.waitForTimeout(300); const c = await P.$('#tasksView .tk-card[data-id="u83"] [data-a="del"]'); if (c) { await c.click(); } };
+  const del = async () => { await P.evaluate(() => { const c = document.querySelector('#tasksView .tk-card[data-id="u83"]'); c.querySelector('[data-a="del"]').click(); }); await P.waitForTimeout(300); const c = await P.$('#tasksView .tk-card[data-id="u83"] [data-a="del"]'); if (c) { await c.evaluate(e => e.click()); } };   // Round 86: the old Delete button now lives in the ⋯ menu (hidden), so it is pressed through the DOM
   await del(); await P.waitForTimeout(1200);
   const gone = await P.evaluate(() => !(JSON.parse(localStorage.getItem('followTasks_v1')).tasks || []).some(t => t.id === 'u83'));
   check('task deleted and an Undo bar appears', gone && await P.evaluate(() => !!document.querySelector('#r83Undo .r83-undo')), 'gone=' + gone);

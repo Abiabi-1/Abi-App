@@ -570,3 +570,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Card edges and stage colours = shades of the app colour (from the palette); task edge by priority; dots on task groups.
 - Rings for Analytics goals (same numbers as the bars) and Time-clock hours; Today: streak flame, Sun–Sat week strip, target-reached glow + banner, record pulse; numbers count up.
 - Phone: sticky title bar with search / Top, 44 px tap areas; PC: keys 1–6 and Esc. Fixed: ticket pop-up Type rows. Not done: 3, 19, 23 (no), 22 (not answered).
+
+## Round 86 – Cleaner Tasks and Deals, one card design, Dashboard extras, safety (see FEATURES_V86_CLEAN_TASKS_DEALS.md)
+- Tasks: one toolbar + ⚙ More, ⋯ menu per card, quick-add line, tap-circle with Undo, day chips + calendar icon. Deals: small cards (3 icons in a row, clock for best time), one header row, long-press drag on phone. Side panel (drawer / bottom sheet) for Task, Deal, Lost, Won Deals cards; recent items in search.
+- Dashboard: What's next, Saturday check-in, hold-and-drag tiles. Settings Overview (5 cards), backup health, Pick items… restore, text size Large, offline dot.
+- Day End: copy preview + ✓ Sent. Won Deals: monthly chart + ⋯ menu. Tickets: due glow, close with a note.
+- Audit fixes: one deal per name+link, lost deals once per deal, no phone numbers copied into tasks. Not done: faster start (measured: ≤ 14 % possible, risky).
