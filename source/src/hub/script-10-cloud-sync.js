@@ -54,7 +54,7 @@
   function ldel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = null;                       // session { access, refresh, exp, user:{id,email} }
-  var ST = { stale: {}, ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, lastPull: 0, status: 'off', loops: false, forced: false };
+  var ST = { ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, lastPull: 0, status: 'off', loops: false, forced: false };
 
   // ---------- small IndexedDB store: the last version of each key that is known to be in the cloud (the merge base) ----------
   var mem = {}, idbP = null;
@@ -65,48 +65,16 @@
     });
     return idbP;
   }
-  // Round 64 (sync fix 2/6/7): a tiny record of the last synced version of each key is also kept in localStorage
-  // ({ws, version, h = fingerprint of the synced text}). When the browser has cleared IndexedDB, the merge base can be
-  // rebuilt from it: if this device's copy still has the same fingerprint, it IS the base – so deletions stay deletions,
-  // "Your cloud already has data" does not come back, and changes made before the app was closed are still known as unsent.
-  var META = 'cloud_base_meta_v1';
-  function fp(s) { s = String(s == null ? '' : s); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
-  function metaAll() { try { return JSON.parse(lget(META) || '{}') || {}; } catch (e) { return {}; } }
-  function metaPut(rec) { if (!rec || !rec.key || rec.key === '__ws') return; var m = metaAll(); m[rec.key] = { ws: rec.ws, version: rec.version, h: fp(rec.value) }; lset(META, JSON.stringify(m)); }
-  function bget(k) { return bget0(k).then(function (r) {
-    if (r || k === '__ws') return r;
-    var m = metaAll()[k], L = lget(k);
-    if (m && L != null && fp(L) === m.h) return { key: k, ws: m.ws, version: m.version, value: L, fromMeta: true };
-    return null;
-  }); }
-  function bget0(k) { return idb().then(function (db) { if (!db) return mem[k] || null; return new Promise(function (res) { try { var r = db.transaction('base').objectStore('base').get(k); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; } catch (e) { res(mem[k] || null); } }); }); }
-  function bput(rec) { metaPut(rec); return idb().then(function (db) { if (!db) { mem[rec.key] = rec; return; } return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').put(rec); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { mem[rec.key] = rec; res(); } }); }); }
-  function bclear(keepWs) { mem = {}; if (keepWs) { var m0 = metaAll(), m1 = {}; Object.keys(m0).forEach(function (k) { if (m0[k] && m0[k].ws === keepWs) m1[k] = m0[k]; }); lset(META, JSON.stringify(m1)); } else ldel(META); return idb().then(function (db) { if (!db) return; return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').clear(); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { res(); } }); }); }
+  function bget(k) { return idb().then(function (db) { if (!db) return mem[k] || null; return new Promise(function (res) { try { var r = db.transaction('base').objectStore('base').get(k); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; } catch (e) { res(mem[k] || null); } }); }); }
+  function bput(rec) { return idb().then(function (db) { if (!db) { mem[rec.key] = rec; return; } return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').put(rec); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { mem[rec.key] = rec; res(); } }); }); }
+  function bclear() { mem = {}; return idb().then(function (db) { if (!db) return; return new Promise(function (res) { try { var t = db.transaction('base', 'readwrite'); t.objectStore('base').clear(); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { res(); } }); }); }
 
   // ---------- three-way merge: base = last synced, local = this device, remote = cloud ----------
   function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
   function idOf(x) { return isObj(x) && x.id != null && typeof x.id !== 'object' ? String(x.id) : null; }
   function allIds(a) { var seen = {}; for (var i = 0; i < a.length; i++) { var d = idOf(a[i]); if (d === null || seen[d]) return false; seen[d] = 1; } return true; }
-  // Round 64 (sync fix 3): an hour slot of the Day End keeps each entry's time in a separate list (slot.at[section][i]).
-  // Merging the two lists on their own lost the pairing, so times moved to other entries. Each entry is now merged
-  // together with its time, as one item.
-  var SLOT_SECS = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'];
-  function isSlot(o, path) { return isObj(o) && /\/hours\/[^/]+$/.test(path || '') && SLOT_SECS.some(function (s) { return Array.isArray(o[s]); }); }
-  function zipSlot(o) { if (!isObj(o)) return o; var at = isObj(o.at) ? o.at : {}, z = {}; Object.keys(o).forEach(function (k) { if (k === 'at') return; if (SLOT_SECS.indexOf(k) >= 0 && Array.isArray(o[k])) z[k] = o[k].map(function (e, i) { return { __e: e, __at: Array.isArray(at[k]) && at[k][i] != null ? at[k][i] : null }; }); else z[k] = o[k]; }); if (o.at && !isObj(o.at)) z.at = o.at; else if (isObj(o.at)) Object.keys(o.at).forEach(function (k) { if (SLOT_SECS.indexOf(k) < 0) { z.__atx = z.__atx || {}; z.__atx[k] = o.at[k]; } }); return z; }
-  function unzipSlot(z, hadAt) {
-    var o = {}, at = {}, anyAt = false;
-    Object.keys(z).forEach(function (k) { if (k === '__atx') return; if (SLOT_SECS.indexOf(k) >= 0 && Array.isArray(z[k])) { o[k] = z[k].map(function (p) { return p && typeof p === 'object' && '__e' in p ? p.__e : p; }); at[k] = z[k].map(function (p) { var t = p && typeof p === 'object' && '__e' in p ? p.__at : null; if (t != null) anyAt = true; return t; }); } else o[k] = z[k]; });
-    if (z.__atx) Object.keys(z.__atx).forEach(function (k) { at[k] = z.__atx[k]; anyAt = true; });
-    if (anyAt || hadAt) { Object.keys(at).forEach(function (k) { if (at[k].every(function (t) { return t == null; })) delete at[k]; }); o.at = at; }
-    return o;
-  }
   function merge3(b, l, r, path, cf) {
-    if (eq(l, r)) return l;
-    if (isSlot(l, path) && isSlot(r, path)) { var hadAt = !!((l && l.at) || (r && r.at)); return unzipSlot(merge3s(zipSlot(b), zipSlot(l), zipSlot(r), path, cf), hadAt); }
-    return merge3s(b, l, r, path, cf);
-  }
-  function merge3s(b, l, r, path, cf) {
     if (eq(l, r)) return l;
     if (eq(l, b)) return r;
     if (eq(r, b)) return l;
@@ -176,11 +144,7 @@
     if (o.headers) Object.keys(o.headers).forEach(function (k) { h[k] = o.headers[k]; });
     var res;
     var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, CFG.timeoutMs || 20000) : 0;
-    var bodyS = o.body == null ? undefined : JSON.stringify(o.body);
-    // Round 64 (sync fix 7): a save sent while the app is being closed is allowed to finish (small saves; bigger ones are
-    // sent again at the next start, because they are still marked as not synced)
-    var keep = !!(document.hidden && bodyS && bodyS.length < 60000);
-    try { res = await fetch(BASE + path, { method: o.method || 'GET', headers: h, body: bodyS, signal: ac ? ac.signal : undefined, keepalive: keep }); }
+    try { res = await fetch(BASE + path, { method: o.method || 'GET', headers: h, body: o.body == null ? undefined : JSON.stringify(o.body), signal: ac ? ac.signal : undefined }); }
     catch (e) { clearTimeout(tm); var er = new Error('offline'); er.offline = true; throw er; }
     var txt0; try { txt0 = await res.text(); } catch (e) { clearTimeout(tm); var er2 = new Error('offline'); er2.offline = true; throw er2; } clearTimeout(tm);
     var txt = txt0, data = null;
@@ -204,7 +168,7 @@
     refreshing = (async function () {
       try {
         var j = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: S.refresh } });
-        S = sessFrom(j, S); saveSession(); try { rtToken(); } catch (x) {}
+        S = sessFrom(j, S); saveSession();
       } catch (e) {
         if (!e.offline && (e.status === 400 || e.status === 401 || e.status === 403)) { S = null; saveSession(); showLogin('Your session ended. Please sign in again.'); stopLoops(); setStatus('signedout'); }
         throw e;
@@ -408,28 +372,7 @@
     } catch (e) {}
   }
   function tooBusyLoop() { var now = Date.now(); ST.applyLog = (ST.applyLog || []).filter(function (t) { return now - t < 60000; }); return ST.applyLog.length >= 6; }
-  // Round 64 (sync fix 1): after an update from the cloud is stored, a section may still hold its older copy in memory and
-  // save it back later. That save is now merged with what is stored (base = the section's own last copy), so the other
-  // device's changes are never overwritten. A section stops being "stale" once it has been redrawn.
-  function staleMerge(k, v) {
-    var st = ST.stale[k]; if (!st) return v;
-    var cur = lget(k); if (cur == null || sameData(cur, v)) { return v; }
-    var cf = [], m = mergeStr(st.base, v, cur, cf); logConflicts(k, cf); st.base = v; return m;
-  }
-  // Round 64 (sync fix 4): with one whole app the sections are redrawn in place – no page reload, nothing to wait for.
-  function refreshInPlace(keys, frames) {
-    Object.keys(frames).forEach(function (id) {
-      var f = $(id); if (!f) return;
-      var busy = false; try { var d = f.contentDocument, a = d && d.activeElement; busy = !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a !== d.body) || !!(d && d.querySelector && d.querySelector('.qa-panel.open, .modal.open, [class*="-ov"].show')); } catch (e) {}
-      var go = function () { reloadFrame(id); keys.forEach(function (k) { if (FRAME_OF[k] === id) delete ST.stale[k]; }); };
-      if (!busy) go(); else { ST.redraw = ST.redraw || {}; ST.redraw[id] = go; }   // typing there: redraw as soon as the box is left (the data is already safe)
-    });
-    try { if (window.hubShow && window.current && !FRAME_OF_VIEW[window.current]) window.hubShow(window.current); } catch (e) {}
-  }
-  var FRAME_OF_VIEW = { day: 'fDay', deals: 'fDeals' };
-  function pendingRedraws() { var r = ST.redraw || {}; Object.keys(r).forEach(function (id) { var f = $(id), busy = false; try { var d = f.contentDocument, a = d && d.activeElement; busy = !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); } catch (e) {} if (!busy) { delete r[id]; r[id] && 0; try { reloadFrame(id); Object.keys(FRAME_OF).forEach(function (k) { if (FRAME_OF[k] === id) delete ST.stale[k]; }); } catch (e) {} } }); }
   async function maybeApply() {
-    pendingRedraws();
     var ks = Object.keys(ST.needApply); if (!ks.length) { ST.waitSince = 0; banner(false); return false; }
     var plan = [], i, k, R, L, B, cf, merged;
     for (i = 0; i < ks.length; i++) {          // work out what each update would change on THIS device
@@ -443,21 +386,19 @@
     if (!plan.length) { ST.waitSince = 0; banner(false); return false; }
     var needsIdle = plan.some(function (p) { return VOLATILE.indexOf(p.k) < 0; }), full = plan.some(function (p) { return VOLATILE.indexOf(p.k) < 0 && LIVE.indexOf(p.k) < 0 && !FRAME_OF[p.k]; });
     var heavy = plan.some(function (p) { return !!FRAME_OF[p.k] || (VOLATILE.indexOf(p.k) < 0 && LIVE.indexOf(p.k) < 0); });
-    if (!ST.forced && window.__vf && !autoOff()) { /* Round 64: applied right away, merged safely */ }
-    else if (!ST.forced && ((autoOff() && needsIdle) || drafts() && needsIdle || (heavy && !idleEnough()) || tooBusyLoop() || (full && Date.now() < (ST.holdUntil || 0)))) {
+    if (!ST.forced && ((autoOff() && needsIdle) || drafts() && needsIdle || (heavy && !idleEnough()) || tooBusyLoop() || (full && Date.now() < (ST.holdUntil || 0)))) {
       if (!ST.waitSince) ST.waitSince = Date.now();
       if (Date.now() - ST.waitSince > 20000 || autoOff()) { banner(true); setStatus('pending'); }
       return false;
     }
     var frames = {};
     for (i = 0; i < plan.length; i++) {
-      var p = plan[i]; logConflicts(p.k, p.cf); if (window.__vf && LIVE.indexOf(p.k) < 0 && VOLATILE.indexOf(p.k) < 0) ST.stale[p.k] = { base: lget(p.k) }; ST.writing = true; try { lset(p.k, p.merged); } finally { ST.writing = false; } await bput({ key: p.k, ws: ST.ws, version: p.R.version, value: p.R.value }); delete ST.needApply[p.k];
+      var p = plan[i]; logConflicts(p.k, p.cf); lset(p.k, p.merged); await bput({ key: p.k, ws: ST.ws, version: p.R.version, value: p.R.value }); delete ST.needApply[p.k];
       if (FRAME_OF[p.k]) frames[FRAME_OF[p.k]] = 1;
     }
     ST.forced = false; ST.waitSince = 0; banner(false); (ST.applyLog = ST.applyLog || []).push(Date.now());
     window.__cloudApplying = true; setTimeout(function () { window.__cloudApplying = false; }, 2500);
     notifyHub(plan.map(function (p) { return p.k; }));
-    if (window.__vf) { refreshInPlace(plan.map(function (p) { return p.k; }), frames); if (full) ST.reloadWhenHidden = true; return false; }   // Round 64: in place; a full refresh only happens unseen, while the app is in the background
     if (full) { if (cloudReload(300)) return true; }
     Object.keys(frames).forEach(reloadFrame);
     return false;
@@ -465,15 +406,10 @@
   async function connect() {
     setStatus('syncing');
     ST.ws = await ensureWs();
-    var w = await bget('__ws'); if (!w || w.ws !== ST.ws) { await bclear(!w ? ST.ws : null); await bput({ key: '__ws', ws: ST.ws }); }   // Round 64: a lost local database (same account) keeps the safety record
+    var w = await bget('__ws'); if (!w || w.ws !== ST.ws) { await bclear(); await bput({ key: '__ws', ws: ST.ws }); }
     var rows = await fetchRows(ST.ws), remote = {}; rows.forEach(function (r) { remote[r.key] = r; });
     var fresh = [], k, i, L, R, B, choice = 'cloud';
-    var MM = metaAll();
-    for (i = 0; i < SYNC_KEYS.length; i++) {
-      k = SYNC_KEYS[i]; B = await bget(k);
-      if (!(B && B.ws === ST.ws) && MM[k] && MM[k].ws === ST.ws && remote[k] && remote[k].version === MM[k].version) { await bput({ key: k, ws: ST.ws, version: remote[k].version, value: remote[k].value }); B = { ws: ST.ws }; }   // Round 64: cloud unchanged since our last sync = it is the base
-      if (!(B && B.ws === ST.ws)) fresh.push(k);
-    }
+    for (i = 0; i < SYNC_KEYS.length; i++) { k = SYNC_KEYS[i]; B = await bget(k); if (!(B && B.ws === ST.ws)) fresh.push(k); }
     var differ = fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value; });
     if (differ) { choice = await askChoice(); if (choice === 'cancel') { await signOut(); return; } backupLocal(); }
     var reload = false;
@@ -481,12 +417,11 @@
       k = fresh[i]; L = lget(k); R = remote[k];
       if (!R && L == null) continue;
       if (!R) { var row = await insertRow(ST.ws, k, L); if (row) await bput({ key: k, ws: ST.ws, version: row.version, value: L }); continue; }
-      if (L == null || L === R.value || choice === 'cloud') { if (L !== R.value) { if (window.__vf && L != null) ST.stale[k] = { base: L }; ST.writing = true; try { lset(k, R.value); } finally { ST.writing = false; } reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); continue; }
+      if (L == null || L === R.value || choice === 'cloud') { if (L !== R.value) { lset(k, R.value); reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); continue; }
       var cf = [], merged = mergeStr(null, L, R.value, cf); logConflicts(k, cf);
-      if (window.__vf) ST.stale[k] = { base: L }; ST.writing = true; try { lset(k, merged); } finally { ST.writing = false; } reload = true; await bput({ key: k, ws: ST.ws, version: R.version, value: R.value });
+      lset(k, merged); reload = true; await bput({ key: k, ws: ST.ws, version: R.version, value: R.value });
     }
-    if (reload && window.__vf) { toast('Loading your cloud data…'); notifyHub(SYNC_KEYS); refreshInPlace(SYNC_KEYS, { fDay: 1, fDeals: 1 }); ST.reloadWhenHidden = true; }
-    else if (reload) { toast('Loading your cloud data…'); window.__cloudApplying = true; if (cloudReload(400)) return; }
+    if (reload) { toast('Loading your cloud data…'); window.__cloudApplying = true; if (cloudReload(400)) return; }
     SYNC_KEYS.forEach(function (k) { ST.lastSeen[k] = lget(k); });
     setStatus('synced'); startLoops();
   }
@@ -543,7 +478,6 @@
         RT.hb = setInterval(function () { send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++RT.ref) }); }, 25000);
       };
       w.onmessage = function (m) {
-        RT.last = Date.now();
         var d; try { d = JSON.parse(m.data); } catch (e) { return; }
         if (d.event === 'phx_reply' && d.topic === 'realtime:hub-kv') { RT.on = d.payload && d.payload.status === 'ok'; if (RT.on) RT.retry = 0; rtLabel(); }
         else if (d.event === 'postgres_changes') { ST.lastPull = 0; cycle(false); }
@@ -552,25 +486,13 @@
       w.onclose = down; w.onerror = function () { try { w.close(); } catch (e) {} };
     } catch (e) { RT.ws = null; }
   }
-  // Round 64 (sync fix 5): the live connection used the sign-in token it was opened with and dropped silently when that
-  // token expired (about an hour). It now gets every refreshed token, and it is checked (and reopened) when the app wakes up.
-  function rtToken() { var w = RT.ws; if (!w || w.readyState !== 1 || !S) return; try { w.send(JSON.stringify({ topic: 'realtime:hub-kv', event: 'access_token', payload: { access_token: S.access }, ref: String(++RT.ref) })); } catch (e) {} }
-  function rtWake() {
-    if (!S || !ST.loops) return;
-    var w = RT.ws, quiet = !RT.last || Date.now() - RT.last > 60000;
-    if (w && (w.readyState > 1 || (quiet && w.readyState === 1))) { try { w.close(); } catch (e) {} RT.ws = null; RT.on = false; clearInterval(RT.hb); }
-    if (!RT.ws) { clearTimeout(RT.timer); RT.retry = 0; rtStart(); }
-  }
-  setInterval(function () { try { if (S && RT.ws && RT.ws.readyState === 1 && S.exp - Date.now() < 5 * 60000) refresh().catch(function () {}); } catch (e) {} }, 60000);   // keep the token (and the live connection) fresh even when nothing else is happening
   function rtStop() { clearTimeout(RT.timer); var w = RT.ws; RT.ws = null; RT.on = false; clearInterval(RT.hb); try { if (w) w.close(); } catch (e) {} }
   function rtLabel() { try { var p = $('cloudPill'); if (p) p.setAttribute('data-live', RT.on ? '1' : '0'); } catch (e) {} }
   function hookWrites() {
     if (hookWrites.done) return; hookWrites.done = true;
     try {
       var orig = Storage.prototype.setItem, t = 0;
-      Storage.prototype.setItem = function (k, v) {
-        try { if (this === window.localStorage && !ST.writing && ST.stale && ST.stale[k] && arguments.length > 1) { var a = [].slice.call(arguments); a[1] = staleMerge(k, String(v)); var r0 = orig.apply(this, a); clearTimeout(t); if (ST.loops) t = setTimeout(function () { cycle(false); }, DEBOUNCE + 50); return r0; } } catch (e) {}
-        var r = orig.apply(this, arguments); try { if (this === window.localStorage && SYNC_KEYS.indexOf(k) >= 0 && ST.loops) { clearTimeout(t); t = setTimeout(function () { cycle(false); }, DEBOUNCE + 50); } } catch (e) {} return r; };
+      Storage.prototype.setItem = function (k) { var r = orig.apply(this, arguments); try { if (this === window.localStorage && SYNC_KEYS.indexOf(k) >= 0 && ST.loops) { clearTimeout(t); t = setTimeout(function () { cycle(false); }, DEBOUNCE + 50); } } catch (e) {} return r; };
     } catch (e) {}
   }
 
@@ -627,10 +549,7 @@
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
-    ST.onVis = function () {
-      if (!document.hidden) { ST.lastPull = 0; rtWake(); cycle(false); }
-      else { cycle(true).then(function () { if (ST.reloadWhenHidden && document.hidden && !Object.keys(ST.needApply).length && !(ST.pendN > 0)) { ST.reloadWhenHidden = false; try { sessionStorage.setItem('cloud_rl_quiet', '1'); } catch (e) {} location.reload(); } }); }   // leaving the app: push everything now
-    };
+    ST.onVis = function () { if (!document.hidden) { ST.lastPull = 0; cycle(false); } else cycle(true); };   // leaving the app: push everything now
     document.addEventListener('visibilitychange', ST.onVis); window.addEventListener('focus', ST.onVis); window.addEventListener('online', ST.onVis); window.addEventListener('pagehide', function () { cycle(true); });
     rtStart(); hookWrites(); dvStart();
     window.addEventListener('offline', function () { setStatus('offline'); });

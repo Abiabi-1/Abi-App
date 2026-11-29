@@ -61,7 +61,7 @@
   function lsg(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var el = document.createElement('div'); el.id = 'hbMoon'; el.setAttribute('aria-label', 'Shift timer'); el.innerHTML = '<canvas></canvas><div class="mn-c"><b class="mn-t">--:--:--</b><i class="mn-l">shift</i><span class="mn-s"></span></div><button type="button" class="mn-x" aria-label="Hide moon timer" title="Hide">×</button>';
-  var tab = document.createElement('button'); tab.id = 'hbMoonTab'; tab.type = 'button'; tab.setAttribute('aria-label', 'Show moon timer'); tab.title = 'Show the shift moon (Alt+M)'; tab.innerHTML = '<span class="mt-i">☾</span><span class="mt-l">Moon</span>';
+  var tab = document.createElement('button'); tab.id = 'hbMoonTab'; tab.type = 'button'; tab.setAttribute('aria-label', 'Show moon timer'); tab.title = 'Show shift moon'; tab.textContent = '☾';
   document.body.appendChild(el); document.body.appendChild(tab);
   var cv = el.querySelector('canvas'), tt = el.querySelector('.mn-t'), ll = el.querySelector('.mn-l'), ss = el.querySelector('.mn-s');
   function hm(ms) { var d = new Date(ms), h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + (m < 10 ? '0' : '') + m + ap; }
@@ -116,11 +116,6 @@
   el.addEventListener('dblclick', function (e) { if (e.target.closest('.mn-x')) return; lss(KH, true); tick(); });
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   window.addEventListener('resize', function () { var p = lsg(KP); if (p) place(p.x, p.y, true); });
-  // Round 56: the moon can always be found again – the restore tab is clearly visible, Alt+M toggles the moon, the position is re-fitted whenever the window is resized / restored / focused, and window.hubMoon gives other code the same switch
-  function refit() { var p = lsg(KP); if (p && typeof p.x === 'number') place(p.x, p.y, true); }
-  window.addEventListener('focus', refit); document.addEventListener('visibilitychange', function () { if (!document.hidden) refit(); }); setTimeout(refit, 800);
-  document.addEventListener('keydown', function (e) { if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'm' || e.key === 'M' || e.code === 'KeyM')) { e.preventDefault(); lss(KH, lsg(KH) !== true); tick(); } });
-  window.hubMoon = { hidden: function () { return lsg(KH) === true; }, show: function () { lss(KH, false); tick(); }, hide: function () { lss(KH, true); tick(); }, reset: function () { try { localStorage.removeItem(KP); } catch (e) {} el.style.left = ''; el.style.top = ''; el.style.bottom = ''; el.classList.remove('moved'); lss(KH, false); tick(); } };
   setInterval(tick, 1000); setTimeout(tick, 300);
   var hs = window.hubShow; if (typeof hs === 'function') { window.hubShow = function () { var r = hs.apply(this, arguments); setTimeout(tick, 30); return r; }; }
 })();

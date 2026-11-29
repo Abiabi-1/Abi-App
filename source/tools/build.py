@@ -38,80 +38,11 @@ def build_iframe(fr):
     return ''.join(out)
 
 
-def _tr_sel(sel):
-    """same rules as scopeCss() in src/hub/script-00-vframe.js: html / :root -> .vf-html, body -> .vf-body"""
-    sel = re.sub(r'(^|[\s>+~,(])(?:html|:root)(?![\w-])', r'\1.vf-html', sel)
-    sel = re.sub(r'(^|[^\w.#-])body(?![\w-])', r'\1.vf-body', sel)
-    sel = re.sub(r'(^|,)(\s*)(\[data-(?:theme|pal|calm)[^\]]*\])', lambda m: m.group(1) + m.group(2) + '.vf-html' + m.group(3), sel)
-    return sel
-
-
-def scope_css(css):
-    out, pos = [], 0
-    for m in re.finditer(r'/\*[\s\S]*?\*/|[{}]|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', css):
-        tok = m.group(0)
-        if tok[0] in '/"\'': continue
-        chunk = css[pos:m.start()]
-        if tok == '{':
-            clean = re.sub(r'/\*[\s\S]*?\*/', '', chunk)
-            k = max(clean.rfind(';'), clean.rfind('}'))
-            head, sel = (clean[:k + 1], clean[k + 1:]) if k >= 0 else ('', clean)
-            out.append(head + (sel if re.match(r'^\s*@', sel) else _tr_sel(sel)) + '{')
-        else:
-            out.append(re.sub(r'/\*[\s\S]*?\*/', '', chunk) + '}')
-        pos = m.end()
-    out.append(css[pos:])
-    return ''.join(out)
-
-
-def build_vframe(fr):
-    """Round 64 (one whole app): a section that used to be an embedded page becomes data (its HTML + CSS) and code that
-    runs in the main page (see src/hub/script-00-vframe.js). Returns (data_json_script, code_script)."""
-    import subprocess
-    skel = INC.sub(lambda m: read(m.group(1)), read(fr['skeleton']))
-    attrs = lambda t: dict((a, (v1 if v1 is not None else v2)) for a, v1, v2 in re.findall(r'([\w:-]+)(?:="([^"]*)"|=\'([^\']*)\')?', t) if a)
-    mh = re.search(r'<html([^>]*)>', skel, re.I); html_attrs = {k: (v or '') for k, v in attrs(mh.group(1)).items()} if mh else {}
-    hb = skel.split('<body', 1)
-    head, rest = hb[0], '<body' + hb[1]
-    mb = re.match(r'<body([^>]*)>', rest, re.I); body_attrs = {k: (v or '') for k, v in attrs(mb.group(1)).items()} if mb else {}
-    body = rest[mb.end():]
-    body = re.sub(r'</body>\s*</html>\s*$', '', body.strip(), flags=re.I)
-    css, scripts = [], []
-    def take(m):
-        tag_attrs, inner = m.group(1), m.group(2)
-        if re.search(r'type=["\'](?!text/javascript)', tag_attrs): return m.group(0)
-        scripts.append(inner)
-        mid = re.search(r'id="([^"]+)"', tag_attrs)
-        return '<script type="text/x-vf"%s></script>' % (' id="%s"' % mid.group(1) if mid else '')
-    head = re.sub(r'<script([^>]*)>([\s\S]*?)</script>', take, head)
-    for m in re.finditer(r'<style([^>]*)>([\s\S]*?)</style>', head): css.append(m.group(2))
-    body = re.sub(r'<script([^>]*)>([\s\S]*?)</script>', take, body)
-    # body <style> blocks stay in place (they are scoped at run time)
-    prep = subprocess.run(['node', os.path.join(ROOT, 'tools', 'vframe_prep.js')], input=json.dumps({'scripts': scripts}).encode(), capture_output=True)
-    if prep.returncode: raise SystemExit(prep.stderr.decode())
-    res = json.loads(prep.stdout)
-    data = {'css': scope_css('\n'.join(css)), 'cssScoped': True, 'html': body, 'htmlAttrs': html_attrs, 'bodyAttrs': body_attrs, 'names': res['names']}
-    js_data = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
-    data_tag = '<script type="application/json" id="vfData-%s">%s</script>' % (fr['name'], js_data)
-    code = '\n;\n'.join(res['code'])
-    assert '</script' not in code.lower(), 'a script of ' + fr['name'] + ' contains </script'
-    code_tag = ('<script>(window.__vfCode = window.__vfCode || {})[%s] = function (__W, __D, __X) {\nwith (__W) {\n%s\n;__X.ev = function (__s) { return eval(__s); };\n}\n};</script>'
-                % (json.dumps(fr['name']), code))
-    return data_tag, code_tag
-
-
 def build():
     man = json.load(open(os.path.join(SRC, 'manifest.json'), encoding='utf8'))
     top = read(man['top']['skeleton'])
-    tail = []
     for fr in man['iframes']:
-        if '@@VFRAME:%s@@' % fr['name'] in top:
-            data_tag, code_tag = build_vframe(fr)
-            top = top.replace('@@VFRAME:%s@@' % fr['name'], '')
-            tail += [data_tag, code_tag]
-        else:
-            top = top.replace('@@IFRAME:%s@@' % fr['name'], build_iframe(fr))   # str.replace: no escape surprises
-    top = top.replace('@@VFRAME_CODE@@', '\n'.join(tail))
+        top = top.replace('@@IFRAME:%s@@' % fr['name'], build_iframe(fr))   # str.replace: no escape surprises
     return INC.sub(lambda m: read(m.group(1)), top)
 
 
@@ -140,9 +71,8 @@ def deploy(outdir):
         if n == 'config.js' and (os.path.exists(dst) or '--with-config' not in sys.argv):
             continue                      # Round 48: config.js is NOT shipped any more (it would overwrite the user's saved keys on upload); the app also remembers the keys in the browser
         shutil.copy(os.path.join(ROOT, 'cloud', n), dst)
+    if not os.path.exists(os.path.join(ROOT, 'cloud', 'logo.png')): return   # icons already in the site are kept
     # Round 44: the app icon is Abi's own artwork (cloud/logo.png)
-    if not os.path.exists(os.path.join(ROOT, 'cloud', 'logo.png')):   # Round 64: the icons already in the site are kept
-        return
     logo = Image.open(os.path.join(ROOT, 'cloud', 'logo.png')).convert('RGB')
     for size, name in ((16, 'favicon-16.png'), (32, 'favicon-32.png'), (48, 'favicon-48.png'), (180, 'icon-180.png'), (192, 'icon-192.png'), (512, 'icon-512.png')):
         logo.resize((size, size), Image.LANCZOS).save(os.path.join(outdir, name), optimize=True)

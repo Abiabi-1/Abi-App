@@ -101,14 +101,7 @@ body.nv-open #hbMoon:not(.moved){left:calc(var(--nvw) + 14px)}
 #hbMoon:hover .mn-x,#hbMoon:focus-within .mn-x{opacity:1}
 @media (hover:none){#hbMoon .mn-x{display:none}}   /* Round 34: no X on touch screens - double tap the moon to hide it */
 #hbMoonTab{position:fixed;left:0;bottom:36px;z-index:60;display:none;width:32px;height:40px;border:1px solid var(--border-strong);border-left:0;border-radius:0 14px 14px 0;background:#000;color:var(--t2);font-size:16px;cursor:pointer;box-shadow:var(--bevel)}
-#hbMoonTab.show{display:flex}
-/* Round 56: the restore tab is easy to see – label, accent glow, a short pulse when it appears */
-#hbMoonTab{width:auto;height:40px;padding:0 14px 0 10px;align-items:center;gap:6px;font:600 .74rem var(--dv-mono,inherit);color:#fff;border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 14px rgba(var(--accent-rgb),.45),var(--bevel)}
-#hbMoonTab .mt-i{font-size:17px;color:rgb(var(--accent-rgb));text-shadow:0 0 8px rgba(var(--accent-rgb),.9)}
-#hbMoonTab .mt-l{letter-spacing:.06em;text-shadow:0 0 8px rgba(var(--accent-rgb),.6)}
-#hbMoonTab.show{animation:hbMoonTab 1.4s ease-out 2}
-@keyframes hbMoonTab{0%,100%{box-shadow:0 0 14px rgba(var(--accent-rgb),.45),var(--bevel)}50%{box-shadow:0 0 26px rgba(var(--accent-rgb),.95),var(--bevel)}}
-@media (prefers-reduced-motion:reduce){#hbMoonTab.show{animation:none}}
+#hbMoonTab.show{display:block}
 @media (max-width:760px){#hbMoon{width:92px;height:92px}#hbMoon .mn-t{font-size:.74rem}}
 @media (prefers-reduced-motion:reduce){#hbMoon.show{animation:none}}
 /* ---------- Quick Add panels (Deals/Contacts/Tickets/Lost) keep every button inside ---------- */

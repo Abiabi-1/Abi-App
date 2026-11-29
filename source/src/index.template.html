@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day End Report + Won Deals</title>
-<script>@@INCLUDE:hub/script-00-vframe.js@@</script>
 <style id="hubPalStyle">@@INCLUDE:hub/style-00-palette.css@@</style>
 <style>@@INCLUDE:hub/style-01-hub-shell.css@@</style>
 <style id="hubPolishStyle">@@INCLUDE:hub/style-02-hubPolishStyle.css@@</style>
@@ -39,10 +38,8 @@
   <span id="hint">Closed Won deals sync between both views</span>
 </div>
 <div id="frames">
-<div id="fDay">@@VFRAME:fDay@@</div>
-<div id="fDeals" style="display:none">@@VFRAME:fDeals@@</div>
-@@VFRAME_CODE@@
-<script>window.__vf.attach('fDay'); window.__vf.attach('fDeals');</script>
+<iframe id="fDay" allow="clipboard-write" srcdoc="@@IFRAME:fDay@@"></iframe>
+<iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="@@IFRAME:fDeals@@"></iframe>
 <div id="crmView"></div>
 <div id="tasksView"></div>
 <div id="lostView"></div>
@@ -120,12 +117,10 @@
 <style id="hubMobile49">@@INCLUDE:hub/style-17-mobile49.css@@</style>
 <style id="hubR51">@@INCLUDE:hub/style-18-r51.css@@</style>
 <style id="hubR52">@@INCLUDE:hub/style-19-r52.css@@</style>
-<style id="hubR64Phone">@@INCLUDE:hub/style-20-r64-phone.css@@</style>
 <script>@@INCLUDE:hub/script-71-r49.js@@</script>
 <script id="hubDock49">@@INCLUDE:hub/script-72-dock.js@@</script>
 <script id="hubR52js">@@INCLUDE:hub/script-73-r52.js@@</script>
 <script id="hubBackupScript">@@INCLUDE:hub/script-09-backup-restore.js@@</script>
 <script id="hubCloudScript">@@INCLUDE:hub/script-10-cloud-sync.js@@</script>
-<script>(function(){function go(){setTimeout(function(){window.__vf.boot();},0);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 </body>
 </html>

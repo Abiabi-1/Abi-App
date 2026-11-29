@@ -54,7 +54,6 @@ html body.dk49 :is(#lostView,#tasksView,#crmView)>.vw-bar .vw-b{padding:5px 9px!
 html body.dk49 :is(#lostView,#tasksView,#crmView)>.vw-bar .vw-owner{font-size:.74rem!important;padding:4px 6px!important;min-height:30px;max-width:110px}
 html body.dk49 #noticeBar{position:fixed!important;z-index:46!important}
 html body.dk49 #hbMoon{width:76px!important;height:76px!important}
-html body.dk49 #hbMoonTab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}   /* Round 56: above the bottom bar */
 html body.dk49 #hbSky{display:none!important}
 /* ---- Tasks ---- */
 html body.dk49 #tasksView{padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px!important}
