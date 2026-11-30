@@ -170,7 +170,7 @@
 
   // =========================================================== N6 snooze with time of day
   function bestHour() { try { var t = window.hubCalls.topHours(1)[0]; return t ? t.h : 10; } catch (e) { return 10; } }
-  function nextWorkDay(from) { var d = new Date(from.getTime() + 864e5); if (d.getDay() === 5) d = new Date(d.getTime() + 864e5); return d; }
+  function nextWorkDay(from) { if (window.hubOff) return window.hubOff.next(from); var d = new Date(from.getTime() + 864e5); if (d.getDay() === 5) d = new Date(d.getTime() + 864e5); return d; }
   function at(d, h, m) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m || 0, 0, 0); return x; }
   function snoozeOptions() {
     var n = new Date(), o = [], later = new Date(n.getTime() + 2 * 36e5); if (later.getDate() === n.getDate() && later.getHours() < 22) o.push(['Later today (+2 h)', later]);

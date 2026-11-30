@@ -79,7 +79,7 @@ function installScrollNav(win, doc, getScroller) {
     var r = t && t.repeat; if (!/^(daily|weekly|monthly)$/.test(r || '')) return;
     if (t.repSpawned && S.tasks.some(function (x) { return x.id === t.repSpawned; })) return;
     var td = today(), d = new Date((t.due || td) + 'T12:00:00'), n = 0;
-    function step(dt) { if (r === 'daily') dt.setDate(dt.getDate() + 1); else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
+    function step(dt) { if (r === 'daily') { var og = 0; do { dt.setDate(dt.getDate() + 1); } while (window.hubOff && window.hubOff.isOff(dt) && og++ < 8); } else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
     step(d); while (keyOfDate(d) < td && n++ < 800) step(d);
     var nx = Object.assign({}, t, { id: uid(), done: false, created: Date.now(), due: keyOfDate(d), reminded: false }); delete nx.doneAt; delete nx.remindAt; delete nx.repSpawned;
     try { if (typeof nx.remind === 'number') { nx.remindAt = remindTs(nx); } } catch (e) {}

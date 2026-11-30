@@ -29,17 +29,18 @@
   function zero() { return { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }; }
   function goal() { var g = jg('hub_goals_v1', {}) || {}; return +g.day > 0 ? +g.day : 30; }
   function setGoal(n) { var g = jg('hub_goals_v1', {}) || {}; g.day = n; ls('hub_goals_v1', JSON.stringify(g)); }
-  function streak(P, from) {   // days in a row with at least one entry, counting back from `from`
-    var n = 0, k = from; while (P[k] && P[k].entries > 0) { n++; k = add(k, -1); } return n;
+  function OFFd(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  function streak(P, from) {   // days in a row with entries, counting back from `from`. Round 101: a day off with no entries does not break it and counts as a day in it (never a streak of days off only)
+    var n = 0, free = 0, real = 0, k = from, g = 0; while (g++ < 4000) { if (P[k] && P[k].entries > 0) { real++; n += 1 + free; free = 0; } else if (OFFd(k)) free++; else break; k = add(k, -1); } return real ? n : 0;
   }
-  function bestStreak(P) { var ks = Object.keys(P).filter(function (k) { return P[k].entries > 0; }).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; }); return best; }
+  function bestStreak(P) { var ks = Object.keys(P).filter(function (k) { return P[k].entries > 0; }).sort(); if (!ks.length) return 0; var best = 0, run = 0, free = 0, k = ks[0], end = today(), g = 0; while (k <= end && g++ < 6000) { if (P[k] && P[k].entries > 0) { run += 1 + free; free = 0; if (run > best) best = run; } else if (OFFd(k)) free++; else { run = 0; free = 0; } k = add(k, 1); } return best; }
   function stats() {
     var P = perDay(), t = today(), ks = Object.keys(P).sort(), active = ks.filter(function (k) { return P[k].entries > 0 || P[k].won > 0 || P[k].done > 0; });
     var tot = zero(), best = {}, bestPrev = {};
     M.forEach(function (m) { best[m[0]] = { v: 0, k: '' }; bestPrev[m[0]] = 0; });
     ks.forEach(function (k) { M.forEach(function (m) { var v = P[k][m[0]]; tot[m[0]] += v; if (v > best[m[0]].v) best[m[0]] = { v: v, k: k }; if (k < t && v > bestPrev[m[0]]) bestPrev[m[0]] = v; }); });
     var avg = {}; M.forEach(function (m) { avg[m[0]] = active.length ? tot[m[0]] / active.length : 0; });
-    var cur = P[t] && P[t].entries ? streak(P, t) : streak(P, add(t, -1));
+    var cur = (P[t] && P[t].entries) || OFFd(t) ? streak(P, t) : streak(P, add(t, -1));
     return { P: P, t: t, tot: tot, best: best, bestPrev: bestPrev, avg: avg, active: active.length, streak: cur, bestStreak: bestStreak(P) };
   }
 
@@ -121,6 +122,7 @@
   function remCheck() {
     var r = rem(); if (!r.on || !r.time || $('r83RemBar')) return;
     var t = today(); if (lg('hub_r83_remdone') === t) return;
+    if (OFFd(t)) return;   // Round 101: no Day End reminder on a day off
     try { if ((JSON.parse(lg('hub_r86_sent_v1') || '{}') || {})[t]) return; } catch (e) {}   // Round 86: already marked as sent
     var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < r.time) return;
     var sn = +lg('hub_r83_remsnooze') || 0; if (sn > Date.now()) return;

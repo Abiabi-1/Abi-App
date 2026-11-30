@@ -78,7 +78,7 @@
     h += '<div class="r88-cg" role="grid">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (w) { return '<div class="r88-cw">' + w + '</div>'; }).join('');
     days.forEach(function (k) {
       var L = by[k] || [], out = k.slice(0, 7) !== CAL.ym;
-      h += '<div class="r88-cd' + (out ? ' out' : '') + (k === td ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + '" data-day="' + k + '" role="gridcell"><span class="n">' + (+k.slice(8)) + (L.length ? '<i>' + L.length + '</i>' : '') + '</span><div class="r88-ct">' + L.slice(0, 3).map(function (t) { return '<button type="button" class="r88-tc ' + (t.priority === 'high' ? 'hi' : '') + '" draggable="' + (COARSE ? 'false' : 'true') + '" data-r88="task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + (L.length > 3 ? '<em>+' + (L.length - 3) + ' more</em>' : '') + '</div></div>';
+      h += '<div class="r88-cd' + (out ? ' out' : '') + (k === td ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (window.hubOff && window.hubOff.isOff(k) ? ' r101-off' : '') + '" data-day="' + k + '" role="gridcell"><span class="n">' + (+k.slice(8)) + (L.length ? '<i>' + L.length + '</i>' : '') + '</span><div class="r88-ct">' + L.slice(0, 3).map(function (t) { return '<button type="button" class="r88-tc ' + (t.priority === 'high' ? 'hi' : '') + '" draggable="' + (COARSE ? 'false' : 'true') + '" data-r88="task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + (L.length > 3 ? '<em>+' + (L.length - 3) + ' more</em>' : '') + '</div></div>';
     });
     h += '</div>';
     var sel = by[CAL.sel] || [];

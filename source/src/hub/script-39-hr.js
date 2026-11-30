@@ -36,7 +36,7 @@
 
   // ---------- punches and calculation ----------
   function today() { return keyOf(new Date()); }
-  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0; }
+  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0 && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
   function calc(key, nowMs) {
     var ps = (S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, now = nowMs || Date.now(), past = key < today();
     ps.forEach(function (p) {

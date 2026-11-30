@@ -35,11 +35,13 @@
   // ------------------------------------------------------------------ calculators → { times, last, best, cur, goal }
   function dayCount(G, m, thr) { var t = 0, last = '', best = 0; G.all.forEach(function (k) { var v = val(G, m, k); if (v > best) best = v; if (v >= thr) { t++; last = k; } }); return { times: t, last: last, best: best, cur: best, goal: thr }; }
   function bucketCount(G, m, thr, of) { var b = {}; G.all.forEach(function (k) { var key = of(k); b[key] = (b[key] || 0) + val(G, m, k); }); var t = 0, last = '', best = 0; Object.keys(b).sort().forEach(function (k) { if (b[k] > best) best = b[k]; if (b[k] >= thr) { t++; last = k; } }); return { times: t, last: last, best: best, cur: best, goal: thr }; }
-  function runs(G, test, L) {   // consecutive calendar days where test(k) is true; counts every run of length >= L
-    var t = 0, best = 0, run = 0, prev = '', last = '', cur = 0; var set = {}; G.all.forEach(function (k) { set[k] = 1; });
-    var first = G.all[0], end = today(); if (!first) return { times: 0, last: '', best: 0, cur: 0, goal: L };
-    var k = first, counted = false; while (k <= end) { if (test(k)) { run++; if (run > best) best = run; if (run >= L && !counted) { t++; last = k; counted = true; } } else { run = 0; counted = false; } k = add(k, 1); }
-    var kk = end; if (!test(kk)) kk = add(kk, -1); cur = 0; while (test(kk) && cur < 5000) { cur++; kk = add(kk, -1); }
+  function offd(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  function runs(G, test, L) {   // consecutive calendar days where test(k) is true; a day off with nothing counts as a free day (never a run of days off only). Counts every run of length >= L
+    var t = 0, best = 0, run = 0, real = 0, last = '', cur = 0, first = G.all[0], end = today();
+    if (!first) return { times: 0, last: '', best: 0, cur: 0, goal: L };
+    var k = first, counted = false, g = 0;
+    while (k <= end && g++ < 6000) { var ok = test(k), fr = !ok && offd(k); if (ok || fr) { run++; if (ok) real++; if (real && run > best) best = run; if (real && run >= L && !counted) { t++; last = k; counted = true; } } else { run = 0; real = 0; counted = false; } k = add(k, 1); }
+    var kk = end, r = 0, rl = 0, c = 0; while (c++ < 6000) { var o2 = test(kk), f2 = !o2 && offd(kk); if (o2) { r++; rl++; } else if (f2) r++; else if (kk === end) { kk = add(kk, -1); continue; } else break; kk = add(kk, -1); } cur = rl ? r : 0;
     return { times: t, last: last, best: best, cur: cur, goal: L };
   }
   function totalAt(G, m, thr) {   // milestone: reached once the running total hits thr; date = the day it happened
@@ -92,7 +94,7 @@
     [5, 10, 20].forEach(function (n) { A('Day End sent', '✉', n + ' days sent in a row', 'Mark Day End as sent ' + n + ' days running.', function (G) { return runs(G, function (k) { return val(G, 'sent', k) > 0; }, n); }); });
     [10, 30, 100].forEach(function (n) { A('Day End sent', '∑', n + ' days sent', 'Mark Day End as sent on ' + n + ' days.', function (G) { return totalAt(G, 'sent', n); }); });
     [7, 30, 100, 250, 365].forEach(function (n) { A('Consistency', '▤', n + ' active days', 'Log entries on ' + n + ' different days.', function (G) { return activeDays(G, n); }); });
-    A('Consistency', '▥', 'A full week', 'Log entries on all 7 days of a week (Sun–Sat).', function (G) { var t = 0, last = '', best = 0, w = {}; G.all.forEach(function (k) { if (val(G, 'entries', k) > 0) { var s = sunOf(k); w[s] = (w[s] || 0) + 1; } }); Object.keys(w).sort().forEach(function (s) { if (w[s] > best) best = w[s]; if (w[s] >= 7) { t++; last = s; } }); return { times: t, last: last, best: best, cur: best, goal: 7 }; });
+    A('Consistency', '▥', 'A full working week', 'Log entries on every working day of a week (Sun–Sat, days off excluded).', function (G) { var t = 0, last = '', best = 0, w = {}, need = 0; for (var i = 0; i < 7; i++) { var dd = new Date(2026, 0, 4 + i); if (!(window.hubOff && window.hubOff.isOff(dd))) need++; } need = need || 7; G.all.forEach(function (k) { if (val(G, 'entries', k) > 0 && !offd(k)) { var s = sunOf(k); w[s] = (w[s] || 0) + 1; } }); Object.keys(w).sort().forEach(function (s) { if (w[s] > best) best = w[s]; if (w[s] >= need) { t++; last = s; } }); return { times: t, last: last, best: best, cur: best, goal: need }; });
     [5, 10, 25].forEach(function (n) { A('Lessons', '✎', n + ' lost deals with a reason', 'Note why ' + n + ' lost deals were lost.', function (G) { return lessons(G, n); }); });
   })();
   var CATS = ['Day End', 'Calls', 'Won deals', 'Tickets', 'Tasks', 'Day End sent', 'Consistency', 'Lessons'];

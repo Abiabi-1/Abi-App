@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="b3a5f048806c">
+<meta name="app-build" content="ec4b3d993389">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -12797,7 +12797,7 @@ function installScrollNav(win, doc, getScroller) {
     var r = t && t.repeat; if (!/^(daily|weekly|monthly)$/.test(r || '')) return;
     if (t.repSpawned && S.tasks.some(function (x) { return x.id === t.repSpawned; })) return;
     var td = today(), d = new Date((t.due || td) + 'T12:00:00'), n = 0;
-    function step(dt) { if (r === 'daily') dt.setDate(dt.getDate() + 1); else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
+    function step(dt) { if (r === 'daily') { var og = 0; do { dt.setDate(dt.getDate() + 1); } while (window.hubOff && window.hubOff.isOff(dt) && og++ < 8); } else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
     step(d); while (keyOfDate(d) < td && n++ < 800) step(d);
     var nx = Object.assign({}, t, { id: uid(), done: false, created: Date.now(), due: keyOfDate(d), reminded: false }); delete nx.doneAt; delete nx.remindAt; delete nx.repSpawned;
     try { if (typeof nx.remind === 'number') { nx.remindAt = remindTs(nx); } } catch (e) {}
@@ -13639,6 +13639,18 @@ function installScrollNav(win, doc, getScroller) {
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="hubOffScript">// ===== Round 101: days off (Friday by default). One place that every schedule, streak and reminder asks. =====
+(function () {
+  'use strict';
+  if (window.hubOff) return; var K = 'hub_r101_off', NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function days() { try { var o = JSON.parse(localStorage.getItem(K)); if (o && Array.isArray(o.days)) return o.days.map(Number).filter(function (n) { return n >= 0 && n <= 6; }); } catch (e) {} return [5]; }
+  function dow(x) { if (x instanceof Date) return x.getDay(); var s = String(x || ''); var d = new Date(s.length <= 10 ? s + 'T12:00:00' : s); return d.getDay(); }
+  function isOff(x) { return days().indexOf(dow(x)) >= 0; }
+  function next(x) { var d = x instanceof Date ? new Date(x.getTime()) : new Date(String(x) + 'T12:00:00'), g = 0; do { d.setDate(d.getDate() + 1); } while (isOff(d) && days().length < 7 && g++ < 8); return d; }
+  function set(arr) { try { localStorage.setItem(K, JSON.stringify({ days: arr })); } catch (e) {} try { window.dispatchEvent(new StorageEvent('storage', { key: K })); } catch (e) {} }
+  window.hubOff = { days: days, isOff: isOff, next: next, set: set, key: K, names: NAMES, working: function (a, b) { var n = 0, d = new Date(a + 'T12:00:00'), e = new Date(b + 'T12:00:00'); while (d <= e) { if (!isOff(d)) n++; d.setDate(d.getDate() + 1); } return n; } };
 })();
 </script>
 <script id="hubLibScript">// ===== Shared helpers for the newer sections (Lost Deals, Tickets, Deals) =====
@@ -18176,7 +18188,7 @@ function installScrollNav(win, doc, getScroller) {
 
   // ---------- punches and calculation ----------
   function today() { return keyOf(new Date()); }
-  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0; }
+  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0 && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
   function calc(key, nowMs) {
     var ps = (S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, now = nowMs || Date.now(), past = key < today();
     ps.forEach(function (p) {
@@ -19865,7 +19877,7 @@ function cpIco(l) {
     var a = [], mx = 1, t = new Date(); for (var i = 13; i >= 0; i--) { var d = new Date(); d.setDate(t.getDate() - i); var k = ymd(d), n = m[k] || 0; a.push([k.slice(8), n]); mx = Math.max(mx, n); }
     var W = 320, bw = W / a.length; return '<svg viewBox="0 0 ' + W + ' 86" width="100%" role="img" aria-label="Entries per day">' + a.map(function (x, i) { var h = Math.round(x[1] / mx * 58); return '<rect x="' + (i * bw + 2) + '" y="' + (66 - h) + '" width="' + (bw - 4) + '" height="' + h + '" rx="3" fill="var(--accent,#e11d2e)" opacity=".9"/><text x="' + (i * bw + bw / 2) + '" y="80" font-size="6" text-anchor="middle" fill="currentColor" opacity=".6">' + x[0] + '</text>' + (x[1] ? '<text x="' + (i * bw + bw / 2) + '" y="' + (63 - h) + '" font-size="6" text-anchor="middle" fill="currentColor">' + x[1] + '</text>' : ''); }).join('') + '</svg>';
   }
-  function streak(m, g) { var n = 0, d = new Date(); if ((m[ymd(d)] || 0) < g) d.setDate(d.getDate() - 1); while ((m[ymd(d)] || 0) >= g && n < 400) { n++; d.setDate(d.getDate() - 1); } return n; }
+  function streak(m, g) { var n = 0, free = 0, real = 0, d = new Date(), off = function (x) { try { return window.hubOff && window.hubOff.isOff(x); } catch (e) { return false; } }; if ((m[ymd(d)] || 0) < g && !off(d)) d.setDate(d.getDate() - 1); var c = 0; while (c++ < 4000) { if ((m[ymd(d)] || 0) >= g) { real++; n += 1 + free; free = 0; } else if (off(d)) free++; else break; d.setDate(d.getDate() - 1); } return real ? n : 0; }   // Round 101: days off do not break it
   function monthSum(m, off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), s = 0; Object.keys(m).forEach(function (k) { if (k.indexOf(pre) === 0) s += m[k]; }); return s; }
   function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; try { return window.hubLib.won(pre + '-01', pre + '-31').length; } catch (e) {} /* Round 83: same list as Won Deals */ deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
   function noAns(t) { return /no answer|did not pick|didn't pick|not pick|no response|unreachable|left message|voicemail/i.test(String(t || '')); }
@@ -20030,7 +20042,7 @@ function cpIco(l) {
     if (!window.hubTasksAdd) return; var L = recList(), t = new Date(), k = ymd(t), ch = false;
     L.forEach(function (r) {
       if (r.on === false || r.last === k) return; var hit = r.every === 'daily' || (r.every === 'weekly' && +r.dow === t.getDay()) || (r.every === 'monthly' && +r.dom === t.getDate());
-      if (r.every === 'weekdays' && t.getDay() >= 1 && t.getDay() <= 5) hit = true; if (!hit) return;
+      if (r.every === 'weekdays' && !(window.hubOff && window.hubOff.isOff(t))) hit = true;   // Round 101: every working day (days off skipped) if (!hit) return;
       window.hubTasksAdd({ id: 'rc-' + r.id + '-' + k, title: r.title, notes: 'Repeats ' + r.every, due: k, time: r.time || '', remind: null, priority: r.pri || 'normal', folder: '', created: Date.now(), auto: false, phrase: 'recurring' }); r.last = k; ch = true;
     });
     if (ch) { lw('hub_recur_v1', L); try { window.hubTasksRefresh(); } catch (e) {} }
@@ -20172,7 +20184,7 @@ function cpIco(l) {
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function nextTry(p, now) {
     var b = best(p); if (!b) return null; now = now || new Date(); var d = new Date(now.getTime()), today = d.getHours() < b.h || (d.getHours() === b.h && d.getMinutes() < 40);
-    if (!today) d.setDate(d.getDate() + 1); while (d.getDay() === 5) d.setDate(d.getDate() + 1); // Friday is a day off
+    if (!today) d.setDate(d.getDate() + 1); var og = 0; while ((window.hubOff ? window.hubOff.isOff(d) : d.getDay() === 5) && og++ < 8) d.setDate(d.getDate() + 1); // days off (Friday by default) are skipped
     return { day: d.getDate() === now.getDate() && d.getMonth() === now.getMonth() ? 'today' : (d.getDate() === new Date(now.getTime() + 864e5).getDate() ? 'tomorrow' : WD[d.getDay()]), h: b.h, label: slotLabel(b.h), date: ymd(d) };
   }
   function dealForTask(t) {
@@ -20711,7 +20723,7 @@ function cpIco(l) {
     var m0 = monthRange(0), m1 = monthRange(-1), a = periodStats(m0[0], Math.min(m0[1], Date.now() + 1)), b = periodStats(m1[0], m1[1]), g = jget('hub_goals_v1', { day: 30, week: 150, month: 3 });
     var rows = [['Entries', a.entries, b.entries, ''], ['New deals', a.newDeals, b.newDeals, ''], ['Deals closed won', a.won, b.won, ''], ['Calls tracked', a.calls, b.calls, ''], ['Answer rate', a.rate == null ? null : Math.round(a.rate * 100), b.rate == null ? null : Math.round(b.rate * 100), '%'], ['Hours worked', Math.round(a.hours * 10) / 10, Math.round(b.hours * 10) / 10, ' h'], ['Entries per hour worked', a.perHour == null ? null : Math.round(a.perHour * 10) / 10, b.perHour == null ? null : Math.round(b.perHour * 10) / 10, '']];
     var h = '<div class="i2-t"><div class="i2-th"><span></span><b>' + esc(m0[2].toLocaleDateString('en-GB', { month: 'long' })) + ' so far</b><b>' + esc(m1[2].toLocaleDateString('en-GB', { month: 'long' })) + '</b><b>Change</b></div>' + rows.map(function (r) { return '<div class="i2-tr"><span>' + r[0] + '</span><b>' + (r[1] == null ? '—' : r[1] + r[3]) + '</b><b>' + (r[2] == null ? '—' : r[2] + r[3]) + '</b><b>' + (r[3] === '%' ? arrow(r[1], r[2], 'pts') : arrow(r[1], r[2])) + '</b></div>'; }).join('') + '</div>';
-    var left = Math.max(0, (g.month || 0) - a.won), dleft = 0, t = new Date(); for (var d = new Date(); d.getMonth() === t.getMonth(); d.setDate(d.getDate() + 1)) if (d.getDay() !== 5) dleft++;
+    var left = Math.max(0, (g.month || 0) - a.won), dleft = 0, t = new Date(); for (var d = new Date(); d.getMonth() === t.getMonth(); d.setDate(d.getDate() + 1)) if (!(window.hubOff && window.hubOff.isOff(d))) dleft++;
     h += '<div class="an-c i2-pace"><div class="an-ch">Goal pacing</div>' + (g.month ? '<p>Month goal: <b>' + g.month + '</b> closed deals · closed so far <b>' + a.won + '</b>' + (left ? ' · <b>' + left + '</b> to go in <b>' + dleft + '</b> working day' + (dleft === 1 ? '' : 's') + (dleft ? ' (about ' + (Math.round(left / dleft * 10) / 10) + ' a day)' : '') : ' · goal reached') + '</p>' : '<p class="in-note">Set a monthly goal in the Pipeline section above.</p>') + '<p class="in-note">Entries goal today ' + (g.day || 0) + ' · this week ' + (g.week || 0) + '. Pacing counts Fridays as days off.</p></div>';
     return h;
   }
@@ -21141,7 +21153,7 @@ function cpIco(l) {
 
   // =========================================================== N6 snooze with time of day
   function bestHour() { try { var t = window.hubCalls.topHours(1)[0]; return t ? t.h : 10; } catch (e) { return 10; } }
-  function nextWorkDay(from) { var d = new Date(from.getTime() + 864e5); if (d.getDay() === 5) d = new Date(d.getTime() + 864e5); return d; }
+  function nextWorkDay(from) { if (window.hubOff) return window.hubOff.next(from); var d = new Date(from.getTime() + 864e5); if (d.getDay() === 5) d = new Date(d.getTime() + 864e5); return d; }
   function at(d, h, m) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m || 0, 0, 0); return x; }
   function snoozeOptions() {
     var n = new Date(), o = [], later = new Date(n.getTime() + 2 * 36e5); if (later.getDate() === n.getDate() && later.getHours() < 22) o.push(['Later today (+2 h)', later]);
@@ -24110,17 +24122,18 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
   function zero() { return { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }; }
   function goal() { var g = jg('hub_goals_v1', {}) || {}; return +g.day > 0 ? +g.day : 30; }
   function setGoal(n) { var g = jg('hub_goals_v1', {}) || {}; g.day = n; ls('hub_goals_v1', JSON.stringify(g)); }
-  function streak(P, from) {   // days in a row with at least one entry, counting back from `from`
-    var n = 0, k = from; while (P[k] && P[k].entries > 0) { n++; k = add(k, -1); } return n;
+  function OFFd(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  function streak(P, from) {   // days in a row with entries, counting back from `from`. Round 101: a day off with no entries does not break it and counts as a day in it (never a streak of days off only)
+    var n = 0, free = 0, real = 0, k = from, g = 0; while (g++ < 4000) { if (P[k] && P[k].entries > 0) { real++; n += 1 + free; free = 0; } else if (OFFd(k)) free++; else break; k = add(k, -1); } return real ? n : 0;
   }
-  function bestStreak(P) { var ks = Object.keys(P).filter(function (k) { return P[k].entries > 0; }).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; }); return best; }
+  function bestStreak(P) { var ks = Object.keys(P).filter(function (k) { return P[k].entries > 0; }).sort(); if (!ks.length) return 0; var best = 0, run = 0, free = 0, k = ks[0], end = today(), g = 0; while (k <= end && g++ < 6000) { if (P[k] && P[k].entries > 0) { run += 1 + free; free = 0; if (run > best) best = run; } else if (OFFd(k)) free++; else { run = 0; free = 0; } k = add(k, 1); } return best; }
   function stats() {
     var P = perDay(), t = today(), ks = Object.keys(P).sort(), active = ks.filter(function (k) { return P[k].entries > 0 || P[k].won > 0 || P[k].done > 0; });
     var tot = zero(), best = {}, bestPrev = {};
     M.forEach(function (m) { best[m[0]] = { v: 0, k: '' }; bestPrev[m[0]] = 0; });
     ks.forEach(function (k) { M.forEach(function (m) { var v = P[k][m[0]]; tot[m[0]] += v; if (v > best[m[0]].v) best[m[0]] = { v: v, k: k }; if (k < t && v > bestPrev[m[0]]) bestPrev[m[0]] = v; }); });
     var avg = {}; M.forEach(function (m) { avg[m[0]] = active.length ? tot[m[0]] / active.length : 0; });
-    var cur = P[t] && P[t].entries ? streak(P, t) : streak(P, add(t, -1));
+    var cur = (P[t] && P[t].entries) || OFFd(t) ? streak(P, t) : streak(P, add(t, -1));
     return { P: P, t: t, tot: tot, best: best, bestPrev: bestPrev, avg: avg, active: active.length, streak: cur, bestStreak: bestStreak(P) };
   }
 
@@ -24202,6 +24215,7 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
   function remCheck() {
     var r = rem(); if (!r.on || !r.time || $('r83RemBar')) return;
     var t = today(); if (lg('hub_r83_remdone') === t) return;
+    if (OFFd(t)) return;   // Round 101: no Day End reminder on a day off
     try { if ((JSON.parse(lg('hub_r86_sent_v1') || '{}') || {})[t]) return; } catch (e) {}   // Round 86: already marked as sent
     var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < r.time) return;
     var sn = +lg('hub_r83_remsnooze') || 0; if (sn > Date.now()) return;
@@ -24547,7 +24561,7 @@ html[data-theme=light] #tasksView .tk-g::before{background:rgb(var(--r85-s60));b
     var hr = T.querySelector('.r83-hr'); if (hr) {
       var sun = addDay(t, -new Date(t + 'T12:00:00').getDay()), days = [], mx = g; for (var i = 0; i < 7; i++) { var k = addDay(sun, i), n = (S.P[k] && S.P[k].entries) || 0; days.push([k, n]); if (n > mx) mx = n; }
       var w = D.createElement('div'); w.className = 'r85-week'; w.setAttribute('aria-label', 'Entries this week, Sunday to Saturday');
-      w.innerHTML = days.map(function (x, i) { return '<div class="' + (x[0] === t ? 'td ' : '') + (x[1] >= g ? 'hit' : '') + '" title="' + esc(x[0]) + ': ' + x[1] + ' entries"><i style="height:' + Math.max(4, Math.round(x[1] / mx * 46)) + 'px"></i><small>' + 'SMTWTFS'.charAt(i) + '</small></div>'; }).join('');
+      w.innerHTML = days.map(function (x, i) { var off = window.hubOff && window.hubOff.isOff(x[0]); return '<div class="' + (x[0] === t ? 'td ' : '') + (x[1] >= g ? 'hit ' : '') + (off ? 'r101-off' : '') + '" title="' + esc(x[0]) + ': ' + x[1] + ' entries' + (off ? ' · day off' : '') + '"><i style="height:' + Math.max(4, Math.round(x[1] / mx * 46)) + 'px"></i><small>' + 'SMTWTFS'.charAt(i) + '</small></div>'; }).join('');
       var ch = hr.querySelector('.r83-chips'); hr.insertBefore(w, ch ? ch.nextSibling : null);
     }
     // 25. target reached: ring sweep on the page
@@ -25837,7 +25851,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
     h += '<div class="r88-cg" role="grid">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (w) { return '<div class="r88-cw">' + w + '</div>'; }).join('');
     days.forEach(function (k) {
       var L = by[k] || [], out = k.slice(0, 7) !== CAL.ym;
-      h += '<div class="r88-cd' + (out ? ' out' : '') + (k === td ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + '" data-day="' + k + '" role="gridcell"><span class="n">' + (+k.slice(8)) + (L.length ? '<i>' + L.length + '</i>' : '') + '</span><div class="r88-ct">' + L.slice(0, 3).map(function (t) { return '<button type="button" class="r88-tc ' + (t.priority === 'high' ? 'hi' : '') + '" draggable="' + (COARSE ? 'false' : 'true') + '" data-r88="task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + (L.length > 3 ? '<em>+' + (L.length - 3) + ' more</em>' : '') + '</div></div>';
+      h += '<div class="r88-cd' + (out ? ' out' : '') + (k === td ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (window.hubOff && window.hubOff.isOff(k) ? ' r101-off' : '') + '" data-day="' + k + '" role="gridcell"><span class="n">' + (+k.slice(8)) + (L.length ? '<i>' + L.length + '</i>' : '') + '</span><div class="r88-ct">' + L.slice(0, 3).map(function (t) { return '<button type="button" class="r88-tc ' + (t.priority === 'high' ? 'hi' : '') + '" draggable="' + (COARSE ? 'false' : 'true') + '" data-r88="task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + (L.length > 3 ? '<em>+' + (L.length - 3) + ' more</em>' : '') + '</div></div>';
     });
     h += '</div>';
     var sel = by[CAL.sel] || [];
@@ -26086,7 +26100,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
       'Won deals: ' + a.won + ' (last week ' + b.won + ')' + (a.usd ? ' · USD ' + Math.round(a.usd).toLocaleString('en-US') : '')];
     a.wonNames.slice(0, 20).forEach(function (n) { L.push('  • ' + n); });
     L.push('Tickets closed: ' + a.closed + ' (last week ' + b.closed + ')', 'Day End entries: ' + a.entries + ' (last week ' + b.entries + ')', 'Tasks done: ' + a.done + ' (last week ' + b.done + ')',
-      'Days with entries: ' + a.active + ' (last week ' + b.active + ')', 'Day End sent: ' + a.sent + ' of 7 days' + ' (last week ' + b.sent + ')');
+      'Days with entries: ' + a.active + ' (last week ' + b.active + ')', 'Day End sent: ' + a.sent + ' of ' + (window.hubOff ? window.hubOff.working(sun, sat) : 7) + ' working days' + ' (last week ' + b.sent + ')');
     if (a.bestDay.v) L.push('Best day: ' + nice(a.bestDay.k) + ' with ' + a.bestDay.v + ' entries');
     return L.join('\n');
   }
@@ -26117,7 +26131,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
   // ------------------------------------------------------------------ 57 + 58. achievements, targets per type
   function goals() { var g = jg('hub_goals_v1', {}) || {}; return { day: +g.day > 0 ? +g.day : 30, calls: +g.calls > 0 ? +g.calls : 10, won: +g.won > 0 ? +g.won : 1 }; }
   function setGoalKey(k, n) { var g = jg('hub_goals_v1', {}) || {}; g[k] = n; ls('hub_goals_v1', JSON.stringify(g)); }
-  function runAtTarget(P, g) { var ks = Object.keys(P).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { if (P[k].entries >= g) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; } else { run = 0; prev = ''; } }); return best; }
+  function runAtTarget(P, g) { var ks = Object.keys(P).sort(); if (!ks.length) return 0; var best = 0, run = 0, free = 0, k = ks[0], end = today(), c = 0, off = function (x) { try { return window.hubOff && window.hubOff.isOff(x); } catch (e) { return false; } }; while (k <= end && c++ < 6000) { if (P[k] && P[k].entries >= g) { run += 1 + free; free = 0; if (run > best) best = run; } else if (off(k)) free++; else { run = 0; free = 0; } k = add(k, 1); } return best; }   // Round 101: days off do not break it
   function weekTotals(P) { var o = {}; Object.keys(P).forEach(function (k) { var s = sunOf(k); o[s] = (o[s] || 0) + P[k].entries; }); return o; }
   function achievements() {
     var S = window.hubToday.stats(), g = goals(), W = weekTotals(S.P), cw = sunOf(S.t), prev = Object.keys(W).filter(function (k) { return k < cw; }), bestPrev = prev.reduce(function (m, k) { return Math.max(m, W[k]); }, 0), bw = prev.length >= 2 && (W[cw] || 0) > bestPrev;
@@ -26198,6 +26212,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
   function showRecap() { try { window.hubPanel.show(recapModel()); } catch (e) {} }
   function recapCheck() {
     var c = cfg().recap; if (!c.on || !c.time || $('r88RecapBar')) return; var t = today(); if (lg('hub_r88_recapdone') === t) return;
+    try { if (window.hubOff && window.hubOff.isOff(t)) return; } catch (e) {}   // Round 101: no recap on a day off
     var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < c.time) return;
     var b = D.createElement('div'); b.id = 'r88RecapBar'; b.className = 'r83-bar'; b.setAttribute('role', 'status'); b.innerHTML = '<span>Your recap for today is ready.</span><button type="button" data-r88b="recap">Open</button><button type="button" data-r88b="recapx">Later</button><i class="r83-tm"></i>';
     D.body.appendChild(b); ls('hub_r88_recapdone', t); setTimeout(function () { if (b.isConnected) b.remove(); }, 20000);
@@ -26648,7 +26663,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.ac
   if (window.__r93) return; window.__r93 = true;
   var D = document;
   function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
-  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
+  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr'], ['hubR101', 'r101Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
   function soon() {
     var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
     var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;
@@ -27028,11 +27043,13 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
   // ------------------------------------------------------------------ calculators → { times, last, best, cur, goal }
   function dayCount(G, m, thr) { var t = 0, last = '', best = 0; G.all.forEach(function (k) { var v = val(G, m, k); if (v > best) best = v; if (v >= thr) { t++; last = k; } }); return { times: t, last: last, best: best, cur: best, goal: thr }; }
   function bucketCount(G, m, thr, of) { var b = {}; G.all.forEach(function (k) { var key = of(k); b[key] = (b[key] || 0) + val(G, m, k); }); var t = 0, last = '', best = 0; Object.keys(b).sort().forEach(function (k) { if (b[k] > best) best = b[k]; if (b[k] >= thr) { t++; last = k; } }); return { times: t, last: last, best: best, cur: best, goal: thr }; }
-  function runs(G, test, L) {   // consecutive calendar days where test(k) is true; counts every run of length >= L
-    var t = 0, best = 0, run = 0, prev = '', last = '', cur = 0; var set = {}; G.all.forEach(function (k) { set[k] = 1; });
-    var first = G.all[0], end = today(); if (!first) return { times: 0, last: '', best: 0, cur: 0, goal: L };
-    var k = first, counted = false; while (k <= end) { if (test(k)) { run++; if (run > best) best = run; if (run >= L && !counted) { t++; last = k; counted = true; } } else { run = 0; counted = false; } k = add(k, 1); }
-    var kk = end; if (!test(kk)) kk = add(kk, -1); cur = 0; while (test(kk) && cur < 5000) { cur++; kk = add(kk, -1); }
+  function offd(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  function runs(G, test, L) {   // consecutive calendar days where test(k) is true; a day off with nothing counts as a free day (never a run of days off only). Counts every run of length >= L
+    var t = 0, best = 0, run = 0, real = 0, last = '', cur = 0, first = G.all[0], end = today();
+    if (!first) return { times: 0, last: '', best: 0, cur: 0, goal: L };
+    var k = first, counted = false, g = 0;
+    while (k <= end && g++ < 6000) { var ok = test(k), fr = !ok && offd(k); if (ok || fr) { run++; if (ok) real++; if (real && run > best) best = run; if (real && run >= L && !counted) { t++; last = k; counted = true; } } else { run = 0; real = 0; counted = false; } k = add(k, 1); }
+    var kk = end, r = 0, rl = 0, c = 0; while (c++ < 6000) { var o2 = test(kk), f2 = !o2 && offd(kk); if (o2) { r++; rl++; } else if (f2) r++; else if (kk === end) { kk = add(kk, -1); continue; } else break; kk = add(kk, -1); } cur = rl ? r : 0;
     return { times: t, last: last, best: best, cur: cur, goal: L };
   }
   function totalAt(G, m, thr) {   // milestone: reached once the running total hits thr; date = the day it happened
@@ -27085,7 +27102,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
     [5, 10, 20].forEach(function (n) { A('Day End sent', '✉', n + ' days sent in a row', 'Mark Day End as sent ' + n + ' days running.', function (G) { return runs(G, function (k) { return val(G, 'sent', k) > 0; }, n); }); });
     [10, 30, 100].forEach(function (n) { A('Day End sent', '∑', n + ' days sent', 'Mark Day End as sent on ' + n + ' days.', function (G) { return totalAt(G, 'sent', n); }); });
     [7, 30, 100, 250, 365].forEach(function (n) { A('Consistency', '▤', n + ' active days', 'Log entries on ' + n + ' different days.', function (G) { return activeDays(G, n); }); });
-    A('Consistency', '▥', 'A full week', 'Log entries on all 7 days of a week (Sun–Sat).', function (G) { var t = 0, last = '', best = 0, w = {}; G.all.forEach(function (k) { if (val(G, 'entries', k) > 0) { var s = sunOf(k); w[s] = (w[s] || 0) + 1; } }); Object.keys(w).sort().forEach(function (s) { if (w[s] > best) best = w[s]; if (w[s] >= 7) { t++; last = s; } }); return { times: t, last: last, best: best, cur: best, goal: 7 }; });
+    A('Consistency', '▥', 'A full working week', 'Log entries on every working day of a week (Sun–Sat, days off excluded).', function (G) { var t = 0, last = '', best = 0, w = {}, need = 0; for (var i = 0; i < 7; i++) { var dd = new Date(2026, 0, 4 + i); if (!(window.hubOff && window.hubOff.isOff(dd))) need++; } need = need || 7; G.all.forEach(function (k) { if (val(G, 'entries', k) > 0 && !offd(k)) { var s = sunOf(k); w[s] = (w[s] || 0) + 1; } }); Object.keys(w).sort().forEach(function (s) { if (w[s] > best) best = w[s]; if (w[s] >= need) { t++; last = s; } }); return { times: t, last: last, best: best, cur: best, goal: need }; });
     [5, 10, 25].forEach(function (n) { A('Lessons', '✎', n + ' lost deals with a reason', 'Note why ' + n + ' lost deals were lost.', function (G) { return lessons(G, n); }); });
   })();
   var CATS = ['Day End', 'Calls', 'Won deals', 'Tickets', 'Tasks', 'Day End sent', 'Consistency', 'Lessons'];
@@ -27213,6 +27230,61 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
   setInterval(tick, 1500); D.addEventListener('click', function () { if (!T) T = setTimeout(tick, 300); }, true);
 })();
 </script>
+<style id="hubR101">/* ===== Round 101: day-off markers + the navigation can never show a ring. Dark only. ===== */
+/* white pill: any non-selected nav button / tab / chip has no outline, border or ring, in any state */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button,.tc-seg button,.tk-seg button,.ld-seg button,#r83Sub button,.tt-row button,.i2-seg button):not(.active):not(.on):not(#r101a){outline:0!important;border-color:transparent!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button,.tc-seg button,.tk-seg button,.ld-seg button,#r83Sub button):is(:focus,:active):not(#r101a){outline:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button):not(#r101a)::before{border:0!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)::after{border:0!important;box-shadow:none!important}
+/* days off */
+.r85-week .r101-off small{color:rgba(255,255,255,.35)}.r85-week .r101-off i{opacity:.45}
+.r85-week .r101-off::after{content:"off";display:block;font-size:.5rem;letter-spacing:.06em;color:rgba(255,255,255,.4);text-transform:uppercase;margin-top:1px}
+.r88-cd.r101-off{background:rgba(255,255,255,.025)}.r88-cd.r101-off .n{opacity:.55}
+#tasksView .tk-dc.r101-off{opacity:.6}
+#tasksView .tk-dc.r101-off::after{content:" · off";font-size:.62rem;opacity:.7}
+.r101-tag{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font:700 .68rem system-ui,sans-serif;color:rgb(var(--t2-rgb,254,89,104));background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.35),rgba(var(--t1-rgb,225,42,57),.06) 100%);text-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.8);vertical-align:middle}
+.r101-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.r101-days button{border:0;border-radius:999px;padding:8px 13px;background:#000;color:rgba(255,255,255,.7);font:700 .8rem inherit;cursor:pointer;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.25)}
+.r101-days button.on{color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95);background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.6),rgba(var(--t1-rgb,225,42,57),.12) 100%);box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.6)}
+</style>
+<script id="hubR101js">// ===== Round 101: "Days off" setting + off-day markers, and the nav focus clean-up that keeps the white pill away =====
+(function () {
+  'use strict';
+  if (window.__r101) return; window.__r101 = true;
+  var D = document, $ = function (i) { return D.getElementById(i); };
+  function off(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  // ---------------------------------------------------------------- off-day markers
+  function mark() {
+    if (D.hidden) return;
+    Array.prototype.forEach.call(D.querySelectorAll('#tasksView .tk-dc[data-day]:not([data-day=""])'), function (b) { var o = off(b.getAttribute('data-day')); if (b.classList.contains('r101-off') !== o) b.classList.toggle('r101-off', o); });
+    try { var f = $('fDay'), d = f && f.contentDocument; if (d && d.body) { var inp = d.getElementById('dayPick'), lab = d.getElementById('dateLabel'), v = inp && inp.value; if (lab) { var t = d.getElementById('r101Tag'), o2 = !!v && off(v); if (o2 && !t) { t = d.createElement('span'); t.id = 'r101Tag'; t.className = 'r101-tag'; t.textContent = 'Day off'; lab.parentNode.insertBefore(t, lab.nextSibling); } else if (!o2 && t) t.remove(); } } } catch (e) {}
+  }
+  setInterval(mark, 1500); setTimeout(mark, 1200);
+  // ---------------------------------------------------------------- Settings → Overview card
+  function names() { return window.hubOff ? window.hubOff.names : []; }
+  function cardHtml() { var on = window.hubOff ? window.hubOff.days() : [5], N = names(); return '<h5>Days off</h5><p class="st6-d">Days you normally do not work. They never break a streak, get no reminders, and are skipped by “every day” tasks. You can still add anything to them.</p><div class="r101-days">' + N.map(function (n, i) { return '<button type="button" data-r101d="' + i + '" class="' + (on.indexOf(i) >= 0 ? 'on' : '') + '" aria-pressed="' + (on.indexOf(i) >= 0 ? 'true' : 'false') + '">' + n.slice(0, 3) + '</button>'; }).join('') + '</div>'; }
+  function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r101Off'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r101Off'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
+  setInterval(function () { if (!D.hidden) place(); }, 900);
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r101d]'); if (!b || !window.hubOff) return; var i = +b.getAttribute('data-r101d'), a = window.hubOff.days().slice(), at = a.indexOf(i);
+    if (at >= 0) a.splice(at, 1); else a.push(i); a.sort(); window.hubOff.set(a); var c = $('r101Off'); if (c) c.innerHTML = cardHtml(); try { window.hubToday.paint(); } catch (x) {} mark();
+  });
+  // ---------------------------------------------------------------- white pill: nothing in the navigation can hold focus after a click, and any leftover ring is cleared
+  D.addEventListener('mousedown', function (e) { var t = e.target.closest && e.target.closest('#bar .tab,#bar button,#dock49 button,.tc-seg button,.tk-seg button,.ld-seg button,#r83Sub button,.tt-row button,.i2-seg button'); if (t && e.button === 0) e.preventDefault(); }, true);   // a mouse click never gives these focus (keyboard Tab still does, with a glow)
+  function clean() {
+    try {
+      Array.prototype.forEach.call(D.querySelectorAll('#bar .tab:not(.active),#dock49 .dk-i:not(.on),.tc-seg button:not(.on),.tk-seg button:not(.on),.ld-seg button:not(.on),#r83Sub button:not(.on)'), function (el) {
+        var cs = getComputedStyle(el), ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopColor !== 'rgba(0, 0, 0, 0)' && cs.borderTopStyle !== 'none') || /inset 0px 0px 0px [1-9]/.test(cs.boxShadow);
+        if (ring) { el.style.setProperty('outline', '0', 'important'); el.style.setProperty('border-color', 'transparent', 'important'); el.style.setProperty('box-shadow', 'none', 'important'); }
+      });
+      var a = D.activeElement; if (a && a !== D.body && a.closest && a.closest('#bar,#dock49') && !a.matches(':focus-visible')) a.blur();
+    } catch (e) {}
+  }
+  function wrap() { var orig = window.hubShow; if (typeof orig !== 'function' || orig.__r101) return; var w = function () { var r = orig.apply(this, arguments); setTimeout(clean, 40); setTimeout(clean, 400); return r; }; w.__r101 = 1; window.hubShow = w; }
+  setTimeout(wrap, 2600); setTimeout(wrap, 7000); setInterval(clean, 4000);
+  window.hubR101 = { mark: mark, clean: clean };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -27334,7 +27406,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
   }
   var BASE = String(CFG.url).replace(/\/+$/, ''), ANON = String(CFG.anonKey);
   // Saved-data keys that follow you between devices. (Per-device things stay local: theme, panel open/closed, Smart text phrases, old v5 key.)
-  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
+  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
   var TICK = CFG.tickMs || 1000, DEBOUNCE = CFG.debounceMs || 1000, PULL = CFG.pullMs || 6000;   // Round 43: faster
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };

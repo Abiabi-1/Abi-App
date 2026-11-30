@@ -93,7 +93,7 @@
       'Won deals: ' + a.won + ' (last week ' + b.won + ')' + (a.usd ? ' · USD ' + Math.round(a.usd).toLocaleString('en-US') : '')];
     a.wonNames.slice(0, 20).forEach(function (n) { L.push('  • ' + n); });
     L.push('Tickets closed: ' + a.closed + ' (last week ' + b.closed + ')', 'Day End entries: ' + a.entries + ' (last week ' + b.entries + ')', 'Tasks done: ' + a.done + ' (last week ' + b.done + ')',
-      'Days with entries: ' + a.active + ' (last week ' + b.active + ')', 'Day End sent: ' + a.sent + ' of 7 days' + ' (last week ' + b.sent + ')');
+      'Days with entries: ' + a.active + ' (last week ' + b.active + ')', 'Day End sent: ' + a.sent + ' of ' + (window.hubOff ? window.hubOff.working(sun, sat) : 7) + ' working days' + ' (last week ' + b.sent + ')');
     if (a.bestDay.v) L.push('Best day: ' + nice(a.bestDay.k) + ' with ' + a.bestDay.v + ' entries');
     return L.join('\n');
   }
@@ -124,7 +124,7 @@
   // ------------------------------------------------------------------ 57 + 58. achievements, targets per type
   function goals() { var g = jg('hub_goals_v1', {}) || {}; return { day: +g.day > 0 ? +g.day : 30, calls: +g.calls > 0 ? +g.calls : 10, won: +g.won > 0 ? +g.won : 1 }; }
   function setGoalKey(k, n) { var g = jg('hub_goals_v1', {}) || {}; g[k] = n; ls('hub_goals_v1', JSON.stringify(g)); }
-  function runAtTarget(P, g) { var ks = Object.keys(P).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { if (P[k].entries >= g) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; } else { run = 0; prev = ''; } }); return best; }
+  function runAtTarget(P, g) { var ks = Object.keys(P).sort(); if (!ks.length) return 0; var best = 0, run = 0, free = 0, k = ks[0], end = today(), c = 0, off = function (x) { try { return window.hubOff && window.hubOff.isOff(x); } catch (e) { return false; } }; while (k <= end && c++ < 6000) { if (P[k] && P[k].entries >= g) { run += 1 + free; free = 0; if (run > best) best = run; } else if (off(k)) free++; else { run = 0; free = 0; } k = add(k, 1); } return best; }   // Round 101: days off do not break it
   function weekTotals(P) { var o = {}; Object.keys(P).forEach(function (k) { var s = sunOf(k); o[s] = (o[s] || 0) + P[k].entries; }); return o; }
   function achievements() {
     var S = window.hubToday.stats(), g = goals(), W = weekTotals(S.P), cw = sunOf(S.t), prev = Object.keys(W).filter(function (k) { return k < cw; }), bestPrev = prev.reduce(function (m, k) { return Math.max(m, W[k]); }, 0), bw = prev.length >= 2 && (W[cw] || 0) > bestPrev;
@@ -205,6 +205,7 @@
   function showRecap() { try { window.hubPanel.show(recapModel()); } catch (e) {} }
   function recapCheck() {
     var c = cfg().recap; if (!c.on || !c.time || $('r88RecapBar')) return; var t = today(); if (lg('hub_r88_recapdone') === t) return;
+    try { if (window.hubOff && window.hubOff.isOff(t)) return; } catch (e) {}   // Round 101: no recap on a day off
     var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < c.time) return;
     var b = D.createElement('div'); b.id = 'r88RecapBar'; b.className = 'r83-bar'; b.setAttribute('role', 'status'); b.innerHTML = '<span>Your recap for today is ready.</span><button type="button" data-r88b="recap">Open</button><button type="button" data-r88b="recapx">Later</button><i class="r83-tm"></i>';
     D.body.appendChild(b); ls('hub_r88_recapdone', t); setTimeout(function () { if (b.isConnected) b.remove(); }, 20000);

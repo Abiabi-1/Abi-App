@@ -1,0 +1,16 @@
+/* ===== Round 101: day-off markers + the navigation can never show a ring. Dark only. ===== */
+/* white pill: any non-selected nav button / tab / chip has no outline, border or ring, in any state */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button,.tc-seg button,.tk-seg button,.ld-seg button,#r83Sub button,.tt-row button,.i2-seg button):not(.active):not(.on):not(#r101a){outline:0!important;border-color:transparent!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button,.tc-seg button,.tk-seg button,.ld-seg button,#r83Sub button):is(:focus,:active):not(#r101a){outline:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#bar .tab,#bar button,#dock49 button):not(#r101a)::before{border:0!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)::after{border:0!important;box-shadow:none!important}
+/* days off */
+.r85-week .r101-off small{color:rgba(255,255,255,.35)}.r85-week .r101-off i{opacity:.45}
+.r85-week .r101-off::after{content:"off";display:block;font-size:.5rem;letter-spacing:.06em;color:rgba(255,255,255,.4);text-transform:uppercase;margin-top:1px}
+.r88-cd.r101-off{background:rgba(255,255,255,.025)}.r88-cd.r101-off .n{opacity:.55}
+#tasksView .tk-dc.r101-off{opacity:.6}
+#tasksView .tk-dc.r101-off::after{content:" · off";font-size:.62rem;opacity:.7}
+.r101-tag{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font:700 .68rem system-ui,sans-serif;color:rgb(var(--t2-rgb,254,89,104));background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.35),rgba(var(--t1-rgb,225,42,57),.06) 100%);text-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.8);vertical-align:middle}
+.r101-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.r101-days button{border:0;border-radius:999px;padding:8px 13px;background:#000;color:rgba(255,255,255,.7);font:700 .8rem inherit;cursor:pointer;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.25)}
+.r101-days button.on{color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95);background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.6),rgba(var(--t1-rgb,225,42,57),.12) 100%);box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.6)}

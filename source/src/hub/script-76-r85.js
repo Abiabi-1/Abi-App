@@ -119,7 +119,7 @@
     var hr = T.querySelector('.r83-hr'); if (hr) {
       var sun = addDay(t, -new Date(t + 'T12:00:00').getDay()), days = [], mx = g; for (var i = 0; i < 7; i++) { var k = addDay(sun, i), n = (S.P[k] && S.P[k].entries) || 0; days.push([k, n]); if (n > mx) mx = n; }
       var w = D.createElement('div'); w.className = 'r85-week'; w.setAttribute('aria-label', 'Entries this week, Sunday to Saturday');
-      w.innerHTML = days.map(function (x, i) { return '<div class="' + (x[0] === t ? 'td ' : '') + (x[1] >= g ? 'hit' : '') + '" title="' + esc(x[0]) + ': ' + x[1] + ' entries"><i style="height:' + Math.max(4, Math.round(x[1] / mx * 46)) + 'px"></i><small>' + 'SMTWTFS'.charAt(i) + '</small></div>'; }).join('');
+      w.innerHTML = days.map(function (x, i) { var off = window.hubOff && window.hubOff.isOff(x[0]); return '<div class="' + (x[0] === t ? 'td ' : '') + (x[1] >= g ? 'hit ' : '') + (off ? 'r101-off' : '') + '" title="' + esc(x[0]) + ': ' + x[1] + ' entries' + (off ? ' · day off' : '') + '"><i style="height:' + Math.max(4, Math.round(x[1] / mx * 46)) + 'px"></i><small>' + 'SMTWTFS'.charAt(i) + '</small></div>'; }).join('');
       var ch = hr.querySelector('.r83-chips'); hr.insertBefore(w, ch ? ch.nextSibling : null);
     }
     // 25. target reached: ring sweep on the page

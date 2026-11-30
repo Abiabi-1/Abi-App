@@ -90,7 +90,7 @@
     if (!window.hubTasksAdd) return; var L = recList(), t = new Date(), k = ymd(t), ch = false;
     L.forEach(function (r) {
       if (r.on === false || r.last === k) return; var hit = r.every === 'daily' || (r.every === 'weekly' && +r.dow === t.getDay()) || (r.every === 'monthly' && +r.dom === t.getDate());
-      if (r.every === 'weekdays' && t.getDay() >= 1 && t.getDay() <= 5) hit = true; if (!hit) return;
+      if (r.every === 'weekdays' && !(window.hubOff && window.hubOff.isOff(t))) hit = true;   // Round 101: every working day (days off skipped) if (!hit) return;
       window.hubTasksAdd({ id: 'rc-' + r.id + '-' + k, title: r.title, notes: 'Repeats ' + r.every, due: k, time: r.time || '', remind: null, priority: r.pri || 'normal', folder: '', created: Date.now(), auto: false, phrase: 'recurring' }); r.last = k; ch = true;
     });
     if (ch) { lw('hub_recur_v1', L); try { window.hubTasksRefresh(); } catch (e) {} }

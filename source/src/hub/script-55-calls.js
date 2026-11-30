@@ -106,7 +106,7 @@
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function nextTry(p, now) {
     var b = best(p); if (!b) return null; now = now || new Date(); var d = new Date(now.getTime()), today = d.getHours() < b.h || (d.getHours() === b.h && d.getMinutes() < 40);
-    if (!today) d.setDate(d.getDate() + 1); while (d.getDay() === 5) d.setDate(d.getDate() + 1); // Friday is a day off
+    if (!today) d.setDate(d.getDate() + 1); var og = 0; while ((window.hubOff ? window.hubOff.isOff(d) : d.getDay() === 5) && og++ < 8) d.setDate(d.getDate() + 1); // days off (Friday by default) are skipped
     return { day: d.getDate() === now.getDate() && d.getMonth() === now.getMonth() ? 'today' : (d.getDate() === new Date(now.getTime() + 864e5).getDate() ? 'tomorrow' : WD[d.getDay()]), h: b.h, label: slotLabel(b.h), date: ymd(d) };
   }
   function dealForTask(t) {

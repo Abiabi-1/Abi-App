@@ -630,3 +630,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 100 – Achievements section, one Won count, fix deals from Tasks, speed (see FEATURES_V100_ACHIEVEMENTS_TASK_FIXES.md)
 - Won count unified; ~70 achievements with times earned in their own section; Tasks smart folders to set a deal stage / HubSpot link; moon Quick Add vs Deals tab; idle CPU about halved.
+
+## Round 101 – Days off (Fridays) everywhere, white pill (see FEATURES_V101_DAYS_OFF_AND_PILL.md)
+- `hubOff` setting (Friday default): streaks, achievements, reminders, repeat tasks, scheduling, pacing, HR, markers; nav can never show a ring.
