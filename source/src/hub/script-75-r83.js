@@ -79,7 +79,7 @@
     function act(a, b) { var n = 0, k = a; while (k <= b) { if (S.P[k] && S.P[k].entries) n++; k = add(k, 1); } return n; }
     var a = sum(mon, t), b = sum(lmon, lsun); var sm = jg('hub_r86_sent_v1', {}) || {}; function sent(x, y) { var n = 0, k = x; while (k <= y) { if (sm[k]) n++; k = add(k, 1); } return n; }
     var rows = [['Won deals', a.won, b.won], ['Tickets closed', closed(mon, t), closed(lmon, lsun)], ['Day End entries', a.entries, b.entries], ['Days with entries', act(mon, t), act(lmon, lsun)], ['Tasks done', a.done, b.done], ['Day End sent', sent(mon, t), sent(lmon, lsun)]];
-    return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
+    return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r88b="report">Copy report</button><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
       rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div></div>';
   }
   var painting = false;
@@ -151,18 +151,30 @@
   hook(document);
   function hookFrames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = $(id); if (f && f.contentDocument) hook(f.contentDocument); if (f && !f.__r83l) { f.__r83l = 1; f.addEventListener('load', function () { try { hook(f.contentDocument); } catch (e) {} }); } } catch (e) {} }); }
   setTimeout(hookFrames, 1500); setTimeout(hookFrames, 6000);
+  // Round 88: the last 10 undoable actions of this session (Settings → Undo history). Only the keys an action changed are kept, and only while they are small.
+  var HIST = [];
+  function restoreKeys(before, keys, after) {
+    var skip = keys.filter(function (k) { return lg(k) !== after[k]; }), ok = keys.filter(function (k) { return skip.indexOf(k) < 0; });
+    ok.forEach(function (k) { if (before[k] == null) { try { localStorage.removeItem(k); } catch (e) {} } else ls(k, before[k]); try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: before[k], storageArea: window.localStorage })); } catch (e) {} });
+    var fr = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' }; ok.forEach(function (k) { var id = fr[k]; if (id) { try { $(id).contentWindow.location.reload(); } catch (e) {} } });
+    try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (e) {}
+    return { skipped: skip.length, restored: ok.length };
+  }
+  function pushHist(label, s, keys, after) {
+    var before = {}, aft = {}, size = 0; keys.forEach(function (k) { before[k] = s.v[k]; aft[k] = after[k]; size += String(s.v[k] || '').length + String(after[k] || '').length; });
+    HIST.unshift({ id: 'h' + Date.now().toString(36), label: label, at: Date.now(), keys: keys.slice(), before: size > 3e6 ? null : before, after: size > 3e6 ? null : aft, undone: false }); if (HIST.length > 10) HIST.length = 10;
+  }
   function showUndo(s, keys) {
     var old = $('r83Undo'); if (old) old.remove(); clearTimeout(undoT);
     var after = {}; keys.forEach(function (k) { after[k] = lg(k); });   // what the delete left; Undo only puts back a key nobody (e.g. a sync update) has changed since
+    var label = s.label || (s.kind === 'del' ? 'Deleted.' : 'Change made.'); pushHist(label, s, keys, after); var hid = HIST[0] && HIST[0].id;
     var b = document.createElement('div'); b.id = 'r83Undo'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
-    b.innerHTML = '<span>' + (s.label || (s.kind === 'del' ? 'Deleted.' : 'Change made.')) + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
+    b.innerHTML = '<span>' + label + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
     document.body.appendChild(b);
     b.querySelector('button').addEventListener('click', function () {
-      var skip = keys.filter(function (k) { return lg(k) !== after[k]; }); keys = keys.filter(function (k) { return skip.indexOf(k) < 0; });
-      keys.forEach(function (k) { if (s.v[k] == null) { try { localStorage.removeItem(k); } catch (e) {} } else ls(k, s.v[k]); try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: s.v[k], storageArea: window.localStorage })); } catch (e) {} });
-      var fr = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' }; keys.forEach(function (k) { var id = fr[k]; if (id) { try { $(id).contentWindow.location.reload(); } catch (e) {} } });
-      try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (e) {}
-      b.remove(); toast(skip.length ? 'Could not undo: the data changed again (for example a sync update) – nothing was overwritten' : 'Undone');
+      var r = restoreKeys(s.v, keys, after); keys = keys.filter(function (k) { return lg(k) === s.v[k] || true; });
+      var h = HIST.filter(function (x) { return x.id === hid; })[0]; if (h && !r.skipped) h.undone = true;
+      b.remove(); toast(r.skipped ? 'Could not undo: the data changed again (for example a sync update) – nothing was overwritten' : 'Undone');
     });
     undoT = setTimeout(function () { b.remove(); }, 10000);
   }
@@ -175,5 +187,5 @@
   var prev = window.hubShow; if (typeof prev === 'function') window.hubShow = function (w) { var r = prev.apply(this, arguments); if (w === 'dashboard') soon(); return r; };
   setTimeout(function () { tagAdds(); paint(); }, 800);
   window.hubToday = { stats: stats, perDay: perDay, paint: paint };
-  window.hubUndo = { snap: take, show: function (label, v) { var ch = changed(v); if (ch.length) { showUndo({ kind: 'x', label: label, v: v }, ch); try { window.hubExtras.buzz(8); } catch (e) {} } } };   // Round 86: other features can offer Undo too
+  window.hubUndo = { history: function () { return HIST.map(function (h) { return { id: h.id, label: h.label, at: h.at, undone: h.undone, canUndo: !!h.before && !h.undone }; }); }, undoId: function (id) { var h = HIST.filter(function (x) { return x.id === id; })[0]; if (!h || !h.before || h.undone) return { ok: false, msg: 'Nothing to undo' }; var r = restoreKeys(h.before, h.keys, h.after); if (!r.skipped) h.undone = true; return { ok: !r.skipped, msg: r.skipped ? 'The data changed again since – nothing was overwritten' : 'Undone' }; }, snap: take, show: function (label, v) { var ch = changed(v); if (ch.length) { showUndo({ kind: 'x', label: label, v: v }, ch); try { window.hubExtras.buzz(8); } catch (e) {} } } };   // Round 86: other features can offer Undo too
 })();

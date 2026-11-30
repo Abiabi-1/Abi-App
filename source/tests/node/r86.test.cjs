@@ -132,7 +132,7 @@ const touch = (p, type, x, y) => p.evaluate(([type, x, y]) => { const el = docum
 
   // ---------------- Settings overview, text size, backup health
   await P.evaluate(() => window.hubSettings.open()); await P.waitForTimeout(1200);
-  check('Settings opens on an Overview with five cards', await P.evaluate(() => document.querySelectorAll('.r86-card').length === 5 && ['Look', 'Sync', 'Day End', 'Reminders', 'Privacy'].every(w => document.querySelector('.r86-cards').textContent.indexOf(w) >= 0)));
+  check('Settings opens on an Overview with its five cards (Round 88 adds three more below)', await P.evaluate(() => document.querySelectorAll('.r86-card:not(.r88-card)').length === 5 && ['Look', 'Sync', 'Day End', 'Reminders', 'Privacy'].every(w => document.querySelector('.r86-cards').textContent.indexOf(w) >= 0)));
   await P.evaluate(() => document.querySelector('[data-r86s="text"][data-v="l"]').click()); await P.waitForTimeout(400);
   check('Text size Large: the whole app and both pages get bigger', await P.evaluate(() => { const fs = x => parseFloat(getComputedStyle(x.documentElement).fontSize); return document.documentElement.getAttribute('data-text') === 'large' && fs(document) > 17.5 && fs(document.getElementById('fDay').contentDocument) > 17.5; }));
   await P.evaluate(() => document.querySelector('[data-r86s="text"][data-v="n"]').click()); await P.waitForTimeout(300);

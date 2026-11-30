@@ -73,6 +73,18 @@ function installScrollNav(win, doc, getScroller) {
   // used by the Deals tab to put a deal's follow-up into Tasks (added, nothing existing changed)
   window.hubTasksAdd = function (t, remove) { var i = -1; S.tasks.forEach(function (x, k) { if (x.id === t.id) i = k; }); if (remove) { if (i >= 0 && !S.tasks[i].done) S.tasks.splice(i, 1); } else if (i < 0) S.tasks.push(Object.assign({ notes: '', due: '', time: '', remind: null, priority: 'normal', done: false, created: Date.now(), auto: false }, t)); else if (!S.tasks[i].done) Object.assign(S.tasks[i], t); save(); try { renderAll(); } catch (e) {} };
   function uid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // Round 88: repeating tasks – completing one creates the next (daily / weekly / monthly, from its due date, never in the past)
+  function repeatNext(t) {
+    var r = t && t.repeat; if (!/^(daily|weekly|monthly)$/.test(r || '')) return;
+    if (t.repSpawned && S.tasks.some(function (x) { return x.id === t.repSpawned; })) return;
+    var td = today(), d = new Date((t.due || td) + 'T12:00:00'), n = 0;
+    function step(dt) { if (r === 'daily') dt.setDate(dt.getDate() + 1); else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
+    step(d); while (keyOfDate(d) < td && n++ < 800) step(d);
+    var nx = Object.assign({}, t, { id: uid(), done: false, created: Date.now(), due: keyOfDate(d), reminded: false }); delete nx.doneAt; delete nx.remindAt; delete nx.repSpawned;
+    try { if (typeof nx.remind === 'number') { nx.remindAt = remindTs(nx); } } catch (e) {}
+    S.tasks.push(nx); t.repSpawned = nx.id;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { return keyOfDate(new Date()); }
   function addDays(k, n) { var d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); d.setDate(d.getDate() + n); return keyOfDate(d); }
@@ -199,7 +211,7 @@ function installScrollNav(win, doc, getScroller) {
       var x = e.target.closest && e.target.closest('[data-r]'); if (!x) return;
       var r = x.dataset.r;
       if (r === 'snooze') { t.remindAt = Date.now() + 600000; t.reminded = false; save(); }
-      else if (r === 'done') { t.done = true; t.doneAt = Date.now(); save(); renderAll(); }
+      else if (r === 'done') { t.done = true; t.doneAt = Date.now(); repeatNext(t); save(); renderAll(); }
       else if (r === 'open') { F.folder = t.folder || ''; F.f = 'open'; window.hubShow('tasks'); }
       b.remove();
     });
@@ -516,6 +528,7 @@ function installScrollNav(win, doc, getScroller) {
     var rem = mk(doc, 'select');
     REMIND_OPTS.forEach(function (o2) { var op2 = mk(doc, 'option', '', o2[1]); op2.value = o2[0]; rem.append(op2); });
     rem.value = t && typeof t.remind === 'number' ? String(t.remind) : '';
+    var rep = mk(doc, 'select'); [['', 'Does not repeat'], ['daily', 'Every day'], ['weekly', 'Every week'], ['monthly', 'Every month']].forEach(function (o3) { var op3 = mk(doc, 'option', '', o3[1]); op3.value = o3[0]; rep.append(op3); }); rep.value = t ? (t.repeat || '') : '';   // Round 88
     card.append(head);
     field('Task', title).forEach(function (n) { card.append(n); });
     field('Notes', notes).forEach(function (n) { card.append(n); });
@@ -538,6 +551,7 @@ function installScrollNav(win, doc, getScroller) {
       ch.addEventListener('click', function () { tm.value = q[1]; if (q[1] && !due.value) due.value = today(); });
       tchips.append(ch);
     });
+    field('Repeat', rep).forEach(function (n) { card.append(n); }); card.append(mk(doc, 'div', 'fu-hint', 'When you complete a repeating task, the next one is created automatically.'));
     card.append(tchips, mk(doc, 'div', 'fu-hint', 'Reminders pop up in the app (and as a browser notification if you allow it) while this page is open.'));
     var foot = mk(doc, 'div', 'fu-foot'), cancel = mk(doc, 'button', 'fu-btn', 'Cancel'), ok = mk(doc, 'button', 'fu-btn p', t ? 'Save changes' : 'Add task');
     cancel.type = 'button'; ok.type = 'button'; cancel.addEventListener('click', closeModal);
@@ -547,8 +561,8 @@ function installScrollNav(win, doc, getScroller) {
       if ((tv || rv !== null) && !dv) dv = today();
       if (rv !== null && !tv) tv = '09:00';
       var task = t, before = t ? [t.due, t.time, t.remind].join('|') : '';
-      if (t) { t.title = v; t.notes = notes.value.trim(); t.due = dv; t.time = tv; t.remind = rv; t.priority = pri.value; if (t.folder) t.edited = true; }
-      else { task = { id: uid(), title: v, notes: notes.value.trim(), due: dv, time: tv, remind: rv, priority: pri.value, done: false, created: Date.now(), auto: false, src: srcOf(c) }; if (c.folder && c.folder !== FOLDER) task.folder = c.folder; S.tasks.push(task); }
+      if (t) { t.title = v; t.notes = notes.value.trim(); t.due = dv; t.time = tv; t.remind = rv; t.priority = pri.value; if (rep.value) t.repeat = rep.value; else delete t.repeat; if (t.folder) t.edited = true; }
+      else { task = { id: uid(), title: v, notes: notes.value.trim(), due: dv, time: tv, remind: rv, priority: pri.value, done: false, created: Date.now(), auto: false, src: srcOf(c) }; if (rep.value) task.repeat = rep.value; if (c.folder && c.folder !== FOLDER) task.folder = c.folder; S.tasks.push(task); }
       var late = false;
       if (!t || before !== [task.due, task.time, task.remind].join('|')) {
         task.remindAt = remindTs(task); task.reminded = false;
@@ -682,6 +696,7 @@ function installScrollNav(win, doc, getScroller) {
     var chips = [], src = t.src || {};
     if (t.done) chips.push('<span class="tk-chip ok">Done' + (t.doneAt ? ' · ' + esc(fmtKey(keyOfDate(new Date(t.doneAt)))) + (window.hubTime ? ', ' + esc(window.hubTime.t(t.doneAt)) : '') : '') + '</span>');
     else if (!(t.folder === FOLDER && !t.due) && (t.due || !t.folder)) chips.push('<span class="tk-chip' + (overdue(t) ? ' od' : '') + '">' + (overdue(t) ? 'Overdue · ' : 'Due · ') + esc(fmtDue(t.due)) + (t.due && t.time ? ' · ' + esc(fmtTime(t.time)) : '') + '</span>');
+    if (t.repeat) chips.push('<span class="tk-chip au" title="When you complete it, the next one is created">↻ ' + ({ daily: 'every day', weekly: 'every week', monthly: 'every month' }[t.repeat] || 'repeats') + '</span>');   // Round 88
     if (typeof t.remind === 'number' && !t.done && t.due) chips.push('<span class="tk-chip au">🔔 ' + esc(remindLabel(t.remind)) + (t.reminded ? ' · sent' : '') + '</span>');
     if (t.folder && t.folder !== FOLDER) { chips.unshift('<span class="tk-chip">' + esc(folderName(t.folder)) + '</span>'); }
     if (t.rule) chips.push('<span class="tk-chip au">Rule · ' + esc(t.ruleName || 'rule') + (t.phrase ? ' · “' + esc(t.phrase) + '”' : '') + '</span>');
@@ -719,13 +734,13 @@ function installScrollNav(win, doc, getScroller) {
     if (b === 'clear') { SEL = {}; return renderList(); }
     if (!L.length) return toast('Select tasks first');
     var BK = window.hubBulk; try { if (BK && BK.guard && b !== 'del') BK.guard('Bulk tasks: ' + b); } catch (e) {}
-    if (b === 'done') { L.forEach(function (t) { if (!t.done) { t.done = true; t.doneAt = Date.now(); } }); save(); renderAll(); return toast(L.length + ' completed'); }
+    if (b === 'done') { L.forEach(function (t) { if (!t.done) { t.done = true; t.doneAt = Date.now(); repeatNext(t); } }); save(); renderAll(); return toast(L.length + ' completed'); }
     if (b === 'reopen') { L.forEach(function (t) { t.done = false; delete t.doneAt; }); save(); renderAll(); return toast(L.length + ' reopened'); }
     if (b === 'due') return BK.form('Set due date for ' + L.length + ' task(s)', [{ k: 'due', label: 'Due date', type: 'date', value: today() }], function (v) { L.forEach(function (t) { t.due = v.due; t.edited = true; }); save(); renderAll(); toast('Due date set for ' + L.length); }, 'Apply');
     if (b === 'pri') return BK.form('Priority for ' + L.length + ' task(s)', [{ k: 'p', label: 'Priority', type: 'select', opts: [['high', 'High'], ['normal', 'Normal'], ['low', 'Low']], value: 'normal' }], function (v) { L.forEach(function (t) { t.priority = v.p; t.edited = true; }); save(); renderAll(); toast('Priority updated'); }, 'Apply');
     if (b === 'move') return BK.form('Move ' + L.length + ' task(s)', [{ k: 'f', label: 'Folder', type: 'select', opts: [['__all', 'All tasks']].concat(customFolders().map(function (f) { return [f.id, f.name]; })), value: '__all' }], function (v) { L.forEach(function (t) { t.folder = v.f === '__all' ? '' : v.f; t.edited = true; }); save(); renderAll(); toast('Moved ' + L.length); }, 'Move');
     if (b === 'clone') return BK.form('Follow-up task for each of ' + L.length, [{ k: 'title', label: 'Task title', value: 'Follow up' }, { k: 'due', label: 'Due date', type: 'date', value: today() }], function (v) { L.forEach(function (t) { S.tasks.push({ id: uid(), title: v.title || 'Follow up', notes: 'Follow-up of: ' + t.title, due: v.due, time: '', remind: null, priority: t.priority || 'normal', done: false, created: Date.now(), auto: false, src: t.src, folder: t.folder }); }); save(); renderAll(); toast(L.length + ' follow-up task(s) created'); }, 'Create');
-    if (b === 'del') { if (armed !== '__bulk') { armed = '__bulk'; clearTimeout(armT); armT = setTimeout(function () { armed = null; }, 3500); return toast('Press Delete again to remove ' + L.length + ' task(s)'); } armed = null; try { BK.guard('Bulk delete tasks'); } catch (e) {} L.forEach(function (t) { if (t.nrSig) S.seen[t.nrSig] = 1; }); S.tasks = S.tasks.filter(function (t) { return !SEL[t.id]; }); SEL = {}; save(); renderAll(); return toast(L.length + ' deleted'); }
+    if (b === 'del') { if (armed !== '__bulk') { armed = '__bulk'; clearTimeout(armT); armT = setTimeout(function () { armed = null; }, 3500); return toast('Press Delete again to remove ' + L.length + ' task(s)'); } armed = null; try { BK.guard('Bulk delete tasks'); } catch (e) {} L.forEach(function (t) { if (t.nrSig) S.seen[t.nrSig] = 1; try { window.hubTools.trash('task', JSON.parse(JSON.stringify(t)), 'Tasks'); } catch (e) {} }); S.tasks = S.tasks.filter(function (t) { return !SEL[t.id]; }); SEL = {}; save(); renderAll(); return toast(L.length + ' deleted'); }
   }
   function renderList() {
     var box = $('tkList'); if (!box) return;
@@ -806,11 +821,11 @@ function installScrollNav(win, doc, getScroller) {
     if (a === 'bk') return bulkAct(b.dataset.b);
     if (a === 'sel' && card) { if (b.checked) SEL[card.dataset.id] = 1; else delete SEL[card.dataset.id]; card.classList.toggle('bk-picked', b.checked); var bb = $('tkBulk'); if (bb) bb.querySelector('b').textContent = Object.keys(SEL).length + ' selected'; return; }
     if (!t) return;
-    if (a === 'toggle') { t.done = !t.done; if (t.done) t.doneAt = Date.now(); else delete t.doneAt; save(); renderAll(); }
+    if (a === 'toggle') { t.done = !t.done; if (t.done) { t.doneAt = Date.now(); repeatNext(t); } else delete t.doneAt; save(); renderAll(); }
     else if (a === 'edit') openModal(document, { task: t });
     else if (a === 'goto') jump(t.src, t.sig);
     else if (a === 'del') {
-      if (armed === t.id) { clearTimeout(armT); armed = null; if (t.nrSig) S.seen[t.nrSig] = 1; S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); save(); renderAll(); }
+      if (armed === t.id) { clearTimeout(armT); armed = null; if (t.nrSig) S.seen[t.nrSig] = 1; try { window.hubTools.trash('task', JSON.parse(JSON.stringify(t)), 'Tasks'); } catch (e) {} S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); save(); renderAll(); }   // Round 88: deleted tasks go to the Trash (30 days) so they can be restored
       else { armed = t.id; clearTimeout(armT); armT = setTimeout(function () { armed = null; renderList(); }, 3500); renderList(); }
     }
   }

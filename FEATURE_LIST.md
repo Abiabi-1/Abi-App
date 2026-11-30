@@ -580,3 +580,10 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 87 – Glow scroll bars everywhere, themed number boxes (see FEATURES_V87_SCROLLBARS_NUMBER_BOXES.md)
 - Fixed my Round 85 mistake: `scrollbar-width: thin` on sideways scrollers switched the glow bar off (plain browser bar on the Deals / Tickets boards, type tabs, HR tabs, segment rows). Back to `auto`; an audit test checks every scroller in every section and pop-up.
 - Number boxes: browser up/down arrows hidden everywhere; themed − / + pill under (phone: above) the box, hold to repeat, never covers the box; copy button not drawn on number boxes under 120 px. Check boxes / sliders use the app colour. Browser-drawn pop-ups (drop-down lists, calendar, keyboard) cannot be styled.
+
+## Round 88 – Repeat tasks, focus mode, calendar, timeline, reports, achievements, safety lists (see FEATURES_V88_MORE_TOOLS.md)
+- Tasks: repeat (daily/weekly/monthly), duplicate, month calendar (drag on PC), focus mode with the linked deal's full details, arrow-key navigation on PC.
+- Deals: days in stage on the card, reason bar when moving to Lost, timeline and Copy summary in the side panel.
+- Reports/search: weekly report to copy, compare weeks/months in Analytics, `>` actions, search words in:/stage:/plan:/overdue.
+- Today: achievements, targets for calls and won deals with their own rings, end-of-day recap, confetti (switch).
+- Safety/help: recently deleted (restore), undo history (last 10), support report (counts only), what's new. Not done: 43; speed round measured, no gain (see md).

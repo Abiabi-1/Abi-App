@@ -149,6 +149,9 @@
       if (bs) d.stage = bs;
       if (pl) { d.pipeline = pl.pipeline; if (pl.pipeline !== 'sales' || !pl.ts || pl.ts >= best) d.stage = pl.stage; }
       if (!d.stage) d.stage = '';
+      // Round 88: how long the deal has been in its current stage (days in stage badge, timeline, panel)
+      (function () { var es = (d.entries || []).slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), cur = '', since = d.first || 0; es.forEach(function (e) { if (e.stage && e.stage !== cur) { cur = e.stage; since = e.ts || since; } });
+        d.since = (pl && pl.stage === d.stage && pl.ts) ? pl.ts : (cur === d.stage ? since : (d.ts || since)); })();
     });
     return { list: list, D: D };
   }
@@ -187,10 +190,13 @@
   // ---------- list / board ----------
   function allTags(list) { var m = {}; list.forEach(function (d) { (d.tags || []).forEach(function (t) { m[t] = 1; }); }); return Object.keys(m).sort(); }
   function planTxt(d) { return d.plan ? d.plan + (d.billing && d.plan !== 'Free' ? ' (' + d.billing + ')' : '') : ''; }
+  // Round 88: "12 d" = days in the current stage; glows when longer than the stuck limit (Settings: stuck days, default 7). Not shown for closed stages.
+  function stuckLimit() { var n = 7; try { n = +JSON.parse(localStorage.getItem('hub_stuck_days')) || 7; } catch (e) {} return n; }
+  function ageH(d) { if (!d.since || ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') >= 0) return ''; var n = Math.max(0, Math.floor((Date.now() - d.since) / 864e5)); return '<span class="dl-age' + (n >= stuckLimit() ? ' slow' : '') + '" title="In this stage for ' + n + ' day' + (n === 1 ? '' : 's') + '">' + n + ' d</span>'; }
   function cardH(d) {
     var t = ticketsOf(d), open = t.filter(function (x) { return !x.closed; }).length, cs = 0;
     var P0 = pipeOf(load(), V.pid), ren = renewalOf(d);
-    return '<div class="cm-pc" draggable="true" data-a="open" data-key="' + esc(d.key) + '"><b>' + esc(d.name || '(no deal name)') + '</b>' + (window.hubCalls ? window.hubCalls.pill(d) : '') + '<div class="dl-cr">' + reachH(d) + '</div><div class="cm-pcm">' + (planTxt(d) ? '<span class="tc-cat">' + esc(planTxt(d)) + '</span> ' : '') + (d.price ? '<span class="tc-cat">$' + esc(d.price) + '</span> ' : '') + (cs ? '<span class="tc-cat">' + cs + ' contact' + (cs > 1 ? 's' : '') + '</span> ' : '') + (open ? '<span class="tc-due od">' + open + ' open ticket' + (open > 1 ? 's' : '') + '</span> ' : '') + (d.tags || []).map(function (t) { return '<span class="tc-cat">#' + esc(t) + '</span> '; }).join('') + ((d.meta || {}).follow ? '<span class="tc-due">⏰ ' + esc(d.meta.follow) + '</span> ' : '') + (ren ? '<span class="tc-cat">↻ ' + esc(ren) + '</span>' : '') + '</div><select class="dl-mv" data-a="mv" data-key="' + esc(d.key) + '"><option value="">Move to…</option>' + P0.stages.filter(function (x) { return x !== d.stage; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
+    return '<div class="cm-pc" draggable="true" data-a="open" data-key="' + esc(d.key) + '"><b>' + esc(d.name || '(no deal name)') + '</b>' + ageH(d) + (window.hubCalls ? window.hubCalls.pill(d) : '') + '<div class="dl-cr">' + reachH(d) + '</div><div class="cm-pcm">' + (planTxt(d) ? '<span class="tc-cat">' + esc(planTxt(d)) + '</span> ' : '') + (d.price ? '<span class="tc-cat">$' + esc(d.price) + '</span> ' : '') + (cs ? '<span class="tc-cat">' + cs + ' contact' + (cs > 1 ? 's' : '') + '</span> ' : '') + (open ? '<span class="tc-due od">' + open + ' open ticket' + (open > 1 ? 's' : '') + '</span> ' : '') + (d.tags || []).map(function (t) { return '<span class="tc-cat">#' + esc(t) + '</span> '; }).join('') + ((d.meta || {}).follow ? '<span class="tc-due">⏰ ' + esc(d.meta.follow) + '</span> ' : '') + (ren ? '<span class="tc-cat">↻ ' + esc(ren) + '</span>' : '') + '</div><select class="dl-mv" data-a="mv" data-key="' + esc(d.key) + '"><option value="">Move to…</option>' + P0.stages.filter(function (x) { return x !== d.stage; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
   }
   function ordD(arr, sec) { var o = window.hubCalls && window.hubCalls.ORD.mode(sec); return o && o.m ? window.hubCalls.ORD.sort(arr, sec) : arr.sort(function (a, b) { return b.ts - a.ts; }); }
   function render() {

@@ -58,7 +58,7 @@
     var P = {}; try { P = window.hubToday.perDay(); } catch (e) {}
     var a = weekStats(w0[0], w0[1], P), b = weekStats(w1[0], w1[1], P);
     var rows = [['Entries', a.entries, b.entries], ['Won deals', a.won, b.won], ['Tickets closed', a.closed, b.closed], ['Tasks done', a.done, b.done], ['Days with entries', a.active, b.active], ['Day End sent', a.sent, b.sent]];
-    return '<div class="r86-sh"><div><b>Saturday check-in</b><span>' + esc(nice(w0[0])) + ' – ' + esc(nice(w0[1])) + ' · compared with the week before</span></div><button type="button" data-r86n="satx">Got it</button></div><div class="r86-sg">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div><p class="r86-sb">' + (a.best.n ? 'Best day: <b>' + esc(nice(a.best.k)) + '</b> · ' + a.best.n + ' entries.' : 'No entries this week yet.') + '</p>';
+    return '<div class="r86-sh"><div><b>Saturday check-in</b><span>' + esc(nice(w0[0])) + ' – ' + esc(nice(w0[1])) + ' · compared with the week before</span></div><button type="button" data-r88b="report">Copy report</button><button type="button" data-r86n="satx">Got it</button></div><div class="r86-sg">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div><p class="r86-sb">' + (a.best.n ? 'Best day: <b>' + esc(nice(a.best.k)) + '</b> · ' + a.best.n + ' entries.' : 'No entries this week yet.') + '</p>';
   }
   function dashRefresh() {
     var v = $('dashView'); if (!v) return; var wrap = v.querySelector('#dbMain>.tc-wrap'), head = wrap && wrap.firstElementChild; if (!wrap || !head) return;

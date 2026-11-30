@@ -55,7 +55,8 @@
   // quick add: "call Cafe tomorrow high" / "email Cafe 2 on fri at 3pm low"
   var WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
   function parseQuick(s) {
-    var t = ' ' + String(s).trim() + ' ', due = '', time = '', pri = 'normal';
+    var t = ' ' + String(s).trim() + ' ', due = '', time = '', pri = 'normal', rep = '';
+    t = t.replace(/\s(?:every\s+day|daily)(?=\s|$)/i, function () { rep = 'daily'; return ' '; }).replace(/\s(?:every\s+week|weekly)(?=\s|$)/i, function () { rep = 'weekly'; return ' '; }).replace(/\s(?:every\s+month|monthly)(?=\s|$)/i, function () { rep = 'monthly'; return ' '; });   // Round 88: repeat words
     t = t.replace(/\s(?:high|urgent|important|!!)(?=\s|$)/ig, function () { pri = 'high'; return ' '; }).replace(/\s(?:low)(?=\s|$)/ig, function () { pri = 'low'; return ' '; });
     t = t.replace(/\s(?:at|@)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?=\s|$)/i, function (m, h, mi, ap) { h = +h; if (ap) { ap = ap.toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; } if (h > 23) return m; time = pad(h) + ':' + pad(+(mi || 0)); return ' '; });
     t = t.replace(/\s(?:on\s+)?(today|tomorrow|tmrw|next week|in\s+(\d{1,2})\s+days?|(?:next\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*)(?=\s|$)/i, function (m, w, n, wd) {
@@ -66,14 +67,15 @@
       return ' ';
     });
     if (time && !due) due = today();
-    return { title: t.replace(/\s+/g, ' ').trim(), due: due, time: time, pri: pri };
+    if (rep && !due) due = today();
+    return { title: t.replace(/\s+/g, ' ').trim(), due: due, time: time, pri: pri, rep: rep };
   }
   function quickAdd(text) {
     var p = parseQuick(text); if (!p.title) return false;
     var title = p.title; try { if (window.hubPrivacy && window.hubPrivacy.cleanText) title = window.hubPrivacy.cleanText(title); } catch (e) {}   // privacy: no phone numbers / e-mails
     var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    window.hubTasksAdd({ id: id, title: title, notes: '', due: p.due, time: p.time, remind: null, priority: p.pri, done: false, created: Date.now(), auto: false });
-    toast('Task added' + (p.due ? ' · due ' + p.due : '')); buzz(10); return true;
+    var nt = { id: id, title: title, notes: '', due: p.due, time: p.time, remind: null, priority: p.pri, done: false, created: Date.now(), auto: false }; if (p.rep) nt.repeat = p.rep; window.hubTasksAdd(nt);
+    toast('Task added' + (p.due ? ' · due ' + p.due : '') + (p.rep ? ' · repeats ' + p.rep : '')); buzz(10); return true;
   }
 
   // =============================================================== tap the circle to complete (5)
@@ -117,6 +119,7 @@
     var k = kindOf(card), items = [];
     items.push({ label: 'Open details', run: function () { openPanel(card); } });
     if (card.classList.contains('tk-card')) { var chk = card.querySelector('.tk-chk'); if (chk) items.push({ label: card.classList.contains('done') ? 'Reopen' : 'Mark done', run: function () { chk.click(); } }); }
+    if (card.classList.contains('tk-card')) { items.push({ label: 'Duplicate', run: function () { duplicateTask(card); } }); if (!card.classList.contains('done')) items.push({ label: 'Focus mode from here', run: function () { try { window.hubR88.focus(card.getAttribute('data-id')); } catch (e) {} } }); }   // Round 88
     (k ? k.ctl(card) : []).forEach(function (c) {
       if (c.tagName === 'SELECT') { var g = groupFromSelect(c, /stage/i.test(c.getAttribute('aria-label') || '') || c.classList.contains('dl-mv') ? 'Move to stage' : 'Move to'); if (g.options.length) items.push(g); }
       else { var lab = c.textContent.trim(); if (!lab) return; var del = c.getAttribute('data-a') === 'del'; items.push({ label: lab, danger: del, confirm: del, run: del ? function () { doDelete(card); } : function () { c.click(); } }); }
@@ -148,6 +151,37 @@
     var first = m.querySelector('button'); if (first && !COARSE) first.focus({ preventScroll: true });
   }
 
+  // =============================================================== Round 88: duplicate task, deal timeline, copy deal summary
+  function duplicateTask(card) {
+    var id = card.getAttribute('data-id'), t = ((jg('followTasks_v1', {}) || {}).tasks || []).filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    var c = JSON.parse(JSON.stringify(t)); c.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); c.done = false; c.created = Date.now(); c.reminded = false;
+    ['doneAt', 'repSpawned', 'remindAt', 'auto', 'match', 'sig', 'nrSig', 'rule', 'ruleName', 'phrase', 'resolved', 'edited'].forEach(function (k) { delete c[k]; }); if (t.auto || t.nrSig) delete c.folder;
+    window.hubTasksAdd(c); buzz(10);
+    setTimeout(function () { var n = D.querySelector('#tasksView .tk-card[data-id="' + aq(c.id) + '"]'); if (n) { n.scrollIntoView({ block: 'center' }); n.classList.add('r88-new'); setTimeout(function () { n.classList.remove('r88-new'); }, 2200); } toast('Task duplicated'); }, 350);
+  }
+  var TLI = { stage: '➜', note: '✎', call: '☎', whatsapp: '💬', ticket: '🎫', upd: '•' };
+  function timelineFor(key) {
+    var out = [], R = null, M = null; try { R = window.hubDeals.rec(key); } catch (e) {} try { M = window.hubRecord.model('d', key); } catch (e) {} if (!R) return out;
+    var es = (R.d.entries || []).slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), prev = '';
+    es.forEach(function (e) { if (e.stage && e.stage !== prev) { out.push({ ts: e.ts, k: 'stage', t: (prev ? 'Moved to ' : 'Started at ') + e.stage, x: e.notes || '' }); prev = e.stage; } else if (e.notes) out.push({ ts: e.ts, k: 'upd', t: 'Update', x: e.notes }); });
+    (R.notes || []).forEach(function (n) { out.push({ ts: n.ts, k: 'note', t: 'Note', x: n.text }); });
+    if (M) (M.tl || []).forEach(function (x) { if (x.k === 'call' || x.k === 'whatsapp' || x.k === 'ticket') out.push({ ts: x.ts, k: x.k, t: x.title || x.k, x: x.text || '' }); });
+    return out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 80);
+  }
+  function summaryText(d, R) {
+    var L = [(d.name || '(no deal name)') + ' – ' + (d.stage || 'no stage')], plan = [d.plan, d.billing].filter(Boolean).join(' · ');
+    if (plan) L.push('Plan: ' + plan); if (d.price) L.push('Price: $' + d.price + (d.mvr ? ' (MVR ' + d.mvr + ')' : ''));
+    if (d.meta && d.meta.follow) L.push('Follow-up: ' + d.meta.follow + (d.meta.followNote ? ' – ' + d.meta.followNote : ''));
+    if (d.since) L.push('In this stage: ' + Math.max(0, Math.floor((Date.now() - d.since) / 864e5)) + ' days');
+    var lk = (d.links || [])[0]; if (lk) L.push('HubSpot: ' + (/^https?:\/\//i.test(lk) ? lk : 'https://' + lk));
+    return L.join('\n');   // names, stage, plan, price, follow-up, link only – no contact data
+  }
+  function copyText(t, msg) {
+    function ok() { toast(msg || 'Copied'); buzz(10); }
+    function fb() { try { var ta = D.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; D.body.appendChild(ta); ta.select(); var r = D.execCommand('copy'); ta.remove(); r ? ok() : toast('Copy failed'); } catch (e) { toast('Copy failed'); } }
+    try { navigator.clipboard.writeText(t).then(ok, fb); } catch (e) { fb(); }
+  }
+
   // =============================================================== side panel (12): drawer on PC, bottom sheet on phone
   var panel = null;
   function closePanel() { if (!panel) return; var p = panel; panel = null; p.classList.remove('open'); setTimeout(function () { p.remove(); }, REDUCED ? 0 : 220); }
@@ -159,6 +193,7 @@
     if (m.rows && m.rows.length) body += '<dl class="r86-pr">' + m.rows.filter(function (r) { return r[1] !== '' && r[1] != null; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + (r[2] ? r[1] : esc(r[1])) + '</dd></div>'; }).join('') + '</dl>';
     if (m.text) body += '<div class="r86-pt">' + esc(m.text) + '</div>';
     if (m.notes && m.notes.length) body += '<div class="r86-pn"><h5>Latest notes</h5>' + m.notes.map(function (n) { return '<p><small>' + esc(n[0]) + '</small>' + esc(n[1]) + '</p>'; }).join('') + '</div>';
+    if (m.timeline && m.timeline.length) body += '<div class="r86-tl"><h5>Timeline</h5>' + m.timeline.map(function (x, i) { return '<div class="r86-ti' + (i >= 6 ? ' r86-more' : '') + '"><i>' + (TLI[x.k] || '•') + '</i><div><b>' + esc(x.t) + '</b><small>' + esc(x.ts ? fmtTs(x.ts) : '') + '</small>' + (x.x ? '<p>' + esc(String(x.x).slice(0, 240)) + '</p>' : '') + '</div></div>'; }).join('') + (m.timeline.length > 6 ? '<button type="button" class="r86-tlm" data-r86="tlmore">Show ' + (m.timeline.length - 6) + ' more</button>' : '') + '</div>';
     (m.groups || []).forEach(function (g, gi) { if (g.options.length) body += '<div class="r86-pg"><h5>' + esc(g.group) + '</h5><div>' + g.options.map(function (op, oi) { return '<button type="button" data-g="' + gi + '" data-o="' + oi + '">' + esc(op.label) + '</button>'; }).join('') + '</div></div>'; });
     var foot = (m.actions || []).map(function (a, i) { return '<button type="button" data-a="' + i + '" class="' + (a.primary ? 'r86-primary ' : '') + (a.danger ? 'r86-danger' : '') + '">' + esc(a.label) + '</button>'; }).join('');
     o.innerHTML = '<div class="r86-pbd" data-r86="pclose"></div><aside class="r86-ps" role="dialog" aria-modal="true" aria-label="Details"><i class="r86-grab" aria-hidden="true"></i><header><div><b>' + esc(m.title || '') + '</b>' + (m.sub ? '<span>' + esc(m.sub) + '</span>' : '') + '</div><button type="button" data-r86="pclose" aria-label="Close">✕</button></header><div class="r86-pb">' + body + '</div>' + (foot ? '<footer class="r86-pa">' + foot + '</footer>' : '') + '</aside>';
@@ -174,6 +209,7 @@
     var m = { title: txt(card, '.tk-title'), sub: txt(card, '.tk-ctx'), text: txt(card, '.tk-notes'), chipsHtml: qa(card, '.tk-chips>*').map(function (n) { return n.outerHTML; }).join(''), actions: [], groups: [] };
     if (chk) m.actions.push({ label: done ? 'Reopen' : 'Mark done', primary: true, run: function () { chk.click(); } });
     qa(card, '.tk-act>button, .tk-act>a').forEach(function (c) { var lab = c.textContent.trim(); if (!lab) return; var del = c.getAttribute('data-a') === 'del'; m.actions.push({ label: lab, danger: del, run: del ? function () { doDelete(card); } : function () { c.click(); } }); });
+    m.actions.push({ label: 'Duplicate', run: function () { duplicateTask(card); } });   // Round 88
     var sel = card.querySelector('.tk-act select'); if (sel) m.groups.push(groupFromSelect(sel, 'Move to'));
     return m;
   }
@@ -187,12 +223,13 @@
     rows.push(['Stage', d.stage || '']); rows.push(['Plan', [d.plan, d.billing].filter(Boolean).join(' · ')]); rows.push(['Price', d.price ? '$' + d.price + (d.mvr ? ' · MVR ' + d.mvr : '') : '']);
     rows.push(['Follow-up', meta.follow ? meta.follow + (meta.followNote ? ' – ' + meta.followNote : '') : '']); rows.push(['Renewal', R && R.renewal ? R.renewal : '']);
     rows.push(['HubSpot', href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">↗ Open the HubSpot deal</a>' : '', true]);
-    rows.push(['Last update', d.ts ? fmtTs(d.ts) : '']);
+    rows.push(['Last update', d.ts ? fmtTs(d.ts) : '']); if (d.since && ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') < 0) { var dn = Math.max(0, Math.floor((Date.now() - d.since) / 864e5)); rows.push(['In this stage', dn + ' day' + (dn === 1 ? '' : 's')]); }   // Round 88
     var notes = []; if (R) (R.notes || []).slice(-3).reverse().forEach(function (n) { notes.push([fmtTs(n.ts), n.text]); }); if (!notes.length && d.lastTxt) notes.push(['Latest entry', d.lastTxt]);
-    var m = { title: d.name || '(no deal name)', sub: [d.stage, d.plan].filter(Boolean).join(' · '), chipsHtml: chips, rows: rows, notes: notes, actions: [], groups: [] };
+    var m = { title: d.name || '(no deal name)', sub: [d.stage, d.plan].filter(Boolean).join(' · '), chipsHtml: chips, rows: rows, notes: notes, timeline: timelineFor(key), actions: [], groups: [] };
     m.actions.push({ label: 'Open full record', primary: true, run: function () { try { window.hubDeals.open(key); } catch (e) {} } });
     qa(card, '.rx-t').forEach(function (b) { var k = b.getAttribute('data-k'), s = b.getAttribute('data-s'); m.actions.push({ label: (k === 'wa' ? 'WhatsApp' : 'Email') + (s === 'y' ? ' ✓ sent' : s === 'n' ? ' ✗ unable' : ' – mark'), run: function () { b.click(); } }); });
     var ct = card.querySelector('.hc-tile'); if (ct) m.actions.push({ label: 'Log call', run: function () { ct.click(); } });
+    m.actions.push({ label: 'Copy summary', run: function () { copyText(summaryText(d, R), 'Deal summary copied'); } });   // Round 88
     var sel = card.querySelector('select.dl-mv'); if (sel) m.groups.push(groupFromSelect(sel, 'Move to stage'));
     return m;
   }
@@ -296,6 +333,7 @@
       if (w === 'dots') { var card = r.closest('.r86-hasdots'); if (card) openMenu(card, r); }
       else if (w === 'more') { var p = $('r86More'); if (p) { var on = !p.classList.contains('open'); p.classList.toggle('open', on); r.setAttribute('aria-expanded', on ? 'true' : 'false'); } }
       else if (w === 'pclose') closePanel();
+      else if (w === 'tlmore') { var tl = r.closest('.r86-tl'); if (tl) { tl.classList.add('open'); r.remove(); } }
       else if (w === 'tip') { var wr = r.closest('.tc-wrap'); if (wr) wr.classList.toggle('r86-tip-open'); }
       return;
     }

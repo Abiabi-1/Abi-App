@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.__r88e=[];(function(){function add(m){try{m=String(m||"").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,"[x]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[#]").slice(0,200);window.__r88e.push(new Date().toISOString().slice(11,19)+" "+m);if(window.__r88e.length>20)window.__r88e.shift();}catch(e){}}window.addEventListener("error",function(e){add((e&&e.message)||"error")});window.addEventListener("unhandledrejection",function(e){add("promise: "+(e&&e.reason&&e.reason.message||e&&e.reason||""))});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day End Report + Won Deals</title>
@@ -8,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="78aae8daaa98">
+<meta name="app-build" content="8df07f45b583">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -12770,6 +12771,18 @@ function installScrollNav(win, doc, getScroller) {
   // used by the Deals tab to put a deal's follow-up into Tasks (added, nothing existing changed)
   window.hubTasksAdd = function (t, remove) { var i = -1; S.tasks.forEach(function (x, k) { if (x.id === t.id) i = k; }); if (remove) { if (i >= 0 && !S.tasks[i].done) S.tasks.splice(i, 1); } else if (i < 0) S.tasks.push(Object.assign({ notes: '', due: '', time: '', remind: null, priority: 'normal', done: false, created: Date.now(), auto: false }, t)); else if (!S.tasks[i].done) Object.assign(S.tasks[i], t); save(); try { renderAll(); } catch (e) {} };
   function uid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // Round 88: repeating tasks – completing one creates the next (daily / weekly / monthly, from its due date, never in the past)
+  function repeatNext(t) {
+    var r = t && t.repeat; if (!/^(daily|weekly|monthly)$/.test(r || '')) return;
+    if (t.repSpawned && S.tasks.some(function (x) { return x.id === t.repSpawned; })) return;
+    var td = today(), d = new Date((t.due || td) + 'T12:00:00'), n = 0;
+    function step(dt) { if (r === 'daily') dt.setDate(dt.getDate() + 1); else if (r === 'weekly') dt.setDate(dt.getDate() + 7); else { var day = dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth() + 1); dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate())); } }
+    step(d); while (keyOfDate(d) < td && n++ < 800) step(d);
+    var nx = Object.assign({}, t, { id: uid(), done: false, created: Date.now(), due: keyOfDate(d), reminded: false }); delete nx.doneAt; delete nx.remindAt; delete nx.repSpawned;
+    try { if (typeof nx.remind === 'number') { nx.remindAt = remindTs(nx); } } catch (e) {}
+    S.tasks.push(nx); t.repSpawned = nx.id;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { return keyOfDate(new Date()); }
   function addDays(k, n) { var d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); d.setDate(d.getDate() + n); return keyOfDate(d); }
@@ -12896,7 +12909,7 @@ function installScrollNav(win, doc, getScroller) {
       var x = e.target.closest && e.target.closest('[data-r]'); if (!x) return;
       var r = x.dataset.r;
       if (r === 'snooze') { t.remindAt = Date.now() + 600000; t.reminded = false; save(); }
-      else if (r === 'done') { t.done = true; t.doneAt = Date.now(); save(); renderAll(); }
+      else if (r === 'done') { t.done = true; t.doneAt = Date.now(); repeatNext(t); save(); renderAll(); }
       else if (r === 'open') { F.folder = t.folder || ''; F.f = 'open'; window.hubShow('tasks'); }
       b.remove();
     });
@@ -13213,6 +13226,7 @@ function installScrollNav(win, doc, getScroller) {
     var rem = mk(doc, 'select');
     REMIND_OPTS.forEach(function (o2) { var op2 = mk(doc, 'option', '', o2[1]); op2.value = o2[0]; rem.append(op2); });
     rem.value = t && typeof t.remind === 'number' ? String(t.remind) : '';
+    var rep = mk(doc, 'select'); [['', 'Does not repeat'], ['daily', 'Every day'], ['weekly', 'Every week'], ['monthly', 'Every month']].forEach(function (o3) { var op3 = mk(doc, 'option', '', o3[1]); op3.value = o3[0]; rep.append(op3); }); rep.value = t ? (t.repeat || '') : '';   // Round 88
     card.append(head);
     field('Task', title).forEach(function (n) { card.append(n); });
     field('Notes', notes).forEach(function (n) { card.append(n); });
@@ -13235,6 +13249,7 @@ function installScrollNav(win, doc, getScroller) {
       ch.addEventListener('click', function () { tm.value = q[1]; if (q[1] && !due.value) due.value = today(); });
       tchips.append(ch);
     });
+    field('Repeat', rep).forEach(function (n) { card.append(n); }); card.append(mk(doc, 'div', 'fu-hint', 'When you complete a repeating task, the next one is created automatically.'));
     card.append(tchips, mk(doc, 'div', 'fu-hint', 'Reminders pop up in the app (and as a browser notification if you allow it) while this page is open.'));
     var foot = mk(doc, 'div', 'fu-foot'), cancel = mk(doc, 'button', 'fu-btn', 'Cancel'), ok = mk(doc, 'button', 'fu-btn p', t ? 'Save changes' : 'Add task');
     cancel.type = 'button'; ok.type = 'button'; cancel.addEventListener('click', closeModal);
@@ -13244,8 +13259,8 @@ function installScrollNav(win, doc, getScroller) {
       if ((tv || rv !== null) && !dv) dv = today();
       if (rv !== null && !tv) tv = '09:00';
       var task = t, before = t ? [t.due, t.time, t.remind].join('|') : '';
-      if (t) { t.title = v; t.notes = notes.value.trim(); t.due = dv; t.time = tv; t.remind = rv; t.priority = pri.value; if (t.folder) t.edited = true; }
-      else { task = { id: uid(), title: v, notes: notes.value.trim(), due: dv, time: tv, remind: rv, priority: pri.value, done: false, created: Date.now(), auto: false, src: srcOf(c) }; if (c.folder && c.folder !== FOLDER) task.folder = c.folder; S.tasks.push(task); }
+      if (t) { t.title = v; t.notes = notes.value.trim(); t.due = dv; t.time = tv; t.remind = rv; t.priority = pri.value; if (rep.value) t.repeat = rep.value; else delete t.repeat; if (t.folder) t.edited = true; }
+      else { task = { id: uid(), title: v, notes: notes.value.trim(), due: dv, time: tv, remind: rv, priority: pri.value, done: false, created: Date.now(), auto: false, src: srcOf(c) }; if (rep.value) task.repeat = rep.value; if (c.folder && c.folder !== FOLDER) task.folder = c.folder; S.tasks.push(task); }
       var late = false;
       if (!t || before !== [task.due, task.time, task.remind].join('|')) {
         task.remindAt = remindTs(task); task.reminded = false;
@@ -13379,6 +13394,7 @@ function installScrollNav(win, doc, getScroller) {
     var chips = [], src = t.src || {};
     if (t.done) chips.push('<span class="tk-chip ok">Done' + (t.doneAt ? ' · ' + esc(fmtKey(keyOfDate(new Date(t.doneAt)))) + (window.hubTime ? ', ' + esc(window.hubTime.t(t.doneAt)) : '') : '') + '</span>');
     else if (!(t.folder === FOLDER && !t.due) && (t.due || !t.folder)) chips.push('<span class="tk-chip' + (overdue(t) ? ' od' : '') + '">' + (overdue(t) ? 'Overdue · ' : 'Due · ') + esc(fmtDue(t.due)) + (t.due && t.time ? ' · ' + esc(fmtTime(t.time)) : '') + '</span>');
+    if (t.repeat) chips.push('<span class="tk-chip au" title="When you complete it, the next one is created">↻ ' + ({ daily: 'every day', weekly: 'every week', monthly: 'every month' }[t.repeat] || 'repeats') + '</span>');   // Round 88
     if (typeof t.remind === 'number' && !t.done && t.due) chips.push('<span class="tk-chip au">🔔 ' + esc(remindLabel(t.remind)) + (t.reminded ? ' · sent' : '') + '</span>');
     if (t.folder && t.folder !== FOLDER) { chips.unshift('<span class="tk-chip">' + esc(folderName(t.folder)) + '</span>'); }
     if (t.rule) chips.push('<span class="tk-chip au">Rule · ' + esc(t.ruleName || 'rule') + (t.phrase ? ' · “' + esc(t.phrase) + '”' : '') + '</span>');
@@ -13416,13 +13432,13 @@ function installScrollNav(win, doc, getScroller) {
     if (b === 'clear') { SEL = {}; return renderList(); }
     if (!L.length) return toast('Select tasks first');
     var BK = window.hubBulk; try { if (BK && BK.guard && b !== 'del') BK.guard('Bulk tasks: ' + b); } catch (e) {}
-    if (b === 'done') { L.forEach(function (t) { if (!t.done) { t.done = true; t.doneAt = Date.now(); } }); save(); renderAll(); return toast(L.length + ' completed'); }
+    if (b === 'done') { L.forEach(function (t) { if (!t.done) { t.done = true; t.doneAt = Date.now(); repeatNext(t); } }); save(); renderAll(); return toast(L.length + ' completed'); }
     if (b === 'reopen') { L.forEach(function (t) { t.done = false; delete t.doneAt; }); save(); renderAll(); return toast(L.length + ' reopened'); }
     if (b === 'due') return BK.form('Set due date for ' + L.length + ' task(s)', [{ k: 'due', label: 'Due date', type: 'date', value: today() }], function (v) { L.forEach(function (t) { t.due = v.due; t.edited = true; }); save(); renderAll(); toast('Due date set for ' + L.length); }, 'Apply');
     if (b === 'pri') return BK.form('Priority for ' + L.length + ' task(s)', [{ k: 'p', label: 'Priority', type: 'select', opts: [['high', 'High'], ['normal', 'Normal'], ['low', 'Low']], value: 'normal' }], function (v) { L.forEach(function (t) { t.priority = v.p; t.edited = true; }); save(); renderAll(); toast('Priority updated'); }, 'Apply');
     if (b === 'move') return BK.form('Move ' + L.length + ' task(s)', [{ k: 'f', label: 'Folder', type: 'select', opts: [['__all', 'All tasks']].concat(customFolders().map(function (f) { return [f.id, f.name]; })), value: '__all' }], function (v) { L.forEach(function (t) { t.folder = v.f === '__all' ? '' : v.f; t.edited = true; }); save(); renderAll(); toast('Moved ' + L.length); }, 'Move');
     if (b === 'clone') return BK.form('Follow-up task for each of ' + L.length, [{ k: 'title', label: 'Task title', value: 'Follow up' }, { k: 'due', label: 'Due date', type: 'date', value: today() }], function (v) { L.forEach(function (t) { S.tasks.push({ id: uid(), title: v.title || 'Follow up', notes: 'Follow-up of: ' + t.title, due: v.due, time: '', remind: null, priority: t.priority || 'normal', done: false, created: Date.now(), auto: false, src: t.src, folder: t.folder }); }); save(); renderAll(); toast(L.length + ' follow-up task(s) created'); }, 'Create');
-    if (b === 'del') { if (armed !== '__bulk') { armed = '__bulk'; clearTimeout(armT); armT = setTimeout(function () { armed = null; }, 3500); return toast('Press Delete again to remove ' + L.length + ' task(s)'); } armed = null; try { BK.guard('Bulk delete tasks'); } catch (e) {} L.forEach(function (t) { if (t.nrSig) S.seen[t.nrSig] = 1; }); S.tasks = S.tasks.filter(function (t) { return !SEL[t.id]; }); SEL = {}; save(); renderAll(); return toast(L.length + ' deleted'); }
+    if (b === 'del') { if (armed !== '__bulk') { armed = '__bulk'; clearTimeout(armT); armT = setTimeout(function () { armed = null; }, 3500); return toast('Press Delete again to remove ' + L.length + ' task(s)'); } armed = null; try { BK.guard('Bulk delete tasks'); } catch (e) {} L.forEach(function (t) { if (t.nrSig) S.seen[t.nrSig] = 1; try { window.hubTools.trash('task', JSON.parse(JSON.stringify(t)), 'Tasks'); } catch (e) {} }); S.tasks = S.tasks.filter(function (t) { return !SEL[t.id]; }); SEL = {}; save(); renderAll(); return toast(L.length + ' deleted'); }
   }
   function renderList() {
     var box = $('tkList'); if (!box) return;
@@ -13503,11 +13519,11 @@ function installScrollNav(win, doc, getScroller) {
     if (a === 'bk') return bulkAct(b.dataset.b);
     if (a === 'sel' && card) { if (b.checked) SEL[card.dataset.id] = 1; else delete SEL[card.dataset.id]; card.classList.toggle('bk-picked', b.checked); var bb = $('tkBulk'); if (bb) bb.querySelector('b').textContent = Object.keys(SEL).length + ' selected'; return; }
     if (!t) return;
-    if (a === 'toggle') { t.done = !t.done; if (t.done) t.doneAt = Date.now(); else delete t.doneAt; save(); renderAll(); }
+    if (a === 'toggle') { t.done = !t.done; if (t.done) { t.doneAt = Date.now(); repeatNext(t); } else delete t.doneAt; save(); renderAll(); }
     else if (a === 'edit') openModal(document, { task: t });
     else if (a === 'goto') jump(t.src, t.sig);
     else if (a === 'del') {
-      if (armed === t.id) { clearTimeout(armT); armed = null; if (t.nrSig) S.seen[t.nrSig] = 1; S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); save(); renderAll(); }
+      if (armed === t.id) { clearTimeout(armT); armed = null; if (t.nrSig) S.seen[t.nrSig] = 1; try { window.hubTools.trash('task', JSON.parse(JSON.stringify(t)), 'Tasks'); } catch (e) {} S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); save(); renderAll(); }   // Round 88: deleted tasks go to the Trash (30 days) so they can be restored
       else { armed = t.id; clearTimeout(armT); armT = setTimeout(function () { armed = null; renderList(); }, 3500); renderList(); }
     }
   }
@@ -14699,6 +14715,9 @@ function installScrollNav(win, doc, getScroller) {
       if (bs) d.stage = bs;
       if (pl) { d.pipeline = pl.pipeline; if (pl.pipeline !== 'sales' || !pl.ts || pl.ts >= best) d.stage = pl.stage; }
       if (!d.stage) d.stage = '';
+      // Round 88: how long the deal has been in its current stage (days in stage badge, timeline, panel)
+      (function () { var es = (d.entries || []).slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), cur = '', since = d.first || 0; es.forEach(function (e) { if (e.stage && e.stage !== cur) { cur = e.stage; since = e.ts || since; } });
+        d.since = (pl && pl.stage === d.stage && pl.ts) ? pl.ts : (cur === d.stage ? since : (d.ts || since)); })();
     });
     return { list: list, D: D };
   }
@@ -14737,10 +14756,13 @@ function installScrollNav(win, doc, getScroller) {
   // ---------- list / board ----------
   function allTags(list) { var m = {}; list.forEach(function (d) { (d.tags || []).forEach(function (t) { m[t] = 1; }); }); return Object.keys(m).sort(); }
   function planTxt(d) { return d.plan ? d.plan + (d.billing && d.plan !== 'Free' ? ' (' + d.billing + ')' : '') : ''; }
+  // Round 88: "12 d" = days in the current stage; glows when longer than the stuck limit (Settings: stuck days, default 7). Not shown for closed stages.
+  function stuckLimit() { var n = 7; try { n = +JSON.parse(localStorage.getItem('hub_stuck_days')) || 7; } catch (e) {} return n; }
+  function ageH(d) { if (!d.since || ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') >= 0) return ''; var n = Math.max(0, Math.floor((Date.now() - d.since) / 864e5)); return '<span class="dl-age' + (n >= stuckLimit() ? ' slow' : '') + '" title="In this stage for ' + n + ' day' + (n === 1 ? '' : 's') + '">' + n + ' d</span>'; }
   function cardH(d) {
     var t = ticketsOf(d), open = t.filter(function (x) { return !x.closed; }).length, cs = 0;
     var P0 = pipeOf(load(), V.pid), ren = renewalOf(d);
-    return '<div class="cm-pc" draggable="true" data-a="open" data-key="' + esc(d.key) + '"><b>' + esc(d.name || '(no deal name)') + '</b>' + (window.hubCalls ? window.hubCalls.pill(d) : '') + '<div class="dl-cr">' + reachH(d) + '</div><div class="cm-pcm">' + (planTxt(d) ? '<span class="tc-cat">' + esc(planTxt(d)) + '</span> ' : '') + (d.price ? '<span class="tc-cat">$' + esc(d.price) + '</span> ' : '') + (cs ? '<span class="tc-cat">' + cs + ' contact' + (cs > 1 ? 's' : '') + '</span> ' : '') + (open ? '<span class="tc-due od">' + open + ' open ticket' + (open > 1 ? 's' : '') + '</span> ' : '') + (d.tags || []).map(function (t) { return '<span class="tc-cat">#' + esc(t) + '</span> '; }).join('') + ((d.meta || {}).follow ? '<span class="tc-due">⏰ ' + esc(d.meta.follow) + '</span> ' : '') + (ren ? '<span class="tc-cat">↻ ' + esc(ren) + '</span>' : '') + '</div><select class="dl-mv" data-a="mv" data-key="' + esc(d.key) + '"><option value="">Move to…</option>' + P0.stages.filter(function (x) { return x !== d.stage; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
+    return '<div class="cm-pc" draggable="true" data-a="open" data-key="' + esc(d.key) + '"><b>' + esc(d.name || '(no deal name)') + '</b>' + ageH(d) + (window.hubCalls ? window.hubCalls.pill(d) : '') + '<div class="dl-cr">' + reachH(d) + '</div><div class="cm-pcm">' + (planTxt(d) ? '<span class="tc-cat">' + esc(planTxt(d)) + '</span> ' : '') + (d.price ? '<span class="tc-cat">$' + esc(d.price) + '</span> ' : '') + (cs ? '<span class="tc-cat">' + cs + ' contact' + (cs > 1 ? 's' : '') + '</span> ' : '') + (open ? '<span class="tc-due od">' + open + ' open ticket' + (open > 1 ? 's' : '') + '</span> ' : '') + (d.tags || []).map(function (t) { return '<span class="tc-cat">#' + esc(t) + '</span> '; }).join('') + ((d.meta || {}).follow ? '<span class="tc-due">⏰ ' + esc(d.meta.follow) + '</span> ' : '') + (ren ? '<span class="tc-cat">↻ ' + esc(ren) + '</span>' : '') + '</div><select class="dl-mv" data-a="mv" data-key="' + esc(d.key) + '"><option value="">Move to…</option>' + P0.stages.filter(function (x) { return x !== d.stage; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
   }
   function ordD(arr, sec) { var o = window.hubCalls && window.hubCalls.ORD.mode(sec); return o && o.m ? window.hubCalls.ORD.sort(arr, sec) : arr.sort(function (a, b) { return b.ts - a.ts; }); }
   function render() {
@@ -16197,13 +16219,15 @@ function installScrollNav(win, doc, getScroller) {
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function digits(x) { return String(x || '').replace(/\D/g, ''); }
-  var DAY = 864e5, KIND = { deal: 'Deal', ticket: 'Ticket', lost: 'Lost deal' };
+  var DAY = 864e5, KIND = { deal: 'Deal', ticket: 'Ticket', lost: 'Lost deal', task: 'Task' };
   function fmt(ts) { return new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function logAdd(D, txt) { D.log.unshift({ ts: Date.now(), txt: txt }); if (D.log.length > 500) D.log.length = 500; }
   function purge(D) { var cut = Date.now() - 30 * DAY; D.trash = D.trash.filter(function (t) { return t.ts > cut; }); }
   var API = {
-    trash: function (kind, item, src) { if (!item) return; var D = load(); purge(D); D.trash.unshift({ id: uid('x'), kind: kind, src: src || '', item: item, ts: Date.now(), label: item.name || item.deal || item.subject || item.number || '' }); logAdd(D, 'Deleted ' + (KIND[kind] || kind) + ': ' + (item.name || item.deal || item.subject || item.number || '') + (src ? ' (' + src + ')' : '')); save(D); },
+    trash: function (kind, item, src) { if (!item) return; var D = load(); purge(D); D.trash.unshift({ id: uid('x'), kind: kind, src: src || '', item: item, ts: Date.now(), label: item.name || item.deal || item.subject || item.title || item.number || '' }); logAdd(D, 'Deleted ' + (KIND[kind] || kind) + ': ' + (item.name || item.deal || item.subject || item.title || item.number || '') + (src ? ' (' + src + ')' : '')); save(D); },
     log: function (txt) { var D = load(); logAdd(D, txt); save(D); },
+    list: function () { var D = load(); purge(D); return D.trash.slice(); },   // Round 88: Settings → Recently deleted
+    restoreId: function (id) { var D = load(), t = D.trash.filter(function (x) { return x.id === id; })[0]; if (!t) return false; restore(t); D.trash = D.trash.filter(function (x) { return x !== t; }); logAdd(D, 'Restored ' + (KIND[t.kind] || t.kind) + ': ' + (t.label || '')); save(D); return true; },
     templates: function () { return load().templates; },
     cats: function () { return load().tcats; },
     fill: function (text, v) { return String(text).replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null && v[k] !== '' ? v[k] : m; }); }
@@ -16223,21 +16247,23 @@ function installScrollNav(win, doc, getScroller) {
   function dayDeals() { var out = []; try { eachTask(readDays(), function (t, k, hk) { out.push({ name: t.deal, number: t.number, notes: t.notes, stage: t.stage, day: k }); }); } catch (e) {} return out; }
   function gather() {
     var rows = [];
-    try { window.hubDeals.deals().list.forEach(function (d) { rows.push({ sec: 'Deals', title: d.name || d.numbers[0] || '(no name)', sub: [d.numbers[0], d.stage, d.plan].filter(Boolean).join(' · '), hay: [d.name, d.numbers.join(' '), d.email, d.entries.map(function (e) { return e.notes; }).join(' '), (d.tags || []).join(' ')].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { window.hubDeals.open(d.key); }, 250); } }); }); } catch (e) {}
-    try { ((JSON.parse(localStorage.getItem('tickets_v1')) || {}).tickets || []).forEach(function (t) { rows.push({ sec: 'Tickets', title: '#' + t.no + ' ' + t.subject, sub: [t.closed ? 'closed' : 'open'].filter(Boolean).join(' · '), hay: [t.subject, t.desc, t.contact, t.number, t.deal, (t.notes || []).map(function (n) { return n.text; }).join(' ')].join(' '), go: function () { window.hubShow('tickets'); } }); }); } catch (e) {}
-    try { ((JSON.parse(localStorage.getItem('followTasks_v1')) || {}).tasks || []).forEach(function (t) { rows.push({ sec: 'Tasks', title: t.title, sub: t.due || '', hay: [t.title, t.notes].join(' '), go: function () { window.hubShow('tasks'); } }); }); } catch (e) {}
+    try { window.hubDeals.deals().list.forEach(function (d) { rows.push({ sec: 'Deals', stage: d.stage || '', plan: d.plan || '', od: !!(d.meta && d.meta.follow && d.meta.follow < L.today() && ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') < 0), title: d.name || d.numbers[0] || '(no name)', sub: [d.numbers[0], d.stage, d.plan].filter(Boolean).join(' · '), hay: [d.name, d.numbers.join(' '), d.email, d.entries.map(function (e) { return e.notes; }).join(' '), (d.tags || []).join(' ')].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { window.hubDeals.open(d.key); }, 250); } }); }); } catch (e) {}
+    try { ((JSON.parse(localStorage.getItem('tickets_v1')) || {}).tickets || []).forEach(function (t) { rows.push({ sec: 'Tickets', od: !!(!t.closed && t.due && t.due < L.today()), title: '#' + t.no + ' ' + t.subject, sub: [t.closed ? 'closed' : 'open'].filter(Boolean).join(' · '), hay: [t.subject, t.desc, t.contact, t.number, t.deal, (t.notes || []).map(function (n) { return n.text; }).join(' ')].join(' '), go: function () { window.hubShow('tickets'); } }); }); } catch (e) {}
+    try { ((JSON.parse(localStorage.getItem('followTasks_v1')) || {}).tasks || []).forEach(function (t) { rows.push({ sec: 'Tasks', od: !!(!t.done && t.due && t.due < L.today()), title: t.title, sub: t.due || '', hay: [t.title, t.notes].join(' '), go: function () { window.hubShow('tasks'); } }); }); } catch (e) {}
     try { window.hubLost.entries().list.forEach(function (e) { rows.push({ sec: 'Lost Deals', title: e.deal || '(no name)', sub: [e.reason].filter(Boolean).join(' · '), hay: [e.deal, e.number, e.notes, e.reason].join(' '), go: function () { window.hubShow('lost'); } }); }); } catch (e) {}
     var seen = {}; dayDeals().forEach(function (d) { if (!d.notes) return; var k = d.day + '|' + d.name + '|' + d.notes; if (seen[k]) return; seen[k] = 1; rows.push({ sec: 'Day End notes', title: d.name || '(no name)', sub: d.day + (d.stage ? ' · ' + d.stage : ''), hay: [d.name, d.number, d.notes].join(' '), go: function () { window.hubShow('day'); } }); });
     try { var H = window.hubHR && window.hubHR.state(), NM = { expenses: 'HR · Expenses', goals: 'HR · Goals', reviews: 'HR · Reviews', learning: 'HR · Learning', docs: 'HR · Documents', directory: 'HR · People', announce: 'HR · Announcements', requests: 'HR · Requests', hiring: 'HR · Hiring', policies: 'HR · Policies', leave: 'HR · Leave' }, TT = { expenses: 'desc', goals: 'title', reviews: 'topic', learning: 'title', docs: 'title', directory: 'name', announce: 'title', requests: 'subject', hiring: 'name', policies: 'title', leave: 'type' }; Object.keys(NM).forEach(function (c) { ((H.col || {})[c] || []).forEach(function (r) { rows.push({ sec: NM[c], title: r[TT[c]] || '(untitled)', sub: [r.date || r.due || r.expires || r.from, r.status || r.stage || r.kind].filter(Boolean).join(' · '), hay: JSON.stringify(r), go: function () { window.hubHR.open({ expenses: 'exp', goals: 'goals', reviews: 'rev', learning: 'learn', docs: 'docs', directory: 'dir', announce: 'ann', requests: 'req', hiring: 'hire', policies: 'pol', leave: 'leave' }[c]); } }); }); }); } catch (e) {}
     return rows;
   }
   window.hubSearch = { open: function () {
-    var rows = gather(), o = panel('Search', '<input id="gsQ" placeholder="Search deals, tickets, tasks, notes" autocomplete="off" style="width:100%"><div id="gsR" style="max-height:60vh;overflow:auto;margin-top:8px"></div>', null, true);
+    var rows = gather(), o = panel('Search', '<input id="gsQ" placeholder="Search deals, tickets, tasks, notes  ·  type > for actions" autocomplete="off" style="width:100%"><div id="gsR" style="max-height:60vh;overflow:auto;margin-top:8px"></div>', null, true);
     var q = o.querySelector('#gsQ'), R = o.querySelector('#gsR'), shown = [];
     function run() {
-      var t = q.value.trim().toLowerCase(), dg = t.replace(/\D/g, ''); shown = [];
-      if (t.length < 2) { var rc = ''; try { rc = window.hubR86 ? window.hubR86.recentHtml() : ''; } catch (e) {} R.innerHTML = rc || '<div class="tc-note">Type at least 2 letters or 3 digits.</div>'; return; }   /* Round 86: recent items first */
-      rows.forEach(function (r) { if (r.hay.toLowerCase().indexOf(t) >= 0 || (dg.length >= 3 && digits(r.hay).indexOf(dg) >= 0)) shown.push(r); });
+      var raw = q.value, P = null; try { P = window.hubR88b ? window.hubR88b.parseQuery(raw) : null; } catch (e) {}   // Round 88: in:… stage:… plan:… overdue and > commands
+      if (raw.charAt(0) === '>') { try { R.innerHTML = window.hubR88b.cmdHtml(raw.slice(1)); } catch (e) { R.innerHTML = ''; } shown = []; return; }
+      var t = (P ? P.text : raw).trim().toLowerCase(), dg = t.replace(/\D/g, ''); shown = [];
+      if (t.length < 2 && !(P && P.any)) { var rc = ''; try { rc = window.hubR86 ? window.hubR86.recentHtml() : ''; } catch (e) {} R.innerHTML = rc || '<div class="tc-note">Type at least 2 letters or 3 digits.</div>'; return; }   /* Round 86: recent items first */
+      rows.forEach(function (r) { if (P && P.any && !window.hubR88b.matchRow(P, r)) return; if (!t || r.hay.toLowerCase().indexOf(t) >= 0 || (dg.length >= 3 && digits(r.hay).indexOf(dg) >= 0)) shown.push(r); });
       var by = {}; shown.slice(0, 80).forEach(function (r) { (by[r.sec] = by[r.sec] || []).push(r); });
       R.innerHTML = shown.length ? '<div class="gs-chips">' + Object.keys(by).map(function (k) { return '<button type="button" data-gj="' + esc(k) + '">' + esc(k) + ' ' + by[k].length + '</button>'; }).join('') + '</div>' + Object.keys(by).map(function (k) { return '<div class="tc-note gs-g" data-g="' + esc(k) + '" style="margin-top:8px"><b>' + esc(k) + '</b> (' + by[k].length + ')</div>' + by[k].map(function (r) { return '<div class="dl-li gs-r" data-i="' + shown.indexOf(r) + '" style="cursor:pointer"><b>' + esc(r.title) + '</b><i>' + esc(r.sub) + '</i></div>'; }).join(''); }).join('') : '<div class="tc-note">Nothing found.</div>';
     }
@@ -16269,6 +16295,7 @@ function installScrollNav(win, doc, getScroller) {
     var it = t.item;
     if (t.kind === 'deal') { var D = null; try { D = JSON.parse(localStorage.getItem('deals_v1')); } catch (e) {} D = D || {}; D.manual = D.manual || []; if (!D.manual.some(function (m) { return m.id === it.id; })) D.manual.push(it); localStorage.setItem('deals_v1', JSON.stringify(D)); if (window.hubDeals) window.hubDeals.render(); }
     else if (t.kind === 'ticket') { if (window.hubTickets && window.hubTickets.restore) window.hubTickets.restore(it); }
+    else if (t.kind === 'task') { var Tk = null; try { Tk = JSON.parse(localStorage.getItem('followTasks_v1')); } catch (e) {} Tk = Tk && typeof Tk === 'object' ? Tk : {}; Tk.tasks = Array.isArray(Tk.tasks) ? Tk.tasks : []; if (!Tk.tasks.some(function (m) { return m.id === it.id; })) Tk.tasks.push(it); localStorage.setItem('followTasks_v1', JSON.stringify(Tk)); try { window.dispatchEvent(new StorageEvent('storage', { key: 'followTasks_v1', newValue: localStorage.getItem('followTasks_v1'), storageArea: window.localStorage })); } catch (e) {} try { window.hubShow(window.current || 'tasks'); } catch (e) {} }   // Round 88
     else if (t.kind === 'lost') { var Lx = null; try { Lx = JSON.parse(localStorage.getItem('lostDeals_v1')); } catch (e) {} Lx = Lx || { v: 1, manual: [], meta: {}, reasons: [] }; Lx.manual = Lx.manual || []; if (!Lx.manual.some(function (m) { return m.id === it.id; })) Lx.manual.push(it); localStorage.setItem('lostDeals_v1', JSON.stringify(Lx)); if (window.hubLost) window.hubLost.render(); }
   }
   function showTrash(tab) {
@@ -24109,7 +24136,7 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
     function act(a, b) { var n = 0, k = a; while (k <= b) { if (S.P[k] && S.P[k].entries) n++; k = add(k, 1); } return n; }
     var a = sum(mon, t), b = sum(lmon, lsun); var sm = jg('hub_r86_sent_v1', {}) || {}; function sent(x, y) { var n = 0, k = x; while (k <= y) { if (sm[k]) n++; k = add(k, 1); } return n; }
     var rows = [['Won deals', a.won, b.won], ['Tickets closed', closed(mon, t), closed(lmon, lsun)], ['Day End entries', a.entries, b.entries], ['Days with entries', act(mon, t), act(lmon, lsun)], ['Tasks done', a.done, b.done], ['Day End sent', sent(mon, t), sent(lmon, lsun)]];
-    return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
+    return '<div class="r83-wk"><div class="r83-wkh"><b>This week</b><span>' + esc(nice(mon)) + ' – today, compared with last week</span><button type="button" class="r83-link" data-r88b="report">Copy report</button><button type="button" class="r83-link" data-r83="today">Open Today ›</button></div><div class="r83-wkg">' +
       rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div></div>';
   }
   var painting = false;
@@ -24181,18 +24208,30 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
   hook(document);
   function hookFrames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = $(id); if (f && f.contentDocument) hook(f.contentDocument); if (f && !f.__r83l) { f.__r83l = 1; f.addEventListener('load', function () { try { hook(f.contentDocument); } catch (e) {} }); } } catch (e) {} }); }
   setTimeout(hookFrames, 1500); setTimeout(hookFrames, 6000);
+  // Round 88: the last 10 undoable actions of this session (Settings → Undo history). Only the keys an action changed are kept, and only while they are small.
+  var HIST = [];
+  function restoreKeys(before, keys, after) {
+    var skip = keys.filter(function (k) { return lg(k) !== after[k]; }), ok = keys.filter(function (k) { return skip.indexOf(k) < 0; });
+    ok.forEach(function (k) { if (before[k] == null) { try { localStorage.removeItem(k); } catch (e) {} } else ls(k, before[k]); try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: before[k], storageArea: window.localStorage })); } catch (e) {} });
+    var fr = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' }; ok.forEach(function (k) { var id = fr[k]; if (id) { try { $(id).contentWindow.location.reload(); } catch (e) {} } });
+    try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (e) {}
+    return { skipped: skip.length, restored: ok.length };
+  }
+  function pushHist(label, s, keys, after) {
+    var before = {}, aft = {}, size = 0; keys.forEach(function (k) { before[k] = s.v[k]; aft[k] = after[k]; size += String(s.v[k] || '').length + String(after[k] || '').length; });
+    HIST.unshift({ id: 'h' + Date.now().toString(36), label: label, at: Date.now(), keys: keys.slice(), before: size > 3e6 ? null : before, after: size > 3e6 ? null : aft, undone: false }); if (HIST.length > 10) HIST.length = 10;
+  }
   function showUndo(s, keys) {
     var old = $('r83Undo'); if (old) old.remove(); clearTimeout(undoT);
     var after = {}; keys.forEach(function (k) { after[k] = lg(k); });   // what the delete left; Undo only puts back a key nobody (e.g. a sync update) has changed since
+    var label = s.label || (s.kind === 'del' ? 'Deleted.' : 'Change made.'); pushHist(label, s, keys, after); var hid = HIST[0] && HIST[0].id;
     var b = document.createElement('div'); b.id = 'r83Undo'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
-    b.innerHTML = '<span>' + (s.label || (s.kind === 'del' ? 'Deleted.' : 'Change made.')) + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
+    b.innerHTML = '<span>' + label + '</span><button type="button" class="r83-undo">Undo</button><i class="r83-tm"></i>';
     document.body.appendChild(b);
     b.querySelector('button').addEventListener('click', function () {
-      var skip = keys.filter(function (k) { return lg(k) !== after[k]; }); keys = keys.filter(function (k) { return skip.indexOf(k) < 0; });
-      keys.forEach(function (k) { if (s.v[k] == null) { try { localStorage.removeItem(k); } catch (e) {} } else ls(k, s.v[k]); try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: s.v[k], storageArea: window.localStorage })); } catch (e) {} });
-      var fr = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' }; keys.forEach(function (k) { var id = fr[k]; if (id) { try { $(id).contentWindow.location.reload(); } catch (e) {} } });
-      try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (e) {}
-      b.remove(); toast(skip.length ? 'Could not undo: the data changed again (for example a sync update) – nothing was overwritten' : 'Undone');
+      var r = restoreKeys(s.v, keys, after); keys = keys.filter(function (k) { return lg(k) === s.v[k] || true; });
+      var h = HIST.filter(function (x) { return x.id === hid; })[0]; if (h && !r.skipped) h.undone = true;
+      b.remove(); toast(r.skipped ? 'Could not undo: the data changed again (for example a sync update) – nothing was overwritten' : 'Undone');
     });
     undoT = setTimeout(function () { b.remove(); }, 10000);
   }
@@ -24205,7 +24244,7 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
   var prev = window.hubShow; if (typeof prev === 'function') window.hubShow = function (w) { var r = prev.apply(this, arguments); if (w === 'dashboard') soon(); return r; };
   setTimeout(function () { tagAdds(); paint(); }, 800);
   window.hubToday = { stats: stats, perDay: perDay, paint: paint };
-  window.hubUndo = { snap: take, show: function (label, v) { var ch = changed(v); if (ch.length) { showUndo({ kind: 'x', label: label, v: v }, ch); try { window.hubExtras.buzz(8); } catch (e) {} } } };   // Round 86: other features can offer Undo too
+  window.hubUndo = { history: function () { return HIST.map(function (h) { return { id: h.id, label: h.label, at: h.at, undone: h.undone, canUndo: !!h.before && !h.undone }; }); }, undoId: function (id) { var h = HIST.filter(function (x) { return x.id === id; })[0]; if (!h || !h.before || h.undone) return { ok: false, msg: 'Nothing to undo' }; var r = restoreKeys(h.before, h.keys, h.after); if (!r.skipped) h.undone = true; return { ok: !r.skipped, msg: r.skipped ? 'The data changed again since – nothing was overwritten' : 'Undone' }; }, snap: take, show: function (label, v) { var ch = changed(v); if (ch.length) { showUndo({ kind: 'x', label: label, v: v }, ch); try { window.hubExtras.buzz(8); } catch (e) {} } } };   // Round 86: other features can offer Undo too
 })();
 </script>
 <style id="hubR85">/* ===== Round 85: one design everywhere – the top nav bar's glow is the baseline (see FEATURES_V85_DESIGN_UNIFY.md) ===== */
@@ -24497,7 +24536,7 @@ html[data-theme=light] #tasksView .tk-g::before{background:rgb(var(--r85-s60));b
   function targetCheck() {
     if (!window.hubToday) return; var t = today(); if (lg('hub_r85_tgt') === t) return;
     var g = Object.assign({ day: 30 }, jg('hub_goals_v1', {})).day || 30, P = window.hubToday.perDay(), n = (P[t] && P[t].entries) || 0; if (n < g) return;
-    ls('hub_r85_tgt', t); try { window.hubExtras.buzz([30, 40, 30]); } catch (e) {} var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    ls('hub_r85_tgt', t); try { window.hubExtras.buzz([30, 40, 30]); } catch (e) {} try { window.hubR88b.confetti(); } catch (e) {} var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
     b.innerHTML = '<span><b>Target reached!</b> ' + n + ' entries today. Every extra one is a bonus.</span><button type="button">Nice</button><i class="r83-tm"></i>';
     D.body.appendChild(b); b.querySelector('button').onclick = function () { b.remove(); }; setTimeout(function () { b.remove(); }, 8000);
   }
@@ -24847,7 +24886,8 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
   // quick add: "call Cafe tomorrow high" / "email Cafe 2 on fri at 3pm low"
   var WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
   function parseQuick(s) {
-    var t = ' ' + String(s).trim() + ' ', due = '', time = '', pri = 'normal';
+    var t = ' ' + String(s).trim() + ' ', due = '', time = '', pri = 'normal', rep = '';
+    t = t.replace(/\s(?:every\s+day|daily)(?=\s|$)/i, function () { rep = 'daily'; return ' '; }).replace(/\s(?:every\s+week|weekly)(?=\s|$)/i, function () { rep = 'weekly'; return ' '; }).replace(/\s(?:every\s+month|monthly)(?=\s|$)/i, function () { rep = 'monthly'; return ' '; });   // Round 88: repeat words
     t = t.replace(/\s(?:high|urgent|important|!!)(?=\s|$)/ig, function () { pri = 'high'; return ' '; }).replace(/\s(?:low)(?=\s|$)/ig, function () { pri = 'low'; return ' '; });
     t = t.replace(/\s(?:at|@)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?=\s|$)/i, function (m, h, mi, ap) { h = +h; if (ap) { ap = ap.toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; } if (h > 23) return m; time = pad(h) + ':' + pad(+(mi || 0)); return ' '; });
     t = t.replace(/\s(?:on\s+)?(today|tomorrow|tmrw|next week|in\s+(\d{1,2})\s+days?|(?:next\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*)(?=\s|$)/i, function (m, w, n, wd) {
@@ -24858,14 +24898,15 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
       return ' ';
     });
     if (time && !due) due = today();
-    return { title: t.replace(/\s+/g, ' ').trim(), due: due, time: time, pri: pri };
+    if (rep && !due) due = today();
+    return { title: t.replace(/\s+/g, ' ').trim(), due: due, time: time, pri: pri, rep: rep };
   }
   function quickAdd(text) {
     var p = parseQuick(text); if (!p.title) return false;
     var title = p.title; try { if (window.hubPrivacy && window.hubPrivacy.cleanText) title = window.hubPrivacy.cleanText(title); } catch (e) {}   // privacy: no phone numbers / e-mails
     var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    window.hubTasksAdd({ id: id, title: title, notes: '', due: p.due, time: p.time, remind: null, priority: p.pri, done: false, created: Date.now(), auto: false });
-    toast('Task added' + (p.due ? ' · due ' + p.due : '')); buzz(10); return true;
+    var nt = { id: id, title: title, notes: '', due: p.due, time: p.time, remind: null, priority: p.pri, done: false, created: Date.now(), auto: false }; if (p.rep) nt.repeat = p.rep; window.hubTasksAdd(nt);
+    toast('Task added' + (p.due ? ' · due ' + p.due : '') + (p.rep ? ' · repeats ' + p.rep : '')); buzz(10); return true;
   }
 
   // =============================================================== tap the circle to complete (5)
@@ -24909,6 +24950,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     var k = kindOf(card), items = [];
     items.push({ label: 'Open details', run: function () { openPanel(card); } });
     if (card.classList.contains('tk-card')) { var chk = card.querySelector('.tk-chk'); if (chk) items.push({ label: card.classList.contains('done') ? 'Reopen' : 'Mark done', run: function () { chk.click(); } }); }
+    if (card.classList.contains('tk-card')) { items.push({ label: 'Duplicate', run: function () { duplicateTask(card); } }); if (!card.classList.contains('done')) items.push({ label: 'Focus mode from here', run: function () { try { window.hubR88.focus(card.getAttribute('data-id')); } catch (e) {} } }); }   // Round 88
     (k ? k.ctl(card) : []).forEach(function (c) {
       if (c.tagName === 'SELECT') { var g = groupFromSelect(c, /stage/i.test(c.getAttribute('aria-label') || '') || c.classList.contains('dl-mv') ? 'Move to stage' : 'Move to'); if (g.options.length) items.push(g); }
       else { var lab = c.textContent.trim(); if (!lab) return; var del = c.getAttribute('data-a') === 'del'; items.push({ label: lab, danger: del, confirm: del, run: del ? function () { doDelete(card); } : function () { c.click(); } }); }
@@ -24940,6 +24982,37 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     var first = m.querySelector('button'); if (first && !COARSE) first.focus({ preventScroll: true });
   }
 
+  // =============================================================== Round 88: duplicate task, deal timeline, copy deal summary
+  function duplicateTask(card) {
+    var id = card.getAttribute('data-id'), t = ((jg('followTasks_v1', {}) || {}).tasks || []).filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    var c = JSON.parse(JSON.stringify(t)); c.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); c.done = false; c.created = Date.now(); c.reminded = false;
+    ['doneAt', 'repSpawned', 'remindAt', 'auto', 'match', 'sig', 'nrSig', 'rule', 'ruleName', 'phrase', 'resolved', 'edited'].forEach(function (k) { delete c[k]; }); if (t.auto || t.nrSig) delete c.folder;
+    window.hubTasksAdd(c); buzz(10);
+    setTimeout(function () { var n = D.querySelector('#tasksView .tk-card[data-id="' + aq(c.id) + '"]'); if (n) { n.scrollIntoView({ block: 'center' }); n.classList.add('r88-new'); setTimeout(function () { n.classList.remove('r88-new'); }, 2200); } toast('Task duplicated'); }, 350);
+  }
+  var TLI = { stage: '➜', note: '✎', call: '☎', whatsapp: '💬', ticket: '🎫', upd: '•' };
+  function timelineFor(key) {
+    var out = [], R = null, M = null; try { R = window.hubDeals.rec(key); } catch (e) {} try { M = window.hubRecord.model('d', key); } catch (e) {} if (!R) return out;
+    var es = (R.d.entries || []).slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), prev = '';
+    es.forEach(function (e) { if (e.stage && e.stage !== prev) { out.push({ ts: e.ts, k: 'stage', t: (prev ? 'Moved to ' : 'Started at ') + e.stage, x: e.notes || '' }); prev = e.stage; } else if (e.notes) out.push({ ts: e.ts, k: 'upd', t: 'Update', x: e.notes }); });
+    (R.notes || []).forEach(function (n) { out.push({ ts: n.ts, k: 'note', t: 'Note', x: n.text }); });
+    if (M) (M.tl || []).forEach(function (x) { if (x.k === 'call' || x.k === 'whatsapp' || x.k === 'ticket') out.push({ ts: x.ts, k: x.k, t: x.title || x.k, x: x.text || '' }); });
+    return out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 80);
+  }
+  function summaryText(d, R) {
+    var L = [(d.name || '(no deal name)') + ' – ' + (d.stage || 'no stage')], plan = [d.plan, d.billing].filter(Boolean).join(' · ');
+    if (plan) L.push('Plan: ' + plan); if (d.price) L.push('Price: $' + d.price + (d.mvr ? ' (MVR ' + d.mvr + ')' : ''));
+    if (d.meta && d.meta.follow) L.push('Follow-up: ' + d.meta.follow + (d.meta.followNote ? ' – ' + d.meta.followNote : ''));
+    if (d.since) L.push('In this stage: ' + Math.max(0, Math.floor((Date.now() - d.since) / 864e5)) + ' days');
+    var lk = (d.links || [])[0]; if (lk) L.push('HubSpot: ' + (/^https?:\/\//i.test(lk) ? lk : 'https://' + lk));
+    return L.join('\n');   // names, stage, plan, price, follow-up, link only – no contact data
+  }
+  function copyText(t, msg) {
+    function ok() { toast(msg || 'Copied'); buzz(10); }
+    function fb() { try { var ta = D.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; D.body.appendChild(ta); ta.select(); var r = D.execCommand('copy'); ta.remove(); r ? ok() : toast('Copy failed'); } catch (e) { toast('Copy failed'); } }
+    try { navigator.clipboard.writeText(t).then(ok, fb); } catch (e) { fb(); }
+  }
+
   // =============================================================== side panel (12): drawer on PC, bottom sheet on phone
   var panel = null;
   function closePanel() { if (!panel) return; var p = panel; panel = null; p.classList.remove('open'); setTimeout(function () { p.remove(); }, REDUCED ? 0 : 220); }
@@ -24951,6 +25024,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     if (m.rows && m.rows.length) body += '<dl class="r86-pr">' + m.rows.filter(function (r) { return r[1] !== '' && r[1] != null; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + (r[2] ? r[1] : esc(r[1])) + '</dd></div>'; }).join('') + '</dl>';
     if (m.text) body += '<div class="r86-pt">' + esc(m.text) + '</div>';
     if (m.notes && m.notes.length) body += '<div class="r86-pn"><h5>Latest notes</h5>' + m.notes.map(function (n) { return '<p><small>' + esc(n[0]) + '</small>' + esc(n[1]) + '</p>'; }).join('') + '</div>';
+    if (m.timeline && m.timeline.length) body += '<div class="r86-tl"><h5>Timeline</h5>' + m.timeline.map(function (x, i) { return '<div class="r86-ti' + (i >= 6 ? ' r86-more' : '') + '"><i>' + (TLI[x.k] || '•') + '</i><div><b>' + esc(x.t) + '</b><small>' + esc(x.ts ? fmtTs(x.ts) : '') + '</small>' + (x.x ? '<p>' + esc(String(x.x).slice(0, 240)) + '</p>' : '') + '</div></div>'; }).join('') + (m.timeline.length > 6 ? '<button type="button" class="r86-tlm" data-r86="tlmore">Show ' + (m.timeline.length - 6) + ' more</button>' : '') + '</div>';
     (m.groups || []).forEach(function (g, gi) { if (g.options.length) body += '<div class="r86-pg"><h5>' + esc(g.group) + '</h5><div>' + g.options.map(function (op, oi) { return '<button type="button" data-g="' + gi + '" data-o="' + oi + '">' + esc(op.label) + '</button>'; }).join('') + '</div></div>'; });
     var foot = (m.actions || []).map(function (a, i) { return '<button type="button" data-a="' + i + '" class="' + (a.primary ? 'r86-primary ' : '') + (a.danger ? 'r86-danger' : '') + '">' + esc(a.label) + '</button>'; }).join('');
     o.innerHTML = '<div class="r86-pbd" data-r86="pclose"></div><aside class="r86-ps" role="dialog" aria-modal="true" aria-label="Details"><i class="r86-grab" aria-hidden="true"></i><header><div><b>' + esc(m.title || '') + '</b>' + (m.sub ? '<span>' + esc(m.sub) + '</span>' : '') + '</div><button type="button" data-r86="pclose" aria-label="Close">✕</button></header><div class="r86-pb">' + body + '</div>' + (foot ? '<footer class="r86-pa">' + foot + '</footer>' : '') + '</aside>';
@@ -24966,6 +25040,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     var m = { title: txt(card, '.tk-title'), sub: txt(card, '.tk-ctx'), text: txt(card, '.tk-notes'), chipsHtml: qa(card, '.tk-chips>*').map(function (n) { return n.outerHTML; }).join(''), actions: [], groups: [] };
     if (chk) m.actions.push({ label: done ? 'Reopen' : 'Mark done', primary: true, run: function () { chk.click(); } });
     qa(card, '.tk-act>button, .tk-act>a').forEach(function (c) { var lab = c.textContent.trim(); if (!lab) return; var del = c.getAttribute('data-a') === 'del'; m.actions.push({ label: lab, danger: del, run: del ? function () { doDelete(card); } : function () { c.click(); } }); });
+    m.actions.push({ label: 'Duplicate', run: function () { duplicateTask(card); } });   // Round 88
     var sel = card.querySelector('.tk-act select'); if (sel) m.groups.push(groupFromSelect(sel, 'Move to'));
     return m;
   }
@@ -24979,12 +25054,13 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     rows.push(['Stage', d.stage || '']); rows.push(['Plan', [d.plan, d.billing].filter(Boolean).join(' · ')]); rows.push(['Price', d.price ? '$' + d.price + (d.mvr ? ' · MVR ' + d.mvr : '') : '']);
     rows.push(['Follow-up', meta.follow ? meta.follow + (meta.followNote ? ' – ' + meta.followNote : '') : '']); rows.push(['Renewal', R && R.renewal ? R.renewal : '']);
     rows.push(['HubSpot', href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">↗ Open the HubSpot deal</a>' : '', true]);
-    rows.push(['Last update', d.ts ? fmtTs(d.ts) : '']);
+    rows.push(['Last update', d.ts ? fmtTs(d.ts) : '']); if (d.since && ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') < 0) { var dn = Math.max(0, Math.floor((Date.now() - d.since) / 864e5)); rows.push(['In this stage', dn + ' day' + (dn === 1 ? '' : 's')]); }   // Round 88
     var notes = []; if (R) (R.notes || []).slice(-3).reverse().forEach(function (n) { notes.push([fmtTs(n.ts), n.text]); }); if (!notes.length && d.lastTxt) notes.push(['Latest entry', d.lastTxt]);
-    var m = { title: d.name || '(no deal name)', sub: [d.stage, d.plan].filter(Boolean).join(' · '), chipsHtml: chips, rows: rows, notes: notes, actions: [], groups: [] };
+    var m = { title: d.name || '(no deal name)', sub: [d.stage, d.plan].filter(Boolean).join(' · '), chipsHtml: chips, rows: rows, notes: notes, timeline: timelineFor(key), actions: [], groups: [] };
     m.actions.push({ label: 'Open full record', primary: true, run: function () { try { window.hubDeals.open(key); } catch (e) {} } });
     qa(card, '.rx-t').forEach(function (b) { var k = b.getAttribute('data-k'), s = b.getAttribute('data-s'); m.actions.push({ label: (k === 'wa' ? 'WhatsApp' : 'Email') + (s === 'y' ? ' ✓ sent' : s === 'n' ? ' ✗ unable' : ' – mark'), run: function () { b.click(); } }); });
     var ct = card.querySelector('.hc-tile'); if (ct) m.actions.push({ label: 'Log call', run: function () { ct.click(); } });
+    m.actions.push({ label: 'Copy summary', run: function () { copyText(summaryText(d, R), 'Deal summary copied'); } });   // Round 88
     var sel = card.querySelector('select.dl-mv'); if (sel) m.groups.push(groupFromSelect(sel, 'Move to stage'));
     return m;
   }
@@ -25088,6 +25164,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
       if (w === 'dots') { var card = r.closest('.r86-hasdots'); if (card) openMenu(card, r); }
       else if (w === 'more') { var p = $('r86More'); if (p) { var on = !p.classList.contains('open'); p.classList.toggle('open', on); r.setAttribute('aria-expanded', on ? 'true' : 'false'); } }
       else if (w === 'pclose') closePanel();
+      else if (w === 'tlmore') { var tl = r.closest('.r86-tl'); if (tl) { tl.classList.add('open'); r.remove(); } }
       else if (w === 'tip') { var wr = r.closest('.tc-wrap'); if (wr) wr.classList.toggle('r86-tip-open'); }
       return;
     }
@@ -25189,7 +25266,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     var P = {}; try { P = window.hubToday.perDay(); } catch (e) {}
     var a = weekStats(w0[0], w0[1], P), b = weekStats(w1[0], w1[1], P);
     var rows = [['Entries', a.entries, b.entries], ['Won deals', a.won, b.won], ['Tickets closed', a.closed, b.closed], ['Tasks done', a.done, b.done], ['Days with entries', a.active, b.active], ['Day End sent', a.sent, b.sent]];
-    return '<div class="r86-sh"><div><b>Saturday check-in</b><span>' + esc(nice(w0[0])) + ' – ' + esc(nice(w0[1])) + ' · compared with the week before</span></div><button type="button" data-r86n="satx">Got it</button></div><div class="r86-sg">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div><p class="r86-sb">' + (a.best.n ? 'Best day: <b>' + esc(nice(a.best.k)) + '</b> · ' + a.best.n + ' entries.' : 'No entries this week yet.') + '</p>';
+    return '<div class="r86-sh"><div><b>Saturday check-in</b><span>' + esc(nice(w0[0])) + ' – ' + esc(nice(w0[1])) + ' · compared with the week before</span></div><button type="button" data-r88b="report">Copy report</button><button type="button" data-r86n="satx">Got it</button></div><div class="r86-sg">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b>' + arrow(r[1], r[2]) + '<small>last week ' + r[2] + '</small></div>'; }).join('') + '</div><p class="r86-sb">' + (a.best.n ? 'Best day: <b>' + esc(nice(a.best.k)) + '</b> · ' + a.best.n + ' entries.' : 'No entries this week yet.') + '</p>';
   }
   function dashRefresh() {
     var v = $('dashView'); if (!v) return; var wrap = v.querySelector('#dbMain>.tc-wrap'), head = wrap && wrap.firstElementChild; if (!wrap || !head) return;
@@ -25523,6 +25600,651 @@ html[data-theme=light] #r87Step i{background:rgba(0,0,0,.12)}
   window.hubR87 = { sweep: sweep };
 })();
 </script>
+<style id="hubR88">/* ===== Round 88: calendar, focus mode, keyboard ring, days in stage, timeline, reason bar, achievements, recap, compare, settings cards (see FEATURES_V88_MORE_TOOLS.md) ===== */
+
+/* ---------- Tasks toolbar: Calendar and Focus buttons ---------- */
+.r88-calbtn,.r88-focbtn{order:3;display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--text2,#c9c9cf);min-height:40px;padding:0 12px;border-radius:999px;font:700 .82rem inherit;font-family:inherit;cursor:pointer}
+.r88-calbtn:is(:hover,:active,.r88-on,[aria-pressed=true]),.r88-focbtn:is(:hover,:active){background:var(--r85-glow);color:var(--on-t,#fff);text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.8)}
+html[data-theme=light] .r88-calbtn:is(:hover,:active,.r88-on,[aria-pressed=true]),html[data-theme=light] .r88-focbtn:is(:hover,:active){color:var(--accent)}
+@media (max-width:820px){.r88-calbtn span,.r88-focbtn span{display:none}.r88-calbtn,.r88-focbtn{padding:0 11px}}
+
+/* ---------- keyboard ring and new-card pulse ---------- */
+.r88-kb{outline:2px solid rgba(var(--t2-rgb,254,89,104),.85)!important;outline-offset:2px;box-shadow:0 0 24px rgba(var(--t1-rgb,225,42,57),.5)!important}
+html[data-theme=light] .r88-kb{outline-color:var(--accent)}
+@keyframes r88new{0%{box-shadow:0 0 0 0 rgba(var(--t2-rgb,254,89,104),0)}30%{box-shadow:0 0 0 4px rgba(var(--t2-rgb,254,89,104),.4),0 0 30px rgba(var(--t1-rgb,225,42,57),.6)}100%{box-shadow:none}}
+.r88-new{animation:r88new 1.8s ease-out 1}
+
+/* ---------- task calendar ---------- */
+#tasksView.r88-cal-on #tkList,#tasksView.r88-cal-on #r86Qa,#tasksView.r88-cal-on #tkDays{display:none!important}
+.r88-cal{margin:0 0 14px}
+.r88-ch{display:flex;align-items:center;gap:6px;margin:0 0 10px}.r88-ch b{flex:1;text-align:center;font-size:1.05rem}
+.r88-ch button{border:0;background:transparent;color:var(--text2,#ccc);min-width:44px;min-height:40px;padding:0 12px;border-radius:999px;font:700 .86rem inherit;cursor:pointer}.r88-ch button:is(:hover,:active){background:var(--r85-glow);color:#fff}
+.r88-cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.r88-cw{font:700 .62rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;text-align:center;color:var(--text3,#8d8d94);padding:2px 0 4px}
+.r88-cd{min-height:96px;padding:6px 6px 4px;border-radius:12px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:3px;transition:background .15s,box-shadow .15s}
+.r88-cd.out{opacity:.45}
+.r88-cd:hover{background:rgba(var(--t1-rgb,225,42,57),.10)}
+.r88-cd.today{box-shadow:inset 0 0 0 1px rgba(var(--t2-rgb,254,89,104),.7)}
+.r88-cd.sel{background:var(--r85-glow);box-shadow:inset 0 0 0 1px rgba(var(--t2-rgb,254,89,104),.9),0 0 18px rgba(var(--t1-rgb,225,42,57),.3)}
+.r88-cd.drop{background:rgba(var(--t1-rgb,225,42,57),.28);box-shadow:inset 0 0 0 2px rgba(var(--t2-rgb,254,89,104),1)}
+.r88-cd .n{font:700 .78rem var(--dv-mono,ui-monospace,monospace);display:flex;justify-content:space-between;align-items:center}.r88-cd .n i{font-style:normal;font-size:.62rem;padding:1px 6px;border-radius:999px;background:rgba(var(--t1-rgb,225,42,57),.3);color:#ffd0d5}
+.r88-ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.r88-tc{border:0;background:rgba(var(--t1-rgb,225,42,57),.18);color:var(--text,#eee);text-align:left;font:600 .68rem/1.25 inherit;padding:3px 6px;border-radius:7px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;min-height:0}
+.r88-tc.hi{background:rgba(var(--t1-rgb,225,42,57),.42);color:#fff}
+.r88-tc:hover{background:var(--r85-glow)}
+.r88-ct em{font-style:normal;font-size:.62rem;color:var(--text3,#9a9a9a)}
+.r88-cl{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.r88-cl h5{margin:0 0 8px;font:700 .68rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--text3,#8d8d94)}
+.r88-cr{display:flex;align-items:center;gap:8px;padding:2px 0}
+.r88-ck{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25);color:transparent;cursor:pointer;font-size:.9rem}.r88-ck:is(:hover,:active){background:var(--r85-glow);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(var(--t2-rgb,254,89,104),.9)}
+.r88-cn{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;min-height:44px;padding:0 8px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}.r88-cn:hover{background:rgba(var(--t1-rgb,225,42,57),.10)}
+.r88-cn b{font-size:.9rem;overflow-wrap:anywhere}.r88-cn span{font-size:.72rem;color:var(--text3,#9a9a9a)}
+.r88-ce{color:var(--text3,#9a9a9a);font-size:.82rem;margin:6px 0}
+html[data-theme=light] .r88-cd{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}html[data-theme=light] .r88-cd.sel{background:rgba(var(--accent-rgb),.12);box-shadow:inset 0 0 0 1px var(--accent)}html[data-theme=light] .r88-tc{background:rgba(var(--accent-rgb),.14);color:#17171a}html[data-theme=light] .r88-tc.hi{background:rgba(var(--accent-rgb),.32)}html[data-theme=light] .r88-cl{background:#fff}
+@media (max-width:820px){.r88-cd{min-height:58px;padding:4px 3px}.r88-tc{font-size:.58rem;padding:2px 4px}.r88-ct em{display:none}.r88-cd .n{font-size:.7rem}.r88-cd .n i{display:none}.r88-ct{gap:1px}.r88-cd:not(.sel) .r88-tc:nth-child(n+3){display:none}}
+
+/* ---------- focus mode ---------- */
+.r88-focus{position:fixed;inset:0;z-index:2147481000;background:#030304;overflow:hidden;display:flex;flex-direction:column;background-image:radial-gradient(ellipse 90% 40% at 20% 0,rgba(var(--t1-rgb,225,42,57),.16),transparent 70%)}
+body.r88-focusing{overflow:hidden}
+.r88-ft{display:flex;flex-direction:column;height:100%;min-height:0}
+.r88-fb{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.r88-fb b{font-size:1rem}.r88-fb span{font-size:.78rem;color:var(--text3,#9a9a9a)}
+.r88-fbar{flex:1 1 120px;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;min-width:80px}.r88-fbar i{display:block;height:100%;background:var(--t1,#e12a39);box-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.8);transition:width .3s}
+.r88-fb button{border:0;background:transparent;color:var(--text2,#ccc);width:44px;height:44px;border-radius:50%;font-size:1rem;cursor:pointer}.r88-fb button:is(:hover,:active){background:var(--r85-glow);color:#fff}
+.r88-fm{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:18px;align-items:start;-webkit-overflow-scrolling:touch}
+.r88-ftask,.r88-fd{padding:18px;border-radius:20px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);min-width:0}
+.r88-ftask{position:sticky;top:0}
+.r88-fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.r88-fchips span{font:600 .74rem inherit;padding:5px 11px;border-radius:999px;background:rgba(var(--t1-rgb,225,42,57),.14)}.r88-fchips .od,.r88-fchips .hi{background:rgba(var(--t1-rgb,225,42,57),.4);color:#fff}
+.r88-ftask h2{margin:0 0 6px;font-size:1.6rem;line-height:1.25;overflow-wrap:anywhere}
+.r88-fctx{margin:0 0 10px;color:var(--text3,#9a9a9a);font-size:.85rem}
+.r88-fnotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.55;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);margin:8px 0}
+.r88-fcr{display:block;color:var(--text3,#8d8d94);margin-top:6px}
+.r88-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.r88-facts button,.r88-fa button,.r88-fa a{border:0;background:rgba(255,255,255,.06);color:var(--text,#eee);font:700 .86rem inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;transition:background .15s}
+.r88-facts button:is(:hover,:active),.r88-fa button:is(:hover,:active),.r88-fa a:hover{background:var(--r85-glow);color:#fff}
+.r88-facts .p{background:linear-gradient(120deg,var(--t1,#e12a39),rgba(var(--t1-rgb,225,42,57),.6));color:#fff;box-shadow:0 6px 20px rgba(var(--t1-rgb,225,42,57),.4)}
+.r88-facts button[disabled]{opacity:.35;pointer-events:none}
+.r88-fhint{margin:12px 0 0;font-size:.72rem;color:var(--text3,#8d8d94)}
+.r88-fh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.r88-fh h3{margin:0;font-size:1.25rem;overflow-wrap:anywhere}.r88-fh em{font-style:normal;display:inline-block;margin-top:3px;font:700 .64rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(var(--t1-rgb,225,42,57),.25)}
+.r88-fav{flex:0 0 46px;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 1.3rem inherit;background:linear-gradient(135deg,var(--t1,#e12a39),var(--t3,#860a1a));box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.4);color:#fff}
+.r88-fa{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.r88-fd h4{margin:16px 0 6px;font:700 .64rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--text3,#8d8d94)}
+.r88-fp{margin:0;display:grid}.r88-fp>div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.r88-fp dt{flex:0 0 110px;font-size:.78rem;color:var(--text3,#9a9a9a)}.r88-fp dd{margin:0;flex:1;min-width:0;font-size:.88rem;overflow-wrap:anywhere}.r88-fp a{color:var(--t2,#fe5968)}
+.r88-fk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.r88-f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r88-fk>div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);min-width:0}.r88-fk span{display:block;font:600 .62rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--text3,#9a9a9a)}.r88-fk b{font-size:1rem;overflow-wrap:anywhere}
+.r88-fi{padding:9px 12px;margin:0 0 6px;border-radius:12px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}.r88-fi b{font-size:.86rem}.r88-fi i{font-style:normal;font-size:.62rem;padding:1px 7px;border-radius:999px;background:rgba(var(--t1-rgb,225,42,57),.25);margin-left:6px}.r88-fi small{display:block;color:var(--text3,#8d8d94);font-size:.68rem}.r88-fi p{margin:3px 0 0;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+.r88-fe{color:var(--text3,#9a9a9a);font-size:.85rem}.r88-fnone{text-align:center}
+html[data-theme=light] .r88-focus{background:#f3f5fb;background-image:radial-gradient(ellipse 90% 40% at 20% 0,rgba(var(--accent-rgb),.12),transparent 70%)}html[data-theme=light] .r88-ftask,html[data-theme=light] .r88-fd{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}html[data-theme=light] .r88-fnotes,html[data-theme=light] .r88-fk>div,html[data-theme=light] .r88-fi{background:rgba(0,0,0,.035)}html[data-theme=light] .r88-facts button,html[data-theme=light] .r88-fa button,html[data-theme=light] .r88-fa a{background:rgba(0,0,0,.06);color:#17171a}html[data-theme=light] .r88-facts .p{background:var(--accent);color:#fff}html[data-theme=light] .r88-fp>div{border-color:rgba(0,0,0,.08)}html[data-theme=light] .r88-fchips span{background:rgba(var(--accent-rgb),.12)}html[data-theme=light] .r88-fbar i{background:var(--accent)}html[data-theme=light] .r88-fav{background:var(--accent)}
+@media (max-width:820px){.r88-fm{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.r88-ftask{position:static}.r88-ftask h2{font-size:1.3rem}.r88-fhint{display:none}.r88-fb{padding:8px 10px}}
+
+/* ---------- days in stage ---------- */
+.dl-age{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;font:700 .64rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.02em;color:var(--text3,#9a9a9a);background:rgba(255,255,255,.06);vertical-align:1px}
+.dl-age.slow{color:#fff;background:rgba(var(--t1-rgb,225,42,57),.45);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.65)}
+html[data-theme=light] .dl-age{background:rgba(0,0,0,.06)}html[data-theme=light] .dl-age.slow{background:rgba(var(--accent-rgb),.25);color:#17171a;box-shadow:none}
+
+/* ---------- deal timeline in the side panel ---------- */
+.r86-tl h5{margin:14px 0 8px;font:700 .64rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--text3,#8d8d94)}
+.r86-ti{position:relative;display:flex;gap:10px;padding:0 0 12px 0}.r86-ti::before{content:'';position:absolute;left:12px;top:26px;bottom:0;width:1px;background:rgba(255,255,255,.1)}.r86-ti:last-of-type::before{display:none}
+.r86-ti>i{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.75rem;background:rgba(var(--t1-rgb,225,42,57),.22);box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.3)}
+.r86-ti>div{flex:1;min-width:0}.r86-ti b{font-size:.86rem}.r86-ti small{display:block;color:var(--text3,#8d8d94);font-size:.68rem}.r86-ti p{margin:3px 0 0;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+.r86-tl:not(.open) .r86-ti.r86-more{display:none}
+.r86-tlm{border:0;background:transparent;color:var(--t2,#fe5968);font:700 .8rem inherit;min-height:40px;padding:0 10px;border-radius:999px;cursor:pointer}.r86-tlm:hover{background:var(--r85-glow);color:#fff}
+html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-theme=light] .r86-ti>i{background:rgba(var(--accent-rgb),.16);box-shadow:none}
+
+/* ---------- reason bar (uses the .r83-bar look) ---------- */
+#r88Reason{max-width:calc(100vw - 16px)}
+
+/* ===== Round 88 part 2: search actions, compare, achievements, targets, Settings cards ===== */
+.r88-cmd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--text,#f2f2f5);font:600 .9rem inherit;font-family:inherit;min-height:42px;padding:0 12px;border-radius:12px;cursor:pointer}
+.r88-cmd i{font-style:normal;color:var(--t2,#fe5968);font-weight:800}
+.r88-cmd.on,.r88-cmd:hover,.r88-cmd:focus-visible{background:rgba(var(--t1-rgb,225,42,57),.14);box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3);outline:0}
+.r88-seg{display:inline-flex;gap:4px;margin-left:auto}
+.r88-seg button{border:0;background:transparent;color:var(--text2,#c9c9cf);font:700 .78rem inherit;font-family:inherit;min-height:32px;padding:0 12px;border-radius:999px;cursor:pointer}
+.r88-seg button.on{color:#fff;background:rgba(var(--t1-rgb,225,42,57),.22);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.35)}
+.r88-cmprow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
+.r88-cmprow label{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2,#c9c9cf)}
+.r88-cmpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.84rem}
+.r88-cmpt th,.r88-cmpt td{padding:7px 6px;border-top:1px solid rgba(255,255,255,.07);text-align:right;overflow-wrap:anywhere}
+.r88-cmpt th:first-child,.r88-cmpt td:first-child{text-align:left;width:34%}
+.r88-cmpt th{font-size:.72rem;color:var(--text2,#c9c9cf);font-weight:700}
+.r88-cmpt .up{color:#6fdc9a}.r88-cmpt .dn{color:#ff7a86}.r88-cmpt .eq{color:var(--text2,#c9c9cf)}
+.r88-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.r88-a{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden;opacity:.8}
+.r88-a i{font-style:normal;color:var(--text2,#9a9aa3);font-size:1.1rem}
+.r88-a b{font-size:.84rem}.r88-a small{font-size:.72rem;color:var(--text2,#c9c9cf)}
+.r88-a s{position:absolute;left:0;bottom:0;height:3px;background:var(--t2,#fe5968);box-shadow:0 0 10px var(--t2,#fe5968);text-decoration:none}
+.r88-a.on{opacity:1;border-color:rgba(var(--t1-rgb,225,42,57),.5);box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.28)}
+.r88-a.on i{color:#ffd27a;text-shadow:0 0 10px #ffd27a}
+.r88-tgi{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:.82rem;color:var(--text2,#c9c9cf)}
+.r88-tgi label{display:flex;align-items:center;gap:6px}
+.r88-dl{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.r88-dr,.r88-hr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.r88-dr span,.r88-hr>span:first-child{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.r88-dr small,.r88-hr small{font-size:.72rem;color:var(--text2,#9a9aa3);font-weight:400}
+.r88-hr>span:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+#r88Conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147481500}
+.r86-pr dd{white-space:pre-line}
+@media (max-width:820px){.r88-ag{grid-template-columns:repeat(2,minmax(0,1fr))}.r88-cmpt{font-size:.78rem}.r88-hr{flex-direction:column;align-items:flex-start}.r88-hr>span:last-child{justify-content:flex-start}}
+</style>
+<script id="hubR88js">// ===== Round 88 (part 1): keyboard on cards, task calendar, focus mode with the deal's details, reason when a deal is lost =====
+// See FEATURES_V88_MORE_TOOLS.md. Reads and writes the app's own keys through its own functions (hubTasksAdd, hubLost, hubDeals, hubRecord).
+(function () {
+  'use strict';
+  if (window.__r88) return; window.__r88 = true;
+  var D = document;
+  function $(i) { return D.getElementById(i); }
+  function qa(r, s) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function jg(k, d) { try { var v = JSON.parse(lg(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function addDays(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function aq(v) { return String(v).replace(/["\\]/g, '\\$&'); }
+  function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
+  function buzz(ms) { try { if (window.hubExtras) window.hubExtras.buzz(ms); } catch (e) {} }
+  function poke(k) { try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: lg(k), storageArea: window.localStorage })); } catch (e) {} }
+  var REDUCED = false; try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var COARSE = false; try { COARSE = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+  function tasks() { return (jg('followTasks_v1', {}) || {}).tasks || []; }
+  function taskById(id) { return tasks().filter(function (t) { return t.id === id; })[0]; }
+  function fmtDay(k) { var d = new Date(k + 'T12:00:00'); return isNaN(d) ? k : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function typing(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+  function overlayOpen() { return !!D.querySelector('#r86Panel, .r86-menu, .r86-ov, .tk-modal, .tc-ov, .tp-ov, #r88Focus, #gsQ, #r83Undo:hover'); }
+  var ICO = {
+    cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    focus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>'
+  };
+
+  // =============================================================== 39. keyboard on cards (PC)
+  var kbKey = '', kbKind = '';
+  function view() { return window.current || ''; }
+  function listFor(v) {
+    if (v === 'tasks') return qa(D, '#tasksView .tk-card').filter(function (c) { return c.offsetParent !== null; });
+    if (v === 'lost') return qa(D, '#lostView .ld-card').filter(function (c) { return c.offsetParent !== null; });
+    if (v === 'dealboard') return qa(D, '#dealsView .cm-pc[data-key]').filter(function (c) { return c.offsetParent !== null; });
+    return [];
+  }
+  function idOf(c) { return c.getAttribute('data-id') || c.getAttribute('data-key') || ''; }
+  function kbPaint() { qa(D, '.r88-kb').forEach(function (c) { if (idOf(c) !== kbKey) c.classList.remove('r88-kb'); }); if (!kbKey) return; var c = listFor(view()).filter(function (x) { return idOf(x) === kbKey; })[0]; if (c && !c.classList.contains('r88-kb')) c.classList.add('r88-kb'); }
+  function kbSelect(c) { if (!c) return; kbKey = idOf(c); kbKind = view(); kbPaint(); c.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); }
+  function kbMove(dir) {
+    var v = view(), L = listFor(v); if (!L.length) return false; var cur = L.filter(function (c) { return idOf(c) === kbKey; })[0];
+    if (!cur) { kbSelect(L[0]); return true; }
+    if (v === 'dealboard') {
+      var col = cur.closest('.cm-col'), cards = qa(col, '.cm-pc[data-key]'), i = cards.indexOf(cur);
+      if (dir === 'down') kbSelect(cards[Math.min(cards.length - 1, i + 1)]); else if (dir === 'up') kbSelect(cards[Math.max(0, i - 1)]);
+      else { var cols = qa(D, '#dealsView .cm-col').filter(function (c) { return c.querySelector('.cm-pc[data-key]'); }), ci = cols.indexOf(col), nc = cols[ci + (dir === 'right' ? 1 : -1)]; if (nc) { var nk = qa(nc, '.cm-pc[data-key]'); kbSelect(nk[Math.min(nk.length - 1, i)]); } }
+      return true;
+    }
+    var j = L.indexOf(cur) + (dir === 'down' || dir === 'right' ? 1 : -1); kbSelect(L[Math.max(0, Math.min(L.length - 1, j))]); return true;
+  }
+  addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || COARSE || overlayOpen()) return;
+    var v = view(); if (v !== 'tasks' && v !== 'lost' && v !== 'dealboard') return;
+    var k = e.key, dir = { ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right' }[k];
+    if (dir) { if (v !== 'dealboard' && (dir === 'left' || dir === 'right')) return; if (kbMove(dir)) { e.preventDefault(); e.stopPropagation(); } return; }
+    var cur = listFor(v).filter(function (c) { return idOf(c) === kbKey; })[0]; if (!cur) return;
+    if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); try { window.hubR86.openPanel(cur); } catch (x) {} }
+    else if ((k === 'x' || k === 'X') && v === 'tasks') { e.preventDefault(); var ch = cur.querySelector('.tk-chk'); if (ch) ch.click(); }
+    else if ((k === 'e' || k === 'E') && v === 'tasks') { e.preventDefault(); var ed = cur.querySelector('.tk-act [data-a="edit"]'); if (ed) ed.click(); }
+    else if (k === 'Escape') { kbKey = ''; kbPaint(); }
+  }, true);
+
+  // =============================================================== 66. task calendar
+  var CAL = { on: false, ym: today().slice(0, 7), sel: today() };
+  function monthGrid(ym) {
+    var first = new Date(ym + '-01T12:00:00'), start = new Date(first); start.setDate(1 - first.getDay()); var days = [];
+    for (var i = 0; i < 42; i++) { var d = new Date(start); d.setDate(start.getDate() + i); days.push(ymd(d)); } return days;
+  }
+  function calHtml() {
+    var T = tasks().filter(function (t) { return t && !t.done && t.due; }), by = {}; T.forEach(function (t) { (by[t.due] = by[t.due] || []).push(t); });
+    var days = monthGrid(CAL.ym), td = today(), title = new Date(CAL.ym + '-01T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    var h = '<div class="r88-ch"><button type="button" data-r88="calp" aria-label="Previous month">‹</button><b>' + esc(title) + '</b><button type="button" data-r88="caln" aria-label="Next month">›</button><button type="button" data-r88="calt">Today</button></div>';
+    h += '<div class="r88-cg" role="grid">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (w) { return '<div class="r88-cw">' + w + '</div>'; }).join('');
+    days.forEach(function (k) {
+      var L = by[k] || [], out = k.slice(0, 7) !== CAL.ym;
+      h += '<div class="r88-cd' + (out ? ' out' : '') + (k === td ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + '" data-day="' + k + '" role="gridcell"><span class="n">' + (+k.slice(8)) + (L.length ? '<i>' + L.length + '</i>' : '') + '</span><div class="r88-ct">' + L.slice(0, 3).map(function (t) { return '<button type="button" class="r88-tc ' + (t.priority === 'high' ? 'hi' : '') + '" draggable="' + (COARSE ? 'false' : 'true') + '" data-r88="task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + (L.length > 3 ? '<em>+' + (L.length - 3) + ' more</em>' : '') + '</div></div>';
+    });
+    h += '</div>';
+    var sel = by[CAL.sel] || [];
+    h += '<div class="r88-cl"><h5>' + esc(fmtDay(CAL.sel)) + ' · ' + sel.length + ' task' + (sel.length === 1 ? '' : 's') + '</h5>' + (sel.length ? sel.map(function (t) { return '<div class="r88-cr"><button type="button" class="r88-ck" data-r88="done" data-id="' + esc(t.id) + '" aria-label="Mark done">✓</button><button type="button" class="r88-cn" data-r88="task" data-id="' + esc(t.id) + '"><b>' + esc(t.title) + '</b><span>' + esc([t.time, t.priority === 'high' ? 'High priority' : ''].filter(Boolean).join(' · ')) + '</span></button></div>'; }).join('') : '<p class="r88-ce">Nothing due. Drag a task here on PC, or add one.</p>') + '</div>';
+    var nod = T.length ? 0 : 1; if (nod) h += '<p class="r88-ce">No tasks with a due date yet.</p>';
+    return h;
+  }
+  function calRender() {
+    var box = $('r88Cal'); if (!box) return; var h = calHtml(); if (box.__h !== h) { box.__h = h; box.innerHTML = h; }
+  }
+  function calToggle(on) {
+    var v = $('tasksView'); if (!v) return; CAL.on = on; v.classList.toggle('r88-cal-on', on);
+    var b = v.querySelector('.r88-calbtn'); if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('r88-on', on); }
+    if (on) { var box = $('r88Cal'); if (!box) { box = D.createElement('div'); box.id = 'r88Cal'; box.className = 'r88-cal'; var list = $('tkList'); list.parentNode.insertBefore(box, list); } box.__h = ''; calRender(); }
+  }
+  function taskPanel(id) {
+    var card = D.querySelector('#tasksView .tk-card[data-id="' + aq(id) + '"]'); if (card) { try { window.hubR86.openPanel(card); return; } catch (e) {} }
+    var t = taskById(id); if (!t) return;
+    window.hubPanel.show({ title: t.title, sub: t.due ? fmtDay(t.due) : '', text: t.notes || '', actions: [{ label: 'Open Tasks', primary: true, run: function () { calToggle(false); } }] });
+  }
+  function setDue(id, day) {
+    var t = taskById(id); if (!t || t.done || !day || t.due === day) return; var patch = { id: id, due: day, reminded: false };
+    if (t.remindAt && t.due) { var dd = Math.round((Date.parse(day + 'T12:00:00') - Date.parse(t.due + 'T12:00:00')) / 864e5); patch.remindAt = t.remindAt + dd * 864e5; }
+    window.hubTasksAdd(patch); toast('Moved to ' + fmtDay(day)); setTimeout(calRender, 250);
+  }
+  var dragId = '';
+  D.addEventListener('dragstart', function (e) { var b = e.target.closest && e.target.closest('.r88-tc'); if (!b) return; dragId = b.getAttribute('data-id'); try { e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} });
+  D.addEventListener('dragover', function (e) { if (!dragId) return; var c = e.target.closest && e.target.closest('.r88-cd'); if (c) { e.preventDefault(); qa(D, '.r88-cd.drop').forEach(function (x) { if (x !== c) x.classList.remove('drop'); }); c.classList.add('drop'); } });
+  D.addEventListener('drop', function (e) { if (!dragId) return; var c = e.target.closest && e.target.closest('.r88-cd'); qa(D, '.r88-cd.drop').forEach(function (x) { x.classList.remove('drop'); }); if (c) { e.preventDefault(); setDue(dragId, c.getAttribute('data-day')); } dragId = ''; });
+  D.addEventListener('dragend', function () { dragId = ''; qa(D, '.r88-cd.drop').forEach(function (x) { x.classList.remove('drop'); }); });
+
+  // =============================================================== 61. focus mode – one task at a time, with the deal's details like a HubSpot record
+  var FM = null;
+  function dealOfTask(t) { try { return window.hubCalls.dealForTask(t); } catch (e) { return null; } }
+  function dealHtml(t) {
+    var d = dealOfTask(t); if (!d || !d.key) return '<section class="r88-fd r88-fnone"><h4>No deal linked</h4><p>This task is not linked to a deal. Its own notes and source entry are shown on the left.</p></section>';
+    var M = null, R = null; try { M = window.hubRecord.model('d', d.key); } catch (e) {} try { R = window.hubDeals.rec(d.key); } catch (e) {}
+    if (!M) return '<section class="r88-fd r88-fnone"><h4>' + esc(d.name || 'Deal') + '</h4><p>Details are not available.</p></section>';
+    var props = (M.props || []).filter(function (p) { return p[1] !== '' && p[1] != null && !/^(owner)$/i.test(p[0]); }), hi = (M.hi || []), tl = (M.tl || []).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 8);
+    var cnt = { note: 0, task: 0, call: 0 }; (M.tl || []).forEach(function (x) { if (x.k === 'note') cnt.note++; else if (x.k === 'task') cnt.task++; else if (x.k === 'call' || x.k === 'whatsapp') cnt.call++; });
+    var since = R && R.d && R.d.since && ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(R.d.stage || '') < 0 ? Math.max(0, Math.floor((Date.now() - R.d.since) / 864e5)) : null;
+    var link = M.link ? (/^https?:\/\//i.test(M.link) ? M.link : 'https://' + M.link) : '';
+    var fmt = function (ts) { try { return window.hubTime ? window.hubTime.dt(ts) : new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    return '<section class="r88-fd"><header class="r88-fh"><span class="r88-fav">' + esc(String(M.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><h3>' + esc(M.name) + '</h3><em>' + esc(M.badge || '') + '</em></div></header>' +
+      '<div class="r88-fa"><button type="button" data-r88f="record" data-key="' + esc(d.key) + '">Open full record</button><button type="button" data-r88f="summary" data-key="' + esc(d.key) + '">Copy summary</button>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">↗ HubSpot</a>' : '') + '</div>' +
+      '<h4>About this deal</h4><dl class="r88-fp">' + props.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + (/^HubSpot/i.test(p[0]) ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">↗ open</a>' : esc(p[1])) + '</dd></div>'; }).join('') + (since !== null ? '<div><dt>In this stage</dt><dd>' + since + ' day' + (since === 1 ? '' : 's') + '</dd></div>' : '') + '</dl>' +
+      (hi.length ? '<h4>Data highlights</h4><div class="r88-fk">' + hi.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<h4>Summary</h4><div class="r88-fk r88-f3"><div><span>Notes</span><b>' + cnt.note + '</b></div><div><span>Tasks</span><b>' + cnt.task + '</b></div><div><span>Calls &amp; chats</span><b>' + cnt.call + '</b></div></div>' +
+      '<h4>Recent activities</h4>' + (tl.length ? tl.map(function (x) { return '<div class="r88-fi"><b>' + esc(x.title || x.k) + (x.tag ? ' <i>' + esc(x.tag) + '</i>' : '') + '</b><small>' + esc(x.ts ? fmt(x.ts) : '') + '</small>' + (x.text ? '<p>' + esc(String(x.text).slice(0, 200)) + '</p>' : '') + '</div>'; }).join('') : '<p class="r88-fe">No activity yet.</p>') +
+      (M.assoc && M.assoc.t && M.assoc.t.length ? '<h4>Tickets</h4>' + M.assoc.t.map(function (x) { return '<div class="r88-fi"><b>' + esc(x.name) + '</b><small>' + esc(x.sub || '') + '</small></div>'; }).join('') : '') + '</section>';
+  }
+  function focusHtml() {
+    var t = taskById(FM.ids[FM.i]); if (!t) return '<div class="r88-fe">This task is gone.</div>';
+    var chips = []; if (t.due) chips.push('<span class="' + (t.due < today() ? 'od' : '') + '">' + (t.due < today() ? 'Overdue · ' : 'Due · ') + esc(fmtDay(t.due)) + (t.time ? ' · ' + esc(t.time) : '') + '</span>'); if (t.priority && t.priority !== 'normal') chips.push('<span class="' + (t.priority === 'high' ? 'hi' : '') + '">' + esc(t.priority === 'high' ? 'High priority' : 'Low priority') + '</span>'); if (t.repeat) chips.push('<span>↻ ' + esc({ daily: 'every day', weekly: 'every week', monthly: 'every month' }[t.repeat] || 'repeats') + '</span>');
+    var src = t.src || {}, ctx = [src.deal, src.label].filter(Boolean).join(' · ');
+    var pct = Math.round((FM.done + FM.skipped) / Math.max(1, FM.ids.length) * 100);
+    return '<div class="r88-ft"><div class="r88-fb"><b>Focus mode</b><span>' + (FM.i + 1) + ' of ' + FM.ids.length + ' · ' + FM.done + ' done</span><div class="r88-fbar"><i style="width:' + pct + '%"></i></div><button type="button" data-r88f="exit" aria-label="Exit focus mode">✕</button></div>' +
+      '<div class="r88-fm"><section class="r88-ftask"><div class="r88-fchips">' + chips.join('') + '</div><h2>' + esc(t.title) + '</h2>' + (ctx ? '<p class="r88-fctx">' + esc(ctx) + '</p>' : '') + (t.notes ? '<div class="r88-fnotes">' + esc(t.notes) + '</div>' : '<p class="r88-fe">No notes on this task.</p>') + (t.created ? '<small class="r88-fcr">Added ' + esc(new Date(t.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</small>' : '') +
+      '<div class="r88-facts"><button type="button" class="p" data-r88f="done">✓ Done</button><button type="button" data-r88f="snz1">Tomorrow</button><button type="button" data-r88f="snz7">Next week</button><button type="button" data-r88f="back"' + (FM.i ? '' : ' disabled') + '>‹ Back</button><button type="button" data-r88f="skip">Skip ›</button></div><p class="r88-fhint">Keys: D done · S tomorrow · ← back · → skip · Esc exit</p></section>' + dealHtml(t) + '</div></div>';
+  }
+  function focusPaint() { if (!FM) return; var o = $('r88Focus'); if (!o) return; o.innerHTML = focusHtml(); var m = o.querySelector('.r88-fm'); if (m) m.scrollTop = 0; }
+  function focusStart(startId) {
+    var cards = qa(D, '#tasksView .tk-card').filter(function (c) { return !c.classList.contains('done'); }), ids = cards.map(function (c) { return c.getAttribute('data-id'); }).filter(Boolean);
+    if (!ids.length) { toast('No open tasks to focus on'); return; }
+    var i = startId ? Math.max(0, ids.indexOf(startId)) : 0; FM = { ids: ids, i: i, done: 0, skipped: 0 };
+    var o = $('r88Focus'); if (!o) { o = D.createElement('div'); o.id = 'r88Focus'; o.className = 'r88-focus'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Focus mode'); D.body.appendChild(o); }
+    D.body.classList.add('r88-focusing'); focusPaint();
+  }
+  function focusExit() { var o = $('r88Focus'); if (o) o.remove(); D.body.classList.remove('r88-focusing'); FM = null; }
+  function focusNext(advance) {
+    if (!FM) return; if (advance) FM.i++; if (FM.i >= FM.ids.length) { var n = FM.done; focusExit(); toast(n ? 'Focus session finished · ' + n + ' done' : 'Focus session finished'); buzz(16); return; } focusPaint();
+  }
+  function focusDone() {
+    var id = FM.ids[FM.i], card = D.querySelector('#tasksView .tk-card[data-id="' + aq(id) + '"] .tk-chk'), snap = null; try { snap = window.hubUndo.snap(); } catch (e) {}
+    if (card) { card.__r86go = 1; card.click(); card.__r86go = 0; } else { window.hubTasksAdd({ id: id, done: true, doneAt: Date.now() }); }
+    FM.done++; buzz(14); if (snap) setTimeout(function () { try { window.hubUndo.show('Task done.', snap); } catch (e) {} }, 150); focusNext(true);
+  }
+  function focusSnooze(days) { var id = FM.ids[FM.i], t = taskById(id); if (!t) return focusNext(true); var nd = addDays(today(), days), patch = { id: id, due: nd, reminded: false }; if (t.remindAt && t.due) { patch.remindAt = t.remindAt + Math.round((Date.parse(nd + 'T12:00:00') - Date.parse(t.due + 'T12:00:00')) / 864e5) * 864e5; } window.hubTasksAdd(patch); FM.skipped++; toast('Snoozed to ' + fmtDay(nd)); focusNext(true); }
+  addEventListener('keydown', function (e) {
+    if (!FM || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return; var k = e.key;
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); focusExit(); }
+    else if (k === 'd' || k === 'D') { e.preventDefault(); e.stopPropagation(); focusDone(); }
+    else if (k === 's' || k === 'S') { e.preventDefault(); e.stopPropagation(); focusSnooze(1); }
+    else if (k === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); FM.skipped++; focusNext(true); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); if (FM.i) { FM.i--; focusPaint(); } }
+  }, true);
+
+  // =============================================================== 42. reason when a deal is moved to Closed Lost / Churn
+  var REASONS = [['Price', 'Too expensive'], ['No response', 'No response'], ['Competitor', 'Went to a competitor'], ['Other', 'Other']];
+  function lostIds() { var o = {}; try { window.hubLost.entries().list.forEach(function (e) { o[e.id] = 1; }); } catch (e) {} return o; }
+  var askT = 0;
+  function askReason(name) {
+    if (!name) return; var before = lostIds(), tries = 0; clearInterval(askT);
+    askT = setInterval(function () {
+      tries++; var hit = null; try { window.hubLost.entries().list.forEach(function (e) { if (!before[e.id] && String(e.deal || '').trim().toLowerCase() === name.trim().toLowerCase() && (e.kind === 'lost' || e.kind === 'churn')) hit = e; }); } catch (e) {}
+      if (hit) { clearInterval(askT); showReasonBar(name, hit.id); } else if (tries > 14) clearInterval(askT);
+    }, 250);
+  }
+  function showReasonBar(name, id) {
+    var old = $('r88Reason'); if (old) old.remove();
+    var b = D.createElement('div'); b.id = 'r88Reason'; b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span><b>' + esc(name) + '</b> – why was it lost?</span>' + REASONS.map(function (r) { return '<button type="button" data-r88r="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '<button type="button" data-r88r="">Skip</button>'; D.body.appendChild(b);
+    b.addEventListener('click', function (e) { var x = e.target.closest('[data-r88r]'); if (!x) return; var rs = x.getAttribute('data-r88r'); b.remove(); if (rs) saveReason(id, rs); }); setTimeout(function () { if (b.parentNode) b.remove(); }, 20000);
+  }
+  function saveReason(id, reason) {
+    var o = jg('lostDeals_v1', {}) || {}; o.v = o.v || 1; o.manual = Array.isArray(o.manual) ? o.manual : []; o.meta = o.meta && typeof o.meta === 'object' ? o.meta : {}; o.meta[id] = Object.assign({}, o.meta[id], { reason: reason }); ls('lostDeals_v1', JSON.stringify(o)); poke('lostDeals_v1');
+    try { window.hubLost.render(); } catch (e) {} toast('Reason saved: ' + reason); buzz(8);
+  }
+  addEventListener('change', function (e) {
+    var s = e.target; if (!s || !s.matches || !s.matches('#dealsView select.dl-mv')) return; var v = String(s.value || '').trim(); if (v !== 'Closed Lost All' && v !== 'Churn') return;
+    var card = s.closest('.cm-pc'); var nm = card && card.querySelector('b') ? card.querySelector('b').textContent.trim() : ''; askReason(nm);
+  }, true);
+  var lastDragName = '';
+  D.addEventListener('dragstart', function (e) { var c = e.target.closest && e.target.closest('#dealsView .cm-pc[data-key]'); lastDragName = c && c.querySelector('b') ? c.querySelector('b').textContent.trim() : ''; }, true);
+  D.addEventListener('drop', function (e) { var col = e.target.closest && e.target.closest('#dealsView .cm-col'); if (!col || !lastDragName) return; var w = col.getAttribute('data-col'); if (w === 'Closed Lost All' || w === 'Churn') askReason(lastDragName); lastDragName = ''; }, true);
+
+  // =============================================================== clicks
+  addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var r = t.closest('[data-r88]'); if (r) {
+      var w = r.getAttribute('data-r88'); e.preventDefault(); e.stopPropagation();
+      if (w === 'cal') calToggle(!CAL.on); else if (w === 'focus') focusStart();
+      else if (w === 'calp') { var d = new Date(CAL.ym + '-01T12:00:00'); d.setMonth(d.getMonth() - 1); CAL.ym = ymd(d).slice(0, 7); calRender(); }
+      else if (w === 'caln') { var d2 = new Date(CAL.ym + '-01T12:00:00'); d2.setMonth(d2.getMonth() + 1); CAL.ym = ymd(d2).slice(0, 7); calRender(); }
+      else if (w === 'calt') { CAL.ym = today().slice(0, 7); CAL.sel = today(); calRender(); }
+      else if (w === 'task') taskPanel(r.getAttribute('data-id'));
+      else if (w === 'done') { var id = r.getAttribute('data-id'), card = D.querySelector('#tasksView .tk-card[data-id="' + aq(id) + '"] .tk-chk'); if (card) { card.__r86go = 1; card.click(); card.__r86go = 0; } else window.hubTasksAdd({ id: id, done: true, doneAt: Date.now() }); buzz(10); setTimeout(calRender, 300); }
+      return;
+    }
+    var cd = t.closest('.r88-cd'); if (cd && !t.closest('button')) { CAL.sel = cd.getAttribute('data-day'); if (CAL.sel.slice(0, 7) !== CAL.ym) CAL.ym = CAL.sel.slice(0, 7); calRender(); return; }
+    var f = t.closest('[data-r88f]'); if (f && FM) {
+      var a = f.getAttribute('data-r88f'); e.preventDefault(); e.stopPropagation();
+      if (a === 'exit') focusExit(); else if (a === 'done') focusDone(); else if (a === 'snz1') focusSnooze(1); else if (a === 'snz7') focusSnooze(7); else if (a === 'skip') { FM.skipped++; focusNext(true); } else if (a === 'back') { if (FM.i) { FM.i--; focusPaint(); } }
+      else if (a === 'record') { var key = f.getAttribute('data-key'); focusExit(); try { window.hubShow('dealboard'); } catch (x) {} setTimeout(function () { try { window.hubDeals.open(key); } catch (x) {} }, 250); }
+      else if (a === 'summary') { var kk = f.getAttribute('data-key'); try { var R = window.hubDeals.rec(kk), dd = R.d, L = [(dd.name || '') + ' – ' + (dd.stage || '')]; if (dd.plan) L.push('Plan: ' + dd.plan); if (dd.price) L.push('Price: $' + dd.price); if (dd.meta && dd.meta.follow) L.push('Follow-up: ' + dd.meta.follow); var lk = (dd.links || [])[0]; if (lk) L.push('HubSpot: ' + lk); navigator.clipboard.writeText(L.join('\n')).then(function () { toast('Deal summary copied'); }, function () { toast('Copy failed'); }); } catch (x) { toast('Copy failed'); } }
+    }
+  }, true);
+
+  // =============================================================== wiring (one debounced observer)
+  function arrange() {
+    var bar = D.querySelector('#tasksView .tk-bar'), more = bar && bar.querySelector('.r86-morebtn'); if (!bar || !more) return;
+    if (!bar.querySelector('.r88-calbtn')) { var cb = D.createElement('button'); cb.type = 'button'; cb.className = 'r88-calbtn'; cb.setAttribute('data-r88', 'cal'); cb.setAttribute('aria-pressed', CAL.on ? 'true' : 'false'); cb.setAttribute('aria-label', 'Calendar view'); cb.innerHTML = ICO.cal + '<span>Calendar</span>'; bar.insertBefore(cb, more);
+      var fb = D.createElement('button'); fb.type = 'button'; fb.className = 'r88-focbtn'; fb.setAttribute('data-r88', 'focus'); fb.setAttribute('aria-label', 'Focus mode'); fb.innerHTML = ICO.focus + '<span>Focus</span>'; bar.insertBefore(fb, more); }
+    if (CAL.on) { var v = $('tasksView'); if (v && !v.classList.contains('r88-cal-on')) v.classList.add('r88-cal-on'); if (!$('r88Cal')) calToggle(true); else calRender(); }
+  }
+  var T1 = 0; function run() { T1 = 0; try { arrange(); kbPaint(); if (CAL.on) calRender(); } catch (e) { try { console.error('r88', e); } catch (x) {} } }
+  new MutationObserver(function () { if (!T1) T1 = setTimeout(run, 90); }).observe(D.body, { childList: true, subtree: true });
+  window.addEventListener('storage', function (e) { if (e.key === 'followTasks_v1' && CAL.on) setTimeout(calRender, 200); });
+  var prev = window.hubShow; if (typeof prev === 'function') window.hubShow = function (w) { var r = prev.apply(this, arguments); if (FM && w !== 'tasks') focusExit(); setTimeout(run, 120); return r; };
+  window.hubR88 = { focus: focusStart, calendar: function (on) { calToggle(on !== false); }, reasonBar: showReasonBar, saveReason: saveReason, parseKb: kbMove };
+  setTimeout(run, 700);
+})();
+</script>
+<script id="hubR88bjs">// ===== Round 88 (part 2): search words and > commands, weekly report, compare periods, achievements, targets per type, recap, confetti,
+// Settings cards (recently deleted, undo history, support report, what's new). Only adds things. No contact data is read into any text it makes.
+(function () {
+  'use strict';
+  if (window.__r88b) return; window.__r88b = true;
+  var D = document, $ = function (i) { return D.getElementById(i); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ls(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function jg(k, d) { try { var v = JSON.parse(lg(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function add(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function today() { return ymd(new Date()); }
+  function nice(k) { var d = new Date(k + 'T12:00:00'); return isNaN(d) ? k : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
+  function copy(t) { try { window.hubLib.copy(t); } catch (e) { try { navigator.clipboard.writeText(t); } catch (x) {} } }
+  function cfg() { var c = jg('hub_r88_cfg', null); c = c && typeof c === 'object' ? c : {}; if (!c.recap || typeof c.recap !== 'object') c.recap = { on: false, time: '18:00' }; if (c.confetti == null) c.confetti = true; return c; }
+  function setCfg(c) { ls('hub_r88_cfg', JSON.stringify(c)); }
+
+  // ------------------------------------------------------------------ 67 + 47. search words and > commands
+  var INMAP = { tasks: 'Tasks', task: 'Tasks', deals: 'Deals', deal: 'Deals', tickets: 'Tickets', ticket: 'Tickets', lost: 'Lost Deals', notes: 'Day End notes', note: 'Day End notes' };
+  function parseQuery(raw) {
+    var words = String(raw || '').split(/\s+/).filter(Boolean), P = { text: '', any: false, inn: '', stage: '', plan: '', overdue: false }, rest = [], mode = '';
+    words.forEach(function (w) {
+      var l = w.toLowerCase(), m = /^(in|stage|plan):(.*)$/.exec(l);
+      if (m) { mode = m[1]; var v = m[2]; if (m[1] === 'in') { P.inn = v; mode = ''; } else P[m[1]] = v; P.any = true; return; }
+      if (l === 'overdue') { P.overdue = true; P.any = true; mode = ''; return; }
+      if (mode === 'stage' || mode === 'plan') { P[mode] += (P[mode] ? ' ' : '') + l; return; }   // "stage:going live" – words after it belong to it
+      rest.push(w);
+    });
+    P.text = rest.join(' '); return P;
+  }
+  function matchRow(P, r) {
+    if (P.inn) { var sec = INMAP[P.inn]; if (sec ? r.sec !== sec : String(r.sec || '').toLowerCase().indexOf(P.inn) !== 0) return false; }
+    if (P.stage && String(r.stage || '').toLowerCase().indexOf(P.stage) < 0) return false;
+    if (P.plan && String(r.plan || '').toLowerCase().indexOf(P.plan) < 0) return false;
+    if (P.overdue && !r.od) return false;
+    return true;
+  }
+  function go(t) { try { window.hubShow(t); } catch (e) {} }
+  function closeSearch() { var q = $('gsQ'), o = q && q.closest('.tc-ov'); if (o) o.remove(); }
+  var CMDS = [
+    { id: 'newtask', l: 'New task', k: 'add create', run: function () { try { window.hubFollowUp({}); } catch (e) {} } },
+    { id: 'tasks', l: 'Go to Tasks', k: 'open', run: function () { go('tasks'); } },
+    { id: 'deals', l: 'Go to Deals', k: 'board open', run: function () { go('dealboard'); } },
+    { id: 'won', l: 'Go to Won Deals', k: 'open', run: function () { go('deals'); } },
+    { id: 'lost', l: 'Go to Lost Deals', k: 'open', run: function () { go('lost'); } },
+    { id: 'tickets', l: 'Go to Tickets', k: 'open', run: function () { go('tickets'); } },
+    { id: 'analytics', l: 'Go to Analytics', k: 'open compare', run: function () { go('analytics'); } },
+    { id: 'dash', l: 'Go to Dashboard', k: 'open home', run: function () { go('dashboard'); } },
+    { id: 'todaypg', l: 'Go to Today (Dashboard)', k: 'open achievements targets', run: function () { ls('hub_r83_dtab', 'today'); go('dashboard'); setTimeout(function () { try { window.hubToday.paint(); } catch (e) {} }, 80); } },
+    { id: 'day', l: 'Go to Day End Report', k: 'open', run: function () { go('day'); } },
+    { id: 'focus', l: 'Focus mode', k: 'tasks one at a time', run: function () { go('tasks'); setTimeout(function () { try { window.hubR88.focus(); } catch (e) {} }, 220); } },
+    { id: 'cal', l: 'Task calendar', k: 'tasks month', run: function () { go('tasks'); setTimeout(function () { try { window.hubR88.calendar(true); } catch (e) {} }, 220); } },
+    { id: 'report', l: 'Weekly report (copy)', k: 'week summary', run: function () { copy(reportText()); toast('Weekly report copied'); } },
+    { id: 'backup', l: 'Back up now', k: 'cloud save', run: function () { try { window.hubCloudBackup.run(true).then(function () { toast('Backup made'); }, function () { toast('Backup failed'); }); } catch (e) { toast('Backup not available'); } } },
+    { id: 'settings', l: 'Settings', k: 'open overview', run: function () { try { window.hubSettings.open('home'); } catch (e) {} } },
+    { id: 'deleted', l: 'Recently deleted', k: 'restore trash settings', run: function () { try { window.hubSettings.open('home'); } catch (e) {} setTimeout(function () { var c = $('r88Del'); if (c) c.scrollIntoView({ block: 'start' }); }, 400); } },
+    { id: 'whatsnew', l: 'What’s new', k: 'release', run: function () { whatsNew(); } },
+    { id: 'support', l: 'Copy report for support', k: 'help error', run: function () { copy(supportText()); toast('Support report copied (no names or numbers)'); } }
+  ];
+  function cmdMatch(q) { var w = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); return CMDS.filter(function (c) { var h = (c.l + ' ' + c.k).toLowerCase(); return w.every(function (x) { return h.indexOf(x) >= 0; }); }); }
+  function cmdHtml(q) {
+    var L = cmdMatch(q).slice(0, 10); if (!L.length) return '<div class="tc-note">No action matches. Try “new task”, “settings”, “back up”.</div>';
+    return '<div class="tc-note">Actions – Enter runs the first one</div>' + L.map(function (c, i) { return '<button type="button" class="r88-cmd' + (i ? '' : ' on') + '" data-r88cmd="' + c.id + '"><i>›</i>' + esc(c.l) + '</button>'; }).join('');
+  }
+  function runCmd(id) { var c = CMDS.filter(function (x) { return x.id === id; })[0]; if (!c) return; closeSearch(); setTimeout(c.run, 30); }
+  D.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target || e.target.id !== 'gsQ' || String(e.target.value).charAt(0) !== '>') return;
+    var f = cmdMatch(e.target.value.slice(1))[0]; e.stopImmediatePropagation(); e.preventDefault(); if (f) runCmd(f.id);
+  }, true);
+
+  // ------------------------------------------------------------------ numbers for a period
+  function num(x) { return parseFloat(String(x == null ? '' : x).replace(/[^\d.]/g, '')) || 0; }
+  function tickClosed(a, b) { var n = 0; ((jg('tickets_v1', {}) || {}).tickets || []).forEach(function (x) { if (x && x.closed) { var k = ymd(new Date(x.closed)); if (k >= a && k <= b) n++; } }); return n; }
+  function pStats(a, b) {
+    var P = {}; try { P = window.hubToday.perDay(); } catch (e) {}
+    var o = { entries: 0, calls: 0, won: 0, usd: 0, closed: tickClosed(a, b), done: 0, lost: 0, active: 0, sent: 0, bestDay: { k: '', v: 0 }, wonNames: [] }, sm = jg('hub_r86_sent_v1', {}) || {}, k = a;
+    while (k <= b) { var x = P[k]; if (x) { o.entries += x.entries; o.calls += x.calls; o.done += x.done; if (x.entries > 0) o.active++; if (x.entries > o.bestDay.v) o.bestDay = { k: k, v: x.entries }; } if (sm[k]) o.sent++; k = add(k, 1); }
+    try { window.hubLib.won(a, b).forEach(function (w) { o.won++; o.usd += num(w.price); if (w.deal) o.wonNames.push(String(w.deal)); }); } catch (e) {}
+    try { window.hubLost.entries().list.forEach(function (e) { if (e.kind === 'lost' && e.day >= a && e.day <= b) o.lost++; }); } catch (e) {}
+    return o;
+  }
+  function sunOf(k) { return add(k, -new Date(k + 'T12:00:00').getDay()); }
+  function arrowT(a, b) { return a === b ? '=' : (a > b ? '+' : '') + (Math.round((a - b) * 100) / 100); }
+
+  // ------------------------------------------------------------------ 45. weekly report
+  function reportText() {
+    var t = today(), sun = sunOf(t), sat = add(sun, 6), lsun = add(sun, -7), lsat = add(sun, -1), a = pStats(sun, t), b = pStats(lsun, lsat);
+    var L = ['Weekly report – ' + nice(sun) + ' to ' + nice(sat), '',
+      'Won deals: ' + a.won + ' (last week ' + b.won + ')' + (a.usd ? ' · USD ' + Math.round(a.usd).toLocaleString('en-US') : '')];
+    a.wonNames.slice(0, 20).forEach(function (n) { L.push('  • ' + n); });
+    L.push('Tickets closed: ' + a.closed + ' (last week ' + b.closed + ')', 'Day End entries: ' + a.entries + ' (last week ' + b.entries + ')', 'Tasks done: ' + a.done + ' (last week ' + b.done + ')',
+      'Days with entries: ' + a.active + ' (last week ' + b.active + ')', 'Day End sent: ' + a.sent + ' of 7 days' + ' (last week ' + b.sent + ')');
+    if (a.bestDay.v) L.push('Best day: ' + nice(a.bestDay.k) + ' with ' + a.bestDay.v + ' entries');
+    return L.join('\n');
+  }
+
+  // ------------------------------------------------------------------ 46. compare two weeks / months (Analytics)
+  var CM = { mode: 'week', a: '', b: '' };
+  function rangeOf(mode, v) {
+    if (mode === 'month') { var y = +v.slice(0, 4), m = +v.slice(5, 7); return [v + '-01', ymd(new Date(y, m, 0))]; }
+    var s = sunOf(v); return [s, add(s, 6)];
+  }
+  function cmpDefaults() { var t = today(); if (CM.mode === 'month') { CM.a = t.slice(0, 7); var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); CM.b = ymd(d).slice(0, 7); } else { CM.a = t; CM.b = add(t, -7); } }
+  function cmpHtml() {
+    if (!CM.a) cmpDefaults();
+    var ra = rangeOf(CM.mode, CM.a), rb = rangeOf(CM.mode, CM.b), a = pStats(ra[0], ra[1]), b = pStats(rb[0], rb[1]);
+    var rows = [['Entries', a.entries, b.entries], ['Calls', a.calls, b.calls], ['Won deals', a.won, b.won], ['Won value (USD)', Math.round(a.usd), Math.round(b.usd)], ['Tickets closed', a.closed, b.closed], ['Tasks done', a.done, b.done], ['Lost deals', a.lost, b.lost], ['Days active', a.active, b.active], ['Day End sent', a.sent, b.sent]];
+    var inp = function (id, v) { return CM.mode === 'month' ? '<input type="month" id="' + id + '" value="' + esc(v) + '">' : '<input type="date" id="' + id + '" value="' + esc(v) + '">'; };
+    var lab = function (r) { return CM.mode === 'month' ? new Date(r[0] + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : nice(r[0]) + ' – ' + nice(r[1]); };
+    return '<div class="an-ch"><b>Compare</b><span class="r88-seg"><button type="button" data-r88c="week" class="' + (CM.mode === 'week' ? 'on' : '') + '">Weeks</button><button type="button" data-r88c="month" class="' + (CM.mode === 'month' ? 'on' : '') + '">Months</button></span></div>' +
+      '<div class="r88-cmprow"><label>A ' + inp('r88CmpA', CM.a) + '</label><label>B ' + inp('r88CmpB', CM.b) + '</label></div><table class="r88-cmpt"><thead><tr><th></th><th>' + esc(lab(ra)) + '</th><th>' + esc(lab(rb)) + '</th><th>A − B</th></tr></thead><tbody>' +
+      rows.map(function (r) { var d = r[1] - r[2]; return '<tr><td>' + r[0] + '</td><td>' + r[1].toLocaleString('en-US') + '</td><td>' + r[2].toLocaleString('en-US') + '</td><td class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + arrowT(r[1], r[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  function cmpPlace() {
+    var v = $('analyticsView'); if (!v || !v.offsetParent) return; var c = $('r88Cmp'); if (c && c.isConnected) return;
+    var first = v.querySelector('.an-c'); if (!first || !first.parentNode) return;
+    c = D.createElement('div'); c.id = 'r88Cmp'; c.className = 'an-c r88-cmp'; c.innerHTML = cmpHtml(); first.parentNode.insertBefore(c, first);
+  }
+
+  // ------------------------------------------------------------------ 57 + 58. achievements, targets per type
+  function goals() { var g = jg('hub_goals_v1', {}) || {}; return { day: +g.day > 0 ? +g.day : 30, calls: +g.calls > 0 ? +g.calls : 10, won: +g.won > 0 ? +g.won : 1 }; }
+  function setGoalKey(k, n) { var g = jg('hub_goals_v1', {}) || {}; g[k] = n; ls('hub_goals_v1', JSON.stringify(g)); }
+  function runAtTarget(P, g) { var ks = Object.keys(P).sort(), best = 0, run = 0, prev = ''; ks.forEach(function (k) { if (P[k].entries >= g) { run = prev && add(prev, 1) === k ? run + 1 : 1; if (run > best) best = run; prev = k; } else { run = 0; prev = ''; } }); return best; }
+  function weekTotals(P) { var o = {}; Object.keys(P).forEach(function (k) { var s = sunOf(k); o[s] = (o[s] || 0) + P[k].entries; }); return o; }
+  function achievements() {
+    var S = window.hubToday.stats(), g = goals(), W = weekTotals(S.P), cw = sunOf(S.t), prev = Object.keys(W).filter(function (k) { return k < cw; }), bestPrev = prev.reduce(function (m, k) { return Math.max(m, W[k]); }, 0), bw = prev.length >= 2 && (W[cw] || 0) > bestPrev;
+    return [
+      { id: 't5', t: '5 days in a row at target', v: runAtTarget(S.P, g.day), n: 5 }, { id: 't15', t: '15 days in a row at target', v: runAtTarget(S.P, g.day), n: 15 },
+      { id: 's7', t: '7-day streak', v: S.bestStreak, n: 7 }, { id: 's30', t: '30-day streak', v: S.bestStreak, n: 30 },
+      { id: 'w10', t: 'First 10 won deals', v: S.tot.won, n: 10 }, { id: 'w50', t: '50 won deals', v: S.tot.won, n: 50 }, { id: 'w100', t: '100 won deals', v: S.tot.won, n: 100 },
+      { id: 'd100', t: '100 entries in one day', v: S.best.entries.v, n: 100 }, { id: 'k50', t: '50 tasks done', v: S.tot.done, n: 50 },
+      { id: 'bw', t: 'Best week so far', v: bw ? 1 : 0, n: 1, week: cw }
+    ];
+  }
+  var achBusy = false;
+  function achCheck(quiet) {
+    if (achBusy || !window.hubToday) return; achBusy = true;
+    try {
+      var seed = lg('hub_r88_ach') == null, E = jg('hub_r88_ach', {}) || {}, ch = false, fresh = [];
+      achievements().forEach(function (a) {
+        if (a.v >= a.n) { var tag = a.id === 'bw' ? a.week : '';
+          if (!E[a.id] || (tag && String(E[a.id]).split('|')[1] !== tag)) { E[a.id] = seed ? 'earlier' : today() + (tag ? '|' + tag : ''); ch = true; if (!seed) fresh.push(a.t); } }
+      });
+      if (ch || seed) { ls('hub_r88_ach', JSON.stringify(E)); }
+      if (fresh.length && !quiet) { toast('Achievement unlocked: ' + fresh[0]); confetti(); }
+    } catch (e) {}
+    achBusy = false;
+  }
+  function achHtml() {
+    var E = jg('hub_r88_ach', {}) || {};
+    return '<div class="r88-ach"><div class="r83-h3"><h3>Achievements</h3><span class="r83-sub">' + Object.keys(E).length + ' earned</span></div><div class="r88-ag">' + achievements().map(function (a) {
+      var got = a.v >= a.n && E[a.id], dt = got ? String(E[a.id]).split('|')[0] : '';
+      return '<div class="r88-a' + (got ? ' on' : '') + '"><i>' + (got ? '★' : '☆') + '</i><b>' + esc(a.t) + '</b><small>' + (got ? (dt === 'earlier' ? 'earned earlier' : 'earned ' + esc(nice(dt))) : Math.min(a.v, a.n) + ' / ' + a.n) + '</small>' + (got ? '' : '<s style="width:' + Math.round(Math.min(1, a.v / a.n) * 100) + '%"></s>') + '</div>';
+    }).join('') + '</div></div>';
+  }
+  function ring(p, big, small) { var r = 40, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, p || 0)); return '<div class="r85-ring"><div><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="' + r + '" class="bg"/><circle cx="46" cy="46" r="' + r + '" class="fg" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg><b>' + esc(big) + '</b></div><span>' + esc(small) + '</span></div>'; }
+  function targetsHtml() {
+    var S = window.hubToday.stats(), td = S.P[S.t] || { entries: 0, calls: 0, won: 0 }, g = goals();
+    return '<div class="r88-tg"><div class="r83-h3"><h3>Targets</h3><span class="r83-sub">a ring for each</span></div><div class="r85-rings">' + ring(td.entries / g.day, td.entries + '/' + g.day, 'Entries') + ring(td.calls / g.calls, td.calls + '/' + g.calls, 'Calls') + ring(td.won / g.won, td.won + '/' + g.won, 'Won deals') + '</div>' +
+      '<div class="r88-tgi"><label>Calls a day <input type="number" min="1" max="999" inputmode="numeric" id="r88GCalls" value="' + g.calls + '"></label><label>Won deals a day <input type="number" min="1" max="99" inputmode="numeric" id="r88GWon" value="' + g.won + '"></label></div></div>';
+  }
+  function todayPlace() {
+    var T = $('r83Today'); if (!T || !T.offsetParent || T.querySelector('.r88-tg') || T.contains(D.activeElement) || !window.hubToday) return;
+    var hero = T.querySelector('.r83-hero'), rem = T.querySelector('.r83-rem'), remH = rem && rem.previousElementSibling;
+    var tg = D.createElement('div'); tg.innerHTML = targetsHtml(); if (hero && hero.parentNode) hero.parentNode.insertBefore(tg.firstChild, hero.nextSibling);
+    var ac = D.createElement('div'); ac.innerHTML = achHtml(); T.insertBefore(ac.firstChild, remH || null);
+  }
+
+  // ------------------------------------------------------------------ 60. confetti (soft, switchable, honours reduce motion)
+  function confetti() {
+    try {
+      if (cfg().confetti === false || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || $('r88Conf')) return;
+      var c = D.createElement('canvas'); c.id = 'r88Conf'; c.setAttribute('aria-hidden', 'true'); var w = c.width = innerWidth, h = c.height = innerHeight; D.body.appendChild(c);
+      var st = getComputedStyle(D.documentElement), cols = [st.getPropertyValue('--t1').trim() || '#e12a39', st.getPropertyValue('--t2').trim() || '#fe5968', '#ffd27a', '#ffffff', '#8fe3b0'], ps = [], ctx = c.getContext('2d');
+      for (var i = 0; i < 70; i++) ps.push({ x: w * (0.2 + Math.random() * 0.6), y: h * 0.35, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 8 - 2, r: Math.random() * 6, s: 4 + Math.random() * 5, c: cols[i % cols.length], a: 1 });
+      var t0 = performance.now();
+      (function step(now) { var el = now - t0; ctx.clearRect(0, 0, w, h); ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.99; p.r += 0.12; p.a = Math.max(0, 1 - el / 1700); ctx.globalAlpha = p.a * 0.9; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }); if (el < 1700 && c.isConnected) requestAnimationFrame(step); else c.remove(); })(t0);
+    } catch (e) { var x = $('r88Conf'); if (x) x.remove(); }
+  }
+  // new personal record today (once a day) → confetti
+  function recordCheck() {
+    try {
+      var S = window.hubToday && window.hubToday.stats(), t = today(); if (!S || lg('hub_r88_rec') === t) return; var td = S.P[t]; if (!td) return;
+      var hit = ['entries', 'calls', 'won', 'done'].some(function (k) { return td[k] >= 3 && S.bestPrev[k] > 0 && td[k] > S.bestPrev[k]; }); if (!hit) return;
+      ls('hub_r88_rec', t); confetti();
+    } catch (e) {}
+  }
+
+  // ------------------------------------------------------------------ 59. end-of-day recap
+  function openTasksTomorrow() {
+    var tm = add(today(), 1), L = ((jg('followTasks_v1', {}) || {}).tasks || []).filter(function (t) { return t && !t.done && t.title; });
+    L.sort(function (a, b) { var x = a.due || '9999', y = b.due || '9999'; if ((x <= tm) !== (y <= tm)) return x <= tm ? -1 : 1; return x < y ? -1 : x > y ? 1 : 0; });
+    return L.slice(0, 3);
+  }
+  function recapModel() {
+    var t = today(), a = pStats(t, t), top = openTasksTomorrow(), sent = (jg('hub_r86_sent_v1', {}) || {})[t];
+    var rows = [['Entries', String(a.entries)], ['Calls', String(a.calls)], ['Won deals', a.won ? a.won + (a.wonNames.length ? ' – ' + a.wonNames.slice(0, 6).join(', ') : '') : '0'], ['Tickets closed', String(a.closed)], ['Tasks done', String(a.done)], ['Day End', sent ? 'Marked as sent' : 'Not marked as sent yet']];
+    rows.push(['Top 3 for tomorrow', top.length ? top.map(function (x, i) { return (i + 1) + '. ' + x.title; }).join('\n') : 'Nothing open']);
+    return { title: 'Today’s recap', sub: nice(t), rows: rows, text: '', actions: [{ label: 'Copy recap', primary: true, run: function () { copy('Recap ' + nice(t) + '\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n')); toast('Recap copied'); } }] };
+  }
+  function showRecap() { try { window.hubPanel.show(recapModel()); } catch (e) {} }
+  function recapCheck() {
+    var c = cfg().recap; if (!c.on || !c.time || $('r88RecapBar')) return; var t = today(); if (lg('hub_r88_recapdone') === t) return;
+    var n = new Date(); if (pad(n.getHours()) + ':' + pad(n.getMinutes()) < c.time) return;
+    var b = D.createElement('div'); b.id = 'r88RecapBar'; b.className = 'r83-bar'; b.setAttribute('role', 'status'); b.innerHTML = '<span>Your recap for today is ready.</span><button type="button" data-r88b="recap">Open</button><button type="button" data-r88b="recapx">Later</button><i class="r83-tm"></i>';
+    D.body.appendChild(b); ls('hub_r88_recapdone', t); setTimeout(function () { if (b.isConnected) b.remove(); }, 20000);
+  }
+
+  // ------------------------------------------------------------------ 56. what's new
+  var REL = 'r88', NEWS = [['Repeat tasks', 'Every day / week / month, in the task form.'], ['Focus mode', 'One task at a time with the full deal details.'], ['Task calendar', 'Month grid; drag a task to another day on PC.'], ['Days in stage + lost reason', 'Each deal shows how long it has been in its stage; moving to Lost asks why.'], ['Deal timeline and summary', 'In the side panel, with a copy button.'], ['Reports', 'Weekly report to copy; compare two weeks or months in Analytics.'], ['Search words and > actions', 'in:tasks, stage:…, plan:…, overdue – and type > for commands.'], ['Achievements, targets, recap, confetti', 'On the Today page; recap time and confetti switch in Settings.'], ['Safety', 'Recently deleted, undo history and a support report in Settings.']];
+  function whatsNew() { try { window.hubPanel.show({ title: 'What’s new', sub: 'Round 88', rows: NEWS, text: '' }); } catch (e) {} ls('hub_r88_new', REL); }
+  function newsCheck() { if (lg('hub_r88_new') === REL || $('r88NewsBar') || D.querySelector('.tc-ov')) return; var b = D.createElement('div'); b.id = 'r88NewsBar'; b.className = 'r83-bar'; b.setAttribute('role', 'status'); b.innerHTML = '<span><b>What’s new</b> – a few new tools in this update.</span><button type="button" data-r88b="news">See</button><button type="button" data-r88b="newsx">Dismiss</button><i class="r83-tm"></i>'; D.body.appendChild(b); setTimeout(function () { if (b.isConnected) b.remove(); }, 14000); }
+
+  // ------------------------------------------------------------------ 54. copy report for support (counts only)
+  function scrub(s) { return String(s || '').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[x]').replace(/https?:\/\/\S+/g, '[link]').replace(/\+?\d[\d\s().-]{6,}\d/g, '[#]').slice(0, 200); }
+  function supportText() {
+    var L = [], meta = D.querySelector('meta[name=app-build]');
+    function cnt(k, f) { try { return f(JSON.parse(lg(k))); } catch (e) { return 0; } }
+    var days = cnt('dayEndReport_v6', function (o) { return Object.keys((o && o.days) || {}).length; }), tasks = cnt('followTasks_v1', function (o) { return ((o && o.tasks) || []).length; }), open = cnt('followTasks_v1', function (o) { return ((o && o.tasks) || []).filter(function (t) { return !t.done; }).length; });
+    var won = cnt('dealsTracker_v1', function (o) { return Array.isArray(o) ? o.length : 0; }), tk = cnt('tickets_v1', function (o) { return ((o && o.tickets) || []).length; }), deals = cnt('deals_v1', function (o) { return o && o.list ? o.list.length : Object.keys(o || {}).length; });
+    var kb = 0; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); kb += (k.length + (localStorage.getItem(k) || '').length) * 2; } } catch (e) {} kb = Math.round(kb / 1024);
+    L.push('App support report (counts only – no names, numbers or notes)', 'Build: ' + (meta ? meta.content : 'unknown'), 'Time: ' + new Date().toISOString(), 'Screen: ' + innerWidth + ' x ' + innerHeight + (innerWidth <= 820 ? ' (phone layout)' : ' (PC layout)'), '',
+      'Day End days: ' + days, 'Won deals: ' + won, 'Manual deals: ' + deals, 'Tasks: ' + tasks + ' (' + open + ' open)', 'Tickets: ' + tk, 'Stored on this device: about ' + kb + ' KB');
+    try { var B = window.hubCloudBackup, i2 = B && B.info(); L.push('', 'Signed in: ' + (B && B.signedIn() ? 'yes' : 'no'), 'Last backup: ' + (i2 && i2.at ? new Date(i2.at).toISOString() : 'none'), 'Cloud backup ok: ' + (i2 ? !!i2.cloudOk : 'unknown')); } catch (e) {}
+    var er = (window.__r88e || []).slice(-20); L.push('', 'Last errors (' + er.length + '):'); er.forEach(function (x) { L.push('- ' + scrub(x)); });
+    return L.join('\n');
+  }
+
+  // ------------------------------------------------------------------ 50, 51, 54, 56 + reminders: Settings → Overview cards
+  function ago(ts) { var m = Math.round((Date.now() - ts) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  function delHtml() {
+    var L = []; try { L = window.hubTools.list(); } catch (e) {}
+    return '<h5>Recently deleted</h5><p class="st6-d">Everything deleted in the last 30 days. Tap Restore to bring it back.</p>' + (L.length ? '<div class="r88-dl">' + L.slice(0, 30).map(function (x) { return '<div class="r88-dr"><span><b>' + esc(x.label || '(no name)') + '</b><small>' + esc(({ deal: 'Deal', ticket: 'Ticket', lost: 'Lost deal', task: 'Task' })[x.kind] || x.kind) + (x.src ? ' · ' + esc(x.src) : '') + ' · ' + esc(ago(x.ts)) + '</small></span><button type="button" class="st6-b" data-r88s="restore" data-id="' + esc(x.id) + '">Restore</button></div>'; }).join('') + (L.length > 30 ? '<small class="st6-d">Showing 30 of ' + L.length + '. The Trash tool lists all.</small>' : '') + '</div>' : '<p class="st6-d">Nothing deleted lately.</p>');
+  }
+  function undoHtml() {
+    var H = []; try { H = window.hubUndo.history(); } catch (e) {}
+    return '<h5>Undo history</h5><p class="st6-d">The last 10 actions in this session. Undo only works if the data has not changed since.</p>' + (H.length ? '<div class="r88-dl">' + H.map(function (h) { return '<div class="r88-dr"><span><b>' + esc(h.label) + '</b><small>' + esc(ago(h.at)) + (h.undone ? ' · undone' : '') + '</small></span><button type="button" class="st6-b" data-r88s="undo" data-id="' + esc(h.id) + '"' + (h.canUndo ? '' : ' disabled') + '>Undo</button></div>'; }).join('') + '</div>' : '<p class="st6-d">No actions yet in this session.</p>');
+  }
+  function helpHtml() {
+    var c = cfg(), r = c.recap;
+    return '<h5>Help &amp; extras</h5><div class="r88-hr"><span>End-of-day recap<small>A notice with what you did today and your top 3 tasks.</small></span><span><label class="r86-sw"><input type="checkbox" id="r88RecapOn"' + (r.on ? ' checked' : '') + '> On</label> <input type="time" id="r88RecapT" value="' + esc(r.time || '18:00') + '"> <button type="button" class="st6-b" data-r88s="recapsave">Save</button> <button type="button" class="st6-b" data-r88s="recapnow">Preview</button></span></div>' +
+      '<div class="r88-hr"><span>Confetti<small>Soft, short, off with “reduce motion”.</small></span><span><label class="r86-sw"><input type="checkbox" id="r88ConfOn"' + (c.confetti !== false ? ' checked' : '') + '> On</label></span></div>' +
+      '<div class="r88-hr"><span>Copy report for support<small>Version, counts, storage, sync and last errors. No names, numbers or notes.</small></span><span><button type="button" class="st6-b" data-r88s="support">Copy</button></span></div>' +
+      '<div class="r88-hr"><span>What’s new<small>The newest tools in one list.</small></span><span><button type="button" class="st6-b" data-r88s="news">Open</button></span></div>';
+  }
+  function settingsPlace() {
+    var main = D.querySelector('.st6-main'), cards = main && main.querySelector('.r86-cards'); if (!cards) return;
+    var has = $('r88Del'); if (has && has.isConnected) return;
+    function sec(id, html) { var s = D.createElement('section'); s.className = 'r86-card r88-card'; s.id = id; s.innerHTML = html; cards.appendChild(s); }
+    sec('r88Del', delHtml()); sec('r88Undo', undoHtml()); sec('r88Help', helpHtml());
+  }
+  function refreshSettings() { var a = $('r88Del'), b = $('r88Undo'); if (a) a.innerHTML = delHtml(); if (b) b.innerHTML = undoHtml(); }
+
+  // ------------------------------------------------------------------ clicks
+  D.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var cm = t.closest('[data-r88cmd]'); if (cm) { runCmd(cm.getAttribute('data-r88cmd')); return; }
+    var b = t.closest('[data-r88b]'); if (b) { var w = b.getAttribute('data-r88b'); if (w === 'report') { copy(reportText()); toast('Weekly report copied'); } else if (w === 'recap') { var x = $('r88RecapBar'); if (x) x.remove(); showRecap(); } else if (w === 'recapx') { var y = $('r88RecapBar'); if (y) y.remove(); } else if (w === 'news') { var z = $('r88NewsBar'); if (z) z.remove(); whatsNew(); } else if (w === 'newsx') { var q = $('r88NewsBar'); if (q) q.remove(); ls('hub_r88_new', REL); } return; }
+    var c = t.closest('[data-r88c]'); if (c) { CM.mode = c.getAttribute('data-r88c'); CM.a = ''; var card = $('r88Cmp'); if (card) card.innerHTML = cmpHtml(); return; }
+    var s = t.closest('[data-r88s]'); if (!s) return; var k = s.getAttribute('data-r88s');
+    if (k === 'restore') { var ok = false; try { ok = window.hubTools.restoreId(s.getAttribute('data-id')); } catch (x2) {} toast(ok ? 'Restored' : 'Could not restore'); refreshSettings(); try { if (window.hubShow && window.current) window.hubShow(window.current); } catch (x3) {} }
+    else if (k === 'undo') { var r = { ok: false, msg: 'Not available' }; try { r = window.hubUndo.undoId(s.getAttribute('data-id')); } catch (x4) {} toast(r.msg); refreshSettings(); }
+    else if (k === 'support') { copy(supportText()); toast('Support report copied (no names or numbers)'); }
+    else if (k === 'news') { whatsNew(); }
+    else if (k === 'recapsave') { var c2 = cfg(), on = $('r88RecapOn'), tm = $('r88RecapT'); c2.recap = { on: !!(on && on.checked), time: (tm && tm.value) || '18:00' }; setCfg(c2); try { localStorage.removeItem('hub_r88_recapdone'); } catch (x5) {} toast(c2.recap.on ? 'Recap set for ' + c2.recap.time : 'Recap off'); }
+    else if (k === 'recapnow') { showRecap(); }
+  });
+  D.addEventListener('change', function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'r88ConfOn') { var c = cfg(); c.confetti = !!t.checked; setCfg(c); toast(t.checked ? 'Confetti on' : 'Confetti off'); if (t.checked) confetti(); }
+    else if (t.id === 'r88GCalls' || t.id === 'r88GWon') { var n = Math.round(+t.value); if (n > 0 && n < 1000) { setGoalKey(t.id === 'r88GCalls' ? 'calls' : 'won', n); toast('Target saved'); var tg = D.querySelector('#r83Today .r88-tg'); if (tg) { var w = D.createElement('div'); w.innerHTML = targetsHtml(); tg.parentNode.replaceChild(w.firstChild, tg); } } }
+    else if (t.id === 'r88CmpA' || t.id === 'r88CmpB') { if (t.value) { if (t.id === 'r88CmpA') CM.a = t.value; else CM.b = t.value; var card = $('r88Cmp'); if (card) card.innerHTML = cmpHtml(); } }
+  });
+
+  // placement of the extra cards (they are re-added whenever a page repaints)
+  setInterval(function () { if (D.hidden) return; try { cmpPlace(); todayPlace(); settingsPlace(); } catch (e) {} }, 700);
+  setTimeout(function () { achCheck(true); }, 3500); setInterval(function () { achCheck(false); recapCheck(); recordCheck(); }, 20000);
+  setTimeout(newsCheck, 12000);
+
+  window.hubR88b = { parseQuery: parseQuery, matchRow: matchRow, cmdHtml: cmdHtml, runCmd: runCmd, reportText: reportText, pStats: pStats, achievements: achievements, achCheck: achCheck, confetti: confetti, supportText: supportText, recapModel: recapModel, showRecap: showRecap, recapCheck: recapCheck, whatsNew: whatsNew, newsCheck: newsCheck };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -25644,7 +26366,7 @@ html[data-theme=light] #r87Step i{background:rgba(0,0,0,.12)}
   }
   var BASE = String(CFG.url).replace(/\/+$/, ''), ANON = String(CFG.anonKey);
   // Saved-data keys that follow you between devices. (Per-device things stay local: theme, panel open/closed, Smart text phrases, old v5 key.)
-  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
+  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
   var TICK = CFG.tickMs || 1000, DEBOUNCE = CFG.debounceMs || 1000, PULL = CFG.pullMs || 6000;   // Round 43: faster
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };

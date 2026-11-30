@@ -132,7 +132,7 @@
   function targetCheck() {
     if (!window.hubToday) return; var t = today(); if (lg('hub_r85_tgt') === t) return;
     var g = Object.assign({ day: 30 }, jg('hub_goals_v1', {})).day || 30, P = window.hubToday.perDay(), n = (P[t] && P[t].entries) || 0; if (n < g) return;
-    ls('hub_r85_tgt', t); try { window.hubExtras.buzz([30, 40, 30]); } catch (e) {} var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
+    ls('hub_r85_tgt', t); try { window.hubExtras.buzz([30, 40, 30]); } catch (e) {} try { window.hubR88b.confetti(); } catch (e) {} var b = D.createElement('div'); b.className = 'r83-bar'; b.setAttribute('role', 'status');
     b.innerHTML = '<span><b>Target reached!</b> ' + n + ' entries today. Every extra one is a bonus.</span><button type="button">Nice</button><i class="r83-tm"></i>';
     D.body.appendChild(b); b.querySelector('button').onclick = function () { b.remove(); }; setTimeout(function () { b.remove(); }, 8000);
   }
