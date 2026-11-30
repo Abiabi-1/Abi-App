@@ -1,0 +1,18 @@
+/* Round 89: the original section colours come back as glows – Tasks green, Calls blue, WhatsApp amber, Tickets purple, Other pink – in Day End and Quick Add. Only colour/glow; nothing else changes. */
+:root{--r89-green:74,222,128;--r89-blue:109,155,255;--r89-amber:251,191,36;--r89-purple:167,139,250;--r89-pink:236,72,153}
+:root[data-theme=light]{--r89-blue:59,111,224}
+.green{--cc:var(--r89-green)}.blue{--cc:var(--r89-blue)}.amber{--cc:var(--r89-amber)}.purple{--cc:var(--r89-purple)}.pink{--cc:var(--r89-pink)}
+.section[data-section=tasks]{--cc:var(--r89-green)}.section[data-section=calls]{--cc:var(--r89-blue)}.section[data-section=whatsapp]{--cc:var(--r89-amber)}.section[data-section=tickets]{--cc:var(--r89-purple)}.section[data-section=other]{--cc:var(--r89-pink)}
+/* Day End: icon tile, title and card edge glow in the section colour */
+html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:#000!important;border:1px solid rgba(var(--cc),.6)!important;color:rgb(var(--cc))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 14px rgba(var(--cc),.5)!important}
+html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgba(var(--cc),.7))}
+html[data-theme=light]:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:rgba(var(--cc),.12)!important}
+html:root:not(#r89) body .section[data-section]:is([data-section=tasks],[data-section=calls],[data-section=whatsapp],[data-section=tickets],[data-section=other]){border-color:rgba(var(--cc),.32)!important;box-shadow:0 0 18px rgba(var(--cc),.14),inset 0 0 22px rgba(var(--cc),.05)!important}
+html:root:not(#r89) body .section[data-section] .section-title{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:rgb(var(--cc))!important;-webkit-text-fill-color:rgb(var(--cc))!important;text-shadow:0 0 12px rgba(var(--cc),.45)}
+/* Quick Add: every type glows in its colour, the chosen one glows most */
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;border:1px solid rgba(var(--cc),.3)!important;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(var(--cc),.14),transparent 75%)!important;box-shadow:0 0 10px rgba(var(--cc),.22)!important;text-shadow:0 0 8px rgba(var(--cc),.35)}
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important}
+html:root:not(#r89) body .qa-type.active:is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border-color:rgba(var(--cc),.8)!important;box-shadow:0 0 18px rgba(var(--cc),.6),inset 0 0 10px rgba(var(--cc),.25)!important}
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink):hover{box-shadow:0 0 14px rgba(var(--cc),.45)!important}
+/* the small counters in the hour header */
+html:root:not(#r89) body .hour-head .chip:is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;border-color:rgba(var(--cc),.45)!important;background:rgba(var(--cc),.1)!important;box-shadow:0 0 10px rgba(var(--cc),.3)}

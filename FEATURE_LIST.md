@@ -587,3 +587,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Reports/search: weekly report to copy, compare weeks/months in Analytics, `>` actions, search words in:/stage:/plan:/overdue.
 - Today: achievements, targets for calls and won deals with their own rings, end-of-day recap, confetti (switch).
 - Safety/help: recently deleted (restore), undo history (last 10), support report (counts only), what's new. Not done: 43; speed round measured, no gain (see md).
+
+## Round 89 – Section colours back as glows (see FEATURES_V89_SECTION_COLOURS.md)
+- Tasks green, Calls blue, WhatsApp amber, Tickets purple, Other pink: glow on Quick Add types, Day End section icon/title/edge and hour counters. Colour only.

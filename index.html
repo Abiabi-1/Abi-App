@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="8df07f45b583">
+<meta name="app-build" content="0225df619916">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -8551,6 +8551,25 @@ html .cx-tkf{display:inline-flex}
 /* Round 53: the &quot;Seen N× · last … ago&quot; line goes UNDER the HubSpot link box on its own line (it used to sit beside it and squeeze the box) */
 :is(.input-row,.qa-inline):has(&gt;.e41-hint){flex-wrap:wrap!important}
 :is(.input-row,.qa-inline)&gt;.e41-hint{order:99;flex:0 0 100%;max-width:100%;min-width:0;margin:2px 0 0;max-height:4.6em;overflow:hidden}
+&lt;/style&gt;
+&lt;style id=&quot;hubR89Colors&quot;&gt;/* Round 89: the original section colours come back as glows – Tasks green, Calls blue, WhatsApp amber, Tickets purple, Other pink – in Day End and Quick Add. Only colour/glow; nothing else changes. */
+:root{--r89-green:74,222,128;--r89-blue:109,155,255;--r89-amber:251,191,36;--r89-purple:167,139,250;--r89-pink:236,72,153}
+:root[data-theme=light]{--r89-blue:59,111,224}
+.green{--cc:var(--r89-green)}.blue{--cc:var(--r89-blue)}.amber{--cc:var(--r89-amber)}.purple{--cc:var(--r89-purple)}.pink{--cc:var(--r89-pink)}
+.section[data-section=tasks]{--cc:var(--r89-green)}.section[data-section=calls]{--cc:var(--r89-blue)}.section[data-section=whatsapp]{--cc:var(--r89-amber)}.section[data-section=tickets]{--cc:var(--r89-purple)}.section[data-section=other]{--cc:var(--r89-pink)}
+/* Day End: icon tile, title and card edge glow in the section colour */
+html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:#000!important;border:1px solid rgba(var(--cc),.6)!important;color:rgb(var(--cc))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 14px rgba(var(--cc),.5)!important}
+html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgba(var(--cc),.7))}
+html[data-theme=light]:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:rgba(var(--cc),.12)!important}
+html:root:not(#r89) body .section[data-section]:is([data-section=tasks],[data-section=calls],[data-section=whatsapp],[data-section=tickets],[data-section=other]){border-color:rgba(var(--cc),.32)!important;box-shadow:0 0 18px rgba(var(--cc),.14),inset 0 0 22px rgba(var(--cc),.05)!important}
+html:root:not(#r89) body .section[data-section] .section-title{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:rgb(var(--cc))!important;-webkit-text-fill-color:rgb(var(--cc))!important;text-shadow:0 0 12px rgba(var(--cc),.45)}
+/* Quick Add: every type glows in its colour, the chosen one glows most */
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;border:1px solid rgba(var(--cc),.3)!important;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(var(--cc),.14),transparent 75%)!important;box-shadow:0 0 10px rgba(var(--cc),.22)!important;text-shadow:0 0 8px rgba(var(--cc),.35)}
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important}
+html:root:not(#r89) body .qa-type.active:is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border-color:rgba(var(--cc),.8)!important;box-shadow:0 0 18px rgba(var(--cc),.6),inset 0 0 10px rgba(var(--cc),.25)!important}
+html:root:not(#r89) body .qa-type:is(.green,.blue,.amber,.purple,.pink):hover{box-shadow:0 0 14px rgba(var(--cc),.45)!important}
+/* the small counters in the hour header */
+html:root:not(#r89) body .hour-head .chip:is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;border-color:rgba(var(--cc),.45)!important;background:rgba(var(--cc),.1)!important;box-shadow:0 0 10px rgba(var(--cc),.3)}
 &lt;/style&gt;
 &lt;/body&gt;&lt;/html&gt;"></iframe>
 <iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="&lt;!DOCTYPE html&gt;

@@ -293,6 +293,7 @@
         "plain",
         "plain",
         "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -434,6 +435,10 @@
         },
         {
           "path": "fDay/style-15-theme47.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-16-r89-colors.css",
           "mode": "plain"
         }
       ]
