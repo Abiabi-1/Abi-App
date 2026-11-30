@@ -638,3 +638,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Quick-note bar is replaced, never doubled (Day End forms/Quick Add, Won Deals, hub record note box).
 - `hubLib.won()` = exactly the Won Deals page rows; Lost/Dashboard won no longer falls back to Day End tasks.
 - Achievements: summary tiles, Next up, collapsible groups with unlocked x / y bars. Test `r102.test`.
+
+## Round 103 – app changes out of Day End, HR day times
+- Stage/link changes made in the app (Tasks fix lists, Deals board) stay in the app; Settings switch to also write to Day End (default off). Earlier app-written lines are moved out of Day End (stage/link kept, copy in `hub_r103_removed`).
+- HR: "Edit times" sheet (in, break out, break in, out), step days, shift/previous-day fill, "Forgot to clock?" strip. Test `r103.test`.

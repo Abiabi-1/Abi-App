@@ -1,0 +1,5 @@
+/* Round 103: HR day-times sheet + forgotten days strip */
+.hr-dtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.hr-dtg .hr-l{margin:0}.hr-dtg input[type=time]{width:100%;box-sizing:border-box;font-size:1.05rem;padding:10px 12px}
+.hr-dt .tp-h{display:flex;align-items:center;gap:8px}.hr-dt .tp-h b{flex:1;text-align:center}
+.hr-gone{margin:12px 0}.hr-gone small{display:block;color:rgba(255,255,255,.6);font-size:.74rem;margin-bottom:6px}.hr-gone div{display:flex;flex-wrap:wrap;gap:6px}.hr-gone .hr-b{font-size:.74rem;padding:5px 9px}
+@media (max-width:820px){.hr-dtg{gap:8px}.hr-dtg input[type=time]{font-size:1rem}}

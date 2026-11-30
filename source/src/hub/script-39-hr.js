@@ -495,18 +495,72 @@
       h += '<button class="' + cls + (k === t ? ' td' : '') + '" data-a="day" data-k="' + k + '"><b>' + d + '</b><span>' + lab + '</span></button>';
     }
     function w() {} h += '</div><div class="hr-legend"><span class="pr">Present</span><span class="lt">Late</span><span class="ms">Missing out</span><span class="lv">Leave</span><span class="hd">Holiday</span><span class="ab">No record</span></div>';
+    var gone = []; for (var gi = 1; gi <= 45 && gone.length < 12; gi++) { var gk = addDays(t, -gi); if (gk < (S.set.joined || '0000') ) break; if (!calc(gk).n && isWork(gk) && !leaveOn(gk) && !holiday(gk)) gone.push(gk); }   // Round 103: forgotten days
+    if (gone.length) h += '<div class="hr-gone"><small>Forgot to clock? Tap a day to add its times</small><div>' + gone.map(function (gk) { return '<button class="hr-b" data-a="dtimes" data-k="' + gk + '">' + fmtDay(gk) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="hr-cards">' + card('Days present', stats.p) + card('Late days', stats.l) + card('No record', stats.a) + card('Leave days', stats.lv) + card('Hours worked', Time.dur(stats.w, true)) + '</div>';
     return h;
   }
   function daySheet(k) {
     var c = calc(k), h = '<div class="tp-h"><b>' + fmtDay(k) + '</b><button class="hr-x" data-x>✕</button></div>', ps = c.punches;
     h += '<div class="hr-grid"><div><small>In</small><b>' + (c.first ? Time.t(c.first) : '—') + '</b></div><div><small>Out</small><b>' + (c.last ? Time.t(c.last) : '—') + '</b></div><div><small>Worked</small><b>' + Time.dur(c.worked) + '</b></div><div><small>Breaks</small><b>' + Time.dur(c.brk) + '</b></div><div><small>Late</small><b>' + (lateMin(k, c) ? lateMin(k, c) + 'm' : '—') + '</b></div><div><small>Overtime</small><b>' + (otMs(k, c) ? Time.dur(otMs(k, c)) : '—') + '</b></div></div>';
+    h += '<div class="hr-acts"><button class="hr-b p" data-a="dtimes" data-k="' + k + '">✎ Edit times (in · break · out)</button></div>';   // Round 103
     h += '<div class="hr-pl">' + (ps.length ? ps.map(function (p) { return '<div><span>' + ({ in: 'Clock in', bs: 'Break start' + (p.bt ? ' · ' + p.bt : ''), be: 'Break end', out: 'Clock out' })[p.k] + (p.ed ? ' <em>(edited)</em>' : '') + '</span><b>' + Time.t(p.at) + '</b><button class="hr-b" data-a="pdel" data-k="' + k + '" data-id="' + p.id + '">✕</button></div>'; }).join('') : '<div class="tp-none">No punches</div>') + '</div>';
     var hn = holiday(k), lv = leaveOn(k); if (hn) h += '<div class="tp-hint">Holiday: ' + esc(hn) + '</div>'; if (lv) h += '<div class="tp-hint">Leave: ' + esc(lv.type) + ' (' + esc(lv.status) + ')</div>';
     h += '<label class="hr-l"><span>Day note</span><textarea id="hrDayNote" rows="2">' + esc(S.notes[k] || '') + '</textarea></label><div class="hr-acts"><button class="hr-b" data-a="dshift" data-k="' + k + '">Edit shift</button><button class="hr-b" data-a="doff" data-k="' + k + '">' + (isWork(k) ? 'Mark off day' : 'Make working day') + '</button>' + (((S.set.dayshift || {})[k]) ? '<button class="hr-b" data-a="drms" data-k="' + k + '">Remove my shift</button>' : '') + '</div><div class="tp-ft"><button class="hr-b" data-a="addp" data-k="' + k + '">+ Add punch</button><button class="hr-b p" data-a="dnote" data-k="' + k + '">Save note</button></div>';
     var o = document.createElement('div'); o.className = 'tp-ov hr-fm'; o.innerHTML = '<div class="tp-sh hr-sh">' + h + '</div>'; document.body.appendChild(o);
     o.addEventListener('click', function (e) { var b = e.target.closest('[data-a=dshift],[data-a=doff],[data-a=drms]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'dshift') { o.remove(); dayShiftForm(k); } else if (a === 'doff') { S.set.dayoff = S.set.dayoff || {}; S.set.dayoff[k] = isWork(k) ? 1 : 0; audit((S.set.dayoff[k] === 1 ? 'Marked off day ' : 'Marked working day ') + k, ''); save(); changed(); o.remove(); toast(S.set.dayoff[k] === 1 ? 'Marked as off day' : 'Marked as working day'); } else { if (S.set.dayshift) delete S.set.dayshift[k]; save(); changed(); o.remove(); toast('Shift removed'); } });
-    o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-x')) o.remove(); var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'pdel') { o.remove(); delPunch(k, b.getAttribute('data-id')); } else if (a === 'addp') { o.remove(); addPunch(k); } else if (a === 'dnote') { var v = o.querySelector('#hrDayNote').value.trim(); if (v) S.notes[k] = v; else delete S.notes[k]; save(); o.remove(); toast('Note saved'); } });
+    o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-x')) o.remove(); var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'dtimes') { o.remove(); dayTimes(k); } else if (a === 'pdel') { o.remove(); delPunch(k, b.getAttribute('data-id')); } else if (a === 'addp') { o.remove(); addPunch(k); } else if (a === 'dnote') { var v = o.querySelector('#hrDayNote').value.trim(); if (v) S.notes[k] = v; else delete S.notes[k]; save(); o.remove(); toast('Note saved'); } });
+  }
+
+  // ---------- Round 103: one sheet to set a whole day's times (clock in, break out, break in, clock out) ----------
+  function hhmm(ms) { if (!ms) return ''; var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function dayTimes(k) {
+    if (lockedWeek(k)) return toast('This week is locked — unlock it in Timesheets first');
+    var old = document.querySelector('.hr-dt'); if (old) old.remove();
+    function mine(key) { var a = (S.punches[key] || []).slice().sort(function (x, y) { return x.at - y.at; }), o = { extra: a.length > 4 }; a.forEach(function (p) { if (p.k === 'in' && !o.i) o.i = p; else if (p.k === 'bs' && !o.bs) o.bs = p; else if (p.k === 'be' && !o.be) o.be = p; else if (p.k === 'out') o.o = p; }); return o; }
+    var ov = document.createElement('div'); ov.className = 'tp-ov hr-fm hr-dt';
+    function paint() {
+      var m = mine(k), sf = setFor(k), N = [['i', 'Clock in', 'in'], ['bs', 'Break out', 'bs'], ['be', 'Break in', 'be'], ['o', 'Clock out', 'out']];
+      ov.innerHTML = '<div class="tp-sh hr-sh"><div class="tp-h"><button class="hr-b" data-d="-1" aria-label="Previous day">‹</button><b>' + fmtDay(k) + '</b><button class="hr-b" data-d="1" aria-label="Next day">›</button><button class="hr-x" data-x>✕</button></div>' +
+        '<div class="hr-dtg">' + N.map(function (n) { return '<label class="hr-l"><span>' + n[1] + '</span><input type="time" data-t="' + n[0] + '" value="' + hhmm(m[n[0]] && m[n[0]].at) + '"></label>'; }).join('') + '</div>' +
+        '<div class="hr-acts"><button class="hr-b" data-q="shift">Use shift ' + esc(sf.s || '') + '–' + esc(sf.e || '') + '</button><button class="hr-b" data-q="prev">Same as the day before</button><button class="hr-b" data-q="clear">Clear all</button></div>' +
+        (m.extra ? '<div class="tp-hint">This day has more punches than these four. Only the first in, first break and last out are edited here; the others stay.</div>' : '') +
+        '<label class="hr-l"><span>Reason (kept in the audit log)</span><input type="text" data-why value="Added later – forgot to clock"></label>' +
+        '<div class="hr-acts"><button class="hr-b p" data-q="save">Save times</button><button class="hr-b" data-q="day">Open the day</button></div></div>';
+    }
+    function fill(f) { ['i', 'bs', 'be', 'o'].forEach(function (c) { var el = ov.querySelector('[data-t=' + c + ']'); if (el) { el.value = f[c] || ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); }
+    function save() {
+      var v = {}; ['i', 'bs', 'be', 'o'].forEach(function (c) { v[c] = ov.querySelector('[data-t=' + c + ']').value; });
+      var ms = function (t) { if (!t) return 0; var q = t.split(':'), d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
+      var T = { i: ms(v.i), bs: ms(v.bs), be: ms(v.be), o: ms(v.o) };
+      if (!!T.bs !== !!T.be) return toast('Add both break out and break in, or neither');
+      var seq = ['i', 'bs', 'be', 'o'].filter(function (c) { return T[c]; }); for (var q = 1; q < seq.length; q++) if (T[seq[q]] <= T[seq[q - 1]]) return toast('Times must go in order: in, break out, break in, out');
+      if ((T.bs || T.o) && !T.i) return toast('Add the clock in time first');
+      var why = (ov.querySelector('[data-why]').value || '').trim() || 'Edited in Day times', m = mine(k), kinds = { i: 'in', bs: 'bs', be: 'be', o: 'out' }, did = [];
+      var arr = S.punches[k] = S.punches[k] || [];
+      ['i', 'bs', 'be', 'o'].forEach(function (c) {
+        var p = m[c];
+        if (T[c] && p) { if (p.at !== T[c]) { audit('Changed ' + KIND_LB[kinds[c]] + ' ' + k + ': ' + Time.t(p.at) + ' → ' + Time.t(T[c]), why); p.at = T[c]; p.ed = 1; did.push(c); } }
+        else if (T[c]) { var o = { id: uid(), k: kinds[c], at: T[c], ed: 1, n: why }; if (c === 'bs') o.bt = 'meal'; arr.push(o); audit('Added ' + KIND_LB[kinds[c]] + ' ' + k + ' ' + Time.t(T[c]), why); did.push(c); }
+        else if (p) { S.punches[k] = arr = arr.filter(function (x) { return x !== p; }); audit('Removed ' + KIND_LB[kinds[c]] + ' ' + k + ' ' + Time.t(p.at), why); did.push(c); }
+      });
+      if (!arr.length) delete S.punches[k];
+      if (!did.length) { ov.remove(); return toast('Nothing changed'); }
+      save0(); changed(); ov.remove(); toast('Times saved for ' + fmtDay(k));
+    }
+    var save0 = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.hasAttribute('data-x')) { ov.remove(); return; }
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-d')) { k = addDays(k, +b.getAttribute('data-d')); if (lockedWeek(k)) toast('This week is locked'); paint(); return; }
+      var q = b.getAttribute('data-q'); if (!q) return;
+      if (q === 'save') save();
+      else if (q === 'shift') { var sf = setFor(k); fill({ i: sf.s, o: sf.e }); }
+      else if (q === 'prev') { var pk = addDays(k, -1), pm = mine(pk); if (!pm.i) { toast('No times on the day before'); return; } fill({ i: hhmm(pm.i.at), bs: pm.bs ? hhmm(pm.bs.at) : '', be: pm.be ? hhmm(pm.be.at) : '', o: pm.o ? hhmm(pm.o.at) : '' }); }
+      else if (q === 'clear') fill({});
+      else if (q === 'day') { ov.remove(); daySheet(k); }
+    });
+    document.body.appendChild(ov); paint();
   }
   function lockedWeek(k) { var s = S.ts[weekStart(k)]; return s && s.st === 'approved'; }
   // ---------- Round 30: fill attendance from the hours worked on previous Day End reports ----------
@@ -680,7 +734,7 @@
     else if (a === 'tedit') trkEdit(rid); else if (a === 'attach') attach(rid); else if (a === 'openf') openFile(rid); else if (a === 'rmf') rmFile(rid); else if (a === 'sign') signPolicy(rid); else if (a === 'respond') respond(rid); else if (a === 'tpl') loadTpl(b.getAttribute('data-t'));
     else if (a === 'ly') { lyear += +b.getAttribute('data-d'); render(); } else if (a === 'ics') exportIcs(); else if (a === 'notif') askNotif(); else if (a === 'cm') { var d = new Date(+cal.slice(0, 4), +cal.slice(5) - 1 + (+b.getAttribute('data-d')), 1); cal = keyOf(d).slice(0, 7); render(); }
     else if (a === 'wm') { wk = addDays(wk, +b.getAttribute('data-d')); render(); } else if (a === 'pm') { var d2 = new Date(+payMonth.slice(0, 4), +payMonth.slice(5) - 1 + (+b.getAttribute('data-d')), 1); payMonth = keyOf(d2).slice(0, 7); render(); }
-    else if (a === 'day') daySheet(b.getAttribute('data-k')); else if (a === 'addp') addPunch(b.getAttribute('data-k')); else if (a === 'fix') { e.preventDefault(); fixMissed(b.getAttribute('data-k')); }
+    else if (a === 'day') { var dk = b.getAttribute('data-k'); if (b.classList.contains('ab') || b.classList.contains('ms')) dayTimes(dk); else daySheet(dk); } else if (a === 'dtimes') dayTimes(b.getAttribute('data-k')); else if (a === 'addp') addPunch(b.getAttribute('data-k')); else if (a === 'fix') { e.preventDefault(); fixMissed(b.getAttribute('data-k')); }
     else if (a === 'tcsv') { var w = weekKeys(wk), rows = [['Date', 'Clock in', 'Clock out', 'Breaks', 'Worked', 'Overtime']]; w.forEach(function (k) { var c = calc(k); rows.push([k, c.first ? Time.t(c.first) : '', c.last ? Time.t(c.last) : '', Time.dur(c.brk, true), Time.dur(c.worked, true), Time.dur(otMs(k, c), true)]); }); dl('timesheet-' + w[0] + '.csv', csvOf(rows)); }
     else if (a === 'tcopy') { try { hubLib.copy(tsText()); } catch (x) {} toast('Timesheet copied'); }
     else if (a === 'tsub' || a === 'tapp' || a === 'tdraft') { var ws = weekStart(wk); S.ts[ws] = { st: a === 'tsub' ? 'submitted' : a === 'tapp' ? 'approved' : 'draft', at: Date.now() }; audit('Timesheet ' + ws + ' → ' + S.ts[ws].st, ''); save(); render(); }

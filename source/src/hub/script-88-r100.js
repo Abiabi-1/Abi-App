@@ -178,7 +178,17 @@
     try { if (window.hubTools) window.hubTools.log(label); } catch (x3) {}
     return true;
   }
+  // Round 103: by default the change lives in the app only; it goes into Day End only when you allowed that in Settings
+  function appOnly(o, label, fn, undo) {
+    try { fn(); } catch (x) { toast('Could not save that'); return false; }
+    try { if (window.hubCalls && window.hubCalls.bust) window.hubCalls.bust(); } catch (x1) {}
+    try { if (window.hubKit) window.hubKit.undo(label, function () { try { undo(); window.hubCalls.bust(); } catch (z) {} paint(); }); else toast(label); } catch (x2) {}
+    try { if (window.hubTools) window.hubTools.log(label); } catch (x3) {}
+    return true;
+  }
+  function toDay() { return !!(window.hubToDay && window.hubToDay.on()); }
   function setStage(o, stage) {
+    if (!toDay()) { return appOnly(o, o.name + ' set to ' + stage, function () { window.hubDeals.appStage(o.key, stage); }, function () { window.hubDeals.appStage(o.key, ''); }); }
     var e = { number: (o.links[0] || ''), deal: o.name, notes: 'Stage set to ' + stage + ' (from Tasks)', stage: stage, plan: '', billing: '', price: '' };
     if (stage === 'Closed Won All') { e.plan = o.plan; e.billing = o.billing; e.price = o.price; }
     return addEntry(o, e, o.name + ' set to ' + stage);
@@ -186,6 +196,7 @@
   function setLink(o, url) {
     url = String(url || '').trim(); if (window.hubLink) url = window.hubLink.clean(url);
     if (!proper(url)) { toast('Paste a HubSpot deal link (it must contain the deal id)'); return false; }
+    if (!toDay()) return appOnly(o, 'HubSpot link added to ' + o.name, function () { window.hubDeals.appLink(o.key, url); }, function () { window.hubDeals.appLinkRemove(o.key, url); });
     return addEntry(o, { number: url, deal: o.name, notes: 'HubSpot link added (from Tasks)', stage: o.stage || '', plan: '', billing: '', price: '' }, 'HubSpot link added to ' + o.name);
   }
   // ---------------------------------------------------------------- UI

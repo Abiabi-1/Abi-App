@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="d50d3659a158">
+<meta name="app-build" content="368a5ac8240e">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -14736,7 +14736,8 @@ function installScrollNav(win, doc, getScroller) {
       for (var i = list.length - 1; i >= 0; i--) if (list[i].__merged) list.splice(i, 1);
     })();
     list.forEach(function (d) {
-      d.meta = D.meta[d.key] || {}; (d.__from || []).forEach(function (fk) { var fm = D.meta[fk]; if (fm) { var u = Object.assign({}, fm, d.meta); if (fm.tags || d.meta.tags) u.tags = (d.meta.tags || []).concat((fm.tags || []).filter(function (x) { return (d.meta.tags || []).indexOf(x) < 0; })); d.meta = u; } });   // Round 86: data kept under the merged-in key still shows
+      d.meta = D.meta[d.key] || {}; ((d.meta.extraLinks) || []).forEach(function (u) { if (!hasLink(d.links, u)) (d.links = d.links || []).push(u); });   // Round 103: links added in the app (not in Day End)
+       (d.__from || []).forEach(function (fk) { var fm = D.meta[fk]; if (fm) { var u = Object.assign({}, fm, d.meta); if (fm.tags || d.meta.tags) u.tags = (d.meta.tags || []).concat((fm.tags || []).filter(function (x) { return (d.meta.tags || []).indexOf(x) < 0; })); d.meta = u; } });   // Round 86: data kept under the merged-in key still shows
       d.tags = d.meta.tags || []; var pl = D.place[d.key]; d.nn = (D.notes[d.key] || []).length + (d.__from || []).reduce(function (n, fk) { return n + (D.notes[fk] || []).length; }, 0);
       // Round 29: the stage follows ONLY the latest task / note. "No response" and "Waiting on Contact" read from
       // note text become a flag on the deal (d.flag) instead of moving the stage, unless hub_notestage is switched on.
@@ -14928,7 +14929,7 @@ function installScrollNav(win, doc, getScroller) {
   function moveTo(key, stage) {
     var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d || !stage || d.stage === stage) return;
     var D = load(), p = pipeOf(D, V.pid), from = d.stage || 'No stage';
-    if (p.fixed && d.src === 'day') {
+    if (p.fixed && d.src === 'day' && window.hubToDay && window.hubToDay.on()) {   // Round 103: only when you allowed app changes to be written into Day End (Settings)
       var f = document.getElementById('fDay'), w = f && f.contentWindow;
       if (!w || !w.__hubAddTask) return toast('Day End is still loading, try again in a moment');
       var last = d.entries.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || {};
@@ -15016,7 +15017,7 @@ function installScrollNav(win, doc, getScroller) {
     };
     updateBadge(); setInterval(function () { if (current !== 'dealboard') updateBadge(); }, 5000);
     if (window.hubXF) window.hubXF.bind('dealsView', 'dl', render);
-    window.hubDeals = { create: function (r) { var D = load(), id = uid('d'); D.manual.push({ id: id, name: r.name || '', number: r.number || '', email: r.email || '', plan: r.plan || '', billing: r.billing || '', regs: '', price: r.price || '', mvr: r.mvr || '', pipeline: 'sales', stage: r.stage || 'Lead', notes: r.notes || '', ts: Date.now() }); if (r.tags && r.tags.length) { (D.meta[id] = D.meta[id] || {}).tags = r.tags; } save(D); if (!r.quiet) render(); return id; }, remove: function (ids) { var D = load(), n = 0; (ids || []).forEach(function (k) { var it = D.manual.filter(function (m) { return m.id === k; })[0]; if (it) { D.manual = D.manual.filter(function (m) { return m.id !== k; }); delete D.place[k]; n++; } }); save(D); render(); return n; }, bulkSet: function (keys, patch) { var D = load(), n = 0; (keys || []).forEach(function (k) { var m = D.manual.filter(function (x) { return x.id === k; })[0]; if (m) { Object.keys(patch).forEach(function (f) { m[f] = patch[f]; }); n++; } }); save(D); render(); return n; }, tagEdit: function (keys, add, rem) { var D = load(); (keys || []).forEach(function (k) { var m = D.meta[k] = D.meta[k] || {}, t = (m.tags || []).filter(function (x) { return !rem || x.toLowerCase() !== rem.toLowerCase(); }); if (add && t.map(function (x) { return x.toLowerCase(); }).indexOf(add.toLowerCase()) < 0) t.push(add); m.tags = t; }); save(D); render(); },  xrows: function () { return xrows(exportList()); }, open: openDeal, openOld: openDeal, rec: function (key) { var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return null; return { d: d, notes: (R.D.notes[key] || []).concat((d.__from || []).reduce(function (a, fk) { return a.concat(R.D.notes[fk] || []); }, [])).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), contacts: contactsOf(d), tickets: ticketsOf(d), renewal: renewalOf(d) }; },
+    window.hubDeals = { appStage: function (key, stage, ts) { var D = load(); if (stage) D.place[key] = { pipeline: 'sales', stage: stage, ts: ts || Date.now() }; else delete D.place[key]; save(D); render(); return true; }, appLinkRemove: function (key, url) { var D = load(), m = D.meta[key]; if (m && m.extraLinks) { m.extraLinks = m.extraLinks.filter(function (x) { return x !== url; }); save(D); render(); } return true; }, appLink: function (key, url) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.extraLinks = m.extraLinks || []; if (m.extraLinks.indexOf(url) < 0) m.extraLinks.push(url); save(D); render(); return true; }, create: function (r) { var D = load(), id = uid('d'); D.manual.push({ id: id, name: r.name || '', number: r.number || '', email: r.email || '', plan: r.plan || '', billing: r.billing || '', regs: '', price: r.price || '', mvr: r.mvr || '', pipeline: 'sales', stage: r.stage || 'Lead', notes: r.notes || '', ts: Date.now() }); if (r.tags && r.tags.length) { (D.meta[id] = D.meta[id] || {}).tags = r.tags; } save(D); if (!r.quiet) render(); return id; }, remove: function (ids) { var D = load(), n = 0; (ids || []).forEach(function (k) { var it = D.manual.filter(function (m) { return m.id === k; })[0]; if (it) { D.manual = D.manual.filter(function (m) { return m.id !== k; }); delete D.place[k]; n++; } }); save(D); render(); return n; }, bulkSet: function (keys, patch) { var D = load(), n = 0; (keys || []).forEach(function (k) { var m = D.manual.filter(function (x) { return x.id === k; })[0]; if (m) { Object.keys(patch).forEach(function (f) { m[f] = patch[f]; }); n++; } }); save(D); render(); return n; }, tagEdit: function (keys, add, rem) { var D = load(); (keys || []).forEach(function (k) { var m = D.meta[k] = D.meta[k] || {}, t = (m.tags || []).filter(function (x) { return !rem || x.toLowerCase() !== rem.toLowerCase(); }); if (add && t.map(function (x) { return x.toLowerCase(); }).indexOf(add.toLowerCase()) < 0) t.push(add); m.tags = t; }); save(D); render(); },  xrows: function () { return xrows(exportList()); }, open: openDeal, openOld: openDeal, rec: function (key) { var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return null; return { d: d, notes: (R.D.notes[key] || []).concat((d.__from || []).reduce(function (a, fk) { return a.concat(R.D.notes[fk] || []); }, [])).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), contacts: contactsOf(d), tickets: ticketsOf(d), renewal: renewalOf(d) }; },
       addNote: function (key, text) { var D = load(); (D.notes[key] = D.notes[key] || []).push({ ts: Date.now(), text: String(text) }); save(D); render(); },
       setFollow: function (key, date, note) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.follow = date || ''; m.fnote = note || ''; save(D); render(); },
       markSent: function (key, k) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.sent = m.sent || {}; m.sent[k] = Date.now(); save(D); },
@@ -18655,18 +18656,72 @@ function installScrollNav(win, doc, getScroller) {
       h += '<button class="' + cls + (k === t ? ' td' : '') + '" data-a="day" data-k="' + k + '"><b>' + d + '</b><span>' + lab + '</span></button>';
     }
     function w() {} h += '</div><div class="hr-legend"><span class="pr">Present</span><span class="lt">Late</span><span class="ms">Missing out</span><span class="lv">Leave</span><span class="hd">Holiday</span><span class="ab">No record</span></div>';
+    var gone = []; for (var gi = 1; gi <= 45 && gone.length < 12; gi++) { var gk = addDays(t, -gi); if (gk < (S.set.joined || '0000') ) break; if (!calc(gk).n && isWork(gk) && !leaveOn(gk) && !holiday(gk)) gone.push(gk); }   // Round 103: forgotten days
+    if (gone.length) h += '<div class="hr-gone"><small>Forgot to clock? Tap a day to add its times</small><div>' + gone.map(function (gk) { return '<button class="hr-b" data-a="dtimes" data-k="' + gk + '">' + fmtDay(gk) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="hr-cards">' + card('Days present', stats.p) + card('Late days', stats.l) + card('No record', stats.a) + card('Leave days', stats.lv) + card('Hours worked', Time.dur(stats.w, true)) + '</div>';
     return h;
   }
   function daySheet(k) {
     var c = calc(k), h = '<div class="tp-h"><b>' + fmtDay(k) + '</b><button class="hr-x" data-x>✕</button></div>', ps = c.punches;
     h += '<div class="hr-grid"><div><small>In</small><b>' + (c.first ? Time.t(c.first) : '—') + '</b></div><div><small>Out</small><b>' + (c.last ? Time.t(c.last) : '—') + '</b></div><div><small>Worked</small><b>' + Time.dur(c.worked) + '</b></div><div><small>Breaks</small><b>' + Time.dur(c.brk) + '</b></div><div><small>Late</small><b>' + (lateMin(k, c) ? lateMin(k, c) + 'm' : '—') + '</b></div><div><small>Overtime</small><b>' + (otMs(k, c) ? Time.dur(otMs(k, c)) : '—') + '</b></div></div>';
+    h += '<div class="hr-acts"><button class="hr-b p" data-a="dtimes" data-k="' + k + '">✎ Edit times (in · break · out)</button></div>';   // Round 103
     h += '<div class="hr-pl">' + (ps.length ? ps.map(function (p) { return '<div><span>' + ({ in: 'Clock in', bs: 'Break start' + (p.bt ? ' · ' + p.bt : ''), be: 'Break end', out: 'Clock out' })[p.k] + (p.ed ? ' <em>(edited)</em>' : '') + '</span><b>' + Time.t(p.at) + '</b><button class="hr-b" data-a="pdel" data-k="' + k + '" data-id="' + p.id + '">✕</button></div>'; }).join('') : '<div class="tp-none">No punches</div>') + '</div>';
     var hn = holiday(k), lv = leaveOn(k); if (hn) h += '<div class="tp-hint">Holiday: ' + esc(hn) + '</div>'; if (lv) h += '<div class="tp-hint">Leave: ' + esc(lv.type) + ' (' + esc(lv.status) + ')</div>';
     h += '<label class="hr-l"><span>Day note</span><textarea id="hrDayNote" rows="2">' + esc(S.notes[k] || '') + '</textarea></label><div class="hr-acts"><button class="hr-b" data-a="dshift" data-k="' + k + '">Edit shift</button><button class="hr-b" data-a="doff" data-k="' + k + '">' + (isWork(k) ? 'Mark off day' : 'Make working day') + '</button>' + (((S.set.dayshift || {})[k]) ? '<button class="hr-b" data-a="drms" data-k="' + k + '">Remove my shift</button>' : '') + '</div><div class="tp-ft"><button class="hr-b" data-a="addp" data-k="' + k + '">+ Add punch</button><button class="hr-b p" data-a="dnote" data-k="' + k + '">Save note</button></div>';
     var o = document.createElement('div'); o.className = 'tp-ov hr-fm'; o.innerHTML = '<div class="tp-sh hr-sh">' + h + '</div>'; document.body.appendChild(o);
     o.addEventListener('click', function (e) { var b = e.target.closest('[data-a=dshift],[data-a=doff],[data-a=drms]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'dshift') { o.remove(); dayShiftForm(k); } else if (a === 'doff') { S.set.dayoff = S.set.dayoff || {}; S.set.dayoff[k] = isWork(k) ? 1 : 0; audit((S.set.dayoff[k] === 1 ? 'Marked off day ' : 'Marked working day ') + k, ''); save(); changed(); o.remove(); toast(S.set.dayoff[k] === 1 ? 'Marked as off day' : 'Marked as working day'); } else { if (S.set.dayshift) delete S.set.dayshift[k]; save(); changed(); o.remove(); toast('Shift removed'); } });
-    o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-x')) o.remove(); var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'pdel') { o.remove(); delPunch(k, b.getAttribute('data-id')); } else if (a === 'addp') { o.remove(); addPunch(k); } else if (a === 'dnote') { var v = o.querySelector('#hrDayNote').value.trim(); if (v) S.notes[k] = v; else delete S.notes[k]; save(); o.remove(); toast('Note saved'); } });
+    o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-x')) o.remove(); var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'dtimes') { o.remove(); dayTimes(k); } else if (a === 'pdel') { o.remove(); delPunch(k, b.getAttribute('data-id')); } else if (a === 'addp') { o.remove(); addPunch(k); } else if (a === 'dnote') { var v = o.querySelector('#hrDayNote').value.trim(); if (v) S.notes[k] = v; else delete S.notes[k]; save(); o.remove(); toast('Note saved'); } });
+  }
+
+  // ---------- Round 103: one sheet to set a whole day's times (clock in, break out, break in, clock out) ----------
+  function hhmm(ms) { if (!ms) return ''; var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function dayTimes(k) {
+    if (lockedWeek(k)) return toast('This week is locked — unlock it in Timesheets first');
+    var old = document.querySelector('.hr-dt'); if (old) old.remove();
+    function mine(key) { var a = (S.punches[key] || []).slice().sort(function (x, y) { return x.at - y.at; }), o = { extra: a.length > 4 }; a.forEach(function (p) { if (p.k === 'in' && !o.i) o.i = p; else if (p.k === 'bs' && !o.bs) o.bs = p; else if (p.k === 'be' && !o.be) o.be = p; else if (p.k === 'out') o.o = p; }); return o; }
+    var ov = document.createElement('div'); ov.className = 'tp-ov hr-fm hr-dt';
+    function paint() {
+      var m = mine(k), sf = setFor(k), N = [['i', 'Clock in', 'in'], ['bs', 'Break out', 'bs'], ['be', 'Break in', 'be'], ['o', 'Clock out', 'out']];
+      ov.innerHTML = '<div class="tp-sh hr-sh"><div class="tp-h"><button class="hr-b" data-d="-1" aria-label="Previous day">‹</button><b>' + fmtDay(k) + '</b><button class="hr-b" data-d="1" aria-label="Next day">›</button><button class="hr-x" data-x>✕</button></div>' +
+        '<div class="hr-dtg">' + N.map(function (n) { return '<label class="hr-l"><span>' + n[1] + '</span><input type="time" data-t="' + n[0] + '" value="' + hhmm(m[n[0]] && m[n[0]].at) + '"></label>'; }).join('') + '</div>' +
+        '<div class="hr-acts"><button class="hr-b" data-q="shift">Use shift ' + esc(sf.s || '') + '–' + esc(sf.e || '') + '</button><button class="hr-b" data-q="prev">Same as the day before</button><button class="hr-b" data-q="clear">Clear all</button></div>' +
+        (m.extra ? '<div class="tp-hint">This day has more punches than these four. Only the first in, first break and last out are edited here; the others stay.</div>' : '') +
+        '<label class="hr-l"><span>Reason (kept in the audit log)</span><input type="text" data-why value="Added later – forgot to clock"></label>' +
+        '<div class="hr-acts"><button class="hr-b p" data-q="save">Save times</button><button class="hr-b" data-q="day">Open the day</button></div></div>';
+    }
+    function fill(f) { ['i', 'bs', 'be', 'o'].forEach(function (c) { var el = ov.querySelector('[data-t=' + c + ']'); if (el) { el.value = f[c] || ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); }
+    function save() {
+      var v = {}; ['i', 'bs', 'be', 'o'].forEach(function (c) { v[c] = ov.querySelector('[data-t=' + c + ']').value; });
+      var ms = function (t) { if (!t) return 0; var q = t.split(':'), d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
+      var T = { i: ms(v.i), bs: ms(v.bs), be: ms(v.be), o: ms(v.o) };
+      if (!!T.bs !== !!T.be) return toast('Add both break out and break in, or neither');
+      var seq = ['i', 'bs', 'be', 'o'].filter(function (c) { return T[c]; }); for (var q = 1; q < seq.length; q++) if (T[seq[q]] <= T[seq[q - 1]]) return toast('Times must go in order: in, break out, break in, out');
+      if ((T.bs || T.o) && !T.i) return toast('Add the clock in time first');
+      var why = (ov.querySelector('[data-why]').value || '').trim() || 'Edited in Day times', m = mine(k), kinds = { i: 'in', bs: 'bs', be: 'be', o: 'out' }, did = [];
+      var arr = S.punches[k] = S.punches[k] || [];
+      ['i', 'bs', 'be', 'o'].forEach(function (c) {
+        var p = m[c];
+        if (T[c] && p) { if (p.at !== T[c]) { audit('Changed ' + KIND_LB[kinds[c]] + ' ' + k + ': ' + Time.t(p.at) + ' → ' + Time.t(T[c]), why); p.at = T[c]; p.ed = 1; did.push(c); } }
+        else if (T[c]) { var o = { id: uid(), k: kinds[c], at: T[c], ed: 1, n: why }; if (c === 'bs') o.bt = 'meal'; arr.push(o); audit('Added ' + KIND_LB[kinds[c]] + ' ' + k + ' ' + Time.t(T[c]), why); did.push(c); }
+        else if (p) { S.punches[k] = arr = arr.filter(function (x) { return x !== p; }); audit('Removed ' + KIND_LB[kinds[c]] + ' ' + k + ' ' + Time.t(p.at), why); did.push(c); }
+      });
+      if (!arr.length) delete S.punches[k];
+      if (!did.length) { ov.remove(); return toast('Nothing changed'); }
+      save0(); changed(); ov.remove(); toast('Times saved for ' + fmtDay(k));
+    }
+    var save0 = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.hasAttribute('data-x')) { ov.remove(); return; }
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-d')) { k = addDays(k, +b.getAttribute('data-d')); if (lockedWeek(k)) toast('This week is locked'); paint(); return; }
+      var q = b.getAttribute('data-q'); if (!q) return;
+      if (q === 'save') save();
+      else if (q === 'shift') { var sf = setFor(k); fill({ i: sf.s, o: sf.e }); }
+      else if (q === 'prev') { var pk = addDays(k, -1), pm = mine(pk); if (!pm.i) { toast('No times on the day before'); return; } fill({ i: hhmm(pm.i.at), bs: pm.bs ? hhmm(pm.bs.at) : '', be: pm.be ? hhmm(pm.be.at) : '', o: pm.o ? hhmm(pm.o.at) : '' }); }
+      else if (q === 'clear') fill({});
+      else if (q === 'day') { ov.remove(); daySheet(k); }
+    });
+    document.body.appendChild(ov); paint();
   }
   function lockedWeek(k) { var s = S.ts[weekStart(k)]; return s && s.st === 'approved'; }
   // ---------- Round 30: fill attendance from the hours worked on previous Day End reports ----------
@@ -18840,7 +18895,7 @@ function installScrollNav(win, doc, getScroller) {
     else if (a === 'tedit') trkEdit(rid); else if (a === 'attach') attach(rid); else if (a === 'openf') openFile(rid); else if (a === 'rmf') rmFile(rid); else if (a === 'sign') signPolicy(rid); else if (a === 'respond') respond(rid); else if (a === 'tpl') loadTpl(b.getAttribute('data-t'));
     else if (a === 'ly') { lyear += +b.getAttribute('data-d'); render(); } else if (a === 'ics') exportIcs(); else if (a === 'notif') askNotif(); else if (a === 'cm') { var d = new Date(+cal.slice(0, 4), +cal.slice(5) - 1 + (+b.getAttribute('data-d')), 1); cal = keyOf(d).slice(0, 7); render(); }
     else if (a === 'wm') { wk = addDays(wk, +b.getAttribute('data-d')); render(); } else if (a === 'pm') { var d2 = new Date(+payMonth.slice(0, 4), +payMonth.slice(5) - 1 + (+b.getAttribute('data-d')), 1); payMonth = keyOf(d2).slice(0, 7); render(); }
-    else if (a === 'day') daySheet(b.getAttribute('data-k')); else if (a === 'addp') addPunch(b.getAttribute('data-k')); else if (a === 'fix') { e.preventDefault(); fixMissed(b.getAttribute('data-k')); }
+    else if (a === 'day') { var dk = b.getAttribute('data-k'); if (b.classList.contains('ab') || b.classList.contains('ms')) dayTimes(dk); else daySheet(dk); } else if (a === 'dtimes') dayTimes(b.getAttribute('data-k')); else if (a === 'addp') addPunch(b.getAttribute('data-k')); else if (a === 'fix') { e.preventDefault(); fixMissed(b.getAttribute('data-k')); }
     else if (a === 'tcsv') { var w = weekKeys(wk), rows = [['Date', 'Clock in', 'Clock out', 'Breaks', 'Worked', 'Overtime']]; w.forEach(function (k) { var c = calc(k); rows.push([k, c.first ? Time.t(c.first) : '', c.last ? Time.t(c.last) : '', Time.dur(c.brk, true), Time.dur(c.worked, true), Time.dur(otMs(k, c), true)]); }); dl('timesheet-' + w[0] + '.csv', csvOf(rows)); }
     else if (a === 'tcopy') { try { hubLib.copy(tsText()); } catch (x) {} toast('Timesheet copied'); }
     else if (a === 'tsub' || a === 'tapp' || a === 'tdraft') { var ws = weekStart(wk); S.ts[ws] = { st: a === 'tsub' ? 'submitted' : a === 'tapp' ? 'approved' : 'draft', at: Date.now() }; audit('Timesheet ' + ws + ' → ' + S.ts[ws].st, ''); save(); render(); }
@@ -27199,7 +27254,17 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
     try { if (window.hubTools) window.hubTools.log(label); } catch (x3) {}
     return true;
   }
+  // Round 103: by default the change lives in the app only; it goes into Day End only when you allowed that in Settings
+  function appOnly(o, label, fn, undo) {
+    try { fn(); } catch (x) { toast('Could not save that'); return false; }
+    try { if (window.hubCalls && window.hubCalls.bust) window.hubCalls.bust(); } catch (x1) {}
+    try { if (window.hubKit) window.hubKit.undo(label, function () { try { undo(); window.hubCalls.bust(); } catch (z) {} paint(); }); else toast(label); } catch (x2) {}
+    try { if (window.hubTools) window.hubTools.log(label); } catch (x3) {}
+    return true;
+  }
+  function toDay() { return !!(window.hubToDay && window.hubToDay.on()); }
   function setStage(o, stage) {
+    if (!toDay()) { return appOnly(o, o.name + ' set to ' + stage, function () { window.hubDeals.appStage(o.key, stage); }, function () { window.hubDeals.appStage(o.key, ''); }); }
     var e = { number: (o.links[0] || ''), deal: o.name, notes: 'Stage set to ' + stage + ' (from Tasks)', stage: stage, plan: '', billing: '', price: '' };
     if (stage === 'Closed Won All') { e.plan = o.plan; e.billing = o.billing; e.price = o.price; }
     return addEntry(o, e, o.name + ' set to ' + stage);
@@ -27207,6 +27272,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
   function setLink(o, url) {
     url = String(url || '').trim(); if (window.hubLink) url = window.hubLink.clean(url);
     if (!proper(url)) { toast('Paste a HubSpot deal link (it must contain the deal id)'); return false; }
+    if (!toDay()) return appOnly(o, 'HubSpot link added to ' + o.name, function () { window.hubDeals.appLink(o.key, url); }, function () { window.hubDeals.appLinkRemove(o.key, url); });
     return addEntry(o, { number: url, deal: o.name, notes: 'HubSpot link added (from Tasks)', stage: o.stage || '', plan: '', billing: '', price: '' }, 'HubSpot link added to ' + o.name);
   }
   // ---------------------------------------------------------------- UI
@@ -27309,6 +27375,51 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)
   function wrap() { var orig = window.hubShow; if (typeof orig !== 'function' || orig.__r101) return; var w = function () { var r = orig.apply(this, arguments); setTimeout(clean, 40); setTimeout(clean, 400); return r; }; w.__r101 = 1; window.hubShow = w; }
   setTimeout(wrap, 2600); setTimeout(wrap, 7000); setInterval(clean, 4000);
   window.hubR101 = { mark: mark, clean: clean };
+})();
+</script>
+<style id="hubR103">/* Round 103: HR day-times sheet + forgotten days strip */
+.hr-dtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.hr-dtg .hr-l{margin:0}.hr-dtg input[type=time]{width:100%;box-sizing:border-box;font-size:1.05rem;padding:10px 12px}
+.hr-dt .tp-h{display:flex;align-items:center;gap:8px}.hr-dt .tp-h b{flex:1;text-align:center}
+.hr-gone{margin:12px 0}.hr-gone small{display:block;color:rgba(255,255,255,.6);font-size:.74rem;margin-bottom:6px}.hr-gone div{display:flex;flex-wrap:wrap;gap:6px}.hr-gone .hr-b{font-size:.74rem;padding:5px 9px}
+@media (max-width:820px){.hr-dtg{gap:8px}.hr-dtg input[type=time]{font-size:1rem}}
+</style>
+<script id="hubR103js">// ===== Round 103: app changes stay out of the Day End report unless you allow them (Settings → Overview) =====
+(function () {
+  'use strict';
+  if (window.__r103) return; window.__r103 = true;
+  var D = document, $ = function (i) { return D.getElementById(i); }, KEY = 'hub_r103_today';
+  function on() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function set(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
+  window.hubToDay = { on: on, set: set, key: KEY };   // default OFF: stage / link changes made in the app (Tasks fix lists, Deals board) never write a Day End entry
+  function cardHtml() { var o = on(); return '<h5>App changes and Day End</h5><p class="st6-d">Day End is your own report. A deal stage or HubSpot link you change in the app (Tasks fix lists, Deals board) stays in the app and does not add a line to Day End. Turn this on only if you want those changes written into today’s Day End as well.</p><div class="r101-days"><button type="button" data-r103="0" class="' + (o ? '' : 'on') + '">Keep out of Day End</button><button type="button" data-r103="1" class="' + (o ? 'on' : '') + '">Also write to Day End</button></div>'; }
+  function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r103Day'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r103Day'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
+  setInterval(function () { if (!D.hidden) place(); }, 900);
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r103]'); if (!b) return; set(b.getAttribute('data-r103') === '1'); var c = $('r103Day'); if (c) c.innerHTML = cardHtml(); });
+  // ---------------------------------------------------------------- clean-up: lines the app wrote into Day End move into the app (stage / link kept), then leave Day End
+  var RX = /^(?:Stage set to (.+) \(from Tasks\)|HubSpot link added \(from Tasks\)|Stage changed from (?:.+) to (.+) \(Deals board\))$/;
+  function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  function sweep() {
+    try {
+      if (on() || !window.hubDeals || !window.hubDeals.appStage) return;
+      var f = $('fDay'), w = f && f.contentWindow; if (!w || !w.__hubRemoveTask) return; var days = w.eval('typeof days!=="undefined"?days:null'); if (!days) return;
+      var hit = [];
+      Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '' }); }); }); });
+      if (!hit.length) return;
+      var gone = []; try { gone = JSON.parse(localStorage.getItem('hub_r103_removed') || '[]'); } catch (e) {}
+      hit.forEach(function (h) { gone.push({ day: h.day, hk: h.hk, entry: h.entry, at: Date.now() }); });
+      try { localStorage.setItem('hub_r103_removed', JSON.stringify(gone.slice(-500))); } catch (e) {}
+      hit.forEach(function (h) { w.__hubRemoveTask({ day: h.day, hk: h.hk, entry: h.entry }); });
+      var L = window.hubDeals.deals().list, n = 0;
+      hit.sort(function (a, b) { return (a.day + a.hk) < (b.day + b.hk) ? -1 : 1; }).forEach(function (h) {
+        var nm = String(h.entry.deal || '').trim().toLowerCase(), num = String(h.entry.number || ''), c = L.filter(function (d) { return String(d.name || '').trim().toLowerCase() === nm; }), d = c.filter(function (x) { return digits(num) && (x.numbers || []).some(function (z) { return digits(z) === digits(num); }); })[0] || c[0];
+        if (!d) return; var ts = h.entry.at || Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now();
+        if (/^https?:\/\//i.test(num) && !h.stage) window.hubDeals.appLink(d.key, num); else if (h.stage) window.hubDeals.appStage(d.key, h.stage, ts); n++;
+      });
+      try { window.hubLib.toast('Moved ' + hit.length + ' app change' + (hit.length > 1 ? 's' : '') + ' out of Day End (stages and links kept)'); } catch (e) {}
+    } catch (e) {}
+  }
+  setTimeout(sweep, 6000); setTimeout(sweep, 15000);
+  window.hubR103 = { sweep: sweep };
 })();
 </script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
@@ -27432,7 +27543,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)
   }
   var BASE = String(CFG.url).replace(/\/+$/, ''), ANON = String(CFG.anonKey);
   // Saved-data keys that follow you between devices. (Per-device things stay local: theme, panel open/closed, Smart text phrases, old v5 key.)
-  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
+  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'hub_r103_today', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
   var TICK = CFG.tickMs || 1000, DEBOUNCE = CFG.debounceMs || 1000, PULL = CFG.pullMs || 6000;   // Round 43: faster
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };
