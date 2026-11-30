@@ -603,3 +603,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 92 – Own pickers + more glow (see FEATURES_V92_OWN_PICKERS_AND_GLOW.md)
 - Own black-glass drop-down list, date, month and time pickers (hub + both pages); search glow, tab bars and day chips borderless, glowing list-header line, glass Filters/More panels, sticky header glow line, save flash, cloud chip ring, loading ring, scroll-to-top glow. Quick Add types: no borders.
+
+## Atomic design note (see DESIGN_ATOMIC.md)
+- Written down how new visuals are built (tokens, atoms, molecules, organisms). No app code changed.

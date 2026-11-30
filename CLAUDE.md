@@ -20,6 +20,8 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 8. Be honest about what is not done or not verified. Say what is deployed and what is not.
 9. **Standing permission:** merge to `main` and deploy without asking. Develop on a branch (`claude/...`), push it, fast-forward `main`, push. No pull request unless asked. Commit messages end with the attribution lines the session gives. No model names in repo files.
 
+10. **Atomic design (owner request, 30 Nov 2026):** build new visuals as tokens → atoms → molecules → organisms, see `DESIGN_ATOMIC.md`. Style an atom once in the newest shared sheet; do not add per-section overrides; no rewrite of existing code.
+
 ## Tests
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
