@@ -606,3 +606,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Atomic design note (see DESIGN_ATOMIC.md)
 - Written down how new visuals are built (tokens, atoms, molecules, organisms). No app code changed.
+
+## Round 93 – Edgeless glow, moon pulses on shift (see FEATURES_V93_EDGELESS_GLOW.md)
+- Moon box plain; moon pulses on shift; digits pulse near the end. Edgeless chips, tabs, status chips; filled pulsing primary buttons; borderless inputs and cards; glowing overdue stripe, edit frame, progress bars, charts, Quick Add tab.

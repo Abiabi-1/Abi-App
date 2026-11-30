@@ -26,6 +26,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (30 Nov 2026, Rounds 66–88)
+- R93: edgeless glow atoms (`style-28-r93.css`, `script-84-r93.js`, test `r93.test`); moon box plain, moon pulses on shift.
 - R92: own pickers for select / date / month / time (`script-83-r92.js`, `style-27-r92.css`, test `r92.test`); the real control stays underneath and gets input + change events. iOS not tested.
 - R91: glow look (`style-26-r91.css`, `script-82-r91.js`; test `r91.test`); stepper (script-79) now sits inside the number box. Shared CSS is injected into both pages from the `#hubR91` style.
 - R90: light/dark button hidden (frame CSS in script-76). **Owner rule: never focus on light mode when making changes** (dark only; do not test or screenshot light).

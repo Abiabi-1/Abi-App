@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="2a5d5edc060c">
+<meta name="app-build" content="53c858cf7cf7">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -26589,6 +26589,61 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]
   ['fDay', 'fDeals'].forEach(function (id) { var f = D.getElementById(id); if (f) f.addEventListener('load', function () { setTimeout(sweep, 80); setTimeout(sweep, 800); }); });
   sweep(); setTimeout(sweep, 1500); setInterval(sweep, 4000);
   window.hubR92 = { sweep: sweep, openSelect: openSelect, openDate: openDate, openTime: openTime, close: function () { closePop(D); } };
+})();
+</script>
+<style id="hubR93">/* ===== Round 93: edgeless glow (dark only) – atoms styled once, shared by the hub and, injected, by both pages ===== */
+@keyframes r93Moon{0%,100%{filter:drop-shadow(0 0 5px rgba(var(--t1-rgb,225,42,57),.3))}50%{filter:drop-shadow(0 0 28px rgba(var(--t1-rgb,225,42,57),.95))}}
+@keyframes r93Digits{0%,100%{text-shadow:0 0 4px rgba(var(--t1-rgb,225,42,57),.3)}50%{text-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),1),0 0 6px rgba(var(--t2-rgb,254,89,104),.9)}}
+/* moon box: no pulse, no outline, no glow; the moon itself pulses while on shift */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card:not(#r93a){border:0!important;outline:0!important;box-shadow:none!important;animation:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card:not(#r93a):has(.shift-phase.live) .countdown-wrap{animation:r93Moon 4.2s ease-in-out infinite}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card.r93-soon:not(#r93a) .countdown-time{animation:r93Digits 1.5s ease-in-out infinite}
+/* 1. selected tab / chip / segment: glow, no pill edge */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-chk,.tc-seg button,.tk-seg button,.tk-dcs button,#r83Sub button,.i2-seg button,.tt-row button):is(.on,.active,[aria-selected=true],[aria-pressed=true]):not(.tk-b):not(.tc-p):not(.ld-p):not(.kt-btn):not(.tk-chk):not(.tc-chk){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95)}
+.r85-pill{border-radius:50%!important;background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.62),rgba(var(--t1-rgb,225,42,57),.22) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%)!important;filter:none!important}
+/* 3. red primary buttons: filled with the glow, pulsing */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-b.p,.tc-p,.ld-p,.kt-btn.p,.dl-p,.cm-p,.fk-done){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.8),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.14))!important;border:0!important;color:#fff!important;text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.7);animation:r91Pulse 2.6s ease-in-out infinite}
+/* 4. input boxes: no outline, a little darker than the card */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=submit]):not([type=button]),select,textarea){border:0!important;background-image:none!important;background-color:rgba(255,255,255,.045)!important;box-shadow:inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.08)!important}
+/* 5 + 8 + 11. chips, tags and status chips: edgeless glow in their own colour */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.chip,.hc-pill,.cm-pill,.tt-pill,.shift-phase){background:radial-gradient(ellipse closest-side,color-mix(in srgb,currentColor 40%,transparent),color-mix(in srgb,currentColor 14%,transparent) 65%,transparent 100%)!important;border:0!important;box-shadow:none!important;text-shadow:0 0 8px color-mix(in srgb,currentColor 85%,transparent)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.live{color:rgb(74,222,128)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.upcoming{color:rgb(251,191,36)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.done{color:rgba(255,255,255,.55)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]{--stc:var(--t1-rgb,225,42,57);color:#fff;background:radial-gradient(ellipse closest-side,rgba(var(--stc),.5),rgba(var(--stc),.16) 65%,transparent 100%)!important;border:0!important;box-shadow:none!important;text-shadow:0 0 8px rgba(var(--stc),.9)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=synced]{--stc:74,222,128}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=offline],html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=pending],html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=syncing]{--stc:251,191,36}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=error]{--stc:255,70,80}
+/* 6. card menus: rows glow like the pickers */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-menu{animation:r91Fade .2s ease-out}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-menu :is(button,a,[role=menuitem]){border:0!important;border-radius:10px}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-menu :is(button,a,[role=menuitem]):is(:hover,:active,:focus-visible){background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)!important;color:#fff}
+/* 7 + 9. cards: no outline, faint glow; overdue stripe glows */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-card,.ld-card,.cm-cards>*,.db-card,.tc-card,.an-c,.db-att-c){border-top-color:transparent!important;border-right-color:transparent!important;border-bottom-color:transparent!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 16px rgba(var(--t1-rgb,225,42,57),.04)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView :is(.tk-g.od~.tk-card,.tk-card.od,.tk-card.overdue){border-left:3px solid rgba(255,70,80,.95)!important;box-shadow:-8px 0 16px -8px rgba(255,70,80,.85),0 0 14px rgba(var(--t1-rgb,225,42,57),.12)!important}
+/* 10. Day End entry being edited */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .entry.editing{border-color:transparent!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.55),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.12)!important}
+/* 12. progress bars */
+:is(.ef-bar,.in-t,.fc-bar,.r88-fbar)>i{box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.9);filter:drop-shadow(0 0 4px rgba(var(--t1-rgb,225,42,57),.8))}
+/* 13. charts */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #analyticsView .an-c svg{filter:drop-shadow(0 0 4px rgba(var(--t1-rgb,225,42,57),.55))}
+/* 16. Quick Add side tab and its Close tab */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .qa-tab:not(#r93a){position:fixed;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95);isolation:isolate;overflow:visible}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .qa-tab:not(#r93a)::before{content:"";position:absolute;inset:-16px -12px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.65),rgba(var(--t1-rgb,225,42,57),.22) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%)}
+@media (prefers-reduced-motion:reduce){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card .countdown-wrap,html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card .countdown-time,html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-b.p,.tc-p,.ld-p,.kt-btn.p){animation:none!important}}
+</style>
+<script id="hubR93js">// ===== Round 93: the shared glow CSS goes into both embedded pages; the moon digits pulse when the shift is about to end (under 15 minutes left) =====
+(function () {
+  'use strict';
+  if (window.__r93) return; window.__r93 = true;
+  var D = document;
+  function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
+  function inject() { var src = D.getElementById('hubR93'); if (!src) return; frames().forEach(function (d) { if (!d.getElementById('r93Fr')) { var s = d.createElement('style'); s.id = 'r93Fr'; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }
+  function soon() {
+    var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
+    var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;
+    var live = !!card.querySelector('.shift-phase.live'), m = /^(\d+):(\d\d):(\d\d)$/.exec((t.textContent || '').trim()), left = m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : 1e9;
+    card.classList.toggle('r93-soon', live && left > 0 && left < 900);
+  }
+  ['fDay', 'fDeals'].forEach(function (id) { var f = D.getElementById(id); if (f) f.addEventListener('load', function () { setTimeout(inject, 80); setTimeout(inject, 800); }); });
+  inject(); setTimeout(inject, 1500); setInterval(inject, 4000); setInterval(soon, 2000);
+  window.hubR93 = { inject: inject, soon: soon };
 })();
 </script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
