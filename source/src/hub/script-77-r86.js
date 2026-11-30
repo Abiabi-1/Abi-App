@@ -342,7 +342,7 @@
     var pop = $('r86More'); if (pop && pop.classList.contains('open')) { if (!t.closest('#r86More')) closeMore(); else if (t.closest('.tk-fo, .cx-ft, .tkdd-i, .ma-b')) setTimeout(closeMore, 160); }
     var tip = D.querySelector('.tc-wrap.r86-tip-open'); if (tip && !t.closest('.r86-tip, .r86-note')) tip.classList.remove('r86-tip-open');
     var card2 = t.closest('#tasksView .tk-card, #dealsView .cm-pc[data-key], #lostView .ld-card');
-    if (card2 && !card2.__r86pass && !t.closest('button, a, input, select, textarea, label, .rx-t, .hc-tile') && !card2.querySelector('.tk-sel')) { e.preventDefault(); e.stopPropagation(); openPanel(card2); return; }
+    if (card2 && !card2.__r86pass && !t.closest('button, a, input, select, textarea, label, .rx-t, .hc-tile') && !card2.querySelector('.tk-sel')) { e.preventDefault(); e.stopPropagation(); if (card2.matches('#dealsView .cm-pc[data-key]') && window.hubDeals && window.hubDeals.open) { closeMenu(); closePanel(); addRecent({ k: 'deal', id: card2.getAttribute('data-key'), t: txt(card2, 'b') }); window.hubDeals.open(card2.getAttribute('data-key')); return; } openPanel(card2); return; }   // Round 105: a deal card opens the full page; the ⋯ menu stays a pop-up
     var tk = t.closest('#ticketsView .tc-card'); if (tk && !t.closest('button, a, input, select, textarea')) addRecent({ k: 'ticket', id: tk.getAttribute('data-id'), t: txt(tk, 'b') });
   }, true);
   addEventListener('click', onCheck, true);

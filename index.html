@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="dead9e08fc24">
+<meta name="app-build" content="4076843cdf70">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -14814,7 +14814,7 @@ function installScrollNav(win, doc, getScroller) {
       body = '<div class="cm-board">' + cols.map(function (c) { var val = c.items.reduce(function (s, d) { return s + num(d.price); }, 0); return '<div class="cm-col' + (c.items.length ? '' : ' cm-ec') + '" data-col="' + esc(c.name) + '"><div class="cm-colh"><b>' + esc(c.name) + '</b><span class="cm-sub">' + c.items.length + (val ? ' · $' + money(val) : '') + '</span></div><div class="cm-cards">' + (c.items.length ? ordD(c.items, 'deals').map(cardH).join('') : '<div class="cm-sub cm-empty">Nothing here</div>') + '</div></div>'; }).join('') + '</div>';
     } else {
       var nsel = Object.keys(V.sel).length;
-      body = (nsel ? '<div class="dl-bulk"><b>' + nsel + ' selected</b>' + (p.fixed ? '' : '<select id="dlBulkStage"><option value="">Move to stage…</option>' + p.stages.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>') + '<button type="button" data-a="bulktag">Add tag</button><button type="button" data-a="bulkdel">Delete (manual deals)</button><button type="button" data-a="bulkclear">Clear</button></div>' : '') +
+      body = (nsel ? '<div class="dl-bulk"><b>' + nsel + ' selected</b>' + '<select id="dlBulkStage"><option value="">Move to stage…</option>' + p.stages.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><label class="dl-bf">Follow-up <input type="date" id="dlBulkFollow"></label>' + '<button type="button" data-a="bulktag">Add tag</button><button type="button" data-a="bulkdel">Delete (manual deals)</button><button type="button" data-a="bulkclear">Clear</button></div>' : '') +
         '<div class="tc-tbl"><div class="tc-tr dl-tr dl-th"><span><input type="checkbox" data-a="selall" aria-label="Select all"></span><span>Deal</span><span>Reach</span><span>HubSpot</span><span>Stage</span><span>Plan</span><span>Price</span><span>Tags</span><span>Follow-up</span><span>Renewal</span></div>' + ordD(all, 'deals').map(function (d) { var m = d.meta || {}; return '<div class="tc-tr dl-tr" data-a="open" data-key="' + esc(d.key) + '"><span><input type="checkbox" data-a="sel" data-key="' + esc(d.key) + '"' + (V.sel[d.key] ? ' checked' : '') + ' aria-label="Select"></span><span><b>' + esc(d.name || '(no deal name)') + '</b>' + (window.hubCalls ? '<br>' + window.hubCalls.pill(d) : '') + '</span><span>' + reachH(d) + '</span><span>' + (linkA(d) || '') + '</span><span>' + esc(d.stage || '') + '</span><span>' + esc(planTxt(d)) + '</span><span>' + (d.price ? '$' + esc(d.price) : '') + '</span><span>' + (d.tags || []).map(function (t) { return '<span class="tc-cat">' + esc(t) + '</span>'; }).join(' ') + (d.flag ? ' <span class="tc-cat dl-flag" title="From the latest note — the stage was not changed">⚑ ' + esc(d.flag) + '</span>' : '') + '</span><span>' + esc(m.follow || '') + '</span><span>' + esc(renewalOf(d)) + '</span></div>'; }).join('') + (all.length ? '' : '<div class="tc-empty">No deals match.</div>') + '</div>';
     }
     var keepQ = $('dlQ') && document.activeElement === $('dlQ');
@@ -14997,7 +14997,8 @@ function installScrollNav(win, doc, getScroller) {
     v.addEventListener('change', function (e) { if (e.target.id === 'dlStage') V.stage = e.target.value; else if (e.target.id === 'dlPlan') V.plan = e.target.value; else if (e.target.id === 'dlTag') V.tag = e.target.value;
       else if (e.target.id === 'dlSaved') { var D = load(), f = D.saved[+e.target.value]; if (f) { V.q = f.q; V.stage = f.stage; V.plan = f.plan; V.tag = f.tag; if (f.pid) V.pid = f.pid; } }
       else if (e.target.classList.contains('dl-mv')) { if (e.target.value) moveTo(e.target.getAttribute('data-key'), e.target.value); return; }
-      else if (e.target.id === 'dlBulkStage') { var st = e.target.value, D2 = load(); if (!st) return; Object.keys(V.sel).forEach(function (k) { var man = D2.manual.filter(function (m) { return m.id === k; })[0]; D2.place[k] = { pipeline: V.pid, stage: st }; if (man) { man.stage = st; man.pipeline = V.pid; } }); save(D2); V.sel = {}; toast('Moved'); }
+      else if (e.target.id === 'dlBulkFollow') { var fd = e.target.value, D3 = load(); if (!fd) return; Object.keys(V.sel).forEach(function (k) { (D3.meta[k] = D3.meta[k] || {}).follow = fd; }); save(D3); V.sel = {}; toast('Follow-up set'); }
+    else if (e.target.id === 'dlBulkStage') { var st = e.target.value, D2 = load(); if (!st) return; Object.keys(V.sel).forEach(function (k) { var man = D2.manual.filter(function (m) { return m.id === k; })[0]; D2.place[k] = { pipeline: V.pid, stage: st, ts: Date.now() }; if (man) { man.stage = st; man.pipeline = V.pid; } }); save(D2); V.sel = {}; toast('Moved'); }
       else return; render(); });
     v.addEventListener('dragstart', function (e) { var c = e.target.closest && e.target.closest('.cm-pc'); if (c) { V.drag = c.getAttribute('data-key'); try { e.dataTransfer.setData('text/plain', V.drag); e.dataTransfer.effectAllowed = 'move'; } catch (er) {} } });
     v.addEventListener('dragover', function (e) { if (V.drag && e.target.closest('.cm-col')) e.preventDefault(); });
@@ -15017,7 +15018,7 @@ function installScrollNav(win, doc, getScroller) {
     };
     updateBadge(); setInterval(function () { if (current !== 'dealboard') updateBadge(); }, 5000);
     if (window.hubXF) window.hubXF.bind('dealsView', 'dl', render);
-    window.hubDeals = { appStage: function (key, stage, ts, quiet) { var D = load(); if (stage) D.place[key] = { pipeline: 'sales', stage: stage, ts: ts || Date.now() }; else delete D.place[key]; save(D); if (!quiet) render(); return true; }, appLinkRemove: function (key, url) { var D = load(), m = D.meta[key]; if (m && m.extraLinks) { m.extraLinks = m.extraLinks.filter(function (x) { return x !== url; }); save(D); render(); } return true; }, appLink: function (key, url, quiet) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.extraLinks = m.extraLinks || []; if (m.extraLinks.indexOf(url) < 0) m.extraLinks.push(url); save(D); if (!quiet) render(); return true; }, create: function (r) { var D = load(), id = uid('d'); D.manual.push({ id: id, name: r.name || '', number: r.number || '', email: r.email || '', plan: r.plan || '', billing: r.billing || '', regs: '', price: r.price || '', mvr: r.mvr || '', pipeline: 'sales', stage: r.stage || 'Lead', notes: r.notes || '', ts: Date.now() }); if (r.tags && r.tags.length) { (D.meta[id] = D.meta[id] || {}).tags = r.tags; } save(D); if (!r.quiet) render(); return id; }, remove: function (ids) { var D = load(), n = 0; (ids || []).forEach(function (k) { var it = D.manual.filter(function (m) { return m.id === k; })[0]; if (it) { D.manual = D.manual.filter(function (m) { return m.id !== k; }); delete D.place[k]; n++; } }); save(D); render(); return n; }, bulkSet: function (keys, patch) { var D = load(), n = 0; (keys || []).forEach(function (k) { var m = D.manual.filter(function (x) { return x.id === k; })[0]; if (m) { Object.keys(patch).forEach(function (f) { m[f] = patch[f]; }); n++; } }); save(D); render(); return n; }, tagEdit: function (keys, add, rem) { var D = load(); (keys || []).forEach(function (k) { var m = D.meta[k] = D.meta[k] || {}, t = (m.tags || []).filter(function (x) { return !rem || x.toLowerCase() !== rem.toLowerCase(); }); if (add && t.map(function (x) { return x.toLowerCase(); }).indexOf(add.toLowerCase()) < 0) t.push(add); m.tags = t; }); save(D); render(); },  xrows: function () { return xrows(exportList()); }, open: openDeal, openOld: openDeal, rec: function (key) { var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return null; return { d: d, notes: (R.D.notes[key] || []).concat((d.__from || []).reduce(function (a, fk) { return a.concat(R.D.notes[fk] || []); }, [])).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), contacts: contactsOf(d), tickets: ticketsOf(d), renewal: renewalOf(d) }; },
+    window.hubDeals = { mergeInto: function (from, to) { if (!from || !to || from === to) return false; var D = load(); D.merge = D.merge || {}; D.merge[from] = to; save(D); render(); return true; }, unmerge: function (from) { var D = load(); if (D.merge) delete D.merge[from]; save(D); render(); return true; }, appStage: function (key, stage, ts, quiet) { var D = load(); if (stage) D.place[key] = { pipeline: 'sales', stage: stage, ts: ts || Date.now() }; else delete D.place[key]; save(D); if (!quiet) render(); return true; }, appLinkRemove: function (key, url) { var D = load(), m = D.meta[key]; if (m && m.extraLinks) { m.extraLinks = m.extraLinks.filter(function (x) { return x !== url; }); save(D); render(); } return true; }, appLink: function (key, url, quiet) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.extraLinks = m.extraLinks || []; if (m.extraLinks.indexOf(url) < 0) m.extraLinks.push(url); save(D); if (!quiet) render(); return true; }, create: function (r) { var D = load(), id = uid('d'); D.manual.push({ id: id, name: r.name || '', number: r.number || '', email: r.email || '', plan: r.plan || '', billing: r.billing || '', regs: '', price: r.price || '', mvr: r.mvr || '', pipeline: 'sales', stage: r.stage || 'Lead', notes: r.notes || '', ts: Date.now() }); if (r.tags && r.tags.length) { (D.meta[id] = D.meta[id] || {}).tags = r.tags; } save(D); if (!r.quiet) render(); return id; }, remove: function (ids) { var D = load(), n = 0; (ids || []).forEach(function (k) { var it = D.manual.filter(function (m) { return m.id === k; })[0]; if (it) { D.manual = D.manual.filter(function (m) { return m.id !== k; }); delete D.place[k]; n++; } }); save(D); render(); return n; }, bulkSet: function (keys, patch) { var D = load(), n = 0; (keys || []).forEach(function (k) { var m = D.manual.filter(function (x) { return x.id === k; })[0]; if (m) { Object.keys(patch).forEach(function (f) { m[f] = patch[f]; }); n++; } }); save(D); render(); return n; }, tagEdit: function (keys, add, rem) { var D = load(); (keys || []).forEach(function (k) { var m = D.meta[k] = D.meta[k] || {}, t = (m.tags || []).filter(function (x) { return !rem || x.toLowerCase() !== rem.toLowerCase(); }); if (add && t.map(function (x) { return x.toLowerCase(); }).indexOf(add.toLowerCase()) < 0) t.push(add); m.tags = t; }); save(D); render(); },  xrows: function () { return xrows(exportList()); }, open: openDeal, openOld: openDeal, rec: function (key) { var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return null; return { d: d, notes: (R.D.notes[key] || []).concat((d.__from || []).reduce(function (a, fk) { return a.concat(R.D.notes[fk] || []); }, [])).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }), contacts: contactsOf(d), tickets: ticketsOf(d), renewal: renewalOf(d) }; },
       addNote: function (key, text) { var D = load(); (D.notes[key] = D.notes[key] || []).push({ ts: Date.now(), text: String(text) }); save(D); render(); },
       setFollow: function (key, date, note) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.follow = date || ''; m.fnote = note || ''; save(D); render(); },
       markSent: function (key, k) { var D = load(), m = D.meta[key] = D.meta[key] || {}; m.sent = m.sent || {}; m.sent[k] = Date.now(); save(D); },
@@ -16324,6 +16325,7 @@ function installScrollNav(win, doc, getScroller) {
     return groups;
   }
   function showDupes() {
+    if (window.hubR105 && window.hubR105.dupes) return window.hubR105.dupes();   // Round 105: the new duplicate finder (pick which to keep, real merge)
     var G = dupes();
     function html() { return G.length ? G.map(function (g, gi) { return '<div class="dl-sec"><b>' + esc(g.label) + '</b>' + (g.kind === 'deal' ? g.deals.map(function (d, di) { return '<div class="dl-li">' + esc(d.name || '(no name)') + ' <i>' + esc(d.stage || '') + (d.src === 'manual' ? ' · manual' : ' · from Day End') + '</i>' + (d.src === 'manual' ? ' <button type="button" data-a="rm" data-g="' + gi + '" data-d="' + di + '">Remove this one</button>' : '') + '</div>'; }).join('') : g.contacts.map(function (c) { return '<div class="dl-li">' + esc(c.company || [c.first, c.last].filter(Boolean).join(' ') || '(no name)') + ' <i>' + esc((c.phones || [])[0] || '') + '</i></div>'; }).join('') + '<div class="tc-note">Open Contacts to merge or archive.</div>') + '</div>'; }).join('') : '<div class="tc-empty">No duplicates found.</div>'; }
     var o = panel('Duplicate finder', '<div class="tc-note">Deals from Day End cannot be removed here (they are your daily records). Manual deals can.</div><div id="dpList">' + html() + '</div>', function (a, b) {
@@ -18934,6 +18936,13 @@ function installScrollNav(win, doc, getScroller) {
   // ---------- public API ----------
   window.hubHR = {
     fillDeDays: deDays, fillDe: fillFromDayEnd, undoFill: undoFill, tabs: function () { return TABS.map(function (t) { return [t[0], t[1]]; }); }, lastBy: lastBy, delQuick: delPunchQuick, actAt: actAt, pick: pickTime, adjust: adjust, act: act, status: status, calc: calc, dayLines: dayLines, dayCells: dayCells, openClock: openClock, open: openHR, close: closeHR, on: function (f) { listeners.push(f); }, time: Time,
+    // Round 105: helpers for the nudges (forgotten days, fill with the shift times)
+    shiftOf: function (k) { return setFor(k); }, weekKeys: weekKeys,
+    isWork: function (k) { return isWork(k) && !leaveOn(k) && !holiday(k); },
+    forgotten: function (max) { var g = [], t = today(), gi; for (gi = 1; gi <= 45 && g.length < (max || 12); gi++) { var gk = addDays(t, -gi); if (gk < (S.set.joined || '0000')) break; if (!calc(gk).n && isWork(gk) && !leaveOn(gk) && !holiday(gk)) g.push(gk); } return g; },
+    fillShift: function (keys, onlyIn) { var n = 0, ms = function (k, t) { var q = String(t || '').split(':'); if (q.length < 2) return 0; var d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
+      (keys || []).forEach(function (k) { if (lockedWeek(k) || (S.punches[k] || []).length) return; var sf = setFor(k), a = ms(k, sf.s), b = ms(k, sf.e); if (!a) return; var arr = S.punches[k] = []; arr.push({ id: uid(), k: 'in', at: a, ed: 1, n: 'Filled with the shift time' }); if (b && !onlyIn && b > a) arr.push({ id: uid(), k: 'out', at: b, ed: 1, n: 'Filled with the shift time' }); audit('Filled ' + k + ' with the shift times', 'Suggested by the app, accepted by you'); n++; });
+      if (n) { save(); changed(); } return n; },
     state: function () { return S; }, today: today, chip: function () { return window.__hrChip || { text: 'Clock in', state: 'out' }; }
   };
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'HR & Time', icon: '👥', fn: function () { openHR(); } });
@@ -25277,7 +25286,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     var pop = $('r86More'); if (pop && pop.classList.contains('open')) { if (!t.closest('#r86More')) closeMore(); else if (t.closest('.tk-fo, .cx-ft, .tkdd-i, .ma-b')) setTimeout(closeMore, 160); }
     var tip = D.querySelector('.tc-wrap.r86-tip-open'); if (tip && !t.closest('.r86-tip, .r86-note')) tip.classList.remove('r86-tip-open');
     var card2 = t.closest('#tasksView .tk-card, #dealsView .cm-pc[data-key], #lostView .ld-card');
-    if (card2 && !card2.__r86pass && !t.closest('button, a, input, select, textarea, label, .rx-t, .hc-tile') && !card2.querySelector('.tk-sel')) { e.preventDefault(); e.stopPropagation(); openPanel(card2); return; }
+    if (card2 && !card2.__r86pass && !t.closest('button, a, input, select, textarea, label, .rx-t, .hc-tile') && !card2.querySelector('.tk-sel')) { e.preventDefault(); e.stopPropagation(); if (card2.matches('#dealsView .cm-pc[data-key]') && window.hubDeals && window.hubDeals.open) { closeMenu(); closePanel(); addRecent({ k: 'deal', id: card2.getAttribute('data-key'), t: txt(card2, 'b') }); window.hubDeals.open(card2.getAttribute('data-key')); return; } openPanel(card2); return; }   // Round 105: a deal card opens the full page; the ⋯ menu stays a pop-up
     var tk = t.closest('#ticketsView .tc-card'); if (tk && !t.closest('button, a, input, select, textarea')) addRecent({ k: 'ticket', id: tk.getAttribute('data-id'), t: txt(tk, 'b') });
   }, true);
   addEventListener('click', onCheck, true);
@@ -25352,7 +25361,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
   }
   function nextHtml() {
     var L = nextItems();
-    return '<div class="r86-nh"><b>What’s next</b><span>the most useful things to do now</span></div><div class="r86-ng">' + (L.length ? L.map(function (x) { return '<button type="button" class="r86-nc" data-r86n="' + esc(x.k) + '|' + esc(x.id) + '"><i>' + esc(x.kind) + '</i><b>' + esc(x.title) + '</b><span>' + esc(x.sub) + '</span><em>Open ›</em></button>'; }).join('') : '<div class="r86-nc r86-nok"><i>All caught up</i><b>Nothing overdue, nothing due today.</b><span>Good moment to add follow-ups or review your deals.</span></div>') + '</div>';
+    return '<div class="r86-nh"><b>What’s next</b><span>the most useful things to do now</span><button type="button" class="r105-mini" data-r105="opennext">Do next ▸</button><button type="button" class="r105-mini" data-r105="openqueue">Call queue ▸</button></div><div class="r86-ng">' + (L.length ? L.map(function (x) { return '<button type="button" class="r86-nc" data-r86n="' + esc(x.k) + '|' + esc(x.id) + '"><i>' + esc(x.kind) + '</i><b>' + esc(x.title) + '</b><span>' + esc(x.sub) + '</span><em>Open ›</em></button>'; }).join('') : '<div class="r86-nc r86-nok"><i>All caught up</i><b>Nothing overdue, nothing due today.</b><span>Good moment to add follow-ups or review your deals.</span></div>') + '</div>';
   }
 
   // =============================================================== 20. Saturday check-in (Sun–Sat week)
@@ -25545,6 +25554,14 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
 
   // ---- Day End: preview before copying + "Sent" tick
   function dayKey(w) { try { return w.eval('state.date'); } catch (e) { return today(); } }
+  // Round 105: what is still missing in today's Day End (stage; plan + price on Closed Won; deal name)
+  function missingDetails(w) {
+    var out = [], k = dayKey(w), day = null; try { day = w.eval('days')[k]; } catch (e) {} if (!day) return out;
+    Object.keys(day.hours || {}).forEach(function (hk) { ((day.hours[hk] || {}).tasks || []).forEach(function (t) {
+      if (!t) return; var nm = t.deal || (/^https?:/i.test(t.number || '') ? 'HubSpot deal' : ''); if (!nm) { out.push(hk + ' – an entry has no deal name'); return; }
+      if (!t.stage) out.push(nm + ' – no stage'); else if (/closed ?won/i.test(t.stage) && (!t.plan || !t.price)) out.push(nm + ' – Closed Won without ' + (!t.plan ? 'plan' : 'price'));
+    }); }); return out;
+  }
   function copyNow(d, w, text) {
     var done = function () { try { w.toast('Copied to clipboard'); } catch (e) {} markSent(dayKey(w), true); sentUi(d, w); buzz(12); };
     var fallback = function () { var ok = false; try { var ta = d.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; d.body.appendChild(ta); ta.select(); ok = d.execCommand('copy'); ta.remove(); } catch (e) {} if (ok) done(); else { try { w.toast('Copy failed'); } catch (e) {} } };
@@ -25558,7 +25575,9 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
       if (lg('hub_r86_nopreview') === '1') { e.stopImmediatePropagation(); e.preventDefault(); copyNow(d, w, text); return; }
       e.stopImmediatePropagation(); e.preventDefault();
       var o = d.createElement('div'); o.className = 'r86-fov'; o.innerHTML = '<div class="r86-fbox" role="dialog" aria-label="Preview"><h3>Preview</h3><p>This is exactly what will be copied.</p><pre></pre><label><input type="checkbox"> Don’t show this preview again (you can switch it back on in Settings)</label><div class="r86-fbt"><button type="button" data-x="1">Cancel</button><button type="button" class="p" data-c="1">Copy and mark as sent</button></div></div>';
-      o.querySelector('pre').textContent = text; d.body.appendChild(o);
+      o.querySelector('pre').textContent = text;
+      try { var mi = missingDetails(w); if (mi.length) { var mb = d.createElement('div'); mb.className = 'r105-miss'; mb.innerHTML = '<b>⚠ ' + mi.length + ' entr' + (mi.length > 1 ? 'ies are' : 'y is') + ' missing details</b>' + mi.slice(0, 8).map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + (mi.length > 8 ? '<div>…and ' + (mi.length - 8) + ' more</div>' : ''); o.querySelector('pre').parentNode.insertBefore(mb, o.querySelector('pre')); } } catch (e) {}   // Round 105
+      d.body.appendChild(o);
       o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.getAttribute('data-x')) { o.remove(); return; } if (ev.target.getAttribute('data-c')) { if (o.querySelector('input').checked) ls('hub_r86_nopreview', '1'); o.remove(); copyNow(d, w, text); } });
       d.addEventListener('keydown', function esc2(ev) { if (ev.key === 'Escape') { o.remove(); d.removeEventListener('keydown', esc2); } });
     }, true);
@@ -27424,6 +27443,167 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.open
   window.hubR103 = { sweep: sweep };
 })();
 </script>
+<style id="hubR105">/* Round 105: Do next / Call queue / Duplicates (same look as Achievements), Day End check */
+.r105-list{display:flex;flex-direction:column;gap:8px}.r105-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.r105-row i{font-style:normal;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.6);min-width:92px}
+.r105-t{all:unset;flex:1;min-width:0;cursor:pointer}.r105-t b{display:block;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r105-t small{color:rgba(255,255,255,.55);font-size:.74rem}
+.r105-b,.r105-mini{font:inherit;font-size:.78rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;cursor:pointer}.r105-b.p{background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),.2));border-color:transparent}
+.r105-mini{padding:3px 10px;font-size:.7rem;margin-left:8px}.r105-b:focus-visible,.r105-mini:focus-visible,.r105-t:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent,#e11d2e)}
+.r105-act,.r105-oc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.r105-card{padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}.r105-card b{display:block;font-size:1.2rem}.r105-card small{display:block;color:rgba(255,255,255,.6);margin-top:4px}.r105-card p{margin:10px 0 0;font-size:.9rem;line-height:1.4}.r105-fit{margin-top:10px!important}
+.r105-g{margin:0 0 16px;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.1)}.r105-g h3{margin:0 0 8px;font-size:.9rem}.r105-dr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.r105-dr b{display:block}.r105-dr small{color:rgba(255,255,255,.55);font-size:.74rem}
+.r105-miss{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,190,60,.5);background:rgba(255,190,60,.08);font-size:.82rem}.r105-miss b{display:block;margin-bottom:4px}
+.dl-bf{display:inline-flex;align-items:center;gap:6px;font-size:.78rem}
+@media (max-width:820px){.r105-row i{min-width:70px}.r105-b{padding:8px 12px}}
+</style>
+<script id="hubR105js">// ===== Round 105: Do next + Call queue, call-back suggestion, wrap-up / clock / weekly-hours nudges, duplicate finder that merges =====
+(function () {
+  'use strict';
+  if (window.__r105) return; window.__r105 = true;
+  var D = document, $ = function (i) { return D.getElementById(i); }, CLOSED = ['Closed Won All', 'Closed Lost All', 'Churn'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function jg(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function js(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
+  function off(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
+  function cfg() { var c = jg('hub_r105_cfg', {}) || {}; return { on: c.on !== false, wd: c.wd == null ? 4 : c.wd, nodup: c.nodup || [] }; }
+  function setCfg(p) { var c = Object.assign(cfg(), p); js('hub_r105_cfg', c); }
+  function mins(t) { var q = String(t || '').split(':'); return q.length < 2 ? null : (+q[0]) * 60 + (+q[1]); }
+  function dealOf(key) { try { return window.hubDeals.deals().list.filter(function (d) { return d.key === key; })[0] || null; } catch (e) { return null; } }
+  function goDeal(key) { close(); try { window.hubShow('dealboard'); } catch (e) {} setTimeout(function () { try { window.hubDeals.open(key); } catch (e) {} }, 350); }
+
+  // ---------------------------------------------------------------- overlay shell (same look as the Achievements page)
+  var ov = null, mode = '', Q = null;
+  function close() { if (ov) { ov.remove(); ov = null; } }
+  function shell(id, title, sub, body) {
+    if (!ov || ov.id !== id) { close(); ov = D.createElement('div'); ov.id = id; ov.className = 'r100-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title); ov.innerHTML = '<div class="r100-pg"></div>'; D.body.appendChild(ov); }
+    ov.querySelector('.r100-pg').innerHTML = '<header><button type="button" class="r100-x" data-r105="close" aria-label="Close">✕</button><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div></header>' + body;
+  }
+
+  // ---------------------------------------------------------------- 6. Do next
+  function nextList() {
+    var t = today(), out = [], tasks = [], tk = []; try { tasks = window.hubTasksOpenList(false); } catch (e) {} tk = (jg('tickets_v1', {}) || {}).tickets || [];
+    tasks.filter(function (x) { return x.due && x.due < t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }).forEach(function (x) { out.push({ k: 'task', id: x.id, kind: 'Overdue task', title: x.title, sub: x.due }); });
+    tasks.filter(function (x) { return x.due === t; }).sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : 1; }).forEach(function (x) { out.push({ k: 'task', id: x.id, kind: 'Today', title: x.title, sub: x.time || 'today' }); });
+    tk.filter(function (x) { return x && !x.closed && x.due && x.due <= t; }).forEach(function (x) { out.push({ k: 'ticket', id: x.id, kind: 'Ticket', title: '#' + x.no + ' ' + x.subject, sub: x.due < t ? 'overdue' : 'due today' }); });
+    var L = []; try { L = window.hubDeals.deals().list; } catch (e) {} var open = L.filter(function (d) { return CLOSED.indexOf(d.stage || '') < 0; }), stuckN = +jg('hub_stuck_days', 7) || 7;
+    open.filter(function (d) { return d.meta && d.meta.follow && d.meta.follow <= t; }).sort(function (a, b) { return a.meta.follow < b.meta.follow ? -1 : 1; }).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'Follow-up', title: d.name || '(no name)', sub: d.meta.follow }); });
+    open.filter(function (d) { return !d.stage; }).slice(0, 6).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'No stage', title: d.name || '(no name)', sub: 'set a stage' }); });
+    open.filter(function (d) { return d.stage && !(d.links || []).length; }).slice(0, 6).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'No HubSpot link', title: d.name || '(no name)', sub: d.stage }); });
+    open.filter(function (d) { return d.ts && (Date.now() - d.ts) / 864e5 >= stuckN; }).sort(function (a, b) { return a.ts - b.ts; }).slice(0, 5).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'Stuck deal', title: d.name || '(no name)', sub: Math.floor((Date.now() - d.ts) / 864e5) + ' days quiet' }); });
+    var seen = {}; return out.filter(function (x) { var q = x.k + x.id + x.kind; if (seen[q]) return false; seen[q] = 1; return true; }).slice(0, 25);
+  }
+  function openNext() {
+    var L = nextList();
+    shell('r105Next', 'Do next', L.length ? L.length + ' things, most urgent first' : 'Nothing waiting', '<div class="r105-list">' + (L.map(function (x, i) { return '<div class="r105-row" data-i="' + i + '"><i>' + esc(x.kind) + '</i><button type="button" class="r105-t" data-r105="go" data-i="' + i + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' + (x.k === 'task' ? '<button type="button" class="r105-b" data-r105="done" data-i="' + i + '">Done</button>' : '') + '</div>'; }).join('') || '<p class="r100-empty">All clear.</p>') + '</div><div class="r105-act"><button type="button" class="r105-b p" data-r105="queue">Start call queue</button></div>');
+    mode = 'next'; ov.__L = L;
+  }
+
+  // ---------------------------------------------------------------- 7. Call queue
+  function buildQueue() {
+    var t = today(), seen = {}, q = [], tasks = []; try { tasks = window.hubTasksOpenList(false); } catch (e) {}
+    tasks.filter(function (x) { return x.due && x.due <= t; }).forEach(function (x) { var d = null; try { d = window.hubCalls.dealForTask(x); } catch (e) {} if (!d || !d.key || seen[d.key]) return; seen[d.key] = 1; q.push({ key: d.key, name: d.name || (x.src && x.src.deal) || x.title, task: x.id, why: 'Task due ' + x.due }); });
+    try { window.hubDeals.deals().list.filter(function (d) { return CLOSED.indexOf(d.stage || '') < 0 && d.meta && d.meta.follow && d.meta.follow <= t && !seen[d.key]; }).forEach(function (d) { seen[d.key] = 1; q.push({ key: d.key, name: d.name || '(no name)', why: 'Follow-up ' + d.meta.follow }); }); } catch (e) {}
+    q.forEach(function (c) { var p = null; try { p = window.hubCalls.profile(c.key); c.fit = window.hubCalls.fit(p); c.best = window.hubCalls.best(p); } catch (e) {} c.fit = c.fit || 0; });
+    q.sort(function (a, b) { return b.fit - a.fit; }); return q;
+  }
+  function paintQueue() {
+    var c = Q.L[Q.i], n = Q.L.length;
+    if (!c) { shell('r105Queue', 'Call queue', 'Finished', '<p class="r100-empty">Queue finished – ' + Q.done + ' of ' + n + ' handled.</p><div class="r105-act"><button type="button" class="r105-b" data-r105="close">Close</button></div>'); return; }
+    var d = dealOf(c.key) || {}, OUTS = (window.hubCalls && window.hubCalls.OUTS) || [], bt = c.best ? window.hubCalls.slotLabel(c.best.h) : '';
+    shell('r105Queue', 'Call queue', (Q.i + 1) + ' of ' + n, '<div class="r105-card"><b>' + esc(c.name) + '</b><small>' + esc([d.stage, c.why].filter(Boolean).join(' · ')) + '</small>' + (d.lastTxt ? '<p>' + esc(String(d.lastTxt).slice(0, 220)) + '</p>' : '') + '<small class="r105-fit">' + (bt ? 'Best time to call: ' + esc(bt) + (c.fit === 2 ? ' · now is a good time' : '') : 'No call history yet') + '</small></div>' +
+      '<div class="r105-oc">' + OUTS.map(function (o) { return '<button type="button" class="r105-b" data-r105="oc" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="r105-act">' + (c.task ? '<button type="button" class="r105-b" data-r105="qdone">Done task</button>' : '') + '<button type="button" class="r105-b" data-r105="skip">Skip</button><button type="button" class="r105-b" data-r105="qopen">Open deal</button></div>');
+  }
+  function startQueue() { var L = buildQueue(); if (!L.length) { toast('No follow-ups due today'); return; } Q = { L: L, i: 0, done: 0 }; mode = 'queue'; paintQueue(); }
+
+  // ---------------------------------------------------------------- 2. call-back suggestion after an unanswered call
+  D.addEventListener('hubcalls', function (e) {
+    try {
+      var det = e.detail || {}; if (!cfg().on || ['No answer', 'Busy', 'Voicemail', 'Call back'].indexOf(det.oc) < 0 || !det.key) return;
+      var d = window.hubCalls.dealByKey(det.key) || {}, nm = d.name || 'this deal', nt = null, hr = 10, date = '';
+      try { nt = window.hubCalls.nextTry(window.hubCalls.profile(det.key)); } catch (x) {}
+      if (nt) { hr = nt.h; date = nt.date; } else { var k = new Date(Date.now() + 864e5), g = 0; while (off(ymd(k)) && g++ < 8) k.setDate(k.getDate() + 1); date = ymd(k); }
+      var lab = nt ? nt.day + ' ' + nt.label : date + ' ' + (hr % 12 || 12) + (hr >= 12 ? ' PM' : ' AM');
+      window.hubKit.notice({ id: 'r105cb', html: 'Call back <b>' + esc(nm) + '</b> ' + esc(lab) + '?', buttons: [{ label: 'Add task', primary: true, fn: function () { var num = ((d.links || [])[0]) || ''; window.hubTasksAdd({ id: 'r105-' + det.key + '-' + date, title: 'Call back – ' + nm, due: date, time: pad(hr) + ':00', src: { deal: nm, number: num }, priority: 'normal' }); toast('Call-back task added'); } }, { label: 'No' }] });
+      setTimeout(function () { try { window.hubKit.noticeClose('r105cb'); } catch (x) {} }, 20000);
+    } catch (x) {}
+  });
+
+  // ---------------------------------------------------------------- 12 / 13 / 14: end-of-day wrap-up, clock suggestions, weekly hours
+  function once(id, scope) { var z = jg('hub_r105_nz', {}) || {}; if (z[id] === scope) return false; z[id] = scope; js('hub_r105_nz', z); return true; }
+  function entriesToday(t) { var n = 0; try { var h = ((jg('dayEndReport_v6', {}) || {}).days || {})[t]; h = (h && h.hours) || {}; Object.keys(h).forEach(function (k) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (s) { n += ((h[k] || {})[s] || []).length; }); }); } catch (e) {} return n; }
+  function nudges() {
+    try {
+      if (!cfg().on || D.hidden || !window.hubHR || !window.hubKit || !window.hubKit.notice) return;
+      var H = window.hubHR, t = today(), now = new Date(), nm = now.getHours() * 60 + now.getMinutes(); if (off(t) || !H.isWork(t)) return;
+      var sf = H.shiftOf(t) || {}, sM = mins(sf.s), eM = mins(sf.e), c = H.calc(t);
+      // 13: not clocked in 20 minutes after the shift start
+      if (sM != null && nm >= sM + 20 && (eM == null || nm < eM) && !c.n && once('clk', t)) { window.hubKit.notice({ id: 'r105clk', html: 'You have not clocked in today. Add <b>' + esc(sf.s) + '</b>?', buttons: [{ label: 'Add ' + sf.s, primary: true, fn: function () { H.fillShift([t], true); toast('Clocked in at ' + sf.s); } }, { label: 'Later' }] }); return; }
+      var gone = H.forgotten(10); if (gone.length && once('gone', t) && (eM == null || nm >= (sM || 0))) { window.hubKit.notice({ id: 'r105gone', html: '<b>' + gone.length + '</b> working day' + (gone.length > 1 ? 's have' : ' has') + ' no clock times.', buttons: [{ label: 'Fill with shift times', primary: true, fn: function () { var n = H.fillShift(gone); toast('Filled ' + n + ' day' + (n === 1 ? '' : 's') + ' (you can edit each one)'); } }, { label: 'Choose in HR', fn: function () { H.open('att'); } }, { label: 'Later' }] }); return; }
+      if (eM != null && nm >= eM) {
+        // 14: weekly hours on the chosen day (default Thursday), once per week
+        var wk = H.weekKeys(t), w0 = wk[0];
+        if (now.getDay() === cfg().wd && once('wk', w0)) { var worked = 0, pres = 0, miss = 0; wk.forEach(function (k) { if (k > t) return; var cc = H.calc(k); worked += cc.worked; if (cc.n) pres++; else if (H.isWork(k) && !off(k)) miss++; }); window.hubKit.notice({ id: 'r105wk', html: 'This week: <b>' + H.time.dur(worked, true) + '</b> worked · ' + pres + ' day' + (pres === 1 ? '' : 's') + ' present' + (miss ? ' · <b>' + miss + '</b> without times' : ''), buttons: [{ label: 'Open HR', primary: true, fn: function () { H.open('att'); } }].concat(miss ? [{ label: 'Fill missing', fn: function () { toast('Filled ' + H.fillShift(H.forgotten(10)) + ' days'); } }] : []).concat([{ label: 'OK' }]) }); return; }
+        // 12: end-of-day wrap-up
+        if (once('wrap', t)) {
+          var won = 0, fu = 0, sent = !!(jg('hub_r86_sent_v1', {}) || {})[t], tm = ymd(new Date(Date.now() + 864e5)); try { won = window.hubLib.won(t, t).length; fu = window.hubTasksOpenList(false).filter(function (x) { return x.due && x.due <= tm; }).length; } catch (e) {}
+          window.hubKit.notice({ id: 'r105wrap', html: 'Wrap-up: <b>' + entriesToday(t) + '</b> entries · <b>' + won + '</b> won · <b>' + fu + '</b> follow-ups for tomorrow' + (c.open ? ' · <b>not clocked out</b>' : '') + (sent ? '' : ' · Day End not sent'), buttons: [{ label: 'Open Day End', primary: true, fn: function () { window.hubShow('day'); } }].concat(c.open ? [{ label: 'Clock out', fn: function () { H.openClock(); } }] : []).concat([{ label: 'OK' }]) });
+        }
+      }
+    } catch (e) {}
+  }
+  setTimeout(nudges, 20000); setInterval(nudges, 300000);
+
+  // ---------------------------------------------------------------- 16. duplicate finder (pick the one to keep, real merge)
+  function dupGroups() {
+    var L = []; try { L = window.hubDeals.deals().list; } catch (e) {} var byL = {}, byN = {}, gs = [], seen = {}, skip = cfg().nodup;
+    L.forEach(function (d) { var nm = String(d.name || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (nm.length > 1) (byN[nm] = byN[nm] || []).push(d); (d.links || []).forEach(function (l) { var id = window.hubLink && window.hubLink.id ? window.hubLink.id(l) : ''; l = String(id || l).toLowerCase(); (byL[l] = byL[l] || []).push(d); }); });
+    function add(label, a) { var u = []; a.forEach(function (d) { if (u.indexOf(d) < 0) u.push(d); }); if (u.length < 2) return; var id = u.map(function (d) { return d.key; }).sort().join('~'); if (seen[id] || skip.indexOf(id) >= 0) return; seen[id] = 1; gs.push({ id: id, label: label, deals: u }); }
+    Object.keys(byL).forEach(function (k) { add('Same HubSpot link', byL[k]); }); Object.keys(byN).forEach(function (k) { add('Same name', byN[k]); });
+    return gs;
+  }
+  var dupSel = {};
+  function openDupes() {
+    var G = dupGroups(); mode = 'dupes';
+    shell('r105Dup', 'Duplicate deals', G.length ? G.length + ' group' + (G.length > 1 ? 's' : '') + ' to check – pick the one to keep' : 'No duplicates found', (G.map(function (g, gi) {
+      var keep = dupSel[g.id] != null ? dupSel[g.id] : 0;
+      return '<section class="r105-g"><h3>' + esc(g.label) + '</h3>' + g.deals.map(function (d, di) { return '<label class="r105-dr"><input type="radio" name="dup' + gi + '" data-r105="pick" data-g="' + gi + '" data-d="' + di + '"' + (di === keep ? ' checked' : '') + '><span><b>' + esc(d.name || '(no name)') + '</b><small>' + esc([d.stage || 'no stage', (d.links || []).length ? 'HubSpot link' : 'no link', (d.entries || []).length + ' entries', d.ts ? new Date(d.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('') + '<div class="r105-act"><button type="button" class="r105-b p" data-r105="merge" data-g="' + gi + '">Merge into the selected</button><button type="button" class="r105-b" data-r105="notdup" data-g="' + gi + '">Not duplicates</button></div></section>';
+    }).join('') || '<p class="r100-empty">Nothing to merge.</p>'));
+    ov.__G = G;
+  }
+
+  // ---------------------------------------------------------------- clicks
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r105]'); if (!b) return; var a = b.getAttribute('data-r105'); e.preventDefault(); e.stopPropagation();
+    if (a === 'close') close();
+    else if (a === 'opennext') openNext(); else if (a === 'openqueue' || a === 'queue') startQueue();
+    else if (a === 'go') { var x = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (!x) return; if (x.k === 'deal') goDeal(x.id); else { close(); try { window.hubShow(x.k === 'ticket' ? 'tickets' : 'tasks'); } catch (er) {} } }
+    else if (a === 'done') { var y = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (y) { try { window.hubTasksPatch(y.id, { done: true }); } catch (er) {} openNext(); } }
+    else if (a === 'oc' && Q) { var c = Q.L[Q.i]; try { window.hubCalls.log(c.key, b.getAttribute('data-o'), null, { quiet: true }); } catch (er) {} Q.done++; Q.i++; paintQueue(); }
+    else if (a === 'skip' && Q) { Q.i++; paintQueue(); }
+    else if (a === 'qdone' && Q) { var c2 = Q.L[Q.i]; try { window.hubTasksPatch(c2.task, { done: true }); } catch (er) {} Q.done++; Q.i++; paintQueue(); }
+    else if (a === 'qopen' && Q) goDeal(Q.L[Q.i].key);
+    else if (a === 'pick') { var g0 = ov.__G[+b.getAttribute('data-g')]; dupSel[g0.id] = +b.getAttribute('data-d'); }
+    else if (a === 'merge') { var g = ov.__G[+b.getAttribute('data-g')], keep = g.deals[dupSel[g.id] || 0], from = g.deals.filter(function (d) { return d !== keep; }).map(function (d) { return d.key; }); from.forEach(function (k) { window.hubDeals.mergeInto(k, keep.key); }); toast('Merged ' + from.length + ' into ' + (keep.name || 'the deal')); try { window.hubKit.undo('Merged into ' + (keep.name || 'deal'), function () { from.forEach(function (k) { window.hubDeals.unmerge(k); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {} openDupes(); }
+    else if (a === 'notdup') { var g2 = ov.__G[+b.getAttribute('data-g')], c3 = cfg(); c3.nodup.push(g2.id); setCfg({ nodup: c3.nodup }); openDupes(); }
+    else if (a === 'cfgon') { setCfg({ on: b.getAttribute('data-v') === '1' }); cardRefresh(); }
+    else if (a === 'cfgwd') { setCfg({ wd: +b.getAttribute('data-v') }); cardRefresh(); }
+  }, true);
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) { e.stopImmediatePropagation(); close(); } }, true);
+
+  // ---------------------------------------------------------------- Settings card + Tools menu
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function cardHtml() { var c = cfg(); return '<h5>Reminders: wrap-up, clock, weekly hours</h5><p class="st6-d">Quiet notices after your shift: end-of-day wrap-up, “not clocked in”, days without times, and the weekly hours. Never on days off.</p><div class="r101-days"><button type="button" data-r105="cfgon" data-v="1" class="' + (c.on ? 'on' : '') + '">On</button><button type="button" data-r105="cfgon" data-v="0" class="' + (c.on ? '' : 'on') + '">Off</button></div><p class="st6-d">Weekly hours summary on:</p><div class="r101-days">' + DAYS.map(function (n, i) { return '<button type="button" data-r105="cfgwd" data-v="' + i + '" class="' + (c.wd === i ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>'; }
+  function cardRefresh() { var c = $('r105Card'); if (c) c.innerHTML = cardHtml(); }
+  function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r105Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r105Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
+  setInterval(function () { if (!D.hidden) place(); }, 1200);
+  (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Do next', icon: '➜', fn: openNext }, { label: 'Call queue', icon: '☎', fn: startQueue }, { label: 'Duplicate deals', icon: '⧉', fn: openDupes });
+  window.hubR105 = { next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, nextList: nextList, buildQueue: buildQueue };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -27545,7 +27725,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.open
   }
   var BASE = String(CFG.url).replace(/\/+$/, ''), ANON = String(CFG.anonKey);
   // Saved-data keys that follow you between devices. (Per-device things stay local: theme, panel open/closed, Smart text phrases, old v5 key.)
-  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'hub_r103_today', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
+  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'hub_r103_today', 'hub_r105_cfg', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
   var TICK = CFG.tickMs || 1000, DEBOUNCE = CFG.debounceMs || 1000, PULL = CFG.pullMs || 6000;   // Round 43: faster
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };

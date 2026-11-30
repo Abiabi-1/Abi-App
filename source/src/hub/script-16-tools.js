@@ -70,6 +70,7 @@
     return groups;
   }
   function showDupes() {
+    if (window.hubR105 && window.hubR105.dupes) return window.hubR105.dupes();   // Round 105: the new duplicate finder (pick which to keep, real merge)
     var G = dupes();
     function html() { return G.length ? G.map(function (g, gi) { return '<div class="dl-sec"><b>' + esc(g.label) + '</b>' + (g.kind === 'deal' ? g.deals.map(function (d, di) { return '<div class="dl-li">' + esc(d.name || '(no name)') + ' <i>' + esc(d.stage || '') + (d.src === 'manual' ? ' · manual' : ' · from Day End') + '</i>' + (d.src === 'manual' ? ' <button type="button" data-a="rm" data-g="' + gi + '" data-d="' + di + '">Remove this one</button>' : '') + '</div>'; }).join('') : g.contacts.map(function (c) { return '<div class="dl-li">' + esc(c.company || [c.first, c.last].filter(Boolean).join(' ') || '(no name)') + ' <i>' + esc((c.phones || [])[0] || '') + '</i></div>'; }).join('') + '<div class="tc-note">Open Contacts to merge or archive.</div>') + '</div>'; }).join('') : '<div class="tc-empty">No duplicates found.</div>'; }
     var o = panel('Duplicate finder', '<div class="tc-note">Deals from Day End cannot be removed here (they are your daily records). Manual deals can.</div><div id="dpList">' + html() + '</div>', function (a, b) {

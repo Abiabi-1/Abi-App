@@ -40,7 +40,7 @@
   }
   function nextHtml() {
     var L = nextItems();
-    return '<div class="r86-nh"><b>What’s next</b><span>the most useful things to do now</span></div><div class="r86-ng">' + (L.length ? L.map(function (x) { return '<button type="button" class="r86-nc" data-r86n="' + esc(x.k) + '|' + esc(x.id) + '"><i>' + esc(x.kind) + '</i><b>' + esc(x.title) + '</b><span>' + esc(x.sub) + '</span><em>Open ›</em></button>'; }).join('') : '<div class="r86-nc r86-nok"><i>All caught up</i><b>Nothing overdue, nothing due today.</b><span>Good moment to add follow-ups or review your deals.</span></div>') + '</div>';
+    return '<div class="r86-nh"><b>What’s next</b><span>the most useful things to do now</span><button type="button" class="r105-mini" data-r105="opennext">Do next ▸</button><button type="button" class="r105-mini" data-r105="openqueue">Call queue ▸</button></div><div class="r86-ng">' + (L.length ? L.map(function (x) { return '<button type="button" class="r86-nc" data-r86n="' + esc(x.k) + '|' + esc(x.id) + '"><i>' + esc(x.kind) + '</i><b>' + esc(x.title) + '</b><span>' + esc(x.sub) + '</span><em>Open ›</em></button>'; }).join('') : '<div class="r86-nc r86-nok"><i>All caught up</i><b>Nothing overdue, nothing due today.</b><span>Good moment to add follow-ups or review your deals.</span></div>') + '</div>';
   }
 
   // =============================================================== 20. Saturday check-in (Sun–Sat week)
@@ -233,6 +233,14 @@
 
   // ---- Day End: preview before copying + "Sent" tick
   function dayKey(w) { try { return w.eval('state.date'); } catch (e) { return today(); } }
+  // Round 105: what is still missing in today's Day End (stage; plan + price on Closed Won; deal name)
+  function missingDetails(w) {
+    var out = [], k = dayKey(w), day = null; try { day = w.eval('days')[k]; } catch (e) {} if (!day) return out;
+    Object.keys(day.hours || {}).forEach(function (hk) { ((day.hours[hk] || {}).tasks || []).forEach(function (t) {
+      if (!t) return; var nm = t.deal || (/^https?:/i.test(t.number || '') ? 'HubSpot deal' : ''); if (!nm) { out.push(hk + ' – an entry has no deal name'); return; }
+      if (!t.stage) out.push(nm + ' – no stage'); else if (/closed ?won/i.test(t.stage) && (!t.plan || !t.price)) out.push(nm + ' – Closed Won without ' + (!t.plan ? 'plan' : 'price'));
+    }); }); return out;
+  }
   function copyNow(d, w, text) {
     var done = function () { try { w.toast('Copied to clipboard'); } catch (e) {} markSent(dayKey(w), true); sentUi(d, w); buzz(12); };
     var fallback = function () { var ok = false; try { var ta = d.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; d.body.appendChild(ta); ta.select(); ok = d.execCommand('copy'); ta.remove(); } catch (e) {} if (ok) done(); else { try { w.toast('Copy failed'); } catch (e) {} } };
@@ -246,7 +254,9 @@
       if (lg('hub_r86_nopreview') === '1') { e.stopImmediatePropagation(); e.preventDefault(); copyNow(d, w, text); return; }
       e.stopImmediatePropagation(); e.preventDefault();
       var o = d.createElement('div'); o.className = 'r86-fov'; o.innerHTML = '<div class="r86-fbox" role="dialog" aria-label="Preview"><h3>Preview</h3><p>This is exactly what will be copied.</p><pre></pre><label><input type="checkbox"> Don’t show this preview again (you can switch it back on in Settings)</label><div class="r86-fbt"><button type="button" data-x="1">Cancel</button><button type="button" class="p" data-c="1">Copy and mark as sent</button></div></div>';
-      o.querySelector('pre').textContent = text; d.body.appendChild(o);
+      o.querySelector('pre').textContent = text;
+      try { var mi = missingDetails(w); if (mi.length) { var mb = d.createElement('div'); mb.className = 'r105-miss'; mb.innerHTML = '<b>⚠ ' + mi.length + ' entr' + (mi.length > 1 ? 'ies are' : 'y is') + ' missing details</b>' + mi.slice(0, 8).map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + (mi.length > 8 ? '<div>…and ' + (mi.length - 8) + ' more</div>' : ''); o.querySelector('pre').parentNode.insertBefore(mb, o.querySelector('pre')); } } catch (e) {}   // Round 105
+      d.body.appendChild(o);
       o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.getAttribute('data-x')) { o.remove(); return; } if (ev.target.getAttribute('data-c')) { if (o.querySelector('input').checked) ls('hub_r86_nopreview', '1'); o.remove(); copyNow(d, w, text); } });
       d.addEventListener('keydown', function esc2(ev) { if (ev.key === 'Escape') { o.remove(); d.removeEventListener('keydown', esc2); } });
     }, true);

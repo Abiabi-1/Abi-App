@@ -79,8 +79,8 @@ const touch = (p, type, x, y) => p.evaluate(([type, x, y]) => { const el = docum
   await P.click('.r86-tip'); await P.waitForTimeout(200);
   check('column totals show count and $ value', await P.evaluate(() => [...document.querySelectorAll('#dealsView .cm-colh .cm-sub')].some(e => /\d+ · \$\d/.test(e.textContent))), await P.evaluate(() => [...document.querySelectorAll('#dealsView .cm-colh .cm-sub')].map(e => e.textContent).join(' | ')));
   await P.evaluate(() => document.querySelector('#dealsView .cm-pc[data-key] b').click()); await P.waitForTimeout(500);
-  check('tap a deal card → quick panel with "Open full record" and stage buttons', await P.evaluate(() => { const p = document.getElementById('r86Panel'); return !!p && /Open full record/.test(p.textContent) && /Move to stage/i.test(p.textContent); }));
-  await P.evaluate(() => [...document.querySelectorAll('#r86Panel button')].find(b => /Open full record/.test(b.textContent)).click()); await P.waitForTimeout(900);
+  check('tap a deal card → the full-page deal record (Round 105; the pop-up stays on the ⋯ menu)', await P.evaluate(() => { const v = document.getElementById('recView'); return !document.getElementById('r86Panel') && !!v && v.style.display !== 'none'; }));
+  await P.waitForTimeout(200);
   check('"Open full record" opens the deal page', await P.evaluate(() => { const v = document.getElementById('recView'); return !!v && v.style.display !== 'none'; }));
   await P.evaluate(() => { const b = document.querySelector('#recView [data-a="back"]'); if (b) b.click(); }); await P.waitForTimeout(500);
   // audit: one card for "Dup Cafe"

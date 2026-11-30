@@ -646,3 +646,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 104 – slow opening
 - Service worker v6: page opens from the saved copy at once and refreshes it in the background (it used to download the whole 3.7 MB every open). Version check still goes to the network.
 - Hidden add buttons no longer animate; R103 clean-up saves without redrawing per line.
+
+## Round 105 – work-speed helpers
+- Deal card tap = full-page record, ⋯ = pop-up. Call-back suggestion after unanswered calls. Do next + Call queue. Duplicate finder with real merge. Day End preview lists missing details. Wrap-up / clock-in / forgotten days / weekly-hours (Thursday) notices with Settings card. Bulk stage + follow-up date in the Deals table. Test `r105.test`.

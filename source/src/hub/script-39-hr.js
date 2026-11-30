@@ -773,6 +773,13 @@
   // ---------- public API ----------
   window.hubHR = {
     fillDeDays: deDays, fillDe: fillFromDayEnd, undoFill: undoFill, tabs: function () { return TABS.map(function (t) { return [t[0], t[1]]; }); }, lastBy: lastBy, delQuick: delPunchQuick, actAt: actAt, pick: pickTime, adjust: adjust, act: act, status: status, calc: calc, dayLines: dayLines, dayCells: dayCells, openClock: openClock, open: openHR, close: closeHR, on: function (f) { listeners.push(f); }, time: Time,
+    // Round 105: helpers for the nudges (forgotten days, fill with the shift times)
+    shiftOf: function (k) { return setFor(k); }, weekKeys: weekKeys,
+    isWork: function (k) { return isWork(k) && !leaveOn(k) && !holiday(k); },
+    forgotten: function (max) { var g = [], t = today(), gi; for (gi = 1; gi <= 45 && g.length < (max || 12); gi++) { var gk = addDays(t, -gi); if (gk < (S.set.joined || '0000')) break; if (!calc(gk).n && isWork(gk) && !leaveOn(gk) && !holiday(gk)) g.push(gk); } return g; },
+    fillShift: function (keys, onlyIn) { var n = 0, ms = function (k, t) { var q = String(t || '').split(':'); if (q.length < 2) return 0; var d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
+      (keys || []).forEach(function (k) { if (lockedWeek(k) || (S.punches[k] || []).length) return; var sf = setFor(k), a = ms(k, sf.s), b = ms(k, sf.e); if (!a) return; var arr = S.punches[k] = []; arr.push({ id: uid(), k: 'in', at: a, ed: 1, n: 'Filled with the shift time' }); if (b && !onlyIn && b > a) arr.push({ id: uid(), k: 'out', at: b, ed: 1, n: 'Filled with the shift time' }); audit('Filled ' + k + ' with the shift times', 'Suggested by the app, accepted by you'); n++; });
+      if (n) { save(); changed(); } return n; },
     state: function () { return S; }, today: today, chip: function () { return window.__hrChip || { text: 'Clock in', state: 'out' }; }
   };
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'HR & Time', icon: '👥', fn: function () { openHR(); } });
