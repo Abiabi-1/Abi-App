@@ -649,3 +649,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 105 – work-speed helpers
 - Deal card tap = full-page record, ⋯ = pop-up. Call-back suggestion after unanswered calls. Do next + Call queue. Duplicate finder with real merge. Day End preview lists missing details. Wrap-up / clock-in / forgotten days / weekly-hours (Thursday) notices with Settings card. Bulk stage + follow-up date in the Deals table. Test `r105.test`.
+
+## Round 106 – plan only (not built)
+- Owner-approved list recorded in FEATURES_V106_PLAN.md (items 1–5, 8, 17, 19, 20, 22, 25, 26).
