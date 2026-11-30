@@ -592,3 +592,4 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Tasks green, Calls blue, WhatsApp amber, Tickets purple, Other pink: glow on Quick Add types, Day End section icon/title/edge and hour counters. Colour only.
 - Round 89 adjustment: no coloured box borders in Day End (name part only); Quick Add types neutral until selected, then glow in their colour.
 - Round 89 adjustment 2: Calls red; glow without border.
+- Round 89 adjustment 3: names back to original, icon-only colour, no borders on icons and Quick Add types.

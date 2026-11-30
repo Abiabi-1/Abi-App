@@ -2,12 +2,13 @@
 :root{--r89-green:74,222,128;--r89-blue:var(--t1-rgb,239,51,64);--r89-amber:251,191,36;--r89-purple:167,139,250;--r89-pink:236,72,153}
 .green{--cc:var(--r89-green)}.blue{--cc:var(--r89-blue)}.amber{--cc:var(--r89-amber)}.purple{--cc:var(--r89-purple)}.pink{--cc:var(--r89-pink)}
 .section[data-section=tasks]{--cc:var(--r89-green)}.section[data-section=calls]{--cc:var(--r89-blue)}.section[data-section=whatsapp]{--cc:var(--r89-amber)}.section[data-section=tickets]{--cc:var(--r89-purple)}.section[data-section=other]{--cc:var(--r89-pink)}
-/* Day End: only the name part (icon tile + title) is coloured; the box border stays as it was */
-html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:#000!important;border:0!important;color:rgb(var(--cc))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 14px rgba(var(--cc),.5)!important}
+/* Day End: only the icon tile is coloured (glow, no border); names and box borders stay as before */
+html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:#000!important;border:0!important;color:rgb(var(--cc))!important;box-shadow:0 0 14px rgba(var(--cc),.55)!important;outline:0!important}
 html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgba(var(--cc),.7))}
 html[data-theme=light]:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:rgba(var(--cc),.12)!important}
-html:root:not(#r89) body .section[data-section] .section-title{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:rgb(var(--cc))!important;-webkit-text-fill-color:rgb(var(--cc))!important;text-shadow:0 0 12px rgba(var(--cc),.45)}
 /* Quick Add: neutral until chosen; the chosen type glows in its colour (instead of red) */
-html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border-color:transparent!important;box-shadow:0 0 18px rgba(var(--cc),.6),inset 0 0 10px rgba(var(--cc),.25)!important}
+html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border:0!important;outline:0!important;box-shadow:0 0 18px rgba(var(--cc),.6),inset 0 0 10px rgba(var(--cc),.25)!important}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;text-shadow:0 0 8px rgba(var(--cc),.45)}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important}
+/* Quick Add types: no borders at all, in every state */
+html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d){border:0!important;outline:0!important}

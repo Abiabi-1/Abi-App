@@ -13,3 +13,9 @@ Done; checked by screenshot (PC and phone, dark) and by the computed colour of t
 
 ## Adjustment 2
 Support Calls uses the theme red (as in the reference photo). Icon tile and the selected Quick Add type are borderless: glow only. Checked by screenshot, PC and phone (dark); r85/r86/r88/check re-run below.
+
+## Adjustment 3 (30 Nov 2026)
+- Names (Tasks Completed, Support Calls …) are back to how they were: only the icon is coloured.
+- Icon tiles: glow only, no border, no inner line. Support Calls icon red.
+- Quick Add types (Task, Call, WhatsApp, Ticket, Other): no border in any state; the selected one glows in its colour.
+Status: done; checked by screenshot (PC, phone, dark) and computed styles. Not checked: light mode, real iPhone.
