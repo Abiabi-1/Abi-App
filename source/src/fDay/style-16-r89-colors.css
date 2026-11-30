@@ -7,11 +7,12 @@ html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){bac
 html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgba(var(--cc),.7))}
 html[data-theme=light]:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:rgba(var(--cc),.12)!important}
 /* Quick Add: neutral until chosen; the chosen type glows in its colour (instead of red) */
-html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border:0!important;outline:0!important;box-shadow:0 0 22px rgba(var(--cc),.5)!important}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;text-shadow:0 0 8px rgba(var(--cc),.45)}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important}
 /* Quick Add types: no borders at all, in every state */
 html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d){border:0!important;outline:0!important}
 html:root:not(#r89) body .qa-type:not(.active):not(#r89b):not(#r89c):not(#r89d){box-shadow:none!important;background:transparent!important;-webkit-tap-highlight-color:transparent}
 html:root:not(#r89) body .qa-types:not(#r89b):not(#r89c){border:0!important;box-shadow:none!important;outline:0!important}
-html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d)::before,html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d)::after{border:0!important;box-shadow:none!important}
+html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;isolation:isolate;overflow:visible!important;color:#fff!important;text-shadow:0 0 8px rgba(var(--cc),.9)}
+html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink)::before{content:"";position:absolute;left:-14px;right:-14px;top:-12px;bottom:-12px;z-index:-1;pointer-events:none;border:0;border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(var(--cc),.55),rgba(var(--cc),.22) 55%,rgba(var(--cc),0) 100%)}
+html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgb(var(--cc)))}
