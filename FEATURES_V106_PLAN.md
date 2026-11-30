@@ -25,4 +25,6 @@ Owner's picks from the combined suggestion list. Numbers are the list's numbers.
 26. **Merge history** – list of every merge with an unmerge button.
 
 ## Status
-Not started. Written down only; nothing implemented, tested or deployed.
+- Done: 1 Day End check fix list (pick a stage in the preview, or "Go to entry"), 2 fake-clock test, 3 bulk edit on deal cards (☑ Select button in Deals: stage + follow-up date), 4 undo restores the previous stage, 5 snooze (Not today / +2 days) in Do next and the Call queue, 8 best weekday in the call-back suggestion (needs 4+ calls on that deal), 17 morning briefing grouped by each deal's best hour (notice at shift start + Tools → Today's plan), 19 move tasks to any day (Do next per task and "Move all overdue to", Week plan), 20 pace to goal (Analytics goals + briefing), 22 weekly shortfall and early leaves (HR dashboard), 25 restore point before merge, bulk edits, clean-up and task moves (existing Restore points), 26 merge history with Unmerge.
+- Tested (fake cloud, PC + phone width, fixed clock for the date-dependent ones): `r106.test` ALL OK.
+- Not done / not verified: the Day End "Go to entry" scroll is best-effort (no automated check); select mode has no long-press (a ☑ Select button instead); weekday choice needs enough call history, otherwise it falls back to the next working day. Not tested on a real iPhone or the real cloud.

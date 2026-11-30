@@ -652,3 +652,8 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 106 – plan only (not built)
 - Owner-approved list recorded in FEATURES_V106_PLAN.md (items 1–5, 8, 17, 19, 20, 22, 25, 26).
+
+## Round 106–108 – plan items, more tools, optimization
+- R106: Day End check fix list, fake-clock nudge test, select mode on deal cards, previous-stage undo, snooze + move tasks, best weekday, morning briefing (best hours), pace to goal, weekly shortfall, restore point before big actions, merge history.
+- R107: Going Live tracker, Week plan, Save report as PDF, Week review, Storage check.
+- R108: endless animations pause when idle/background; long card lists skip off-screen work. Tests `r106.test`.

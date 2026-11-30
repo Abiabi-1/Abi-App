@@ -188,7 +188,7 @@
   }
   function toDay() { return !!(window.hubToDay && window.hubToDay.on()); }
   function setStage(o, stage) {
-    if (!toDay()) { return appOnly(o, o.name + ' set to ' + stage, function () { window.hubDeals.appStage(o.key, stage); }, function () { window.hubDeals.appStage(o.key, ''); }); }
+    if (!toDay()) { var oldP = window.hubDeals.placeOf(o.key); return appOnly(o, o.name + ' set to ' + stage, function () { window.hubDeals.appStage(o.key, stage); }, function () { window.hubDeals.setPlace(o.key, oldP); }); }
     var e = { number: (o.links[0] || ''), deal: o.name, notes: 'Stage set to ' + stage + ' (from Tasks)', stage: stage, plan: '', billing: '', price: '' };
     if (stage === 'Closed Won All') { e.plan = o.plan; e.billing = o.billing; e.price = o.price; }
     return addEntry(o, e, o.name + ' set to ' + stage);

@@ -9,7 +9,7 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(2500); const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2200); }
     await p.waitForFunction(() => window.hubShow && window.hubR97 && window.hubR93, null, { timeout: 25000 }); await p.waitForTimeout(2500);
     if (!touch) {
-      await p.mouse.click(640, 500); await p.keyboard.press('?'); await p.waitForTimeout(300);
+      await p.evaluate(() => { try { if (window.hubRecord && window.hubRecord.close) window.hubRecord.close(); document.activeElement.blur(); } catch (e) {} }); await p.keyboard.press('?'); await p.waitForTimeout(300);
       check('PC: ? opens the shortcut panel (old list hidden)', await p.evaluate(() => !!document.querySelector('.r97-kp') && getComputedStyle(document.getElementById('wfHelp') || document.body).display !== undefined && (!document.getElementById('wfHelp') || getComputedStyle(document.getElementById('wfHelp')).display === 'none')));
       const rows = await p.evaluate(() => document.querySelectorAll('.r97-row').length); check('PC: panel lists the shortcuts', rows >= 20, rows);
       await p.click('[data-r97="newtask"]'); await p.keyboard.press('y'); await p.waitForTimeout(200);
@@ -22,11 +22,11 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
       await p.click('[data-r97="search"]').catch(() => {});
       await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       check('PC: Esc closes the panel', await p.evaluate(() => !document.querySelector('.r97-ov')));
-      await p.mouse.click(640, 500); await p.keyboard.press('y'); await p.waitForTimeout(500);
+      await p.evaluate(() => { try { if (window.hubRecord && window.hubRecord.close) window.hubRecord.close(); document.activeElement.blur(); } catch (e) {} }); await p.keyboard.press('y'); await p.waitForTimeout(500);
       check('PC: the new key runs the action (New task form opens)', await p.evaluate(() => !!document.querySelector('.fu-card,.tc-ov,[class*=fu-]')));
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       // rebind Search away from "/": "/" must do nothing, the new key must work
-      await p.evaluate(() => localStorage.setItem('hub_r97_keys', JSON.stringify({ search: 'j' }))); await p.mouse.click(640, 500);
+      await p.evaluate(() => localStorage.setItem('hub_r97_keys', JSON.stringify({ search: 'j' }))); await p.evaluate(() => { try { if (window.hubRecord && window.hubRecord.close) window.hubRecord.close(); document.activeElement.blur(); } catch (e) {} });
       await p.keyboard.press('/'); await p.waitForTimeout(300); const slash = await p.evaluate(() => !!document.getElementById('gsQ'));
       await p.keyboard.press('j'); await p.waitForTimeout(400); const jj = await p.evaluate(() => !!document.getElementById('gsQ'));
       check('PC: after moving Search to J, "/" does nothing and J opens it', !slash && jj, JSON.stringify([slash, jj]));

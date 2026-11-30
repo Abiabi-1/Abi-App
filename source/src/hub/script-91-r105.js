@@ -11,9 +11,17 @@
   function today() { return ymd(new Date()); }
   function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
   function off(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
-  function cfg() { var c = jg('hub_r105_cfg', {}) || {}; return { on: c.on !== false, wd: c.wd == null ? 4 : c.wd, nodup: c.nodup || [] }; }
+  function cfg() { var c = jg('hub_r105_cfg', {}) || {}; return { on: c.on !== false, wd: c.wd == null ? 4 : c.wd, nodup: c.nodup || [], snz: c.snz || {}, live: c.live || 7 }; }
   function setCfg(p) { var c = Object.assign(cfg(), p); js('hub_r105_cfg', c); }
   function mins(t) { var q = String(t || '').split(':'); return q.length < 2 ? null : (+q[0]) * 60 + (+q[1]); }
+  // Round 106: snooze (hide an item until a later working day) and moving tasks to any day
+  function addWork(n) { var d = new Date(); d.setHours(12, 0, 0, 0); var left = n; while (left > 0) { d.setDate(d.getDate() + 1); if (!off(ymd(d))) left--; } return ymd(d); }
+  function snoozed(k, id) { var u = cfg().snz[k + '|' + id]; return !!u && u > today(); }
+  function snooze(k, id, days) { var z = cfg().snz, t = today(); Object.keys(z).forEach(function (q) { if (z[q] <= t) delete z[q]; }); z[k + '|' + id] = addWork(days); setCfg({ snz: z }); }
+  function moveTasks(ids, date, label) {
+    if (!ids.length || !date) return 0; try { window.hubSafety && window.hubSafety.guard(label || 'Move tasks'); } catch (e) {}
+    var n = 0; ids.forEach(function (id) { try { if (window.hubTasksPatch(id, { due: date, edited: true })) n++; } catch (e) {} }); return n;
+  }
   function dealOf(key) { try { return window.hubDeals.deals().list.filter(function (d) { return d.key === key; })[0] || null; } catch (e) { return null; } }
   function goDeal(key) { close(); try { window.hubShow('dealboard'); } catch (e) {} setTimeout(function () { try { window.hubDeals.open(key); } catch (e) {} }, 350); }
 
@@ -36,19 +44,20 @@
     open.filter(function (d) { return !d.stage; }).slice(0, 6).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'No stage', title: d.name || '(no name)', sub: 'set a stage' }); });
     open.filter(function (d) { return d.stage && !(d.links || []).length; }).slice(0, 6).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'No HubSpot link', title: d.name || '(no name)', sub: d.stage }); });
     open.filter(function (d) { return d.ts && (Date.now() - d.ts) / 864e5 >= stuckN; }).sort(function (a, b) { return a.ts - b.ts; }).slice(0, 5).forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'Stuck deal', title: d.name || '(no name)', sub: Math.floor((Date.now() - d.ts) / 864e5) + ' days quiet' }); });
-    var seen = {}; return out.filter(function (x) { var q = x.k + x.id + x.kind; if (seen[q]) return false; seen[q] = 1; return true; }).slice(0, 25);
+    try { if (window.hubR106) window.hubR106.slowLive().forEach(function (d) { out.push({ k: 'deal', id: d.key, kind: 'Slow go-live', title: d.name || '(no name)', sub: d.days + ' days since Going Live' }); }); } catch (e) {}
+    var seen = {}; return out.filter(function (x) { var q = x.k + x.id + x.kind; if (seen[q]) return false; seen[q] = 1; return !snoozed(x.k, x.id); }).slice(0, 25);
   }
   function openNext() {
     var L = nextList();
-    shell('r105Next', 'Do next', L.length ? L.length + ' things, most urgent first' : 'Nothing waiting', '<div class="r105-list">' + (L.map(function (x, i) { return '<div class="r105-row" data-i="' + i + '"><i>' + esc(x.kind) + '</i><button type="button" class="r105-t" data-r105="go" data-i="' + i + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' + (x.k === 'task' ? '<button type="button" class="r105-b" data-r105="done" data-i="' + i + '">Done</button>' : '') + '</div>'; }).join('') || '<p class="r100-empty">All clear.</p>') + '</div><div class="r105-act"><button type="button" class="r105-b p" data-r105="queue">Start call queue</button></div>');
+    shell('r105Next', 'Do next', L.length ? L.length + ' things, most urgent first' : 'Nothing waiting', '<div class="r105-list">' + (L.map(function (x, i) { return '<div class="r105-row" data-i="' + i + '"><i>' + esc(x.kind) + '</i><button type="button" class="r105-t" data-r105="go" data-i="' + i + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' + (x.k === 'task' ? '<button type="button" class="r105-b" data-r105="done" data-i="' + i + '">Done</button><label class="r105-mv" title="Move to another day">Move <input type="date" data-r105m="' + i + '"></label>' : '') + '<button type="button" class="r105-b" data-r105="snz" data-d="1" data-i="' + i + '">Not today</button><button type="button" class="r105-b" data-r105="snz" data-d="2" data-i="' + i + '">+2 days</button>' + '</div>'; }).join('') || '<p class="r100-empty">All clear.</p>') + '</div><div class="r105-act"><button type="button" class="r105-b p" data-r105="queue">Start call queue</button><label class="r105-mv">Move all overdue to <input type="date" data-r105m="overdue"></label></div>');
     mode = 'next'; ov.__L = L;
   }
 
   // ---------------------------------------------------------------- 7. Call queue
   function buildQueue() {
     var t = today(), seen = {}, q = [], tasks = []; try { tasks = window.hubTasksOpenList(false); } catch (e) {}
-    tasks.filter(function (x) { return x.due && x.due <= t; }).forEach(function (x) { var d = null; try { d = window.hubCalls.dealForTask(x); } catch (e) {} if (!d || !d.key || seen[d.key]) return; seen[d.key] = 1; q.push({ key: d.key, name: d.name || (x.src && x.src.deal) || x.title, task: x.id, why: 'Task due ' + x.due }); });
-    try { window.hubDeals.deals().list.filter(function (d) { return CLOSED.indexOf(d.stage || '') < 0 && d.meta && d.meta.follow && d.meta.follow <= t && !seen[d.key]; }).forEach(function (d) { seen[d.key] = 1; q.push({ key: d.key, name: d.name || '(no name)', why: 'Follow-up ' + d.meta.follow }); }); } catch (e) {}
+    tasks.filter(function (x) { return x.due && x.due <= t && !snoozed('task', x.id); }).forEach(function (x) { var d = null; try { d = window.hubCalls.dealForTask(x); } catch (e) {} if (!d || !d.key || seen[d.key]) return; seen[d.key] = 1; q.push({ key: d.key, name: d.name || (x.src && x.src.deal) || x.title, task: x.id, why: 'Task due ' + x.due }); });
+    try { window.hubDeals.deals().list.filter(function (d) { return CLOSED.indexOf(d.stage || '') < 0 && d.meta && d.meta.follow && d.meta.follow <= t && !seen[d.key] && !snoozed('deal', d.key); }).forEach(function (d) { seen[d.key] = 1; q.push({ key: d.key, name: d.name || '(no name)', why: 'Follow-up ' + d.meta.follow }); }); } catch (e) {}
     q.forEach(function (c) { var p = null; try { p = window.hubCalls.profile(c.key); c.fit = window.hubCalls.fit(p); c.best = window.hubCalls.best(p); } catch (e) {} c.fit = c.fit || 0; });
     q.sort(function (a, b) { return b.fit - a.fit; }); return q;
   }
@@ -57,7 +66,7 @@
     if (!c) { shell('r105Queue', 'Call queue', 'Finished', '<p class="r100-empty">Queue finished – ' + Q.done + ' of ' + n + ' handled.</p><div class="r105-act"><button type="button" class="r105-b" data-r105="close">Close</button></div>'); return; }
     var d = dealOf(c.key) || {}, OUTS = (window.hubCalls && window.hubCalls.OUTS) || [], bt = c.best ? window.hubCalls.slotLabel(c.best.h) : '';
     shell('r105Queue', 'Call queue', (Q.i + 1) + ' of ' + n, '<div class="r105-card"><b>' + esc(c.name) + '</b><small>' + esc([d.stage, c.why].filter(Boolean).join(' · ')) + '</small>' + (d.lastTxt ? '<p>' + esc(String(d.lastTxt).slice(0, 220)) + '</p>' : '') + '<small class="r105-fit">' + (bt ? 'Best time to call: ' + esc(bt) + (c.fit === 2 ? ' · now is a good time' : '') : 'No call history yet') + '</small></div>' +
-      '<div class="r105-oc">' + OUTS.map(function (o) { return '<button type="button" class="r105-b" data-r105="oc" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="r105-act">' + (c.task ? '<button type="button" class="r105-b" data-r105="qdone">Done task</button>' : '') + '<button type="button" class="r105-b" data-r105="skip">Skip</button><button type="button" class="r105-b" data-r105="qopen">Open deal</button></div>');
+      '<div class="r105-oc">' + OUTS.map(function (o) { return '<button type="button" class="r105-b" data-r105="oc" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="r105-act">' + (c.task ? '<button type="button" class="r105-b" data-r105="qdone">Done task</button>' : '') + '<button type="button" class="r105-b" data-r105="skip">Skip</button><button type="button" class="r105-b" data-r105="qsnz">Not today</button><button type="button" class="r105-b" data-r105="qopen">Open deal</button></div>');
   }
   function startQueue() { var L = buildQueue(); if (!L.length) { toast('No follow-ups due today'); return; } Q = { L: L, i: 0, done: 0 }; mode = 'queue'; paintQueue(); }
 
@@ -88,7 +97,7 @@
       if (eM != null && nm >= eM) {
         // 14: weekly hours on the chosen day (default Thursday), once per week
         var wk = H.weekKeys(t), w0 = wk[0];
-        if (now.getDay() === cfg().wd && once('wk', w0)) { var worked = 0, pres = 0, miss = 0; wk.forEach(function (k) { if (k > t) return; var cc = H.calc(k); worked += cc.worked; if (cc.n) pres++; else if (H.isWork(k) && !off(k)) miss++; }); window.hubKit.notice({ id: 'r105wk', html: 'This week: <b>' + H.time.dur(worked, true) + '</b> worked · ' + pres + ' day' + (pres === 1 ? '' : 's') + ' present' + (miss ? ' · <b>' + miss + '</b> without times' : ''), buttons: [{ label: 'Open HR', primary: true, fn: function () { H.open('att'); } }].concat(miss ? [{ label: 'Fill missing', fn: function () { toast('Filled ' + H.fillShift(H.forgotten(10)) + ' days'); } }] : []).concat([{ label: 'OK' }]) }); return; }
+        if (now.getDay() === cfg().wd && once('wk', w0)) { var worked = 0, pres = 0, miss = 0; wk.forEach(function (k) { if (k > t) return; var cc = H.calc(k); worked += cc.worked; if (cc.n) pres++; else if (H.isWork(k) && !off(k)) miss++; }); window.hubKit.notice({ id: 'r105wk', html: 'This week: <b>' + H.time.dur(worked, true) + '</b> worked · ' + pres + ' day' + (pres === 1 ? '' : 's') + ' present' + (miss ? ' · <b>' + miss + '</b> without times' : ''), buttons: [{ label: 'Week review', primary: true, fn: function () { if (window.hubR106) window.hubR106.review(); } }, { label: 'Open HR', fn: function () { H.open('att'); } }].concat(miss ? [{ label: 'Fill missing', fn: function () { toast('Filled ' + H.fillShift(H.forgotten(10)) + ' days'); } }] : []).concat([{ label: 'OK' }]) }); return; }
         // 12: end-of-day wrap-up
         if (once('wrap', t)) {
           var won = 0, fu = 0, sent = !!(jg('hub_r86_sent_v1', {}) || {})[t], tm = ymd(new Date(Date.now() + 864e5)); try { won = window.hubLib.won(t, t).length; fu = window.hubTasksOpenList(false).filter(function (x) { return x.due && x.due <= tm; }).length; } catch (e) {}
@@ -113,7 +122,7 @@
     shell('r105Dup', 'Duplicate deals', G.length ? G.length + ' group' + (G.length > 1 ? 's' : '') + ' to check – pick the one to keep' : 'No duplicates found', (G.map(function (g, gi) {
       var keep = dupSel[g.id] != null ? dupSel[g.id] : 0;
       return '<section class="r105-g"><h3>' + esc(g.label) + '</h3>' + g.deals.map(function (d, di) { return '<label class="r105-dr"><input type="radio" name="dup' + gi + '" data-r105="pick" data-g="' + gi + '" data-d="' + di + '"' + (di === keep ? ' checked' : '') + '><span><b>' + esc(d.name || '(no name)') + '</b><small>' + esc([d.stage || 'no stage', (d.links || []).length ? 'HubSpot link' : 'no link', (d.entries || []).length + ' entries', d.ts ? new Date(d.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('') + '<div class="r105-act"><button type="button" class="r105-b p" data-r105="merge" data-g="' + gi + '">Merge into the selected</button><button type="button" class="r105-b" data-r105="notdup" data-g="' + gi + '">Not duplicates</button></div></section>';
-    }).join('') || '<p class="r100-empty">Nothing to merge.</p>'));
+    }).join('') || '<p class="r100-empty">Nothing to merge.</p>') + '<div class="r105-act"><button type="button" class="r105-b" data-r105="mhist">Merge history</button></div>');
     ov.__G = G;
   }
 
@@ -126,13 +135,21 @@
     else if (a === 'done') { var y = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (y) { try { window.hubTasksPatch(y.id, { done: true }); } catch (er) {} openNext(); } }
     else if (a === 'oc' && Q) { var c = Q.L[Q.i]; try { window.hubCalls.log(c.key, b.getAttribute('data-o'), null, { quiet: true }); } catch (er) {} Q.done++; Q.i++; paintQueue(); }
     else if (a === 'skip' && Q) { Q.i++; paintQueue(); }
+    else if (a === 'qsnz' && Q) { var c4 = Q.L[Q.i]; snooze(c4.task ? 'task' : 'deal', c4.task || c4.key, 1); Q.i++; paintQueue(); }
+    else if (a === 'snz') { var z1 = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (z1) { snooze(z1.k, z1.id, +b.getAttribute('data-d')); toast('Hidden until ' + addWork(+b.getAttribute('data-d'))); openNext(); } }
+    else if (a === 'mhist') { if (window.hubR106) window.hubR106.merges(); }
     else if (a === 'qdone' && Q) { var c2 = Q.L[Q.i]; try { window.hubTasksPatch(c2.task, { done: true }); } catch (er) {} Q.done++; Q.i++; paintQueue(); }
     else if (a === 'qopen' && Q) goDeal(Q.L[Q.i].key);
     else if (a === 'pick') { var g0 = ov.__G[+b.getAttribute('data-g')]; dupSel[g0.id] = +b.getAttribute('data-d'); }
-    else if (a === 'merge') { var g = ov.__G[+b.getAttribute('data-g')], keep = g.deals[dupSel[g.id] || 0], from = g.deals.filter(function (d) { return d !== keep; }).map(function (d) { return d.key; }); from.forEach(function (k) { window.hubDeals.mergeInto(k, keep.key); }); toast('Merged ' + from.length + ' into ' + (keep.name || 'the deal')); try { window.hubKit.undo('Merged into ' + (keep.name || 'deal'), function () { from.forEach(function (k) { window.hubDeals.unmerge(k); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {} openDupes(); }
+    else if (a === 'merge') { try { window.hubSafety && window.hubSafety.guard('Merge deals'); } catch (er) {} var g = ov.__G[+b.getAttribute('data-g')], keep = g.deals[dupSel[g.id] || 0], from = g.deals.filter(function (d) { return d !== keep; }).map(function (d) { return d.key; }); from.forEach(function (k) { window.hubDeals.mergeInto(k, keep.key); }); toast('Merged ' + from.length + ' into ' + (keep.name || 'the deal')); try { window.hubKit.undo('Merged into ' + (keep.name || 'deal'), function () { from.forEach(function (k) { window.hubDeals.unmerge(k); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {} openDupes(); }
     else if (a === 'notdup') { var g2 = ov.__G[+b.getAttribute('data-g')], c3 = cfg(); c3.nodup.push(g2.id); setCfg({ nodup: c3.nodup }); openDupes(); }
     else if (a === 'cfgon') { setCfg({ on: b.getAttribute('data-v') === '1' }); cardRefresh(); }
     else if (a === 'cfgwd') { setCfg({ wd: +b.getAttribute('data-v') }); cardRefresh(); }
+  }, true);
+  D.addEventListener('change', function (e) {
+    var el = e.target; if (!el || !el.getAttribute || el.getAttribute('data-r105m') == null || !el.value) return; var w = el.getAttribute('data-r105m'), L = ov && ov.__L, ids = [];
+    if (w === 'overdue') ids = (L || []).filter(function (x) { return x.k === 'task' && x.kind === 'Overdue task'; }).map(function (x) { return x.id; }); else if (L && L[+w]) ids = [L[+w].id];
+    var n = moveTasks(ids, el.value, 'Move tasks'); toast(n ? 'Moved ' + n + ' task' + (n > 1 ? 's' : '') + ' to ' + el.value : 'Nothing to move'); if (ov && mode === 'next') openNext();
   }, true);
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) { e.stopImmediatePropagation(); close(); } }, true);
 
@@ -143,5 +160,5 @@
   function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r105Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r105Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
   setInterval(function () { if (!D.hidden) place(); }, 1200);
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Do next', icon: '➜', fn: openNext }, { label: 'Call queue', icon: '☎', fn: startQueue }, { label: 'Duplicate deals', icon: '⧉', fn: openDupes });
-  window.hubR105 = { next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, nextList: nextList, buildQueue: buildQueue };
+  window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, nextList: nextList, buildQueue: buildQueue };
 })();

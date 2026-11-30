@@ -468,6 +468,7 @@
   function dash() {
     var st = status(), t = today(), c = calc(t), wkc = weekTotals(t), h = '', bal = balances()[0];
     h += '<div class="hr-cards">' + card('Status', st.state === 'out' ? 'Clocked out' : st.state === 'break' ? 'On break' : 'Working', c.first ? 'In ' + Time.t(c.first) : 'Not clocked in today') + card('Today', Time.dur(c.worked), 'Breaks ' + Time.dur(c.brk)) + card('This week', Time.dur(wkc.worked, true), 'of ' + S.set.weekH + 'h · OT ' + Time.dur(wkc.ot, true)) + (bal ? card(esc(bal.t.name), bal.left + ' days', 'left this year') : '') + '</div>';
+    h += gapHtml(today());   // Round 106
     h += '<div class="hr-acts"><button class="hr-b p" data-a="clk">Open time clock</button><button class="hr-b" data-a="tab" data-t="ts">Timesheet</button><button class="hr-b" data-a="cadd" data-c="leave">Request leave</button><button class="hr-b" data-a="cadd" data-c="pulse">Mood check-in</button></div>';
     var up = upcoming(); h += '<div class="tp-hint">Coming up</div>' + (up.length ? up.map(function (x) { return '<div class="hr-row"><span>' + esc(x.t) + '</span><b>' + esc(x.d) + '</b></div>'; }).join('') : '<div class="tp-none">Nothing in the next 30 days</div>');
     var mk = missedKeys(); if (mk.length) h += '<div class="hr-warn">⚠ Missing clock-out on ' + mk.map(fmtDay).join(', ') + '. <a href="#" data-a="fix" data-k="' + mk[0] + '">Fix</a></div>';
@@ -484,6 +485,17 @@
   }
   function weekTotals(k) { var w = weekKeys(k), worked = 0, ot = 0, brk = 0, days = 0; w.forEach(function (x) { var c = calc(x); worked += c.worked; brk += c.brk; if (c.n) days++; ot += otMs(x, c); }); var wo = Math.max(0, worked - S.set.weekH * HR); return { worked: worked, brk: brk, ot: Math.max(ot, wo), days: days }; }
 
+  // Round 106: hours against the weekly target, and the days you left before the shift end
+  function weekGap(k) {
+    var w = weekKeys(k), t = today(), worked = 0, early = [], target = S.set.weekH * HR, left = 0;
+    w.forEach(function (x) { var c = calc(x); worked += c.worked; if (x <= t && c.last && !c.open) { var sf = setFor(x), q = String(sf.e || '').split(':'); if (q.length > 1) { var e = dateOf(x); e.setHours(+q[0], +q[1], 0, 0); if (c.last < e.getTime() - 15 * 60000) early.push({ k: x, mins: Math.round((e.getTime() - c.last) / 60000) }); } } if (x >= t && isWork(x) && !leaveOn(x) && !holiday(x)) left++; });
+    return { worked: worked, target: target, short: Math.max(0, target - worked), early: early, daysLeft: left };
+  }
+  function gapHtml(k) {
+    var g = weekGap(k); if (!g.target) return '';
+    var h = '<div class="tp-hint">This week against your ' + S.set.weekH + 'h target</div><div class="hr-cards">' + card('Worked', Time.dur(g.worked, true), 'of ' + S.set.weekH + 'h') + card(g.short ? 'Still to do' : 'Target reached', g.short ? Time.dur(g.short, true) : '✓', g.short && g.daysLeft ? 'about ' + Time.dur(g.short / g.daysLeft, true) + ' a day, ' + g.daysLeft + ' working day' + (g.daysLeft > 1 ? 's' : '') + ' left' : '') + card('Left early', g.early.length ? String(g.early.length) : '0', g.early.length ? g.early.map(function (e) { return fmtDay(e.k) + ' (' + e.mins + 'm)'; }).join(', ') : 'none this week') + '</div>';
+    return h;
+  }
   function att() {
     var y = +cal.slice(0, 4), m = +cal.slice(5) - 1, first = new Date(y, m, 1), n = new Date(y, m + 1, 0).getDate(), h = '', t = today(), stats = { p: 0, l: 0, a: 0, lv: 0, w: 0 };
     h += '<div class="hr-bar"><button class="hr-b" data-a="cm" data-d="-1">‹</button><b class="hr-mo">' + first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><button class="hr-b" data-a="cm" data-d="1">›</button><button class="hr-b" data-a="addp">+ Add punch</button><button class="hr-b" data-a="fillde" title="Fill days without punches from your Day End reports">⤓ Fill from Day End</button>' + (S.lastFill && S.lastFill.length ? '<button class="hr-b" data-a="unfill">Undo last fill (' + S.lastFill.length + ' days)</button>' : '') + '</div><div class="hr-cal">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<i>' + d + '</i>'; }).join('');
@@ -774,7 +786,7 @@
   window.hubHR = {
     fillDeDays: deDays, fillDe: fillFromDayEnd, undoFill: undoFill, tabs: function () { return TABS.map(function (t) { return [t[0], t[1]]; }); }, lastBy: lastBy, delQuick: delPunchQuick, actAt: actAt, pick: pickTime, adjust: adjust, act: act, status: status, calc: calc, dayLines: dayLines, dayCells: dayCells, openClock: openClock, open: openHR, close: closeHR, on: function (f) { listeners.push(f); }, time: Time,
     // Round 105: helpers for the nudges (forgotten days, fill with the shift times)
-    shiftOf: function (k) { return setFor(k); }, weekKeys: weekKeys,
+    shiftOf: function (k) { return setFor(k); }, weekGap: weekGap, weekKeys: weekKeys,
     isWork: function (k) { return isWork(k) && !leaveOn(k) && !holiday(k); },
     forgotten: function (max) { var g = [], t = today(), gi; for (gi = 1; gi <= 45 && g.length < (max || 12); gi++) { var gk = addDays(t, -gi); if (gk < (S.set.joined || '0000')) break; if (!calc(gk).n && isWork(gk) && !leaveOn(gk) && !holiday(gk)) g.push(gk); } return g; },
     fillShift: function (keys, onlyIn) { var n = 0, ms = function (k, t) { var q = String(t || '').split(':'); if (q.length < 2) return 0; var d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };

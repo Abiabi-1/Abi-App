@@ -326,6 +326,7 @@
   // on window (capture): runs BEFORE the deal record's own document-level click handler, so a card tap shows the quick panel first
   addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
+    if (window.__r106sel && t.closest('#dealsView .cm-pc[data-key]')) return;   // Round 106: select mode handles the tap
     if (Date.now() - dragEnd < 450) { e.preventDefault(); e.stopPropagation(); return; }
     var r = t.closest('[data-r86]');
     if (r) {

@@ -107,6 +107,8 @@
   function nextTry(p, now) {
     var b = best(p); if (!b) return null; now = now || new Date(); var d = new Date(now.getTime()), today = d.getHours() < b.h || (d.getHours() === b.h && d.getMinutes() < 40);
     if (!today) d.setDate(d.getDate() + 1); var og = 0; while ((window.hubOff ? window.hubOff.isOff(d) : d.getDay() === 5) && og++ < 8) d.setDate(d.getDate() + 1); // days off (Friday by default) are skipped
+    // Round 106: with enough calls on this deal, pick the weekday it answers best on (within the next 7 working days) instead of just the next day
+    if (p.n >= 4) { var g = gRate(), bestS = -1, bd = null, off = 0, c0 = new Date(d.getTime()), k; for (k = 0; k < 7; k++) { var c = new Date(c0.getTime()); c.setDate(c.getDate() + k); if (window.hubOff ? window.hubOff.isOff(c) : c.getDay() === 5) continue; var w = p.wd[c.getDay()], sc = (w.a + g * 2) / (w.n + 2); if (sc > bestS + 0.0001) { bestS = sc; bd = c; } } if (bd) d = bd; }
     return { day: d.getDate() === now.getDate() && d.getMonth() === now.getMonth() ? 'today' : (d.getDate() === new Date(now.getTime() + 864e5).getDate() ? 'tomorrow' : WD[d.getDay()]), h: b.h, label: slotLabel(b.h), date: ymd(d) };
   }
   function dealForTask(t) {

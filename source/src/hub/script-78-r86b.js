@@ -233,14 +233,17 @@
 
   // ---- Day End: preview before copying + "Sent" tick
   function dayKey(w) { try { return w.eval('state.date'); } catch (e) { return today(); } }
-  // Round 105: what is still missing in today's Day End (stage; plan + price on Closed Won; deal name)
+  // Round 105/106: what is still missing in today's Day End (stage; plan + price on Closed Won; deal name) – each one can be fixed from the list
+  var STG = ['Lead', 'Interested', 'Demo Completed', 'Going Live', 'Closed Won All', 'No response', 'Waiting on Contact', 'Overdue', 'Churn', 'Closed Lost All'];
   function missingDetails(w) {
     var out = [], k = dayKey(w), day = null; try { day = w.eval('days')[k]; } catch (e) {} if (!day) return out;
-    Object.keys(day.hours || {}).forEach(function (hk) { ((day.hours[hk] || {}).tasks || []).forEach(function (t) {
-      if (!t) return; var nm = t.deal || (/^https?:/i.test(t.number || '') ? 'HubSpot deal' : ''); if (!nm) { out.push(hk + ' – an entry has no deal name'); return; }
-      if (!t.stage) out.push(nm + ' – no stage'); else if (/closed ?won/i.test(t.stage) && (!t.plan || !t.price)) out.push(nm + ' – Closed Won without ' + (!t.plan ? 'plan' : 'price'));
+    Object.keys(day.hours || {}).forEach(function (hk) { ((day.hours[hk] || {}).tasks || []).forEach(function (t, i) {
+      if (!t) return; var nm = t.deal || (/^https?:/i.test(t.number || '') ? 'HubSpot deal' : ''); if (!nm) { out.push({ txt: hk + ' – an entry has no deal name', hk: hk, i: i, kind: 'name' }); return; }
+      if (!t.stage) out.push({ txt: nm + ' – no stage', hk: hk, i: i, kind: 'stage' }); else if (/closed ?won/i.test(t.stage) && (!t.plan || !t.price)) out.push({ txt: nm + ' – Closed Won without ' + (!t.plan ? 'plan' : 'price'), hk: hk, i: i, kind: 'won' });
     }); }); return out;
   }
+  function missingHtml(w, mi) { return '<b>⚠ ' + mi.length + ' entr' + (mi.length > 1 ? 'ies are' : 'y is') + ' missing details</b>' + mi.slice(0, 12).map(function (x, n) { return '<div class="r105-mr">' + esc(x.txt) + (x.kind === 'stage' ? ' <select data-r106fix="' + n + '"><option value="">Set stage…</option>' + STG.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select>' : ' <button type="button" data-r106go="' + n + '">Go to entry</button>') + '</div>'; }).join('') + (mi.length > 12 ? '<div>…and ' + (mi.length - 12) + ' more</div>' : ''); }
+  function goEntry(d, w, x) { try { w.eval('(function(){var b=document.querySelector(\'.hour-block[data-hk="' + x.hk + '"]\');if(b){b.classList.add("open");b.scrollIntoView({behavior:"smooth",block:"center"})}})()'); } catch (e) {} }
   function copyNow(d, w, text) {
     var done = function () { try { w.toast('Copied to clipboard'); } catch (e) {} markSent(dayKey(w), true); sentUi(d, w); buzz(12); };
     var fallback = function () { var ok = false; try { var ta = d.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; d.body.appendChild(ta); ta.select(); ok = d.execCommand('copy'); ta.remove(); } catch (e) {} if (ok) done(); else { try { w.toast('Copy failed'); } catch (e) {} } };
@@ -255,7 +258,9 @@
       e.stopImmediatePropagation(); e.preventDefault();
       var o = d.createElement('div'); o.className = 'r86-fov'; o.innerHTML = '<div class="r86-fbox" role="dialog" aria-label="Preview"><h3>Preview</h3><p>This is exactly what will be copied.</p><pre></pre><label><input type="checkbox"> Don’t show this preview again (you can switch it back on in Settings)</label><div class="r86-fbt"><button type="button" data-x="1">Cancel</button><button type="button" class="p" data-c="1">Copy and mark as sent</button></div></div>';
       o.querySelector('pre').textContent = text;
-      try { var mi = missingDetails(w); if (mi.length) { var mb = d.createElement('div'); mb.className = 'r105-miss'; mb.innerHTML = '<b>⚠ ' + mi.length + ' entr' + (mi.length > 1 ? 'ies are' : 'y is') + ' missing details</b>' + mi.slice(0, 8).map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + (mi.length > 8 ? '<div>…and ' + (mi.length - 8) + ' more</div>' : ''); o.querySelector('pre').parentNode.insertBefore(mb, o.querySelector('pre')); } } catch (e) {}   // Round 105
+      try { var mi = missingDetails(w); if (mi.length) { var mb = d.createElement('div'); mb.className = 'r105-miss'; mb.innerHTML = missingHtml(w, mi); o.querySelector('pre').parentNode.insertBefore(mb, o.querySelector('pre'));
+        mb.addEventListener('change', function (ev) { var sel = ev.target.closest('[data-r106fix]'); if (!sel || !sel.value) return; var x = mi[+sel.getAttribute('data-r106fix')], k = dayKey(w); try { w.eval('(function(){var t=days["' + k + '"].hours["' + x.hk + '"].tasks[' + x.i + '];t.stage=' + JSON.stringify(sel.value) + ';saveState();renderBlocks();renderReport()})()'); } catch (er) { return; } var txt2 = (d.getElementById('reportPreview') || {}).textContent || text; o.querySelector('pre').textContent = txt2; text = txt2; mi = missingDetails(w); if (mi.length) mb.innerHTML = missingHtml(w, mi); else mb.remove(); });
+        mb.addEventListener('click', function (ev) { var g = ev.target.closest('[data-r106go]'); if (!g) return; var x = mi[+g.getAttribute('data-r106go')]; o.remove(); goEntry(d, w, x); }); } } catch (e) {}   // Round 105/106
       d.body.appendChild(o);
       o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.getAttribute('data-x')) { o.remove(); return; } if (ev.target.getAttribute('data-c')) { if (o.querySelector('input').checked) ls('hub_r86_nopreview', '1'); o.remove(); copyNow(d, w, text); } });
       d.addEventListener('keydown', function esc2(ev) { if (ev.key === 'Escape') { o.remove(); d.removeEventListener('keydown', esc2); } });

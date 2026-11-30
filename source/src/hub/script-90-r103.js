@@ -20,6 +20,7 @@
       var hit = [];
       Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '' }); }); }); });
       if (!hit.length) return;
+      try { window.hubSafety && window.hubSafety.guard('Clean-up of app lines in Day End'); } catch (e) {}
       var gone = []; try { gone = JSON.parse(localStorage.getItem('hub_r103_removed') || '[]'); } catch (e) {}
       hit.forEach(function (h) { gone.push({ day: h.day, hk: h.hk, entry: h.entry, at: Date.now() }); });
       try { localStorage.setItem('hub_r103_removed', JSON.stringify(gone.slice(-500))); } catch (e) {}
