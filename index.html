@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="0a9076ec010f">
+<meta name="app-build" content="d2c148a74e35">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -8561,11 +8561,14 @@ html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){bac
 html:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgba(var(--cc),.7))}
 html[data-theme=light]:root:not(#r89) body .section-icon:is(.green,.blue,.amber,.purple,.pink){background:rgba(var(--cc),.12)!important}
 /* Quick Add: neutral until chosen; the chosen type glows in its colour (instead of red) */
-html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border:0!important;outline:0!important;box-shadow:0 0 18px rgba(var(--cc),.6),inset 0 0 10px rgba(var(--cc),.25)!important}
+html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(var(--cc),.42),rgba(var(--cc),.08) 75%)!important;border:0!important;outline:0!important;box-shadow:0 0 22px rgba(var(--cc),.5)!important}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink){color:rgb(var(--cc))!important;text-shadow:0 0 8px rgba(var(--cc),.45)}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important}
 /* Quick Add types: no borders at all, in every state */
 html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d){border:0!important;outline:0!important}
+html:root:not(#r89) body .qa-type:not(.active):not(#r89b):not(#r89c):not(#r89d){box-shadow:none!important;background:transparent!important;-webkit-tap-highlight-color:transparent}
+html:root:not(#r89) body .qa-types:not(#r89b):not(#r89c){border:0!important;box-shadow:none!important;outline:0!important}
+html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d)::before,html:root:not(#r89) body .qa-type:not(#r89b):not(#r89c):not(#r89d)::after{border:0!important;box-shadow:none!important}
 &lt;/style&gt;
 &lt;/body&gt;&lt;/html&gt;"></iframe>
 <iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="&lt;!DOCTYPE html&gt;
@@ -26385,6 +26388,206 @@ html #r87Step i{height:55%!important;background:rgba(var(--t1-rgb,225,42,57),.5)
   }
   setTimeout(dots, 2500); setInterval(dots, 15000); window.addEventListener('storage', function () { setTimeout(dots, 200); }); D.addEventListener('click', function () { setTimeout(dots, 500); }, true);
   window.hubR91 = { dots: dots, overdue: overdue, sweep: sweep };
+})();
+</script>
+<style id="hubR92">/* ===== Round 92: our own pickers (black glass, glow) + more glow. Dark only. Shared by the hub and, injected, by both pages. ===== */
+@keyframes r92Flash{0%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}30%{box-shadow:0 0 34px rgba(var(--t1-rgb,225,42,57),.9),inset 0 0 24px rgba(var(--t1-rgb,225,42,57),.25)}100%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}}
+@keyframes r92Spin{to{transform:rotate(360deg)}}
+.r92-pop{position:fixed;z-index:2147483500;box-sizing:border-box;background:rgba(8,8,10,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;border-radius:14px;color:#f2f2f4;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72);animation:r91Fade .2s ease-out;overflow:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.r92-bd{position:fixed;inset:0;z-index:2147483490;background:rgba(0,0,0,.55);animation:r91Fade .2s ease-out}
+.r92-sheet{left:0!important;right:0;top:auto!important;bottom:0;max-height:72vh!important;min-width:0!important;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
+.r92-lst{padding:6px}
+.r92-opt{padding:10px 14px;border-radius:10px;cursor:pointer;position:relative;color:#e9e9ee}
+.r92-opt.hot,.r92-opt:hover{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%);color:#fff;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)}
+.r92-opt.on{color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.8)}
+.r92-opt.on::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:rgb(var(--t2-rgb,254,89,104));box-shadow:0 0 10px rgb(var(--t1-rgb,225,42,57))}
+.r92-opt.dis{opacity:.35;cursor:default}
+.r92-gh{padding:10px 14px 4px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.r92-sheet .r92-opt{padding:14px 16px;font-size:1rem}
+.r92-cal{padding:12px;width:292px}.r92-sheet.r92-cal{width:auto;padding:14px 16px 18px}
+.r92-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.r92-ttl{font-size:.95rem;color:#fff;text-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.6)}
+.r92-nv{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:1.3rem;color:rgb(var(--t2-rgb,254,89,104))}
+.r92-nv:hover,.r92-nv:active{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.45),transparent 75%);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.4)}
+.r92-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.r92-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.r92-w{font-style:normal;font-size:.7rem;color:rgba(255,255,255,.4);padding:4px 0}
+.r92-d{display:inline-flex;align-items:center;justify-content:center;min-height:34px;border-radius:999px;cursor:pointer;color:#e9e9ee;position:relative}
+.r92-d:hover,.r92-d:active{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.4),transparent 78%);color:#fff}
+.r92-d.td{color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.9)}
+.r92-d.on{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.85),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.08));color:#fff;box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.7);text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.8)}
+.r92-d.dis{opacity:.28;cursor:default;pointer-events:none}
+.r92-sheet .r92-d{min-height:42px}.r92-sheet .r92-nv{width:42px;height:42px}
+.r92-cf{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.r92-b{padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.8rem;color:rgb(var(--t2-rgb,254,89,104))}
+.r92-b:hover,.r92-b:active{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),transparent);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.4);color:#fff}
+.r92-time{padding:10px;width:230px}.r92-sheet.r92-time{width:auto}
+.r92-tc{display:flex;gap:6px;height:220px}
+.r92-col{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;text-align:center;padding:2px}
+.r92-col .r92-d{flex:0 0 auto;min-height:38px;width:100%}
+.r92-ap{flex:0 0 64px;justify-content:center}
+.r92-flash{animation:r92Flash .9s ease-out}
+/* 5. search boxes: soft glow while there is text in them (no icon) */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input[type=search],input[placeholder*="earch" i]):not(:placeholder-shown){box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.32)!important}
+/* 6. tab bars: no border on the group, chosen word glows */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#ticketsView .tc-seg,#dealsView .tc-seg,#tasksView .tk-seg,#lostView .ld-seg,.i2-seg,#r83Sub,.tt-row,.tk-dcs,.fk-row){border:0!important;box-shadow:none!important;outline:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#ticketsView .tc-seg,#dealsView .tc-seg,#tasksView .tk-seg,#lostView .ld-seg,.i2-seg,#r83Sub) :is(.on,.active,[aria-selected=true]){text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.9)}
+/* 7. list section headers: glowing line */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView .tk-g::after{height:1px!important;background:linear-gradient(90deg,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),.15) 60%,transparent)!important;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.55)}
+/* 8. task day chips: glow when chosen, no outline */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView :is(.tk-dc,.tk-dcs button,.tk-dx){border:0!important;outline:0!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView :is(.tk-dc,.tk-dcs button).on{text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.9)}
+/* 9. Filters / More panels */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.fk-panel,.tc-more,.r86-more,.fk-pop){background:rgba(8,8,10,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;box-shadow:0 0 24px rgba(var(--t1-rgb,225,42,57),.32),0 14px 36px rgba(0,0,0,.65)!important}
+/* 10. phone sticky header: glow line */
+#r85Sticky{border:0!important;border-bottom:0!important;box-shadow:0 10px 18px -12px rgba(var(--t1-rgb,225,42,57),.9),0 1px 0 rgba(var(--t1-rgb,225,42,57),.35)!important}
+/* 12. cloud status chip: glow ring */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]{border:0!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.5)!important}
+/* 13. loading: glowing ring */
+.r85-spin,.r85-loading::before{filter:drop-shadow(0 0 5px rgba(var(--t1-rgb,225,42,57),.95))}
+/* 14. scroll-to-top button glows like the nav bar */
+#r85Sticky [data-r85s=top],[data-r85s=top],.m41-top,#hubTop{border:0!important;background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),rgba(var(--t1-rgb,225,42,57),.1) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.r92-flash,.r92-pop,.r92-bd{animation:none!important}}
+</style>
+<script id="hubR92js">// ===== Round 92: our own date / month / time pickers and drop-down lists (black glass, glow), save flash =====
+// The real <input> / <select> stays in the page: its value is set and its input + change events are fired, so saving and syncing work as before.
+// Works in the hub and in both embedded pages. If anything fails the browser's own control still works (the handlers only open ours when they can).
+(function () {
+  'use strict';
+  if (window.__r92) return; window.__r92 = true;
+  var D = document, MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], MS = MON.map(function (m) { return m.slice(0, 3); });
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function small(doc) { var w = doc.defaultView; return w.innerWidth <= 820 || (w.matchMedia && w.matchMedia('(pointer: coarse)').matches); }
+  function fire(doc, el) { var w = doc.defaultView; try { el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); } catch (e) {} }
+
+  // ---------------------------------------------------------------- pop-up shell
+  function closePop(doc) { var p = doc.__r92p; if (!p) return; doc.__r92p = null; try { p.el.remove(); if (p.bd) p.bd.remove(); } catch (e) {} doc.removeEventListener('keydown', p.key, true); doc.removeEventListener('pointerdown', p.out, true); doc.removeEventListener('scroll', p.scr, true); try { if (p.anchor && !p.keepFocus) p.anchor.focus({ preventScroll: true }); } catch (e) {} }
+  function openShell(doc, anchor, html, cls, onKey) {
+    closePop(doc); var w = doc.defaultView, sheet = small(doc), el = doc.createElement('div'), bd = null;
+    el.className = 'r92-pop ' + cls + (sheet ? ' r92-sheet' : ''); el.innerHTML = html; el.setAttribute('tabindex', '-1');
+    if (sheet) { bd = doc.createElement('div'); bd.className = 'r92-bd'; doc.body.appendChild(bd); }
+    doc.body.appendChild(el);
+    var p = { el: el, bd: bd, anchor: anchor };
+    p.key = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(doc); return; } if (onKey && onKey(e)) { e.preventDefault(); e.stopPropagation(); } };
+    p.out = function (e) { if (!el.contains(e.target) && e.target !== anchor) closePop(doc); };
+    p.scr = function (e) { if (!el.contains(e.target) && !sheet) closePop(doc); };
+    doc.addEventListener('keydown', p.key, true); doc.addEventListener('pointerdown', p.out, true); doc.addEventListener('scroll', p.scr, true);
+    doc.__r92p = p;
+    if (!sheet) {   // below the box, flipped above when there is no room; always inside the screen
+      var r = anchor.getBoundingClientRect(), vw = w.innerWidth, vh = w.innerHeight; el.style.minWidth = Math.min(Math.max(r.width, 150), vw - 16) + 'px'; el.style.maxHeight = Math.min(360, vh - 16) + 'px';
+      var h = el.offsetHeight, wd = el.offsetWidth, top = r.bottom + 6; if (top + h > vh - 8) top = Math.max(8, r.top - h - 6); if (top + h > vh - 8) top = Math.max(8, vh - h - 8);
+      el.style.top = Math.round(top) + 'px'; el.style.left = Math.round(Math.min(Math.max(8, r.left), vw - wd - 8)) + 'px';
+    }
+    return p;
+  }
+
+  // ---------------------------------------------------------------- drop-down list
+  function openSelect(doc, sel) {
+    var rows = [], i = 0;
+    Array.prototype.forEach.call(sel.children, function (c) {
+      if (c.tagName === 'OPTGROUP') { rows.push({ g: c.label }); Array.prototype.forEach.call(c.children, function (o) { if (o.tagName === 'OPTION' && !o.hidden) rows.push({ o: o }); }); }
+      else if (c.tagName === 'OPTION' && !c.hidden) rows.push({ o: c });
+    });
+    var hot = -1; rows.forEach(function (r, k) { if (r.o && r.o.index === sel.selectedIndex) hot = k; });
+    var html = rows.map(function (r, k) { return r.g != null ? '<div class="r92-gh">' + esc(r.g) + '</div>' : '<div class="r92-opt' + (r.o.index === sel.selectedIndex ? ' on' : '') + (r.o.disabled ? ' dis' : '') + '" role="option" data-k="' + k + '">' + (esc(r.o.textContent) || '&nbsp;') + '</div>'; }).join('');
+    var buf = '', bt = 0;
+    function mark(k) { var all = p.el.querySelectorAll('.r92-opt'); Array.prototype.forEach.call(all, function (x) { x.classList.toggle('hot', +x.getAttribute('data-k') === k); }); var h = p.el.querySelector('.r92-opt.hot'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'nearest' }); hot = k; }
+    function step(d) { var k = hot; do { k += d; } while (k >= 0 && k < rows.length && (!rows[k].o || rows[k].o.disabled)); if (k >= 0 && k < rows.length) mark(k); }
+    function pick(k) { var r = rows[k]; if (!r || !r.o || r.o.disabled) return; sel.selectedIndex = r.o.index; closePop(doc); fire(doc, sel); }
+    var p = openShell(doc, sel, '<div class="r92-lst" role="listbox">' + html + '</div>', 'r92-list', function (e) {
+      if (e.key === 'ArrowDown') { step(1); return true; } if (e.key === 'ArrowUp') { step(-1); return true; }
+      if (e.key === 'Enter' || e.key === ' ') { if (hot >= 0) pick(hot); return true; }
+      if (e.key === 'Home') { step(-9999); return true; } if (e.key === 'End') { mark(rows.length); step(-1); return true; }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { clearTimeout(bt); buf += e.key.toLowerCase(); bt = setTimeout(function () { buf = ''; }, 700); for (var k = 0; k < rows.length; k++) if (rows[k].o && !rows[k].o.disabled && rows[k].o.textContent.trim().toLowerCase().indexOf(buf) === 0) { mark(k); break; } return true; }
+      return false;
+    });
+    p.el.addEventListener('click', function (e) { var o = e.target.closest('.r92-opt'); if (o) pick(+o.getAttribute('data-k')); });
+    p.el.addEventListener('pointermove', function (e) { var o = e.target.closest && e.target.closest('.r92-opt'); if (o && !o.classList.contains('hot')) mark(+o.getAttribute('data-k')); });
+    mark(hot); var on = p.el.querySelector('.r92-opt.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
+  }
+
+  // ---------------------------------------------------------------- date / month picker
+  function limits(inp) { return { min: inp.min || '', max: inp.max || '' }; }
+  function openDate(doc, inp) {
+    var month = inp.type === 'month', L = limits(inp), now = new Date(), v = inp.value || '', sel = v, base = v ? new Date((month ? v + '-01' : v) + 'T12:00:00') : now; if (isNaN(base)) base = now;
+    var y = base.getFullYear(), m = base.getMonth();
+    function dis(k) { return (L.min && k < L.min) || (L.max && k > L.max); }
+    function paint() {
+      var html = '<div class="r92-ch"><span class="r92-nv" data-a="prev" aria-label="Previous">‹</span><b class="r92-ttl">' + (month ? y : MON[m] + ' ' + y) + '</b><span class="r92-nv" data-a="next" aria-label="Next">›</span></div>';
+      if (month) html += '<div class="r92-mg">' + MS.map(function (n, i) { var k = y + '-' + pad(i + 1); return '<span class="r92-d' + (k === sel ? ' on' : '') + (k === now.getFullYear() + '-' + pad(now.getMonth() + 1) ? ' td' : '') + (dis(k) ? ' dis' : '') + '" data-v="' + k + '">' + n + '</span>'; }).join('') + '</div>';
+      else {
+        var first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), t = ymd(now), g = 'SMTWTFS'.split('').map(function (c) { return '<i class="r92-w">' + c + '</i>'; }).join('');
+        for (var i = 0; i < first; i++) g += '<i></i>';
+        for (var d = 1; d <= days; d++) { var k = y + '-' + pad(m + 1) + '-' + pad(d); g += '<span class="r92-d' + (k === sel ? ' on' : '') + (k === t ? ' td' : '') + (dis(k) ? ' dis' : '') + '" data-v="' + k + '">' + d + '</span>'; }
+        html += '<div class="r92-cg">' + g + '</div>';
+      }
+      html += '<div class="r92-cf"><span class="r92-b" data-a="today">' + (month ? 'This month' : 'Today') + '</span>' + (inp.required ? '' : '<span class="r92-b" data-a="clear">Clear</span>') + '<span class="r92-b" data-a="done">Done</span></div>';
+      p.el.innerHTML = html;
+    }
+    var p = openShell(doc, inp, '', 'r92-cal');
+    function set(val) { inp.value = val; sel = val; fire(doc, inp); }
+    p.el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-a],[data-v]'); if (!t) return; var a = t.getAttribute('data-a'), val = t.getAttribute('data-v');
+      if (val) { if (t.classList.contains('dis')) return; set(val); closePop(doc); return; }
+      if (a === 'prev') { if (month) y--; else { m--; if (m < 0) { m = 11; y--; } } paint(); } else if (a === 'next') { if (month) y++; else { m++; if (m > 11) { m = 0; y++; } } paint(); }
+      else if (a === 'today') { var k = month ? now.getFullYear() + '-' + pad(now.getMonth() + 1) : ymd(now); if (!dis(k)) { set(k); closePop(doc); } }
+      else if (a === 'clear') { set(''); closePop(doc); } else if (a === 'done') closePop(doc);
+    });
+    paint();
+  }
+
+  // ---------------------------------------------------------------- time picker
+  function openTime(doc, inp) {
+    var v = /^(\d\d):(\d\d)/.exec(inp.value || ''), h24 = v ? +v[1] : 12, mi = v ? +v[2] : 0, stepM = inp.step && +inp.step >= 60 ? Math.round(+inp.step / 60) : 1;
+    var h = h24 % 12 || 12, pm = h24 >= 12;
+    function val() { return pad((h % 12) + (pm ? 12 : 0)) + ':' + pad(mi); }
+    function paint() {
+      var H = '', M = '', i; for (i = 1; i <= 12; i++) H += '<span class="r92-d' + (i === h ? ' on' : '') + '" data-h="' + i + '">' + pad(i) + '</span>';
+      for (i = 0; i < 60; i += stepM) M += '<span class="r92-d' + (i === mi ? ' on' : '') + '" data-m="' + i + '">' + pad(i) + '</span>';
+      p.el.innerHTML = '<div class="r92-tc"><div class="r92-col" data-c="h">' + H + '</div><div class="r92-col" data-c="m">' + M + '</div><div class="r92-col r92-ap"><span class="r92-d' + (!pm ? ' on' : '') + '" data-p="0">AM</span><span class="r92-d' + (pm ? ' on' : '') + '" data-p="1">PM</span></div></div><div class="r92-cf"><span class="r92-b" data-a="now">Now</span><span class="r92-b" data-a="done">Done</span></div>';
+      Array.prototype.forEach.call(p.el.querySelectorAll('.r92-d.on'), function (x) { var c = x.parentNode; if (c.scrollTop !== undefined) c.scrollTop = Math.max(0, x.offsetTop - c.clientHeight / 2 + x.offsetHeight / 2 - c.offsetTop); });
+    }
+    var p = openShell(doc, inp, '', 'r92-time');
+    function apply() { inp.value = val(); fire(doc, inp); }
+    p.el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-h],[data-m],[data-p],[data-a]'); if (!t) return;
+      if (t.hasAttribute('data-h')) h = +t.getAttribute('data-h'); else if (t.hasAttribute('data-m')) mi = +t.getAttribute('data-m'); else if (t.hasAttribute('data-p')) pm = t.getAttribute('data-p') === '1';
+      else { var a = t.getAttribute('data-a'); if (a === 'done') { closePop(doc); return; } if (a === 'now') { var n = new Date(); h = n.getHours() % 12 || 12; pm = n.getHours() >= 12; mi = n.getMinutes() - (n.getMinutes() % stepM); } }
+      apply(); paint();
+    });
+    paint();
+  }
+
+  // ---------------------------------------------------------------- hooks
+  var PK = { date: 1, month: 1, time: 1 };
+  function usable(el) { return el && !el.disabled && !el.readOnly && !el.hasAttribute('data-native') && el.getClientRects().length > 0; }
+  function openFor(doc, el) { if (el.tagName === 'SELECT') openSelect(doc, el); else if (el.type === 'time') openTime(doc, el); else openDate(doc, el); }
+  function hook(doc) {
+    if (!doc || doc.__r92 || !doc.body) return; doc.__r92 = 1; var w = doc.defaultView;
+    var src = D.getElementById('hubR92'); if (doc !== D && src && !doc.getElementById('r92Fr')) { var s = doc.createElement('style'); s.id = 'r92Fr'; s.textContent = src.textContent; (doc.head || doc.documentElement).appendChild(s); }
+    var swallow = null;
+    function target(e) {
+      var t = e.target; if (!t || !t.closest) return null; var sel = t.closest('select'); if (sel && !sel.multiple && !(sel.size > 1) && usable(sel)) return sel;
+      var inp = t.tagName === 'INPUT' ? t : null; if (inp && PK[inp.type] && usable(inp)) { var r = inp.getBoundingClientRect(); if (small(doc) || e.clientX > r.right - 36) return inp; }
+      return null;
+    }
+    doc.addEventListener('mousedown', function (e) { if (e.button) return; var el = target(e); if (!el) return; e.preventDefault(); swallow = el; try { el.focus({ preventScroll: true }); } catch (x) {} openFor(doc, el); }, true);
+    doc.addEventListener('click', function (e) { var el = target(e); if (!el) return; e.preventDefault(); if (swallow === el) { swallow = null; return; } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, true);   // touch browsers that skip mousedown
+    doc.addEventListener('keydown', function (e) { var t = e.target; if (!t || !t.tagName || doc.__r92p) return; var isSel = t.tagName === 'SELECT' && !t.multiple && usable(t), isIn = t.tagName === 'INPUT' && PK[t.type] && usable(t); if (!isSel && !isIn) return; if ((isSel && (e.key === ' ')) || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) { e.preventDefault(); openFor(doc, t); } }, true);
+    try { var P = w.HTMLInputElement.prototype, orig = P.showPicker; if (orig && !P.__r92) { P.__r92 = 1; P.showPicker = function () { if (PK[this.type] && usable(this)) { openFor(doc, this); return; } return orig.apply(this, arguments); }; } } catch (e) {}
+    // save flash: a short glow on the card you last touched when a "saved" style notice appears
+    var last = null; doc.addEventListener('pointerdown', function (e) { last = e.target && e.target.closest ? e.target.closest('.tk-card,.cm-card,.dl-card,.ld-card,.entry,.section') : null; }, true);
+    doc.__r92last = function () { return last; };
+  }
+  function flash(el) { if (!el || !el.isConnected) return; el.classList.remove('r92-flash'); void el.offsetWidth; el.classList.add('r92-flash'); setTimeout(function () { el.classList.remove('r92-flash'); }, 900); }
+  // notices come from the hub (toasts / undo bar) – flash the card last touched in whichever page it was
+  new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && /bk-toast|r83-bar/.test(n.className || '')) { var docs = [D].concat(['fDay', 'fDeals'].map(function (id) { var f = D.getElementById(id); return f && f.contentDocument; })); docs.forEach(function (d) { if (d && d.__r92last) flash(d.__r92last()); }); } }); }); }).observe(D.body, { childList: true });
+  function sweep() { hook(D); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id); if (f && f.contentDocument && f.contentDocument.body) hook(f.contentDocument); } catch (e) {} }); }
+  ['fDay', 'fDeals'].forEach(function (id) { var f = D.getElementById(id); if (f) f.addEventListener('load', function () { setTimeout(sweep, 80); setTimeout(sweep, 800); }); });
+  sweep(); setTimeout(sweep, 1500); setInterval(sweep, 4000);
+  window.hubR92 = { sweep: sweep, openSelect: openSelect, openDate: openDate, openTime: openTime, close: function () { closePop(D); } };
 })();
 </script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====

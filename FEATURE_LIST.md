@@ -600,3 +600,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 91 – Glow look + small number stepper (see FEATURES_V91_GLOW_LOOK.md)
 - Glow edges instead of lines (Day End boxes, tiles, pop-ups, toasts, menus, board columns), pulsing filled + Add, glowing count dots (numbers kept) and tags, breathing moon card on shift, title glow line, focus glow, empty-state icon, entry buttons glow on hover, current hour strongest, overdue chip pulse, ring glow, checkbox glow, scroll-end glow, nav overdue dots, press-and-hold ripple, Settings icon tiles.
 - Fix: number stepper now tiny, glowing, always inside the box (no more jumping top/bottom).
+
+## Round 92 – Own pickers + more glow (see FEATURES_V92_OWN_PICKERS_AND_GLOW.md)
+- Own black-glass drop-down list, date, month and time pickers (hub + both pages); search glow, tab bars and day chips borderless, glowing list-header line, glass Filters/More panels, sticky header glow line, save flash, cloud chip ring, loading ring, scroll-to-top glow. Quick Add types: no borders.

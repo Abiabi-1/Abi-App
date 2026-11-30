@@ -1,0 +1,58 @@
+/* ===== Round 92: our own pickers (black glass, glow) + more glow. Dark only. Shared by the hub and, injected, by both pages. ===== */
+@keyframes r92Flash{0%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}30%{box-shadow:0 0 34px rgba(var(--t1-rgb,225,42,57),.9),inset 0 0 24px rgba(var(--t1-rgb,225,42,57),.25)}100%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}}
+@keyframes r92Spin{to{transform:rotate(360deg)}}
+.r92-pop{position:fixed;z-index:2147483500;box-sizing:border-box;background:rgba(8,8,10,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;border-radius:14px;color:#f2f2f4;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72);animation:r91Fade .2s ease-out;overflow:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.r92-bd{position:fixed;inset:0;z-index:2147483490;background:rgba(0,0,0,.55);animation:r91Fade .2s ease-out}
+.r92-sheet{left:0!important;right:0;top:auto!important;bottom:0;max-height:72vh!important;min-width:0!important;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
+.r92-lst{padding:6px}
+.r92-opt{padding:10px 14px;border-radius:10px;cursor:pointer;position:relative;color:#e9e9ee}
+.r92-opt.hot,.r92-opt:hover{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%);color:#fff;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)}
+.r92-opt.on{color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.8)}
+.r92-opt.on::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:rgb(var(--t2-rgb,254,89,104));box-shadow:0 0 10px rgb(var(--t1-rgb,225,42,57))}
+.r92-opt.dis{opacity:.35;cursor:default}
+.r92-gh{padding:10px 14px 4px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.r92-sheet .r92-opt{padding:14px 16px;font-size:1rem}
+.r92-cal{padding:12px;width:292px}.r92-sheet.r92-cal{width:auto;padding:14px 16px 18px}
+.r92-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.r92-ttl{font-size:.95rem;color:#fff;text-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.6)}
+.r92-nv{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:1.3rem;color:rgb(var(--t2-rgb,254,89,104))}
+.r92-nv:hover,.r92-nv:active{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.45),transparent 75%);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.4)}
+.r92-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.r92-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.r92-w{font-style:normal;font-size:.7rem;color:rgba(255,255,255,.4);padding:4px 0}
+.r92-d{display:inline-flex;align-items:center;justify-content:center;min-height:34px;border-radius:999px;cursor:pointer;color:#e9e9ee;position:relative}
+.r92-d:hover,.r92-d:active{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.4),transparent 78%);color:#fff}
+.r92-d.td{color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.9)}
+.r92-d.on{background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.85),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.08));color:#fff;box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.7);text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.8)}
+.r92-d.dis{opacity:.28;cursor:default;pointer-events:none}
+.r92-sheet .r92-d{min-height:42px}.r92-sheet .r92-nv{width:42px;height:42px}
+.r92-cf{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.r92-b{padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.8rem;color:rgb(var(--t2-rgb,254,89,104))}
+.r92-b:hover,.r92-b:active{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),transparent);box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.4);color:#fff}
+.r92-time{padding:10px;width:230px}.r92-sheet.r92-time{width:auto}
+.r92-tc{display:flex;gap:6px;height:220px}
+.r92-col{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;text-align:center;padding:2px}
+.r92-col .r92-d{flex:0 0 auto;min-height:38px;width:100%}
+.r92-ap{flex:0 0 64px;justify-content:center}
+.r92-flash{animation:r92Flash .9s ease-out}
+/* 5. search boxes: soft glow while there is text in them (no icon) */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input[type=search],input[placeholder*="earch" i]):not(:placeholder-shown){box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.32)!important}
+/* 6. tab bars: no border on the group, chosen word glows */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#ticketsView .tc-seg,#dealsView .tc-seg,#tasksView .tk-seg,#lostView .ld-seg,.i2-seg,#r83Sub,.tt-row,.tk-dcs,.fk-row){border:0!important;box-shadow:none!important;outline:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#ticketsView .tc-seg,#dealsView .tc-seg,#tasksView .tk-seg,#lostView .ld-seg,.i2-seg,#r83Sub) :is(.on,.active,[aria-selected=true]){text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.9)}
+/* 7. list section headers: glowing line */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView .tk-g::after{height:1px!important;background:linear-gradient(90deg,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),.15) 60%,transparent)!important;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.55)}
+/* 8. task day chips: glow when chosen, no outline */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView :is(.tk-dc,.tk-dcs button,.tk-dx){border:0!important;outline:0!important;box-shadow:none!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #tasksView :is(.tk-dc,.tk-dcs button).on{text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.9)}
+/* 9. Filters / More panels */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.fk-panel,.tc-more,.r86-more,.fk-pop){background:rgba(8,8,10,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;box-shadow:0 0 24px rgba(var(--t1-rgb,225,42,57),.32),0 14px 36px rgba(0,0,0,.65)!important}
+/* 10. phone sticky header: glow line */
+#r85Sticky{border:0!important;border-bottom:0!important;box-shadow:0 10px 18px -12px rgba(var(--t1-rgb,225,42,57),.9),0 1px 0 rgba(var(--t1-rgb,225,42,57),.35)!important}
+/* 12. cloud status chip: glow ring */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]{border:0!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.5)!important}
+/* 13. loading: glowing ring */
+.r85-spin,.r85-loading::before{filter:drop-shadow(0 0 5px rgba(var(--t1-rgb,225,42,57),.95))}
+/* 14. scroll-to-top button glows like the nav bar */
+#r85Sticky [data-r85s=top],[data-r85s=top],.m41-top,#hubTop{border:0!important;background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),rgba(var(--t1-rgb,225,42,57),.1) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.r92-flash,.r92-pop,.r92-bd{animation:none!important}}
