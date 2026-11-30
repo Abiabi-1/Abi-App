@@ -609,3 +609,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 93 – Edgeless glow, moon pulses on shift (see FEATURES_V93_EDGELESS_GLOW.md)
 - Moon box plain; moon pulses on shift; digits pulse near the end. Edgeless chips, tabs, status chips; filled pulsing primary buttons; borderless inputs and cards; glowing overdue stripe, edit frame, progress bars, charts, Quick Add tab.
+
+## Round 94 – Box look (see FEATURES_V94_BOX_LOOK.md)
+- Text and date boxes: black, borderless, soft red glow (back to the pre-Round-93 feel).
