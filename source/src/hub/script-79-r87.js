@@ -17,16 +17,20 @@
     var win = doc.defaultView, st = doc.createElement('div'); st.id = 'r87Step'; st.setAttribute('role', 'group'); st.setAttribute('aria-label', 'Change the number');
     st.innerHTML = '<button type="button" data-d="-1" aria-label="Decrease">−</button><i></i><button type="button" data-d="1" aria-label="Increase">+</button>'; doc.body.appendChild(st);
     var cur = null, hideT = 0, rep = 0, hold = 0;
-    function hide() { st.classList.remove('on'); cur = null; }
-    function place() {
+    var padEl = null, padOld = '';
+    function unpad() { if (padEl) { try { if (padOld) padEl.style.setProperty('padding-right', padOld); else padEl.style.removeProperty('padding-right'); } catch (e) {} padEl = null; } }
+    var follow = 0;   // Round 91: the page can shift under the box (a card loads above it): keep the pill glued to it
+    function hide() { st.classList.remove('on'); cur = null; unpad(); clearInterval(follow); follow = 0; }
+    function place() {   // Round 91: tiny pill INSIDE the box at its right end, centred – never above or below
       if (!cur || !doc.documentElement.contains(cur)) { hide(); return; }
       var r = cur.getBoundingClientRect(), vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
       if (r.width < 20 || r.height < 10 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) { hide(); return; }
-      st.classList.add('on'); var w = st.offsetWidth || 96, h = st.offsetHeight || 36, left = Math.min(Math.max(4, r.right - w), vw - w - 4), below = r.bottom + 4, above = r.top - h - 4, top;
-      top = COARSE ? (above >= 4 ? above : below) : (below + h <= vh - 4 ? below : (above >= 4 ? above : Math.max(4, vh - h - 4)));   // phone: above the box (the keyboard is below it)
-      st.style.left = left + 'px'; st.style.top = top + 'px';
+      var h = Math.max(14, Math.min(26, Math.round(r.height - 8))); st.style.height = h + 'px'; st.classList.add('on'); var w = st.offsetWidth || 38, left, top = r.top + (r.height - h) / 2;
+      if (r.width >= 70) { left = r.right - w - 4; if (padEl !== cur) { unpad(); padEl = cur; padOld = cur.style.getPropertyValue('padding-right'); cur.style.setProperty('padding-right', (w + 10) + 'px', 'important'); } }
+      else { unpad(); left = r.right + 4 + w <= vw ? r.right + 4 : Math.max(2, r.left - w - 4); }   // very narrow box: right beside it, same height
+      st.style.left = Math.round(left) + 'px'; st.style.top = Math.round(top) + 'px';
     }
-    function show(el) { clearTimeout(hideT); cur = el; place(); }
+    function show(el) { clearTimeout(hideT); cur = el; place(); if (!follow) follow = setInterval(function () { if (cur) place(); else { clearInterval(follow); follow = 0; } }, 120); }
     function later() { clearTimeout(hideT); hideT = setTimeout(function () { if (cur && doc.activeElement === cur) return; if (st.matches(':hover')) return; hide(); }, 240); }
     function fire(el, type) { try { el.dispatchEvent(new win.Event(type, { bubbles: true })); } catch (e) {} }
     var stepped = false;

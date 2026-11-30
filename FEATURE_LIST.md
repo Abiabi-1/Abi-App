@@ -596,3 +596,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 90 – Light/dark button hidden (see FEATURES_V90_HIDE_LIGHT_BUTTON.md)
 - `#themeToggle` hidden in both embedded pages; nothing removed. Owner: do not focus on light mode in any change.
+
+## Round 91 – Glow look + small number stepper (see FEATURES_V91_GLOW_LOOK.md)
+- Glow edges instead of lines (Day End boxes, tiles, pop-ups, toasts, menus, board columns), pulsing filled + Add, glowing count dots (numbers kept) and tags, breathing moon card on shift, title glow line, focus glow, empty-state icon, entry buttons glow on hover, current hour strongest, overdue chip pulse, ring glow, checkbox glow, scroll-end glow, nav overdue dots, press-and-hold ripple, Settings icon tiles.
+- Fix: number stepper now tiny, glowing, always inside the box (no more jumping top/bottom).

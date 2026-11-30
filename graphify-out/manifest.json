@@ -1011,8 +1011,8 @@
     "ast_empty": true
   },
   "source/src/manifest.json": {
-    "mtime": 1796014351.1140144,
-    "seen": 1796014540.7597513,
+    "mtime": 1796014544.1309004,
+    "seen": 1796018126.1384175,
     "ast_hash": "1f8155e5f0bdc98aeda0c9d96f7cfb9b",
     "semantic_hash": ""
   },
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796014537.9510915,
-    "seen": 1796014540.759889,
-    "ast_hash": "586b7e41f8dcd162337beb4ce0b9c705",
+    "mtime": 1796017880.6719186,
+    "seen": 1796018126.1385639,
+    "ast_hash": "edcb915aca11f5aa47b86485b2a051ec",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1796014537.9469,
-    "seen": 1796014540.759966,
-    "ast_hash": "243035ce3d923eea58410e5687a7c96b",
+    "mtime": 1796017880.66613,
+    "seen": 1796018126.1386468,
+    "ast_hash": "84d5690fcc628fa0572f3051a88a5acb",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2190,8 +2190,8 @@
     "semantic_hash": ""
   },
   "source/src/fDay/index.template.html": {
-    "mtime": 1796014264.9184992,
-    "seen": 1796014540.7599733,
+    "mtime": 1796014544.1309004,
+    "seen": 1796018126.138655,
     "ast_hash": "eab55afe5163200682962fa46d71e3c1",
     "semantic_hash": ""
   },
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "source/src/index.template.html": {
-    "mtime": 1796011817.452921,
-    "seen": 1796014540.7599754,
-    "ast_hash": "5b0969816ae9b57ad8a70cdce2bf66c1",
+    "mtime": 1796017317.071912,
+    "seen": 1796018126.138657,
+    "ast_hash": "36af0f1cd6f901e6e80b6f199cab088e",
     "semantic_hash": ""
   },
   "source/tests/allowed_changes.txt": {
@@ -2700,9 +2700,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-76-r85.js": {
-    "mtime": 1796011817.452921,
-    "seen": 1796014540.7597082,
-    "ast_hash": "4c34051b88fc52edff4b4898c9577d7d",
+    "mtime": 1796016635.806056,
+    "seen": 1796018126.1383743,
+    "ast_hash": "dd7b5b8a5e9b1f7eecab31c7510e9211",
     "semantic_hash": ""
   },
   "source/src/hub/style-22-r85.css": {
@@ -2760,9 +2760,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-79-r87.js": {
-    "mtime": 1795976751.2748125,
-    "seen": 1796011738.4725714,
-    "ast_hash": "b281433c35dbb773255f867a129a9c83",
+    "mtime": 1796017415.992409,
+    "seen": 1796018126.1383789,
+    "ast_hash": "1ecd8af3e3c62a272897ab1e52f5e240",
     "semantic_hash": ""
   },
   "source/src/hub/style-24-r87.css": {
@@ -2772,9 +2772,9 @@
     "semantic_hash": ""
   },
   "source/tests/node/r87.test.cjs": {
-    "mtime": 1795976751.2748125,
-    "seen": 1796011738.4726577,
-    "ast_hash": "d625ca03d52bf4ce7ff621e00b39a2bd",
+    "mtime": 1796017800.819628,
+    "seen": 1796018126.1384363,
+    "ast_hash": "61fff52170e5be3e18a27576cab133ad",
     "semantic_hash": ""
   },
   "FEATURES_V87_SCROLLBARS_NUMBER_BOXES.md": {
@@ -2814,15 +2814,45 @@
     "semantic_hash": ""
   },
   "source/src/fDay/style-16-r89-colors.css": {
-    "mtime": 1796014379.850221,
-    "seen": 1796014540.7595782,
-    "ast_hash": "7562ed83d0dd1e271cdb2071211f2390",
+    "mtime": 1796016233.922032,
+    "seen": 1796018126.1382146,
+    "ast_hash": "6c37c4ffab7ce55a1d0ca7a7bcf8ead0",
     "semantic_hash": ""
   },
   "FEATURES_V89_SECTION_COLOURS.md": {
-    "mtime": 1796014537.9469,
-    "seen": 1796014540.7599626,
-    "ast_hash": "43f5c4f71668fea49f5dd1007b566515",
+    "mtime": 1796016233.9020321,
+    "seen": 1796018126.1386409,
+    "ast_hash": "8747ab122cf8fcafffe768257fa5a55e",
+    "semantic_hash": ""
+  },
+  "source/src/hub/script-82-r91.js": {
+    "mtime": 1796017448.219229,
+    "seen": 1796018126.1383839,
+    "ast_hash": "1e1131571e8abbd3931d3fae4d1794f7",
+    "semantic_hash": ""
+  },
+  "source/src/hub/style-26-r91.css": {
+    "mtime": 1796017800.8173864,
+    "seen": 1796018126.1384163,
+    "ast_hash": "b19f723c8dd622bd103a7b7c6276226e",
+    "semantic_hash": ""
+  },
+  "source/tests/node/r91.test.cjs": {
+    "mtime": 1796017773.5858645,
+    "seen": 1796018126.1384385,
+    "ast_hash": "46ff19c28cc47b852e4ebb23a3bd8034",
+    "semantic_hash": ""
+  },
+  "FEATURES_V90_HIDE_LIGHT_BUTTON.md": {
+    "mtime": 1796016635.790056,
+    "seen": 1796018126.138643,
+    "ast_hash": "ec75ffeac5418052aeb49804cd4ab0cc",
+    "semantic_hash": ""
+  },
+  "FEATURES_V91_GLOW_LOOK.md": {
+    "mtime": 1796017880.6621299,
+    "seen": 1796018126.1386442,
+    "ast_hash": "393b1a0793701ddbc68e3b93eca75d01",
     "semantic_hash": ""
   }
 }

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="4748b9098d55">
+<meta name="app-build" content="0a9076ec010f">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -25574,16 +25574,20 @@ html[data-theme=light] #r87Step i{background:rgba(0,0,0,.12)}
     var win = doc.defaultView, st = doc.createElement('div'); st.id = 'r87Step'; st.setAttribute('role', 'group'); st.setAttribute('aria-label', 'Change the number');
     st.innerHTML = '<button type="button" data-d="-1" aria-label="Decrease">−</button><i></i><button type="button" data-d="1" aria-label="Increase">+</button>'; doc.body.appendChild(st);
     var cur = null, hideT = 0, rep = 0, hold = 0;
-    function hide() { st.classList.remove('on'); cur = null; }
-    function place() {
+    var padEl = null, padOld = '';
+    function unpad() { if (padEl) { try { if (padOld) padEl.style.setProperty('padding-right', padOld); else padEl.style.removeProperty('padding-right'); } catch (e) {} padEl = null; } }
+    var follow = 0;   // Round 91: the page can shift under the box (a card loads above it): keep the pill glued to it
+    function hide() { st.classList.remove('on'); cur = null; unpad(); clearInterval(follow); follow = 0; }
+    function place() {   // Round 91: tiny pill INSIDE the box at its right end, centred – never above or below
       if (!cur || !doc.documentElement.contains(cur)) { hide(); return; }
       var r = cur.getBoundingClientRect(), vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
       if (r.width < 20 || r.height < 10 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) { hide(); return; }
-      st.classList.add('on'); var w = st.offsetWidth || 96, h = st.offsetHeight || 36, left = Math.min(Math.max(4, r.right - w), vw - w - 4), below = r.bottom + 4, above = r.top - h - 4, top;
-      top = COARSE ? (above >= 4 ? above : below) : (below + h <= vh - 4 ? below : (above >= 4 ? above : Math.max(4, vh - h - 4)));   // phone: above the box (the keyboard is below it)
-      st.style.left = left + 'px'; st.style.top = top + 'px';
+      var h = Math.max(14, Math.min(26, Math.round(r.height - 8))); st.style.height = h + 'px'; st.classList.add('on'); var w = st.offsetWidth || 38, left, top = r.top + (r.height - h) / 2;
+      if (r.width >= 70) { left = r.right - w - 4; if (padEl !== cur) { unpad(); padEl = cur; padOld = cur.style.getPropertyValue('padding-right'); cur.style.setProperty('padding-right', (w + 10) + 'px', 'important'); } }
+      else { unpad(); left = r.right + 4 + w <= vw ? r.right + 4 : Math.max(2, r.left - w - 4); }   // very narrow box: right beside it, same height
+      st.style.left = Math.round(left) + 'px'; st.style.top = Math.round(top) + 'px';
     }
-    function show(el) { clearTimeout(hideT); cur = el; place(); }
+    function show(el) { clearTimeout(hideT); cur = el; place(); if (!follow) follow = setInterval(function () { if (cur) place(); else { clearInterval(follow); follow = 0; } }, 120); }
     function later() { clearTimeout(hideT); hideT = setTimeout(function () { if (cur && doc.activeElement === cur) return; if (st.matches(':hover')) return; hide(); }, 240); }
     function fire(el, type) { try { el.dispatchEvent(new win.Event(type, { bubbles: true })); } catch (e) {} }
     var stepped = false;
@@ -26259,6 +26263,128 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
   setTimeout(newsCheck, 12000);
 
   window.hubR88b = { parseQuery: parseQuery, matchRow: matchRow, cmdHtml: cmdHtml, runCmd: runCmd, reportText: reportText, pStats: pStats, achievements: achievements, achCheck: achCheck, confetti: confetti, supportText: supportText, recapModel: recapModel, showRecap: showRecap, recapCheck: recapCheck, whatsNew: whatsNew, newsCheck: newsCheck };
+})();
+</script>
+<style id="hubR91">/* ===== Round 91: glow look (dark only). Borderless, glow instead of lines. Shared by the hub and, injected, by both embedded pages. ===== */
+@keyframes r91Pulse{0%,100%{box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.4),inset 0 0 12px rgba(var(--t2-rgb,254,89,104),.25)}50%{box-shadow:0 0 24px rgba(var(--t1-rgb,225,42,57),.8),inset 0 0 18px rgba(var(--t2-rgb,254,89,104),.45)}}
+@keyframes r91Breath{0%,100%{box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.18),inset 0 0 18px rgba(var(--t1-rgb,225,42,57),.05)}50%{box-shadow:0 0 38px rgba(var(--t1-rgb,225,42,57),.45),inset 0 0 26px rgba(var(--t1-rgb,225,42,57),.12)}}
+@keyframes r91Fade{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes r91Od{0%,100%{box-shadow:0 0 4px rgba(255,70,80,.25)}50%{box-shadow:0 0 15px rgba(255,70,80,.85)}}
+@keyframes r91Rip{from{transform:scale(.3);opacity:.9}to{transform:scale(5);opacity:0}}
+@keyframes r91Thumb{0%,100%{box-shadow:0 0 6px rgba(var(--t2-rgb,254,89,104),.5)}40%{box-shadow:0 0 22px 3px rgba(var(--t2-rgb,254,89,104),1)}}
+/* 1 + 12 + 13. Day End boxes: glow edge, current hour strongest, past hours quieter, the box you type in glows */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.hour-block,.section,.report-card,.stat-tile,.act-tile){border-color:transparent!important;box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.15),inset 0 0 18px rgba(var(--t1-rgb,225,42,57),.05)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.is-now){box-shadow:0 0 9px rgba(var(--t1-rgb,225,42,57),.08),inset 0 0 12px rgba(var(--t1-rgb,225,42,57),.03)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.is-now):not(.is-future) .hour-time{opacity:.62}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block.is-now{box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.42),inset 0 0 26px rgba(var(--t1-rgb,225,42,57),.1)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .section:focus-within{box-shadow:0 0 30px rgba(var(--t1-rgb,225,42,57),.34),inset 0 0 22px rgba(var(--t1-rgb,225,42,57),.09)!important}
+/* 2. inputs: glow on focus, no outline */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea):is(:focus,:focus-visible){outline:0!important;border-color:transparent!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5),inset 0 0 10px rgba(var(--t1-rgb,225,42,57),.12)!important}
+/* 3. + Add buttons: filled with the glow, pulsing */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-submit){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.8),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.14))!important;border:0!important;color:#fff!important;text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.7);animation:r91Pulse 2.6s ease-in-out infinite}
+/* 4. count badges: glowing dots, numbers kept */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .section-count{border:0!important;background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.55),rgba(var(--t1-rgb,225,42,57),.14) 72%)!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.55)!important;color:#fff!important;min-width:24px;height:24px;padding:0 6px!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center}
+/* 5. tags: glow in their own colour, no outline */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .chip{border:0!important;box-shadow:0 0 10px color-mix(in srgb,currentColor 42%,transparent)!important}
+/* 6. moon clock card breathes while on shift */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-card:has(.shift-phase.live){animation:r91Breath 5s ease-in-out infinite}
+/* 7. thin glow line under page titles */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.report-title,#tasksView .tk-h,:is(.tc-head,.ld-head,.an-head) h1)::after{content:"";display:block;height:2px;width:min(220px,60%);margin-top:7px;border-radius:2px;background:linear-gradient(90deg,rgba(var(--t2-rgb,254,89,104),.95),rgba(var(--t1-rgb,225,42,57),.35) 70%,transparent);box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.7);-webkit-text-fill-color:initial}
+/* 8. pop-ups and panels: glow, no hard edge, soft fade-in */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.bk-ov,.cal-ov,.ef-ov,.fc-ov,.kt-ov,.ld-ov,.lk-ov,.pg-ov,.qe-ov,.sn-ov,.tc-ov,.tp-ov,.tpg-ov,#hrOv)>:is(form,div,section):first-child{border:0!important;box-shadow:0 0 30px rgba(var(--t1-rgb,225,42,57),.3),0 18px 50px rgba(0,0,0,.65)!important;animation:r91Fade .28s ease-out}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-ps{border:0!important;box-shadow:0 0 34px rgba(var(--t1-rgb,225,42,57),.3),0 18px 50px rgba(0,0,0,.65)!important}
+/* 10. empty states: glowing icon + one short line */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tc-empty,.ld-empty,.kt-empty,.cm-empty,.tk-empty){border:0!important;background:transparent!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tc-empty,.ld-empty,.kt-empty,.cm-empty,.tk-empty)::before{content:"✦";display:block;font-size:1.5rem;line-height:1.2;margin-bottom:6px;color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.95),0 0 4px rgba(var(--t2-rgb,254,89,104),.9)}
+/* 11. entry buttons: no outline, glow only on hover / tap */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-edit,.entry-fu,.entry-del):not(#r91e){border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-edit,.entry-fu,.entry-del):not(#r91e):is(:hover,:active,:focus-visible){background:radial-gradient(ellipse 70% 85% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),transparent 100%)!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.45)!important;color:#fff!important}
+/* 14. tiles: glow, no border */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.r83-t,.r83-hero,.r83-wk,.r83-wkg>div){border:0!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.16),inset 0 0 16px rgba(var(--t1-rgb,225,42,57),.05)!important}
+/* 15. rings: glow on the filled part */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-ring,.r85-ring) .fg{filter:drop-shadow(0 0 5px rgba(var(--t1-rgb,225,42,57),.95))}
+/* 17. toasts + undo bar */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.bk-toast,.r83-bar,.toast){border:0!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.45),0 10px 30px rgba(0,0,0,.6)!important}
+/* 18. checkboxes, radios, switches glow when on */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input[type=checkbox],input[type=radio]):checked{filter:drop-shadow(0 0 4px rgba(var(--t1-rgb,225,42,57),.95));outline:0!important}
+/* 19. menus and drop-down panels: black glass, glow edge */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r86-menu,[role=menu],[role=listbox],.r86-mg){background:rgba(8,8,10,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.32),0 14px 36px rgba(0,0,0,.65)!important}
+/* 20. overdue chip pulses slowly */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#tasksView .tk-chip.od,.r86-pc .tk-chip.od){animation:r91Od 2.8s ease-in-out infinite}
+/* 22. scroll bar glows once at the end of a list */
+.r91-end::-webkit-scrollbar-thumb{animation:r91Thumb .8s ease-out}
+/* 23. board columns: no line, header glows in the stage colour */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView,#ticketsView,#crmView) .cm-col{border:0!important;box-shadow:0 0 14px rgba(var(--sc,var(--t1-rgb,225,42,57)),.14)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView,#ticketsView,#crmView) .cm-colh{border:0!important;box-shadow:0 10px 16px -12px rgba(var(--sc,var(--t1-rgb,225,42,57)),.9)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView,#ticketsView,#crmView) .cm-colh b{color:rgb(var(--sc,var(--t2-rgb,254,89,104)))!important;text-shadow:0 0 10px rgba(var(--sc,var(--t1-rgb,225,42,57)),.6)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(1){--sc:var(--r85-s85,254,89,104)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(2){--sc:var(--r85-s70,240,70,84)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(3){--sc:var(--r85-s60,225,42,57)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(4){--sc:var(--r85-s50,200,36,50)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(5){--sc:var(--r85-s40,170,30,44)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .cm-board>.cm-col:nth-child(n+6){--sc:var(--r85-s30,140,24,38)}
+/* 24. nav tab dot when something is overdue */
+.tab{position:relative}
+.tab .r91-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff4757;box-shadow:0 0 8px 1px #ff4757;pointer-events:none}
+/* 25. press-and-hold ripple */
+.r91-rip{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),0) 70%);pointer-events:none;z-index:2147483000;animation:r91Rip .65s ease-out forwards}
+/* 26. Settings list: glowing icon tile in front of every section */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s]{display:flex;align-items:center;gap:10px}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s]::before{content:"•";flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#000;color:rgb(var(--t2-rgb,254,89,104));display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.5)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=home]::before{content:"⌂"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=qa]::before{content:"⚡"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=feat]::before{content:"☑"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=tools]::before{content:"⚒"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=menus]::before{content:"☰"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=sync]::before{content:"⇄"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=auto]::before{content:"⚙"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=look]::before{content:"◐"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=priv]::before{content:"⛨"}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st6-nav button[data-s=data]::before{content:"⛁"}
+/* number stepper (daily target etc.): tiny, glowing, inside the box */
+html #r87Step{padding:0!important;gap:0!important;border:0!important;background:rgba(0,0,0,.72)!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.6)!important;border-radius:7px!important;overflow:hidden}
+html #r87Step button{width:18px!important;height:100%!important;min-height:0!important;font-size:.95rem!important;border-radius:0!important}
+html #r87Step i{height:55%!important;background:rgba(var(--t1-rgb,225,42,57),.5)!important}
+@media (pointer:coarse){html #r87Step button{width:21px!important}}
+@media (prefers-reduced-motion:reduce){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-submit,.shift-card,.tk-chip.od){animation:none!important}}
+</style>
+<script id="hubR91js">// ===== Round 91: glow look helpers – the shared CSS goes into both embedded pages, glowing dots on nav tabs, press-and-hold ripple, scroll bar glow at the end of a list =====
+(function () {
+  'use strict';
+  if (window.__r91) return; window.__r91 = true;
+  var D = document, $ = function (i) { return D.getElementById(i); };
+  function jg(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  // 22 + 25 on every document (hub + both pages)
+  var CARDS = '.tk-card,.cm-card,.dl-card,.ld-card,.tc-card,.entry,.hour-block .section';
+  function hook(doc) {
+    if (!doc || doc.__r91 || !doc.body) return; doc.__r91 = 1;
+    var src = $('hubR91');
+    if (doc !== D && src && !doc.getElementById('r91Fr')) { var s = doc.createElement('style'); s.id = 'r91Fr'; s.textContent = src.textContent; (doc.head || doc.documentElement).appendChild(s); }
+    // scroll bar glows once when the end is reached
+    doc.addEventListener('scroll', function (e) {
+      var el = e.target === doc ? doc.documentElement : e.target; if (!el || el.nodeType !== 1) return;
+      var vEnd = el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2, hEnd = el.scrollWidth > el.clientWidth + 4 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 2, at = vEnd || hEnd;
+      if (at && !el.__r91e) { el.__r91e = 1; el.classList.add('r91-end'); setTimeout(function () { el.classList.remove('r91-end'); }, 900); } else if (!at) el.__r91e = 0;
+    }, true);
+    // press and hold a card: soft glow ripple (visual only – the existing long-press actions are untouched)
+    var t = 0, x0 = 0, y0 = 0;
+    function stop() { clearTimeout(t); t = 0; }
+    doc.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || !e.target.closest || !e.target.closest(CARDS)) return; x0 = e.clientX; y0 = e.clientY; stop();
+      t = setTimeout(function () { var r = doc.createElement('div'); r.className = 'r91-rip'; r.style.left = x0 + 'px'; r.style.top = y0 + 'px'; doc.body.appendChild(r); setTimeout(function () { r.remove(); }, 700); }, 450);
+    }, true);
+    doc.addEventListener('pointermove', function (e) { if (t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); }, true);
+    ['pointerup', 'pointercancel', 'scroll'].forEach(function (n) { doc.addEventListener(n, stop, true); });
+  }
+  function sweep() { hook(D); ['fDay', 'fDeals'].forEach(function (id) { try { var f = $(id); if (f && f.contentDocument && f.contentDocument.body) hook(f.contentDocument); } catch (e) {} }); }
+  ['fDay', 'fDeals'].forEach(function (id) { var f = $(id); if (f) f.addEventListener('load', function () { setTimeout(sweep, 80); setTimeout(sweep, 800); }); });
+  sweep(); setTimeout(sweep, 1500); setInterval(sweep, 4000);
+
+  // 24. glowing dot on a nav tab when something is overdue
+  function overdue() {
+    var t = today(), o = { tasks: 0, tickets: 0, dealboard: 0 };
+    try { ((jg('followTasks_v1', {}) || {}).tasks || []).forEach(function (x) { if (x && !x.done && x.due && x.due < t) o.tasks++; }); } catch (e) {}
+    try { ((jg('tickets_v1', {}) || {}).tickets || []).forEach(function (x) { if (x && !x.closed && x.due && x.due < t) o.tickets++; }); } catch (e) {}
+    try { window.hubDeals.deals().list.forEach(function (d) { if (d.meta && d.meta.follow && d.meta.follow < t && ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') < 0) o.dealboard++; }); } catch (e) {}
+    return o;
+  }
+  function dots() {
+    var o = overdue(); Array.prototype.forEach.call(D.querySelectorAll('.tab[data-t]'), function (b) {
+      var n = o[b.getAttribute('data-t')] || 0, i = b.querySelector(':scope>.r91-dot');
+      if (n && !i) { i = D.createElement('i'); i.className = 'r91-dot'; i.setAttribute('aria-hidden', 'true'); b.appendChild(i); } else if (!n && i) i.remove();
+      if (i) i.title = n + ' overdue';
+    });
+  }
+  setTimeout(dots, 2500); setInterval(dots, 15000); window.addEventListener('storage', function () { setTimeout(dots, 200); }); D.addEventListener('click', function () { setTimeout(dots, 500); }, true);
+  window.hubR91 = { dots: dots, overdue: overdue, sweep: sweep };
 })();
 </script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====

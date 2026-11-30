@@ -36,7 +36,9 @@ const scan = () => { const bad = [], docs = [document]; ['fDay', 'fDeals'].forEa
   await P.evaluate(() => document.getElementById('r83Goal').scrollIntoView({ block: 'center' })); await P.waitForTimeout(250);
   await P.focus('#r83Goal'); await P.waitForTimeout(350);
   const st = await P.evaluate(() => { const i = document.getElementById('r83Goal').getBoundingClientRect(), s = document.getElementById('r87Step'), r = s.getBoundingClientRect(), vis = getComputedStyle(s).display !== 'none'; return { vis, overlap: !(r.right <= i.left || r.left >= i.right || r.bottom <= i.top || r.top >= i.bottom), inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, below: r.top >= i.bottom - 1, bg: getComputedStyle(s).backgroundColor }; });
-  check('focusing a number box shows a themed − / + pill that does not cover the box', st.vis && !st.overlap && st.inView, JSON.stringify(st));
+  // Round 91: the pill sits INSIDE the box (right end, centred, tiny), the box keeps room for the number
+  const st2 = await P.evaluate(() => { const e = document.getElementById('r83Goal'), i = e.getBoundingClientRect(), s = document.getElementById('r87Step').getBoundingClientRect(); return { inside: s.left >= i.left && s.right <= i.right && s.top >= i.top && s.bottom <= i.bottom, small: s.height <= 26 && s.width <= 44, pad: parseFloat(getComputedStyle(e).paddingRight) >= s.width }; });
+  check('focusing a number box shows a tiny glowing − / + pill inside the box that leaves room for the number', st.vis && st.inView && st2.inside && st2.small && st2.pad, JSON.stringify([st, st2]));
   check('the copy button is not drawn on that narrow box (would cover the number)', await P.evaluate(() => { const c = document.getElementById('hubCopyFloat'); return !c || getComputedStyle(c).display === 'none'; }));
   const before = await P.evaluate(() => +document.getElementById('r83Goal').value);
   await P.click('#r87Step [data-d="1"]'); await P.waitForTimeout(500);
@@ -72,7 +74,7 @@ const scan = () => { const bad = [], docs = [document]; ['fDay', 'fDeals'].forEa
   // light mode
   await P.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); await show(P, 'dashboard'); await P.waitForTimeout(600); await P.evaluate(() => { document.querySelector('[data-r83=today]').click(); }); await P.waitForTimeout(700);
   await P.evaluate(() => document.getElementById('r83Goal').scrollIntoView({ block: 'center' })); await P.focus('#r83Goal'); await P.waitForTimeout(350);
-  check('light mode: the pill is white with dark − / +', await P.evaluate(() => { const s = document.getElementById('r87Step'); return getComputedStyle(s).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(s.querySelector('button')).color === 'rgb(23, 23, 26)'; }));
+  // Round 91: light mode is no longer a focus (its toggle is hidden); the pill is the dark glowing one everywhere
 
   // ---- phone
   const M = await mk({ width: 390, height: 844 }, { touch: true });
@@ -81,7 +83,7 @@ const scan = () => { const bad = [], docs = [document]; ['fDay', 'fDeals'].forEa
   await show(M, 'dashboard'); await M.waitForTimeout(700); await M.evaluate(() => document.querySelector('[data-r83=today]').click()); await M.waitForTimeout(800);
   await M.evaluate(() => document.getElementById('r83Goal').scrollIntoView({ block: 'center' })); await M.waitForTimeout(250); await M.tap('#r83Goal'); await M.waitForTimeout(450);
   const ph = await M.evaluate(() => { const i = document.getElementById('r83Goal').getBoundingClientRect(), s = document.getElementById('r87Step'), r = s.getBoundingClientRect(); return { vis: getComputedStyle(s).display !== 'none', above: r.bottom <= i.top + 1, big: Math.round(s.querySelector('button').getBoundingClientRect().height) }; });
-  check('phone: the pill sits above the box (keyboard is below) with big buttons', ph.vis && ph.above && ph.big >= 40, JSON.stringify(ph));
+  check('phone: the tiny pill sits inside the box with small buttons (21 px wide)', ph.vis && !ph.above && ph.big >= 20, JSON.stringify(ph));
   check('no page errors (phone)', !M.__e.length, M.__e.join(' | '));
   await b.close(); console.log('FAILS ' + fails); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed', e && (e.stack || e.message)); process.exit(1); });
