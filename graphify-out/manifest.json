@@ -36,10 +36,10 @@
     "semantic_hash": "776c27b6424d2e33baf28d6dbd40ac22"
   },
   "source/cloud/sw.js": {
-    "mtime": 1795963141.2234747,
-    "seen": 1795965969.285672,
-    "ast_hash": "24ec7e2de472b45272b10e9ef67e9542",
-    "semantic_hash": "24ec7e2de472b45272b10e9ef67e9542"
+    "mtime": 1796045655.3263483,
+    "seen": 1796046021.8644316,
+    "ast_hash": "9b37e584b17720029b4160512b662a9a",
+    "semantic_hash": ""
   },
   "source/src/fDay/script-02-day-main.js": {
     "mtime": 1795963141.2252305,
@@ -494,9 +494,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-13-deals.js": {
-    "mtime": 1796044934.9721963,
-    "seen": 1796045228.6833203,
-    "ast_hash": "3272270e40bb3cc4f740ec40a905d82e",
+    "mtime": 1796045655.32756,
+    "seen": 1796046021.8646166,
+    "ast_hash": "b296790d14309ae1e3fd81588be4deb2",
     "semantic_hash": ""
   },
   "source/src/hub/script-14-mobile-polish.js": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796045224.1183178,
-    "seen": 1796045228.6838927,
-    "ast_hash": "1d566265b5cbc25bb040197f45887f86",
+    "mtime": 1796045973.3771648,
+    "seen": 1796046021.8651001,
+    "ast_hash": "6ee9c5cb224e0e15b532844fba9df8d9",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1796045224.0951662,
-    "seen": 1796045228.684056,
-    "ast_hash": "f998a1e9802d3e642367ff771a94702c",
+    "mtime": 1796045973.3592792,
+    "seen": 1796046021.8653262,
+    "ast_hash": "18ac926478ae4d3a7425a6d3295ce6d0",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3078,15 +3078,15 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-90-r103.js": {
-    "mtime": 1796044934.9726377,
-    "seen": 1796045228.6835015,
-    "ast_hash": "b7586209284f8916b88bdfca3568fa93",
+    "mtime": 1796045655.3278508,
+    "seen": 1796046021.8647773,
+    "ast_hash": "bc1b7276d99c5f92f5210ca57b0aea39",
     "semantic_hash": ""
   },
   "source/src/hub/style-36-r103.css": {
-    "mtime": 1796044819.7556877,
-    "seen": 1796045228.683589,
-    "ast_hash": "7be128ad5f29cbcf82bf8534f887388f",
+    "mtime": 1796045655.3266947,
+    "seen": 1796046021.8648582,
+    "ast_hash": "3b13e6b1438b4b10768d1e8f10616559",
     "semantic_hash": ""
   },
   "source/tests/node/r103.test.cjs": {
@@ -3099,6 +3099,12 @@
     "mtime": 1796045224.0948684,
     "seen": 1796045228.6839054,
     "ast_hash": "d43c0ea613e7ff31683558480ddf6c89",
+    "semantic_hash": ""
+  },
+  "FEATURES_V104_SLOW_OPEN.md": {
+    "mtime": 1796046018.351377,
+    "seen": 1796046021.8651545,
+    "ast_hash": "44a97003d49a1c6d7b97e7c85b791a48",
     "semantic_hash": ""
   }
 }

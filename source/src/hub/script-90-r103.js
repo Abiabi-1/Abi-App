@@ -28,7 +28,7 @@
       hit.sort(function (a, b) { return (a.day + a.hk) < (b.day + b.hk) ? -1 : 1; }).forEach(function (h) {
         var nm = String(h.entry.deal || '').trim().toLowerCase(), num = String(h.entry.number || ''), c = L.filter(function (d) { return String(d.name || '').trim().toLowerCase() === nm; }), d = c.filter(function (x) { return digits(num) && (x.numbers || []).some(function (z) { return digits(z) === digits(num); }); })[0] || c[0];
         if (!d) return; var ts = h.entry.at || Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now();
-        if (/^https?:\/\//i.test(num) && !h.stage) window.hubDeals.appLink(d.key, num); else if (h.stage) window.hubDeals.appStage(d.key, h.stage, ts); n++;
+        if (/^https?:\/\//i.test(num) && !h.stage) window.hubDeals.appLink(d.key, num, true); else if (h.stage) window.hubDeals.appStage(d.key, h.stage, ts, true); n++;
       });
       try { window.hubLib.toast('Moved ' + hit.length + ' app change' + (hit.length > 1 ? 's' : '') + ' out of Day End (stages and links kept)'); } catch (e) {}
     } catch (e) {}

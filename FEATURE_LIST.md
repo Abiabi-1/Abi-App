@@ -642,3 +642,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## Round 103 – app changes out of Day End, HR day times
 - Stage/link changes made in the app (Tasks fix lists, Deals board) stay in the app; Settings switch to also write to Day End (default off). Earlier app-written lines are moved out of Day End (stage/link kept, copy in `hub_r103_removed`).
 - HR: "Edit times" sheet (in, break out, break in, out), step days, shift/previous-day fill, "Forgot to clock?" strip. Test `r103.test`.
+
+## Round 104 – slow opening
+- Service worker v6: page opens from the saved copy at once and refreshes it in the background (it used to download the whole 3.7 MB every open). Version check still goes to the network.
+- Hidden add buttons no longer animate; R103 clean-up saves without redrawing per line.
