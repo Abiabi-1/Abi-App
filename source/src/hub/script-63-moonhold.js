@@ -38,7 +38,8 @@
       var d = null; try { d = f.contentDocument; } catch (e) {}
       var tab = d && d.getElementById('qaTab'), panel = d && d.getElementById('qaPanel');
       if (tab && panel) {
-        if (onDay) { if (!panel.classList.contains('open')) tab.click(); return; }
+        if (onDay) { if (panel.classList.contains('open')) { var cx = d.getElementById('qaClose'); if (cx) cx.click(); } else tab.click(); return; }   // Round 99: hold the moon again = close
+        if (f.classList.contains('qa-sheet') && panel.classList.contains('open')) { var cl = d.getElementById('qaClose'); if (cl) cl.click(); return; }
         if (!d.getElementById('qaOnlyStyle')) {
           var cs = d.createElement('style'); cs.id = 'qaOnlyStyle';
           cs.textContent = 'html.qa-only,html.qa-only body{background:transparent!important}html.qa-only .wrap,html.qa-only #rcBar{display:none!important}html.qa-only #qaTab{display:none!important}@media(max-width:820px){html.qa-only #qaPanel{top:0!important;height:100%!important;width:100%!important;max-width:none!important}}';
@@ -56,5 +57,5 @@
       if (n++ < 25) setTimeout(go, 150);
     })();
   };
-  (function () { var hs = document.createElement('style'); hs.textContent = '#fDay.qa-sheet{display:block!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(420px,100vw)!important;height:100%!important;z-index:2147483000!important;border:0!important;background:transparent!important}@media(max-width:820px){#fDay.qa-sheet{left:0!important;top:auto!important;width:100%!important;height:68vh!important}}'; (document.head || document.documentElement).appendChild(hs); })();
+  (function () { var hs = document.createElement('style'); hs.textContent = '#fDay.qa-sheet{display:block!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(420px,100vw)!important;height:100%!important;z-index:2147483000!important;border:0!important;background:transparent!important}@media(max-width:820px){#fDay.qa-sheet{left:0!important;top:auto!important;bottom:var(--r99dock,0px)!important;width:100%!important;height:58vh!important}}'; (document.head || document.documentElement).appendChild(hs); })();
 })();

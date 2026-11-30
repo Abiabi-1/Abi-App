@@ -794,9 +794,9 @@
     "semantic_hash": "a885230d8e9f36f84f726cff866f3783"
   },
   "source/src/hub/script-63-moonhold.js": {
-    "mtime": 1796035751.9039583,
-    "seen": 1796036197.468446,
-    "ast_hash": "6ab425f2fb11ed817869816b50dba418",
+    "mtime": 1796037081.5925226,
+    "seen": 1796037420.848508,
+    "ast_hash": "0fe9f23848e82e658265105070bbb8a4",
     "semantic_hash": ""
   },
   "source/src/hub/script-64-qn39.js": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796036194.528371,
-    "seen": 1796036197.468704,
-    "ast_hash": "3989149d3e05da7dcef4d0e15174f219",
+    "mtime": 1796037418.0951207,
+    "seen": 1796037420.8487222,
+    "ast_hash": "d7abffe3ea52e5cd79dea20190884fcc",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1796036194.5276775,
-    "seen": 1796036197.4687982,
-    "ast_hash": "59ea85677859ec0534531271b5b8fcb6",
+    "mtime": 1796037418.094677,
+    "seen": 1796037420.848806,
+    "ast_hash": "194d678f9d2345945a1386fcabbca9cb",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "source/src/index.template.html": {
-    "mtime": 1796035751.9029343,
-    "seen": 1796036197.4688087,
-    "ast_hash": "9583d69591931c8e41ea21f4587da97c",
+    "mtime": 1796037081.5920193,
+    "seen": 1796037420.8488162,
+    "ast_hash": "40ed24bfffa8f10d91cd55c9447335c8",
     "semantic_hash": ""
   },
   "source/tests/allowed_changes.txt": {
@@ -2880,14 +2880,14 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-84-r93.js": {
-    "mtime": 1796035751.9032161,
-    "seen": 1796036197.468479,
+    "mtime": 1796036202.5149937,
+    "seen": 1796037420.8485394,
     "ast_hash": "ecceda952bcc2f53a13e39cf33bac667",
     "semantic_hash": ""
   },
   "source/src/hub/style-28-r93.css": {
-    "mtime": 1796035751.9025376,
-    "seen": 1796036197.4685194,
+    "mtime": 1796036202.5149937,
+    "seen": 1796037420.8485816,
     "ast_hash": "295b254c37c6c4fba6d2eee9d6282e80",
     "semantic_hash": ""
   },
@@ -2916,8 +2916,8 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-86-r97.js": {
-    "mtime": 1796035751.9034734,
-    "seen": 1796036197.468481,
+    "mtime": 1796036202.5149937,
+    "seen": 1796037420.848541,
     "ast_hash": "8209720efdfdd7ef1404e10ac9395de1",
     "semantic_hash": ""
   },
@@ -2970,21 +2970,45 @@
     "semantic_hash": ""
   },
   "source/src/hub/style-32-r98.css": {
-    "mtime": 1796035798.5272195,
-    "seen": 1796036197.4685245,
+    "mtime": 1796036202.5149937,
+    "seen": 1796037420.8485858,
     "ast_hash": "082753fd329f86c2aa680a5846000f04",
     "semantic_hash": ""
   },
   "source/tests/node/r98.test.cjs": {
-    "mtime": 1796035843.3789723,
-    "seen": 1796036197.4685524,
+    "mtime": 1796036202.5149937,
+    "seen": 1796037420.8486125,
     "ast_hash": "2e3ba2c64758784c912a76902286c56e",
     "semantic_hash": ""
   },
   "FEATURES_V98_DEALS_TIDY_QUICKADD_MOONSHEET.md": {
-    "mtime": 1796036194.5276775,
-    "seen": 1796036197.4687955,
+    "mtime": 1796036202.4869938,
+    "seen": 1796037420.8488028,
     "ast_hash": "7dccb5ffaf92bdaf179f3313035882e5",
+    "semantic_hash": ""
+  },
+  "source/src/hub/script-87-r99.js": {
+    "mtime": 1796037081.5580893,
+    "seen": 1796037420.8485427,
+    "ast_hash": "b61a96c05102c9a810b1432934da2980",
+    "semantic_hash": ""
+  },
+  "source/src/hub/style-33-r99.css": {
+    "mtime": 1796037154.1900969,
+    "seen": 1796037420.8485868,
+    "ast_hash": "029addd4bdcf1f3eb2116bdd96e8f2d2",
+    "semantic_hash": ""
+  },
+  "source/tests/node/r99.test.cjs": {
+    "mtime": 1796037119.5041559,
+    "seen": 1796037420.8486133,
+    "ast_hash": "91e803e7124587fb30e5cdcb2e059536",
+    "semantic_hash": ""
+  },
+  "FEATURES_V99_QUICKADD_DOCK.md": {
+    "mtime": 1796037418.094677,
+    "seen": 1796037420.8488038,
+    "ast_hash": "46b2fd6588c64b2349e1b62f9ab4be0b",
     "semantic_hash": ""
   }
 }
