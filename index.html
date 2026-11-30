@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="94feef028388">
+<meta name="app-build" content="903c80a6bc81">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -26652,6 +26652,16 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.ac
   window.hubR93 = { inject: inject, soon: soon };
 })();
 </script>
+<style id="hubR95">/* ===== Round 95: Today + Dashboard boxes get the black filigree surface (same atom as the older cards), borderless, seamless. Dark only. ===== */
+/* outer boxes */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-hero,.r83-wk,.r83-rem,.r88-tg,.r88-ach,.r88-cmp,.r86-card,#r83Today .r86-sat,#r86Next,.r86-next,#r83Sat,.r86-sat):not(#r95a){background:var(--texbg)!important;border:0!important;box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.16),inset 0 0 22px rgba(var(--t1-rgb,225,42,57),.05)!important}
+/* inner tiles: the filigree runs through, a faint glow separates them, no lines */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-t,.r83-wkg>div,.r88-a,.r86-nc,#dashView .db-att-n,#dashView .yd-k>div,#dashView .db-att-c,#dashView .db-tile,#dashView .db-card,.r88-ag>*):not(#r95a){background:var(--texbg2)!important;border:0!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.04)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-hero,.r83-wk,.r88-tg,.r88-ach) :is(.r83-t,.r83-wkg>div,.r88-a):not(#r95a){background:rgba(0,0,0,.35)!important}
+/* buttons inside the Dashboard cards: no outline, glow only */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dashView .w2-b:not(#r95a){border:0!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.2)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dashView .w2-b.pri:not(#r95a){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),.25) 70%,rgba(var(--t1-rgb,225,42,57),.1))!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important}
+</style>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.

@@ -1,0 +1,9 @@
+/* ===== Round 95: Today + Dashboard boxes get the black filigree surface (same atom as the older cards), borderless, seamless. Dark only. ===== */
+/* outer boxes */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-hero,.r83-wk,.r83-rem,.r88-tg,.r88-ach,.r88-cmp,.r86-card,#r83Today .r86-sat,#r86Next,.r86-next,#r83Sat,.r86-sat):not(#r95a){background:var(--texbg)!important;border:0!important;box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.16),inset 0 0 22px rgba(var(--t1-rgb,225,42,57),.05)!important}
+/* inner tiles: the filigree runs through, a faint glow separates them, no lines */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-t,.r83-wkg>div,.r88-a,.r86-nc,#dashView .db-att-n,#dashView .yd-k>div,#dashView .db-att-c,#dashView .db-tile,#dashView .db-card,.r88-ag>*):not(#r95a){background:var(--texbg2)!important;border:0!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.04)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r83-hero,.r83-wk,.r88-tg,.r88-ach) :is(.r83-t,.r83-wkg>div,.r88-a):not(#r95a){background:rgba(0,0,0,.35)!important}
+/* buttons inside the Dashboard cards: no outline, glow only */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dashView .w2-b:not(#r95a){border:0!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.2)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dashView .w2-b.pri:not(#r95a){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.7),rgba(var(--t1-rgb,225,42,57),.25) 70%,rgba(var(--t1-rgb,225,42,57),.1))!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important}

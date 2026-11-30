@@ -612,3 +612,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 94 – Box look (see FEATURES_V94_BOX_LOOK.md)
 - Text and date boxes: black, borderless, soft red glow (back to the pre-Round-93 feel).
+
+## Round 95 – Today + Dashboard boxes get the black filigree surface (see FEATURES_V95_TODAY_DASHBOARD_TEXTURE.md)
+- Same texture as the older cards, borderless with a soft red glow, on Today and Dashboard boxes and tiles.
