@@ -23,6 +23,7 @@
     { id: 'report', l: 'Copy weekly report', def: '', run: function () { try { copy(window.hubR88b.reportText()); toast('Weekly report copied'); } catch (e) {} } },
     { id: 'settings', l: 'Settings', def: '', run: function () { try { window.hubSettings.open('home'); } catch (e) {} } },
     { id: 'backup', l: 'Back up now', def: '', run: function () { try { window.hubCloudBackup.run(true).then(function () { toast('Backup made'); }, function () { toast('Backup failed'); }); } catch (e) {} } },
+    { id: 'ach', l: 'Achievements', def: '', run: function () { try { window.hubAch.open(); } catch (e) {} } },
     { id: 'g-day', l: 'Go to Day End Report', def: '', run: show('day') }, { id: 'g-dash', l: 'Go to Dashboard', def: '', run: show('dashboard') }, { id: 'g-an', l: 'Go to Analytics', def: '', run: show('analytics') },
     { id: 'g-tasks', l: 'Go to Tasks', def: '', run: show('tasks') }, { id: 'g-deals', l: 'Go to Deals', def: '', run: show('dealboard') }, { id: 'g-won', l: 'Go to Won Deals', def: '', run: show('deals') },
     { id: 'g-lost', l: 'Go to Lost Deals', def: '', run: show('lost') }, { id: 'g-tickets', l: 'Go to Tickets', def: '', run: show('tickets') }

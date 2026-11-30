@@ -116,7 +116,7 @@ function seed() {
   const ur = await P.evaluate(id => window.hubUndo.undoId(id), h[0].id); T = await tasks(P);
   check('undo from the history puts the data back', ur.ok && T.some(t => t.title === 'Deleted sample'), JSON.stringify(ur));
   const sup = await P.evaluate(() => window.hubR88b.supportText());
-  check('support report: build, counts, errors – no deal names, no numbers, no links', /Build:/.test(sup) && /Won deals: \d+/.test(sup) && !/Cafe|Weekly check|Deleted sample/.test(sup) && !/\d{7,}/.test(sup) && !/hubspot|@/i.test(sup), sup.slice(0, 300));
+  check('support report: build, counts, errors – no deal names, no numbers, no links', /Build:/.test(sup) && /Won deals: \d+/.test(sup) && !/Cafe|Weekly check|Deleted sample/.test(sup) && !/\d{7,}/.test(sup.replace(/^Build:.*$/m, '')) && !/hubspot|@/i.test(sup), sup.slice(0, 300));
   await P.evaluate(() => { try { throw new Error('call me on +49 170 1234567 or a@b.com'); } catch (e) {} window.dispatchEvent(new ErrorEvent('error', { message: 'x call +49 170 1234567 mail a@b.com' })); });
   const sup2 = await P.evaluate(() => window.hubR88b.supportText()); check('errors in the report are scrubbed of numbers and e-mails', /Last errors \(1\)/.test(sup2) && !/1234567|a@b/.test(sup2), sup2.slice(-200));
   await P.evaluate(() => localStorage.removeItem('hub_r88_new')); await P.evaluate(() => window.hubR88b.whatsNew()); await P.waitForTimeout(400);

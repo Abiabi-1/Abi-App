@@ -57,6 +57,7 @@
     { id: 'backup', l: 'Back up now', k: 'cloud save', run: function () { try { window.hubCloudBackup.run(true).then(function () { toast('Backup made'); }, function () { toast('Backup failed'); }); } catch (e) { toast('Backup not available'); } } },
     { id: 'settings', l: 'Settings', k: 'open overview', run: function () { try { window.hubSettings.open('home'); } catch (e) {} } },
     { id: 'deleted', l: 'Recently deleted', k: 'restore trash settings', run: function () { try { window.hubSettings.open('home'); } catch (e) {} setTimeout(function () { var c = $('r88Del'); if (c) c.scrollIntoView({ block: 'start' }); }, 400); } },
+    { id: 'ach', l: 'Achievements', k: 'badges streaks records', run: function () { try { window.hubAch.open(); } catch (e) {} } },
     { id: 'whatsnew', l: 'What’s new', k: 'release', run: function () { whatsNew(); } },
     { id: 'support', l: 'Copy report for support', k: 'help error', run: function () { copy(supportText()); toast('Support report copied (no names or numbers)'); } }
   ];
@@ -151,7 +152,7 @@
   }
   function achHtml() {
     var E = jg('hub_r88_ach', {}) || {};
-    return '<div class="r88-ach"><div class="r83-h3"><h3>Achievements</h3><span class="r83-sub">' + Object.keys(E).length + ' earned</span></div><div class="r88-ag">' + achievements().map(function (a) {
+    return '<div class="r88-ach"><div class="r83-h3"><h3>Achievements</h3><span class="r83-sub">' + Object.keys(E).length + ' earned</span><button type="button" class="r83-link" data-r100a="open">See all ›</button></div><div class="r88-ag">' + achievements().map(function (a) {
       var got = a.v >= a.n && E[a.id], dt = got ? String(E[a.id]).split('|')[0] : '';
       return '<div class="r88-a' + (got ? ' on' : '') + '"><i>' + (got ? '★' : '☆') + '</i><b>' + esc(a.t) + '</b><small>' + (got ? (dt === 'earlier' ? 'earned earlier' : 'earned ' + esc(nice(dt))) : Math.min(a.v, a.n) + ' / ' + a.n) + '</small>' + (got ? '' : '<s style="width:' + Math.round(Math.min(1, a.v / a.n) * 100) + '%"></s>') + '</div>';
     }).join('') + '</div></div>';

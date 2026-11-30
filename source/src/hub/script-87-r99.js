@@ -3,7 +3,14 @@
   'use strict';
   if (window.__r99) return; window.__r99 = true;
   var D = document, root = D.documentElement;
+  var prevQ = false, prevS = false;
   function sync() {
+    var b0 = D.body; if (!b0) return; var f0 = D.getElementById('fDay'), q0 = D.querySelector('.ld-qa.open'), sheet0 = !!(f0 && f0.classList.contains('qa-sheet'));
+    if (!q0 && !sheet0 && !b0.classList.contains('r99-dock') && !b0.classList.contains('r99-dock-b')) { prevQ = false; prevS = false; return; }   // nothing open and nothing to undo: do no work
+    if (q0 && sheet0) {   // one Quick Add at a time: the one opened last stays, the other closes
+      try { if (!prevQ) { var cx = f0.contentDocument.getElementById('qaClose'); if (cx) cx.click(); } else { var hb = q0.querySelector('.ld-qah button'); if (hb) hb.click(); } } catch (e) {}
+    }
+    prevQ = !!q0; prevS = sheet0;
     var phone = innerWidth <= 820, w = 0, h = 0, dockH = 0;
     try { var dk = D.getElementById('dock49'); if (phone && dk && dk.getClientRects().length) dockH = Math.round(dk.getBoundingClientRect().height); } catch (e) {}
     var q = D.querySelector('.ld-qa.open'); if (q) { var p = q.querySelector('.ld-qapanel'); if (p) { if (phone) h = Math.round(p.getBoundingClientRect().height); else w = Math.round(p.offsetWidth); } }

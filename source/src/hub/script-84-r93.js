@@ -4,7 +4,7 @@
   if (window.__r93) return; window.__r93 = true;
   var D = document;
   function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
-  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
+  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
   function soon() {
     var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
     var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;

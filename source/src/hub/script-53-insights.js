@@ -18,7 +18,9 @@
     var cut = periodCut(p), L = deals().filter(function (d) { return (d.first || d.ts || 0) >= cut; }), reached = [0, 0, 0, 0, 0], days = [];
     L.forEach(function (d) { var m = maxIdx(d); for (var i = 0; i <= m && i < 5; i++) reached[i]++; if (m >= 4) { var t = null; (d.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && (t == null || e.ts < t)) t = e.ts; }); if (t == null) t = d.ts; if (t && d.first && t >= d.first) days.push(Math.round((t - d.first) / 864e5)); } });
     days.sort(function (a, b) { return a - b; }); var med = days.length ? days[Math.floor(days.length / 2)] : null, avg = days.length ? Math.round(days.reduce(function (a, b) { return a + b; }, 0) / days.length) : null;
-    return { n: L.length, reached: reached, med: med, avg: avg, won: reached[4] };
+    var wn = reached[4]; try { wn = window.hubLib.won(cut ? new Date(cut).getFullYear() + '-' + ('0' + (new Date(cut).getMonth() + 1)).slice(-2) + '-' + ('0' + new Date(cut).getDate()).slice(-2) : '', '').length; } catch (e) {}   // Round 100: the same Won Deals list as everywhere else
+    reached[4] = wn;
+    return { n: L.length, reached: reached, med: med, avg: avg, won: wn };
   }
   function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
   function bars(rows, mx, cls) { return rows.map(function (r) { return '<div class="in-b"><span>' + esc(r[0]) + '</span><div class="in-t"><i class="' + (cls || '') + '" style="width:' + Math.round((r[1] / (mx || 1)) * 100) + '%"></i></div><em>' + esc(r[2] != null ? r[2] : r[1]) + '</em></div>'; }).join(''); }
@@ -38,7 +40,7 @@
     var fr = ST.map(function (s, i) { return [s, F.reached[i], F.reached[i] + (i ? '  ·  ' + pct(F.reached[i], F.reached[i - 1]) + '% of ' + ST[i - 1] : '')]; });
     var fmx = Math.max.apply(null, F.reached.concat([1]));
     var open = L.filter(function (d) { return maxIdx(d) < 4 && !/churn|lost|cancel/i.test(d.stage || ''); }), fc = open.reduce(function (s, d) { var i = maxIdx(d); return s + (parseFloat(String(d.mvr || d.price || '').replace(/[^\d.]/g, '')) || 0) * (i >= 0 ? WEIGHT[i] : .1); }, 0);
-    var plans = {}; L.filter(function (d) { return maxIdx(d) >= 4 && d.plan; }).forEach(function (d) { plans[d.plan] = (plans[d.plan] || 0) + 1; });
+    var plans = {}; try { window.hubLib.won().forEach(function (w) { if (w.plan) plans[w.plan] = (plans[w.plan] || 0) + 1; }); } catch (e) { L.filter(function (d) { return maxIdx(d) >= 4 && d.plan; }).forEach(function (d) { plans[d.plan] = (plans[d.plan] || 0) + 1; }); }   // Round 100: won list
     var pm = Object.keys(plans).sort(function (a, b) { return plans[b] - plans[a]; }).slice(0, 6).map(function (p) { return [p, plans[p]]; });
     var lost = {}; try { (window.hubLost.entries() || []).forEach(function (e) { var r = String(e.reason || '').trim() || 'No reason noted'; lost[r] = (lost[r] || 0) + 1; }); } catch (e) {}
     var lr = Object.keys(lost).sort(function (a, b) { return lost[b] - lost[a]; }).slice(0, 6).map(function (r) { return [r, lost[r]]; });
@@ -48,7 +50,7 @@
     var seg = ['30', '90', 'all'].map(function (p) { return '<button type="button" class="' + (per === p ? 'on' : '') + '" data-in="per" data-p="' + p + '">' + (p === 'all' ? 'All time' : 'Last ' + p + ' days') + '</button>'; }).join('');
     var kp = function (l, v, s) { return '<div class="an-k"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<i>' + s + '</i>' : '') + '</div>'; };
     var h = '<section id="anIns" class="in-sec"><div class="in-hd"><h2>Pipeline &amp; insights</h2><div class="in-seg">' + seg + '</div></div>' +
-      '<div class="an-ks">' + kp('Lead → Closed Won', pct(F.won, F.reached[0]) + '%', F.won + ' of ' + F.reached[0] + ' deals') + kp('Closed this month', cl, 'goal ' + g.month + (clp ? ' · last month ' + clp : '')) + kp('Typical time to close', F.med == null ? '—' : F.med + ' days', F.avg == null ? 'no closed deals yet' : 'average ' + F.avg + ' days') + kp('Weighted forecast', Math.round(fc).toLocaleString(), open.length + ' open deals') + '</div>' +
+      '<div class="an-ks">' + kp('Lead → Closed Won', Math.min(100, pct(F.won, F.reached[0])) + '%', F.won + ' of ' + F.reached[0] + ' deals') + kp('Closed this month', cl, 'goal ' + g.month + (clp ? ' · last month ' + clp : '')) + kp('Typical time to close', F.med == null ? '—' : F.med + ' days', F.avg == null ? 'no closed deals yet' : 'average ' + F.avg + ' days') + kp('Weighted forecast', Math.round(fc).toLocaleString(), open.length + ' open deals') + '</div>' +
       '<div class="in-grid">' +
       '<div class="an-c"><div class="an-ch"><b>Pipeline funnel</b></div><div class="in-fn">' + bars(fr, fmx, 'f') + '</div><p class="in-note">Each bar counts deals that reached that stage or went further. The percentage is how many of the previous stage moved on.</p></div>' +
       '<div class="an-c"><div class="an-ch"><b>Goals</b></div>' + goalBar('Closed this month', cl, g.month) + goalBar('Entries today', m[t] || 0, g.day) + goalBar('Entries this week', wkS, g.week) + '<p class="in-note">Streak: <b>' + streak(m, g.day) + '</b> day' + (streak(m, g.day) === 1 ? '' : 's') + ' at or above your daily goal</p><div class="in-gs"><label>Month<input type="number" min="1" data-in="g" data-k="month" value="' + g.month + '"></label><label>Day<input type="number" min="1" data-in="g" data-k="day" value="' + g.day + '"></label><label>Week<input type="number" min="1" data-in="g" data-k="week" value="' + g.week + '"></label></div></div>' +

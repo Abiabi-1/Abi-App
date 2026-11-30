@@ -173,9 +173,11 @@
   var T1 = 0;
   function run() { T1 = 0; try { shades(); topGlow(); placePills(); tagCards(); goalRings(); hrRing(); todayExtras(); countUp(); stickyCheck(); } catch (e) {} }
   new MutationObserver(function (ms) {
+    var real = false, own = /\br85-(has|host)\b/g; for (var q = 0; q < ms.length; q++) { var mq = ms[q], tg = mq.target, el = tg && (tg.nodeType === 1 ? tg : tg.parentElement); if (el && el.closest && el.closest('#bar,#hbMoon,#hbClock,#hbNight,#hbMoonTab,.mn-t')) continue; if (mq.type === 'attributes' && mq.attributeName === 'class' && mq.oldValue != null && String(mq.oldValue).replace(own, '').replace(/\s+/g, ' ').trim() === String(tg.className).replace(own, '').replace(/\s+/g, ' ').trim()) continue; real = true; break; }   // Round 100: our own r85-has / r85-host toggles are not a change (they used to wake this up ~20 times a second)   // Round 100: the ticking moon clock is not a layout change – do not redo all the placement work every second
+    if (!real) return;
     for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'characterData') markLoading(m.target.parentElement); else { markLoading(m.target); for (var j = 0; j < m.addedNodes.length; j++) { var a = m.addedNodes[j]; if (a.nodeType === 3) markLoading(a.parentElement); else if (a.nodeType === 1) { markLoading(a); if (a.querySelectorAll && a.childElementCount < 40) Array.prototype.forEach.call(a.querySelectorAll('*'), markLoading); } } } }
     if (!T1) T1 = setTimeout(run, 90);
-  }).observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'data-theme'] });
+  }).observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'aria-selected', 'data-theme'] });
   addEventListener('resize', function () { placePills(); stickyCheck(); });
   setTimeout(function () { frameStyles(); run(); }, 700); setTimeout(frameStyles, 4000);
   window.hubR85 = { run: run, shades: shades };

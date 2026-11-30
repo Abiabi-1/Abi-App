@@ -627,3 +627,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 99 – Quick Add docks (see FEATURES_V99_QUICKADD_DOCK.md)
 - Quick Add (moon-hold and Deals/Tickets/Lost) shrinks the bar and page instead of overlaying; hold the moon again to close; pull tab in the Day End look.
+
+## Round 100 – Achievements section, one Won count, fix deals from Tasks, speed (see FEATURES_V100_ACHIEVEMENTS_TASK_FIXES.md)
+- Won count unified; ~70 achievements with times earned in their own section; Tasks smart folders to set a deal stage / HubSpot link; moon Quick Add vs Deals tab; idle CPU about halved.
