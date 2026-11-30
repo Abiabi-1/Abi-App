@@ -633,3 +633,8 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 101 – Days off (Fridays) everywhere, white pill (see FEATURES_V101_DAYS_OFF_AND_PILL.md)
 - `hubOff` setting (Friday default): streaks, achievements, reminders, repeat tasks, scheduling, pacing, HR, markers; nav can never show a ring.
+
+## Round 102 – quick-note bar, one Won number, grouped achievements
+- Quick-note bar is replaced, never doubled (Day End forms/Quick Add, Won Deals, hub record note box).
+- `hubLib.won()` = exactly the Won Deals page rows; Lost/Dashboard won no longer falls back to Day End tasks.
+- Achievements: summary tiles, Next up, collapsible groups with unlocked x / y bars. Test `r102.test`.

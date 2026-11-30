@@ -25,7 +25,8 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 ## Tests
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
-## State (30 Nov 2026, Rounds 66–88)
+## State (30 Nov 2026, Rounds 66–102)
+- R102: quick-note bar de-duplicated (form-wide lookup, `script-17-copy-emails`, `qn39`), `hubLib.won()` mirrors the Won Deals page (rows with a deal name, day from `ts` if missing), achievements grouped/collapsible (`script-88-r100`, `style-34-r100`). Double bar not reproduced, fix is defensive. Test `r102.test`. `sync.test` crashes at line 71 in this container (also on the previous build).
 - R101: days off (`hubOff`, default Friday, key `hub_r101_off`, Settings card): streaks/achievements/reminders/repeat tasks/pacing/HR ask it; nav ring blocked (`script-89-r101.js`). **Fridays are off: any new schedule, streak or reminder must ask `hubOff`.** Test `r101.test`.
 - R100: achievements section `hubAch` (`script-88-r100.js`, ~70, counts from history), Tasks fix lists (smart folders, stage via Day End task, link via Day End note), Won count from `hubLib.won` in Analytics funnel / plans / patterns, speed fixes (R85 observer loop, stars, pulse layer). Test `r100.test`.
 - R99: Quick Add docks (`style-33-r99.css`, `script-87-r99.js`, moon toggle in `script-63`; test `r99.test`): bar + notice bar + #frames shrink via body.r99-dock like `body.nv-open`.

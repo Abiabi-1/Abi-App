@@ -294,7 +294,8 @@ function cpIco(l) {
     if (busy) return; busy = true;
     try {
       document.querySelectorAll('[data-section="tasks"] [data-f="notes"], #qaForm [data-f="notes"]').forEach(function (n) {
-        var host = n.parentNode, old = host.querySelector(':scope > .qn-row'); if (old && !force) return; if (old) old.remove();
+        var host = n.parentNode, fm = formOf(n) || host, olds = fm.querySelectorAll('.qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc)');   // Round 102: look through the whole form, so a row that sits elsewhere in it is replaced and never doubled
+        if (olds.length && !force) { for (var oi = 1; oi < olds.length; oi++) olds[oi].remove(); return; } for (var oj = 0; oj < olds.length; oj++) olds[oj].remove();
         var r = document.createElement('div'); r.className = 'qn-row'; r.innerHTML = chips().map(function (t) { return '<button type="button" class="qn-chip">' + t.replace(/[<>&]/g, '') + '</button>'; }).join('') + '<button type="button" class="qn-chip" data-qnadd="1" title="Add your own quick note">+</button><button type="button" class="qn-chip qn-ed" data-qned="chips" title="Edit or remove quick notes" aria-label="Edit quick notes">\u270E</button>';
         n.insertAdjacentElement('afterend', r);
       });

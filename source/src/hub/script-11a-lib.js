@@ -78,5 +78,12 @@
   }
   window.hubLib = { PLANS: PLANS, CYCLES: CYCLES, isPaid: isPaid, hasRegs: hasRegs, calcPrice: calcPrice, normPlan: normPlan, normCycle: normCycle, num: num, money: money, esc: esc, today: today, toast: toast, download: download, xlsx: xlsx, copy: copy, reportHtml: reportHtml, pickFile: pickFile, table: table, parseCsv: parseCsv, ask: ask, textOfReportHtml: textOfReportHtml,
     // Round 83: the Won Deals page list – the one source for every "won" count (from/to = 'YYYY-MM-DD', both optional)
-    won: function (from, to) { var a = []; try { a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); } catch (e) {} return (Array.isArray(a) ? a : []).filter(function (d) { var k = d && String(d.day || ''); return d && typeof d === 'object' && (!from || k >= from) && (!to || k <= to); }); } };
+    won: function (from, to) {   // Round 102: exactly the Won Deals page list (same rows, same day rule), so every "won" number equals the page
+      var a = []; try { a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]'); } catch (e) {}
+      var P = function (n) { return String(n).padStart(2, '0'); };
+      return (Array.isArray(a) ? a : []).filter(function (d) { return d && typeof d === 'object' && d.deal; }).map(function (d) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.day || ''))) { var t = new Date(Number(d.ts) || Date.now()); d = Object.assign({}, d, { day: t.getFullYear() + '-' + P(t.getMonth() + 1) + '-' + P(t.getDate()) }); }
+        return d;
+      }).filter(function (d) { var k = d.day; return (!from || k >= from) && (!to || k <= to); });
+    } };
 })();

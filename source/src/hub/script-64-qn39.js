@@ -54,7 +54,7 @@
   function rowList() { try { if (PAR.hubQaCfg) return PAR.hubQaCfg.contacts().map(function (c) { return [c.k, c.l]; }); } catch (e) {} return ROW; }
   function rowsFor(c) {
     var n = c.notes(); if (!n || !document.documentElement.contains(n)) return;
-    if (n.parentNode.querySelector(':scope > .q39-wrap[data-q39="' + c.id + '"]')) return;
+    var dup = (n.closest('form,.field,body') || n.parentNode).querySelectorAll('.q39-wrap[data-q39="' + c.id + '"]'); if (dup.length) { for (var di = 1; di < dup.length; di++) dup[di].remove(); return; }   // Round 102: one bar per box, wherever it sits
     var w = document.createElement('div'); w.className = 'q39-wrap'; w.setAttribute('data-q39', c.id);
     w.innerHTML = '<div class="q39-row q39-ch">' + get('hub_chips_v1', DEF_CHIPS).map(function (t) { return '<button type="button" class="q39-c" data-q="chip">' + esc(t) + '</button>'; }).join('') + '<button type="button" class="q39-c" data-q="addchip" title="Add your own quick note">+</button><button type="button" class="q39-c q39-ed" data-q="edchips" title="Edit or remove quick notes" aria-label="Edit quick notes">✎</button></div>' +
       (c.tpl === false ? '' : '<div class="q39-row q39-tpl"><span class="q39-lb">Templates</span>' + get('hub_etpl_v1', DEF_TPL).map(function (t, i) { return '<button type="button" class="q39-c q39-t" data-q="tpl" data-ti="' + i + '">' + esc(t.n) + '</button>'; }).join('') + '<button type="button" class="q39-c q39-t" data-q="addtpl" title="Save the current notes as a template">+</button><button type="button" class="q39-c q39-ed" data-q="edtpl" title="Edit or remove templates" aria-label="Edit templates">✎</button></div>') +

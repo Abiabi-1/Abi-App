@@ -111,13 +111,26 @@
     if (!ov) return; var L = cache || (cache = compute()), earned = L.filter(function (a) { return a.times > 0; }), total = earned.reduce(function (s, a) { return s + a.times; }, 0);
     var shown = L.filter(function (a) { return (F.cat === 'All' || a.cat === F.cat) && (F.show === 'all' || (F.show === 'earned' ? a.times > 0 : a.times === 0)); }).sort(function (a, b) { return (b.times > 0) - (a.times > 0) || b.times - a.times || (b.cur / b.goal) - (a.cur / a.goal); });
     var seg = function (id, items, cur) { return '<span class="r100-seg">' + items.map(function (x) { return '<button type="button" data-r100="' + id + '" data-v="' + esc(x[0]) + '" class="' + (cur === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</span>'; };
+    // Round 102: grouped by section – summary tiles, "next up", one header per group (unlocked x / y + bar), collapsible
+    var pctOf = function (a) { return a.times > 0 ? 100 : Math.max(0, Math.min(100, Math.round(a.cur / Math.max(1, a.goal) * 100))); };
+    var by = {}; shown.forEach(function (a) { (by[a.cat] = by[a.cat] || []).push(a); });
+    var next = L.filter(function (a) { return a.times === 0 && a.cur > 0; }).sort(function (a, b) { return pctOf(b) - pctOf(a); }).slice(0, 3);
+    var groups = CATS.filter(function (c) { return by[c]; }).map(function (c) {
+      var all = L.filter(function (a) { return a.cat === c; }), got = all.filter(function (a) { return a.times > 0; }), col = !!(F.col && F.col[c]), pc = Math.round(100 * got.length / Math.max(1, all.length));
+      return '<section class="r100-grp' + (col ? ' col' : '') + '" data-grp="' + esc(c) + '"><button type="button" class="r100-gh" data-r100="grp" data-v="' + esc(c) + '" aria-expanded="' + (col ? 'false' : 'true') + '"><b>' + esc(c) + '</b><span>' + got.length + ' / ' + all.length + ' unlocked</span><s><i style="width:' + pc + '%"></i></s><em>' + (col ? '＋' : '－') + '</em></button>' +
+        (col ? '' : '<div class="r100-grid">' + by[c].map(card).join('') + '</div>') + '</section>';
+    }).join('');
+    var seg = function (id, items, cur) { return '<span class="r100-seg">' + items.map(function (x) { return '<button type="button" data-r100="' + id + '" data-v="' + esc(x[0]) + '" class="' + (cur === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</span>'; };
+    var tile = function (n, l) { return '<div class="r100-tl"><b>' + n + '</b><small>' + l + '</small></div>'; };
     ov.querySelector('.r100-pg').innerHTML = '<header><button type="button" class="r100-x" data-r100="close" aria-label="Close">✕</button><div><h2>Achievements</h2><p>' + earned.length + ' of ' + L.length + ' unlocked · earned ' + total.toLocaleString('en-US') + ' times in total</p></div></header>' +
+      '<div class="r100-tiles">' + tile(earned.length + ' / ' + L.length, 'unlocked') + tile(total.toLocaleString('en-US'), 'times earned') + tile(CATS.filter(function (c) { var x = L.filter(function (a) { return a.cat === c; }); return x.length && x.every(function (a) { return a.times > 0; }); }).length + ' / ' + CATS.length, 'groups complete') + '</div>' +
+      (next.length && F.show !== 'earned' ? '<div class="r100-next"><small>Next up</small>' + next.map(function (a) { return '<span title="' + esc(a.desc) + '"><i>' + esc(a.icon) + '</i>' + esc(a.name) + ' <em>' + pctOf(a) + '%</em></span>'; }).join('') + '</div>' : '') +
       '<div class="r100-bar">' + seg('show', [['all', 'All'], ['earned', 'Earned'], ['locked', 'Locked']], F.show) + seg('cat', [['All', 'All groups']].concat(CATS.map(function (c) { return [c, c]; })), F.cat) + '</div>' +
-      '<div class="r100-grid">' + (shown.map(card).join('') || '<p class="r100-empty">Nothing here yet.</p>') + '</div>';
+      (groups || '<p class="r100-empty">Nothing here yet.</p>');
   }
   function open() {
     close(); cache = null; ov = D.createElement('div'); ov.id = 'r100Ach'; ov.className = 'r100-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Achievements'); ov.innerHTML = '<div class="r100-pg"></div>'; D.body.appendChild(ov); paint();
-    ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r100]'); if (!b) return; var a = b.getAttribute('data-r100'); if (a === 'close') close(); else if (a === 'show') { F.show = b.getAttribute('data-v'); paint(); } else if (a === 'cat') { F.cat = b.getAttribute('data-v'); paint(); } });
+    ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r100]'); if (!b) return; var a = b.getAttribute('data-r100'); if (a === 'close') close(); else if (a === 'show') { F.show = b.getAttribute('data-v'); paint(); } else if (a === 'cat') { F.cat = b.getAttribute('data-v'); paint(); } else if (a === 'grp') { var g = b.getAttribute('data-v'); F.col = F.col || {}; F.col[g] = !F.col[g]; paint(); } });
   }
   function close() { if (ov) { ov.remove(); ov = null; } }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r100a=open]'); if (b) { e.preventDefault(); open(); } }, true);
