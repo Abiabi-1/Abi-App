@@ -1,0 +1,24 @@
+/* ===== Round 98: tidy deal cards (fixed grid), Quick Add look in Deals / Tickets / Lost. Dark only. ===== */
+/* deal card: one fixed grid, same on every card */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]:not(#r98a){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 30px;grid-template-areas:"name age clock menu" "stuck stuck stuck stuck" "reach reach reach reach" "meta meta meta meta" "mv mv mv mv";column-gap:8px;row-gap:6px;align-items:center;padding:12px!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>b:not(#r98a){grid-area:name;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.dl-age:not(#r98a){grid-area:age;justify-self:end;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.hc-pill:not(#r98a){grid-area:clock;justify-self:end;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.wf-stuck:not(#r98a){grid-area:stuck;justify-self:start;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.dl-cr:not(#r98a){grid-area:reach;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.cm-pcm:not(#r98a){grid-area:meta;display:flex;flex-wrap:wrap;gap:5px;margin:0!important;min-width:0}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.cm-pcm:empty:not(#r98a){display:none}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>select.dl-mv:not(#r98a){grid-area:mv;width:100%;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.r86-dots:not(#r98a){position:static!important;grid-area:menu;width:30px;height:30px;min-width:30px!important;min-height:30px!important;margin:0!important;justify-self:end}
+/* clock icon: back (the Round 93 chip look must not paint over it), glows when it is a good time */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .hc-pill[data-r86t]:not(#r98a){background-color:rgba(255,255,255,.06)!important;border:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .hc-pill[data-r86t].now:not(#r98a){background-color:rgba(var(--t1-rgb,225,42,57),.35)!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.7)!important}
+/* Quick Add in Deals / Tickets / Lost: the Day End Quick Add look */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel:not(#r98a){background:var(--texbg)!important;border:0!important;box-shadow:-12px 0 40px rgba(var(--t1-rgb,225,42,57),.28),-2px 0 0 rgba(var(--t1-rgb,225,42,57),.25)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah:not(#r98a){padding-bottom:10px;margin-bottom:6px;box-shadow:0 1px 0 rgba(var(--t1-rgb,225,42,57),.2)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah b:not(#r98a){color:#fff;font-size:1.05rem;text-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.7)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah b:not(#r98a)::before{content:"⚡ ";text-shadow:none}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel label:not(#r98a){color:rgba(255,255,255,.55);letter-spacing:.12em}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel :is(button[data-a=close],.ld-qah button):not(#r98a){border:0!important;border-radius:999px!important;background:#000!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.45)!important;color:#fff}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel :is(.ld-go,.tc-p,.ld-p,button[type=submit],.ld-act button:last-child):not(#r98a){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.8),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.14))!important;border:0!important;color:#fff!important;text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.7);animation:r91Pulse 2.6s ease-in-out infinite}
+@media (max-width:640px){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel:not(#r98a){box-shadow:0 -12px 40px rgba(var(--t1-rgb,225,42,57),.28)!important}}

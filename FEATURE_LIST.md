@@ -621,3 +621,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 97 – Changeable shortcuts, no white focus pill, default-browser looks on theme (see FEATURES_V97_SHORTCUTS_AND_THEME_SWEEP.md)
 - Shortcut panel with rebindable keys; glow focus; glowing checkbox/radio/switch/slider/file/colour/progress/details; glass tooltips; themed caret + selection; tables, notice bars; section fade.
+
+## Round 98 – Tidy deal cards, Quick Add look, moon sheet (see FEATURES_V98_DEALS_TIDY_QUICKADD_MOONSHEET.md)
+- Deal cards on a fixed grid with the clock icon back; Deals / Tickets / Lost Quick Add in the Day End look; moon Quick Add leaves the page usable; focus ring blocked early.

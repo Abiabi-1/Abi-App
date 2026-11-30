@@ -113,6 +113,7 @@
       return r;
     }; w.__r97 = 1; window.hubShow = w;
   }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab,#bar button,#dock49 button,.dk-i'); if (b) setTimeout(function () { try { b.blur(); } catch (x) {} }, 0); }, true);   // Round 98: a clicked nav button never keeps the focus ring
   setTimeout(wrap, 2000); setTimeout(wrap, 6000);
   window.hubR97 = { open: openPanel, close: closePanel, keys: function () { return ACT.map(function (a) { return { id: a.id, key: keyOf(a) }; }); }, wrap: wrap };
 })();

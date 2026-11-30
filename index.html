@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style id="hubFocusKill">:focus,:focus-visible{outline:0!important;outline-color:transparent!important}.tab,#bar button,#dock49 button{-webkit-tap-highlight-color:transparent}</style>
 <script>window.__r88e=[];(function(){function add(m){try{m=String(m||"").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,"[x]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[#]").slice(0,200);window.__r88e.push(new Date().toISOString().slice(11,19)+" "+m);if(window.__r88e.length>20)window.__r88e.shift();}catch(e){}}window.addEventListener("error",function(e){add((e&&e.message)||"error")});window.addEventListener("unhandledrejection",function(e){add("promise: "+(e&&e.reason&&e.reason.message||e&&e.reason||""))});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="9b241f7fe753">
+<meta name="app-build" content="635e3aacf760">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -21664,22 +21665,22 @@ function cpIco(l) {
         if (onDay) { if (!panel.classList.contains('open')) tab.click(); return; }
         if (!d.getElementById('qaOnlyStyle')) {
           var cs = d.createElement('style'); cs.id = 'qaOnlyStyle';
-          cs.textContent = 'html.qa-only,html.qa-only body{background:transparent!important}html.qa-only .wrap,html.qa-only #rcBar{display:none!important}html.qa-only #qaTab{display:none!important}html.qa-only #qaPanel{box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}';
+          cs.textContent = 'html.qa-only,html.qa-only body{background:transparent!important}html.qa-only .wrap,html.qa-only #rcBar{display:none!important}html.qa-only #qaTab{display:none!important}@media(max-width:820px){html.qa-only #qaPanel{top:0!important;height:100%!important;width:100%!important;max-width:none!important}}';
           (d.head || d.documentElement).appendChild(cs);
         }
         d.documentElement.classList.add('qa-only'); f.classList.add('qa-sheet'); document.body.classList.add('qa-sheet-on'); f.style.display = '';
         var prev = null; try { prev = window.current; } catch (e) {}
-        function leave() { try { d.documentElement.classList.remove('qa-only'); } catch (e) {} f.classList.remove('qa-sheet'); document.body.classList.remove('qa-sheet-on'); try { f.style.display = window.current === 'day' ? '' : 'none'; } catch (e) {} if (mo) mo.disconnect(); d.removeEventListener('pointerdown', away, true); }
+        function leave() { try { d.documentElement.classList.remove('qa-only'); } catch (e) {} f.classList.remove('qa-sheet'); f.style.removeProperty('width'); document.body.classList.remove('qa-sheet-on'); try { f.style.display = window.current === 'day' ? '' : 'none'; } catch (e) {} if (mo) mo.disconnect(); d.removeEventListener('pointerdown', away, true); }
         function away(e) { if (!e.target.closest || !e.target.closest('#qaPanel')) { var x = d.getElementById('qaClose'); if (x) x.click(); } }
         var mo = null; try { mo = new MutationObserver(function () { if (!panel.classList.contains('open')) leave(); }); mo.observe(panel, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
         if (!panel.classList.contains('open')) tab.click();
-        setTimeout(function () { d.addEventListener('pointerdown', away, true); }, 250);
+        try { var pw = panel.offsetWidth; if (pw > 200 && innerWidth > 820) f.style.setProperty('width', Math.min(pw, innerWidth) + 'px', 'important'); } catch (e) {}   // Round 98: no click-outside-to-close; the page behind stays usable
         return;
       }
       if (n++ < 25) setTimeout(go, 150);
     })();
   };
-  (function () { var hs = document.createElement('style'); hs.textContent = '#fDay.qa-sheet{display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483600!important;border:0!important;background:transparent!important}body.qa-sheet-on #bar,body.qa-sheet-on #m41Bar,body.qa-sheet-on #fab,body.qa-sheet-on .m41-fab,body.qa-sheet-on #hbMoon,body.qa-sheet-on #hbMoonTab,body.qa-sheet-on #countdownWrap,body.qa-sheet-on .ind-pill{visibility:hidden!important}'; (document.head || document.documentElement).appendChild(hs); })();
+  (function () { var hs = document.createElement('style'); hs.textContent = '#fDay.qa-sheet{display:block!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(420px,100vw)!important;height:100%!important;z-index:2147483000!important;border:0!important;background:transparent!important}@media(max-width:820px){#fDay.qa-sheet{left:0!important;top:auto!important;width:100%!important;height:68vh!important}}'; (document.head || document.documentElement).appendChild(hs); })();
 })();
 </script>
 <script id="hubQn39Script">// Round 39: the Day End quick notes / templates / Contact row (with automatic WhatsApp Today & Email Today tasks), for any notes box.
@@ -26606,7 +26607,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-b.p,.tc-p,.ld
 /* 4. text boxes and date / time / month boxes: black (not grey), no border; a faint glow at rest, the full glow when selected (owner: like before Round 93, borderless) */
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=submit]):not([type=button]),textarea){border:0!important;background-image:none!important;background-color:#000!important;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.10)!important}
 /* 5 + 8 + 11. chips, tags and status chips: edgeless glow in their own colour */
-html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.chip,.hc-pill,.cm-pill,.tt-pill,.shift-phase){background:radial-gradient(ellipse closest-side,color-mix(in srgb,currentColor 40%,transparent),color-mix(in srgb,currentColor 14%,transparent) 65%,transparent 100%)!important;border:0!important;box-shadow:none!important;text-shadow:0 0 8px color-mix(in srgb,currentColor 85%,transparent)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.chip,.hc-pill:not([data-r86t]),.cm-pill,.tt-pill,.shift-phase){background:radial-gradient(ellipse closest-side,color-mix(in srgb,currentColor 40%,transparent),color-mix(in srgb,currentColor 14%,transparent) 65%,transparent 100%)!important;border:0!important;box-shadow:none!important;text-shadow:0 0 8px color-mix(in srgb,currentColor 85%,transparent)}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.live{color:rgb(74,222,128)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.upcoming{color:rgb(251,191,36)}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .shift-phase.done{color:rgba(255,255,255,.55)}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]{--stc:var(--t1-rgb,225,42,57);color:#fff;background:radial-gradient(ellipse closest-side,rgba(var(--stc),.5),rgba(var(--stc),.16) 65%,transparent 100%)!important;border:0!important;box-shadow:none!important;text-shadow:0 0 8px rgba(var(--stc),.9)}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=synced]{--stc:74,222,128}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=offline],html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=pending],html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=syncing]{--stc:251,191,36}html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s=error]{--stc:255,70,80}
@@ -26640,7 +26641,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.ac
   if (window.__r93) return; window.__r93 = true;
   var D = document;
   function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
-  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
+  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
   function soon() {
     var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
     var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;
@@ -26857,10 +26858,36 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body table tbody tr:hover:
       return r;
     }; w.__r97 = 1; window.hubShow = w;
   }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab,#bar button,#dock49 button,.dk-i'); if (b) setTimeout(function () { try { b.blur(); } catch (x) {} }, 0); }, true);   // Round 98: a clicked nav button never keeps the focus ring
   setTimeout(wrap, 2000); setTimeout(wrap, 6000);
   window.hubR97 = { open: openPanel, close: closePanel, keys: function () { return ACT.map(function (a) { return { id: a.id, key: keyOf(a) }; }); }, wrap: wrap };
 })();
 </script>
+<style id="hubR98">/* ===== Round 98: tidy deal cards (fixed grid), Quick Add look in Deals / Tickets / Lost. Dark only. ===== */
+/* deal card: one fixed grid, same on every card */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]:not(#r98a){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 30px;grid-template-areas:"name age clock menu" "stuck stuck stuck stuck" "reach reach reach reach" "meta meta meta meta" "mv mv mv mv";column-gap:8px;row-gap:6px;align-items:center;padding:12px!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>b:not(#r98a){grid-area:name;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.dl-age:not(#r98a){grid-area:age;justify-self:end;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.hc-pill:not(#r98a){grid-area:clock;justify-self:end;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.wf-stuck:not(#r98a){grid-area:stuck;justify-self:start;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.dl-cr:not(#r98a){grid-area:reach;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.cm-pcm:not(#r98a){grid-area:meta;display:flex;flex-wrap:wrap;gap:5px;margin:0!important;min-width:0}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.cm-pcm:empty:not(#r98a){display:none}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>select.dl-mv:not(#r98a){grid-area:mv;width:100%;margin:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .cm-pc[data-key]>.r86-dots:not(#r98a){position:static!important;grid-area:menu;width:30px;height:30px;min-width:30px!important;min-height:30px!important;margin:0!important;justify-self:end}
+/* clock icon: back (the Round 93 chip look must not paint over it), glows when it is a good time */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .hc-pill[data-r86t]:not(#r98a){background-color:rgba(255,255,255,.06)!important;border:0!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .hc-pill[data-r86t].now:not(#r98a){background-color:rgba(var(--t1-rgb,225,42,57),.35)!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.7)!important}
+/* Quick Add in Deals / Tickets / Lost: the Day End Quick Add look */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel:not(#r98a){background:var(--texbg)!important;border:0!important;box-shadow:-12px 0 40px rgba(var(--t1-rgb,225,42,57),.28),-2px 0 0 rgba(var(--t1-rgb,225,42,57),.25)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah:not(#r98a){padding-bottom:10px;margin-bottom:6px;box-shadow:0 1px 0 rgba(var(--t1-rgb,225,42,57),.2)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah b:not(#r98a){color:#fff;font-size:1.05rem;text-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.7)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel .ld-qah b:not(#r98a)::before{content:"⚡ ";text-shadow:none}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel label:not(#r98a){color:rgba(255,255,255,.55);letter-spacing:.12em}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel :is(button[data-a=close],.ld-qah button):not(#r98a){border:0!important;border-radius:999px!important;background:#000!important;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.45)!important;color:#fff}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel :is(.ld-go,.tc-p,.ld-p,button[type=submit],.ld-act button:last-child):not(#r98a){background:radial-gradient(ellipse 85% 130% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.8),rgba(var(--t1-rgb,225,42,57),.3) 70%,rgba(var(--t1-rgb,225,42,57),.14))!important;border:0!important;color:#fff!important;text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.7);animation:r91Pulse 2.6s ease-in-out infinite}
+@media (max-width:640px){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qapanel:not(#r98a){box-shadow:0 -12px 40px rgba(var(--t1-rgb,225,42,57),.28)!important}}
+</style>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
