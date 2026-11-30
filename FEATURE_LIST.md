@@ -590,3 +590,4 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 89 – Section colours back as glows (see FEATURES_V89_SECTION_COLOURS.md)
 - Tasks green, Calls blue, WhatsApp amber, Tickets purple, Other pink: glow on Quick Add types, Day End section icon/title/edge and hour counters. Colour only.
+- Round 89 adjustment: no coloured box borders in Day End (name part only); Quick Add types neutral until selected, then glow in their colour.
