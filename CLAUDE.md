@@ -26,6 +26,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (30 Nov 2026, Rounds 66–88)
+- R96: filigree tokens `--texbg/--texbg2` overridden calmer (`style-30-r96.css`, injected into both pages by script-84). Owner wants the existing colours; a grey flourish + embossed icons were tried and dropped (too different).
 - R95: Today/Dashboard boxes use the filigree surface (`style-29-r95.css`, hub only). Not done: red embossed icon art from the owner's reference photo.
 - R93: edgeless glow atoms (`style-28-r93.css`, `script-84-r93.js`, test `r93.test`); moon box plain, moon pulses on shift.
 - R92: own pickers for select / date / month / time (`script-83-r92.js`, `style-27-r92.css`, test `r92.test`); the real control stays underneath and gets input + change events. iOS not tested.

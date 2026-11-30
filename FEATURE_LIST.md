@@ -615,3 +615,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 95 – Today + Dashboard boxes get the black filigree surface (see FEATURES_V95_TODAY_DASHBOARD_TEXTURE.md)
 - Same texture as the older cards, borderless with a soft red glow, on Today and Dashboard boxes and tiles.
+
+## Round 96 – Calmer filigree (see FEATURES_V96_CALMER_FILIGREE.md)
+- Same red filigree under a darker overlay: faint, no repeating faces.

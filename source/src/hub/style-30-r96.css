@@ -1,0 +1,2 @@
+/* ===== Round 96: the same red filigree, calmer – darker overlay so only a faint trace of the pattern shows (no strong repeating faces in big empty areas). Colours unchanged. Dark, not mono palette. ===== */
+html:root:not(#r96a):not(#r96b):not([data-theme=light]):not([data-pal=mono]){--texbg:linear-gradient(180deg,rgba(0,0,0,.66),rgba(0,0,0,.84)),var(--fil) 0 0/170px,#000;--texbg2:linear-gradient(180deg,rgba(0,0,0,.76),rgba(0,0,0,.90)),var(--fil) 40px 30px/160px,#000}
