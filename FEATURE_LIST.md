@@ -617,4 +617,4 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Same texture as the older cards, borderless with a soft red glow, on Today and Dashboard boxes and tiles.
 
 ## Round 96 – Calmer filigree (see FEATURES_V96_CALMER_FILIGREE.md)
-- Same red filigree under a darker overlay: faint, no repeating faces.
+- Same red filigree at original brightness with dark clouds over it: irregular windows, no repeating-tile look.

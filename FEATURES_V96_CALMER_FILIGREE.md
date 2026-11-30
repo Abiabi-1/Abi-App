@@ -1,14 +1,15 @@
-# Round 96 – the same red filigree, calmer (no "duck faces")
+# Round 96 – the same red filigree, no repeating-tile look
 
-Request: keep the colours exactly as they are; only adjust the design a bit. The pattern looked like faces in big empty areas (Quick Add panel). Do not make it look very different.
+Request (owner, 30 Nov 2026): keep the pattern and colours as they were (the darker overlay made it too dark); only make the design stop looking like a repeating tile ("duck faces") and look good.
 
 ## What changes (dark only; phone and PC; hub and both pages)
-- The filigree surface keeps its red colour and its pattern, but sits under a darker overlay, so only a faint trace shows. Big empty boxes no longer show repeating faces.
-- Applies to every surface that uses the shared filigree (Quick Add panel, Day End cards, Dashboard / Today boxes, panels, pop-ups).
-- Nothing else changes. The new grey flourish and embossed icons tried first were dropped: too different.
+- Brightness is back to the original (same overlay as before Round 96).
+- Soft dark "clouds" are laid over every filigree surface (three overlapping, off-centre, different sizes). They hide the middle and leave irregular windows of pattern near the edges, so you no longer see a grid of the same motif in big empty areas.
+- Applies to everything that uses the shared filigree (Quick Add panel, Day End cards, Dashboard / Today boxes, panels, pop-ups). No new artwork, no colour change.
+- Dropped after trying: a grey flourish tile, corner ornaments cut from the reference artwork, a darker overlay.
 
 ## Not done
-- The embossed red icons from the reference photos (no source art; would change the look a lot).
+- Embossed red icons from the reference pictures.
 
 ## Status
-Done 30 Nov 2026: `hub/style-30-r96.css` (token override), injected into both pages by `script-84-r93.js`. Checked by screenshot (Quick Add panel, PC): same red filigree, much fainter, no strong faces. Tests r85, r86, r88, r91, r92, r93, check pass. Not checked: phone screenshot, a real iPhone, every surface one by one. If it is still too visible, the overlay can go darker; if too plain, lighter.
+Done 30 Nov 2026: `hub/style-30-r96.css` (token override: original overlay + three off-centre dark clouds), injected into both pages by `script-84-r93.js`. Checked by screenshot (Quick Add panel, PC): same red pattern at the original brightness, shown in irregular windows instead of a grid. Tests r85, r86, r88, r91, r92, r93 pass. Not checked: phone, real iPhone, every surface. Tell me if it should show more or less pattern (the clouds can be lighter or stronger).
