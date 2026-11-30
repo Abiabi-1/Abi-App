@@ -593,3 +593,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Round 89 adjustment: no coloured box borders in Day End (name part only); Quick Add types neutral until selected, then glow in their colour.
 - Round 89 adjustment 2: Calls red; glow without border.
 - Round 89 adjustment 3: names back to original, icon-only colour, no borders on icons and Quick Add types.
+
+## Round 90 – Light/dark button hidden (see FEATURES_V90_HIDE_LIGHT_BUTTON.md)
+- `#themeToggle` hidden in both embedded pages; nothing removed. Owner: do not focus on light mode in any change.

@@ -46,6 +46,7 @@
   // ---------------------------------------------------------------- 4 (+8, 12, 15, 16). the same look inside the Day End and Won Deals pages
   var FRAME_CSS = [
     'html[data-text=large]{font-size:112.5%}',
+    '#themeToggle{display:none!important}',   /* Round 90: light/dark button hidden (code and saved choice kept) */
     ':root{--r85-glow:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.34),rgba(var(--t1-rgb,225,42,57),.12) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%)}',
     'button:not(#r85z):not(#r85y):not(.btn-add,.qa-tab,.qa-submit,.plus-btn,.r83-keep,[style*=background],[class*=swatch],[class*=pal-]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:background .18s,color .18s,text-shadow .18s}',
     'button:not(#r85z):not(#r85y):not(.btn-add,.qa-tab,.qa-submit,.plus-btn,.r83-keep,[style*=background],[class*=swatch],[class*=pal-]):is(:hover,:active,.on,.active,[aria-pressed=true],[aria-selected=true]){background:var(--r85-glow)!important;color:var(--on-t,#fff)!important;text-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.85)}',
