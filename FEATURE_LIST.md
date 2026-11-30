@@ -618,3 +618,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 96 – Calmer filigree (see FEATURES_V96_CALMER_FILIGREE.md)
 - Red leaf tile with the face-like middle painted out (no duck faces); same colours and brightness.
+
+## Round 97 – Changeable shortcuts, no white focus pill, default-browser looks on theme (see FEATURES_V97_SHORTCUTS_AND_THEME_SWEEP.md)
+- Shortcut panel with rebindable keys; glow focus; glowing checkbox/radio/switch/slider/file/colour/progress/details; glass tooltips; themed caret + selection; tables, notice bars; section fade.

@@ -26,6 +26,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (30 Nov 2026, Rounds 66–88)
+- R97: shortcut panel `?` with rebindable keys (`script-86-r97.js`, key `hub_r97_keys`), focus glow, default-browser controls restyled (`style-31-r97.css`, test `r97.test`). Old `#wfHelp` list hidden.
 - R96: the shared leaf tile `--fil` is replaced (face-like middle painted out) in `style-30-r96.css`, injected into both pages by script-84. Same colours and brightness. Tried and dropped: grey flourish, corner ornaments, darker overlay, dark clouds.
 - R95: Today/Dashboard boxes use the filigree surface (`style-29-r95.css`, hub only). Not done: red embossed icon art from the owner's reference photo.
 - R93: edgeless glow atoms (`style-28-r93.css`, `script-84-r93.js`, test `r93.test`); moon box plain, moon pulses on shift.

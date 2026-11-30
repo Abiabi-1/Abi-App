@@ -1,17 +1,17 @@
 # Graph Report - Abi-App  (2026-11-30)
 
 ## Corpus Check
-- 424 files · ~608,015 words
+- 433 files · ~613,019 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 16, .base 4, .ico 1)
 
 ## Summary
-- 4664 nodes · 10556 edges · 219 communities (185 shown, 34 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 901 edges (avg confidence: 0.85)
+- 4713 nodes · 10620 edges · 227 communities (193 shown, 34 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 905 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b950c702`
+- Built from commit: `e7ee6562`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -211,7 +211,7 @@
 - Dev Log - 2026-11-29 - Round 86
 - Round 91 – glow look
 - r85.test.cjs
-- test_v26b.py
+- script-11a-lib.js
 - Round 90 – light/dark button hidden
 - r88.test.cjs
 - Round 87 – Glow scroll bars everywhere, themed number boxes (no default arrows, nothing covering the box)
@@ -221,9 +221,15 @@
 - Round 93 – edgeless glow everywhere, moon pulses on shift
 - script-84-r93.js
 - source/FEATURES_V92_OWN_PICKERS_AND_GLOW.md
+- script-86-r97.js
+- build.py
+- Round 97 – keyboard shortcuts you can change, no white pill, and every default-browser look on theme
+- Round 94 – text boxes and date boxes: back to the black glowing look, borderless
+- Round 95 – Today and Dashboard boxes get the black damask design
+- Round 96 – the "duck face" is gone from the red leaf pattern
 
 ## God Nodes (most connected - your core abstractions)
-1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 94 edges
+1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 98 edges
 2. `onClick()` - 44 edges
 3. `VFrame` - 40 edges
 4. `changed()` - 30 edges
@@ -232,7 +238,7 @@
 7. `init()` - 28 edges
 8. `save()` - 27 edges
 9. `audit()` - 26 edges
-10. `render()` - 25 edges
+10. `lget()` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Round 86` --references--> `parseQuick()`  [INFERRED]
@@ -241,15 +247,15 @@
   vault/Architecture/Won Deals.md → source/src/hub/script-03-hub-sync.js
 - `Design` --references--> `hbUnion()`  [INFERRED]
   vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
-- `Design` --references--> `hbUnionAny()`  [INFERRED]
-  vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
 - `Design` --references--> `hbUnionWon()`  [INFERRED]
+  vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
+- `Design` --references--> `hbUnionAny()`  [INFERRED]
   vault/Architecture/Cloud sync and backups.md → source/src/hub/script-10-cloud-sync.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (219 total, 34 thin omitted)
+## Communities (227 total, 34 thin omitted)
 
 ### Community 0 - "script-39-hr.js"
 Cohesion: 0.06
@@ -270,6 +276,10 @@ Nodes (103): addCustomers(), anyFilter(), board(), bodyHtml(), byDeal(), card(),
 ### Community 4 - "script-06-tasks-and-scroll-nav.js"
 Cohesion: 0.05
 Nodes (98): Quality audit (report only, nothing changed), Round 83 – Plan: bug fixes, nav-bar button design, Today section, backups, speed, checks, Rules kept, Status (29 Nov 2026), Step 1 – Bugs she reported, Step 2 – Smoother section switching, Step 3 – Buttons look like the top navigation bar, Step 4 – Today (new subsection of the Dashboard) (+90 more)
+
+### Community 5 - "playwright_sync_api"
+Cohesion: 0.04
+Nodes (4): ok(), run(), ok(), run()
 
 ### Community 6 - "script-68-flows.js"
 Cohesion: 0.07
@@ -328,8 +338,8 @@ Cohesion: 0.12
 Nodes (47): addEntry(), addImported(), breakdown(), buildQuick(), card(), cleanDeal(), curSet(), dayFrom() (+39 more)
 
 ### Community 20 - "test_cloud.py"
-Cohesion: 0.05
-Nodes (9): start(), State, tok(), both(), ls(), _Q, wait(), _Q (+1 more)
+Cohesion: 0.07
+Nodes (8): start(), State, both(), ls(), _Q, wait(), _Q, wait()
 
 ### Community 21 - "script-67-msgauto.js"
 Cohesion: 0.11
@@ -412,8 +422,8 @@ Cohesion: 0.12
 Nodes (27): bar(), body(), hide(), mount(), ok(), place(), sched(), step() (+19 more)
 
 ### Community 41 - "os"
-Cohesion: 0.12
-Nodes (14): parse(), build(), build_iframe(), deploy(), esc(), read(), main(), save() (+6 more)
+Cohesion: 0.14
+Nodes (9): parse(), main(), save(), norm(), esc(), main(), mode_of(), slug() (+1 more)
 
 ### Community 42 - "schema.sql"
 Cohesion: 0.14
@@ -428,7 +438,7 @@ Cohesion: 0.17
 Nodes (30): actH(), actions(), b(), assocH(), box(), close(), compH(), contactModel() (+22 more)
 
 ### Community 45 - "sys"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (8): noleak(), ok(), run(), ok(), run(), ok(), prep(), run()
 
 ### Community 46 - "script-23-entry41.js"
@@ -560,7 +570,7 @@ Cohesion: 0.28
 Nodes (17): blankSpec(), card(), change(), click(), css(), delta(), fCount(), fOpen() (+9 more)
 
 ### Community 79 - "_h.cjs"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (8): device(), { chromium }, context(), fs, mime(), NEXT, path, results
 
 ### Community 80 - "test_v28.py"
@@ -685,7 +695,7 @@ Nodes (7): clean(), dataKey(), fix(), id(), key(), migrate(), same()
 
 ### Community 112 - "script-77-r86.js"
 Cohesion: 0.09
-Nodes (55): addDays(), addRecent(), applyText(), aq(), arrangeDeals(), arrangeTasks(), buzz(), closeMenu() (+47 more)
+Nodes (54): addDays(), addRecent(), applyText(), aq(), arrangeDeals(), arrangeTasks(), buzz(), closeMenu() (+46 more)
 
 ### Community 113 - "behaviour.test.cjs"
 Cohesion: 0.29
@@ -797,7 +807,7 @@ Nodes (42): add(), arrow(), bestStreak(), changed(), dtab(), esc(), f1(), goal()
 
 ### Community 160 - "Day End Report + Deals Tracker → HubSpot-style CRM"
 Cohesion: 0.02
-Nodes (89): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+81 more)
+Nodes (93): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+85 more)
 
 ### Community 161 - "<% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>"
 Cohesion: 0.17
@@ -884,8 +894,8 @@ Cohesion: 0.22
 Nodes (8): Constraints, Deals, Design, Files, For future agent, Open Questions, Problem, Round 86
 
 ### Community 184 - "Tasks"
-Cohesion: 0.25
-Nodes (7): Constraints, Design, Files, For future agent, Open Questions, Problem, Tasks
+Cohesion: 0.22
+Nodes (8): Constraints, Design, Files, For future agent, Open Questions, Problem, Round 86, Tasks
 
 ### Community 185 - "Tickets"
 Cohesion: 0.22
@@ -916,12 +926,12 @@ Cohesion: 0.50
 Nodes (4): Abi App, For future agent, Rounds, Sections
 
 ### Community 195 - "script-20-dash-builder.js"
-Cohesion: 0.06
-Nodes (53): el(), sync(), ask(), calcPrice(), copy(), esc(), hasRegs(), parseCsv() (+45 more)
+Cohesion: 0.12
+Nodes (38): el(), sync(), apply(), applyR(), blank(), body(), decorate(), editor() (+30 more)
 
 ### Community 196 - "script-83-r92.js"
-Cohesion: 0.07
-Nodes (46): chips(), css(), draw(), editor(), inp(), fmtWhen(), folderOpts(), foldersTab() (+38 more)
+Cohesion: 0.12
+Nodes (28): inp(), closePop(), esc(), fire(), hook(), target(), limits(), openDate() (+20 more)
 
 ### Community 197 - "script-82-r91.js"
 Cohesion: 0.39
@@ -963,6 +973,10 @@ Nodes (6): Approved by the owner (30 Nov 2026), Approved, second list, Fix: numb
 Cohesion: 0.60
 Nodes (3): pad(), seed(), ymd()
 
+### Community 209 - "script-11a-lib.js"
+Cohesion: 0.08
+Nodes (33): ask(), calcPrice(), copy(), esc(), hasRegs(), parseCsv(), pickFile(), r2() (+25 more)
+
 ### Community 210 - "Round 90 – light/dark button hidden"
 Cohesion: 0.50
 Nodes (3): Round 90 – light/dark button hidden, Status, What changes
@@ -991,16 +1005,40 @@ Nodes (4): Atomic design for this app (how every new visual change is built), Is
 Cohesion: 0.40
 Nodes (4): Moon (owner), Owner's answers (30 Nov 2026), Round 93 – edgeless glow everywhere, moon pulses on shift, Status
 
+### Community 219 - "script-86-r97.js"
+Cohesion: 0.17
+Nodes (15): binds(), closePanel(), conflict(), esc(), hookDoc(), jg(), keyOf(), label() (+7 more)
+
+### Community 220 - "build.py"
+Cohesion: 0.43
+Nodes (5): build(), build_iframe(), deploy(), esc(), read()
+
+### Community 222 - "Round 97 – keyboard shortcuts you can change, no white pill, and every default-browser look on theme"
+Cohesion: 0.33
+Nodes (5): Default-browser looks found and put on theme, Fixes (owner), Owner's answers (all yes), Round 97 – keyboard shortcuts you can change, no white pill, and every default-browser look on theme, Status
+
+### Community 223 - "Round 94 – text boxes and date boxes: back to the black glowing look, borderless"
+Cohesion: 0.40
+Nodes (4): Round 94 – text boxes and date boxes: back to the black glowing look, borderless, Round 94b (owner, 30 Nov 2026), Status, What changes
+
+### Community 224 - "Round 95 – Today and Dashboard boxes get the black damask design"
+Cohesion: 0.40
+Nodes (4): Not done, Round 95 – Today and Dashboard boxes get the black damask design, Status, What changes (dark only; phone and PC)
+
+### Community 225 - "Round 96 – the "duck face" is gone from the red leaf pattern"
+Cohesion: 0.40
+Nodes (4): Not done, Round 96 – the "duck face" is gone from the red leaf pattern, Status, What changes (dark only; phone and PC; hub and both pages)
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 841 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 869 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Cloud sync and backups` connect `Cloud sync and backups` to `script-10-cloud-sync.js`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **What connects `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `script-39-hr.js` be split into smaller, more focused modules?**
@@ -1009,7 +1047,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `script-02-deals-main.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05053515783769137 - nodes in this community are weakly interconnected._
-- **Why does `Tasks` connect `Tasks` to `script-77-r86.js`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `script-10-cloud-sync.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05957648546144122 - nodes in this community are weakly interconnected._
+- **Should `script-05-customers-crm.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.06684981684981685 - nodes in this community are weakly interconnected._
