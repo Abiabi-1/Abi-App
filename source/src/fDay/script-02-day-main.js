@@ -1047,7 +1047,7 @@ function stageRowHtml() {
     '<select data-f="pricing" class="hide"><option value="">Standard price</option><option value="custom">Custom price</option></select>' +
     '<input type="text" inputmode="decimal" data-f="price" class="hide" placeholder="Price (USD)">' +
     '<input type="text" inputmode="decimal" data-f="mvr" class="hide" placeholder="Price (MVR)">' +
-    '<div class="aw-wrap hide" data-aw-wrap><button type="button" class="aw-btn" data-aw aria-pressed="false">☐ Already in Closed Won All – keep it out of the Won Deals tracker</button><input type="hidden" data-f="aw" value=""></div>' +
+    '<div class="aw-wrap hide" data-aw-wrap><button type="button" class="aw-btn entry-tk" data-aw data-s="" aria-pressed="false" title="Already in Closed Won All" aria-label="Already in Closed Won All"></button><input type="hidden" data-f="aw" value=""></div>' +
     '<div class="regs hide" data-regs><button type="button" data-reg="-1" aria-label="Fewer registers">▼</button><b data-regs-val>0</b><button type="button" data-reg="1" aria-label="More registers">▲</button><small>Professional only · extra registers $20 / 300 MVR per month each (×6 biannual, ×12 annual)</small></div><input type="hidden" data-f="regs" value="">' +
     '</div>';
 }
@@ -1056,7 +1056,7 @@ function syncStageRow(sec, trigger) {
   const g = n => sec.querySelector('[data-f="' + n + '"]');
   if (!g('stage')) return;
   const won = g('stage').value === WON;
-  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.classList.toggle('on', on); ab.textContent = (on ? '☑' : '☐') + ' Already in Closed Won All – keep it out of the Won Deals tracker'; } }
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);

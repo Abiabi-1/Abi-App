@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="ac92ca7c6cdd">
+<meta name="app-build" content="f082ac32ffdd">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -4951,7 +4951,7 @@ function stageRowHtml() {
     '&lt;select data-f=&quot;pricing&quot; class=&quot;hide&quot;&gt;&lt;option value=&quot;&quot;&gt;Standard price&lt;/option&gt;&lt;option value=&quot;custom&quot;&gt;Custom price&lt;/option&gt;&lt;/select&gt;' +
     '&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; data-f=&quot;price&quot; class=&quot;hide&quot; placeholder=&quot;Price (USD)&quot;&gt;' +
     '&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; data-f=&quot;mvr&quot; class=&quot;hide&quot; placeholder=&quot;Price (MVR)&quot;&gt;' +
-    '&lt;div class=&quot;aw-wrap hide&quot; data-aw-wrap&gt;&lt;button type=&quot;button&quot; class=&quot;aw-btn&quot; data-aw aria-pressed=&quot;false&quot;&gt;☐ Already in Closed Won All – keep it out of the Won Deals tracker&lt;/button&gt;&lt;input type=&quot;hidden&quot; data-f=&quot;aw&quot; value=&quot;&quot;&gt;&lt;/div&gt;' +
+    '&lt;div class=&quot;aw-wrap hide&quot; data-aw-wrap&gt;&lt;button type=&quot;button&quot; class=&quot;aw-btn entry-tk&quot; data-aw data-s=&quot;&quot; aria-pressed=&quot;false&quot; title=&quot;Already in Closed Won All&quot; aria-label=&quot;Already in Closed Won All&quot;&gt;&lt;/button&gt;&lt;input type=&quot;hidden&quot; data-f=&quot;aw&quot; value=&quot;&quot;&gt;&lt;/div&gt;' +
     '&lt;div class=&quot;regs hide&quot; data-regs&gt;&lt;button type=&quot;button&quot; data-reg=&quot;-1&quot; aria-label=&quot;Fewer registers&quot;&gt;▼&lt;/button&gt;&lt;b data-regs-val&gt;0&lt;/b&gt;&lt;button type=&quot;button&quot; data-reg=&quot;1&quot; aria-label=&quot;More registers&quot;&gt;▲&lt;/button&gt;&lt;small&gt;Professional only · extra registers $20 / 300 MVR per month each (×6 biannual, ×12 annual)&lt;/small&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; data-f=&quot;regs&quot; value=&quot;&quot;&gt;' +
     '&lt;/div&gt;';
 }
@@ -4960,7 +4960,7 @@ function syncStageRow(sec, trigger) {
   const g = n =&gt; sec.querySelector('[data-f=&quot;' + n + '&quot;]');
   if (!g('stage')) return;
   const won = g('stage').value === WON;
-  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.classList.toggle('on', on); ab.textContent = (on ? '☑' : '☐') + ' Already in Closed Won All – keep it out of the Won Deals tracker'; } }
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);
@@ -26825,7 +26825,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.ac
   if (window.__r93) return; window.__r93 = true;
   var D = document;
   function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
-  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr'], ['hubR101', 'r101Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
+  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr'], ['hubR101', 'r101Fr'], ['hubR112', 'r112Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
   function soon() {
     var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
     var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;
@@ -27942,6 +27942,13 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
   window.hubR108 = { pause: pause, resume: resume, check: check, state: function () { return { paused: paused, held: held.length }; } };
 })();
 </script>
+<style id="hubR112">/* Round 112: one glow for every toggled-on button (atom), shared with Day End and Won Deals */
+.aw-wrap{display:inline-flex;align-items:center;flex:0 0 auto;margin:0}.aw-wrap.hide{display:none}
+:root{--glow-ok:74,222,128;--glow-no:248,113,113}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-mk.g,.cx-ft[data-s="g"],.entry-tk[data-s="y"],.cx-tk[data-s="y"],.q39-tk[data-s="y"],.rx-t[data-s="y"],.cx-tkf[data-s="g"]){box-shadow:0 0 12px rgba(var(--glow-ok),.6),inset 0 0 8px rgba(var(--glow-ok),.28)!important;border-color:rgba(var(--glow-ok),.85)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-mk.r,.cx-ft[data-s="r"],.entry-tk[data-s="n"],.cx-tk[data-s="n"],.q39-tk[data-s="n"],.rx-t[data-s="n"],.cx-tkf[data-s="r"]){box-shadow:0 0 12px rgba(var(--glow-no),.6),inset 0 0 8px rgba(var(--glow-no),.28)!important;border-color:rgba(var(--glow-no),.85)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.cx-c.on,.q39-c.on,.fk-btn.on,.tk-fo.on,.tkdd-i.on,.aw-btn.on,button[aria-pressed="true"]:not(.entry-tk)){box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.6),inset 0 0 8px rgba(var(--t2-rgb,254,89,104),.3)!important;border-color:rgba(var(--t1-rgb,225,42,57),.85)!important}
+</style>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.

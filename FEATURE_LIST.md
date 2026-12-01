@@ -666,3 +666,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 111 – Calls / WhatsApp / Tickets like Tasks
 - Link ↔ deal-name recognising and "Use last details" in Calls, WhatsApp, Tickets; stage row (stage, plan, price) on them; stage from them updates the deal, Lost list and Won Deals tracker like a task; "Already in Closed Won All" button (also on Tasks) keeps an entry out of the Won Deals tracker. Test `r111.test`.
+
+## Round 112 – small Closed Won All toggle, glow on toggled buttons
+- "Already in Closed Won All" is one small tile with a tooltip (all four sections, Day End + Quick Add). Toggled-on buttons glow everywhere (green/red ticks and marks, contact chips, filter toggles). Test `r112.test`.

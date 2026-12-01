@@ -25,7 +25,8 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 ## Tests
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
-## State (1 Dec 2026, Rounds 66–111)
+## State (1 Dec 2026, Rounds 66–112)
+- R112: the Closed Won All button is a small `.aw-btn.entry-tk` tile (state in the hidden `data-f=aw` input, drawn by `syncStageRow`); shared glow atom for toggled-on buttons in `hub/style-38-r112.css` (injected into both pages by script-84). Test `r112.test`. `r85` can fail in parallel runs only.
 - R111: Calls / WhatsApp / Tickets use `number` (HubSpot link) + `deal` + the task stage row (`isTL`/`TASKLIKE`, `stageFields`, `makeSupport` in `fDay/script-02-day-main.js`); `eachTask` in `hub/script-03-hub-sync.js` also yields call/WhatsApp/ticket objects that have a `stage`; `aw:1` ("already in Closed Won All") makes `isWon()` false so the entry never enters the Won Deals tracker (deals() still shows the stage). `r86` phone drop-on-column depends on the time of day (fails at present). Test `r111.test`.
 - R110: Calls / WhatsApp lost their `number` / `sender` (Deal / ticket name) boxes; old "Name: text" strings edit into Deal name + Reason. Tickets unchanged.
 - R109: Calls / WhatsApp / Tickets entries can carry `deal` + `number` (HubSpot link) via fields `hslink` / `dealname` (`makeSupport` in `fDay/script-02-day-main.js`; stays a plain string when both boxes are empty; `f:{a,b}` keeps the old two boxes for editing). Test `r109.test`.

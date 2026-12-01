@@ -1,0 +1,6 @@
+/* Round 112: one glow for every toggled-on button (atom), shared with Day End and Won Deals */
+.aw-wrap{display:inline-flex;align-items:center;flex:0 0 auto;margin:0}.aw-wrap.hide{display:none}
+:root{--glow-ok:74,222,128;--glow-no:248,113,113}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-mk.g,.cx-ft[data-s="g"],.entry-tk[data-s="y"],.cx-tk[data-s="y"],.q39-tk[data-s="y"],.rx-t[data-s="y"],.cx-tkf[data-s="g"]){box-shadow:0 0 12px rgba(var(--glow-ok),.6),inset 0 0 8px rgba(var(--glow-ok),.28)!important;border-color:rgba(var(--glow-ok),.85)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.entry-mk.r,.cx-ft[data-s="r"],.entry-tk[data-s="n"],.cx-tk[data-s="n"],.q39-tk[data-s="n"],.rx-t[data-s="n"],.cx-tkf[data-s="r"]){box-shadow:0 0 12px rgba(var(--glow-no),.6),inset 0 0 8px rgba(var(--glow-no),.28)!important;border-color:rgba(var(--glow-no),.85)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.cx-c.on,.q39-c.on,.fk-btn.on,.tk-fo.on,.tkdd-i.on,.aw-btn.on,button[aria-pressed="true"]:not(.entry-tk)){box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.6),inset 0 0 8px rgba(var(--t2-rgb,254,89,104),.3)!important;border-color:rgba(var(--t1-rgb,225,42,57),.85)!important}
