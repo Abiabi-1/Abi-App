@@ -270,10 +270,13 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z"/></svg>',
     color: 'blue',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'number', placeholder: 'Deal / ticket name' },
       { name: 'reason', placeholder: 'Reason' },
     ],
     join: ({ number, reason }) => (number || '') + (reason ? (number ? ': ' : '') + reason : ''),
+    make: v => makeSupport('calls', v, v.number, v.reason),
     required: [],
   },
   {
@@ -281,10 +284,13 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
     color: 'amber',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'sender',  placeholder: 'Deal / ticket name' },
       { name: 'inquiry', placeholder: 'Inquiry' },
     ],
     join: ({ sender, inquiry }) => (sender || '') + (inquiry ? (sender ? ': ' : '') + inquiry : ''),
+    make: v => makeSupport('whatsapp', v, v.sender, v.inquiry),
     required: [],
   },
   {
@@ -292,6 +298,8 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
     color: 'purple',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'type', placeholder: 'Type (e.g. SUPPORT)' },
       { name: 'desc', placeholder: 'Description' },
     ],
@@ -299,6 +307,7 @@ const SECTION_DEFS = [
       if (type && desc) return '[' + type.toUpperCase() + '] ' + desc;
       return type || desc;
     },
+    make: v => makeSupport('tickets', v, v.type, v.desc),
     required: ['desc'],
   },
   {
@@ -372,7 +381,7 @@ function privClean(sk, values) {   // cleans the typed values in place; returns 
   const p = PV(); if (!p || !privBlock()) return false; let removed = false;
   Object.keys(values).forEach(k => {
     const v = values[k]; if (typeof v !== 'string' || !v) return;
-    if (k === 'number' && sk === 'tasks') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
+    if ((k === 'number' && sk === 'tasks') || k === 'hslink') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
     if (/^(price|mvr|regs|stage|plan|billing|pricing)$/.test(k)) return;
     const r = p.stripText(v); if (r.n) { removed = true; values[k] = r.s; }
   });
@@ -390,11 +399,15 @@ document.addEventListener('change', ev => {
   const sec = t.closest('[data-section]'); if (!sec || sec.getAttribute('data-section') !== 'tasks') return;
   if (t.value && PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
+document.addEventListener('change', ev => {   // Round 109: the HubSpot link box of Calls / WhatsApp / Tickets keeps only a link, like Tasks
+  const t = ev.target; if (!t || !t.matches || !t.matches('[data-f="hslink"]') || !privBlock() || !PV()) return;
+  if (t.value) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
+}, true);
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing && editing.hk === hourKey && editing.sk === def.key);
   const inputs = def.fields.map(f =>
-    '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '">'
+    '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '"' + (f.name === 'dealname' ? ' list="dpNames"' : '') + '>'
   );
   if (def.key === 'tasks') inputs[0] += OPEN_LINK_BTN;
   const entriesHtml = slot[def.key].map((e, i) => {
@@ -572,6 +585,11 @@ function editFields(sk, e) {
     phonesOf(e).forEach((p, i) => { f['phone' + (i + 1)] = p; });
     return f;
   }
+  if (typeof e === 'object' && e && e.f) {   // Round 109: entry with a deal name / link
+    const x = { hslink: e.number || '', dealname: e.deal || '' };
+    if (sk === 'calls') { x.number = e.f.a; x.reason = e.f.b; } else if (sk === 'whatsapp') { x.sender = e.f.a; x.inquiry = e.f.b; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    return x;
+  }
   const t = entryText(sk, e);
   if (sk === 'calls') { const p = split(t); return { number: p[0], reason: p[1] }; }
   if (sk === 'whatsapp') { const p = split(t); return { sender: p[0], inquiry: p[1] }; }
@@ -618,8 +636,8 @@ function addEntry(btn) {
   if (cutOut) toast('Phone numbers & emails aren’t stored – they were left out');
   if (!Object.values(values).some(v => v)) return;
   if (sk === 'tasks' && !values.deal && !values.number && !values.notes) { toast('Add a deal name or the HubSpot link'); return; }
-  if (sk === 'calls' && !values.number && !values.reason) { toast('Add a deal / ticket name or a reason'); return; }
-  if (sk === 'whatsapp' && !values.sender && !values.inquiry) { toast('Add a deal / ticket name or the inquiry'); return; }
+  if (sk === 'calls' && !values.number && !values.reason && !values.dealname && !values.hslink) { toast('Add a deal / ticket name or a reason'); return; }
+  if (sk === 'whatsapp' && !values.sender && !values.inquiry && !values.dealname && !values.hslink) { toast('Add a deal / ticket name or the inquiry'); return; }
   const missing = (def.required || []).filter(r => !values[r]);
   if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
   if (sk === 'tasks' && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
@@ -964,7 +982,20 @@ function makeTask(v) {
   }
   return e;
 }
-function entryText(sk, e) { return typeof e === 'string' ? e : SECTION_DEFS[0].join(e); }
+// Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
+function makeSupport(sk, v, a, b) {
+  const def = SECTION_DEFS.find(d => d.key === sk), text = def.join(sk === 'calls' ? { number: a, reason: b } : sk === 'whatsapp' ? { sender: a, inquiry: b } : { type: a, desc: b });
+  const deal = (v.dealname || '').trim(), link = (v.hslink || '').trim();
+  if (!deal && !link) return text;
+  const e = { deal: deal, number: link, notes: text, text: text, f: { a: a || '', b: b || '' } };
+  if (sk === 'calls') e.reason = b || '';
+  return e;
+}
+function entryText(sk, e) {
+  if (typeof e === 'string') return e;
+  if (sk !== 'tasks') return [e.deal, e.text != null ? e.text : e.notes].filter(Boolean).join(' – ');
+  return SECTION_DEFS[0].join(e);
+}
 function entryTags(sk, e) {
   const t = [];
   if (sk !== 'tasks' || typeof e === 'string') return t;
@@ -985,10 +1016,11 @@ function reportEntry(sk, e) {
     try { if (e.number && PV() && PV().cfg().linkInReport) parts.push('Link: ' + e.number); } catch (x) {}
     if (parts.length) s += ' | ' + parts.join(' | ');
   }
+  if ((sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') && e && typeof e === 'object' && e.number) { try { if (PV() && PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
   return s;
 }
 function entryHtml(sk, e, at) {
-  const lk = sk === 'tasks' ? linkOf(e) : '';
+  const lk = (sk === 'tasks' || sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') ? linkOf(e) : '';
   let h = '<div class="entry-text">' + escapeHtml(entryText(sk, e)) + (lk ? ' <a class="entry-link" href="' + escapeHtml(lk) + '" target="_blank" rel="noopener" title="Open the HubSpot deal" aria-label="Open the HubSpot deal">↗ HubSpot</a>' : '') + (at ? ' <span class="entry-at" data-edat title="Exact time logged — tap to adjust">' + escapeHtml(xTime(at)) + '</span>' : ' <span class="entry-at none" data-edat title="Add the exact time">+ time</span>');
   const tags = entryTags(sk, e);
   if (tags.length) h += '<div class="entry-tags">' + tags.map(t => '<span class="chip ' + t.c + '">' + escapeHtml(t.t) + '</span>').join('') + '</div>';

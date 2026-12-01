@@ -657,3 +657,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - R106: Day End check fix list, fake-clock nudge test, select mode on deal cards, previous-stage undo, snooze + move tasks, best weekday, morning briefing (best hours), pace to goal, weekly shortfall, restore point before big actions, merge history.
 - R107: Going Live tracker, Week plan, Save report as PDF, Week review, Storage check.
 - R108: endless animations pause when idle/background; long card lists skip off-screen work. Tests `r106.test`.
+
+## Round 109 – deal name + HubSpot link on Calls, WhatsApp, Tickets
+- Two optional boxes (HubSpot deal link, Deal name) on all three sections in Day End and Quick Add; entries keep them, ↗ button on entries with a link, Edit loads them. Test `r109.test`.

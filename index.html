@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="a9f4981a2ade">
+<meta name="app-build" content="8ad060f278d3">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -4172,10 +4172,13 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z&quot;/&gt;&lt;/svg&gt;',
     color: 'blue',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'number', placeholder: 'Deal / ticket name' },
       { name: 'reason', placeholder: 'Reason' },
     ],
     join: ({ number, reason }) =&gt; (number || '') + (reason ? (number ? ': ' : '') + reason : ''),
+    make: v =&gt; makeSupport('calls', v, v.number, v.reason),
     required: [],
   },
   {
@@ -4183,10 +4186,13 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M7.9 20A9 9 0 1 0 4 16.1L2 22Z&quot;/&gt;&lt;/svg&gt;',
     color: 'amber',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'sender',  placeholder: 'Deal / ticket name' },
       { name: 'inquiry', placeholder: 'Inquiry' },
     ],
     join: ({ sender, inquiry }) =&gt; (sender || '') + (inquiry ? (sender ? ': ' : '') + inquiry : ''),
+    make: v =&gt; makeSupport('whatsapp', v, v.sender, v.inquiry),
     required: [],
   },
   {
@@ -4194,6 +4200,8 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z&quot;/&gt;&lt;path d=&quot;M13 5v2&quot;/&gt;&lt;path d=&quot;M13 17v2&quot;/&gt;&lt;path d=&quot;M13 11v2&quot;/&gt;&lt;/svg&gt;',
     color: 'purple',
     fields: [
+      { name: 'hslink', placeholder: 'HubSpot deal link' },
+      { name: 'dealname', placeholder: 'Deal name' },
       { name: 'type', placeholder: 'Type (e.g. SUPPORT)' },
       { name: 'desc', placeholder: 'Description' },
     ],
@@ -4201,6 +4209,7 @@ const SECTION_DEFS = [
       if (type &amp;&amp; desc) return '[' + type.toUpperCase() + '] ' + desc;
       return type || desc;
     },
+    make: v =&gt; makeSupport('tickets', v, v.type, v.desc),
     required: ['desc'],
   },
   {
@@ -4274,7 +4283,7 @@ function privClean(sk, values) {   // cleans the typed values in place; returns 
   const p = PV(); if (!p || !privBlock()) return false; let removed = false;
   Object.keys(values).forEach(k =&gt; {
     const v = values[k]; if (typeof v !== 'string' || !v) return;
-    if (k === 'number' &amp;&amp; sk === 'tasks') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
+    if ((k === 'number' &amp;&amp; sk === 'tasks') || k === 'hslink') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
     if (/^(price|mvr|regs|stage|plan|billing|pricing)$/.test(k)) return;
     const r = p.stripText(v); if (r.n) { removed = true; values[k] = r.s; }
   });
@@ -4292,11 +4301,15 @@ document.addEventListener('change', ev =&gt; {
   const sec = t.closest('[data-section]'); if (!sec || sec.getAttribute('data-section') !== 'tasks') return;
   if (t.value &amp;&amp; PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
+document.addEventListener('change', ev =&gt; {   // Round 109: the HubSpot link box of Calls / WhatsApp / Tickets keeps only a link, like Tasks
+  const t = ev.target; if (!t || !t.matches || !t.matches('[data-f=&quot;hslink&quot;]') || !privBlock() || !PV()) return;
+  if (t.value) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
+}, true);
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing &amp;&amp; editing.hk === hourKey &amp;&amp; editing.sk === def.key);
   const inputs = def.fields.map(f =&gt;
-    '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot;&gt;'
+    '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot;' + (f.name === 'dealname' ? ' list=&quot;dpNames&quot;' : '') + '&gt;'
   );
   if (def.key === 'tasks') inputs[0] += OPEN_LINK_BTN;
   const entriesHtml = slot[def.key].map((e, i) =&gt; {
@@ -4474,6 +4487,11 @@ function editFields(sk, e) {
     phonesOf(e).forEach((p, i) =&gt; { f['phone' + (i + 1)] = p; });
     return f;
   }
+  if (typeof e === 'object' &amp;&amp; e &amp;&amp; e.f) {   // Round 109: entry with a deal name / link
+    const x = { hslink: e.number || '', dealname: e.deal || '' };
+    if (sk === 'calls') { x.number = e.f.a; x.reason = e.f.b; } else if (sk === 'whatsapp') { x.sender = e.f.a; x.inquiry = e.f.b; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    return x;
+  }
   const t = entryText(sk, e);
   if (sk === 'calls') { const p = split(t); return { number: p[0], reason: p[1] }; }
   if (sk === 'whatsapp') { const p = split(t); return { sender: p[0], inquiry: p[1] }; }
@@ -4520,8 +4538,8 @@ function addEntry(btn) {
   if (cutOut) toast('Phone numbers &amp; emails aren’t stored – they were left out');
   if (!Object.values(values).some(v =&gt; v)) return;
   if (sk === 'tasks' &amp;&amp; !values.deal &amp;&amp; !values.number &amp;&amp; !values.notes) { toast('Add a deal name or the HubSpot link'); return; }
-  if (sk === 'calls' &amp;&amp; !values.number &amp;&amp; !values.reason) { toast('Add a deal / ticket name or a reason'); return; }
-  if (sk === 'whatsapp' &amp;&amp; !values.sender &amp;&amp; !values.inquiry) { toast('Add a deal / ticket name or the inquiry'); return; }
+  if (sk === 'calls' &amp;&amp; !values.number &amp;&amp; !values.reason &amp;&amp; !values.dealname &amp;&amp; !values.hslink) { toast('Add a deal / ticket name or a reason'); return; }
+  if (sk === 'whatsapp' &amp;&amp; !values.sender &amp;&amp; !values.inquiry &amp;&amp; !values.dealname &amp;&amp; !values.hslink) { toast('Add a deal / ticket name or the inquiry'); return; }
   const missing = (def.required || []).filter(r =&gt; !values[r]);
   if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
   if (sk === 'tasks' &amp;&amp; values.price &amp;&amp; isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
@@ -4866,7 +4884,20 @@ function makeTask(v) {
   }
   return e;
 }
-function entryText(sk, e) { return typeof e === 'string' ? e : SECTION_DEFS[0].join(e); }
+// Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
+function makeSupport(sk, v, a, b) {
+  const def = SECTION_DEFS.find(d =&gt; d.key === sk), text = def.join(sk === 'calls' ? { number: a, reason: b } : sk === 'whatsapp' ? { sender: a, inquiry: b } : { type: a, desc: b });
+  const deal = (v.dealname || '').trim(), link = (v.hslink || '').trim();
+  if (!deal &amp;&amp; !link) return text;
+  const e = { deal: deal, number: link, notes: text, text: text, f: { a: a || '', b: b || '' } };
+  if (sk === 'calls') e.reason = b || '';
+  return e;
+}
+function entryText(sk, e) {
+  if (typeof e === 'string') return e;
+  if (sk !== 'tasks') return [e.deal, e.text != null ? e.text : e.notes].filter(Boolean).join(' – ');
+  return SECTION_DEFS[0].join(e);
+}
 function entryTags(sk, e) {
   const t = [];
   if (sk !== 'tasks' || typeof e === 'string') return t;
@@ -4887,10 +4918,11 @@ function reportEntry(sk, e) {
     try { if (e.number &amp;&amp; PV() &amp;&amp; PV().cfg().linkInReport) parts.push('Link: ' + e.number); } catch (x) {}
     if (parts.length) s += ' | ' + parts.join(' | ');
   }
+  if ((sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') &amp;&amp; e &amp;&amp; typeof e === 'object' &amp;&amp; e.number) { try { if (PV() &amp;&amp; PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
   return s;
 }
 function entryHtml(sk, e, at) {
-  const lk = sk === 'tasks' ? linkOf(e) : '';
+  const lk = (sk === 'tasks' || sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') ? linkOf(e) : '';
   let h = '&lt;div class=&quot;entry-text&quot;&gt;' + escapeHtml(entryText(sk, e)) + (lk ? ' &lt;a class=&quot;entry-link&quot; href=&quot;' + escapeHtml(lk) + '&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; title=&quot;Open the HubSpot deal&quot; aria-label=&quot;Open the HubSpot deal&quot;&gt;↗ HubSpot&lt;/a&gt;' : '') + (at ? ' &lt;span class=&quot;entry-at&quot; data-edat title=&quot;Exact time logged — tap to adjust&quot;&gt;' + escapeHtml(xTime(at)) + '&lt;/span&gt;' : ' &lt;span class=&quot;entry-at none&quot; data-edat title=&quot;Add the exact time&quot;&gt;+ time&lt;/span&gt;');
   const tags = entryTags(sk, e);
   if (tags.length) h += '&lt;div class=&quot;entry-tags&quot;&gt;' + tags.map(t =&gt; '&lt;span class=&quot;chip ' + t.c + '&quot;&gt;' + escapeHtml(t.t) + '&lt;/span&gt;').join('') + '&lt;/div&gt;';
@@ -5960,7 +5992,7 @@ window.__hubRemoveTask = function (ref) {
   function buildForm(key) {
     var def = defOf(key), h = '&lt;div class=&quot;input-row&quot;&gt;';
     def.fields.forEach(function (f, i) {
-      var inp = '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot; autocomplete=&quot;off&quot;&gt;';
+      var inp = '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot; autocomplete=&quot;off&quot;' + (f.name === 'dealname' ? ' list=&quot;dpNames&quot;' : '') + '&gt;';
       h += (key === 'tasks' &amp;&amp; i === 0)
         ? '&lt;div class=&quot;qa-inline&quot;&gt;' + inp + OPEN_LINK_BTN + '&lt;/div&gt;'
         : inp;

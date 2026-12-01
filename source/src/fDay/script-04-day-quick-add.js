@@ -63,7 +63,7 @@
   function buildForm(key) {
     var def = defOf(key), h = '<div class="input-row">';
     def.fields.forEach(function (f, i) {
-      var inp = '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '" autocomplete="off">';
+      var inp = '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '" autocomplete="off"' + (f.name === 'dealname' ? ' list="dpNames"' : '') + '>';
       h += (key === 'tasks' && i === 0)
         ? '<div class="qa-inline">' + inp + OPEN_LINK_BTN + '</div>'
         : inp;
