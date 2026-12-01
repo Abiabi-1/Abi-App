@@ -675,3 +675,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 114 – hourly HTML report of all days
 - Checked: hourly backup already replaces in place (device + cloud). Added: HTML report (fixed file name download), optional hourly rewrite of one chosen file (computer Chrome/Edge, Allow notice if permission is asked again), Settings row, phone explanation. Test `r114.test`.
+
+## Round 115 – storage protection + install
+- Persistent-storage request, second copy in IndexedDB (latest + fullest), wipe detection with automatic restore (deliberate deletes are not restored), restored notice, Settings "Data protection & app" card with Install app. Test `r115.test`.

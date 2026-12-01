@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="5d041551eaf0">
+<meta name="app-build" content="8cde08742ceb">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -13705,6 +13705,77 @@ function installScrollNav(win, doc, getScroller) {
   function next(x) { var d = x instanceof Date ? new Date(x.getTime()) : new Date(String(x) + 'T12:00:00'), g = 0; do { d.setDate(d.getDate() + 1); } while (isOff(d) && days().length < 7 && g++ < 8); return d; }
   function set(arr) { try { localStorage.setItem(K, JSON.stringify({ days: arr })); } catch (e) {} try { window.dispatchEvent(new StorageEvent('storage', { key: K })); } catch (e) {} }
   window.hubOff = { days: days, isOff: isOff, next: next, set: set, key: K, names: NAMES, working: function (a, b) { var n = 0, d = new Date(a + 'T12:00:00'), e = new Date(b + 'T12:00:00'); while (d <= e) { if (!isOff(d)) n++; d.setDate(d.getDate() + 1); } return n; } };
+})();
+</script>
+<script id="hubStoreScript">// ===== Round 115: keep the data safe from a cleared browser (second copy in IndexedDB, wipe detection) + install helper =====
+(function () {
+  'use strict';
+  if (window.__hubStore) return; window.__hubStore = true;
+  var IDBN = 'hubMirror', LSK = 'hub_install_id', SKIP = /^(hub_snaps|hub_hourly_|hub_install_id$|hub_restored_at$|hub_mirror_)/, deferred = null, sigLast = '', busy = false;
+  function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function idb(cb) { try { var r = indexedDB.open(IDBN, 1); r.onupgradeneeded = function () { r.result.createObjectStore('s'); }; r.onsuccess = function () { cb(r.result); }; r.onerror = function () { cb(null); }; r.onblocked = function () { cb(null); }; } catch (e) { cb(null); } }
+  function get(k) { return new Promise(function (res) { idb(function (db) { if (!db) return res(null); try { var q = db.transaction('s').objectStore('s').get(k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
+  function put(k, v) { return new Promise(function (res) { idb(function (db) { if (!db) return res(false); try { var t = db.transaction('s', 'readwrite'); t.objectStore('s').put(v, k); t.oncomplete = function () { res(true); }; t.onerror = t.onabort = function () { res(false); }; } catch (e) { res(false); } }); }); }
+  function newId() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function entriesOf(json) { var n = 0; try { var o = JSON.parse(json || 'null'), ds = (o && o.days) || {}; Object.keys(ds).forEach(function (k) { var hs = (ds[k] && ds[k].hours) || {}; Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (s) { n += ((hs[h] || {})[s] || []).length; }); }); }); } catch (e) {} return n; }
+  function snap() {
+    try { var s0 = window.hubBackup && window.hubBackup.snapshot && window.hubBackup.snapshot(); if (!s0) return null; var keys = {}, n = 0; Object.keys(s0.keys).forEach(function (q) { if (!SKIP.test(q)) { keys[q] = s0.keys[q]; n++; } }); return n ? { keys: keys } : null; } catch (e) { return null; }
+  }
+  function weight(keys) { var e = entriesOf(keys.dayEndReport_v6); try { var t = JSON.parse(keys.dealsTracker_v1 || '[]'); if (Array.isArray(t)) e += t.length; } catch (x) {} try { var f = JSON.parse(keys.followTasks_v1 || '{}'); e += ((f && f.tasks) || []).length; } catch (x) {} return e; }
+  async function mirror(force) {
+    if (busy) return false; busy = true;
+    try {
+      var s = snap(); if (!s) return false; var w = weight(s.keys); if (!w) return false;   // never copy an empty state over a copy that holds data
+      var rec = { at: Date.now(), entries: entriesOf(s.keys.dayEndReport_v6), weight: w, keys: s.keys };
+      var ok = await put('latest', rec); var best = await get('best'); if (!best || w > (best.weight || 0)) await put('best', rec);
+      if (ok) { lset('hub_mirror_at', String(rec.at)); var m = await get('meta'); if (!m || m.id !== lget(LSK)) await put('meta', { id: lget(LSK), at: Date.now() }); }
+      return ok;
+    } catch (e) { return false; } finally { busy = false; }
+  }
+  function sig() { var n = 0, l = 0; try { n = localStorage.length; for (var i = 0; i < n; i++) { var k = localStorage.key(i); if (SKIP.test(k)) continue; l += (localStorage.getItem(k) || '').length; } } catch (e) {} return n + ':' + l; }
+  async function pick() { var a = await get('latest'), b = await get('best'); if (!a) return b; if (!b) return a; return (a.weight || 0) < (b.weight || 0) * 0.5 ? b : a; }   // the latest copy, unless it is less than half of the fullest one
+  async function restore(rec) {
+    rec = rec || await pick(); if (!rec || !rec.keys) return { ok: false };
+    try { Object.keys(rec.keys).forEach(function (k) { try { localStorage.setItem(k, rec.keys[k]); } catch (e) {} }); } catch (e) { return { ok: false }; }
+    return { ok: true, at: rec.at, entries: rec.entries };
+  }
+  async function boot() {
+    if (!lset('hub_probe_ls', '1')) return; try { localStorage.removeItem('hub_probe_ls'); } catch (e) {}
+    var id = lget(LSK), meta = await get('meta');
+    if (!id) {
+      if (meta && meta.id) {   // normal storage was cleared by the browser, the second copy still knows this install
+        var done = ''; try { done = sessionStorage.getItem('hub_restore_done') || ''; } catch (e) {}
+        var r = done ? { ok: false } : await restore();
+        lset(LSK, meta.id);
+        if (r.ok) { lset('hub_restored_at', JSON.stringify({ at: r.at, entries: r.entries, now: Date.now() })); try { sessionStorage.setItem('hub_restore_done', '1'); } catch (e) {} setTimeout(function () { location.reload(); }, 50); return; }
+      } else { id = newId(); lset(LSK, id); await put('meta', { id: id, at: Date.now() }); }
+    } else if (!meta || meta.id !== id) { await put('meta', { id: id, at: Date.now() }); }
+    persist(); setTimeout(function () { mirror(); }, 8000);
+    setInterval(function () { var s = sig(); if (s !== sigLast) { sigLast = s; mirror(); } }, 45000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) mirror(); });
+    addEventListener('pagehide', function () { mirror(); });
+    setTimeout(restoredNotice, 3500);
+  }
+  function restoredNotice() {
+    try { var r = JSON.parse(lget('hub_restored_at') || 'null'); if (!r || r.shown) return; if (!window.hubKit || !window.hubKit.notice) return setTimeout(restoredNotice, 2500);
+      r.shown = 1; lset('hub_restored_at', JSON.stringify(r)); var when = ''; try { when = new Date(r.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      window.hubKit.notice({ id: 'hubwipe', html: 'Your browser had cleared this app’s storage. Your data was <b>restored</b> from the copy of <b>' + when + '</b>; cloud sync brings in anything newer.', buttons: [{ label: 'OK' }] }); } catch (e) {}
+  }
+  async function persist() { try { if (navigator.storage && navigator.storage.persist) { var p = navigator.storage.persisted ? await navigator.storage.persisted() : false; if (!p) await navigator.storage.persist(); } } catch (e) {} }
+  addEventListener('beforeinstallprompt', function (e) { try { e.preventDefault(); } catch (x) {} deferred = e; });
+  addEventListener('appinstalled', function () { deferred = null; });
+  function standalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  async function info() {
+    var o = { persisted: false, supported: !!(navigator.storage && navigator.storage.persist), usage: 0, quota: 0, mirrorAt: +lget('hub_mirror_at') || 0, standalone: standalone(), canInstall: !!deferred, ios: isIOS() };
+    try { if (navigator.storage && navigator.storage.persisted) o.persisted = await navigator.storage.persisted(); } catch (e) {}
+    try { if (navigator.storage && navigator.storage.estimate) { var q = await navigator.storage.estimate(); o.usage = q.usage || 0; o.quota = q.quota || 0; } } catch (e) {}
+    var b = await get('best'), l = await get('latest'); o.latest = l ? { at: l.at, entries: l.entries } : null; o.best = b ? { at: b.at, entries: b.entries } : null; return o;
+  }
+  async function install() { if (!deferred) return { ok: false, why: 'not available' }; try { deferred.prompt(); var c = await deferred.userChoice; deferred = null; return { ok: c && c.outcome === 'accepted', why: c && c.outcome }; } catch (e) { return { ok: false, why: String(e && e.message || e) }; } }
+  window.hubStorage = { mirror: mirror, restore: restore, info: info, persist: persist, install: install, pick: pick, boot: boot };
+  boot();
 })();
 </script>
 <script id="hubLibScript">// ===== Shared helpers for the newer sections (Lost Deals, Tickets, Deals) =====
@@ -27922,6 +27993,25 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
   function cardRefresh() { var c = $('r106Card'); if (c) c.innerHTML = cardHtml(); }
   function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r106Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r106Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
   setInterval(function () { if (!D.hidden) place(); }, 1500);
+  // ---------------------------------------------------------------- Round 115: data protection + install (Settings card)
+  function mbs(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+  async function paint115() {
+    var c = $('r115Card'); if (!c || !window.hubStorage) return; var i = await window.hubStorage.info(), when = function (t) { try { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    var prot = !i.supported ? 'not supported by this browser' : i.persisted ? 'yes – the browser will not clear it when space runs low' : 'not yet – ' + (i.standalone ? 'the browser has not granted it' : 'installing the app as an icon usually grants it');
+    var inst = i.standalone ? 'Installed – this is running as an app.' : i.canInstall ? '<button type="button" class="st6-b p" data-r106="rinstall">Install app</button>' : i.ios ? 'On iPhone: tap Share, then “Add to Home Screen”.' : 'Use the browser menu → Install app / Add to Home Screen.';
+    c.innerHTML = '<h5>Data protection &amp; app</h5><p class="st6-d">Protected from clearing: <b>' + esc(prot) + '</b>. Used: ' + mbs(i.usage) + (i.quota ? ' of ' + mbs(i.quota) : '') + '.</p><p class="st6-d">Second copy on this device: ' + (i.latest ? '<b>' + esc(when(i.latest.at)) + '</b> (' + i.latest.entries + ' entries)' + (i.best ? ', fullest ' + i.best.entries + ' entries' : '') : 'not made yet') + '. If the browser ever clears this app’s storage, the app restores it from there by itself.</p>' +
+      '<div class="r101-days">' + (i.supported && !i.persisted ? '<button type="button" data-r106="rpersist">Ask the browser to protect it</button>' : '') + (i.latest ? '<button type="button" data-r106="rrestore">Restore from the second copy</button>' : '') + '<button type="button" data-r106="rcopy">Make a copy now</button></div><p class="st6-d">' + inst + '</p>';
+  }
+  function place115() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r115Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r115Card'; c.className = 'r86-card r88-card'; cards.appendChild(c); paint115(); }
+  var t115 = 0; setInterval(function () { if (D.hidden) return; place115(); if (++t115 % 3 === 0) paint115(); }, 1500);
+  D.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-r106^="r"]'); if (!b) return; var a = b.getAttribute('data-r106'); if (['rinstall', 'rpersist', 'rrestore', 'rcopy'].indexOf(a) < 0 || !window.hubStorage) return; e.preventDefault(); e.stopPropagation();
+    if (a === 'rinstall') { var r = await window.hubStorage.install(); toast(r.ok ? 'Installing…' : 'Not installed (' + (r.why || 'cancelled') + ')'); }
+    else if (a === 'rpersist') { await window.hubStorage.persist(); toast('Asked the browser'); }
+    else if (a === 'rcopy') { var ok = await window.hubStorage.mirror(true); toast(ok ? 'Second copy updated' : 'Nothing to copy yet'); }
+    else if (a === 'rrestore') { if (!confirm('Restore all data from the second copy on this device?\n\nThis replaces what is saved now (a restore point is taken first).')) return; guard('Restore from the second copy'); var rr = await window.hubStorage.restore(); if (rr.ok) { toast('Restored – reloading'); setTimeout(function () { location.reload(); }, 600); } else toast('No second copy found'); }
+    paint115();
+  }, true);
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Today’s plan', icon: '☀', fn: openBrief }, { label: 'Week plan', icon: '▦', fn: function () { weekOff = 0; openWeek(); } }, { label: 'Going Live tracker', icon: '⚑', fn: openLive }, { label: 'Week review', icon: '✓', fn: openReview }, { label: 'Merge history', icon: '⧉', fn: openMerges }, { label: 'Save report as PDF', icon: '⇩', fn: openPdf });
   window.hubR106 = { brief: openBrief, week: openWeek, live: openLive, review: openReview, merges: openMerges, pdf: openPdf, pdfOf: pdfOf, slowLive: slowLive, liveList: liveList, storage: storageInfo, briefPlan: briefPlan, briefNudge: briefNudge, selOn: selOn, selOff: selOff, close: close, pace: pace };
 })();

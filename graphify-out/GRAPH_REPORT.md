@@ -1,17 +1,17 @@
 # Graph Report - Abi-App  (2026-12-01)
 
 ## Corpus Check
-- 478 files · ~658,603 words
+- 481 files · ~661,934 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 16, .base 4, .ico 1)
 
 ## Summary
-- 5076 nodes · 11299 edges · 263 communities (226 shown, 37 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 979 edges (avg confidence: 0.85)
+- 5110 nodes · 11365 edges · 269 communities (232 shown, 37 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 987 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `55794e86`
+- Built from commit: `18d8dcf6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -95,7 +95,7 @@
 - fDeals/script-06-hubEnhScript.js
 - script-11b-kit.js
 - script-23-analytics.js
-- _h.cjs
+- appupdate.test.cjs
 - test_v28.py
 - script-35-import.js
 - H
@@ -197,14 +197,14 @@
 - r112.test.cjs
 - statusline.sh
 - exclude
-- r91.test.cjs
+- script-00b-storage.js
 - script-83-r92.js
 - script-82-r91.js
 - hook
 - Round 92 – our own date / time / drop-down pickers, more glow
 - script-92-r106.js
 - Round 86 – Cleaner Tasks and Deals, one card design, search everywhere, safety and comfort
-- fakeSupabase
+- _h.cjs
 - Round 85 – One design everywhere (nav-bar glow baseline) + Today extras + phone comfort
 - perplexity
 - Round 88 – Repeat tasks, focus mode, task calendar, deal timeline, achievements, recap, reports, search words, safety lists, speed round
@@ -252,7 +252,7 @@
 - Round 107 – more tools (owner's picks from the last list)
 - r109.test.cjs
 - Round 110 – remove the "Deal / ticket name" box from Calls and WhatsApp
-- context
+- r101.test.cjs
 - Round 109 – deal name + HubSpot link on Calls, WhatsApp and Tickets
 - Abi App
 - pad
@@ -262,35 +262,41 @@
 - Round 113 – WhatsApp, tick and e-mail icons: no borders, glow when toggled
 - Round 114 – hourly HTML report of all days, always replaced, never duplicated
 - r85.test.cjs
+- script-19-automations-ui.js
+- openDate
+- r115.test.cjs
+- r83.test.cjs
+- r92.test.cjs
+- Round 115 – protect the data from a cleared browser, and feel more like an app
 
 ## God Nodes (most connected - your core abstractions)
-1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 114 edges
+1. `Day End Report + Deals Tracker → HubSpot-style CRM` - 115 edges
 2. `onClick()` - 45 edges
 3. `VFrame` - 40 edges
 4. `init()` - 33 edges
 5. `changed()` - 31 edges
 6. `toast()` - 31 edges
-7. `context()` - 30 edges
-8. `lget()` - 29 edges
-9. `render()` - 29 edges
+7. `context()` - 31 edges
+8. `render()` - 29 edges
+9. `lget()` - 29 edges
 10. `audit()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Round 86` --references--> `parseQuick()`  [INFERRED]
   vault/Architecture/Tasks.md → source/src/hub/script-77-r86.js
-- `State (1 Dec 2026, Rounds 66–114)` --references--> `hbRun()`  [INFERRED]
-  CLAUDE.md → source/src/hub/script-10-cloud-sync.js
-- `State (1 Dec 2026, Rounds 66–114)` --references--> `hbHtml()`  [INFERRED]
-  CLAUDE.md → source/src/hub/script-10-cloud-sync.js
-- `State (1 Dec 2026, Rounds 66–114)` --references--> `isTL()`  [INFERRED]
+- `State (1 Dec 2026, Rounds 66–115)` --references--> `persist()`  [INFERRED]
+  CLAUDE.md → source/src/hub/script-00b-storage.js
+- `State (1 Dec 2026, Rounds 66–115)` --references--> `pdfOf()`  [INFERRED]
+  CLAUDE.md → source/src/hub/script-92-r106.js
+- `State (1 Dec 2026, Rounds 66–115)` --references--> `isTL()`  [INFERRED]
   CLAUDE.md → source/src/fDay/script-02-day-main.js
-- `State (1 Dec 2026, Rounds 66–114)` --references--> `eachTask()`  [INFERRED]
+- `State (1 Dec 2026, Rounds 66–115)` --references--> `eachTask()`  [INFERRED]
   CLAUDE.md → source/src/hub/script-03-hub-sync.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (263 total, 37 thin omitted)
+## Communities (269 total, 37 thin omitted)
 
 ### Community 0 - "script-39-hr.js"
 Cohesion: 0.06
@@ -604,9 +610,9 @@ Nodes (9): activeOf(), attachOne(), paint(), barFix(), firstVal(), K, paint(), r
 Cohesion: 0.28
 Nodes (17): blankSpec(), card(), change(), click(), css(), delta(), fCount(), fOpen() (+9 more)
 
-### Community 79 - "_h.cjs"
-Cohesion: 0.12
-Nodes (9): dir, fs, os, path, { chromium }, fs, NEXT, path (+1 more)
+### Community 79 - "appupdate.test.cjs"
+Cohesion: 0.13
+Nodes (9): dir, fs, os, path, fx, harness(), path, scenario() (+1 more)
 
 ### Community 80 - "test_v28.py"
 Cohesion: 0.22
@@ -653,8 +659,8 @@ Cohesion: 0.12
 Nodes (34): badge(), build(), close(), go(), html(), hrRow(), row(), isExp() (+26 more)
 
 ### Community 93 - "sync2.test.cjs"
-Cohesion: 0.21
-Nodes (10): device(), edit(), ls(), path, probe(), seedDays, seedWon, settle() (+2 more)
+Cohesion: 0.17
+Nodes (14): fakeSupabase(), filt(), handle(), match(), device(), edit(), ls(), path (+6 more)
 
 ### Community 94 - "sync.test.cjs"
 Cohesion: 0.23
@@ -665,8 +671,8 @@ Cohesion: 0.29
 Nodes (12): dur(), end(), hm(), light(), lsg(), lss(), night(), pad() (+4 more)
 
 ### Community 96 - "check.test.cjs"
-Cohesion: 0.11
-Nodes (12): fx, harness(), path, scenario(), T0, device(), ls(), path (+4 more)
+Cohesion: 0.18
+Nodes (7): device(), ls(), path, seedDays, seedWon, slot(), T0
 
 ### Community 97 - "script-04-deals-quick-add.js"
 Cohesion: 0.29
@@ -702,7 +708,7 @@ Nodes (9): draw(), esc(), folders(), form(), list(), open(), toast(), uid() (+1 
 
 ### Community 105 - "State (1 Dec 2026, Rounds 66–111)"
 Cohesion: 0.14
-Nodes (21): CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app), graphify, Standing rules (obey every round), State (1 Dec 2026, Rounds 66–114), Tests, What this is, calcPrice(), clearEditing() (+13 more)
+Nodes (21): CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app), graphify, Standing rules (obey every round), State (1 Dec 2026, Rounds 66–115), Tests, What this is, calcPrice(), clearEditing() (+13 more)
 
 ### Community 106 - "script-28-links55.js"
 Cohesion: 0.39
@@ -842,7 +848,7 @@ Nodes (43): add(), arrow(), bestStreak(), changed(), dtab(), esc(), f1(), goal()
 
 ### Community 160 - "Day End Report + Deals Tracker → HubSpot-style CRM"
 Cohesion: 0.02
-Nodes (109): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+101 more)
+Nodes (110): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+102 more)
 
 ### Community 161 - "<% tp.date.now("YYYY-MM-DD") %> - <% tp.date.now("dddd") %>"
 Cohesion: 0.17
@@ -960,9 +966,13 @@ Nodes (38): el(), sync(), apply(), applyR(), blank(), body(), decorate(), editor
 Cohesion: 0.53
 Nodes (4): pad(), seed(), won(), ymd()
 
+### Community 195 - "script-00b-storage.js"
+Cohesion: 0.23
+Nodes (19): boot(), entriesOf(), get(), idb(), info(), isIOS(), lget(), lset() (+11 more)
+
 ### Community 196 - "script-83-r92.js"
-Cohesion: 0.12
-Nodes (28): inp(), closePop(), esc(), fire(), hook(), target(), limits(), openDate() (+20 more)
+Cohesion: 0.17
+Nodes (18): closePop(), esc(), fire(), hook(), target(), openFor(), openSelect(), mark() (+10 more)
 
 ### Community 197 - "script-82-r91.js"
 Cohesion: 0.39
@@ -977,16 +987,16 @@ Cohesion: 0.33
 Nodes (5): Fix, Owner's answers (30 Nov 2026), Round 92 – our own date / time / drop-down pickers, more glow, Status, Why
 
 ### Community 200 - "script-92-r106.js"
-Cohesion: 0.12
-Nodes (43): addD(), applySel(), briefNudge(), briefPlan(), cardHtml(), cardRefresh(), close(), dealsList() (+35 more)
+Cohesion: 0.11
+Nodes (46): addD(), applySel(), briefNudge(), briefPlan(), cardHtml(), cardRefresh(), close(), dealsList() (+38 more)
 
 ### Community 201 - "Round 86 – Cleaner Tasks and Deals, one card design, search everywhere, safety and comfort"
 Cohesion: 0.22
 Nodes (8): Deals, Everywhere, More (owner said yes), Not wanted (owner said no), Round 86 – Cleaner Tasks and Deals, one card design, search everywhere, safety and comfort, Rules kept, Status (29 Nov 2026), Tasks
 
-### Community 202 - "fakeSupabase"
-Cohesion: 0.13
-Nodes (7): fakeSupabase(), filt(), handle(), match(), pad(), seed(), ymd()
+### Community 202 - "_h.cjs"
+Cohesion: 0.09
+Nodes (9): { chromium }, context(), fs, mime(), NEXT, path, results, K (+1 more)
 
 ### Community 203 - "Round 85 – One design everywhere (nav-bar glow baseline) + Today extras + phone comfort"
 Cohesion: 0.33
@@ -1049,8 +1059,8 @@ Cohesion: 0.17
 Nodes (15): binds(), closePanel(), conflict(), esc(), hookDoc(), jg(), keyOf(), label() (+7 more)
 
 ### Community 220 - "script-11a-lib.js"
-Cohesion: 0.08
-Nodes (33): ask(), calcPrice(), copy(), esc(), hasRegs(), parseCsv(), pickFile(), r2() (+25 more)
+Cohesion: 0.13
+Nodes (15): ask(), calcPrice(), copy(), esc(), hasRegs(), parseCsv(), pickFile(), r2() (+7 more)
 
 ### Community 221 - "Round 98 – white pill, tidy deal cards, Quick Add look everywhere, moon Quick Add that does not block the page"
 Cohesion: 0.50
@@ -1156,9 +1166,9 @@ Nodes (4): pad(), seed(), won(), ymd()
 Cohesion: 0.50
 Nodes (3): Round 110 – remove the "Deal / ticket name" box from Calls and WhatsApp, Status, What changes
 
-### Community 252 - "context"
-Cohesion: 0.18
-Nodes (7): context(), mime(), pad(), seed(), ymd(), K, pad()
+### Community 252 - "r101.test.cjs"
+Cohesion: 0.60
+Nodes (3): pad(), seed(), ymd()
 
 ### Community 253 - "Round 109 – deal name + HubSpot link on Calls, WhatsApp and Tickets"
 Cohesion: 0.50
@@ -1196,25 +1206,45 @@ Nodes (4): Round 114 – hourly HTML report of all days, always replaced, never 
 Cohesion: 0.60
 Nodes (3): pad(), seed(), ymd()
 
+### Community 263 - "script-19-automations-ui.js"
+Cohesion: 0.20
+Nodes (18): chips(), css(), draw(), editor(), fmtWhen(), folderOpts(), foldersTab(), iconPick() (+10 more)
+
+### Community 264 - "openDate"
+Cohesion: 0.23
+Nodes (10): inp(), limits(), openDate(), dis(), paint(), set(), paint(), pad() (+2 more)
+
+### Community 265 - "r115.test.cjs"
+Cohesion: 0.60
+Nodes (3): days(), pad(), ymd()
+
+### Community 266 - "r83.test.cjs"
+Cohesion: 0.70
+Nodes (3): pad(), seed(), ymd()
+
+### Community 268 - "Round 115 – protect the data from a cleared browser, and feel more like an app"
+Cohesion: 0.50
+Nodes (3): Round 115 – protect the data from a cleared browser, and feel more like an app, Status, What changes
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 992 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 998 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `State (1 Dec 2026, Rounds 66–114)` connect `State (1 Dec 2026, Rounds 66–111)` to `script-39-hr.js`, `script-10-cloud-sync.js`, `script-78-r86b.js`, `script-92-r106.js`, `reportEntry`, `script-03-hub-sync.js`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `State (1 Dec 2026, Rounds 66–115)` connect `State (1 Dec 2026, Rounds 66–111)` to `script-39-hr.js`, `script-10-cloud-sync.js`, `script-00b-storage.js`, `script-78-r86b.js`, `script-92-r106.js`, `reportEntry`, `script-03-hub-sync.js`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `script-39-hr.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05923476617855456 - nodes in this community are weakly interconnected._
-- **Why does `Cloud sync and backups` connect `Cloud sync and backups` to `script-10-cloud-sync.js`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `eachTask()` connect `script-03-hub-sync.js` to `State (1 Dec 2026, Rounds 66–111)`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `script-02-deals-main.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05053515783769137 - nodes in this community are weakly interconnected._
-- **Why does `Design` connect `script-10-cloud-sync.js` to `Cloud sync and backups`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `Cloud sync and backups` connect `Cloud sync and backups` to `script-10-cloud-sync.js`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `script-10-cloud-sync.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05491136878581901 - nodes in this community are weakly interconnected._

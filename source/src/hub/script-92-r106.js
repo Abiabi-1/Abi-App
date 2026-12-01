@@ -198,6 +198,25 @@
   function cardRefresh() { var c = $('r106Card'); if (c) c.innerHTML = cardHtml(); }
   function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r106Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r106Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
   setInterval(function () { if (!D.hidden) place(); }, 1500);
+  // ---------------------------------------------------------------- Round 115: data protection + install (Settings card)
+  function mbs(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+  async function paint115() {
+    var c = $('r115Card'); if (!c || !window.hubStorage) return; var i = await window.hubStorage.info(), when = function (t) { try { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    var prot = !i.supported ? 'not supported by this browser' : i.persisted ? 'yes – the browser will not clear it when space runs low' : 'not yet – ' + (i.standalone ? 'the browser has not granted it' : 'installing the app as an icon usually grants it');
+    var inst = i.standalone ? 'Installed – this is running as an app.' : i.canInstall ? '<button type="button" class="st6-b p" data-r106="rinstall">Install app</button>' : i.ios ? 'On iPhone: tap Share, then “Add to Home Screen”.' : 'Use the browser menu → Install app / Add to Home Screen.';
+    c.innerHTML = '<h5>Data protection &amp; app</h5><p class="st6-d">Protected from clearing: <b>' + esc(prot) + '</b>. Used: ' + mbs(i.usage) + (i.quota ? ' of ' + mbs(i.quota) : '') + '.</p><p class="st6-d">Second copy on this device: ' + (i.latest ? '<b>' + esc(when(i.latest.at)) + '</b> (' + i.latest.entries + ' entries)' + (i.best ? ', fullest ' + i.best.entries + ' entries' : '') : 'not made yet') + '. If the browser ever clears this app’s storage, the app restores it from there by itself.</p>' +
+      '<div class="r101-days">' + (i.supported && !i.persisted ? '<button type="button" data-r106="rpersist">Ask the browser to protect it</button>' : '') + (i.latest ? '<button type="button" data-r106="rrestore">Restore from the second copy</button>' : '') + '<button type="button" data-r106="rcopy">Make a copy now</button></div><p class="st6-d">' + inst + '</p>';
+  }
+  function place115() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r115Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r115Card'; c.className = 'r86-card r88-card'; cards.appendChild(c); paint115(); }
+  var t115 = 0; setInterval(function () { if (D.hidden) return; place115(); if (++t115 % 3 === 0) paint115(); }, 1500);
+  D.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-r106^="r"]'); if (!b) return; var a = b.getAttribute('data-r106'); if (['rinstall', 'rpersist', 'rrestore', 'rcopy'].indexOf(a) < 0 || !window.hubStorage) return; e.preventDefault(); e.stopPropagation();
+    if (a === 'rinstall') { var r = await window.hubStorage.install(); toast(r.ok ? 'Installing…' : 'Not installed (' + (r.why || 'cancelled') + ')'); }
+    else if (a === 'rpersist') { await window.hubStorage.persist(); toast('Asked the browser'); }
+    else if (a === 'rcopy') { var ok = await window.hubStorage.mirror(true); toast(ok ? 'Second copy updated' : 'Nothing to copy yet'); }
+    else if (a === 'rrestore') { if (!confirm('Restore all data from the second copy on this device?\n\nThis replaces what is saved now (a restore point is taken first).')) return; guard('Restore from the second copy'); var rr = await window.hubStorage.restore(); if (rr.ok) { toast('Restored – reloading'); setTimeout(function () { location.reload(); }, 600); } else toast('No second copy found'); }
+    paint115();
+  }, true);
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Today’s plan', icon: '☀', fn: openBrief }, { label: 'Week plan', icon: '▦', fn: function () { weekOff = 0; openWeek(); } }, { label: 'Going Live tracker', icon: '⚑', fn: openLive }, { label: 'Week review', icon: '✓', fn: openReview }, { label: 'Merge history', icon: '⧉', fn: openMerges }, { label: 'Save report as PDF', icon: '⇩', fn: openPdf });
   window.hubR106 = { brief: openBrief, week: openWeek, live: openLive, review: openReview, merges: openMerges, pdf: openPdf, pdfOf: pdfOf, slowLive: slowLive, liveList: liveList, storage: storageInfo, briefPlan: briefPlan, briefNudge: briefNudge, selOn: selOn, selOff: selOff, close: close, pace: pace };
 })();
