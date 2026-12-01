@@ -251,6 +251,9 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
+// Round 111: Calls, WhatsApp and Tickets work like Tasks for the deal part: HubSpot link, deal name, stage (+ plan / price), and "already in Closed Won All"
+const TASKLIKE = ['tasks', 'calls', 'whatsapp', 'tickets'];
+const isTL = k => TASKLIKE.indexOf(k) >= 0;
 const SECTION_DEFS = [
   {
     key: 'tasks', label: 'Tasks Completed', sub: 'HubSpot link + Deal + Notes',
@@ -270,8 +273,8 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z"/></svg>',
     color: 'blue',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'reason', placeholder: 'Reason' },
     ],
     join: ({ number, reason }) => (number || '') + (reason ? (number ? ': ' : '') + reason : ''),
@@ -283,8 +286,8 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
     color: 'amber',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'inquiry', placeholder: 'Inquiry' },
     ],
     join: ({ sender, inquiry }) => (sender || '') + (inquiry ? (sender ? ': ' : '') + inquiry : ''),
@@ -296,8 +299,8 @@ const SECTION_DEFS = [
     icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
     color: 'purple',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'type', placeholder: 'Type (e.g. SUPPORT)' },
       { name: 'desc', placeholder: 'Description' },
     ],
@@ -379,8 +382,8 @@ function privClean(sk, values) {   // cleans the typed values in place; returns 
   const p = PV(); if (!p || !privBlock()) return false; let removed = false;
   Object.keys(values).forEach(k => {
     const v = values[k]; if (typeof v !== 'string' || !v) return;
-    if ((k === 'number' && sk === 'tasks') || k === 'hslink') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
-    if (/^(price|mvr|regs|stage|plan|billing|pricing)$/.test(k)) return;
+    if (k === 'number' && isTL(sk)) { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
+    if (/^(price|mvr|regs|stage|plan|billing|pricing|aw)$/.test(k)) return;
     const r = p.stripText(v); if (r.n) { removed = true; values[k] = r.s; }
   });
   return removed;
@@ -394,20 +397,16 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('[data-f="number"]') || !privBlock()) return;
-  const sec = t.closest('[data-section]'); if (!sec || sec.getAttribute('data-section') !== 'tasks') return;
+  const sec = t.closest('[data-section]'); if (!sec || !isTL(sec.getAttribute('data-section'))) return;
   if (t.value && PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
-}, true);
-document.addEventListener('change', ev => {   // Round 109: the HubSpot link box of Calls / WhatsApp / Tickets keeps only a link, like Tasks
-  const t = ev.target; if (!t || !t.matches || !t.matches('[data-f="hslink"]') || !privBlock() || !PV()) return;
-  if (t.value) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing && editing.hk === hourKey && editing.sk === def.key);
   const inputs = def.fields.map(f =>
-    '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '"' + (f.name === 'dealname' ? ' list="dpNames"' : '') + '>'
+    '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '">'
   );
-  if (def.key === 'tasks') inputs[0] += OPEN_LINK_BTN;
+  if (isTL(def.key)) inputs[0] += OPEN_LINK_BTN;
   const entriesHtml = slot[def.key].map((e, i) => {
     const isNew = lastAddedEntry && lastAddedEntry.hk === hourKey && lastAddedEntry.sk === def.key && i === slot[def.key].length - 1;
     return '<div class="entry' + (isNew ? ' pop' : '') + (editingHere && editing.i === i ? ' editing' : '') + '">' +
@@ -429,7 +428,7 @@ function buildSection(hourKey, def) {
       '<div class="section-count' + (changed ? ' pulse' : '') + '">' + cur + '</div>' +
     '</div>' +
     '<div class="input-row">' + inputs.join('') + '<button class="btn-add" data-add>' + (editingHere ? 'Save changes' : '+ Add') + '</button>' + (editingHere ? '<button class="btn" data-cancel>Cancel</button>' : '') + '</div>' +
-    (def.key === 'tasks' ? stageRowHtml() : '') +
+    (isTL(def.key) ? stageRowHtml() : '') +
     '<div class="entries">' + entriesHtml + '</div></div>';
 }
 
@@ -579,18 +578,18 @@ function editFields(sk, e) {
   const split = t => { const i = t.indexOf(': '); return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 2)]; };
   if (sk === 'tasks') {
     if (typeof e === 'string') { const p = split(e); return { number: p[0], deal: p[1], notes: '', stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', pricing: '' }; }
-    const f = { number: e.number || '', deal: e.deal || '', notes: e.notes || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: inferPricing(e) };
+    const f = { aw: e.aw ? '1' : '', number: e.number || '', deal: e.deal || '', notes: e.notes || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: inferPricing(e) };
     phonesOf(e).forEach((p, i) => { f['phone' + (i + 1)] = p; });
     return f;
   }
   if (typeof e === 'object' && e && e.f) {   // Round 109: entry with a deal name / link
-    const x = { hslink: e.number || '', dealname: e.deal || '' };
-    if (sk === 'calls') { x.reason = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    const x = { number: e.number || '', deal: e.deal || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: e.pricing || '', aw: e.aw ? '1' : '' };
+    if (sk === 'calls') { x.reason = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
     return x;
   }
   const t = entryText(sk, e);
-  if (sk === 'calls') { const i = t.indexOf(': '); return i < 0 ? { reason: t } : { dealname: t.slice(0, i), reason: t.slice(i + 2) }; }   // Round 110: an old "Name: text" entry keeps its name in Deal name
-  if (sk === 'whatsapp') { const i = t.indexOf(': '); return i < 0 ? { inquiry: t } : { dealname: t.slice(0, i), inquiry: t.slice(i + 2) }; }
+  if (sk === 'calls') { const i = t.indexOf(': '); return i < 0 ? { reason: t } : { deal: t.slice(0, i), reason: t.slice(i + 2) }; }   // Round 110: an old "Name: text" entry keeps its name in Deal name
+  if (sk === 'whatsapp') { const i = t.indexOf(': '); return i < 0 ? { inquiry: t } : { deal: t.slice(0, i), inquiry: t.slice(i + 2) }; }
   if (sk === 'tickets') { const sp = splitTicket(t); return sp ? { type: sp.type, desc: sp.desc } : { type: '', desc: t }; }
   return { note: t };
 }
@@ -634,12 +633,12 @@ function addEntry(btn) {
   if (cutOut) toast('Phone numbers & emails aren’t stored – they were left out');
   if (!Object.values(values).some(v => v)) return;
   if (sk === 'tasks' && !values.deal && !values.number && !values.notes) { toast('Add a deal name or the HubSpot link'); return; }
-  if (sk === 'calls' && !values.number && !values.reason && !values.dealname && !values.hslink) { toast('Add a deal / ticket name or a reason'); return; }
-  if (sk === 'whatsapp' && !values.sender && !values.inquiry && !values.dealname && !values.hslink) { toast('Add a deal / ticket name or the inquiry'); return; }
+  if (sk === 'calls' && !values.number && !values.reason && !values.deal && !values.stage) { toast('Add a deal / ticket name or a reason'); return; }
+  if (sk === 'whatsapp' && !values.inquiry && !values.number && !values.deal && !values.stage) { toast('Add a deal / ticket name or the inquiry'); return; }
   const missing = (def.required || []).filter(r => !values[r]);
   if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
-  if (sk === 'tasks' && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
-  if (sk === 'tasks' && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
+  if (isTL(sk) && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
+  if (isTL(sk) && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
   const entry = def.make ? def.make(values) : def.join(values);
   if (!entry) return;
   const arr = ensureHourSlot(hk)[sk];
@@ -659,7 +658,7 @@ function addEntry(btn) {
   saveState();
   renderBlocks();
   renderReport();
-  if (sk === 'tasks') hubTaskSaved(entry);
+  if (sk === 'tasks' || (isTL(sk) && entry && typeof entry === 'object' && entry.stage)) hubTaskSaved(entry);
   const block = document.querySelector('.hour-block[data-hk="' + hk + '"]');
   if (block) block.classList.add('open');
 }
@@ -977,16 +976,30 @@ function makeTask(v) {
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' && (e.price || e.mvr)) e.pricing = 'custom';
+    if (v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker
   }
   return e;
 }
 // Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
+function stageFields(v, e) {   // stage, plan, price ... and the "already in Closed Won All" flag (same rules as a task)
+  e.stage = v.stage || '';
+  if (e.stage === WON) {
+    e.plan = v.plan || '';
+    if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) && parseInt(v.regs, 10) > 0) e.regs = String(parseInt(v.regs, 10)); }
+    e.price = v.price || '';
+    if (v.mvr) e.mvr = v.mvr;
+    if (v.pricing === 'custom' && (e.price || e.mvr)) e.pricing = 'custom';
+    if (v.aw) e.aw = 1;
+  }
+  return e;
+}
 function makeSupport(sk, v, a, b) {
   const def = SECTION_DEFS.find(d => d.key === sk), text = def.join(sk === 'calls' ? { number: a, reason: b } : sk === 'whatsapp' ? { sender: a, inquiry: b } : { type: a, desc: b });
-  const deal = (v.dealname || '').trim(), link = (v.hslink || '').trim();
-  if (!deal && !link) return text;
+  const deal = (v.deal || '').trim(), link = (v.number || '').trim(), stage = (v.stage || '').trim();
+  if (!deal && !link && !stage) return text;
   const e = { deal: deal, number: link, notes: text, text: text, f: { a: a || '', b: b || '' } };
   if (sk === 'calls') e.reason = b || '';
+  if (stage) stageFields(v, e);
   return e;
 }
 function entryText(sk, e) {
@@ -996,7 +1009,7 @@ function entryText(sk, e) {
 }
 function entryTags(sk, e) {
   const t = [];
-  if (sk !== 'tasks' || typeof e === 'string') return t;
+  if (typeof e === 'string' || !(sk === 'tasks' || (isTL(sk) && e && e.stage))) return t;
   if (e.stage) t.push({ t: e.stage, c: stageTone(e.stage) });
   if (e.plan) t.push({ t: planLabel(e), c: 'purple' });
   if (e.price) t.push({ t: 'Price ' + priceText(e), c: 'amber' });
@@ -1005,16 +1018,17 @@ function entryTags(sk, e) {
 }
 function reportEntry(sk, e) {
   let s = entryText(sk, e);
-  if (sk === 'tasks' && typeof e !== 'string') {
+  if (typeof e !== 'string' && (sk === 'tasks' || (isTL(sk) && e && e.stage))) {
     const parts = [];
     if (e.stage) parts.push('Stage: ' + e.stage);
     if (e.plan) parts.push('Plan: ' + planLabel(e));
     if (e.price) parts.push('Price: ' + priceText(e));
     if (regsOf(e)) parts.push('Registers: +' + regsOf(e));
+    if (e.aw) parts.push('Already in Closed Won All');
     try { if (e.number && PV() && PV().cfg().linkInReport) parts.push('Link: ' + e.number); } catch (x) {}
     if (parts.length) s += ' | ' + parts.join(' | ');
   }
-  if ((sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') && e && typeof e === 'object' && e.number) { try { if (PV() && PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
+  if (sk !== 'tasks' && isTL(sk) && e && typeof e === 'object' && e.number) { try { if (PV() && PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
   return s;
 }
 function entryHtml(sk, e, at) {
@@ -1033,6 +1047,7 @@ function stageRowHtml() {
     '<select data-f="pricing" class="hide"><option value="">Standard price</option><option value="custom">Custom price</option></select>' +
     '<input type="text" inputmode="decimal" data-f="price" class="hide" placeholder="Price (USD)">' +
     '<input type="text" inputmode="decimal" data-f="mvr" class="hide" placeholder="Price (MVR)">' +
+    '<div class="aw-wrap hide" data-aw-wrap><button type="button" class="aw-btn" data-aw aria-pressed="false">☐ Already in Closed Won All – keep it out of the Won Deals tracker</button><input type="hidden" data-f="aw" value=""></div>' +
     '<div class="regs hide" data-regs><button type="button" data-reg="-1" aria-label="Fewer registers">▼</button><b data-regs-val>0</b><button type="button" data-reg="1" aria-label="More registers">▲</button><small>Professional only · extra registers $20 / 300 MVR per month each (×6 biannual, ×12 annual)</small></div><input type="hidden" data-f="regs" value="">' +
     '</div>';
 }
@@ -1041,6 +1056,7 @@ function syncStageRow(sec, trigger) {
   const g = n => sec.querySelector('[data-f="' + n + '"]');
   if (!g('stage')) return;
   const won = g('stage').value === WON;
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.classList.toggle('on', on); ab.textContent = (on ? '☑' : '☐') + ' Already in Closed Won All – keep it out of the Won Deals tracker'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);
@@ -1055,7 +1071,7 @@ function syncStageRow(sec, trigger) {
   rg.querySelector('[data-regs-val]').textContent = g('regs').value || '0';
   if (won) pricingSync(deAcc(sec), trigger);
 }
-function syncStageRows() { document.querySelectorAll('#blocks .section[data-section="tasks"]').forEach(syncStageRow); }
+function syncStageRows() { document.querySelectorAll('#blocks .section').forEach(sec => { if (isTL(sec.dataset.section)) syncStageRow(sec); }); }
 $('blocks').addEventListener('change', e => {
   const t = e.target;
   if (t && t.matches && t.matches('[data-f="stage"],[data-f="plan"],[data-f="billing"],[data-f="pricing"]')) syncStageRow(t.closest('.section'), t.dataset.f === 'stage' ? 'plan' : t.dataset.f);
@@ -1064,6 +1080,10 @@ $('blocks').addEventListener('input', e => {
   const t = e.target;
   if (t && t.matches && t.matches('[data-f="price"],[data-f="mvr"]')) syncStageRow(t.closest('.section'), t.dataset.f);
 });
+document.addEventListener('click', e => {   // Round 111: the "already in Closed Won All" button (Day End blocks and Quick Add)
+  const b = e.target.closest && e.target.closest('[data-aw]'); if (!b) return;
+  const sec = b.closest('.section') || b.closest('#qaForm'); if (!sec) return; const h = sec.querySelector('[data-f="aw"]'); h.value = h.value ? '' : '1'; syncStageRow(sec);
+}, true);
 $('blocks').addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-reg],[data-addphone],[data-rmphone]'); if (!t) return;
   const sec = t.closest('.section'); if (!sec) return;

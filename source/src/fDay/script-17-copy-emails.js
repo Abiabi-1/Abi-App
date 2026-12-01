@@ -193,7 +193,7 @@ function cpIco(l) {
   }
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"],[data-f="deal"],[data-f="email"]')) return;
-    var form = el.closest('[data-section="tasks"]') || el.closest('#qaForm'); clearTimeout(T); T = setTimeout(function () { run(form); }, 250);
+    var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); clearTimeout(T); T = setTimeout(function () { run(form); }, 250);
   }, true);
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f="stage"]') || !e.isTrusted) return;
@@ -210,7 +210,7 @@ function cpIco(l) {
   function list() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
   var T = null;
   function dup(el) {
-    var form = el.closest('[data-section="tasks"]') || el.closest('#qaForm'); if (!form) return;
+    var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
     var lk = String((form.querySelector('[data-f="number"]') || {}).value || '').trim().toLowerCase(), nm = String((form.querySelector('[data-f="deal"]') || {}).value || '').trim().toLowerCase();   // Round 47: matched by HubSpot link or deal name (no phone numbers / e-mails)
     var hit = null; if (lk || nm.length >= 3) list().forEach(function (d) { if (hit) return; if ((lk && (d.links || []).some(function (x) { return String(x).toLowerCase() === lk || (window.hubLink && window.hubLink.same(x, lk)); })) || (nm.length >= 3 && String(d.name || '').trim().toLowerCase() === nm)) hit = d; });
     var h = form.querySelector('.dp-hint'), host = (form.querySelector('[data-f="number"]') || el);
@@ -218,6 +218,7 @@ function cpIco(l) {
     // Round 49: a known deal fills its HubSpot link and deal stage by itself (only into empty boxes)
     try { window.__dpFilling = 1; var lk0 = (hit.links || [])[0], nb = form.querySelector('[data-f="number"]'), sb = form.querySelector('[data-f="stage"]');
       if (lk0 && nb && !nb.value) { nb.value = lk0; nb.dispatchEvent(new Event('input', { bubbles: true })); }
+      var db0 = form.querySelector('[data-f="deal"]'); if (hit.name && db0 && !db0.value) { db0.value = hit.name; db0.dispatchEvent(new Event('input', { bubbles: true })); }   // Round 111: link -> deal name too
       if (hit.stage && sb && !sb.value) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.setAttribute('data-auto', '1'); sb.dispatchEvent(new Event('change', { bubbles: true })); } }
     } catch (x) {} finally { window.__dpFilling = 0; }
     if (!h) { h = document.createElement('div'); h.className = 'dp-hint'; host.insertAdjacentElement('afterend', h); }
@@ -251,7 +252,7 @@ function cpIco(l) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"]')) return;
     var P = window.hubPrivacy || (window.parent && window.parent.hubPrivacy); if (!P) return;
     var tx = (e.clipboardData && e.clipboardData.getData('text')) || ''; if (!tx) return;
-    var form = el.closest('[data-section="tasks"]') || el.closest('#qaForm'); if (!form) return;
+    var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
     var u = P.cleanLink(tx); e.preventDefault();
     function set(f, v) { var x = form.querySelector('[data-f="' + f + '"]'); if (x && v) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
     if (u) { set('number', u); var rest = P.cleanText(tx.replace(u, '')).replace(/[\r\n,;|]+/g, ' ').replace(/\s+/g, ' ').trim(); var dl = form.querySelector('[data-f="deal"]'); if (dl && !dl.value && rest && rest.length < 60 && /[A-Za-z]/.test(rest)) set('deal', rest); }
@@ -271,7 +272,7 @@ function cpIco(l) {
 (function () {
   'use strict';
   if (window.__hubR33) return; window.__hubR33 = true;
-  function formOf(el) { return el.closest('[data-section="tasks"]') || el.closest('#qaForm'); }
+  function formOf(el) { return el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); }
   function setv(form, f, v) { var x = form.querySelector('[data-f="' + f + '"]'); if (x && v != null) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
   document.addEventListener('click', function (e) {
     var u = e.target.closest && e.target.closest('.dp-use'); if (u) {
@@ -332,7 +333,7 @@ function cpIco(l) {
   'use strict';
   if (window.__hubR34f) return; window.__hubR34f = true;
   function deals() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
-  function formOf(el) { return el.closest('[data-section="tasks"]') || el.closest('#qaForm'); }
+  function formOf(el) { return el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); }
   function setv(form, f, v) { var x = form.querySelector('[data-f="' + f + '"]'); if (x && v != null && v !== '') { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
   function fillFrom(form, d) { if (!d) return; var n = (d.links || [])[0]; if (n) setv(form, 'number', n); setv(form, 'deal', d.name); if (d.stage) { setv(form, 'stage', d.stage); var sx = form.querySelector('[data-f="stage"]'); if (sx && sx.value === d.stage) sx.setAttribute('data-auto', '1'); } if (d.email) { var ei = form.querySelector('[data-f="email"]'); if (!ei) { var eb = form.querySelector('.mail-btn'); if (eb) eb.click(); } setv(form, 'email', d.email); } }
   // ---- auto-complete (datalists) ----
@@ -358,8 +359,8 @@ function cpIco(l) {
     try {
       lists();
       var lm = sugMode() === 'list';
-      document.querySelectorAll('[data-section="tasks"] [data-f="deal"], #qaForm [data-f="deal"]').forEach(function (d) { if (lm) { if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
-      document.querySelectorAll('[data-section="tasks"] [data-f="number"], #qaForm [data-f="number"]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
+      document.querySelectorAll('[data-section="tasks"] [data-f="deal"], [data-section="calls"] [data-f="deal"], [data-section="whatsapp"] [data-f="deal"], [data-section="tickets"] [data-f="deal"], #qaForm [data-f="deal"]').forEach(function (d) { if (lm) { if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
+      document.querySelectorAll('[data-section="tasks"] [data-f="number"], [data-section="calls"] [data-f="number"], [data-section="whatsapp"] [data-f="number"], [data-section="tickets"] [data-f="number"], #qaForm [data-f="number"]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section="tasks"] .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc), #qaForm .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc)').forEach(function (row) {
         if (row.getAttribute('data-r34')) return; row.setAttribute('data-r34', '1');
         { var f0 = formOf(row); if (f0 && f0.querySelector('.qn-tpl')) return; }   // Round 37: one Templates row per form (it used to add a new one after every redraw, forever)

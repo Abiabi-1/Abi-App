@@ -20,16 +20,16 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
       ['calls', 'whatsapp', 'tickets'].forEach(sk => { const sec = blk.querySelector('.section[data-section="' + sk + '"]'); out[sk] = [...sec.querySelectorAll('[data-f]')].map(i => i.dataset.f).join(','); });
       return out;
     });
-    check(name + ': Calls and WhatsApp have no Deal / ticket name box any more; Tickets keeps its boxes', done.calls === 'hslink,dealname,reason' && done.whatsapp === 'hslink,dealname,inquiry' && /hslink,dealname,type,desc/.test(done.tickets), JSON.stringify(done));
+    check(name + ': Calls and WhatsApp have no Deal / ticket name box any more; Tickets keeps its boxes', /^number,deal,reason,stage/.test(done.calls) && /^number,deal,inquiry,stage/.test(done.whatsapp) && /^number,deal,type,desc,stage/.test(done.tickets), JSON.stringify(done));
     const add = (sk, vals) => p.evaluate(({ sk, vals }) => {
       const d = document.getElementById('fDay').contentDocument, blk = d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'), sec = blk.querySelector('.section[data-section="' + sk + '"]');
       Object.keys(vals).forEach(k => { sec.querySelector('[data-f="' + k + '"]').value = vals[k]; });
       sec.querySelector('[data-add]').click();
     }, { sk, vals });
     const link = 'https://app.hubspot.com/contacts/1/deal/77001';
-    await add('calls', { hslink: link, dealname: 'Trace Co', reason: 'asked about price' }); await p.waitForTimeout(300);
-    await add('whatsapp', { dealname: 'Trace Co', inquiry: 'sent menu' }); await p.waitForTimeout(300);
-    await add('tickets', { hslink: link, dealname: 'Trace Co', type: 'support', desc: 'printer offline' }); await p.waitForTimeout(300);
+    await add('calls', { number: link, deal: 'Trace Co', reason: 'asked about price' }); await p.waitForTimeout(300);
+    await add('whatsapp', { deal: 'Trace Co', inquiry: 'sent menu' }); await p.waitForTimeout(300);
+    await add('tickets', { number: link, deal: 'Trace Co', type: 'support', desc: 'printer offline' }); await p.waitForTimeout(300);
     await add('calls', { reason: 'plain call' }); await p.waitForTimeout(300);
     const st = await p.evaluate(() => { const days = JSON.parse(localStorage.getItem('dayEndReport_v6')).days; const o = { calls: [], whatsapp: [], tickets: [] }; Object.values(days).forEach(d => Object.values(d.hours || {}).forEach(h => ['calls', 'whatsapp', 'tickets'].forEach(sk => (h[sk] || []).forEach(e => { if (JSON.stringify(e).indexOf('Trace') >= 0 || JSON.stringify(e).indexOf('plain call') >= 0) o[sk].push(e); })))); return o; });
     const c0 = st.calls.find(e => typeof e === 'object'), c1 = st.calls.find(e => typeof e === 'string');
@@ -40,17 +40,17 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     check(name + ': entries show the deal name; those with a link show the ↗ button; the report line has the deal name', show.n >= 3 && show.link >= 2 && show.report, JSON.stringify(show));
     // edit loads everything back
     await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const e = [...d.querySelectorAll('.entry')].find(x => /asked about price/.test(x.textContent)); e.querySelector('[data-edit]').click(); }); await p.waitForTimeout(400);
-    const ed = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const sec = d.querySelector('.section.editing, .section[data-section="calls"] .entry.editing') ; const s = [...d.querySelectorAll('.section[data-section="calls"]')].find(x => x.querySelector('.entry.editing')); const g = k => s.querySelector('[data-f="' + k + '"]').value; return { link: g('hslink'), deal: g('dealname'), reason: g('reason') }; });
+    const ed = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const sec = d.querySelector('.section.editing, .section[data-section="calls"] .entry.editing') ; const s = [...d.querySelectorAll('.section[data-section="calls"]')].find(x => x.querySelector('.entry.editing')); const g = k => s.querySelector('[data-f="' + k + '"]').value; return { link: g('number'), deal: g('deal'), reason: g('reason') }; });
     check(name + ': Edit puts all three boxes back', ed.link === link && ed.deal === 'Trace Co' && ed.reason === 'asked about price', JSON.stringify(ed));
     await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const s = [...d.querySelectorAll('.section[data-section="calls"]')].find(x => x.querySelector('.entry.editing')); s.querySelector('[data-f="reason"]').value = 'edited reason'; s.querySelector('[data-add]').click(); }); await p.waitForTimeout(400);
     check(name + ': saving the edit updates the entry', await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('dayEndReport_v6'))).indexOf('edited reason') >= 0));
     // an old "Name: text" call (saved before this round) edits into Deal name + Reason
     await p.evaluate(() => { const w = document.getElementById('fDay').contentWindow, k = w.eval('state.date'), hk = Object.keys(w.eval('state.hours'))[0] || '09:00'; const slot = w.ensureHourSlot(hk); slot.calls.push('Old Co: old reason text'); w.saveState(); w.renderBlocks(); });
     await p.waitForTimeout(400);
-    const old = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const e = [...d.querySelectorAll('.entry')].find(x => /Old Co/.test(x.textContent)); if (!e) return null; e.querySelector('[data-edit]').click(); const s = [...d.querySelectorAll('.section[data-section="calls"]')].find(x => x.querySelector('.entry.editing')); return s ? { deal: s.querySelector('[data-f="dealname"]').value, reason: s.querySelector('[data-f="reason"]').value } : null; });
+    const old = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const e = [...d.querySelectorAll('.entry')].find(x => /Old Co/.test(x.textContent)); if (!e) return null; e.querySelector('[data-edit]').click(); const s = [...d.querySelectorAll('.section[data-section="calls"]')].find(x => x.querySelector('.entry.editing')); return s ? { deal: s.querySelector('[data-f="deal"]').value, reason: s.querySelector('[data-f="reason"]').value } : null; });
     check(name + ': editing an old "Name: text" call puts the name in Deal name and the text in Reason', old && old.deal === 'Old Co' && old.reason === 'old reason text', JSON.stringify(old));
     // privacy: a phone number in the link box is cut out
-    await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument, blk = d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'), sec = blk.querySelector('.section[data-section="whatsapp"]'); sec.querySelector('[data-f="hslink"]').value = '5551234567'; sec.querySelector('[data-f="dealname"]').value = 'Phone Co'; sec.querySelector('[data-f="inquiry"]').value = 'x'; sec.querySelector('[data-add]').click(); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument, blk = d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'), sec = blk.querySelector('.section[data-section="whatsapp"]'); sec.querySelector('[data-f="number"]').value = '5551234567'; sec.querySelector('[data-f="deal"]').value = 'Phone Co'; sec.querySelector('[data-f="inquiry"]').value = 'x'; sec.querySelector('[data-add]').click(); }); await p.waitForTimeout(400);
     check(name + ': a phone number typed in the link box is not stored', await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('dayEndReport_v6'))).indexOf('5551234567') < 0));
     // the deal record / call history see it
     await p.evaluate(() => window.hubCalls.bust && window.hubCalls.bust());
@@ -59,7 +59,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     // Quick Add
     await p.evaluate(() => window.hubOpenDayQA()); await p.waitForTimeout(1500);
     const qa = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const b = d.querySelector('#qaTypes [data-t="calls"], #qaPanel [data-type="calls"], #qaPanel [data-k="calls"]'); if (b) b.click(); const f = d.getElementById('qaForm'); return f ? [...f.querySelectorAll('[data-f]')].map(i => i.dataset.f).join(',') : null; }); 
-    check(name + ': Quick Add (Calls) has the new boxes too', !!qa && /hslink,dealname/.test(qa), qa);
+    check(name + ': Quick Add (Calls) has the new boxes too', !!qa && /^number,deal/.test(qa), qa);
     check(name + ': no page errors', !p.__e.length, p.__e.join(' | '));
     await ctx.close();
   }

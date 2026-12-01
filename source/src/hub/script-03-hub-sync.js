@@ -22,12 +22,14 @@ function readDays() {
 function writeDays(d) { lsSet(DAYS_KEY, JSON.stringify({ v: 6, days: d })); }
 function readDeals() { try { var a = JSON.parse(lsGet(DEALS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function writeDeals(a) { lsSet(DEALS_KEY, JSON.stringify(a)); }
-function isWon(t) { var l = String(t.stage || '').toLowerCase().replace(/[^a-z]/g, ''); return l === 'closedwonall' || l === 'closedwon' || l === 'won'; }
+function isWon(t) { if (t && t.aw) return false; var l = String(t.stage || '').toLowerCase().replace(/[^a-z]/g, ''); return l === 'closedwonall' || l === 'closedwon' || l === 'won'; }
 function eachTask(days, fn) {
   Object.keys(days).sort().forEach(function (k) {
     var hs = (days[k] && days[k].hours) || {};
     Object.keys(hs).sort().forEach(function (hk) {
       ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i); });
+      // Round 111: a call / WhatsApp / ticket entry that carries a deal stage counts like a task (deal stage, lost, Won Deals tracker)
+      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i); }); });
     });
   });
 }
@@ -166,7 +168,7 @@ function syncFromTracker() {
   Object.keys(days).forEach(function (k) {
     var hs = days[k].hours || {};
     Object.keys(hs).forEach(function (hk) {
-      if (Array.isArray(hs[hk].tasks)) hs[hk].tasks = hs[hk].tasks.filter(function (t) { return !(t && typeof t === 'object' && isWon(t) && t.id && !seen[t.id] && !keepRep[t.id]); });
+      ['tasks', 'calls', 'whatsapp', 'tickets'].forEach(function (sk) { if (Array.isArray(hs[hk][sk])) hs[hk][sk] = hs[hk][sk].filter(function (t) { return !(t && typeof t === 'object' && isWon(t) && t.id && !seen[t.id] && !keepRep[t.id]); }); });
     });
   });
   writeDays(days); writeDeals(deriveDeals(days));

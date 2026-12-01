@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="ddfaaee1af83">
+<meta name="app-build" content="ac92ca7c6cdd">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1804,12 +1804,14 @@ function readDays() {
 function writeDays(d) { lsSet(DAYS_KEY, JSON.stringify({ v: 6, days: d })); }
 function readDeals() { try { var a = JSON.parse(lsGet(DEALS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function writeDeals(a) { lsSet(DEALS_KEY, JSON.stringify(a)); }
-function isWon(t) { var l = String(t.stage || '').toLowerCase().replace(/[^a-z]/g, ''); return l === 'closedwonall' || l === 'closedwon' || l === 'won'; }
+function isWon(t) { if (t && t.aw) return false; var l = String(t.stage || '').toLowerCase().replace(/[^a-z]/g, ''); return l === 'closedwonall' || l === 'closedwon' || l === 'won'; }
 function eachTask(days, fn) {
   Object.keys(days).sort().forEach(function (k) {
     var hs = (days[k] && days[k].hours) || {};
     Object.keys(hs).sort().forEach(function (hk) {
       ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i); });
+      // Round 111: a call / WhatsApp / ticket entry that carries a deal stage counts like a task (deal stage, lost, Won Deals tracker)
+      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i); }); });
     });
   });
 }
@@ -1948,7 +1950,7 @@ function syncFromTracker() {
   Object.keys(days).forEach(function (k) {
     var hs = days[k].hours || {};
     Object.keys(hs).forEach(function (hk) {
-      if (Array.isArray(hs[hk].tasks)) hs[hk].tasks = hs[hk].tasks.filter(function (t) { return !(t && typeof t === 'object' && isWon(t) && t.id && !seen[t.id] && !keepRep[t.id]); });
+      ['tasks', 'calls', 'whatsapp', 'tickets'].forEach(function (sk) { if (Array.isArray(hs[hk][sk])) hs[hk][sk] = hs[hk][sk].filter(function (t) { return !(t && typeof t === 'object' && isWon(t) && t.id && !seen[t.id] && !keepRep[t.id]); }); });
     });
   });
   writeDays(days); writeDeals(deriveDeals(days));
@@ -4153,6 +4155,9 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
+// Round 111: Calls, WhatsApp and Tickets work like Tasks for the deal part: HubSpot link, deal name, stage (+ plan / price), and &quot;already in Closed Won All&quot;
+const TASKLIKE = ['tasks', 'calls', 'whatsapp', 'tickets'];
+const isTL = k =&gt; TASKLIKE.indexOf(k) &gt;= 0;
 const SECTION_DEFS = [
   {
     key: 'tasks', label: 'Tasks Completed', sub: 'HubSpot link + Deal + Notes',
@@ -4172,8 +4177,8 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z&quot;/&gt;&lt;/svg&gt;',
     color: 'blue',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'reason', placeholder: 'Reason' },
     ],
     join: ({ number, reason }) =&gt; (number || '') + (reason ? (number ? ': ' : '') + reason : ''),
@@ -4185,8 +4190,8 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M7.9 20A9 9 0 1 0 4 16.1L2 22Z&quot;/&gt;&lt;/svg&gt;',
     color: 'amber',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'inquiry', placeholder: 'Inquiry' },
     ],
     join: ({ sender, inquiry }) =&gt; (sender || '') + (inquiry ? (sender ? ': ' : '') + inquiry : ''),
@@ -4198,8 +4203,8 @@ const SECTION_DEFS = [
     icon: '&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z&quot;/&gt;&lt;path d=&quot;M13 5v2&quot;/&gt;&lt;path d=&quot;M13 17v2&quot;/&gt;&lt;path d=&quot;M13 11v2&quot;/&gt;&lt;/svg&gt;',
     color: 'purple',
     fields: [
-      { name: 'hslink', placeholder: 'HubSpot deal link' },
-      { name: 'dealname', placeholder: 'Deal name' },
+      { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'deal', placeholder: 'Deal name' },
       { name: 'type', placeholder: 'Type (e.g. SUPPORT)' },
       { name: 'desc', placeholder: 'Description' },
     ],
@@ -4281,8 +4286,8 @@ function privClean(sk, values) {   // cleans the typed values in place; returns 
   const p = PV(); if (!p || !privBlock()) return false; let removed = false;
   Object.keys(values).forEach(k =&gt; {
     const v = values[k]; if (typeof v !== 'string' || !v) return;
-    if ((k === 'number' &amp;&amp; sk === 'tasks') || k === 'hslink') { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
-    if (/^(price|mvr|regs|stage|plan|billing|pricing)$/.test(k)) return;
+    if (k === 'number' &amp;&amp; isTL(sk)) { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
+    if (/^(price|mvr|regs|stage|plan|billing|pricing|aw)$/.test(k)) return;
     const r = p.stripText(v); if (r.n) { removed = true; values[k] = r.s; }
   });
   return removed;
@@ -4296,20 +4301,16 @@ document.addEventListener('click', ev =&gt; {
 });
 document.addEventListener('change', ev =&gt; {
   const t = ev.target; if (!t || !t.matches || !t.matches('[data-f=&quot;number&quot;]') || !privBlock()) return;
-  const sec = t.closest('[data-section]'); if (!sec || sec.getAttribute('data-section') !== 'tasks') return;
+  const sec = t.closest('[data-section]'); if (!sec || !isTL(sec.getAttribute('data-section'))) return;
   if (t.value &amp;&amp; PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
-}, true);
-document.addEventListener('change', ev =&gt; {   // Round 109: the HubSpot link box of Calls / WhatsApp / Tickets keeps only a link, like Tasks
-  const t = ev.target; if (!t || !t.matches || !t.matches('[data-f=&quot;hslink&quot;]') || !privBlock() || !PV()) return;
-  if (t.value) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing &amp;&amp; editing.hk === hourKey &amp;&amp; editing.sk === def.key);
   const inputs = def.fields.map(f =&gt;
-    '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot;' + (f.name === 'dealname' ? ' list=&quot;dpNames&quot;' : '') + '&gt;'
+    '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot;&gt;'
   );
-  if (def.key === 'tasks') inputs[0] += OPEN_LINK_BTN;
+  if (isTL(def.key)) inputs[0] += OPEN_LINK_BTN;
   const entriesHtml = slot[def.key].map((e, i) =&gt; {
     const isNew = lastAddedEntry &amp;&amp; lastAddedEntry.hk === hourKey &amp;&amp; lastAddedEntry.sk === def.key &amp;&amp; i === slot[def.key].length - 1;
     return '&lt;div class=&quot;entry' + (isNew ? ' pop' : '') + (editingHere &amp;&amp; editing.i === i ? ' editing' : '') + '&quot;&gt;' +
@@ -4331,7 +4332,7 @@ function buildSection(hourKey, def) {
       '&lt;div class=&quot;section-count' + (changed ? ' pulse' : '') + '&quot;&gt;' + cur + '&lt;/div&gt;' +
     '&lt;/div&gt;' +
     '&lt;div class=&quot;input-row&quot;&gt;' + inputs.join('') + '&lt;button class=&quot;btn-add&quot; data-add&gt;' + (editingHere ? 'Save changes' : '+ Add') + '&lt;/button&gt;' + (editingHere ? '&lt;button class=&quot;btn&quot; data-cancel&gt;Cancel&lt;/button&gt;' : '') + '&lt;/div&gt;' +
-    (def.key === 'tasks' ? stageRowHtml() : '') +
+    (isTL(def.key) ? stageRowHtml() : '') +
     '&lt;div class=&quot;entries&quot;&gt;' + entriesHtml + '&lt;/div&gt;&lt;/div&gt;';
 }
 
@@ -4481,18 +4482,18 @@ function editFields(sk, e) {
   const split = t =&gt; { const i = t.indexOf(': '); return i &lt; 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 2)]; };
   if (sk === 'tasks') {
     if (typeof e === 'string') { const p = split(e); return { number: p[0], deal: p[1], notes: '', stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', pricing: '' }; }
-    const f = { number: e.number || '', deal: e.deal || '', notes: e.notes || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: inferPricing(e) };
+    const f = { aw: e.aw ? '1' : '', number: e.number || '', deal: e.deal || '', notes: e.notes || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: inferPricing(e) };
     phonesOf(e).forEach((p, i) =&gt; { f['phone' + (i + 1)] = p; });
     return f;
   }
   if (typeof e === 'object' &amp;&amp; e &amp;&amp; e.f) {   // Round 109: entry with a deal name / link
-    const x = { hslink: e.number || '', dealname: e.deal || '' };
-    if (sk === 'calls') { x.reason = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    const x = { number: e.number || '', deal: e.deal || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: e.pricing || '', aw: e.aw ? '1' : '' };
+    if (sk === 'calls') { x.reason = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
     return x;
   }
   const t = entryText(sk, e);
-  if (sk === 'calls') { const i = t.indexOf(': '); return i &lt; 0 ? { reason: t } : { dealname: t.slice(0, i), reason: t.slice(i + 2) }; }   // Round 110: an old &quot;Name: text&quot; entry keeps its name in Deal name
-  if (sk === 'whatsapp') { const i = t.indexOf(': '); return i &lt; 0 ? { inquiry: t } : { dealname: t.slice(0, i), inquiry: t.slice(i + 2) }; }
+  if (sk === 'calls') { const i = t.indexOf(': '); return i &lt; 0 ? { reason: t } : { deal: t.slice(0, i), reason: t.slice(i + 2) }; }   // Round 110: an old &quot;Name: text&quot; entry keeps its name in Deal name
+  if (sk === 'whatsapp') { const i = t.indexOf(': '); return i &lt; 0 ? { inquiry: t } : { deal: t.slice(0, i), inquiry: t.slice(i + 2) }; }
   if (sk === 'tickets') { const sp = splitTicket(t); return sp ? { type: sp.type, desc: sp.desc } : { type: '', desc: t }; }
   return { note: t };
 }
@@ -4536,12 +4537,12 @@ function addEntry(btn) {
   if (cutOut) toast('Phone numbers &amp; emails aren’t stored – they were left out');
   if (!Object.values(values).some(v =&gt; v)) return;
   if (sk === 'tasks' &amp;&amp; !values.deal &amp;&amp; !values.number &amp;&amp; !values.notes) { toast('Add a deal name or the HubSpot link'); return; }
-  if (sk === 'calls' &amp;&amp; !values.number &amp;&amp; !values.reason &amp;&amp; !values.dealname &amp;&amp; !values.hslink) { toast('Add a deal / ticket name or a reason'); return; }
-  if (sk === 'whatsapp' &amp;&amp; !values.sender &amp;&amp; !values.inquiry &amp;&amp; !values.dealname &amp;&amp; !values.hslink) { toast('Add a deal / ticket name or the inquiry'); return; }
+  if (sk === 'calls' &amp;&amp; !values.number &amp;&amp; !values.reason &amp;&amp; !values.deal &amp;&amp; !values.stage) { toast('Add a deal / ticket name or a reason'); return; }
+  if (sk === 'whatsapp' &amp;&amp; !values.inquiry &amp;&amp; !values.number &amp;&amp; !values.deal &amp;&amp; !values.stage) { toast('Add a deal / ticket name or the inquiry'); return; }
   const missing = (def.required || []).filter(r =&gt; !values[r]);
   if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
-  if (sk === 'tasks' &amp;&amp; values.price &amp;&amp; isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
-  if (sk === 'tasks' &amp;&amp; values.mvr &amp;&amp; isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
+  if (isTL(sk) &amp;&amp; values.price &amp;&amp; isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
+  if (isTL(sk) &amp;&amp; values.mvr &amp;&amp; isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
   const entry = def.make ? def.make(values) : def.join(values);
   if (!entry) return;
   const arr = ensureHourSlot(hk)[sk];
@@ -4561,7 +4562,7 @@ function addEntry(btn) {
   saveState();
   renderBlocks();
   renderReport();
-  if (sk === 'tasks') hubTaskSaved(entry);
+  if (sk === 'tasks' || (isTL(sk) &amp;&amp; entry &amp;&amp; typeof entry === 'object' &amp;&amp; entry.stage)) hubTaskSaved(entry);
   const block = document.querySelector('.hour-block[data-hk=&quot;' + hk + '&quot;]');
   if (block) block.classList.add('open');
 }
@@ -4879,16 +4880,30 @@ function makeTask(v) {
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' &amp;&amp; (e.price || e.mvr)) e.pricing = 'custom';
+    if (v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker
   }
   return e;
 }
 // Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
+function stageFields(v, e) {   // stage, plan, price ... and the &quot;already in Closed Won All&quot; flag (same rules as a task)
+  e.stage = v.stage || '';
+  if (e.stage === WON) {
+    e.plan = v.plan || '';
+    if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) &amp;&amp; parseInt(v.regs, 10) &gt; 0) e.regs = String(parseInt(v.regs, 10)); }
+    e.price = v.price || '';
+    if (v.mvr) e.mvr = v.mvr;
+    if (v.pricing === 'custom' &amp;&amp; (e.price || e.mvr)) e.pricing = 'custom';
+    if (v.aw) e.aw = 1;
+  }
+  return e;
+}
 function makeSupport(sk, v, a, b) {
   const def = SECTION_DEFS.find(d =&gt; d.key === sk), text = def.join(sk === 'calls' ? { number: a, reason: b } : sk === 'whatsapp' ? { sender: a, inquiry: b } : { type: a, desc: b });
-  const deal = (v.dealname || '').trim(), link = (v.hslink || '').trim();
-  if (!deal &amp;&amp; !link) return text;
+  const deal = (v.deal || '').trim(), link = (v.number || '').trim(), stage = (v.stage || '').trim();
+  if (!deal &amp;&amp; !link &amp;&amp; !stage) return text;
   const e = { deal: deal, number: link, notes: text, text: text, f: { a: a || '', b: b || '' } };
   if (sk === 'calls') e.reason = b || '';
+  if (stage) stageFields(v, e);
   return e;
 }
 function entryText(sk, e) {
@@ -4898,7 +4913,7 @@ function entryText(sk, e) {
 }
 function entryTags(sk, e) {
   const t = [];
-  if (sk !== 'tasks' || typeof e === 'string') return t;
+  if (typeof e === 'string' || !(sk === 'tasks' || (isTL(sk) &amp;&amp; e &amp;&amp; e.stage))) return t;
   if (e.stage) t.push({ t: e.stage, c: stageTone(e.stage) });
   if (e.plan) t.push({ t: planLabel(e), c: 'purple' });
   if (e.price) t.push({ t: 'Price ' + priceText(e), c: 'amber' });
@@ -4907,16 +4922,17 @@ function entryTags(sk, e) {
 }
 function reportEntry(sk, e) {
   let s = entryText(sk, e);
-  if (sk === 'tasks' &amp;&amp; typeof e !== 'string') {
+  if (typeof e !== 'string' &amp;&amp; (sk === 'tasks' || (isTL(sk) &amp;&amp; e &amp;&amp; e.stage))) {
     const parts = [];
     if (e.stage) parts.push('Stage: ' + e.stage);
     if (e.plan) parts.push('Plan: ' + planLabel(e));
     if (e.price) parts.push('Price: ' + priceText(e));
     if (regsOf(e)) parts.push('Registers: +' + regsOf(e));
+    if (e.aw) parts.push('Already in Closed Won All');
     try { if (e.number &amp;&amp; PV() &amp;&amp; PV().cfg().linkInReport) parts.push('Link: ' + e.number); } catch (x) {}
     if (parts.length) s += ' | ' + parts.join(' | ');
   }
-  if ((sk === 'calls' || sk === 'whatsapp' || sk === 'tickets') &amp;&amp; e &amp;&amp; typeof e === 'object' &amp;&amp; e.number) { try { if (PV() &amp;&amp; PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
+  if (sk !== 'tasks' &amp;&amp; isTL(sk) &amp;&amp; e &amp;&amp; typeof e === 'object' &amp;&amp; e.number) { try { if (PV() &amp;&amp; PV().cfg().linkInReport) s += ' | Link: ' + e.number; } catch (x) {} }
   return s;
 }
 function entryHtml(sk, e, at) {
@@ -4935,6 +4951,7 @@ function stageRowHtml() {
     '&lt;select data-f=&quot;pricing&quot; class=&quot;hide&quot;&gt;&lt;option value=&quot;&quot;&gt;Standard price&lt;/option&gt;&lt;option value=&quot;custom&quot;&gt;Custom price&lt;/option&gt;&lt;/select&gt;' +
     '&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; data-f=&quot;price&quot; class=&quot;hide&quot; placeholder=&quot;Price (USD)&quot;&gt;' +
     '&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; data-f=&quot;mvr&quot; class=&quot;hide&quot; placeholder=&quot;Price (MVR)&quot;&gt;' +
+    '&lt;div class=&quot;aw-wrap hide&quot; data-aw-wrap&gt;&lt;button type=&quot;button&quot; class=&quot;aw-btn&quot; data-aw aria-pressed=&quot;false&quot;&gt;☐ Already in Closed Won All – keep it out of the Won Deals tracker&lt;/button&gt;&lt;input type=&quot;hidden&quot; data-f=&quot;aw&quot; value=&quot;&quot;&gt;&lt;/div&gt;' +
     '&lt;div class=&quot;regs hide&quot; data-regs&gt;&lt;button type=&quot;button&quot; data-reg=&quot;-1&quot; aria-label=&quot;Fewer registers&quot;&gt;▼&lt;/button&gt;&lt;b data-regs-val&gt;0&lt;/b&gt;&lt;button type=&quot;button&quot; data-reg=&quot;1&quot; aria-label=&quot;More registers&quot;&gt;▲&lt;/button&gt;&lt;small&gt;Professional only · extra registers $20 / 300 MVR per month each (×6 biannual, ×12 annual)&lt;/small&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; data-f=&quot;regs&quot; value=&quot;&quot;&gt;' +
     '&lt;/div&gt;';
 }
@@ -4943,6 +4960,7 @@ function syncStageRow(sec, trigger) {
   const g = n =&gt; sec.querySelector('[data-f=&quot;' + n + '&quot;]');
   if (!g('stage')) return;
   const won = g('stage').value === WON;
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.classList.toggle('on', on); ab.textContent = (on ? '☑' : '☐') + ' Already in Closed Won All – keep it out of the Won Deals tracker'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);
@@ -4957,7 +4975,7 @@ function syncStageRow(sec, trigger) {
   rg.querySelector('[data-regs-val]').textContent = g('regs').value || '0';
   if (won) pricingSync(deAcc(sec), trigger);
 }
-function syncStageRows() { document.querySelectorAll('#blocks .section[data-section=&quot;tasks&quot;]').forEach(syncStageRow); }
+function syncStageRows() { document.querySelectorAll('#blocks .section').forEach(sec =&gt; { if (isTL(sec.dataset.section)) syncStageRow(sec); }); }
 $('blocks').addEventListener('change', e =&gt; {
   const t = e.target;
   if (t &amp;&amp; t.matches &amp;&amp; t.matches('[data-f=&quot;stage&quot;],[data-f=&quot;plan&quot;],[data-f=&quot;billing&quot;],[data-f=&quot;pricing&quot;]')) syncStageRow(t.closest('.section'), t.dataset.f === 'stage' ? 'plan' : t.dataset.f);
@@ -4966,6 +4984,10 @@ $('blocks').addEventListener('input', e =&gt; {
   const t = e.target;
   if (t &amp;&amp; t.matches &amp;&amp; t.matches('[data-f=&quot;price&quot;],[data-f=&quot;mvr&quot;]')) syncStageRow(t.closest('.section'), t.dataset.f);
 });
+document.addEventListener('click', e =&gt; {   // Round 111: the &quot;already in Closed Won All&quot; button (Day End blocks and Quick Add)
+  const b = e.target.closest &amp;&amp; e.target.closest('[data-aw]'); if (!b) return;
+  const sec = b.closest('.section') || b.closest('#qaForm'); if (!sec) return; const h = sec.querySelector('[data-f=&quot;aw&quot;]'); h.value = h.value ? '' : '1'; syncStageRow(sec);
+}, true);
 $('blocks').addEventListener('click', e =&gt; {
   const t = e.target.closest &amp;&amp; e.target.closest('[data-reg],[data-addphone],[data-rmphone]'); if (!t) return;
   const sec = t.closest('.section'); if (!sec) return;
@@ -5990,13 +6012,13 @@ window.__hubRemoveTask = function (ref) {
   function buildForm(key) {
     var def = defOf(key), h = '&lt;div class=&quot;input-row&quot;&gt;';
     def.fields.forEach(function (f, i) {
-      var inp = '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot; autocomplete=&quot;off&quot;' + (f.name === 'dealname' ? ' list=&quot;dpNames&quot;' : '') + '&gt;';
-      h += (key === 'tasks' &amp;&amp; i === 0)
+      var inp = '&lt;input type=&quot;text&quot; data-f=&quot;' + f.name + '&quot; placeholder=&quot;' + f.placeholder + '&quot; autocomplete=&quot;off&quot;&gt;';
+      h += (isTL(key) &amp;&amp; i === 0)
         ? '&lt;div class=&quot;qa-inline&quot;&gt;' + inp + OPEN_LINK_BTN + '&lt;/div&gt;'
         : inp;
     });
     h += '&lt;/div&gt;';
-    if (key === 'tasks') h += stageRowHtml();
+    if (isTL(key)) h += stageRowHtml();
     form.setAttribute('data-section', key);
     form.innerHTML = h;
   }
@@ -6019,7 +6041,7 @@ window.__hubRemoveTask = function (ref) {
     });
     // Round 36: fields added a moment later by other add-ons (the email box) get their saved text back too
     if (Object.keys(late).length) setTimeout(function () { Object.keys(late).forEach(function (k) { var i2 = form.querySelector('[data-f=&quot;' + k + '&quot;]'); if (i2 &amp;&amp; !i2.value) { i2.value = late[k]; try { i2.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} } }); }, 0);
-    if (selType === 'tasks') syncStageRow(form);
+    if (isTL(selType)) syncStageRow(form);
   }
   // Round 49: on a phone, picking an hour / day / type must not pop the keyboard (it made the panel jump around), so only desktops auto-focus
   function focusFirst() { try { if ((window.matchMedia &amp;&amp; (matchMedia('(pointer:coarse)').matches || matchMedia('(max-width:820px)').matches))) return; } catch (e) {} var i = form.querySelector('input[data-f]'); if (i) i.focus({ preventScroll: true }); }
@@ -6038,8 +6060,8 @@ window.__hubRemoveTask = function (ref) {
     if (!Object.keys(values).some(function (k) { return values[k]; })) { toast('Nothing to add yet'); focusFirst(); return; }
     var missing = (def.required || []).filter(function (r) { return !values[r]; });
     if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
-    if (selType === 'tasks' &amp;&amp; values.price &amp;&amp; isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
-    if (selType === 'tasks' &amp;&amp; values.mvr &amp;&amp; isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
+    if (isTL(selType) &amp;&amp; values.price &amp;&amp; isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
+    if (isTL(selType) &amp;&amp; values.mvr &amp;&amp; isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
     var entry = def.make ? def.make(values) : def.join(values);
     if (!entry) return;
     var hk = selHk;
@@ -7348,7 +7370,7 @@ function cpIco(l) {
   }
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f=&quot;number&quot;],[data-f=&quot;deal&quot;],[data-f=&quot;email&quot;]')) return;
-    var form = el.closest('[data-section=&quot;tasks&quot;]') || el.closest('#qaForm'); clearTimeout(T); T = setTimeout(function () { run(form); }, 250);
+    var form = el.closest('[data-section=&quot;tasks&quot;],[data-section=&quot;calls&quot;],[data-section=&quot;whatsapp&quot;],[data-section=&quot;tickets&quot;]') || el.closest('#qaForm'); clearTimeout(T); T = setTimeout(function () { run(form); }, 250);
   }, true);
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f=&quot;stage&quot;]') || !e.isTrusted) return;
@@ -7365,7 +7387,7 @@ function cpIco(l) {
   function list() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
   var T = null;
   function dup(el) {
-    var form = el.closest('[data-section=&quot;tasks&quot;]') || el.closest('#qaForm'); if (!form) return;
+    var form = el.closest('[data-section=&quot;tasks&quot;],[data-section=&quot;calls&quot;],[data-section=&quot;whatsapp&quot;],[data-section=&quot;tickets&quot;]') || el.closest('#qaForm'); if (!form) return;
     var lk = String((form.querySelector('[data-f=&quot;number&quot;]') || {}).value || '').trim().toLowerCase(), nm = String((form.querySelector('[data-f=&quot;deal&quot;]') || {}).value || '').trim().toLowerCase();   // Round 47: matched by HubSpot link or deal name (no phone numbers / e-mails)
     var hit = null; if (lk || nm.length &gt;= 3) list().forEach(function (d) { if (hit) return; if ((lk &amp;&amp; (d.links || []).some(function (x) { return String(x).toLowerCase() === lk || (window.hubLink &amp;&amp; window.hubLink.same(x, lk)); })) || (nm.length &gt;= 3 &amp;&amp; String(d.name || '').trim().toLowerCase() === nm)) hit = d; });
     var h = form.querySelector('.dp-hint'), host = (form.querySelector('[data-f=&quot;number&quot;]') || el);
@@ -7373,6 +7395,7 @@ function cpIco(l) {
     // Round 49: a known deal fills its HubSpot link and deal stage by itself (only into empty boxes)
     try { window.__dpFilling = 1; var lk0 = (hit.links || [])[0], nb = form.querySelector('[data-f=&quot;number&quot;]'), sb = form.querySelector('[data-f=&quot;stage&quot;]');
       if (lk0 &amp;&amp; nb &amp;&amp; !nb.value) { nb.value = lk0; nb.dispatchEvent(new Event('input', { bubbles: true })); }
+      var db0 = form.querySelector('[data-f=&quot;deal&quot;]'); if (hit.name &amp;&amp; db0 &amp;&amp; !db0.value) { db0.value = hit.name; db0.dispatchEvent(new Event('input', { bubbles: true })); }   // Round 111: link -&gt; deal name too
       if (hit.stage &amp;&amp; sb &amp;&amp; !sb.value) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.setAttribute('data-auto', '1'); sb.dispatchEvent(new Event('change', { bubbles: true })); } }
     } catch (x) {} finally { window.__dpFilling = 0; }
     if (!h) { h = document.createElement('div'); h.className = 'dp-hint'; host.insertAdjacentElement('afterend', h); }
@@ -7406,7 +7429,7 @@ function cpIco(l) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f=&quot;number&quot;]')) return;
     var P = window.hubPrivacy || (window.parent &amp;&amp; window.parent.hubPrivacy); if (!P) return;
     var tx = (e.clipboardData &amp;&amp; e.clipboardData.getData('text')) || ''; if (!tx) return;
-    var form = el.closest('[data-section=&quot;tasks&quot;]') || el.closest('#qaForm'); if (!form) return;
+    var form = el.closest('[data-section=&quot;tasks&quot;],[data-section=&quot;calls&quot;],[data-section=&quot;whatsapp&quot;],[data-section=&quot;tickets&quot;]') || el.closest('#qaForm'); if (!form) return;
     var u = P.cleanLink(tx); e.preventDefault();
     function set(f, v) { var x = form.querySelector('[data-f=&quot;' + f + '&quot;]'); if (x &amp;&amp; v) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
     if (u) { set('number', u); var rest = P.cleanText(tx.replace(u, '')).replace(/[\r\n,;|]+/g, ' ').replace(/\s+/g, ' ').trim(); var dl = form.querySelector('[data-f=&quot;deal&quot;]'); if (dl &amp;&amp; !dl.value &amp;&amp; rest &amp;&amp; rest.length &lt; 60 &amp;&amp; /[A-Za-z]/.test(rest)) set('deal', rest); }
@@ -7426,7 +7449,7 @@ function cpIco(l) {
 (function () {
   'use strict';
   if (window.__hubR33) return; window.__hubR33 = true;
-  function formOf(el) { return el.closest('[data-section=&quot;tasks&quot;]') || el.closest('#qaForm'); }
+  function formOf(el) { return el.closest('[data-section=&quot;tasks&quot;],[data-section=&quot;calls&quot;],[data-section=&quot;whatsapp&quot;],[data-section=&quot;tickets&quot;]') || el.closest('#qaForm'); }
   function setv(form, f, v) { var x = form.querySelector('[data-f=&quot;' + f + '&quot;]'); if (x &amp;&amp; v != null) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
   document.addEventListener('click', function (e) {
     var u = e.target.closest &amp;&amp; e.target.closest('.dp-use'); if (u) {
@@ -7487,7 +7510,7 @@ function cpIco(l) {
   'use strict';
   if (window.__hubR34f) return; window.__hubR34f = true;
   function deals() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
-  function formOf(el) { return el.closest('[data-section=&quot;tasks&quot;]') || el.closest('#qaForm'); }
+  function formOf(el) { return el.closest('[data-section=&quot;tasks&quot;],[data-section=&quot;calls&quot;],[data-section=&quot;whatsapp&quot;],[data-section=&quot;tickets&quot;]') || el.closest('#qaForm'); }
   function setv(form, f, v) { var x = form.querySelector('[data-f=&quot;' + f + '&quot;]'); if (x &amp;&amp; v != null &amp;&amp; v !== '') { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
   function fillFrom(form, d) { if (!d) return; var n = (d.links || [])[0]; if (n) setv(form, 'number', n); setv(form, 'deal', d.name); if (d.stage) { setv(form, 'stage', d.stage); var sx = form.querySelector('[data-f=&quot;stage&quot;]'); if (sx &amp;&amp; sx.value === d.stage) sx.setAttribute('data-auto', '1'); } if (d.email) { var ei = form.querySelector('[data-f=&quot;email&quot;]'); if (!ei) { var eb = form.querySelector('.mail-btn'); if (eb) eb.click(); } setv(form, 'email', d.email); } }
   // ---- auto-complete (datalists) ----
@@ -7513,8 +7536,8 @@ function cpIco(l) {
     try {
       lists();
       var lm = sugMode() === 'list';
-      document.querySelectorAll('[data-section=&quot;tasks&quot;] [data-f=&quot;deal&quot;], #qaForm [data-f=&quot;deal&quot;]').forEach(function (d) { if (lm) { if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
-      document.querySelectorAll('[data-section=&quot;tasks&quot;] [data-f=&quot;number&quot;], #qaForm [data-f=&quot;number&quot;]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
+      document.querySelectorAll('[data-section=&quot;tasks&quot;] [data-f=&quot;deal&quot;], [data-section=&quot;calls&quot;] [data-f=&quot;deal&quot;], [data-section=&quot;whatsapp&quot;] [data-f=&quot;deal&quot;], [data-section=&quot;tickets&quot;] [data-f=&quot;deal&quot;], #qaForm [data-f=&quot;deal&quot;]').forEach(function (d) { if (lm) { if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
+      document.querySelectorAll('[data-section=&quot;tasks&quot;] [data-f=&quot;number&quot;], [data-section=&quot;calls&quot;] [data-f=&quot;number&quot;], [data-section=&quot;whatsapp&quot;] [data-f=&quot;number&quot;], [data-section=&quot;tickets&quot;] [data-f=&quot;number&quot;], #qaForm [data-f=&quot;number&quot;]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section=&quot;tasks&quot;] .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc), #qaForm .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc)').forEach(function (row) {
         if (row.getAttribute('data-r34')) return; row.setAttribute('data-r34', '1');
         { var f0 = formOf(row); if (f0 &amp;&amp; f0.querySelector('.qn-tpl')) return; }   // Round 37: one Templates row per form (it used to add a new one after every redraw, forever)
@@ -27481,7 +27504,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.open
       if (on() || !window.hubDeals || !window.hubDeals.appStage) return;
       var f = $('fDay'), w = f && f.contentWindow; if (!w || !w.__hubRemoveTask) return; var days = w.eval('typeof days!=="undefined"?days:null'); if (!days) return;
       var hit = [];
-      Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '' }); }); }); });
+      Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t, ti) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '', i: ti }); }); }); });
       if (!hit.length) return;
       try { window.hubSafety && window.hubSafety.guard('Clean-up of app lines in Day End'); } catch (e) {}
       var gone = []; try { gone = JSON.parse(localStorage.getItem('hub_r103_removed') || '[]'); } catch (e) {}
@@ -27491,7 +27514,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.open
       var L = window.hubDeals.deals().list, n = 0;
       hit.sort(function (a, b) { return (a.day + a.hk) < (b.day + b.hk) ? -1 : 1; }).forEach(function (h) {
         var nm = String(h.entry.deal || '').trim().toLowerCase(), num = String(h.entry.number || ''), c = L.filter(function (d) { return String(d.name || '').trim().toLowerCase() === nm; }), d = c.filter(function (x) { return digits(num) && (x.numbers || []).some(function (z) { return digits(z) === digits(num); }); })[0] || c[0];
-        if (!d) return; var ts = h.entry.at || Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now();
+        if (!d) return; var ts = h.entry.at || ((Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now()) + (h.i || 0));   // same order as the removed line had among that hour's entries
         if (/^https?:\/\//i.test(num) && !h.stage) window.hubDeals.appLink(d.key, num, true); else if (h.stage) window.hubDeals.appStage(d.key, h.stage, ts, true); n++;
       });
       try { window.hubLib.toast('Moved ' + hit.length + ' app change' + (hit.length > 1 ? 's' : '') + ' out of Day End (stages and links kept)'); } catch (e) {}

@@ -663,3 +663,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 110 – Deal / ticket name box removed from Calls and WhatsApp
 - Calls: HubSpot link · Deal name · Reason. WhatsApp: HubSpot link · Deal name · Inquiry. Tickets unchanged. Old entries edit into the new boxes. Test `r109.test`.
+
+## Round 111 – Calls / WhatsApp / Tickets like Tasks
+- Link ↔ deal-name recognising and "Use last details" in Calls, WhatsApp, Tickets; stage row (stage, plan, price) on them; stage from them updates the deal, Lost list and Won Deals tracker like a task; "Already in Closed Won All" button (also on Tasks) keeps an entry out of the Won Deals tracker. Test `r111.test`.

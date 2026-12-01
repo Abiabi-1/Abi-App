@@ -18,7 +18,7 @@
       if (on() || !window.hubDeals || !window.hubDeals.appStage) return;
       var f = $('fDay'), w = f && f.contentWindow; if (!w || !w.__hubRemoveTask) return; var days = w.eval('typeof days!=="undefined"?days:null'); if (!days) return;
       var hit = [];
-      Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '' }); }); }); });
+      Object.keys(days).forEach(function (k) { var hrs = (days[k] || {}).hours || {}; Object.keys(hrs).forEach(function (hk) { ((hrs[hk] || {}).tasks || []).forEach(function (t, ti) { var n = String((t && t.notes) || ''); var m = t && RX.exec(n); if (m) hit.push({ day: k, hk: hk, entry: t, stage: m[1] || m[2] || '', i: ti }); }); }); });
       if (!hit.length) return;
       try { window.hubSafety && window.hubSafety.guard('Clean-up of app lines in Day End'); } catch (e) {}
       var gone = []; try { gone = JSON.parse(localStorage.getItem('hub_r103_removed') || '[]'); } catch (e) {}
@@ -28,7 +28,7 @@
       var L = window.hubDeals.deals().list, n = 0;
       hit.sort(function (a, b) { return (a.day + a.hk) < (b.day + b.hk) ? -1 : 1; }).forEach(function (h) {
         var nm = String(h.entry.deal || '').trim().toLowerCase(), num = String(h.entry.number || ''), c = L.filter(function (d) { return String(d.name || '').trim().toLowerCase() === nm; }), d = c.filter(function (x) { return digits(num) && (x.numbers || []).some(function (z) { return digits(z) === digits(num); }); })[0] || c[0];
-        if (!d) return; var ts = h.entry.at || Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now();
+        if (!d) return; var ts = h.entry.at || ((Date.parse(h.day + 'T' + h.hk.slice(0, 2) + ':00:00') || Date.now()) + (h.i || 0));   // same order as the removed line had among that hour's entries
         if (/^https?:\/\//i.test(num) && !h.stage) window.hubDeals.appLink(d.key, num, true); else if (h.stage) window.hubDeals.appStage(d.key, h.stage, ts, true); n++;
       });
       try { window.hubLib.toast('Moved ' + hit.length + ' app change' + (hit.length > 1 ? 's' : '') + ' out of Day End (stages and links kept)'); } catch (e) {}

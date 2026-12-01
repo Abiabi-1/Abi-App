@@ -42,15 +42,15 @@
     "semantic_hash": ""
   },
   "source/src/fDay/script-02-day-main.js": {
-    "mtime": 1796105222.6405907,
-    "seen": 1796105427.1818757,
-    "ast_hash": "56eb323687a7f09711e8ddc3dc4366a3",
+    "mtime": 1796108904.0368433,
+    "seen": 1796110102.0027642,
+    "ast_hash": "948838512904480e9eb6b6def8de3e90",
     "semantic_hash": ""
   },
   "source/src/fDay/script-04-day-quick-add.js": {
-    "mtime": 1796104152.8582,
-    "seen": 1796104331.9845119,
-    "ast_hash": "6b7f81101a66c13364a339ddd63edba0",
+    "mtime": 1796108925.790398,
+    "seen": 1796110102.0027668,
+    "ast_hash": "a5e3e72b9501a52b23297be49032797b",
     "semantic_hash": ""
   },
   "source/src/fDay/script-06-hubEnhScript.js": {
@@ -102,9 +102,9 @@
     "semantic_hash": "c50f384d85d0cee0ecf91438b4fd5193"
   },
   "source/src/fDay/script-17-copy-emails.js": {
-    "mtime": 1796041631.7897494,
-    "seen": 1796041687.8668237,
-    "ast_hash": "0e678579a435f54c4d958eac904c6ca6",
+    "mtime": 1796108925.7933714,
+    "seen": 1796110102.0027812,
+    "ast_hash": "ad0247bf4a5bff58480f7b536cc81ce0",
     "semantic_hash": ""
   },
   "source/src/fDay/script-18-hscroll.js": {
@@ -422,9 +422,9 @@
     "ast_empty": true
   },
   "source/src/hub/script-03-hub-sync.js": {
-    "mtime": 1795967050.9782095,
-    "seen": 1795967315.0575032,
-    "ast_hash": "3f8b48614663b1eb6faa55c11fb741ed",
+    "mtime": 1796108936.5998554,
+    "seen": 1796110102.002863,
+    "ast_hash": "588808733f3bbb0728274991ee710c5d",
     "semantic_hash": ""
   },
   "source/src/hub/script-04-smart-text.js": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796105422.825377,
-    "seen": 1796105427.1823328,
-    "ast_hash": "4517147cae44bd8535812a31157de137",
+    "mtime": 1796110096.112992,
+    "seen": 1796110102.0032904,
+    "ast_hash": "74d0e0549b359c968f97fc40d7de23e0",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1796105422.8105636,
-    "seen": 1796105427.182439,
-    "ast_hash": "5fc936b6ec0259e81fdfe8a76b9dc7e0",
+    "mtime": 1796110096.095811,
+    "seen": 1796110102.003431,
+    "ast_hash": "da78d7aa4eb41f6300e6465fc161fb29",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2742,8 +2742,8 @@
     "semantic_hash": ""
   },
   "source/tests/node/r86.test.cjs": {
-    "mtime": 1796054870.495874,
-    "seen": 1796055260.8525956,
+    "mtime": 1796110079.8007278,
+    "seen": 1796110102.0031247,
     "ast_hash": "660ad17231d3243f8cc69d75829e42ff",
     "semantic_hash": ""
   },
@@ -3078,9 +3078,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-90-r103.js": {
-    "mtime": 1796067473.8882859,
-    "seen": 1796068782.5643723,
-    "ast_hash": "a427beb9e382a54b8021b3aaac15ea4c",
+    "mtime": 1796109535.6537657,
+    "seen": 1796110102.0029957,
+    "ast_hash": "caf7ad7855d0e1c0c9615d1506e20ac5",
     "semantic_hash": ""
   },
   "source/src/hub/style-36-r103.css": {
@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "source/tests/node/r103.test.cjs": {
-    "mtime": 1796044944.0761669,
-    "seen": 1796045228.6836317,
-    "ast_hash": "8cd091a799d8cc25f4d970a441030d28",
+    "mtime": 1796109615.9590454,
+    "seen": 1796110102.003113,
+    "ast_hash": "9ec524370cfb005f618238e4168513f0",
     "semantic_hash": ""
   },
   "FEATURES_V103_APP_VS_DAYEND_HR_TIMES.md": {
@@ -3168,9 +3168,9 @@
     "semantic_hash": ""
   },
   "source/tests/node/r109.test.cjs": {
-    "mtime": 1796105236.501081,
-    "seen": 1796105427.1822014,
-    "ast_hash": "0fb34a27c673b77dfd6b34aab5334d31",
+    "mtime": 1796108954.3931546,
+    "seen": 1796110102.0031178,
+    "ast_hash": "1ddda0b11d4c97f5db08955abdb78ad7",
     "semantic_hash": ""
   },
   "FEATURES_V109_DEAL_ON_ALL.md": {
@@ -3183,6 +3183,18 @@
     "mtime": 1796105422.8057127,
     "seen": 1796105427.1823506,
     "ast_hash": "a0304b300d8140b9983625f006078b54",
+    "semantic_hash": ""
+  },
+  "source/tests/node/r111.test.cjs": {
+    "mtime": 1796109095.1298985,
+    "seen": 1796110102.0031202,
+    "ast_hash": "24459e9a03acc9faa2444665140078f0",
+    "semantic_hash": ""
+  },
+  "FEATURES_V111_CALLS_LIKE_TASKS.md": {
+    "mtime": 1796110096.095811,
+    "seen": 1796110102.0033128,
+    "ast_hash": "db573d698655a7f3d564cf9e05d3c09a",
     "semantic_hash": ""
   }
 }

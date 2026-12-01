@@ -63,13 +63,13 @@
   function buildForm(key) {
     var def = defOf(key), h = '<div class="input-row">';
     def.fields.forEach(function (f, i) {
-      var inp = '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '" autocomplete="off"' + (f.name === 'dealname' ? ' list="dpNames"' : '') + '>';
-      h += (key === 'tasks' && i === 0)
+      var inp = '<input type="text" data-f="' + f.name + '" placeholder="' + f.placeholder + '" autocomplete="off">';
+      h += (isTL(key) && i === 0)
         ? '<div class="qa-inline">' + inp + OPEN_LINK_BTN + '</div>'
         : inp;
     });
     h += '</div>';
-    if (key === 'tasks') h += stageRowHtml();
+    if (isTL(key)) h += stageRowHtml();
     form.setAttribute('data-section', key);
     form.innerHTML = h;
   }
@@ -92,7 +92,7 @@
     });
     // Round 36: fields added a moment later by other add-ons (the email box) get their saved text back too
     if (Object.keys(late).length) setTimeout(function () { Object.keys(late).forEach(function (k) { var i2 = form.querySelector('[data-f="' + k + '"]'); if (i2 && !i2.value) { i2.value = late[k]; try { i2.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} } }); }, 0);
-    if (selType === 'tasks') syncStageRow(form);
+    if (isTL(selType)) syncStageRow(form);
   }
   // Round 49: on a phone, picking an hour / day / type must not pop the keyboard (it made the panel jump around), so only desktops auto-focus
   function focusFirst() { try { if ((window.matchMedia && (matchMedia('(pointer:coarse)').matches || matchMedia('(max-width:820px)').matches))) return; } catch (e) {} var i = form.querySelector('input[data-f]'); if (i) i.focus({ preventScroll: true }); }
@@ -111,8 +111,8 @@
     if (!Object.keys(values).some(function (k) { return values[k]; })) { toast('Nothing to add yet'); focusFirst(); return; }
     var missing = (def.required || []).filter(function (r) { return !values[r]; });
     if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
-    if (selType === 'tasks' && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
-    if (selType === 'tasks' && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
+    if (isTL(selType) && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
+    if (isTL(selType) && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
     var entry = def.make ? def.make(values) : def.join(values);
     if (!entry) return;
     var hk = selHk;

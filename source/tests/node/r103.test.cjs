@@ -9,6 +9,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
   for (const [name, vp, touch] of [['PC', { width: 1280, height: 900 }, false], ['phone', { width: 390, height: 820 }, true]]) {
     const ctx = await H.context(b, { viewport: vp, device: touch ? { hasTouch: true } : undefined, init: { fn: a => { if (localStorage.getItem('__s')) return; localStorage.setItem('__s', '1'); localStorage.setItem('dayEndReport_v6', a.d); localStorage.setItem('dealsTracker_v1', a.w); }, arg: { d: seed(), w: won() } } });
     const p = await ctx.newPage(); p.__e = []; p.on('pageerror', e => p.__e.push(String(e && (e.stack || e.message || e)).slice(0, 200)));
+    await p.clock.setFixedTime(new Date(new Date().setHours(15, 0, 0, 0)));   // the test data sits in the 08:00 hour; keep "now" after it
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(2500); const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2200); }
     const deCount = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('dayEndReport_v6')).days; let n = 0; Object.values(d).forEach(x => Object.values(x.hours || {}).forEach(h => n += (h.tasks || []).length)); return n; });
     // ---- app changes stay out of Day End
@@ -49,6 +50,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     check(name + ': worked time = 9h05 – 18h10 minus 40 min break (= 505 min)', w === null || w === 505, w);
     await p.evaluate(k => { window.hubHR.open && 0; }, dk);
     // edit again: clear the break
+    await p.evaluate(k => { if (!document.querySelector('#hrOv [data-a=day][data-k="' + k + '"]')) { const m = document.querySelector('#hrOv [data-a=cm][data-d="-1"]'); if (m) m.click(); } }, dk); await p.waitForTimeout(300);   // the forgotten day can sit in the previous month
     await p.evaluate(k => { const b = document.querySelector('#hrOv [data-a=day][data-k="' + k + '"]'); if (b) b.click(); }, dk); await p.waitForTimeout(400);
     await p.evaluate(() => { const b = document.querySelector('.hr-fm [data-a=dtimes]'); if (b) b.click(); }); await p.waitForTimeout(400);
     await p.evaluate(() => { const s = (c, v) => { document.querySelector('.hr-dt [data-t=' + c + ']').value = v; }; s('bs', ''); s('be', ''); s('o', '17:00'); document.querySelector('.hr-dt [data-q=save]').click(); }); await p.waitForTimeout(400);
