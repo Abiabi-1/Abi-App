@@ -520,20 +520,51 @@
       var last = +lget(HB_AT) || 0; if (!force && Date.now() - last < HB_EVERY - 30000) return null;
       var b = hbMake(); if (!b.text && !b.entries && !force) return null;
       hbSaveLocal(b); lset(HB_AT, String(Date.now()));
+      try { await hfWrite(b, false); } catch (e) {}   // Round 114: the chosen report file (if any) is rewritten
       var cloud = false, err = '';
       try { cloud = await hbCloud(b); } catch (e) { err = e.offline ? 'offline' : String(e.message || e).slice(0, 80); }
       lset('hub_hourly_cloud', JSON.stringify({ at: b.at, ok: cloud, err: err }));
       return { backup: b, cloud: cloud, err: err };
     } catch (e) { return null; } finally { hbBusy = false; }
   }
+  // Round 114: the All days report as one HTML page, always the same file name; optional "write this file every hour" (computer browsers that can overwrite a chosen file)
+  function hbHtml(b) {
+    var e = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }, when = '';
+    try { when = new Date(b.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (x) {}
+    return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day End Report – all days</title><style>body{background:#000;color:#eee;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0;padding:18px}main{max-width:920px;margin:0 auto}h1{font-size:1.15rem;margin:0 0 4px}.meta{color:#999;margin:0 0 16px}pre{white-space:pre-wrap;word-wrap:break-word;margin:0}</style></head><body><main><h1>Day End Report – all days</h1><p class="meta">Saved ' + e(when) + ' · ' + e(b.days) + ' days · ' + e(b.entries) + ' entries</p><pre>' + e(b.text || 'No report yet.') + '</pre></main></body></html>';
+  }
+  var HF_IDB = 'hubHbFile', hfMem = null;
+  function hfOpen(cb) { try { var rq = indexedDB.open(HF_IDB, 1); rq.onupgradeneeded = function () { rq.result.createObjectStore('h'); }; rq.onsuccess = function () { cb(rq.result); }; rq.onerror = function () { cb(null); }; } catch (e) { cb(null); } }
+  function hfGet() { return new Promise(function (res) { if (hfMem) return res(hfMem); hfOpen(function (db) { if (!db) return res(null); try { var r = db.transaction('h').objectStore('h').get('file'); r.onsuccess = function () { hfMem = r.result || null; res(hfMem); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
+  function hfPut(h) { hfMem = h; return new Promise(function (res) { hfOpen(function (db) { if (!db) return res(false); try { var t = db.transaction('h', 'readwrite'); t.objectStore('h').put(h, 'file'); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; } catch (e) { res(false); } }); }); }   // a handle that cannot be saved still works until the page closes
+  function hfSupported() { return typeof window.showSaveFilePicker === 'function'; }
+  function hfLog(o) { var c = {}; try { c = JSON.parse(lget('hub_hourly_file') || '{}') || {}; } catch (e) {} Object.keys(o).forEach(function (k) { c[k] = o[k]; }); lset('hub_hourly_file', JSON.stringify(c)); }
+  async function hfWrite(b, ask) {
+    var h = await hfGet(); if (!h) return { ok: false, why: 'no file chosen' };
+    try {
+      var perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
+      if (perm !== 'granted') { if (!ask) { hfLog({ need: true }); hfNotice(); return { ok: false, why: 'needs permission' }; } perm = h.requestPermission ? await h.requestPermission({ mode: 'readwrite' }) : 'denied'; if (perm !== 'granted') return { ok: false, why: 'permission refused' }; }
+      var w = await h.createWritable(); await w.write(hbHtml(b)); await w.close();   // createWritable() starts empty, so the file is replaced
+      hfLog({ at: Date.now(), name: h.name || '', need: false, err: '' }); return { ok: true };
+    } catch (e) { hfLog({ err: String(e && e.message || e).slice(0, 80) }); return { ok: false, why: String(e && e.message || e).slice(0, 80) }; }
+  }
+  function hfNotice() {
+    try { if (!window.hubKit || !window.hubKit.notice) return; window.hubKit.notice({ id: 'hbfile', html: 'The hourly report file needs your OK to be updated.', buttons: [{ label: 'Allow', primary: true, fn: async function () { var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} b = b || hbMake(); var r = await hfWrite(b, true); try { window.hubLib.toast(r.ok ? 'Report file updated' : 'Not updated: ' + r.why); } catch (e) {} } }, { label: 'Later' }] }); } catch (e) {}
+  }
+  async function hfPick() {
+    if (!hfSupported()) return { ok: false, why: 'unsupported' };
+    try { var h = await window.showSaveFilePicker({ suggestedName: 'day-end-all-days.html', types: [{ description: 'HTML report', accept: { 'text/html': ['.html'] } }] }); await hfPut(h); hfLog({ name: h.name || 'day-end-all-days.html', need: false, err: '' }); var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} if (!b) b = hbMake(); return await hfWrite(b, true); }
+    catch (e) { return { ok: false, why: e && e.name === 'AbortError' ? 'cancelled' : String(e && e.message || e).slice(0, 80) }; }
+  }
+  function hfInfo() { var c = {}; try { c = JSON.parse(lget('hub_hourly_file') || '{}') || {}; } catch (e) {} return { supported: hfSupported(), name: c.name || '', at: c.at || 0, need: !!c.need, err: c.err || '' }; }
   function hbInfo() {
     var b = null, c = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} try { c = JSON.parse(lget('hub_hourly_cloud') || 'null'); } catch (e) {}
     return { at: b && b.at, days: b ? b.days : 0, entries: b ? b.entries : 0, hasData: !!(b && b.data), cloudOk: !!(c && c.ok), cloudAt: c && c.at, cloudErr: c && c.err, hasReport: !!(b && b.text) };
   }
   function hbDownload(kind) {
     var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} if (!b) return false;
-    var day = String(b.at || '').slice(0, 10), name = kind === 'json' ? 'day-end-backup-' + day + '.json' : 'day-end-all-days-' + day + '.txt', body = kind === 'json' ? JSON.stringify(b) : (b.text || '');
-    try { var blob = new Blob([body], { type: kind === 'json' ? 'application/json' : 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500); return true; } catch (e) { return false; }
+    var day = String(b.at || '').slice(0, 10), name = kind === 'html' ? 'day-end-all-days.html' : kind === 'json' ? 'day-end-backup-' + day + '.json' : 'day-end-all-days-' + day + '.txt', body = kind === 'html' ? hbHtml(b) : kind === 'json' ? JSON.stringify(b) : (b.text || '');
+    try { var blob = new Blob([body], { type: kind === 'html' ? 'text/html' : kind === 'json' ? 'application/json' : 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500); return true; } catch (e) { return false; }
   }
   async function hbList() {
     if (!S || !ST.ws) return [];
@@ -810,7 +841,7 @@
   }
   function init() {
     pill();
-    window.hubCloudBackup = { get: async function (key) { if (!S || !ST.ws) return null; var r = await fetchRow(ST.ws, key); try { return r ? JSON.parse(r.value) : null; } catch (e) { return null; } }, run: hbRun, info: hbInfo, download: hbDownload, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
+    window.hubCloudBackup = { get: async function (key) { if (!S || !ST.ws) return null; var r = await fetchRow(ST.ws, key); try { return r ? JSON.parse(r.value) : null; } catch (e) { return null; } }, run: hbRun, info: hbInfo, download: hbDownload, html: hbHtml, filePick: hfPick, fileWrite: function () { var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} return hfWrite(b || hbMake(), true); }, fileInfo: hfInfo, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
     hbStart();
     window.hubCloud = { devices: { id: devId, info: devInfo, list: dvList, remove: dvRemove, removeOthers: dvRemoveOthers, rename: dvRename, supported: function () { return DV.ok !== false; }, beat: dvBeat }, setAuto: function (on) { if (on) ldel('hub_cloud_auto'); else lset('hub_cloud_auto', '0'); }, autoOn: function () { return !autoOff(); }, signedIn: function () { return !!S; }, email: function () { return S && S.user ? S.user.email : ''; }, applyNow: function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; return cycle(true); }, live: function () { return RT.on; }, syncNow: function () { return cycle(true); }, check: syncCheck, fixNow: fixNow, status: function () { return ST.status; }, pending: function () { return ST.pendN || 0; }, signOut: signOut, mergeStr: mergeStr, debug: function () { return { busy: ST.busy, busyFor: ST.busy ? Date.now() - (ST.busyAt || 0) : 0, needApply: Object.keys(ST.needApply), status: ST.status, loops: ST.loops, hist: ST.hist || [] }; } };
     // password-reset link from the email (Supabase puts the tokens in the address after #)

@@ -672,3 +672,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 113 – borderless WhatsApp / tick / e-mail icons
 - Those icon buttons have no border, box or fill; they glow around the icon when toggled (green / red). Test `r113.test`.
+
+## Round 114 – hourly HTML report of all days
+- Checked: hourly backup already replaces in place (device + cloud). Added: HTML report (fixed file name download), optional hourly rewrite of one chosen file (computer Chrome/Edge, Allow notice if permission is asked again), Settings row, phone explanation. Test `r114.test`.
