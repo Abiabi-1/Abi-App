@@ -660,3 +660,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 109 – deal name + HubSpot link on Calls, WhatsApp, Tickets
 - Two optional boxes (HubSpot deal link, Deal name) on all three sections in Day End and Quick Add; entries keep them, ↗ button on entries with a link, Edit loads them. Test `r109.test`.
+
+## Round 110 – Deal / ticket name box removed from Calls and WhatsApp
+- Calls: HubSpot link · Deal name · Reason. WhatsApp: HubSpot link · Deal name · Inquiry. Tickets unchanged. Old entries edit into the new boxes. Test `r109.test`.

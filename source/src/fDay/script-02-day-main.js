@@ -272,11 +272,10 @@ const SECTION_DEFS = [
     fields: [
       { name: 'hslink', placeholder: 'HubSpot deal link' },
       { name: 'dealname', placeholder: 'Deal name' },
-      { name: 'number', placeholder: 'Deal / ticket name' },
       { name: 'reason', placeholder: 'Reason' },
     ],
     join: ({ number, reason }) => (number || '') + (reason ? (number ? ': ' : '') + reason : ''),
-    make: v => makeSupport('calls', v, v.number, v.reason),
+    make: v => makeSupport('calls', v, '', v.reason),
     required: [],
   },
   {
@@ -286,11 +285,10 @@ const SECTION_DEFS = [
     fields: [
       { name: 'hslink', placeholder: 'HubSpot deal link' },
       { name: 'dealname', placeholder: 'Deal name' },
-      { name: 'sender',  placeholder: 'Deal / ticket name' },
       { name: 'inquiry', placeholder: 'Inquiry' },
     ],
     join: ({ sender, inquiry }) => (sender || '') + (inquiry ? (sender ? ': ' : '') + inquiry : ''),
-    make: v => makeSupport('whatsapp', v, v.sender, v.inquiry),
+    make: v => makeSupport('whatsapp', v, '', v.inquiry),
     required: [],
   },
   {
@@ -587,12 +585,12 @@ function editFields(sk, e) {
   }
   if (typeof e === 'object' && e && e.f) {   // Round 109: entry with a deal name / link
     const x = { hslink: e.number || '', dealname: e.deal || '' };
-    if (sk === 'calls') { x.number = e.f.a; x.reason = e.f.b; } else if (sk === 'whatsapp') { x.sender = e.f.a; x.inquiry = e.f.b; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    if (sk === 'calls') { x.reason = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.dealname) x.dealname = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
     return x;
   }
   const t = entryText(sk, e);
-  if (sk === 'calls') { const p = split(t); return { number: p[0], reason: p[1] }; }
-  if (sk === 'whatsapp') { const p = split(t); return { sender: p[0], inquiry: p[1] }; }
+  if (sk === 'calls') { const i = t.indexOf(': '); return i < 0 ? { reason: t } : { dealname: t.slice(0, i), reason: t.slice(i + 2) }; }   // Round 110: an old "Name: text" entry keeps its name in Deal name
+  if (sk === 'whatsapp') { const i = t.indexOf(': '); return i < 0 ? { inquiry: t } : { dealname: t.slice(0, i), inquiry: t.slice(i + 2) }; }
   if (sk === 'tickets') { const sp = splitTicket(t); return sp ? { type: sp.type, desc: sp.desc } : { type: '', desc: t }; }
   return { note: t };
 }

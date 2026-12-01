@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "source/src/fDay/script-02-day-main.js": {
-    "mtime": 1796104186.3205774,
-    "seen": 1796104331.9845097,
-    "ast_hash": "9076ef9c70071a1bfec93c0ecdf2cc6d",
+    "mtime": 1796105222.6405907,
+    "seen": 1796105427.1818757,
+    "ast_hash": "56eb323687a7f09711e8ddc3dc4366a3",
     "semantic_hash": ""
   },
   "source/src/fDay/script-04-day-quick-add.js": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796104327.3226957,
-    "seen": 1796104331.9849765,
-    "ast_hash": "13315cc27cf23b3ce157ef6f19434f7c",
+    "mtime": 1796105422.825377,
+    "seen": 1796105427.1823328,
+    "ast_hash": "4517147cae44bd8535812a31157de137",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1796104327.3035288,
-    "seen": 1796104331.9850779,
-    "ast_hash": "344dbae5e5c3225cb84acaed487d15ab",
+    "mtime": 1796105422.8105636,
+    "seen": 1796105427.182439,
+    "ast_hash": "5fc936b6ec0259e81fdfe8a76b9dc7e0",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3168,15 +3168,21 @@
     "semantic_hash": ""
   },
   "source/tests/node/r109.test.cjs": {
-    "mtime": 1796104186.5167027,
-    "seen": 1796104331.9848375,
-    "ast_hash": "e82a02262bb3d1486fbb2f69666b8e45",
+    "mtime": 1796105236.501081,
+    "seen": 1796105427.1822014,
+    "ast_hash": "0fb34a27c673b77dfd6b34aab5334d31",
     "semantic_hash": ""
   },
   "FEATURES_V109_DEAL_ON_ALL.md": {
     "mtime": 1796104327.3020074,
     "seen": 1796104331.9849901,
     "ast_hash": "f87709ff019a2b54419573942107029a",
+    "semantic_hash": ""
+  },
+  "FEATURES_V110_REMOVE_NAME_BOX.md": {
+    "mtime": 1796105422.8057127,
+    "seen": 1796105427.1823506,
+    "ast_hash": "a0304b300d8140b9983625f006078b54",
     "semantic_hash": ""
   }
 }
