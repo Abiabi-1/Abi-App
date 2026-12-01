@@ -13,7 +13,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(1500);
     const blk = `(d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'))`;
     const DE = (sk, code) => p.evaluate(({ sk, code }) => { const d = document.getElementById('fDay').contentDocument, w = document.getElementById('fDay').contentWindow, b = d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'); b.classList.add('open'); const sec = b.querySelector('.section[data-section="' + sk + '"]'); return eval(code); }, { sk, code });
-    const info = sec => DE(sec, `(function(){var a=sec.querySelector('[data-aw]'),w=sec.querySelector('[data-aw-wrap]'),r=a.getBoundingClientRect(),cs=getComputedStyle(a);return {txt:a.textContent.trim(),w:Math.round(r.width),h:Math.round(r.height),title:a.title,label:a.getAttribute('aria-label'),pressed:a.getAttribute('aria-pressed'),s:a.getAttribute('data-s'),shadow:cs.boxShadow,hidden:w.classList.contains('hide'),val:sec.querySelector('[data-f=aw]').value}})()`);
+    const info = sec => DE(sec, `(function(){var a=sec.querySelector('[data-aw]'),w=sec.querySelector('[data-aw-wrap]'),r=a.getBoundingClientRect(),cs=getComputedStyle(a);return {txt:a.textContent.trim(),w:Math.round(r.width),h:Math.round(r.height),title:a.title,label:a.getAttribute('aria-label'),pressed:a.getAttribute('aria-pressed'),s:a.getAttribute('data-s'),shadow:cs.filter,hidden:w.classList.contains('hide'),val:sec.querySelector('[data-f=aw]').value}})()`);
     for (const sk of ['tasks', 'calls', 'whatsapp', 'tickets']) {
       await DE(sk, `(function(){var st=sec.querySelector('[data-f=stage]');st.value='';st.dispatchEvent(new Event('change',{bubbles:true}))})()`);
       const h0 = await info(sk);
@@ -23,7 +23,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
       check(name + ': ' + sk + ' – small tile, no words, tooltip "Already in Closed Won All"', !off0.hidden && off0.txt === '' && off0.w <= 44 && off0.h <= 44 && off0.title === 'Already in Closed Won All' && off0.label === 'Already in Closed Won All' && off0.pressed === 'false', JSON.stringify(off0));
       await DE(sk, `sec.querySelector('[data-aw]').click()`);
       const on0 = await info(sk);
-      check(name + ': ' + sk + ' – toggled on: pressed, glowing, value set', on0.pressed === 'true' && on0.s === 'y' && on0.val === '1' && /rgba\(74, 222, 128/.test(on0.shadow), JSON.stringify(on0));
+      check(name + ': ' + sk + ' – toggled on: pressed, glowing, value set', on0.pressed === 'true' && on0.s === 'y' && on0.val === '1' && /74, 222, 128/.test(on0.shadow), JSON.stringify(on0));
       // a rebuild of the blocks (like an hour change) keeps it
       await DE(sk, `w.renderBlocks()`); await p.waitForTimeout(300);
       const kept = await info(sk);
@@ -54,8 +54,8 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     check(name + ': Quick Add – the tile is still on after switching type and coming back', back.val === '1' && back.pressed === 'true' && back.stage === 'Closed Won All', JSON.stringify(back));
     await p.evaluate(() => window.hubOpenDayQA()); await p.waitForTimeout(600);
     // ---- glow on the ticks / marks
-    const glow = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const tk = d.querySelector('.entry-tk[data-tk="wa"]'); if (!tk) return null; const off = getComputedStyle(tk).boxShadow; tk.click(); const t2 = d.querySelector('.entry-tk[data-tk="wa"][data-s="y"]'); const on = t2 ? getComputedStyle(t2).boxShadow : ''; return { off, on, s: t2 && t2.getAttribute('data-s') }; });
-    check(name + ': a confirmed WhatsApp tick glows green (off state does not)', glow && glow.s === 'y' && /rgba\(74, 222, 128/.test(glow.on) && !/rgba\(74, 222, 128/.test(glow.off), JSON.stringify(glow));
+    const glow = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; const tk = d.querySelector('.entry-tk[data-tk="wa"]'); if (!tk) return null; const off = getComputedStyle(tk).filter; tk.click(); const t2 = d.querySelector('.entry-tk[data-tk="wa"][data-s="y"]'); const on = t2 ? getComputedStyle(t2).filter : ''; return { off, on, s: t2 && t2.getAttribute('data-s') }; });
+    check(name + ': a confirmed WhatsApp tick glows green (off state does not)', glow && glow.s === 'y' && /74, 222, 128/.test(glow.on) && !/74, 222, 128/.test(glow.off), JSON.stringify(glow));
     check(name + ': no page errors', !p.__e.length, p.__e.join(' | '));
     await ctx.close();
   }

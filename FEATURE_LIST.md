@@ -669,3 +669,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 112 – small Closed Won All toggle, glow on toggled buttons
 - "Already in Closed Won All" is one small tile with a tooltip (all four sections, Day End + Quick Add). Toggled-on buttons glow everywhere (green/red ticks and marks, contact chips, filter toggles). Test `r112.test`.
+
+## Round 113 – borderless WhatsApp / tick / e-mail icons
+- Those icon buttons have no border, box or fill; they glow around the icon when toggled (green / red). Test `r113.test`.
