@@ -696,3 +696,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 121 – no cursor glow in Day End
 - Day End page has no cursor-following glow (class `r118-nospot`, set by script-95-r118); other sections unchanged. See FEATURES_V121_NO_DAYEND_GLOW.md.
+
+## Round 122 – box kinds, Deals colours, rings, pill
+- Containers never light their writing; interactive boxes (and Day End entries / hour headers / tiles) light up like What's next, only the one hovered, with a much lighter cursor glow. Deals stage colours = Day End colours; rings in a row beside the Deals header; Deals | Tickets pill themed. See FEATURES_V122_BOX_KINDS.md.

@@ -3,7 +3,7 @@
   'use strict';
   if (window.__r118) return; window.__r118 = true;
   // keep in step with the lists in style-40-r118.css
-  var BOX = '.tk-card,.tc-card,.r86-card,.r88-card,.r86-nc,.r100-a,.r100-tl,.r105-row,.r105-card,.r105-g,.r106-day,.r83-t,.r88-a,.hr-card,.hr-it,.dbw,.r88-ag>*,.r86-sg>div,.r83-wkg>div,.hour-block,.day-card,.report-card,.deals-card,#statsCard,#periodCard,.r118-box,.db-tile,.db-card,.an-c,.an-k,.ld-tile,.ld-card,.cm-pc,.cm-stat,.cm-card', raf = 0;
+  var BOX = '.db-card,.an-c,.an-k,.cm-stat,.r86-card,.r88-card,.r105-card,.r105-g,.hr-card,.dbw,.deals-card,#statsCard,#periodCard,.r118-box,.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.r86-nc', raf = 0;
   function hook(d) {
     if (d.__r118) return; d.__r118 = 1;
     d.addEventListener('pointermove', function (e) {

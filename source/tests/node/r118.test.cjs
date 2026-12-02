@@ -12,18 +12,18 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
     const r = await p.evaluate(async () => {
       const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:20px;top:20px;width:300px;z-index:99999;background:#000'; document.body.appendChild(h);
       const cls = ['r86-card', 'r88-card', 'r100-a', 'r105-row', 'r106-day', 'hr-card', 'r86-nc', 'tk-card', 'r118-box'];
-      cls.forEach(c => { const d = document.createElement('div'); d.className = c; d.style.cssText = 'height:50px;margin:6px;color:#fff'; d.textContent = 'Box ' + c; d.dataset.c = c; h.appendChild(d); });
+      cls.forEach(c => { const d = document.createElement(c === 'r86-nc' ? 'button' : 'div'); d.className = c; d.style.cssText = 'height:50px;margin:6px;color:#fff'; d.textContent = 'Box ' + c; d.dataset.c = c; h.appendChild(d); });
       return cls;
     });
-    const out = [];
+    const out = [], CONT = ['r86-card', 'r88-card', 'hr-card', 'r118-box'];   // Round 122: containers do not light their writing, interactive boxes do
     for (const c of r) {
       const sel = '[data-c="' + c + '"]'; const bx = await p.locator(sel).boundingBox();
       if (name === 'PC') { await p.mouse.move(bx.x + 30, bx.y + 20); await p.mouse.move(bx.x + 40, bx.y + 22); await p.waitForTimeout(450); }
       const v = await p.evaluate(s => { const e = document.querySelector(s); const a = getComputedStyle(e, e.classList.contains('r86-nc') ? '::before' : '::after'); return { mx: e.style.getPropertyValue('--mx'), op: a.opacity, ts: getComputedStyle(e).textShadow, bg: a.backgroundImage }; }, sel);
-      if (name === 'PC') out.push([c, !!v.mx && v.op === '1' && /radial-gradient/.test(v.bg) && v.ts !== 'none']);
+      if (name === 'PC') out.push([c, !!v.mx && v.op === '1' && /radial-gradient/.test(v.bg) && (CONT.indexOf(c) >= 0 ? v.ts === 'none' : v.ts !== 'none')]);
       else out.push([c, /radial-gradient/.test(v.bg)]);
     }
-    out.forEach(([c, ok]) => check(name + ': ' + c + (name === 'PC' ? ' follows the cursor + writing glows' : ' carries the spotlight layer'), ok));
+    out.forEach(([c, ok]) => check(name + ': ' + c + (name === 'PC' ? ' follows the cursor; writing glows only if interactive' : ' carries the spotlight layer'), ok));
     // old boxes still work
     const old = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'db-tile'; document.body.appendChild(d); const t = getComputedStyle(d, '::after').backgroundImage; d.remove(); return t; });
     check(name + ': old dashboard tiles still have their spotlight', /radial-gradient/.test(old), old);

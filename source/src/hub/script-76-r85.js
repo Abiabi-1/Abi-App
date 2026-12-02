@@ -29,7 +29,7 @@
   }
 
   // ---------------------------------------------------------------- 1 + 14. sliding glowing pill
-  var HOSTS = '#r83Sub, #ticketsView .tc-seg, #dealsView .tc-seg, #tasksView .tk-seg, #tasksView .tk-dcs, #lostView .ld-seg, #ticketsView .tt-row, #hbTrail, #dock49 .dk-sc, .i2-seg';
+  var HOSTS = '#r83Sub, #ticketsView .tc-seg, #dealsView .tc-seg, #tasksView .tk-seg, #tasksView .tk-dcs, #lostView .ld-seg, #ticketsView .tt-row, #hbTrail, #dock49 .dk-sc, .i2-seg, .hl-sub';   // Round 122: the Deals | Tickets pill slides like the other toggles
   function placePills() {
     Array.prototype.forEach.call(D.querySelectorAll(HOSTS), function (h) {
       if (!h.offsetParent && h.id !== 'r83Sub') return;
