@@ -14,4 +14,6 @@ Owner: when I add a task / call for a deal that is already in the Won Deals trac
 4. **Deals overview, edit:** deal record page → new "Plan details" (plan, billing, extra registers, USD, MVR; price auto-fills as in the new-deal form). Saved on the deal's own Closed Won All, so Won Deals shows the same. Undo. By-hand deals are edited in place. Deals not Closed Won All yet show a short note instead.
 
 ## Status
-(filled after tests)
+- Done and tested (`r119.test`, PC + phone, made-up data): later task/call and backdated Closed Won All do not change the plan (tracker and Deals overview); "already in Closed Won All" hides/clears plan boxes and `makeTask` stores no plan; Plan button + Plan details form saves to the Won Deals tracker and the Deals overview shows it.
+- Regression all OK: r116, r111, r112, r109, r105, r103, r102, r100, r106, r88, hourly, check, session.
+- Not done / not verified: undo of a plan edit not tested; old entries that already carry a plan AND "already in Closed Won All" keep their data until edited (not scrubbed); the Deals table / cards show the plan but are not editable in place (edit via the record page Plan button); not tested on a real iPhone or the real cloud.

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="9d2eb9c02688">
+<meta name="app-build" content="daa7bca52440">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1859,6 +1859,15 @@ function dmGroups(days) {
       if (t.id) byId[t.id] = g;
     }
   });
+  // Round 119: a deal that is already in the tracker keeps its own Closed Won All as the deal (and so its plan details), even when a Closed Won All is added for an EARLIER day / hour
+  var tr = {}; readDeals().forEach(function (d) { if (d && d.id) tr[d.id] = 1; });
+  groups.forEach(function (g) {
+    if (g.head.id && tr[g.head.id]) return;
+    for (var n = 0; n < g.items.length; n++) {
+      var x = g.items[n];
+      if (x.won && !x.manual && x.t.id && tr[x.t.id]) { g.items[n] = { t: g.head, day: g.day, hk: g.hk, i: g.i, won: true, manual: false }; g.head = x.t; g.day = x.day; g.hk = x.hk; g.i = x.i; break; }
+    }
+  });
   return groups;
 }
 function deriveDeals(days) {
@@ -1996,6 +2005,19 @@ function hubSplitTask(tid) {
   hit.noMerge = true; delete hit.mergeInto;
   writeDays(days); writeDeals(deriveDeals(days)); snapshot(); updateBadge();
   return { ok: true, msg: isWon(hit) ? 'Now its own deal again' : 'Removed from the deal history' };
+}
+// Round 119: plan details of a deal in the Won Deals tracker, edited from the Deals overview. Only the deal's own (first) Closed Won All entry is changed.
+function hubSetPlan(number, name, f) {
+  if (!storageOK) return { ok: false, msg: 'Storage is not available here' };
+  syncNow('deals');
+  var days = readDays(), k = dmKeys({ number: number, deal: name }), hit = null;
+  dmGroups(days).forEach(function (g) { if (!hit && dmMatch(g, k)) hit = g; });
+  if (!hit) return { ok: false, msg: 'This deal is not in the Won Deals tracker yet' };
+  var t = hit.head, before = { plan: t.plan || '', billing: t.billing || '', price: t.price || '', mvr: t.mvr || '', regs: t.regs || '', pricing: t.pricing || '' };
+  t.plan = f.plan || ''; t.billing = f.billing || ''; t.price = f.price || '';
+  setOpt(t, 'mvr', f.mvr); setOpt(t, 'regs', f.regs ? String(f.regs) : ''); setOpt(t, 'pricing', f.pricing);
+  writeDays(days); writeDeals(deriveDeals(days)); snapshot(); updateBadge();
+  return { ok: true, msg: 'Plan details saved', before: before };
 }
 function hubShow(which) {
   var from = current;
@@ -4874,26 +4896,26 @@ function makeTask(v) {
   const e = { number: v.number || '', deal: v.deal || '', notes: v.notes || '', stage: v.stage || '', plan: '', billing: '', price: '' };
   const ph = Object.keys(v).filter(k =&gt; /^phone\d+$/.test(k)).sort((x, y) =&gt; x.slice(5) - y.slice(5)).map(k =&gt; v[k]).filter(Boolean);
   if (ph.length) e.phones = ph;
-  if (e.stage === WON) {
+  if (e.stage === WON &amp;&amp; v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker. Round 119: and carries NO plan details (they stay on the deal that is already in the tracker)
+  else if (e.stage === WON) {
     e.plan = v.plan || '';
     if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) &amp;&amp; parseInt(v.regs, 10) &gt; 0) e.regs = String(parseInt(v.regs, 10)); }
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' &amp;&amp; (e.price || e.mvr)) e.pricing = 'custom';
-    if (v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker
   }
   return e;
 }
 // Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
 function stageFields(v, e) {   // stage, plan, price ... and the &quot;already in Closed Won All&quot; flag (same rules as a task)
   e.stage = v.stage || '';
-  if (e.stage === WON) {
+  if (e.stage === WON &amp;&amp; v.aw) e.aw = 1;   // Round 119: no plan details when already in Closed Won All
+  else if (e.stage === WON) {
     e.plan = v.plan || '';
     if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) &amp;&amp; parseInt(v.regs, 10) &gt; 0) e.regs = String(parseInt(v.regs, 10)); }
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' &amp;&amp; (e.price || e.mvr)) e.pricing = 'custom';
-    if (v.aw) e.aw = 1;
   }
   return e;
 }
@@ -4959,8 +4981,10 @@ function syncStageRow(sec, trigger) {
   if (!sec) return;
   const g = n =&gt; sec.querySelector('[data-f=&quot;' + n + '&quot;]');
   if (!g('stage')) return;
-  const won = g('stage').value === WON;
-  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
+  const stageWon = g('stage').value === WON;
+  if (!stageWon &amp;&amp; g('aw')) g('aw').value = '';
+  const won = stageWon &amp;&amp; !(g('aw') &amp;&amp; g('aw').value);   // Round 119: &quot;already in Closed Won All&quot; hides and clears every plan detail, so plan details can only belong to the deal's first Closed Won All
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !stageWon); if (!stageWon) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);
@@ -14848,9 +14872,10 @@ function installScrollNav(win, doc, getScroller) {
         if (!d) d = map[key] = { key: key, src: 'day', name: nm, numbers: [], links: [], email: '', entries: [], stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', ts: 0, first: 0, pipeline: 'sales' };
         var ts = (t && t.at) || tsOf(k, hk, i), st = stageName(t.stage);
         if (isLink(t.number) && !hasLink(d.links, t.number)) d.links.push(window.hubLink ? window.hubLink.clean(t.number) : t.number);   // Round 47: no phone numbers or emails – only the HubSpot link
-        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '' });
+        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0 });
         if (!d.first || ts < d.first) d.first = ts;
-        if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; if (t.plan) { d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; } }
+        if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; }
+        if (t.plan && !t.aw && (!d.plan || ts < (d.pts || 0))) { d.pts = ts; d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; }   // Round 119: the plan details belong to the FIRST entry that has them – a later task or call never overrides them
       });
     } catch (e) {}
     Object.keys(map).forEach(function (k) { list.push(map[k]); });
@@ -14865,11 +14890,14 @@ function installScrollNav(win, doc, getScroller) {
       ks.forEach(function (from) { var f = by[from], t = by[M[from]]; if (!f || !t || f === t) return;
         (f.links || []).forEach(function (n) { t.links = t.links || []; if (!hasLink(t.links, n)) t.links.push(n); });
         t.entries = (t.entries || []).concat(f.entries || []); if (f.first && (!t.first || f.first < t.first)) t.first = f.first;
-        if ((f.ts || 0) > (t.ts || 0)) { t.ts = f.ts; if (f.stage) t.stage = f.stage; if (f.plan) { t.plan = f.plan; t.billing = f.billing; t.price = f.price; t.mvr = f.mvr; t.regs = f.regs; } }
+        if ((f.ts || 0) > (t.ts || 0)) { t.ts = f.ts; if (f.stage) t.stage = f.stage; }
+        if (f.plan && !t.plan) { t.plan = f.plan; t.billing = f.billing; t.price = f.price; t.mvr = f.mvr; t.regs = f.regs; }   // Round 119: a merge never replaces plan details the kept deal already has
         (t.__from = t.__from || []).push(f.key); f.__merged = true; });
       for (var i = list.length - 1; i >= 0; i--) if (list[i].__merged) list.splice(i, 1);
     })();
+    var TR = []; try { TR = readDeals(); } catch (e) {}   // Round 119: a deal that is in the Won Deals tracker shows the tracker's plan details (the deal's own Closed Won All), so both always agree
     list.forEach(function (d) {
+      if (d.src === 'day' && TR.length) { var dn = dmName(d.name), dl = (d.links || []).map(dmNum).filter(Boolean), tr = null; TR.forEach(function (r) { if (tr || !r) return; var rn = dmName(r.deal), rp = dmNum(r.number); if ((dn && rn && dn === rn) || (rp && dl.indexOf(rp) >= 0 && (!dn || !rn))) tr = r; }); if (tr && tr.plan) { d.plan = tr.plan; d.billing = tr.billing || ''; d.price = tr.price || ''; d.mvr = tr.mvr || ''; d.regs = tr.regs || ''; } }
       d.meta = D.meta[d.key] || {}; ((d.meta.extraLinks) || []).forEach(function (u) { if (!hasLink(d.links, u)) (d.links = d.links || []).push(u); });   // Round 103: links added in the app (not in Day End)
        (d.__from || []).forEach(function (fk) { var fm = D.meta[fk]; if (fm) { var u = Object.assign({}, fm, d.meta); if (fm.tags || d.meta.tags) u.tags = (d.meta.tags || []).concat((fm.tags || []).filter(function (x) { return (d.meta.tags || []).indexOf(x) < 0; })); d.meta = u; } });   // Round 86: data kept under the merged-in key still shows
       d.tags = d.meta.tags || []; var pl = D.place[d.key]; d.nn = (D.notes[d.key] || []).length + (d.__from || []).reduce(function (n, fk) { return n + (D.notes[fk] || []).length; }, 0);
@@ -14972,6 +15000,7 @@ function installScrollNav(win, doc, getScroller) {
     var o = document.createElement('div'); o.className = 'tc-ov dl-ov'; o.setAttribute('data-key', key);
     o.innerHTML = '<div class="tc-modal wide dl-rec"><div class="dl-rh"><div><h3>' + esc(d.name || '(no deal name)') + '</h3><div class="tc-note">' + (linkA(d) || 'No HubSpot link yet') + '</div><div style="margin-top:8px">' + reachH(d) + '</div></div><button type="button" data-x="1" aria-label="Close">✕</button></div>' +
       '<div class="dl-props"><div><i>Stage</i><b>' + esc(d.stage || '—') + '</b></div><div><i>Plan</i><b>' + esc(planTxt(d) || '—') + '</b></div><div><i>Price</i><b>' + (d.price ? '$' + esc(d.price) + (d.mvr ? ' (' + esc(d.mvr) + ' MVR)' : '') : '—') + '</b></div><div><i>Registers</i><b>' + (d.regs ? '+' + esc(d.regs) : '—') + '</b></div><div><i>First activity</i><b>' + (d.first ? esc(fmtDay(new Date(d.first).toISOString().slice(0, 10))) : '—') + '</b></div></div>' +
+      planSecHtml(d) +
       '<div class="dl-sec"><b>Tickets (' + tk.length + ')</b>' + tk.slice(0, 8).map(function (t) { return '<div class="dl-li">#' + esc(t.no) + ' ' + esc(t.subject) + ' <i>' + (t.closed ? 'closed' : 'open') + '</i></div>'; }).join('') + '<button type="button" data-a="newticket">+ New ticket for this deal</button></div>' +
       '<div class="dl-sec"><b>Details</b><div class="dl-grid"><label>Tags (comma separated)<input id="dmTags" value="' + esc((d.tags || []).join(', ')) + '"></label><label>Follow-up date<input id="dmFollow" type="date" value="' + esc((d.meta || {}).follow || '') + '"></label><label>Follow-up note<input id="dmFNote" value="' + esc((d.meta || {}).followNote || '') + '"></label><label>Start date<input id="dmStart" type="date" value="' + esc((d.meta || {}).start || '') + '"></label><label>Renewal date' + (renewalOf(d) && !(d.meta || {}).renewal ? ' (auto: ' + esc(renewalOf(d)) + ')' : '') + '<input id="dmRenew" type="date" value="' + esc((d.meta || {}).renewal || '') + '"></label>' + R.D.fields.map(function (f) { return '<label>' + esc(f.name) + '<input data-cf="' + esc(f.id) + '" type="' + (f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text') + '" value="' + esc(((d.meta || {}).custom || {})[f.id] || '') + '"></label>'; }).join('') + '</div><button type="button" class="tc-p" data-a="savemeta">Save details</button></div>' +
       '<div class="dl-sec"><b>Message templates</b><div id="dlTpl"></div></div>' +
@@ -14979,6 +15008,7 @@ function installScrollNav(win, doc, getScroller) {
       '<div class="dl-sec"><b>Timeline</b>' + (tl.length ? tl.map(function (x) { return '<div class="tc-h"><i>' + esc(x.when) + '</i> <span class="tc-cat">' + esc(x.k) + (x.stage ? ' · ' + esc(x.stage) : '') + '</span> ' + esc(x.text || '') + '</div>'; }).join('') : '<div class="tc-note">No activity yet.</div>') + '</div>' +
       (d.src === 'manual' ? '<div class="tc-mb"><button type="button" data-a="delmanual">Delete this deal</button></div>' : '') + '</div>';
     document.body.appendChild(o);
+    (function () { var pf = o.querySelector('#dlPlanF'); if (!pf) return; var e = pf.elements; e.plan.value = L.normPlan(d.plan) || ''; e.billing.value = L.normCycle(d.billing) || ''; e.regs.value = d.regs || ''; e.price.value = d.price || ''; e.mvr.value = d.mvr || ''; wirePrice(pf); })();
     try { var tp = window.hubTools ? window.hubTools.templates() : [], th = $('dlTpl');
       if (th) th.innerHTML = tp.length ? tp.map(function (t, i) { var txt = window.hubTools.fill(t.text, { name: d.name, deal: d.name, price: d.price ? '$' + d.price : '', plan: planTxt(d), number: '' }); return '<div class="dl-li"><b>' + esc(t.name) + '</b> <button type="button" data-a="tpcopy" data-tp="' + i + '">Copy</button> <a class="dl-act" target="_blank" rel="noopener" href="https://wa.me/' + digits(d.numbers[0]) + '?text=' + encodeURIComponent(txt) + '">' + svg('wa') + '<span>WhatsApp</span></a><a class="dl-act" href="mailto:' + esc(d.email || '') + '?subject=' + encodeURIComponent(t.name) + '&body=' + encodeURIComponent(txt) + '">' + svg('mail') + '<span>Mail</span></a></div>'; }).join('') : '<div class="tc-note">No templates yet. Add some in Tools, then Templates.</div>';
     } catch (e) {}
@@ -14990,6 +15020,13 @@ function installScrollNav(win, doc, getScroller) {
       else if (a === 'addnote') { var t = $('dlNote').value.trim(); if (!t) return; var D = load(); (D.notes[key] = D.notes[key] || []).push({ ts: Date.now(), text: t }); save(D); o.remove(); render(); openDeal(key); }
       else if (a === 'newticket') { o.remove(); window.hubShow('tickets'); if (window.hubTickets && window.hubTickets.newFor) window.hubTickets.newFor({ subject: '', deal: d.name }); }
       else if (a === 'tpcopy') { var tt = window.hubTools.templates()[+b.getAttribute('data-tp')]; L.copy(window.hubTools.fill(tt.text, { name: d.name, deal: d.name, price: d.price ? '$' + d.price : '', plan: planTxt(d), number: d.numbers[0] || '' }), 'Template copied'); }
+      else if (a === 'saveplan') {   // Round 119: plan details edited in the Deals overview (written to the deal's own Closed Won All, so Won Deals shows the same)
+        var pe = $('dlPlanF').elements, pv = { plan: pe.plan.value, billing: L.isPaid(pe.plan.value) ? pe.billing.value : '', regs: L.hasRegs(pe.plan.value) && parseInt(pe.regs.value, 10) > 0 ? String(parseInt(pe.regs.value, 10)) : '', price: pe.price.value, mvr: pe.mvr.value }, prev = null;
+        if (d.src === 'manual') { var D5 = load(), m5 = D5.manual.filter(function (m) { return m.id === key; })[0]; if (m5) { prev = { plan: m5.plan, billing: m5.billing, regs: m5.regs, price: m5.price, mvr: m5.mvr }; Object.keys(pv).forEach(function (f) { m5[f] = pv[f]; }); save(D5); } }
+        else { var rs = window.hubSetPlan ? window.hubSetPlan((d.links || [])[0] || '', d.name, pv) : null; if (!rs || !rs.ok) return toast(rs ? rs.msg : 'Plan details can be changed in the combined app only'); prev = rs.before; }
+        o.remove(); render(); toast('Plan details saved');
+        if (prev && window.hubKit) hubKit.undo('Plan details of ' + (d.name || 'deal') + ' changed', function () { if (d.src === 'manual') { var D6 = load(), m6 = D6.manual.filter(function (m) { return m.id === key; })[0]; if (m6) { Object.keys(prev).forEach(function (f) { m6[f] = prev[f]; }); save(D6); } } else if (window.hubSetPlan) window.hubSetPlan((d.links || [])[0] || '', d.name, prev); render(); });
+      }
       else if (a === 'savemeta') {
         var D3 = load(), m = D3.meta[key] = D3.meta[key] || {}; m.tags = $('dmTags').value.split(',').map(function (x) { return x.trim().replace(/^#/, ''); }).filter(Boolean); m.follow = $('dmFollow').value; m.followNote = $('dmFNote').value.trim(); m.start = $('dmStart').value; m.renewal = $('dmRenew').value; m.custom = m.custom || {};
         Array.prototype.forEach.call(o.querySelectorAll('[data-cf]'), function (i) { m.custom[i.getAttribute('data-cf')] = i.value; }); save(D3); followTask(d, m); o.remove(); render(); toast('Details saved'); }
@@ -14999,6 +15036,12 @@ function installScrollNav(win, doc, getScroller) {
   function followTask(d, m) {
     if (!window.hubTasksAdd) return; var id = 'dlf-' + String(d.key).replace(/[^a-z0-9]/gi, '').slice(0, 24);
     if (m.follow) window.hubTasksAdd({ id: id, title: 'Follow up — ' + (d.name || d.numbers[0] || 'deal'), notes: m.followNote || '', due: m.follow, src: 'deal' }); else window.hubTasksAdd({ id: id }, true);
+  }
+  // Round 119: plan details in the deal record. Only a deal that has its own Closed Won All (or one added by hand) can have them; "already in Closed Won All" entries never carry any.
+  function planSecHtml(d) {
+    var ok = d.src === 'manual' || d.entries.some(function (e) { return e.stage === 'Closed Won All' && !e.aw; });
+    if (!ok) return '<div class="dl-sec"><b>Plan details</b><div class="tc-note">Plan details are set on the deal\'s first Closed Won All.</div></div>';
+    return '<div class="dl-sec"><b>Plan details</b><form id="dlPlanF" onsubmit="return false"><div class="dl-grid"><label>Plan<select name="plan"><option value="">—</option>' + L.PLANS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Billing<select name="billing"><option value="">—</option>' + L.CYCLES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Extra registers<input name="regs" type="number" min="0" step="1"></label><label>Price (USD)<input name="price" type="number" step="0.01"></label><label>Price (MVR)<input name="mvr" type="number" step="0.01"></label></div></form><button type="button" class="tc-p" data-a="saveplan">Save plan details</button></div>';
   }
   function dealForm(p, st) {
     return '<label>Deal name<input name="name" autocomplete="off"></label><label>HubSpot deal link<input name="number" type="text" inputmode="url" autocomplete="off" placeholder="Paste the HubSpot deal link"></label><div class="ld-row"><label>Stage<select name="stage">' + p.stages.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label><label>Plan<select name="plan"><option value="">—</option>' + L.PLANS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label></div><div class="ld-row"><label data-w="billing">Billing<select name="billing"><option value="">—</option>' + L.CYCLES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Extra registers<input name="regs" type="number" min="0" step="1"></label></div><div class="ld-row"><label>Price (USD)<input name="price" type="number" step="0.01"></label><label>Price (MVR)<input name="mvr" type="number" step="0.01"></label></div><label>Notes<textarea name="notes" rows="2"></textarea></label>';
@@ -15068,7 +15111,10 @@ function installScrollNav(win, doc, getScroller) {
       if (!w || !w.__hubAddTask) return toast('Day End is still loading, try again in a moment');
       var last = d.entries.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || {};
       var e = { number: d.numbers[0] || '', deal: d.name, notes: 'Stage changed from ' + from + ' to ' + stage + ' (Deals board)', stage: stage, plan: '', billing: '', price: '' };
-      if (stage === 'Closed Won All') { e.plan = d.plan || ''; e.billing = d.billing || ''; e.price = d.price || ''; if (d.mvr) e.mvr = d.mvr; if (d.regs) e.regs = String(d.regs); }
+      if (stage === 'Closed Won All') {
+        if (d.entries.some(function (x) { return x.stage === 'Closed Won All' && !x.aw; })) e.aw = 1;   // Round 119: already in the tracker – this entry carries no plan details
+        else { e.plan = d.plan || ''; e.billing = d.billing || ''; e.price = d.price || ''; if (d.mvr) e.mvr = d.mvr; if (d.regs) e.regs = String(d.regs); }
+      }
       if (d.numbers.length > 1) e.phones = d.numbers.slice(1);
       var td = today(), ref = w.__hubAddTask(e, td, last.day === td ? last.hk : ''); render();
       if (window.hubKit) hubKit.undo((d.name || 'Deal') + ' moved to ' + stage, function () { w.__hubRemoveTask(ref); render(); });
@@ -17484,7 +17530,7 @@ function installScrollNav(win, doc, getScroller) {
     var lk = M.link ? '<a class="rc-a" href="' + esc(/^https?:\/\//i.test(M.link) ? M.link : 'https://' + M.link) + '" target="_blank" rel="noopener" title="Open the HubSpot deal"><span>↗</span><i>HubSpot</i></a>' : '';
     var rx = '';
     if (M.kind === 'd' && window.hubDeals && window.hubDeals.rxH) rx = window.hubDeals.rxH(M.id, 'rc');
-    return '<div class="rc-acts">' + b('', 'note', 'Note', '', 'data-a="comp" data-v="note"') + lk + rx + b('', 'task', 'Task', '', 'data-a="comp" data-v="task"') + b('', 'edit', 'Edit', '', 'data-a="edit"') + '</div>';
+    return '<div class="rc-acts">' + b('', 'note', 'Note', '', 'data-a="comp" data-v="note"') + lk + rx + b('', 'task', 'Task', '', 'data-a="comp" data-v="task"') + b('', 'edit', 'Edit', '', 'data-a="edit"') + (M.kind === 'd' ? b('', 'edit', 'Plan', '', 'data-a="planedit"') : '') + '</div>';   // Round 119: Plan = see / adjust the plan details
   }
   function compH(M) {
     if (S.comp === 'note') return '<div class="rc-comp"><textarea id="rcT" rows="3" placeholder="Write a note about what happened…"></textarea><div class="rc-cr"><button type="button" class="rc-p" data-a="savenote">Save note</button><button type="button" class="rc-s" data-a="comp" data-v="">Cancel</button></div></div>';
@@ -17534,6 +17580,7 @@ function installScrollNav(win, doc, getScroller) {
     else if (a === 'ctask') { window.hubCRM.completeTask(b.getAttribute('data-id')); paint(); }
     else if (a === 'rx') { e.stopPropagation(); try { window.hubDeals.rxCycle(b.getAttribute('data-key'), b.getAttribute('data-k')); } catch (er) {} }
     else if (a === 'reach') { if (b.classList.contains('off')) { e.preventDefault(); return; } if (c.kind === 'd' && (b.getAttribute('data-k') === 'wa' || b.getAttribute('data-k') === 'mail')) { try { window.hubDeals.markSent(c.id, b.getAttribute('data-k')); } catch (er) {} } }
+    else if (a === 'planedit') { try { window.hubDeals.openOld(c.id); setTimeout(function () { var f = document.getElementById('dlPlanF'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); }, 60); } catch (er) {} }   // Round 119
     else if (a === 'edit') { var o = c.kind === 'd' ? window.hubDeals.openOld : c.kind === 'c' ? window.hubCRM.openOld : window.hubTickets.openOld; try { o(c.id); } catch (er) {} }
   }
   // clicking a record anywhere opens the page instead of the old pop-up / side view
