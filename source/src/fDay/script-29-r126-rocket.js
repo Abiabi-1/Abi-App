@@ -59,7 +59,7 @@
 
   // ---------- launch ----------
   function launch(sk, btn) {
-    var o = cfg(); if (!o.fx || dayOff()) { refresh(true); return; }
+    var o = cfg(); if (!o.fx || dayOff() || document.documentElement.getAttribute('data-look') === 'dark' || document.documentElement.classList.contains('r128-quiet')) { refresh(true); return; }   // Round 128: no rocket in Dark mode or Quiet mode
     var col = colour(sk), r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
     var from = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: VW / 2 || 200, y: (VH || 600) - 40 };
     pending++; badge.setAttribute('data-hold', '1');

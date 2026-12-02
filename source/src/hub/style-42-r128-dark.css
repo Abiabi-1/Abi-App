@@ -1,0 +1,66 @@
+/* Round 128: Dark mode look (desktop + phone) + comfort switches (calm, quiet, compact) + focus ring + quiet scrollbars.
+   Pure black, pure white, borderless, no glow / stars / filigree / gradients. Switched by html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) (script-97-r128-dark.js). */
+/* ---------- always: visible keyboard focus (58) + scrollbars that show only while scrolling (73) ---------- */
+html:root:not(#r91a) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent,#fff)!important;outline-offset:2px!important}
+html:not(.r128-scrolling) *::-webkit-scrollbar-thumb{background:transparent!important;box-shadow:none!important}
+/* ---------- comfort switches ---------- */
+html.r128-calm :is(.ns-sky,#hbNight,#hbAmb,#hbMoonLight){display:none!important}
+html.r128-calm :is(.ns-sky i,#hbNight i){animation:none!important}
+html.r128-quiet *,html.r128-quiet *::before,html.r128-quiet *::after{animation:none!important;transition:none!important}
+html.r128-compact :is(.hour-head){padding-top:8px!important;padding-bottom:8px!important}
+html.r128-compact :is(.entry,.tk-card,.tc-card,.cm-pc,.r105-row,.ld-card){padding-top:8px!important;padding-bottom:8px!important}
+html.r128-compact :is(.section,.report-card,.db-card,.an-c){padding-top:10px!important;padding-bottom:10px!important}
+html.r128-compact .input-row{gap:6px!important}
+/* ---------- the little sync dot in the header (39) ---------- */
+#r128Dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin:0 8px;flex:0 0 8px;align-self:center;opacity:.85;transition:background .2s}
+#r128Dot[data-s="off"]{background:#fbbf24}#r128Dot[data-s="busy"]{background:#9ca3af}
+/* ---------- DARK MODE ---------- */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6){color-scheme:dark;
+  --t0-rgb:10,10,10!important;--t1-rgb:255,255,255!important;--t2-rgb:255,255,255!important;--t3-rgb:229,229,229!important;--t4:#fff!important;
+  --accent:#fff!important;--accent-rgb:255,255,255!important;--on-t:#000!important;
+  --bg:#000!important;--card:#0a0a0a!important;--card-solid:#0a0a0a!important;--border:transparent!important;--border-strong:transparent!important;
+  --text:#fafafa!important;--text2:#d4d4d4!important;--text3:#a3a3a3!important;--chip-bg:#111!important;
+  --r85-s100:255,255,255!important;--r85-s85:255,255,255!important;--r85-s70:255,255,255!important;--r85-s60:255,255,255!important;--r85-s50:255,255,255!important;--r85-s40:255,255,255!important;--r85-s30:255,255,255!important;--r85-s20:255,255,255!important;--r85-s15:255,255,255!important;
+  --r85-glow:linear-gradient(#171717,#171717)!important;--r117-g:255,255,255!important;
+  --r118-tx:transparent!important;--r118-spot:transparent!important;--r118-spot-i:transparent!important;--r118-edge:transparent!important;--r118-out:transparent!important;
+  --fil:none!important;--texbg:#000!important;--texbg2:#000!important;--texin:#0a0a0a!important;
+  --dv-mono:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) body,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) input,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) select,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) textarea,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) button{font-family:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *{box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;text-transform:none!important;letter-spacing:normal}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.badge-now,#dock49 .dk-ic,.dk-ic){background:#fff!important;background-image:none!important;color:#000!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .dk-ic *{color:#000!important;stroke:#000!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) h1,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) h2{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(#hbAmb,#hbNight,#hbMoonLight,.ns-sky,#rkCv,#hbPulse,.r117-spark){display:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .shift-card::after,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) body::before,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) body::after{display:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(html,body,#frames,#app,main){background:#000!important;background-image:none!important}
+/* surfaces by depth: page #000, cards #0a0a0a, sheets and pop-ups #111, inputs #111 */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.hour-block,.entry,.shift-card,.day-card,.report-card,.stat-tile,.act-tile,.db-card,.db-tile,.an-c,.an-k,.ld-tile,.ld-card,.cm-pc,.cm-card,.cm-stat,.cm-col,.tc-card,.tc-tbl,.tk-card,.r86-card,.r88-card,.r86-next,.r86-sat,.r86-nc,.r105-row,.r105-card,.r105-g,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-card,.hr-it,.dbw,.section,.hl-sub,.tk-bar,.r117-rings){background:#0a0a0a!important;background-image:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.qa-panel,.tp-sh,.tc-modal,.r100-pg,.r100-ov>div,.dl-rec,#r128Sheet,.mn-pop,.hb-pop,.toast,.dp-hint){background:#111!important;background-image:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(input,select,textarea,.pk-box){background:#111!important;background-image:none!important;color:#fafafa!important;caret-color:#fff}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) ::placeholder{color:#8a8a8a!important}
+/* selected = white text on a soft black surface – no pill, no border */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.on,.active,[aria-pressed="true"],[aria-selected="true"],.dk-i.on,.tab.active){background:transparent!important;background-image:none!important;color:#fff!important;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.tc-head,.ld-head,.an-head)::before{filter:grayscale(1) brightness(4)!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(h1,h2){opacity:1!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .r85-pill{display:none!important}
+/* main buttons: white with black text */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.btn-add,.qa-submit,.tc-p,.primary,.plus-btn,.dk-plus,.r83-keep.primary,.p){background:#fff!important;background-image:none!important;color:#000!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.btn-add,.qa-submit,.tc-p,.plus-btn,.dk-plus) *{color:#000!important}
+/* stage markers: small white dots, plain text */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) #dealsView .cm-pc{--r117-st:#fff!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) #dealsView .cm-pc::before{box-shadow:none!important;width:3px!important;background:#fff!important;opacity:.55}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .cm-board>.cm-col{--sc:255,255,255!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .chip{background:#141414!important;color:#e5e5e5!important}
+/* the moon: clean white */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(#moonCv,#hbMoon canvas){filter:grayscale(1) brightness(2.8) contrast(.8)!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.countdown-time,.mn-t,.countdown-label,.mn-l){color:#fff!important}
+/* quiet scrollbars: thin white, only while scrolling */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6).r128-scrolling *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4)!important;border-radius:4px}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *::-webkit-scrollbar{width:4px;height:4px}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *::-webkit-scrollbar-track{background:transparent!important}
+/* one calm motion: fades and slides only */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *{animation-name:none!important}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .r117-in,html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .r117-new{animation:none!important}
+/* focus ring in dark mode */
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #fff!important;outline-color:#fff!important}
