@@ -97,11 +97,25 @@ UI UX Pro Max basis: "Dark Mode (OLED)" + "Minimalism & Swiss": background #0000
 ### Also picked (fourth list, 35–55 answers)
 35 Quick Add type + hour as pop-down selectors (phone). 38 undo bar + Undo / Redo button, also on desktop, with the Undo / Redo at the bottom of Quick Add. 43 home-screen shortcuts (installed app). 44 share a HubSpot link into Quick Add (where the browser allows; not iPhone Safari). 45–52, 54, 55 yes (above). 53 no.
 
-### More suggestions (56+): owner picks
-(list in the chat message)
+### Fifth round answers (56–75)
+56 yes: no layout jumping; **plus a fix for the mobile app showing an older version and glitching before it opens properly** (cause below). 57 no. 58 yes (visible focus ring, desktop + phone). 59 yes, **not instead of typing**: suggestions while typing, and typing "Test" when the deal is "[SIGNUP] Test" saves it as "[SIGNUP] Test". 60 yes: recent deals as a **horizontal scrollable bar at the bottom of Quick Add**, PC and phone. 61 no. 62 yes (only where useful). 63 no – **long-press an entry to move / arrange it or move it to another hour**, PC and phone. 64 yes (that way). 65 yes. 66 no. 67 no. 68–70 yes (**no rocket in dark mode**). 71 yes: **no pill, borderless**. 72–75 yes (73 also in normal mode).
 
-## Picked (fifth round)
-(none yet)
+## IMPLEMENTATION PLAN (R130 onward) – everything below is built, tested and deployed, in this order
+Scope: items marked [P] are phone only (≤ 820 px); [A] = phone and desktop; [D] = the Dark mode look (desktop + phone).
+### Stage A – foundation, fixes, Dark mode
+A1 [A] **Open-glitch fix**: the app showed the older copy first and then jumped. Cause: the service worker serves the cached page first (stale-while-revalidate, R104) and the page then reloads / shows "Update now". Fix: a black splash (white moon) covers the page while the app starts; at start it checks the newest version (no cache) and, if newer, reloads once behind the splash; the splash leaves only when the page is stable (min 350 ms, max 2.5 s). Layout space is reserved so nothing jumps (56).
+A2 [D] **Dark mode** (named "Dark mode", never "Pro"): button replaces the old light / dark button (same place + in Settings); stored as `hub_r128_look` (synced); pure black, pure white accent and text, borderless, no glow / stars / filigree / gradients, white moon, no rocket, white stage dots, surfaces by depth (#000 page, #0A0A0A cards, #111 sheets), one thin line icon set, calm motion (fades and slides only), selected = white text on soft black surface (no pill, no border), contrast ≥ 4.5:1, clean inputs (flat dark surface, white caret, label above), tabular numbers + Inter / system font, clean PDF / copy-report layout, optional "follow the phone's dark setting" (off by default, never time of day), Compact density, Quiet mode.
+A3 [A] Visible focus ring (58), quiet thin scrollbars (73, also in normal modes), Calm mode button in Settings (26), Quiet mode (54), haptics helper (9), sync dot in the header (39), offline marker (65).
+### Stage B – Day End
+B1 [A] Quick Add: **recent deals bar** at the bottom (horizontal scroll) (60); **Undo / Redo buttons** at the bottom of Quick Add + one Undo bar above the bottom bar on desktop too (38); remembers the last type + hour (55); deal-name **suggestions while typing** and bracket match "[SIGNUP] Test" (59).
+B2 [P] Quick Add type + hour as **pop-down selectors** (35); bottom-sheet feel with drag handle, swipe down to close, follows the keyboard (2).
+B3 [A] **Long-press an entry** → sheet: move up / down, move to another hour (63, 64).
+B4 [P] Day End top: **compact Today card**, shift details fold (14); **Now card** with ‹ › and an hour dropdown, swipe between hours, list icon for all hours (30); entry "finish later": Quick Add saves the essentials, details are filled in later from the entry (13); hour headers with coloured count dots + "now" marker + sticky header in an open hour (5); bigger tap targets + swipe-left delete with Undo (6); form comfort: label above filled boxes, keyboard "next", right keyboard (12).
+### Stage C – the rest of the phone app
+C1 [P] Bottom bar 4 sections + the + button + More, short labels (17, 3, 10); notices as dots (15); moon bubble small (16); header shrinks on scroll, pull-down reveals search (11, 40); swipe back + pull to refresh where useful (27, 62); swipe between sections (29); full-screen search sheet (37); focus mode per section (41).
+C2 [P] Tasks in two rows (18); Deals as swipe pages (stage pages, vertical list, pipelines horizontal) (19); Dashboard Today first (24); card pagers with peek + dots in Analytics / Dashboard (14, 33); one big number per card (34); cards max 3 lines (20); readable labels (21); one page template (22); Settings as a grouped list with search (23); glow budget (25); depth (1); calmer spacing + type scale, 16 px inputs (4); transitions (7); empty / placeholder states (8); no layout jumping (56).
+C3 [A] home-screen shortcuts + share target (43, 44) in the manifest (installed app on Android Chrome; not iPhone Safari).
+### Step order for each stage: write CSS / JS in new files (tokens → atoms → molecules), register in the template, test on phone and PC widths with Playwright, run the regression batch, fix, deploy, tick the Status.
 
 ## Status
 - Part 1 (hour boxes): done, tested, deployed (R128 part 1).
