@@ -12,14 +12,38 @@ Now:
 - Holding an hour (or a type) in Quick Add jumps to it **and opens it**; adding an entry opens its hour; jumping from search / reach also opens it – these count as "you opened it" and stay open.
 - The phone's old "fold empty hours" step no longer overrides an hour you opened or closed.
 
-## 2. Phone look: researched suggestions (with the UI UX Pro Max guidance) – owner picks, picked ones are added here and built
-(list in the chat message)
+## 2. Phone look – the big update (owner's picks, 2 Dec 2026)
+Owner: "my UI is way too complicated right now; a phone UI is supposed to look very simple. Make it a big update. Keep the design; desktop gets the same where it fits."
 
-## Picked
+### Picked (all 12 from the first list)
+1. **Depth** – cards get a faint top highlight and deeper shadow on black (phone and desktop).
+2. **Bottom-sheet feel** – Quick Add and pop-ups become real bottom sheets on a phone: drag handle, rounded top, swipe down to close, they follow the keyboard and never cover the box being typed in.
+3. **Thumb zone** – done by adjusting the bottom bar so it fits this look (same design, no redesign): main actions in the lower half, big tap areas, a "Now" jump.
+4. **Calmer spacing** – one spacing rhythm and one text-size scale; typed text is 16 px so iPhones do not zoom.
+5. **Clearer hour headers** – hour, coloured count dots, "now" marker, a little more room; sticky header while scrolling inside an open hour.
+6. **Entry cards** – bigger tap targets for icons, optional swipe actions with Undo.
+7. **Smooth transitions** – hours slide open with an eased motion; sections slide with direction.
+8. **Placeholder states** – friendly empty states and calm placeholders instead of blank flashes.
+9. **Haptics** on key taps (add, save, switch section, open an hour).
+10. **Dock polish** – clear active glow, readable labels, room above the home bar.
+11. **Header on scroll** – the top header shrinks on scroll; pull-down reveals search.
+12. **Form comfort** – small label above a box once it has text, keyboard "next", right keyboard per box.
+(Also kept from before: hold / tap behaviour of hours, section colours, days off, etc. – see FEATURE_LIST.md.)
+
+### Audit of the phone screens today (screenshots of Day End, Dashboard, Tasks at 390 px) – why it feels complicated
+- A permanent notice bar (backup due) sits on top of every screen, a "What's new" box floats over the content, and the moon bubble sits over the list.
+- Day End top: header + clock-in + date pill + date card (the date is written three times) + shift card (moon, start / end, "23 hours", status, a second Clock in, In / Break / Back / Out, filter) before the first hour appears.
+- Tasks: four toolbar rows (Select / Scan / New task, All days, day chips, search, Open / Done / All, Filters, calendar and two more icons) plus a quick-add bar.
+- Deals / Tickets: header, sub-links (Won Deals, Lost Deals, Saved views, Owner), rings, three buttons, board / list, search, filters, stage chips.
+- Bottom bar: five names squeezed, labels cut ("Analyt…").
+- Small mono upper-case labels ("WON DEALS", "LAST WEEK 0") are hard to read on a phone.
+
+### Suggestions to simplify (13+): owner picks
+(list in the chat message; picked ones are added here)
+
+## Picked (second round)
 (none yet)
 
 ## Status
-- Part 1: done and tested (`r128.test`, PC + phone, made-up data, with a mocked clock for the hour change): only the current hour is open on start; tapping opens; an opened hour survives a reload; a closed current hour stays closed after a redraw; holding an hour in Quick Add opens it; at 10:59 → 11:00 the new hour opens and the old one closes.
-- Not tested on a real iPhone. Open / closed choices are per device (not synced).
-- Regression OK with part 1: r126, r123, r111, r109, r105, r103, r100, r98, r99, r97, r92, r88, r113, r112, hourly, check, session.
-- Part 2: nothing built yet (waiting for the owner's picks).
+- Part 1 (hour boxes): done, tested, deployed (R128 part 1).
+- Part 2: not built yet (waiting for the owner's picks of the new suggestions). Web search for research failed (the search tool's key is invalid), so research is from the UI UX Pro Max guideline database plus an audit of the app's own phone screens – said honestly.
