@@ -687,3 +687,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 117 – look and feel
 - Hover/press lift, soft separators, section transition, popup grow, settle-in, sparklines, stage colour bar, header rings, tooltips, density + glow colour, scroll fades, bigger bottom bar, pull-to-refresh. See FEATURES_V117_LOOK.md.
+
+## Round 119 – plan details stay safe
+- Later tasks/calls/merges never override a deal's plan details (tracker + Deals overview); "already in Closed Won All" hides/clears/stores no plan details; Deals record page has Plan button + "Plan details" editor (undo). See FEATURES_V119_PLAN_SAFE.md.

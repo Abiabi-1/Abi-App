@@ -970,26 +970,26 @@ function makeTask(v) {
   const e = { number: v.number || '', deal: v.deal || '', notes: v.notes || '', stage: v.stage || '', plan: '', billing: '', price: '' };
   const ph = Object.keys(v).filter(k => /^phone\d+$/.test(k)).sort((x, y) => x.slice(5) - y.slice(5)).map(k => v[k]).filter(Boolean);
   if (ph.length) e.phones = ph;
-  if (e.stage === WON) {
+  if (e.stage === WON && v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker. Round 119: and carries NO plan details (they stay on the deal that is already in the tracker)
+  else if (e.stage === WON) {
     e.plan = v.plan || '';
     if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) && parseInt(v.regs, 10) > 0) e.regs = String(parseInt(v.regs, 10)); }
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' && (e.price || e.mvr)) e.pricing = 'custom';
-    if (v.aw) e.aw = 1;   // Round 111: already in Closed Won All – stays out of the Won Deals tracker
   }
   return e;
 }
 // Round 109: calls / WhatsApp / tickets can carry a deal name and a HubSpot link. Without them the entry stays plain text (as before).
 function stageFields(v, e) {   // stage, plan, price ... and the "already in Closed Won All" flag (same rules as a task)
   e.stage = v.stage || '';
-  if (e.stage === WON) {
+  if (e.stage === WON && v.aw) e.aw = 1;   // Round 119: no plan details when already in Closed Won All
+  else if (e.stage === WON) {
     e.plan = v.plan || '';
     if (isPaid(e.plan)) { e.billing = v.billing || ''; if (hasRegs(e.plan) && parseInt(v.regs, 10) > 0) e.regs = String(parseInt(v.regs, 10)); }
     e.price = v.price || '';
     if (v.mvr) e.mvr = v.mvr;
     if (v.pricing === 'custom' && (e.price || e.mvr)) e.pricing = 'custom';
-    if (v.aw) e.aw = 1;
   }
   return e;
 }
@@ -1055,8 +1055,10 @@ function syncStageRow(sec, trigger) {
   if (!sec) return;
   const g = n => sec.querySelector('[data-f="' + n + '"]');
   if (!g('stage')) return;
-  const won = g('stage').value === WON;
-  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !won); if (!won) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
+  const stageWon = g('stage').value === WON;
+  if (!stageWon && g('aw')) g('aw').value = '';
+  const won = stageWon && !(g('aw') && g('aw').value);   // Round 119: "already in Closed Won All" hides and clears every plan detail, so plan details can only belong to the deal's first Closed Won All
+  { const aw = sec.querySelector('[data-aw-wrap]'); if (aw) { aw.classList.toggle('hide', !stageWon); if (!stageWon) g('aw').value = ''; const on = !!g('aw').value, ab = aw.querySelector('[data-aw]'); ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('data-s', on ? 'y' : ''); ab.title = on ? 'Already in Closed Won All – on (tap to turn off)' : 'Already in Closed Won All'; } }
   g('plan').classList.toggle('hide', !won);
   g('price').classList.toggle('hide', !won);
   g('mvr').classList.toggle('hide', !won);

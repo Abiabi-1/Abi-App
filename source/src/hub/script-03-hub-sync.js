@@ -77,6 +77,15 @@ function dmGroups(days) {
       if (t.id) byId[t.id] = g;
     }
   });
+  // Round 119: a deal that is already in the tracker keeps its own Closed Won All as the deal (and so its plan details), even when a Closed Won All is added for an EARLIER day / hour
+  var tr = {}; readDeals().forEach(function (d) { if (d && d.id) tr[d.id] = 1; });
+  groups.forEach(function (g) {
+    if (g.head.id && tr[g.head.id]) return;
+    for (var n = 0; n < g.items.length; n++) {
+      var x = g.items[n];
+      if (x.won && !x.manual && x.t.id && tr[x.t.id]) { g.items[n] = { t: g.head, day: g.day, hk: g.hk, i: g.i, won: true, manual: false }; g.head = x.t; g.day = x.day; g.hk = x.hk; g.i = x.i; break; }
+    }
+  });
   return groups;
 }
 function deriveDeals(days) {
@@ -214,6 +223,19 @@ function hubSplitTask(tid) {
   hit.noMerge = true; delete hit.mergeInto;
   writeDays(days); writeDeals(deriveDeals(days)); snapshot(); updateBadge();
   return { ok: true, msg: isWon(hit) ? 'Now its own deal again' : 'Removed from the deal history' };
+}
+// Round 119: plan details of a deal in the Won Deals tracker, edited from the Deals overview. Only the deal's own (first) Closed Won All entry is changed.
+function hubSetPlan(number, name, f) {
+  if (!storageOK) return { ok: false, msg: 'Storage is not available here' };
+  syncNow('deals');
+  var days = readDays(), k = dmKeys({ number: number, deal: name }), hit = null;
+  dmGroups(days).forEach(function (g) { if (!hit && dmMatch(g, k)) hit = g; });
+  if (!hit) return { ok: false, msg: 'This deal is not in the Won Deals tracker yet' };
+  var t = hit.head, before = { plan: t.plan || '', billing: t.billing || '', price: t.price || '', mvr: t.mvr || '', regs: t.regs || '', pricing: t.pricing || '' };
+  t.plan = f.plan || ''; t.billing = f.billing || ''; t.price = f.price || '';
+  setOpt(t, 'mvr', f.mvr); setOpt(t, 'regs', f.regs ? String(f.regs) : ''); setOpt(t, 'pricing', f.pricing);
+  writeDays(days); writeDeals(deriveDeals(days)); snapshot(); updateBadge();
+  return { ok: true, msg: 'Plan details saved', before: before };
 }
 function hubShow(which) {
   var from = current;

@@ -124,7 +124,7 @@
     var lk = M.link ? '<a class="rc-a" href="' + esc(/^https?:\/\//i.test(M.link) ? M.link : 'https://' + M.link) + '" target="_blank" rel="noopener" title="Open the HubSpot deal"><span>↗</span><i>HubSpot</i></a>' : '';
     var rx = '';
     if (M.kind === 'd' && window.hubDeals && window.hubDeals.rxH) rx = window.hubDeals.rxH(M.id, 'rc');
-    return '<div class="rc-acts">' + b('', 'note', 'Note', '', 'data-a="comp" data-v="note"') + lk + rx + b('', 'task', 'Task', '', 'data-a="comp" data-v="task"') + b('', 'edit', 'Edit', '', 'data-a="edit"') + '</div>';
+    return '<div class="rc-acts">' + b('', 'note', 'Note', '', 'data-a="comp" data-v="note"') + lk + rx + b('', 'task', 'Task', '', 'data-a="comp" data-v="task"') + b('', 'edit', 'Edit', '', 'data-a="edit"') + (M.kind === 'd' ? b('', 'edit', 'Plan', '', 'data-a="planedit"') : '') + '</div>';   // Round 119: Plan = see / adjust the plan details
   }
   function compH(M) {
     if (S.comp === 'note') return '<div class="rc-comp"><textarea id="rcT" rows="3" placeholder="Write a note about what happened…"></textarea><div class="rc-cr"><button type="button" class="rc-p" data-a="savenote">Save note</button><button type="button" class="rc-s" data-a="comp" data-v="">Cancel</button></div></div>';
@@ -174,6 +174,7 @@
     else if (a === 'ctask') { window.hubCRM.completeTask(b.getAttribute('data-id')); paint(); }
     else if (a === 'rx') { e.stopPropagation(); try { window.hubDeals.rxCycle(b.getAttribute('data-key'), b.getAttribute('data-k')); } catch (er) {} }
     else if (a === 'reach') { if (b.classList.contains('off')) { e.preventDefault(); return; } if (c.kind === 'd' && (b.getAttribute('data-k') === 'wa' || b.getAttribute('data-k') === 'mail')) { try { window.hubDeals.markSent(c.id, b.getAttribute('data-k')); } catch (er) {} } }
+    else if (a === 'planedit') { try { window.hubDeals.openOld(c.id); setTimeout(function () { var f = document.getElementById('dlPlanF'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); }, 60); } catch (er) {} }   // Round 119
     else if (a === 'edit') { var o = c.kind === 'd' ? window.hubDeals.openOld : c.kind === 'c' ? window.hubCRM.openOld : window.hubTickets.openOld; try { o(c.id); } catch (er) {} }
   }
   // clicking a record anywhere opens the page instead of the old pop-up / side view

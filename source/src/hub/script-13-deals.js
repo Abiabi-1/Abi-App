@@ -118,9 +118,10 @@
         if (!d) d = map[key] = { key: key, src: 'day', name: nm, numbers: [], links: [], email: '', entries: [], stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', ts: 0, first: 0, pipeline: 'sales' };
         var ts = (t && t.at) || tsOf(k, hk, i), st = stageName(t.stage);
         if (isLink(t.number) && !hasLink(d.links, t.number)) d.links.push(window.hubLink ? window.hubLink.clean(t.number) : t.number);   // Round 47: no phone numbers or emails – only the HubSpot link
-        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '' });
+        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0 });
         if (!d.first || ts < d.first) d.first = ts;
-        if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; if (t.plan) { d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; } }
+        if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; }
+        if (t.plan && !t.aw && (!d.plan || ts < (d.pts || 0))) { d.pts = ts; d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; }   // Round 119: the plan details belong to the FIRST entry that has them – a later task or call never overrides them
       });
     } catch (e) {}
     Object.keys(map).forEach(function (k) { list.push(map[k]); });
@@ -135,11 +136,14 @@
       ks.forEach(function (from) { var f = by[from], t = by[M[from]]; if (!f || !t || f === t) return;
         (f.links || []).forEach(function (n) { t.links = t.links || []; if (!hasLink(t.links, n)) t.links.push(n); });
         t.entries = (t.entries || []).concat(f.entries || []); if (f.first && (!t.first || f.first < t.first)) t.first = f.first;
-        if ((f.ts || 0) > (t.ts || 0)) { t.ts = f.ts; if (f.stage) t.stage = f.stage; if (f.plan) { t.plan = f.plan; t.billing = f.billing; t.price = f.price; t.mvr = f.mvr; t.regs = f.regs; } }
+        if ((f.ts || 0) > (t.ts || 0)) { t.ts = f.ts; if (f.stage) t.stage = f.stage; }
+        if (f.plan && !t.plan) { t.plan = f.plan; t.billing = f.billing; t.price = f.price; t.mvr = f.mvr; t.regs = f.regs; }   // Round 119: a merge never replaces plan details the kept deal already has
         (t.__from = t.__from || []).push(f.key); f.__merged = true; });
       for (var i = list.length - 1; i >= 0; i--) if (list[i].__merged) list.splice(i, 1);
     })();
+    var TR = []; try { TR = readDeals(); } catch (e) {}   // Round 119: a deal that is in the Won Deals tracker shows the tracker's plan details (the deal's own Closed Won All), so both always agree
     list.forEach(function (d) {
+      if (d.src === 'day' && TR.length) { var dn = dmName(d.name), dl = (d.links || []).map(dmNum).filter(Boolean), tr = null; TR.forEach(function (r) { if (tr || !r) return; var rn = dmName(r.deal), rp = dmNum(r.number); if ((dn && rn && dn === rn) || (rp && dl.indexOf(rp) >= 0 && (!dn || !rn))) tr = r; }); if (tr && tr.plan) { d.plan = tr.plan; d.billing = tr.billing || ''; d.price = tr.price || ''; d.mvr = tr.mvr || ''; d.regs = tr.regs || ''; } }
       d.meta = D.meta[d.key] || {}; ((d.meta.extraLinks) || []).forEach(function (u) { if (!hasLink(d.links, u)) (d.links = d.links || []).push(u); });   // Round 103: links added in the app (not in Day End)
        (d.__from || []).forEach(function (fk) { var fm = D.meta[fk]; if (fm) { var u = Object.assign({}, fm, d.meta); if (fm.tags || d.meta.tags) u.tags = (d.meta.tags || []).concat((fm.tags || []).filter(function (x) { return (d.meta.tags || []).indexOf(x) < 0; })); d.meta = u; } });   // Round 86: data kept under the merged-in key still shows
       d.tags = d.meta.tags || []; var pl = D.place[d.key]; d.nn = (D.notes[d.key] || []).length + (d.__from || []).reduce(function (n, fk) { return n + (D.notes[fk] || []).length; }, 0);
@@ -242,6 +246,7 @@
     var o = document.createElement('div'); o.className = 'tc-ov dl-ov'; o.setAttribute('data-key', key);
     o.innerHTML = '<div class="tc-modal wide dl-rec"><div class="dl-rh"><div><h3>' + esc(d.name || '(no deal name)') + '</h3><div class="tc-note">' + (linkA(d) || 'No HubSpot link yet') + '</div><div style="margin-top:8px">' + reachH(d) + '</div></div><button type="button" data-x="1" aria-label="Close">✕</button></div>' +
       '<div class="dl-props"><div><i>Stage</i><b>' + esc(d.stage || '—') + '</b></div><div><i>Plan</i><b>' + esc(planTxt(d) || '—') + '</b></div><div><i>Price</i><b>' + (d.price ? '$' + esc(d.price) + (d.mvr ? ' (' + esc(d.mvr) + ' MVR)' : '') : '—') + '</b></div><div><i>Registers</i><b>' + (d.regs ? '+' + esc(d.regs) : '—') + '</b></div><div><i>First activity</i><b>' + (d.first ? esc(fmtDay(new Date(d.first).toISOString().slice(0, 10))) : '—') + '</b></div></div>' +
+      planSecHtml(d) +
       '<div class="dl-sec"><b>Tickets (' + tk.length + ')</b>' + tk.slice(0, 8).map(function (t) { return '<div class="dl-li">#' + esc(t.no) + ' ' + esc(t.subject) + ' <i>' + (t.closed ? 'closed' : 'open') + '</i></div>'; }).join('') + '<button type="button" data-a="newticket">+ New ticket for this deal</button></div>' +
       '<div class="dl-sec"><b>Details</b><div class="dl-grid"><label>Tags (comma separated)<input id="dmTags" value="' + esc((d.tags || []).join(', ')) + '"></label><label>Follow-up date<input id="dmFollow" type="date" value="' + esc((d.meta || {}).follow || '') + '"></label><label>Follow-up note<input id="dmFNote" value="' + esc((d.meta || {}).followNote || '') + '"></label><label>Start date<input id="dmStart" type="date" value="' + esc((d.meta || {}).start || '') + '"></label><label>Renewal date' + (renewalOf(d) && !(d.meta || {}).renewal ? ' (auto: ' + esc(renewalOf(d)) + ')' : '') + '<input id="dmRenew" type="date" value="' + esc((d.meta || {}).renewal || '') + '"></label>' + R.D.fields.map(function (f) { return '<label>' + esc(f.name) + '<input data-cf="' + esc(f.id) + '" type="' + (f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text') + '" value="' + esc(((d.meta || {}).custom || {})[f.id] || '') + '"></label>'; }).join('') + '</div><button type="button" class="tc-p" data-a="savemeta">Save details</button></div>' +
       '<div class="dl-sec"><b>Message templates</b><div id="dlTpl"></div></div>' +
@@ -249,6 +254,7 @@
       '<div class="dl-sec"><b>Timeline</b>' + (tl.length ? tl.map(function (x) { return '<div class="tc-h"><i>' + esc(x.when) + '</i> <span class="tc-cat">' + esc(x.k) + (x.stage ? ' · ' + esc(x.stage) : '') + '</span> ' + esc(x.text || '') + '</div>'; }).join('') : '<div class="tc-note">No activity yet.</div>') + '</div>' +
       (d.src === 'manual' ? '<div class="tc-mb"><button type="button" data-a="delmanual">Delete this deal</button></div>' : '') + '</div>';
     document.body.appendChild(o);
+    (function () { var pf = o.querySelector('#dlPlanF'); if (!pf) return; var e = pf.elements; e.plan.value = L.normPlan(d.plan) || ''; e.billing.value = L.normCycle(d.billing) || ''; e.regs.value = d.regs || ''; e.price.value = d.price || ''; e.mvr.value = d.mvr || ''; wirePrice(pf); })();
     try { var tp = window.hubTools ? window.hubTools.templates() : [], th = $('dlTpl');
       if (th) th.innerHTML = tp.length ? tp.map(function (t, i) { var txt = window.hubTools.fill(t.text, { name: d.name, deal: d.name, price: d.price ? '$' + d.price : '', plan: planTxt(d), number: '' }); return '<div class="dl-li"><b>' + esc(t.name) + '</b> <button type="button" data-a="tpcopy" data-tp="' + i + '">Copy</button> <a class="dl-act" target="_blank" rel="noopener" href="https://wa.me/' + digits(d.numbers[0]) + '?text=' + encodeURIComponent(txt) + '">' + svg('wa') + '<span>WhatsApp</span></a><a class="dl-act" href="mailto:' + esc(d.email || '') + '?subject=' + encodeURIComponent(t.name) + '&body=' + encodeURIComponent(txt) + '">' + svg('mail') + '<span>Mail</span></a></div>'; }).join('') : '<div class="tc-note">No templates yet. Add some in Tools, then Templates.</div>';
     } catch (e) {}
@@ -260,6 +266,13 @@
       else if (a === 'addnote') { var t = $('dlNote').value.trim(); if (!t) return; var D = load(); (D.notes[key] = D.notes[key] || []).push({ ts: Date.now(), text: t }); save(D); o.remove(); render(); openDeal(key); }
       else if (a === 'newticket') { o.remove(); window.hubShow('tickets'); if (window.hubTickets && window.hubTickets.newFor) window.hubTickets.newFor({ subject: '', deal: d.name }); }
       else if (a === 'tpcopy') { var tt = window.hubTools.templates()[+b.getAttribute('data-tp')]; L.copy(window.hubTools.fill(tt.text, { name: d.name, deal: d.name, price: d.price ? '$' + d.price : '', plan: planTxt(d), number: d.numbers[0] || '' }), 'Template copied'); }
+      else if (a === 'saveplan') {   // Round 119: plan details edited in the Deals overview (written to the deal's own Closed Won All, so Won Deals shows the same)
+        var pe = $('dlPlanF').elements, pv = { plan: pe.plan.value, billing: L.isPaid(pe.plan.value) ? pe.billing.value : '', regs: L.hasRegs(pe.plan.value) && parseInt(pe.regs.value, 10) > 0 ? String(parseInt(pe.regs.value, 10)) : '', price: pe.price.value, mvr: pe.mvr.value }, prev = null;
+        if (d.src === 'manual') { var D5 = load(), m5 = D5.manual.filter(function (m) { return m.id === key; })[0]; if (m5) { prev = { plan: m5.plan, billing: m5.billing, regs: m5.regs, price: m5.price, mvr: m5.mvr }; Object.keys(pv).forEach(function (f) { m5[f] = pv[f]; }); save(D5); } }
+        else { var rs = window.hubSetPlan ? window.hubSetPlan((d.links || [])[0] || '', d.name, pv) : null; if (!rs || !rs.ok) return toast(rs ? rs.msg : 'Plan details can be changed in the combined app only'); prev = rs.before; }
+        o.remove(); render(); toast('Plan details saved');
+        if (prev && window.hubKit) hubKit.undo('Plan details of ' + (d.name || 'deal') + ' changed', function () { if (d.src === 'manual') { var D6 = load(), m6 = D6.manual.filter(function (m) { return m.id === key; })[0]; if (m6) { Object.keys(prev).forEach(function (f) { m6[f] = prev[f]; }); save(D6); } } else if (window.hubSetPlan) window.hubSetPlan((d.links || [])[0] || '', d.name, prev); render(); });
+      }
       else if (a === 'savemeta') {
         var D3 = load(), m = D3.meta[key] = D3.meta[key] || {}; m.tags = $('dmTags').value.split(',').map(function (x) { return x.trim().replace(/^#/, ''); }).filter(Boolean); m.follow = $('dmFollow').value; m.followNote = $('dmFNote').value.trim(); m.start = $('dmStart').value; m.renewal = $('dmRenew').value; m.custom = m.custom || {};
         Array.prototype.forEach.call(o.querySelectorAll('[data-cf]'), function (i) { m.custom[i.getAttribute('data-cf')] = i.value; }); save(D3); followTask(d, m); o.remove(); render(); toast('Details saved'); }
@@ -269,6 +282,12 @@
   function followTask(d, m) {
     if (!window.hubTasksAdd) return; var id = 'dlf-' + String(d.key).replace(/[^a-z0-9]/gi, '').slice(0, 24);
     if (m.follow) window.hubTasksAdd({ id: id, title: 'Follow up — ' + (d.name || d.numbers[0] || 'deal'), notes: m.followNote || '', due: m.follow, src: 'deal' }); else window.hubTasksAdd({ id: id }, true);
+  }
+  // Round 119: plan details in the deal record. Only a deal that has its own Closed Won All (or one added by hand) can have them; "already in Closed Won All" entries never carry any.
+  function planSecHtml(d) {
+    var ok = d.src === 'manual' || d.entries.some(function (e) { return e.stage === 'Closed Won All' && !e.aw; });
+    if (!ok) return '<div class="dl-sec"><b>Plan details</b><div class="tc-note">Plan details are set on the deal\'s first Closed Won All.</div></div>';
+    return '<div class="dl-sec"><b>Plan details</b><form id="dlPlanF" onsubmit="return false"><div class="dl-grid"><label>Plan<select name="plan"><option value="">—</option>' + L.PLANS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Billing<select name="billing"><option value="">—</option>' + L.CYCLES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Extra registers<input name="regs" type="number" min="0" step="1"></label><label>Price (USD)<input name="price" type="number" step="0.01"></label><label>Price (MVR)<input name="mvr" type="number" step="0.01"></label></div></form><button type="button" class="tc-p" data-a="saveplan">Save plan details</button></div>';
   }
   function dealForm(p, st) {
     return '<label>Deal name<input name="name" autocomplete="off"></label><label>HubSpot deal link<input name="number" type="text" inputmode="url" autocomplete="off" placeholder="Paste the HubSpot deal link"></label><div class="ld-row"><label>Stage<select name="stage">' + p.stages.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label><label>Plan<select name="plan"><option value="">—</option>' + L.PLANS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label></div><div class="ld-row"><label data-w="billing">Billing<select name="billing"><option value="">—</option>' + L.CYCLES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label>Extra registers<input name="regs" type="number" min="0" step="1"></label></div><div class="ld-row"><label>Price (USD)<input name="price" type="number" step="0.01"></label><label>Price (MVR)<input name="mvr" type="number" step="0.01"></label></div><label>Notes<textarea name="notes" rows="2"></textarea></label>';
@@ -338,7 +357,10 @@
       if (!w || !w.__hubAddTask) return toast('Day End is still loading, try again in a moment');
       var last = d.entries.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || {};
       var e = { number: d.numbers[0] || '', deal: d.name, notes: 'Stage changed from ' + from + ' to ' + stage + ' (Deals board)', stage: stage, plan: '', billing: '', price: '' };
-      if (stage === 'Closed Won All') { e.plan = d.plan || ''; e.billing = d.billing || ''; e.price = d.price || ''; if (d.mvr) e.mvr = d.mvr; if (d.regs) e.regs = String(d.regs); }
+      if (stage === 'Closed Won All') {
+        if (d.entries.some(function (x) { return x.stage === 'Closed Won All' && !x.aw; })) e.aw = 1;   // Round 119: already in the tracker – this entry carries no plan details
+        else { e.plan = d.plan || ''; e.billing = d.billing || ''; e.price = d.price || ''; if (d.mvr) e.mvr = d.mvr; if (d.regs) e.regs = String(d.regs); }
+      }
       if (d.numbers.length > 1) e.phones = d.numbers.slice(1);
       var td = today(), ref = w.__hubAddTask(e, td, last.day === td ? last.hk : ''); render();
       if (window.hubKit) hubKit.undo((d.name || 'Deal') + ' moved to ' + stage, function () { w.__hubRemoveTask(ref); render(); });
