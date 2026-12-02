@@ -705,3 +705,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 124 – deal merger check
 - Duplicate finder: link identity for all link forms; names ignore the/co/ltd/pvt..., swapped letters, long-name typos, word subsets; numbered shops not matched. Merge chains (A→B→C) keep every entry; merging into a merged deal goes to its final deal. See FEATURES_V124_MERGER_CHECK.md.
+
+## Round 125 – interactive boxes: only the writing glows
+- Hover/press on interactive boxes (incl. Day End entries, hour headers, stat tiles) makes only the writing glow; no fill, edge or outer glow; the R117 coloured hover-lift glow is removed (card still lifts). See FEATURES_V125_TEXT_ONLY_GLOW.md.

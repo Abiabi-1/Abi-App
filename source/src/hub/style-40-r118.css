@@ -1,7 +1,7 @@
 /* Round 118 + 122: THE BOX BASE.
    Two kinds of box, never mixed:
    1. CONTAINER boxes (a group of things, e.g. a card with a chart or a list): only a soft cursor glow that follows the mouse (not in Day End). No text glow.
-   2. INTERACTIVE boxes (one thing you can press: a deal card, a task, a list row, a tile, an entry): they light up like the What's next boxes when you hover them – ONLY the one under the mouse, each item separately: glow fill, edge, outer glow, glowing writing. Their cursor glow is much lighter. Not in Day End (no cursor glow there).
+   2. INTERACTIVE boxes (one thing you can press: a deal card, a task, a list row, a tile, an entry): when you hover them ONLY their writing glows (like in What's next) – the box itself does not light up – and only the one under the mouse, each item separately. Their cursor glow is much lighter. Not in Day End (no cursor glow there).
    New box -> add its class to the matching list here AND to BOX in script-95-r118.js (or give it class r118-box for a container). */
 :root{--r118-spot:rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.14);--r118-spot-i:rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.045);--r118-tx:rgba(var(--t2-rgb,254,89,104),.8);--r118-edge:rgba(var(--t2-rgb,254,89,104),.5);--r118-out:rgba(var(--t1-rgb,225,42,57),.3)}
 /* cursor glow layer for the newer boxes (the old ones already have it from style-08) */
@@ -12,9 +12,9 @@
 :is(.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it)::after,html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card)::after{background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),var(--r118-spot-i),transparent 62%)!important}
 /* What's next boxes: cursor glow layer (light) */
 .r86-nc{overflow:hidden}.r86-nc::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),var(--r118-spot-i),transparent 62%)}.r86-nc:hover::before{opacity:1}
-/* INTERACTIVE hover = the What's next look, on the one box under the mouse only (a phone: while pressed) */
-@media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row):hover{background:var(--r85-glow)!important;box-shadow:inset 0 0 0 1px var(--r118-edge),0 0 22px var(--r118-out)!important;text-shadow:0 0 12px var(--r118-tx)}}
-@media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row):active{background:var(--r85-glow)!important;box-shadow:inset 0 0 0 1px var(--r118-edge),0 0 22px var(--r118-out)!important;text-shadow:0 0 12px var(--r118-tx)}}
+/* INTERACTIVE hover = ONLY the writing glows (the box itself does not light up), on the one box under the mouse only (a phone: while pressed) */
+@media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row):hover{text-shadow:0 0 12px var(--r118-tx)}}
+@media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row):active{text-shadow:0 0 12px var(--r118-tx)}}
 :is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row,.r86-nc){transition:background .18s,box-shadow .18s,text-shadow .18s}
 @media (prefers-reduced-motion:reduce){:is(.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.r105-row,.r100-a,.r100-tl,.r106-day,.r83-t,.r88-a,.hr-it,.entry,.hour-head,.stat-tile,.act-tile,.act-row,.r86-nc){transition:none}}
 /* Round 121: no cursor glow in the Day End section (class set on its page by script-95-r118.js) – its items still light up on hover */

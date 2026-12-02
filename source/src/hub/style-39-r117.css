@@ -2,8 +2,8 @@
 :root{--r117-g:var(--t1-rgb,225,42,57);--r117-ease:cubic-bezier(.2,.8,.2,1)}
 /* 1. cards lift (hover on a computer, press on a phone) */
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry){transition:transform .16s var(--r117-ease),box-shadow .16s var(--r117-ease)}
-@media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):hover{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 16px rgba(var(--r117-g),.4)!important}}
-@media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):active{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 16px rgba(var(--r117-g),.4)!important}}
+@media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):hover{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55)!important}}
+@media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):active{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55)!important}}
 /* 2. one pressed feel for every button */
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body button:not(.entry-mk):not(.entry-tk):not(.cx-ft):not(.cx-tk):not(.q39-tk):not(.rx-t):not(.cx-tkf):not(.cx-pi):not(.q39-pi):active{box-shadow:inset 0 0 14px rgba(var(--r117-g),.55)!important}
 /* 3. separators fade out at both ends */
