@@ -1,18 +1,24 @@
-# Round 128 – phone UI improvements (design stays the same) + Day End time slots stay closed
+# Round 128 – Day End hour boxes stay closed until their hour + phone look suggestions
 
-Status of this file: draft. The owner picks from the suggestions below; the picked ones are added under "Picked" and implemented.
+## 1. Day End hour boxes (done)
+Owner: the hour boxes in Day End that open and close should stay closed until their time hits, unless I open them myself – especially on a phone. Holding an hour in Quick Add (the shortcut to that time slot) must open it.
 
-## Asked directly: Day End time slots closed until their time
-- Future hour slots are **closed** when Day End opens; **the slot opens by itself when its time hits** (the current hour opens at the hour change); a slot you open yourself stays open until you close it; slots you closed stay closed. Past hours are closed unless you open them. Especially on a phone, no long page of open slots.
-- Nothing is lost or hidden: the slot's header still shows its entry count / section chips, and the Quick Add and the Add buttons still work for any slot (adding an entry to a slot opens it).
-- Open / closed state is remembered per day on the device (not synced), and "Open all / Close all" stays as is.
-- Assumptions to confirm: the slot that is "now" opens by itself only the first time its hour starts while the app is open; your own open/close choice always wins over the automatic one.
+Found: the page file carried a pre-drawn copy of the hour list with the hours 9am–7pm baked in as OPEN. The first draw took that copy as "what you had open", so every fresh start opened 9am–7pm. On a phone a second script folded only empty hours, so hours with entries stayed open too. During the day the clock also opened each new hour without ever closing the one that had passed, so open hours piled up.
 
-## Suggestions (researched with the UI/UX plugin guidance: touch size and spacing, progressive disclosure, mobile keyboards, undo over confirmation, gesture conflicts, loading feedback, safe areas)
-(see the chat message; picked items are listed below)
+Now:
+- Start: only the current hour is open; past and future hours are closed.
+- When the hour changes the new hour opens by itself and the one that passed closes again (unless you opened it yourself).
+- Tap an hour to open / close it: your choice is remembered for that day on this device (also after a reload) and always wins over the clock.
+- Holding an hour (or a type) in Quick Add jumps to it **and opens it**; adding an entry opens its hour; jumping from search / reach also opens it – these count as "you opened it" and stay open.
+- The phone's old "fold empty hours" step no longer overrides an hour you opened or closed.
+
+## 2. Phone look: researched suggestions (with the UI UX Pro Max guidance) – owner picks, picked ones are added here and built
+(list in the chat message)
 
 ## Picked
 (none yet)
 
 ## Status
-(filled after tests)
+- Part 1: done and tested (`r128.test`, PC + phone, made-up data, with a mocked clock for the hour change): only the current hour is open on start; tapping opens; an opened hour survives a reload; a closed current hour stays closed after a redraw; holding an hour in Quick Add opens it; at 10:59 → 11:00 the new hour opens and the old one closes.
+- Not tested on a real iPhone. Open / closed choices are per device (not synced).
+- Part 2: nothing built yet.

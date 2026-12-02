@@ -9,7 +9,8 @@
     document.querySelectorAll('#blocks .hour-block').forEach(function (b) {
       var k = day + '|' + b.dataset.hk; if (done[k]) return; done[k] = 1;
       var chip = b.querySelector('.hour-meta .chip'), empty = chip && /^\s*empty\s*$/i.test(chip.textContent);
-      if (empty && !b.classList.contains('is-now')) b.classList.remove('open');
+      if (typeof slotManual === 'function' && slotManual(b.dataset.hk) !== undefined) return;   // Round 128: an hour you opened or closed yourself is left alone
+      if (empty && !b.classList.contains('is-now')) { var rm = function () { b.classList.remove('open'); }; if (typeof slotQuiet === 'function') slotQuiet(rm); else rm(); }
     });
   }
   setTimeout(fold, 700); setTimeout(fold, 1800);

@@ -434,6 +434,7 @@ function buildSection(hourKey, def) {
 
 function captureUI() {
   const blocksEl = document.getElementById('blocks');
+  if (!blocksAnimated) return { open: new Set(), wasNow: new Set(), values: {}, focus: null, hasBlocks: false };   // Round 128: the first draw ignores the pre-drawn copy of the hour list that sits in the page file (it had hours 9am–7pm baked in as open)
   const ui = { open: new Set(), wasNow: new Set(), values: {}, focus: null, hasBlocks: false };
   blocksEl.querySelectorAll('.hour-block').forEach(b => {
     ui.hasBlocks = true;
@@ -455,8 +456,15 @@ function restoreUI(ui) {
     blocksEl.querySelectorAll('.hour-block').forEach(b => {
       const hk = b.dataset.hk;
       const nowBlock = b.classList.contains('is-now');
-      const shouldOpen = ui.open.has(hk) || (nowBlock && !ui.wasNow.has(hk));
-      b.classList.toggle('open', shouldOpen);
+      const mo = slotManual(hk);
+      let shouldOpen;
+      if (mo !== undefined) shouldOpen = mo;
+      else {
+        shouldOpen = (ui.open.has(hk) && !(autoOpen.has(hk) && !nowBlock)) || (nowBlock && !ui.wasNow.has(hk));   // an hour the clock opened closes again when it has passed
+        if (nowBlock && shouldOpen && !ui.open.has(hk)) autoOpen.add(hk);
+        if (!shouldOpen) autoOpen.delete(hk);
+      }
+      slotQuiet(() => b.classList.toggle('open', shouldOpen));
     });
   }
   Object.keys(ui.values).forEach(key => {
@@ -478,6 +486,20 @@ function restoreUI(ui) {
 }
 
 let blocksAnimated = false;
+// Round 128: hour slots stay closed until their hour comes (the clock opens the current hour and closes it again when the hour has passed);
+// a slot you open or close yourself (tap, hold an hour in Quick Add, adding an entry, jump from search) stays as you left it, remembered per day on this device.
+const SLOT_KEY = 'hub_r128_slots', autoOpen = new Set();
+function slotMap() { let o = {}; try { o = JSON.parse(localStorage.getItem(SLOT_KEY) || '{}') || {}; } catch (e) {} if (o.d !== state.date || !o.m) o = { d: state.date, m: {} }; return o; }
+function slotManual(hk) { const v = slotMap().m[hk]; return v === 1 ? true : v === 0 ? false : undefined; }
+function slotSet(hk, open) { const o = slotMap(); o.m[hk] = open ? 1 : 0; try { localStorage.setItem(SLOT_KEY, JSON.stringify(o)); } catch (e) {} }
+let slotAuto = 0;
+function slotQuiet(fn) { slotAuto++; try { return fn(); } finally { Promise.resolve().then(() => { slotAuto--; }); } }
+try {
+  new MutationObserver(ms => {
+    if (slotAuto) return;
+    ms.forEach(m => { const b = m.target; if (!b || !b.classList || !b.classList.contains('hour-block')) return; const was = /(^|\s)open(\s|$)/.test(m.oldValue || ''), now = b.classList.contains('open'); if (was !== now) { slotSet(b.dataset.hk, now); autoOpen.delete(b.dataset.hk); } });
+  }).observe(document.getElementById('blocks'), { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+} catch (e) {}
 
 function renderBlocks() {
   const ui = captureUI();
@@ -501,7 +523,8 @@ function renderBlocks() {
     const slot = ensureHourSlot(hk);
     const cls = ['hour-block'];
     if (!blocksAnimated) cls.push('anim-in');
-    if (isNow) cls.push('is-now', 'open');
+    if (isNow) cls.push('is-now');
+    { const mo = slotManual(hk); if (mo === true || (mo !== false && isNow)) { cls.push('open'); if (isNow && mo !== true) autoOpen.add(hk); } }
     if (isFuture) cls.push('is-future');
     const counts = {
       tasks: slot.tasks.length, calls: slot.calls.length, wa: slot.whatsapp.length,
