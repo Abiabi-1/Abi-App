@@ -1,0 +1,51 @@
+/* Round 117: look and feel – hover / press lift, one pressed feel, soft separators, transitions, tooltips, density, scroll fades, bottom bar, pull to refresh */
+:root{--r117-g:var(--t1-rgb,225,42,57);--r117-ease:cubic-bezier(.2,.8,.2,1)}
+/* 1. cards lift (hover on a computer, press on a phone) */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry){transition:transform .16s var(--r117-ease),box-shadow .16s var(--r117-ease)}
+@media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):hover{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 16px rgba(var(--r117-g),.4)!important}}
+@media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):active{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 16px rgba(var(--r117-g),.4)!important}}
+/* 2. one pressed feel for every button */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body button:not(.entry-mk):not(.entry-tk):not(.cx-ft):not(.cx-tk):not(.q39-tk):not(.rx-t):not(.cx-tkf):not(.cx-pi):not(.q39-pi):active{box-shadow:inset 0 0 14px rgba(var(--r117-g),.55)!important}
+/* 3. separators fade out at both ends */
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.hr-pl>div,.r105-dr,.hr-row,.kt-row,.st6-r,.i2-sc,.r106-it,.dl-sec,.hist-item){border-width:0 0 1px!important;border-style:solid!important;border-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 18%,rgba(255,255,255,.16) 82%,transparent) 1!important}
+/* 4. section change + 5. popups grow from the pressed button + 6. new items settle in */
+@keyframes r117In{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes r117Grow{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes r117Settle{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.r117-in{animation:r117In .2s var(--r117-ease)}
+.r117-grow{animation:r117Grow .18s var(--r117-ease)!important;transform-origin:var(--r117-ox,50%) var(--r117-oy,50%)}
+.r117-new{animation:r117Settle .26s var(--r117-ease) both}
+@media (prefers-reduced-motion:reduce){.r117-in,.r117-grow,.r117-new{animation:none!important}}
+/* 7. sparklines on the Dashboard tiles */
+.r117-spark{display:block;width:100%;height:22px;margin-top:6px;overflow:visible}.r117-spark path{fill:none;stroke:rgba(var(--r117-g),.9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(var(--r117-g),.7))}.r117-spark circle{fill:rgb(var(--r117-g));filter:drop-shadow(0 0 4px rgba(var(--r117-g),.9))}
+/* 9. stage colour bar on deal cards */
+#dealsView .cm-pc{position:relative;--r117-st:rgba(255,255,255,.2)}
+#dealsView .cm-pc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--r117-st);box-shadow:0 0 8px var(--r117-st);pointer-events:none}
+#dealsView .cm-pc[data-stage="Lead"]{--r117-st:#7aa2ff}#dealsView .cm-pc[data-stage="Interested"]{--r117-st:#fbbf24}#dealsView .cm-pc[data-stage="Demo Completed"]{--r117-st:#c084fc}#dealsView .cm-pc[data-stage="Going Live"]{--r117-st:#38bdf8}#dealsView .cm-pc[data-stage="Closed Won All"]{--r117-st:#4ade80}#dealsView .cm-pc[data-stage="Closed Lost All"],#dealsView .cm-pc[data-stage="Churn"]{--r117-st:#f87171}#dealsView .cm-pc[data-stage="No response"],#dealsView .cm-pc[data-stage="Waiting on Contact"],#dealsView .cm-pc[data-stage="Overdue"]{--r117-st:#fb923c}
+/* 10. rings on the Deals header */
+#dealsView .tc-head{flex-wrap:wrap}.r117-rings{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 2px;flex:0 0 100%;width:100%;order:9}.r117-ring{display:flex;align-items:center;gap:8px;font-size:.74rem;color:rgba(255,255,255,.7)}.r117-ring svg{width:38px;height:38px;transform:rotate(-90deg);overflow:visible}.r117-ring circle{fill:none;stroke-width:4}.r117-ring .bg{stroke:rgba(255,255,255,.1)}.r117-ring .fg{stroke:rgb(var(--r117-g));stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(var(--r117-g),.8))}.r117-ring b{display:block;font-size:1rem;color:#fff}
+/* 11. tooltips */
+.r97-tip{border:1px solid rgba(var(--r117-g),.55)!important;background:#0a0a0a!important;color:#fff!important;border-radius:10px!important;box-shadow:0 0 14px rgba(var(--r117-g),.45)!important}
+.r117-tip{position:fixed;z-index:2147483647;max-width:260px;padding:6px 10px;border-radius:10px;background:#0a0a0a;border:1px solid rgba(var(--r117-g),.55);color:#fff;font:600 12px/1.3 system-ui,sans-serif;box-shadow:0 0 14px rgba(var(--r117-g),.45);pointer-events:none;opacity:0;transition:opacity .12s}.r117-tip.on{opacity:1}
+/* 12. density */
+html[data-density="compact"] :is(#tasksView .tk-card,#dealsView .cm-pc,#lostView .ld-card,#ticketsView .tc-card,.entry){padding-top:6px!important;padding-bottom:6px!important;margin-top:3px!important;margin-bottom:3px!important}
+html[data-density="compact"] :is(.input-row,.stage-row){gap:5px!important;margin-top:4px!important}
+html[data-density="compact"] :is(.section input,.section select,.qa-form input,.qa-form select){padding-top:6px!important;padding-bottom:6px!important;min-height:34px!important}
+html[data-density="compact"] :is(.hour-block,.dl-sec,.st6-r,.kt-row){padding-top:6px!important;padding-bottom:6px!important}
+/* 14. accent row */
+.r117-sw{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 2px}.r117-sw button{width:34px;height:34px;border-radius:50%;border:0!important;padding:0;background:var(--c);cursor:pointer;box-shadow:none!important;opacity:.7;transition:opacity .15s,filter .15s}.r117-sw button.on{opacity:1;filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 3px var(--c))}
+/* 15. scroll-end fades */
+.r117-fade-t{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px);mask-image:linear-gradient(to bottom,transparent 0,#000 24px)}
+.r117-fade-b{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent 100%)}
+.r117-fade-t.r117-fade-b{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%)}
+/* 16. bottom bar: a little bigger, above the iPhone home line, press feedback */
+@media (max-width:820px){
+  html body.dk49{--dk-h:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  html body.dk49 #dock49{height:var(--dk-h)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+  html body.dk49 #dock49 .dk-i{height:48px!important;transition:transform .14s var(--r117-ease),filter .14s var(--r117-ease)}
+  html body.dk49 #dock49 .dk-i:active,html body.dk49 #dock49 .dk-i.r117-press{transform:translateY(-3px) scale(1.06);filter:drop-shadow(0 0 8px rgba(var(--r117-g),.85))}
+}
+@supports (-webkit-touch-callout:none){@media (max-width:820px) and (display-mode:standalone){html body.dk49{--dk-h:calc(74px + max(env(safe-area-inset-bottom,0px),18px))!important}html body.dk49 #dock49{padding-bottom:max(env(safe-area-inset-bottom,0px),18px)!important}}}
+/* 17. pull down to refresh */
+.r117-ptr{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;width:34px;height:34px;margin-left:-17px;z-index:2147482000;pointer-events:none;opacity:0;transform:translateY(-20px);transition:opacity .15s}.r117-ptr svg{width:34px;height:34px;transform:rotate(-90deg)}.r117-ptr circle{fill:rgba(0,0,0,.7);stroke-width:3}.r117-ptr .bg{stroke:rgba(255,255,255,.15)}.r117-ptr .fg{stroke:rgb(var(--r117-g));stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(var(--r117-g),.9));stroke-dasharray:88;stroke-dashoffset:88}
+.r117-ptr.spin svg{animation:r117Spin .8s linear infinite}@keyframes r117Spin{to{transform:rotate(270deg)}}

@@ -681,3 +681,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 116 – deal merge and duplicate finder fixed
 - Root cause: the privacy clean-up cut the digits out of the saved merge target / "Not duplicates" ids, so merges silently did nothing. Merges now saved as `{to}`; old damaged ones repaired; one finder (Tools + Analytics) with same link / same name / similar name; Undo list. Test `r116.test`.
+
+## Round 118 – one base for every box
+- Cursor spotlight + glowing writing (from Dashboard/Analytics/What's next) now on all newer boxes too (Settings, Achievements, Do next, Week plan, tasks, HR, Day End, Won Deals). New boxes: class `r118-box`. See FEATURES_V118_BOX_BASE.md.
+
+## Round 117 – look and feel
+- Hover/press lift, soft separators, section transition, popup grow, settle-in, sparklines, stage colour bar, header rings, tooltips, density + glow colour, scroll fades, bigger bottom bar, pull-to-refresh. See FEATURES_V117_LOOK.md.

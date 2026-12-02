@@ -21,4 +21,8 @@ Owner's picks: 1 card hover lift (on phones: on tap/press), 2 same pressed feel 
 - Dark only; phone ≤ 820 px and PC; nothing is removed or re-laid-out.
 
 ## Status
-(filled after tests)
+- Done and tested (`r117.test`, PC + phone, regression batch r116/r115/r114/r113/r112/r111/r109/r106/r105/r103/r102/hourly/check/session all OK): items 1–7, 9–12, 14–17. Skipped as asked: 8, 13.
+- Item 11 (tooltips): a tooltip already existed (R97, computer hover); R117 only restyled it and added phone long-press.
+- Popups and list items only animate in, not out. Sparklines only on dashboard tiles whose label maps to data.
+- Pull-to-refresh calls the sync; in the test it fired twice (cause not investigated).
+- Not tested on a real iPhone: bottom bar above the home line (`viewport-fit=cover`), pull-to-refresh, long-press tooltip. Not tested against the real cloud.
