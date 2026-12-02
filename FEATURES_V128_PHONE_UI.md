@@ -90,6 +90,6 @@ UI UX Pro Max basis: style "Dark Mode (OLED)" + "Minimalism & Swiss" – backgro
 
 ## Status
 - Part 1 (hour boxes): done, tested, deployed (R128 part 1).
-- R129 (autofill fix) built, tested (`r129.test`; old build fails it) and deployed with the next deploy.
+- R129 (autofill fix): done, tested (`r129.test` PC + phone; the old build fails it), regression OK (r111, r109, r123, r105, r126, r128, r112, r113, r88, hourly, check, session), deployed.
 - Part 2: not built yet (owner picked 13–27 and 29–44, asked for more suggestions + a Pro look first).
 - Chrome MCP: no Chrome connector is installed for this account and none was found in the registry, so it is not connected; the owner connects it at claude.ai/customize/connectors and starts a new session. Tests meanwhile run in the container's own Chromium (Playwright). Web search for research failed (the search tool's key is invalid), so research is from the UI UX Pro Max guideline database plus an audit of the app's own phone screens – said honestly.
