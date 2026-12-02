@@ -12,4 +12,6 @@ Found and fixed:
 Already fine: same HubSpot link, same name (case, accents, punctuation), name starts the other name, same words in other order, group merges with undo, "Not duplicates".
 
 ## Status
-(filled after tests)
+- Done and tested (`r124.test`, PC + phone, 26 made-up deals): every duplicate kind above is found; numbered / different shops are not grouped; chain and merge-into-merged keep all entries; undo restores every deal.
+- Regression OK: r116, r105, r106, r119, r120, r100, r103, r102, hourly, check.
+- Not done / not verified: a link typed without http(s):// or www. is not a link anywhere in the app (not changed); similar-name chains can pull unrelated deals into one group (you pick what to merge); not run against the owner's real data, not on a real iPhone.
