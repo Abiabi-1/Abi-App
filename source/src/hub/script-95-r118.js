@@ -12,7 +12,7 @@
       raf = requestAnimationFrame(function () { raf = 0; var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
     }, { passive: true });
   }
-  function frames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = document.getElementById(id), d = f && f.contentDocument; if (d && d.body) hook(d); } catch (e) {} }); }
+  function frames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = document.getElementById(id), d = f && f.contentDocument; if (!d || !d.body) return; if (id === 'fDay') d.documentElement.classList.add('r118-nospot'); else hook(d); } catch (e) {} }); }   // Round 121: the Day End section has no cursor glow (the text glow stays)
   hook(document); frames(); setInterval(frames, 3000); ['fDay', 'fDeals'].forEach(function (id) { var f = document.getElementById(id); if (f) f.addEventListener('load', function () { setTimeout(frames, 150); }); });
   window.hubBoxSel = BOX;
 })();

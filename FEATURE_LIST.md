@@ -693,3 +693,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 120 – calls / WhatsApp / tickets keep their kind
 - Deal record (All activities, counts, filters) and old pop-up list staged calls / WhatsApp / tickets as Call / WhatsApp / Ticket, not Task. See FEATURES_V120_ACTIVITY_KINDS.md.
+
+## Round 121 – no cursor glow in Day End
+- Day End page has no cursor-following glow (class `r118-nospot`, set by script-95-r118); other sections unchanged. See FEATURES_V121_NO_DAYEND_GLOW.md.
