@@ -78,14 +78,29 @@ Owner: "my UI is way too complicated right now; a phone UI is supposed to look v
 43. **Home-screen shortcuts** (long-press the app icon: Add task, Today) – needs the installed app (Android Chrome; iOS Safari does not show web shortcuts for web apps).
 44. **Share a HubSpot link from the phone into Quick Add** – only possible where the browser supports Web Share Target (installed app on Android Chrome); iPhone Safari does not support it – said honestly.
 
-### New request: "Pro" look (owner, 2 Dec 2026)
-A professional, all-black, clean look: no themes / palette colours, no glow, no stars, no filigree; very neat. Moon nice and white. **All features stay**, only the look changes. A button switches it on and off, like a dark mode, **in the place of the old light / dark button**. (Proposal in the chat message; details below once the owner picks.)
-UI UX Pro Max basis: style "Dark Mode (OLED)" + "Minimalism & Swiss" – background #000000, text #FAFAFA, muted #94A3B8, cards #0A0A0A–#181818, hairline separators, no shadows or gradients, one neutral accent (white), 8 pt grid, sentence-case labels.
+### Dark mode look (owner, 2 Dec 2026) – for desktop AND phone (the features 13–44 above are phone only)
+The button is named **Dark mode** – nothing is labelled "Pro" anywhere. It replaces the old light / dark button in the same place and switches a clean, all-black look on and off. All features stay; only the look changes.
+- Pure black (#000000) base, **pure white** accent and text (secondary text a soft off-white, never dark grey), no palette colours, no glow, no stars, no filigree, no gradients.
+- **Borderless and clean**: no outlines, no grey lines. Boxes are separated by spacing and a barely lighter black surface, not by borders (this is the "no hairlines" answer to 47). Same for charts (48): bars and rings in white / off-white, no frames.
+- Moon: a clean white moon with soft shading. Rocket (R126): a thin white rocket and white trail in this mode.
+- Stage markers (49): small white / off-white dots and labels instead of colours; a setting can keep green / rose for won / lost.
+- Typography (46): one clean system font (Inter-style), tabular numbers, sentence-case labels.
+- Reports (50): the exported PDF and copy-report get a clean layout in this look.
+- Accent (45): pure white on pure black.
+- Auto (51): the mode can follow the phone's own dark setting – **off by default** and never by time of day.
+- Density (52): a Compact option (in normal and dark mode).
+- 53 (black app icon): no.
+- Quiet mode (54): one switch that turns off sounds, vibration, the rocket and animations.
+- 55 (Quick Add remembers the last type and hour): when Quick Add opens, the type and hour you used last are already selected, so fewer taps. Owner asked what it means – explained in chat.
+UI UX Pro Max basis: "Dark Mode (OLED)" + "Minimalism & Swiss": background #000000, text #FAFAFA, muted #94A3B8-style soft text kept at 4.5:1 contrast, no shadows or gradients, 8 pt grid, Inter / system font.
 
-### More suggestions (45+): owner picks
+### Also picked (fourth list, 35–55 answers)
+35 Quick Add type + hour as pop-down selectors (phone). 38 undo bar + Undo / Redo button, also on desktop, with the Undo / Redo at the bottom of Quick Add. 43 home-screen shortcuts (installed app). 44 share a HubSpot link into Quick Add (where the browser allows; not iPhone Safari). 45–52, 54, 55 yes (above). 53 no.
+
+### More suggestions (56+): owner picks
 (list in the chat message)
 
-## Picked (fourth round)
+## Picked (fifth round)
 (none yet)
 
 ## Status
