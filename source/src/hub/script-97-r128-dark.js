@@ -15,7 +15,7 @@
     docs().forEach(function (d) {
       var h = d.documentElement; if (dk) h.setAttribute('data-look', 'dark'); else h.removeAttribute('data-look');
       h.classList.toggle('r128-calm', c.calm); h.classList.toggle('r128-quiet', c.quiet); h.classList.toggle('r128-compact', c.compact);
-      if (!d.__r128s) { d.__r128s = 1; var t = 0; d.addEventListener('scroll', function () { if (!h.hasAttribute('data-r128s')) h.setAttribute('data-r128s', '1'); clearTimeout(t); t = setTimeout(function () { h.removeAttribute('data-r128s'); }, 900); }, true);   // an attribute, not a class: page observers watch class changes }
+      if (!d.__r128s) { d.__r128s = 1; var t = 0; d.addEventListener('scroll', function () { if (!h.hasAttribute('data-r128s')) h.setAttribute('data-r128s', '1'); clearTimeout(t); t = setTimeout(function () { h.removeAttribute('data-r128s'); }, 900); }, true); }   // an attribute, not a class: page observers watch class changes }
     });
     var b = D.getElementById('hbDark'); if (b) b.setAttribute('aria-pressed', dk ? 'true' : 'false');
     docs().forEach(function (d) { var f = d.getElementById('hbDarkF'); if (f) f.setAttribute('aria-pressed', dk ? 'true' : 'false'); });
