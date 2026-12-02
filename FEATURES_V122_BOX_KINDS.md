@@ -14,4 +14,6 @@ Owner: use the Day End stage colours in the Deals section; rings in a row next t
 4. The Deals | Tickets pill: app-colour frame and glow, chosen side lit like the nav bar.
 
 ## Status
-(filled after tests)
+- Done and tested (`r122.test`, PC + phone, made-up data): container hover does not light writing (Day End hour block, hub container); one Day End entry / one hub list item lights alone; interactive cursor glow is the lighter one; Deals stage colours (green / rose / app colour / grey); three rings in one row beside the header; Deals | Tickets pill is a sliding-glow pill with accent frame.
+- Regression OK: r117, r116, r113, r112, r100, r98, r97, r93, r91, r88, r87, r85, r105, r106, r111, r109, r120, r119, hourly, check, session. `r118`/`r121` tests were changed to the new rule (containers do not light their writing). `r86` phone "drop on another column" fails (known, depends on the time of day, not from this round).
+- Not done / not verified: stage colour on the deal record page badge; what colours look like on a non-red theme was not checked; layout checked from PC and phone-width screenshots, not a real iPhone.

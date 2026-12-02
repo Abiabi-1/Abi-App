@@ -10,4 +10,5 @@ The hover / tap copy buttons on an entry (`script-17-copy-emails`) only knew a d
 - Nothing stored changes.
 
 ## Status
-(filled after tests)
+- Done and tested (`r123.test`, PC + phone, made-up data): calls / WhatsApp / tickets entries with a deal name and link offer Deal name + HubSpot link copy like tasks; plain-text entries unchanged; r109, r111 OK.
+- Not verified: the actual clipboard write, a real iPhone.
