@@ -97,12 +97,13 @@
     } else if (sk === 'calls' || sk === 'whatsapp') { t = entryText(sk, e); o.notes = t; }
     else if (sk === 'tickets') { t = entryText(sk, e); var sp = splitTicket(t); if (sp) { o.type = sp.type; o.notes = sp.desc; } else o.notes = t; }
     else o.notes = entryText(sk, e);
+    if (sk !== 'tasks' && sk !== 'other' && e && typeof e === 'object') { o.number = String(e.number || '').trim(); o.numbers = [o.number].filter(Boolean); o.name = String(e.deal || '').trim(); }   // Round 123: a call / WhatsApp / ticket with a deal name and HubSpot link copies them like a task
     return o;
   }
   var NOTE_LABEL = { calls: 'Reason', whatsapp: 'Inquiry', tickets: 'Description', tasks: 'Notes', other: 'Note' };
   function chipsFor(sk, e) {
     var p = partsOf(sk, e), c = [];
-    if (p.number && sk === 'tasks' && /^(https?:\/\/|www\.)/i.test(p.number)) c.push(['num', '↗ HubSpot link', p.number, 'HubSpot link']);
+    if (p.number && /^(https?:\/\/|www\.)/i.test(p.number)) c.push(['num', '↗ HubSpot link', p.number, 'HubSpot link']);
     if (p.name) c.push(['name', 'Deal name', p.name, 'Deal name']);
     if (p.type) c.push(['type', 'Type', p.type, 'Type']);
     if (p.notes && !(sk === 'other')) c.push(['notes', NOTE_LABEL[sk] || 'Notes', p.notes, NOTE_LABEL[sk] || 'Notes']);

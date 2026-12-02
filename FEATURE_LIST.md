@@ -699,3 +699,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 122 – box kinds, Deals colours, rings, pill
 - Containers never light their writing; interactive boxes (and Day End entries / hour headers / tiles) light up like What's next, only the one hovered, with a much lighter cursor glow. Deals stage colours = Day End colours; rings in a row beside the Deals header; Deals | Tickets pill themed. See FEATURES_V122_BOX_KINDS.md.
+
+## Round 123 – copy deal name / HubSpot link from calls, WhatsApp, tickets
+- Entry copy buttons offer Deal name and HubSpot link for calls / WhatsApp / tickets like for tasks. See FEATURES_V123_COPY_SUPPORT.md.
