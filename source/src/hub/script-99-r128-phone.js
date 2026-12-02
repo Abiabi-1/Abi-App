@@ -1,6 +1,7 @@
 // ===== Round 128 (stage C): phone app – simple layouts, swipe between sections, card pagers, deals pages, settings list, notices as dots, share target =====
 (function () {
   'use strict';
+  function main() {
   if (window.__r128ph) return; window.__r128ph = 1;
   var D = document, H = D.documentElement;
   var phone = function () { try { return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } };
@@ -114,4 +115,8 @@
   }, 2600);
   var tmr = 0; function later() { clearTimeout(tmr); tmr = setTimeout(function () { try { mark(); dock(); notices(); labels(); pagers(); tasks(); settings(); dash(); focusBtn(); wrapShow(); } catch (e) {} }, 150); }
   new MutationObserver(later).observe(D.body, { childList: true, subtree: true }); setInterval(later, 2500); later();
+  }
+  // nothing of this runs on a computer-sized window (its observers and timers would only add work); it starts if the window becomes phone-sized
+  var pm = null; try { pm = matchMedia('(max-width:820px)'); } catch (e) {}
+  if (pm && pm.matches) main(); else window.addEventListener('resize', function once() { if (pm && pm.matches) { window.removeEventListener('resize', once); main(); } });
 })();
