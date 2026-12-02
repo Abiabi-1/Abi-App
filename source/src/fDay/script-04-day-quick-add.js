@@ -119,6 +119,7 @@
     if (entry && typeof entry === 'object' && !entry.at) entry.at = Date.now();
     ensureHourSlot(hk)[selType].push(entry);
     lastAddedEntry = { hk: hk, sk: selType };
+    try { if (window.__r126Launch) window.__r126Launch(selType, addBtn); } catch (e) {}   // Round 126
     saveState(); renderBlocks(); renderReport();
     var block = document.querySelector('.hour-block[data-hk="' + hk + '"]'); if (block) block.classList.add('open');
     drafts[selType] = null; buildForm(selType); focusFirst();

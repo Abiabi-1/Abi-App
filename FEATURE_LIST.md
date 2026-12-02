@@ -708,3 +708,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 125 – interactive boxes: only the writing glows
 - Hover/press on interactive boxes (incl. Day End entries, hour headers, stat tiles) makes only the writing glow; no fill, edge or outer glow; the R117 coloured hover-lift glow is removed (card still lifts). See FEATURES_V125_TEXT_ONLY_GLOW.md.
+
+## Round 126 – rocket lands on the Day End moon
+- Adding an entry (hour-block Add or Quick Add) sends a small rocket from that button to the moon (stars streak past, trail, landing ring + dust, moon glow in the section colour), small entries counter on the moon, soft sound + vibration, Settings → Rocket switches. See FEATURES_V126_MOON_ROCKET.md.

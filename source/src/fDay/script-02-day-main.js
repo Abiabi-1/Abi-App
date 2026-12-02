@@ -652,6 +652,7 @@ function addEntry(btn) {
     const nowMs = Date.now(); if (typeof entry === 'object') entry.at = nowMs;
     arr.push(entry); atSet(ensureHourSlot(hk), sk, arr.length - 1, nowMs);
     lastAddedEntry = { hk, sk };
+    try { if (window.__r126Launch) window.__r126Launch(sk, btn); } catch (e) {}   // Round 126: the rocket leaves from the Add button that was pressed
   }
   inputs.forEach(inp => inp.value = '');
   if (inputs[0]) inputs[0].focus();
