@@ -62,7 +62,7 @@
   new MutationObserver(function () { if (!phone()) return; var c = D.querySelector('.st6-main .r86-cards'); if (c) { c.querySelectorAll('.r86-card:not(.r128-acc)').forEach(function (x) { x.classList.add('r128-acc'); }); } }).observe(D.body, { childList: true, subtree: true });
   // ---------- Dashboard: Today first, the week folded (24) ----------
   var dashDone = false;
-  function dash() { if (!phone() || dashDone) return; var v = $('dashView'); if (!v || !v.offsetParent) return; var t = v.querySelector('[data-r83="today"]'); if (t) { dashDone = true; t.click(); } }
+  function dash() {}   // (Today is made the first tab in the section switch below, before the page is drawn – no click, no second draw)
   // ---------- header shrinks on scroll (11, 40) ----------
   function scrollWatch() { var y = window.scrollY || 0; D.querySelectorAll('#frames > *').forEach(function (n) { y = Math.max(y, n.scrollTop || 0); }); var on = y > 40; if (on !== H.hasAttribute('data-r128sc')) { if (on) H.setAttribute('data-r128sc', '1'); else H.removeAttribute('data-r128sc'); } }
   window.addEventListener('scroll', scrollWatch, { passive: true, capture: true });
@@ -72,7 +72,7 @@
   var origShow = null;
   function wrapShow() {
     if (origShow || typeof window.hubShow !== 'function') return; origShow = window.hubShow;
-    window.hubShow = function (w) { var from = sec(); if (w !== from) { hist.push(from); if (hist.length > 12) hist.shift(); var a = ORDER.indexOf(from), b = ORDER.indexOf(w), dir = (a >= 0 && b >= 0) ? (b > a ? 'l' : 'r') : ''; var r = origShow.apply(this, arguments); if (dir && phone()) { var t = $('frames'); if (t) { t.classList.remove('r128-sl-l', 'r128-sl-r'); void t.offsetWidth; t.classList.add('r128-sl-' + dir); } } return r; } return origShow.apply(this, arguments); };
+    window.hubShow = function (w) { if (w === 'dashboard' && !dashDone && phone()) { dashDone = true; try { if (localStorage.getItem('hub_r83_dtab') == null) localStorage.setItem('hub_r83_dtab', 'today'); } catch (e) {} } var from = sec(); if (w !== from) { hist.push(from); if (hist.length > 12) hist.shift(); var a = ORDER.indexOf(from), b = ORDER.indexOf(w), dir = (a >= 0 && b >= 0) ? (b > a ? 'l' : 'r') : ''; var r = origShow.apply(this, arguments); if (dir && phone()) { var t = $('frames'); if (t) { t.classList.remove('r128-sl-l', 'r128-sl-r'); void t.offsetWidth; t.classList.add('r128-sl-' + dir); } } return r; } return origShow.apply(this, arguments); };
   }
   var tx = 0, ty = 0, tt = 0, tEdge = false, tPull = false;
   D.addEventListener('touchstart', function (e) { if (!phone() || e.touches.length !== 1) return; var t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); tEdge = tx < 22; tPull = (window.scrollY || 0) === 0 && ty < 140; }, { passive: true });
