@@ -12,4 +12,6 @@ R122 gave interactive boxes the full What's-next look on hover: glow fill, edge 
 - The What's next boxes keep their own look (not part of this change).
 
 ## Status
-(filled after tests)
+- Done and tested (`r122.test`, PC): hovering a Day End entry changes only its text-shadow (+ plain dark lift shadow); no fill, no coloured shadow; siblings and the hour block unchanged. Checked by hand-run hover on entry, hour header, stat tile, hour block, report card, day card.
+- Regression OK: r118, r121, r117, r112, r113, r98, r93, r91, r97, r100, r105, r106, r88, hourly, check, session.
+- Not done / not verified: Day End activity tiles / rows were not in the test data (no hover check); phone press state uses the same rule, not tested on a real iPhone.
