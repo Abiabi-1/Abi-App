@@ -171,7 +171,7 @@ const touch = (p, type, x, y) => p.evaluate(([type, x, y]) => { const el = docum
   // ---------------- phone: bottom sheet, long-press drag, no overflow
   const M = await mk({ width: 390, height: 844 }, { touch: true });
   await M.evaluate(() => { for (let i = 0; i < 4; i++) window.hubTasksAdd({ id: 'm' + i, title: 'Phone task ' + i, notes: '', due: '', priority: 'normal' }); }); await show(M, 'tasks'); await M.waitForTimeout(1300);
-  check('phone: one toolbar – search first, then Open/Done/All, Filters, ⚙ More', await M.evaluate(() => { const bar = document.querySelector('#tasksView .tk-bar'), q = bar.querySelector('#tkQ').getBoundingClientRect(), mb = bar.querySelector('.r86-morebtn').getBoundingClientRect(); return q.top <= mb.top && mb.width > 20 && document.documentElement.scrollWidth <= 391; }));
+  check('phone: two rows – search first, then Open/Done/All, Filters, ⋯ (the other buttons sit behind ⋯, R128)', await M.evaluate(() => { const bar = document.querySelector('#tasksView .tk-bar'), q = bar.querySelector('#tkQ').getBoundingClientRect(), mb = bar.querySelector('#r128TkMore').getBoundingClientRect(); return q.top <= mb.top && mb.width > 20 && document.documentElement.scrollWidth <= 391; }));
   await M.evaluate(() => document.querySelector('#tasksView .tk-card .tk-title').click()); await M.waitForTimeout(500);
   check('phone: the side panel is a bottom sheet', await M.evaluate(() => { const s = document.querySelector('#r86Panel .r86-ps'); const r = s.getBoundingClientRect(); return r.bottom >= innerHeight - 2 && r.width >= 388 && r.top > 100; }));
   await M.keyboard.press('Escape'); await M.waitForTimeout(400);
