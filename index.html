@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="e4bbf14af426">
+<meta name="app-build" content="36d2135c8f8b">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -4360,6 +4360,7 @@ function buildSection(hourKey, def) {
 
 function captureUI() {
   const blocksEl = document.getElementById('blocks');
+  if (!blocksAnimated) return { open: new Set(), wasNow: new Set(), values: {}, focus: null, hasBlocks: false };   // Round 128: the first draw ignores the pre-drawn copy of the hour list that sits in the page file (it had hours 9am–7pm baked in as open)
   const ui = { open: new Set(), wasNow: new Set(), values: {}, focus: null, hasBlocks: false };
   blocksEl.querySelectorAll('.hour-block').forEach(b =&gt; {
     ui.hasBlocks = true;
@@ -4381,8 +4382,15 @@ function restoreUI(ui) {
     blocksEl.querySelectorAll('.hour-block').forEach(b =&gt; {
       const hk = b.dataset.hk;
       const nowBlock = b.classList.contains('is-now');
-      const shouldOpen = ui.open.has(hk) || (nowBlock &amp;&amp; !ui.wasNow.has(hk));
-      b.classList.toggle('open', shouldOpen);
+      const mo = slotManual(hk);
+      let shouldOpen;
+      if (mo !== undefined) shouldOpen = mo;
+      else {
+        shouldOpen = (ui.open.has(hk) &amp;&amp; !(autoOpen.has(hk) &amp;&amp; !nowBlock)) || (nowBlock &amp;&amp; !ui.wasNow.has(hk));   // an hour the clock opened closes again when it has passed
+        if (nowBlock &amp;&amp; shouldOpen &amp;&amp; !ui.open.has(hk)) autoOpen.add(hk);
+        if (!shouldOpen) autoOpen.delete(hk);
+      }
+      slotQuiet(() =&gt; b.classList.toggle('open', shouldOpen));
     });
   }
   Object.keys(ui.values).forEach(key =&gt; {
@@ -4404,6 +4412,20 @@ function restoreUI(ui) {
 }
 
 let blocksAnimated = false;
+// Round 128: hour slots stay closed until their hour comes (the clock opens the current hour and closes it again when the hour has passed);
+// a slot you open or close yourself (tap, hold an hour in Quick Add, adding an entry, jump from search) stays as you left it, remembered per day on this device.
+const SLOT_KEY = 'hub_r128_slots', autoOpen = new Set();
+function slotMap() { let o = {}; try { o = JSON.parse(localStorage.getItem(SLOT_KEY) || '{}') || {}; } catch (e) {} if (o.d !== state.date || !o.m) o = { d: state.date, m: {} }; return o; }
+function slotManual(hk) { const v = slotMap().m[hk]; return v === 1 ? true : v === 0 ? false : undefined; }
+function slotSet(hk, open) { const o = slotMap(); o.m[hk] = open ? 1 : 0; try { localStorage.setItem(SLOT_KEY, JSON.stringify(o)); } catch (e) {} }
+let slotAuto = 0;
+function slotQuiet(fn) { slotAuto++; try { return fn(); } finally { Promise.resolve().then(() =&gt; { slotAuto--; }); } }
+try {
+  new MutationObserver(ms =&gt; {
+    if (slotAuto) return;
+    ms.forEach(m =&gt; { const b = m.target; if (!b || !b.classList || !b.classList.contains('hour-block')) return; const was = /(^|\s)open(\s|$)/.test(m.oldValue || ''), now = b.classList.contains('open'); if (was !== now) { slotSet(b.dataset.hk, now); autoOpen.delete(b.dataset.hk); } });
+  }).observe(document.getElementById('blocks'), { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+} catch (e) {}
 
 function renderBlocks() {
   const ui = captureUI();
@@ -4427,7 +4449,8 @@ function renderBlocks() {
     const slot = ensureHourSlot(hk);
     const cls = ['hour-block'];
     if (!blocksAnimated) cls.push('anim-in');
-    if (isNow) cls.push('is-now', 'open');
+    if (isNow) cls.push('is-now');
+    { const mo = slotManual(hk); if (mo === true || (mo !== false &amp;&amp; isNow)) { cls.push('open'); if (isNow &amp;&amp; mo !== true) autoOpen.add(hk); } }
     if (isFuture) cls.push('is-future');
     const counts = {
       tasks: slot.tasks.length, calls: slot.calls.length, wa: slot.whatsapp.length,
@@ -8510,7 +8533,8 @@ function cpIco(l) {
     document.querySelectorAll('#blocks .hour-block').forEach(function (b) {
       var k = day + '|' + b.dataset.hk; if (done[k]) return; done[k] = 1;
       var chip = b.querySelector('.hour-meta .chip'), empty = chip &amp;&amp; /^\s*empty\s*$/i.test(chip.textContent);
-      if (empty &amp;&amp; !b.classList.contains('is-now')) b.classList.remove('open');
+      if (typeof slotManual === 'function' &amp;&amp; slotManual(b.dataset.hk) !== undefined) return;   // Round 128: an hour you opened or closed yourself is left alone
+      if (empty &amp;&amp; !b.classList.contains('is-now')) { var rm = function () { b.classList.remove('open'); }; if (typeof slotQuiet === 'function') slotQuiet(rm); else rm(); }
     });
   }
   setTimeout(fold, 700); setTimeout(fold, 1800);

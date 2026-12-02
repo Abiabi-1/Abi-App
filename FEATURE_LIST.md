@@ -714,3 +714,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 127 – no glowing pill when a button is pressed
 - Removed the pressed-button inset glow (R117 item 2). See FEATURES_V127_NO_PRESS_GLOW.md.
+
+## Round 128 (part 1) – Day End hour boxes stay closed until their hour
+- Only the current hour opens at start and by the clock (closes again when it has passed); your own open / close is remembered per day and wins; hold-an-hour in Quick Add opens it. Fixed: a pre-drawn hour list in the page file opened 9am–7pm. See FEATURES_V128_PHONE_UI.md.

@@ -21,4 +21,5 @@ Now:
 ## Status
 - Part 1: done and tested (`r128.test`, PC + phone, made-up data, with a mocked clock for the hour change): only the current hour is open on start; tapping opens; an opened hour survives a reload; a closed current hour stays closed after a redraw; holding an hour in Quick Add opens it; at 10:59 → 11:00 the new hour opens and the old one closes.
 - Not tested on a real iPhone. Open / closed choices are per device (not synced).
-- Part 2: nothing built yet.
+- Regression OK with part 1: r126, r123, r111, r109, r105, r103, r100, r98, r99, r97, r92, r88, r113, r112, hourly, check, session.
+- Part 2: nothing built yet (waiting for the owner's picks).
