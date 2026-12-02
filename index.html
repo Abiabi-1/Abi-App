@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="2038879d6653">
+<meta name="app-build" content="e4bbf14af426">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -4578,6 +4578,7 @@ function addEntry(btn) {
     const nowMs = Date.now(); if (typeof entry === 'object') entry.at = nowMs;
     arr.push(entry); atSet(ensureHourSlot(hk), sk, arr.length - 1, nowMs);
     lastAddedEntry = { hk, sk };
+    try { if (window.__r126Launch) window.__r126Launch(sk, btn); } catch (e) {}   // Round 126: the rocket leaves from the Add button that was pressed
   }
   inputs.forEach(inp =&gt; inp.value = '');
   if (inputs[0]) inputs[0].focus();
@@ -6092,6 +6093,7 @@ window.__hubRemoveTask = function (ref) {
     if (entry &amp;&amp; typeof entry === 'object' &amp;&amp; !entry.at) entry.at = Date.now();
     ensureHourSlot(hk)[selType].push(entry);
     lastAddedEntry = { hk: hk, sk: selType };
+    try { if (window.__r126Launch) window.__r126Launch(selType, addBtn); } catch (e) {}   // Round 126
     saveState(); renderBlocks(); renderReport();
     var block = document.querySelector('.hour-block[data-hk=&quot;' + hk + '&quot;]'); if (block) block.classList.add('open');
     drafts[selType] = null; buildForm(selType); focusFirst();
@@ -8651,6 +8653,179 @@ html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.gr
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink)::before{content:&quot;&quot;;position:absolute;left:-14px;right:-14px;top:-12px;bottom:-12px;z-index:-1;pointer-events:none;border:0;border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(var(--cc),.55),rgba(var(--cc),.22) 55%,rgba(var(--cc),0) 100%)}
 html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.green,.blue,.amber,.purple,.pink) svg{stroke:rgb(var(--cc))!important;color:rgb(var(--cc))!important;filter:drop-shadow(0 0 4px rgb(var(--cc)))}
 &lt;/style&gt;
+&lt;style id=&quot;hubR126Rocket&quot;&gt;/* Round 126: rocket landing on the Day End moon */
+#rkCv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99990;display:none}
+.rk-count{position:absolute;right:4px;bottom:12px;min-width:18px;height:16px;padding:0 5px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font:700 .6rem/1 var(--dv-mono,ui-monospace,monospace);letter-spacing:.02em;color:var(--text2,#ddd);background:rgba(0,0,0,.6);border:1px solid rgba(var(--t2-rgb,254,89,104),.38);box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.28);pointer-events:none;z-index:3;text-shadow:0 0 6px rgba(var(--t2-rgb,254,89,104),.7)}
+.rk-count.rk-bump{animation:rkBump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rkBump{0%{transform:scale(1)}35%{transform:scale(1.38);color:#fff}100%{transform:scale(1)}}
+.countdown-wrap.rk-pulse{animation:rkPulse .95s ease-out}
+@keyframes rkPulse{0%{filter:drop-shadow(0 0 0 transparent) brightness(1)}28%{filter:drop-shadow(0 0 16px var(--rk-c,#e12a39)) brightness(1.22)}100%{filter:drop-shadow(0 0 0 transparent) brightness(1)}}
+@media (prefers-reduced-motion:reduce) and (pointer:fine){.rk-count.rk-bump{animation:none}}
+&lt;/style&gt;
+&lt;script id=&quot;hubR126RocketJs&quot;&gt;// ===== Round 126: a little rocket lands on the Day End moon when an entry is added =====
+// Hooks: window.__r126Launch(sectionKey, buttonEl) is called by addEntry (script-02) and the Quick Add submit (script-04) for a NEW entry only.
+(function () {
+  'use strict';
+  var wrap = document.getElementById('countdownWrap'); if (!wrap || window.__r126Launch) return;
+  var D = document, W = window, cv = null, cx = null, dpr = 1, VW = 0, VH = 0, raf = 0, last = 0;
+  var rockets = [], parts = [], rings = [], stars = [], queue = [], lastLaunch = 0, starA = 0, pending = 0, aud = null;
+  var KEY = { tasks: '--green', calls: '--accent', whatsapp: '--amber', tickets: '--purple', other: '--pink' }, FALL = { tasks: '#4ade80', calls: '#e12a39', whatsapp: '#fbbf24', tickets: '#a78bfa', other: '#ec4899' };
+
+  // ---------- settings (Settings → Rocket card in the hub; same origin, read live) ----------
+  function cfg() { var c = {}; try { c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; } catch (e) {} return { fx: c.fx !== false, sound: c.sound !== false, vib: c.vib !== false }; }
+  function reduced() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches &amp;&amp; !matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } }   // phones keep the motion (as the night sky does)
+  function dayOff() { try { return !!(parent &amp;&amp; parent.hubOff &amp;&amp; parent.hubOff.isOff(state.date)); } catch (e) { return false; } }
+  function pal() { var cs = getComputedStyle(D.documentElement), g = function (n, f) { var v = cs.getPropertyValue(n).trim(); return v || f; }; return { t0: g('--t0-rgb', '110,8,20'), t1: g('--t1-rgb', '225,42,57'), t2: g('--t2-rgb', '254,89,104'), t3: g('--t3-rgb', '176,16,36') }; }   // the app's colours (they follow Colours in the menu)
+  function colour(sk) { var v = ''; try { v = getComputedStyle(D.documentElement).getPropertyValue(KEY[sk] || KEY.other).trim(); } catch (e) {} return v || FALL[sk] || FALL.other; }
+
+  // ---------- the counter (entries of the day on screen) ----------
+  var badge = D.createElement('span'); badge.className = 'rk-count'; badge.setAttribute('aria-label', 'Entries today'); badge.title = 'Entries today'; wrap.appendChild(badge);
+  function total() { var n = 0; try { var hs = state.hours || {}; Object.keys(hs).forEach(function (hk) { var h = hs[hk] || {}; Object.keys(h).forEach(function (k) { if (Array.isArray(h[k]) &amp;&amp; /^(tasks|calls|whatsapp|tickets|other)$/.test(k)) n += h[k].length; }); }); } catch (e) {} return n; }
+  function refresh(bump) { if (pending &gt; 0) return; var n = String(total()); if (badge.textContent !== n) { badge.textContent = n; } if (bump) { badge.classList.remove('rk-bump'); void badge.offsetWidth; badge.classList.add('rk-bump'); } }
+  refresh(); setInterval(refresh, 1500);
+
+  // ---------- sound + vibration (very soft) ----------
+  function ac() { try { if (!aud) { var A = W.AudioContext || W.webkitAudioContext; if (A) aud = new A(); } if (aud &amp;&amp; aud.state === 'suspended') aud.resume(); } catch (e) {} return aud; }
+  function noiseBuf(a, sec) { var n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i &lt; n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); return b; }
+  function whoosh() {
+    var a = ac(); if (!a || !cfg().sound) return; var t = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), o = a.createOscillator(), og = a.createGain();
+    s.buffer = noiseBuf(a, 0.5); f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(1700, t + 0.42);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(430, t + 0.4); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.018, t + 0.1); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    s.connect(f); f.connect(g); g.connect(a.destination); o.connect(og); og.connect(a.destination); s.start(t); s.stop(t + 0.55); o.start(t); o.stop(t + 0.5);
+  }
+  function thud() {
+    var a = ac(); if (!a || !cfg().sound) return; var t = a.currentTime, o = a.createOscillator(), g = a.createGain(), p = a.createOscillator(), pg = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    p.type = 'sine'; p.frequency.value = 880; pg.gain.setValueAtTime(0.0001, t + 0.05); pg.gain.exponentialRampToValueAtTime(0.02, t + 0.07); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(a.destination); p.connect(pg); pg.connect(a.destination); o.start(t); o.stop(t + 0.26); p.start(t + 0.05); p.stop(t + 0.32);
+  }
+  function buzz(p) { try { if (cfg().vib &amp;&amp; navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // ---------- canvas overlay (fixed, ignores touches, hidden when idle) ----------
+  function ensure() {
+    if (!cv) { cv = D.createElement('canvas'); cv.id = 'rkCv'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv); cx = cv.getContext('2d'); }
+    var w = W.innerWidth, h = W.innerHeight, r = Math.min(2, W.devicePixelRatio || 1);
+    if (w !== VW || h !== VH || r !== dpr) { VW = w; VH = h; dpr = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    cv.style.display = 'block';
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function mkStars() { stars = []; for (var i = 0; i &lt; 46; i++) { var z = Math.random(); stars.push({ x: rnd(0, VW), y: rnd(0, VH), z: z, s: 0.5 + z * 1.2 }); } }
+
+  function moonGeo() {
+    var r = wrap.getBoundingClientRect(), R = r.width * 0.31, cxm = r.left + r.width / 2, cym = r.top + r.height / 2;
+    return { x: cxm, y: cym, R: R, inView: cym &gt; R * 0.4 &amp;&amp; cym &lt; VH - R * 0.4 &amp;&amp; cxm &gt; 0 &amp;&amp; cxm &lt; VW };
+  }
+  function bez(p0, p1, p2, t) { var u = 1 - t; return { x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x, y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y }; }
+  function bezT(p0, p1, p2, t) { var u = 1 - t; return { x: 2 * u * (p1.x - p0.x) + 2 * t * (p2.x - p1.x), y: 2 * u * (p1.y - p0.y) + 2 * t * (p2.y - p1.y) }; }
+  function ease(t) { return t &lt; 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function angDiff(a, b) { var d = (b - a) % (Math.PI * 2); if (d &gt; Math.PI) d -= Math.PI * 2; if (d &lt; -Math.PI) d += Math.PI * 2; return d; }
+
+  // ---------- launch ----------
+  function launch(sk, btn) {
+    var o = cfg(); if (!o.fx || dayOff()) { refresh(true); return; }
+    var col = colour(sk), r = btn &amp;&amp; btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+    var from = r &amp;&amp; r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: VW / 2 || 200, y: (VH || 600) - 40 };
+    pending++; badge.setAttribute('data-hold', '1');
+    if (reduced()) { setTimeout(function () { land({ col: col, noFly: true }); }, 60); return; }
+    queue.push({ sk: sk, col: col, from: from, pal: pal() }); pump();
+  }
+  function pump() {
+    var now = performance.now();
+    while (queue.length &amp;&amp; rockets.length &lt; 4 &amp;&amp; now - lastLaunch &gt;= 220) {
+      var q = queue.shift(); if (queue.length &gt; 6) { land({ col: q.col, noFly: true }); continue; }
+      start(q); lastLaunch = now; now += 220;
+    }
+    if (queue.length) setTimeout(pump, 120);
+  }
+  function start(q) {
+    ensure(); if (!stars.length) mkStars();
+    var g = moonGeo(), to, ang = Math.atan2(q.from.y - g.y, q.from.x - g.x);   // always the real Day End moon (when it is scrolled away the rocket flies off the screen towards it)
+    to = { x: g.x + Math.cos(ang) * g.R * 0.94, y: g.y + Math.sin(ang) * g.R * 0.94 };
+    var dx = to.x - q.from.x, dy = to.y - q.from.y, dist = Math.hypot(dx, dy) || 1, mid = { x: q.from.x + dx / 2, y: q.from.y + dy / 2 };
+    var nx = -dy / dist, ny = dx / dist, side = ny &lt; 0 ? 1 : -1, bend = Math.min(160, dist * 0.28);   // the curve bows upward
+    var ctrl = { x: mid.x + nx * bend * side, y: mid.y + ny * bend * side - Math.min(60, dist * 0.08) };
+    var dur = Math.max(900, Math.min(1700, 760 + dist * 0.5));
+    rockets.push({ pal: q.pal, p0: q.from, p1: ctrl, p2: to, t0: performance.now(), dur: dur, col: q.col, sk: q.sk, ang: 0, out: Math.atan2(to.y - g.y, to.x - g.x) + Math.PI / 2, inView: g.inView, done: false, fade: 0, seed: Math.random() * 10 });
+    whoosh(); buzz(8);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+
+  // ---------- landing ----------
+  function land(r) {
+    pending = Math.max(0, pending - 1);
+    if (!pending) badge.removeAttribute('data-hold');
+    wrap.style.setProperty('--rk-c', r.col); wrap.classList.remove('rk-pulse'); void wrap.offsetWidth; wrap.classList.add('rk-pulse');
+    refresh(true); thud(); buzz([14, 30, 10]);
+    if (!r.noFly &amp;&amp; r.at) {
+      rings.push({ x: r.at.x, y: r.at.y, t0: performance.now(), col: r.col });
+      var n = r.inView ? 11 : 6, base = r.out - Math.PI / 2;
+      for (var i = 0; i &lt; n; i++) { var a = base + rnd(-1.15, 1.15), sp = rnd(18, 52); parts.push({ x: r.at.x, y: r.at.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: rnd(420, 720), s: rnd(0.8, 1.7), col: i % 3 ? 'rgb(' + (r.pal ? r.pal.t2 : '254,89,104') + ')' : r.col, g: 0 }); }
+    }
+  }
+
+  // ---------- drawing ----------
+  function drawRocket(x, y, ang, sc, flame, col, alpha, P) {
+    var c0 = 'rgb(' + P.t0 + ')', c1 = 'rgb(' + P.t1 + ')', c2 = 'rgb(' + P.t2 + ')', c3 = 'rgb(' + P.t3 + ')';
+    cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(sc, sc); cx.globalAlpha = alpha;
+    var fl = 5 + 8 * flame * (0.75 + Math.random() * 0.5);
+    if (flame &gt; 0.02) { var gr = cx.createLinearGradient(0, 5, 0, 5 + fl); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, c2); gr.addColorStop(0.7, c1); gr.addColorStop(1, 'rgba(' + P.t1 + ',0)'); cx.fillStyle = gr; cx.shadowColor = c2; cx.shadowBlur = 11; cx.beginPath(); cx.moveTo(-2.2, 5); cx.quadraticCurveTo(0, 5 + fl * 1.15, 2.2, 5); cx.closePath(); cx.fill(); cx.shadowBlur = 0; }
+    cx.fillStyle = c3; cx.beginPath(); cx.moveTo(-3.2, 1.5); cx.lineTo(-6.4, 7); cx.lineTo(-3.2, 5.2); cx.closePath(); cx.fill(); cx.beginPath(); cx.moveTo(3.2, 1.5); cx.lineTo(6.4, 7); cx.lineTo(3.2, 5.2); cx.closePath(); cx.fill();
+    cx.shadowColor = c2; cx.shadowBlur = 7; var bg = cx.createLinearGradient(-3.4, 0, 3.4, 0); bg.addColorStop(0, c0); bg.addColorStop(0.42, c2); bg.addColorStop(0.7, c1); bg.addColorStop(1, c0); cx.fillStyle = bg;
+    cx.beginPath(); cx.moveTo(0, -10); cx.bezierCurveTo(4.2, -5.5, 3.6, 0, 3.4, 5.4); cx.lineTo(-3.4, 5.4); cx.bezierCurveTo(-3.6, 0, -4.2, -5.5, 0, -10); cx.closePath(); cx.fill(); cx.shadowBlur = 0;
+    cx.save(); cx.clip(); cx.fillStyle = 'rgba(255,255,255,.34)'; cx.fillRect(-1.6, -11, 1.1, 16); cx.fillStyle = c0; cx.globalAlpha = alpha * 0.55; cx.fillRect(-6, 3.2, 12, 1.1); cx.restore();
+    cx.globalAlpha = alpha; cx.fillStyle = '#0b0507'; cx.beginPath(); cx.arc(0, -1.2, 1.9, 0, 6.283); cx.fill(); cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 4; cx.beginPath(); cx.arc(0, -1.2, 1.2, 0, 6.283); cx.fill(); cx.shadowBlur = 0; cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(-0.4, -1.6, 0.4, 0, 6.283); cx.fill();
+    cx.restore();
+  }
+  function frame(now) {
+    raf = 0; var dt = Math.min(48, now - last); last = now;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, VW, VH);
+    // stars streak past, opposite to the rocket's heading; they speed up mid-flight and settle on landing
+    var fly = rockets.filter(function (r) { return !r.done; }), want = fly.length ? 1 : 0; starA += (want - starA) * Math.min(1, dt / (want ? 140 : 320));
+    if (starA &gt; 0.02) {
+      var hx = 0, hy = 0, sp = 0; fly.forEach(function (r) { var tn = Math.min(1, (now - r.t0) / r.dur), v = bezT(r.p0, r.p1, r.p2, ease(tn)), m = Math.hypot(v.x, v.y) || 1; hx += v.x / m; hy += v.y / m; sp = Math.max(sp, Math.sin(Math.PI * Math.min(1, tn * 1.05))); });
+      var hm = Math.hypot(hx, hy) || 1; hx /= hm; hy /= hm;
+      cx.lineCap = 'round';
+      stars.forEach(function (s) {
+        var v = (60 + 380 * s.z) * (0.25 + 0.75 * sp) * dt / 1000; s.x -= hx * v; s.y -= hy * v;
+        if (s.x &lt; -20) s.x += VW + 40; else if (s.x &gt; VW + 20) s.x -= VW + 40; if (s.y &lt; -20) s.y += VH + 40; else if (s.y &gt; VH + 20) s.y -= VH + 40;
+        var len = (2 + 16 * s.z) * (0.2 + 0.8 * sp); cx.strokeStyle = 'rgba(255,236,240,' + (0.1 + 0.34 * s.z) * starA + ')'; cx.lineWidth = s.s; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x + hx * len, s.y + hy * len); cx.stroke();
+      });
+    }
+    cx.globalCompositeOperation = 'lighter';
+    // particles (trail, sparks, dust)
+    for (var i = parts.length - 1; i &gt;= 0; i--) { var p = parts[i]; p.age += dt; if (p.age &gt;= p.life) { parts.splice(i, 1); continue; } var k = 1 - p.age / p.life; p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000; cx.globalAlpha = k * 0.85; cx.fillStyle = p.col; cx.shadowColor = p.col; cx.shadowBlur = 6; cx.beginPath(); cx.arc(p.x, p.y, p.s * (0.5 + k * 0.7), 0, 6.283); cx.fill(); }
+    cx.shadowBlur = 0; cx.globalAlpha = 1;
+    // rings
+    for (var j = rings.length - 1; j &gt;= 0; j--) { var rg = rings[j], tt = (now - rg.t0) / 650; if (tt &gt;= 1) { rings.splice(j, 1); continue; } cx.globalAlpha = (1 - tt) * 0.8; cx.strokeStyle = rg.col; cx.lineWidth = 1.6 * (1 - tt) + 0.4; cx.shadowColor = rg.col; cx.shadowBlur = 8; cx.beginPath(); cx.arc(rg.x, rg.y, 4 + 24 * (1 - Math.pow(1 - tt, 3)), 0, 6.283); cx.stroke(); }
+    cx.shadowBlur = 0; cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    // rockets
+    for (var m = rockets.length - 1; m &gt;= 0; m--) {
+      var r = rockets[m], t = Math.min(1, (now - r.t0) / r.dur);
+      if (!r.done) {
+        var e = ease(t), pos = bez(r.p0, r.p1, r.p2, e), tg = bezT(r.p0, r.p1, r.p2, Math.max(0.001, e)), a = Math.atan2(tg.y, tg.x) + Math.PI / 2;
+        if (t &gt; 0.7) { var w = Math.min(1, (t - 0.7) / 0.3); a = a + angDiff(a, r.out) * (w * w * (3 - 2 * w)); }   // turns nose-out over the last third
+        var sc = 1.18 * (t &lt; 0.72 ? 1 : 1 - 0.42 * ((t - 0.72) / 0.28)), flame = t &lt; 0.72 ? 1 : Math.max(0.12, 1 - (t - 0.72) / 0.28);
+        r.x = pos.x; r.y = pos.y; r.a = a; r.sc = sc; r.flame = flame;
+        // trail + sparks from the tail
+        var tx = pos.x - Math.sin(a) * 6 * sc, ty = pos.y + Math.cos(a) * 6 * sc;
+        parts.push({ x: tx + rnd(-1, 1), y: ty + rnd(-1, 1), vx: -Math.sin(a) * rnd(8, 22) + rnd(-6, 6), vy: Math.cos(a) * rnd(8, 22) + rnd(-6, 6), age: 0, life: rnd(380, 640) * (0.5 + 0.5 * flame), s: rnd(1, 2.1) * (0.6 + 0.4 * flame), col: 'rgb(' + (Math.random() &lt; 0.7 ? r.pal.t2 : r.pal.t1) + ')' });
+        if (Math.random() &lt; 0.35 * flame) parts.push({ x: tx, y: ty, vx: rnd(-26, 26), vy: rnd(10, 38), age: 0, life: rnd(260, 480), s: rnd(0.6, 1.1), col: '#ffe9ec' });
+        drawRocket(pos.x, pos.y, a, sc, flame, r.col, 1, r.pal);
+        if (t &gt;= 1) { r.done = true; r.fade = now; land({ col: r.col, at: { x: pos.x, y: pos.y }, out: r.out, inView: r.inView, pal: r.pal }); }
+      } else {
+        var f = (now - r.fade) / 260; if (f &gt;= 1) { rockets.splice(m, 1); continue; }
+        drawRocket(r.x, r.y, r.a, r.sc * (1 - 0.1 * f), 0, r.col, 1 - f, r.pal);
+      }
+    }
+    if (rockets.length || parts.length || rings.length || queue.length || starA &gt; 0.02) raf = requestAnimationFrame(frame);
+    else { cx.clearRect(0, 0, VW, VH); cv.style.display = 'none'; }
+  }
+  W.addEventListener('resize', function () { if (cv &amp;&amp; cv.style.display === 'block') ensure(); });
+  W.__r126Launch = launch;
+  W.__r126 = { sound: function () { whoosh(); setTimeout(thud, 520); buzz([14, 30, 10]); }, launch: launch, count: total, pending: function () { return pending; }, active: function () { return rockets.length; } };
+})();
+&lt;/script&gt;
 &lt;/body&gt;&lt;/html&gt;"></iframe>
 <iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
@@ -28156,8 +28331,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.cx-c.on,.q39-c.o
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry){transition:transform .16s var(--r117-ease),box-shadow .16s var(--r117-ease)}
 @media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):hover{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55)!important}}
 @media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(#dealsView .cm-pc,#tasksView .tk-card,#lostView .ld-card,#ticketsView .tc-card,.entry):active{transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.55)!important}}
-/* 2. one pressed feel for every button */
-html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body button:not(.entry-mk):not(.entry-tk):not(.cx-ft):not(.cx-tk):not(.q39-tk):not(.rx-t):not(.cx-tkf):not(.cx-pi):not(.q39-pi):active{box-shadow:inset 0 0 14px rgba(var(--r117-g),.55)!important}
+/* 2. (removed in R127: no glow on a pressed button – buttons stay borderless and plain) */
 /* 3. separators fade out at both ends */
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.hr-pl>div,.r105-dr,.hr-row,.kt-row,.st6-r,.i2-sc,.r106-it,.dl-sec,.hist-item){border-width:0 0 1px!important;border-style:solid!important;border-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 18%,rgba(255,255,255,.16) 82%,transparent) 1!important}
 /* 4. section change + 5. popups grow from the pressed button + 6. new items settle in */
@@ -28383,6 +28557,25 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .tc-head>.
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hl-sub{border-color:rgba(var(--accent-rgb,225,42,57),.38)!important;box-shadow:0 0 14px rgba(var(--accent-rgb,225,42,57),.18),inset 0 0 0 1px rgba(var(--accent-rgb,225,42,57),.08)!important}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hl-sub button:not(.on):hover{color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.7)}
 </style>
+<script id="hubR126js">// ===== Round 126: Settings card "Rocket" – animation, sound and vibration switches for the rocket that lands on the Day End moon =====
+(function () {
+  'use strict';
+  var D = document, KEY = 'hub_r126_cfg';
+  function $(i) { return D.getElementById(i); }
+  function cfg() { var c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} return { fx: c.fx !== false, sound: c.sound !== false, vib: c.vib !== false }; }
+  function set(k, v) { var c = cfg(); c[k] = v; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
+  function sw(k, label) { var c = cfg(); return '<div class="st6-d" style="margin:8px 0 2px">' + label + '</div><div class="r101-days"><button type="button" data-r126="' + k + '" data-v="1" class="' + (c[k] ? 'on' : '') + '">On</button><button type="button" data-r126="' + k + '" data-v="0" class="' + (c[k] ? '' : 'on') + '">Off</button></div>'; }
+  function cardHtml() { return '<h5>Rocket</h5><p class="st6-d">A small rocket flies from the Add button to the Day End moon when you add an entry. Not on days off.</p>' + sw('fx', 'Rocket animation') + sw('sound', 'Sound (very soft)') + sw('vib', 'Vibration (not on iPhone browsers)') + '<div class="r101-days" style="margin-top:10px"><button type="button" data-r126="try">Try sound</button></div>'; }
+  function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r126Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r126Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r126]'); if (!b) return; var a = b.getAttribute('data-r126'); e.preventDefault();
+    if (a === 'try') { try { var w = $('fDay').contentWindow; if (w.__r126) w.__r126.sound(); } catch (x) {} return; }
+    set(a, b.getAttribute('data-v') === '1'); var c = $('r126Card'); if (c) c.innerHTML = cardHtml();
+  }, true);
+  setInterval(function () { if (!D.hidden) place(); }, 1200);
+  window.hubR126 = { cfg: cfg, set: set };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -28504,7 +28697,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hl-sub button:not(.o
   }
   var BASE = String(CFG.url).replace(/\/+$/, ''), ANON = String(CFG.anonKey);
   // Saved-data keys that follow you between devices. (Per-device things stay local: theme, panel open/closed, Smart text phrases, old v5 key.)
-  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'hub_r103_today', 'hub_r105_cfg', 'hub_r117_cfg', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
+  var SYNC_KEYS = ['dayEndReport_v6', 'dealsTracker_v1', 'hub_r86_sent_v1', 'hub_r88_ach', 'hub_r88_cfg', 'hub_r97_keys', 'hub_r101_off', 'hub_r103_today', 'hub_r105_cfg', 'hub_r117_cfg', 'hub_r126_cfg', 'crm_v1', 'followTasks_v1', 'lostDeals_v1', 'tickets_v1', 'smartText_v1', 'deals_v1', 'tools_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_snippets_v1', 'billing_v1', 'rules_v1', 'dash_v1', 'links_v1', 'hub_hr_v1', 'hub_owners', 'hub_views', 'hub_templates', 'hub_lists', 'hub_goals', 'hub_hr_files', 'hub_calls_v1', 'hub_sortmode_v1', 'hub_goals_v1', 'hub_recur_v1', 'hub_etpl_v1', 'hub_chips_v1', 'hub_runlog_v1', 'hub_bday_v1', 'hub_greet_v1', 'hub_obj_v1', 'hub_invoices_v1', 'hub_dtile_v1', 'hub_shortcuts_v1', 'hub_nodup_v1', 'hub_auto2_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_priv_v1'];
   var TICK = CFG.tickMs || 1000, DEBOUNCE = CFG.debounceMs || 1000, PULL = CFG.pullMs || 6000;   // Round 43: faster
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };

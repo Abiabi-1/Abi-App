@@ -13,4 +13,6 @@ Owner choices: moon catches the entry; a rocket ship lands on the moon from the 
 - Nothing stored changes; only the three switches (`hub_r126_cfg`, synced and included in the backups).
 
 ## Status
-(filled after tests)
+- Done and tested (`r126.test`, PC + phone, made-up data): adding an entry launches a rocket from the pressed button, counter waits for the landing, moon glows, overlay ignores touches; quick adds queue (max 4) and all count; editing launches nothing; animation switch off, day off, and reduce-motion on a computer behave as written. Looked at screenshots of the flight (themed red rocket, trail, streaking stars) and the landing.
+- Regression OK: r123, r122, r121, r118, r117, r113, r112, r111, r109, r105, r103, r101, r100, r106, r97, r93, r92, r88, hourly, check, session.
+- Not verified: sound and vibration on a real phone (not heard / felt here; iPhone browsers do not vibrate); the Settings → Rocket card was added but not clicked in a test; landing effects when the moon is scrolled out of view are not visible (the moon still glows / counts); not tested on a real iPhone.

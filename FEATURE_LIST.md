@@ -711,3 +711,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 126 – rocket lands on the Day End moon
 - Adding an entry (hour-block Add or Quick Add) sends a small rocket from that button to the moon (stars streak past, trail, landing ring + dust, moon glow in the section colour), small entries counter on the moon, soft sound + vibration, Settings → Rocket switches. See FEATURES_V126_MOON_ROCKET.md.
+
+## Round 127 – no glowing pill when a button is pressed
+- Removed the pressed-button inset glow (R117 item 2). See FEATURES_V127_NO_PRESS_GLOW.md.
