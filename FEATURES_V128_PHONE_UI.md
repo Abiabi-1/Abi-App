@@ -38,12 +38,35 @@ Owner: "my UI is way too complicated right now; a phone UI is supposed to look v
 - Bottom bar: five names squeezed, labels cut ("Analyt…").
 - Small mono upper-case labels ("WON DEALS", "LAST WEEK 0") are hard to read on a phone.
 
-### Suggestions to simplify (13+): owner picks
+### Picked (second list, 13–27; 28 = no)
+13. **One job per screen** (phone): each section = title, one main action, content; everything else in a "⋯" sheet. **Day End: Quick Add first** – an entry is saved with only the essentials; the details (stage, plan, price, notes…) are opened and filled in later from the entry ("finish later" mark on entries that are missing details).
+14. **Compact Today card in Day End** (date with arrows, shift countdown, one Clock in button; shift times, In/Break/Back/Out and filters behind a closed "Shift details" fold). **Swipe through cards for details – also in Analytics and Dashboard** – instead of scrolling down: horizontal card pager with dots and a peek of the next card.
+15. **Notices as dots** (backup reminder, What's new) on the menu icon, not a permanent bar / floating box.
+16. **Moon bubble** small and out of the way (still works everywhere).
+17. **Bottom bar**: 4 sections + the + button, short labels never cut, the rest under "More".
+18. **Tasks in two rows**: search + filter button; Open / Done / All; day chips scroll sideways; + is the only "new" button.
+19. **Deals as swipe cards**: one page per stage – swipe left / right to move between stages; inside a stage one column of cards scrolls vertically through all deals of that stage; switching pipeline is a horizontal swipe too; one card per row, three key facts, details in a sheet.
+20. **Cards** show at most 3 lines; the rest opens on tap.
+21. **Readable labels** (sentence case, larger, no tiny mono upper-case) on the phone.
+22. **One page template**: title left, one icon button right, at most one switch row under the title.
+23. **Settings as a plain grouped list** with a search box.
+24. **Dashboard shows Today first** with three big numbers; the week comparison folds away.
+25. **Glow budget**: only the active / main thing on a screen glows, the rest is flat.
+26. **Calm mode** (stars / particles still or slow) with a **button in Settings**.
+27. **Swipe back** to go back + pull to refresh.
+
+### Everything decided so far, for the next sessions (kept in CLAUDE.md State and FEATURE_LIST.md as well)
+- Day End hour boxes: closed until their hour (R128 part 1, deployed); your open / close choice wins; hold-an-hour in Quick Add opens it.
+- Rocket on the Day End moon (R126), no press glow on buttons (R127), interactive boxes light only their writing (R125), no cursor glow in Day End (R121), plan details stay on the first Closed Won All (R119), calls / WhatsApp / tickets keep their kind (R120), copy deal name + link from calls / WhatsApp / tickets (R123), deal merger finder + chains (R124), Day End stage colours in Deals (R122).
+- Phone is simple: fewer rows, one main action, details on demand; the design (black base, red glow, rounded boxes) stays.
+
+### More suggestions (29+): owner picks
 (list in the chat message; picked ones are added here)
 
-## Picked (second round)
+## Picked (third round)
 (none yet)
 
 ## Status
 - Part 1 (hour boxes): done, tested, deployed (R128 part 1).
-- Part 2: not built yet (waiting for the owner's picks of the new suggestions). Web search for research failed (the search tool's key is invalid), so research is from the UI UX Pro Max guideline database plus an audit of the app's own phone screens – said honestly.
+- Part 2: not built yet (owner picked 13–27, asked for more suggestions first).
+- Chrome MCP: no Chrome connector is installed for this account and none was found in the registry, so it is not connected; the owner connects it at claude.ai/customize/connectors and starts a new session. Tests meanwhile run in the container's own Chromium (Playwright). Web search for research failed (the search tool's key is invalid), so research is from the UI UX Pro Max guideline database plus an audit of the app's own phone screens – said honestly.
