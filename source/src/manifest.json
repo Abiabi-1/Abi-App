@@ -296,6 +296,8 @@
         "plain",
         "plain",
         "plain",
+        "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -449,6 +451,14 @@
         },
         {
           "path": "fDay/script-29-r126-rocket.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-18-r128-day.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-30-r128-day.js",
           "mode": "plain"
         }
       ]
