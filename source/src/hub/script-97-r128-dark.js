@@ -43,7 +43,8 @@
   function dotState() {
     if (!dot) { var bar = D.getElementById('barRight') || D.getElementById('bar'); if (!bar) return; dot = D.createElement('i'); dot.id = 'r128Dot'; dot.setAttribute('aria-hidden', 'true'); bar.insertBefore(dot, bar.firstChild); }
     var off = navigator.onLine === false, pill = D.getElementById('cloudPill'), tx = pill ? pill.textContent.toLowerCase() : '', busy = /sync(ing)?\b|saving|pull|push/.test(tx) && !/synced|up to date/.test(tx);
-    dot.setAttribute('data-s', off ? 'off' : busy ? 'busy' : 'ok'); dot.title = off ? 'Offline – saved on this device' + (offN ? ' (' + offN + ' waiting to sync)' : '') : busy ? 'Syncing…' : 'Synced';
+    var st = off ? 'off' : busy ? 'busy' : 'ok', tt = off ? 'Offline – saved on this device' + (offN ? ' (' + offN + ' waiting to sync)' : '') : busy ? 'Syncing…' : 'Synced';
+    if (dot.getAttribute('data-s') !== st) dot.setAttribute('data-s', st); if (dot.title !== tt) dot.title = tt;   // only when it changed (no needless page mutations)
   }
   window.addEventListener('offline', function () { offN = 0; dotState(); }); window.addEventListener('online', function () { setTimeout(function () { offN = 0; dotState(); }, 3000); });
   D.addEventListener('click', function (e) { if (navigator.onLine === false && e.target.closest && e.target.closest('.btn-add,.qa-submit')) offN++; }, true);

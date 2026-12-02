@@ -8,7 +8,7 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2200); }
     check(name + ': the opening splash leaves once the app is ready', await p.evaluate(() => document.documentElement.classList.contains('r128-ready')));
     check(name + ': Dark mode starts off', await p.evaluate(() => !window.hubDark.on() && !document.documentElement.hasAttribute('data-look')));
-    await p.evaluate(() => window.hubDark.set(true)); await p.waitForTimeout(500);
+    await p.evaluate(() => window.hubDark.set(true)); await p.waitForTimeout(1500);   // the old glow fades out first
     const r = await p.evaluate(() => { const f = document.getElementById('fDay').contentDocument; return { hub: document.documentElement.getAttribute('data-look'), fr: f.documentElement.getAttribute('data-look'), bg: getComputedStyle(document.body).backgroundColor, stored: localStorage.getItem('hub_r128_look'), acc: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), btn: !!document.getElementById('hbDark') || !!f.getElementById('hbDarkF') }; });
     check(name + ': Dark mode on: hub + Day End page switched, black, white accent', r.hub === 'dark' && r.fr === 'dark' && r.bg === 'rgb(0, 0, 0)' && r.stored === 'dark' && r.acc === '#fff', JSON.stringify(r));
     check(name + ': a Dark mode button exists (named Dark mode)', r.btn && await p.evaluate(() => { const b = document.getElementById('hbDark'); return !b || /Dark mode/.test(b.title); }));
