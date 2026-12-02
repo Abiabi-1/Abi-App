@@ -678,3 +678,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 115 – storage protection + install
 - Persistent-storage request, second copy in IndexedDB (latest + fullest), wipe detection with automatic restore (deliberate deletes are not restored), restored notice, Settings "Data protection & app" card with Install app. Test `r115.test`.
+
+## Round 116 – deal merge and duplicate finder fixed
+- Root cause: the privacy clean-up cut the digits out of the saved merge target / "Not duplicates" ids, so merges silently did nothing. Merges now saved as `{to}`; old damaged ones repaired; one finder (Tools + Analytics) with same link / same name / similar name; Undo list. Test `r116.test`.
