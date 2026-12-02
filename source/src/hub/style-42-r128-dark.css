@@ -2,7 +2,7 @@
    Pure black, pure white, borderless, no glow / stars / filigree / gradients. Switched by html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) (script-97-r128-dark.js). */
 /* ---------- always: visible keyboard focus (58) + scrollbars that show only while scrolling (73) ---------- */
 html:root:not(#r91a) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent,#fff)!important;outline-offset:2px!important}
-html:not(.r128-scrolling) *::-webkit-scrollbar-thumb{background:transparent!important;box-shadow:none!important}
+html:not([data-r128s]) *::-webkit-scrollbar-thumb{background:transparent!important;box-shadow:none!important}
 /* ---------- comfort switches ---------- */
 html.r128-calm :is(.ns-sky,#hbNight,#hbAmb,#hbMoonLight){display:none!important}
 html.r128-calm :is(.ns-sky i,#hbNight i){animation:none!important}
@@ -56,7 +56,7 @@ html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .ch
 html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(#moonCv,#hbMoon canvas){filter:grayscale(1) brightness(2.8) contrast(.8)!important}
 html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(.countdown-time,.mn-t,.countdown-label,.mn-l){color:#fff!important}
 /* quiet scrollbars: thin white, only while scrolling */
-html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6).r128-scrolling *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4)!important;border-radius:4px}
+html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6)[data-r128s] *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4)!important;border-radius:4px}
 html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *::-webkit-scrollbar{width:4px;height:4px}
 html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) *::-webkit-scrollbar-track{background:transparent!important}
 /* one calm motion: fades and slides only */

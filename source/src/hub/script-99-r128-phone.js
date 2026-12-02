@@ -67,7 +67,7 @@
   var dashDone = false;
   function dash() { if (!phone() || dashDone) return; var v = $('dashView'); if (!v || !v.offsetParent) return; var t = v.querySelector('[data-r83="today"]'); if (t) { dashDone = true; t.click(); } }
   // ---------- header shrinks on scroll (11, 40) ----------
-  function scrollWatch() { var y = window.scrollY || 0; D.querySelectorAll('#frames > *').forEach(function (n) { y = Math.max(y, n.scrollTop || 0); }); H.classList.toggle('r128-scrolled', y > 40); }
+  function scrollWatch() { var y = window.scrollY || 0; D.querySelectorAll('#frames > *').forEach(function (n) { y = Math.max(y, n.scrollTop || 0); }); var on = y > 40; if (on !== H.hasAttribute('data-r128sc')) { if (on) H.setAttribute('data-r128sc', '1'); else H.removeAttribute('data-r128sc'); } }
   window.addEventListener('scroll', scrollWatch, { passive: true, capture: true });
   // ---------- section order, swipe between sections (29), edge swipe = back (27), pull down at the top = search (11), focus mode (41) ----------
   var ORDER = ['day', 'dashboard', 'dealboard', 'tasks'], hist = [], curSec = null;

@@ -26,8 +26,8 @@ html:not([data-look="dark"]):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p
   /* cards: at most 3 lines */
   html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body :is(.tk-card,.tc-card,.cm-pc,.ld-card) :is(p,.tk-n,.tc-d,.cm-pcm,.tk-t){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   /* header shrinks on scroll */
-  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-scrolled :is(.tc-sub2,.ld-sub2,.an-head p){display:none!important}
-  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-scrolled :is(.tc-head,.an-head,.ld-head) h1{font-size:1.1rem!important;margin:0!important;transition:font-size .18s}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6)[data-r128sc] :is(.tc-sub2,.ld-sub2,.an-head p){display:none!important}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6)[data-r128sc] :is(.tc-head,.an-head,.ld-head) h1{font-size:1.1rem!important;margin:0!important;transition:font-size .18s}
   /* section slide */
   @keyframes r128SlL{from{transform:translateX(28px);opacity:.2}to{transform:none;opacity:1}}@keyframes r128SlR{from{transform:translateX(-28px);opacity:.2}to{transform:none;opacity:1}}
   .r128-sl-l{animation:r128SlL .22s cubic-bezier(.2,.8,.2,1)}.r128-sl-r{animation:r128SlR .22s cubic-bezier(.2,.8,.2,1)}
