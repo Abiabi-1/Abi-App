@@ -124,7 +124,7 @@
 
   // ---------- phone: compact Today card (shift details fold), hour pager (Now card), finish-later chip, swipe delete, comfort ----------
   function phoneSetup() {
-    if (!phone()) { D.documentElement.classList.remove('r128-ph'); return; } D.documentElement.classList.add('r128-ph');
+    if (!phone()) { if (D.documentElement.classList.contains('r128-ph')) D.documentElement.classList.remove('r128-ph'); return; } if (!D.documentElement.classList.contains('r128-ph')) D.documentElement.classList.add('r128-ph');   // (classList.add / remove always rewrite the class attribute, which page observers notice)
     var card = D.querySelector('.shift-card');
     if (card && !$('r128ShiftToggle')) { var tg = el('button', 'r128-fold', 'Shift details ▾'); tg.type = 'button'; tg.id = 'r128ShiftToggle'; tg.setAttribute('aria-expanded', 'false'); tg.addEventListener('click', function () { var on = card.classList.toggle('r128-open'); tg.setAttribute('aria-expanded', on ? 'true' : 'false'); tg.textContent = on ? 'Shift details ▴' : 'Shift details ▾'; hap(6); }); card.appendChild(tg); }
     // inputs: right keyboard, "next" key, 16 px (no zoom)
