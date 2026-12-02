@@ -27,9 +27,9 @@ function eachTask(days, fn) {
   Object.keys(days).sort().forEach(function (k) {
     var hs = (days[k] && days[k].hours) || {};
     Object.keys(hs).sort().forEach(function (hk) {
-      ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i); });
+      ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i, 'tasks'); });
       // Round 111: a call / WhatsApp / ticket entry that carries a deal stage counts like a task (deal stage, lost, Won Deals tracker)
-      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i); }); });
+      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i, sk); }); });   // Round 120: 5th argument = which list it came from
     });
   });
 }

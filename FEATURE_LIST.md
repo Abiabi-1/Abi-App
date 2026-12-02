@@ -690,3 +690,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 119 – plan details stay safe
 - Later tasks/calls/merges never override a deal's plan details (tracker + Deals overview); "already in Closed Won All" hides/clears/stores no plan details; Deals record page has Plan button + "Plan details" editor (undo). See FEATURES_V119_PLAN_SAFE.md.
+
+## Round 120 – calls / WhatsApp / tickets keep their kind
+- Deal record (All activities, counts, filters) and old pop-up list staged calls / WhatsApp / tickets as Call / WhatsApp / Ticket, not Task. See FEATURES_V120_ACTIVITY_KINDS.md.

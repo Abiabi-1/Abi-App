@@ -46,9 +46,16 @@
   function dealModel(key) {
     try { if (window.hubCRM && hubCRM.sync && !S.synced) { S.synced = true; hubCRM.sync(); } } catch (e) {}
     var r = window.hubDeals.rec(key); if (!r) return null; var d = r.d, m = d.meta || {}, tl = [], up = [];
-    d.entries.forEach(function (e) { tl.push({ k: 'task', done: true, ts: e.ts, title: 'Task completed', tag: e.stage, text: e.notes }); });
+    var dc = dayCalls(d.numbers, ['calls', 'whatsapp'], d.name);
+    d.entries.forEach(function (e) {   // Round 120: a call / WhatsApp / ticket saved with a deal stage is a call / WhatsApp / ticket here, not a task
+      var sk = e.sk || 'tasks';
+      if (sk === 'tasks') { tl.push({ k: 'task', done: true, ts: e.ts, title: 'Task completed', tag: e.stage, text: e.notes }); return; }
+      var kd = sk === 'whatsapp' ? 'whatsapp' : sk === 'calls' ? 'call' : 'ticket';
+      if (kd !== 'ticket' && dc.some(function (x) { return x.k === kd && x.text === String(e.notes || ''); })) return;
+      tl.push({ k: kd, ts: e.ts, title: kd === 'ticket' ? 'Ticket' : kd === 'call' ? 'Call' : 'WhatsApp', tag: e.stage, text: e.notes });
+    });
     r.notes.forEach(function (n) { tl.push({ k: 'note', ts: n.ts, title: 'Note', text: n.text }); });
-    dayCalls(d.numbers, ['calls', 'whatsapp'], d.name).forEach(function (x) { tl.push(x); });
+    dc.forEach(function (x) { tl.push(x); });
     r.tickets.forEach(function (t) { tl.push({ k: 'ticket', ts: t.updated || t.created, title: 'Ticket · ' + (t.subject || ''), text: (t.desc || '').slice(0, 220), open: !t.closed, id: t.id }); });
     if (m.follow) up.push({ k: 'task', ts: Date.parse(m.follow + 'T00:00:00') || 0, title: 'Follow-up', text: m.fnote || '', due: m.follow });
     var plan = d.plan ? d.plan + (d.billing && d.plan !== 'Free' ? ' (' + d.billing + ')' : '') : '';

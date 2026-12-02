@@ -112,13 +112,13 @@
   function deals() {
     var D = load(), map = {}, list = [];
     try {
-      eachTask(readDays(), function (t, k, hk, i) {
+      eachTask(readDays(), function (t, k, hk, i, sk) {
         var nm = String(t.deal || '').trim(), dg = digits(t.number); if (!nm && !dg) return;
         var key = (dg ? dg.slice(-9) : '') + '|' + nm.toLowerCase(), d = map[key];
         if (!d) d = map[key] = { key: key, src: 'day', name: nm, numbers: [], links: [], email: '', entries: [], stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', ts: 0, first: 0, pipeline: 'sales' };
         var ts = (t && t.at) || tsOf(k, hk, i), st = stageName(t.stage);
         if (isLink(t.number) && !hasLink(d.links, t.number)) d.links.push(window.hubLink ? window.hubLink.clean(t.number) : t.number);   // Round 47: no phone numbers or emails – only the HubSpot link
-        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0 });
+        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0, sk: sk || 'tasks' });
         if (!d.first || ts < d.first) d.first = ts;
         if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; }
         if (t.plan && !t.aw && (!d.plan || ts < (d.pts || 0))) { d.pts = ts; d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; }   // Round 119: the plan details belong to the FIRST entry that has them – a later task or call never overrides them
@@ -238,11 +238,14 @@
   // ---------- deal record ----------
   function openDeal(key) {
     var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return;
-    var notes = (R.D.notes[key] || []).slice(), tl = d.entries.map(function (e) { return { ts: e.ts, k: 'Day End', stage: e.stage, text: e.notes, when: fmtDay(e.day) + ' · ' + (e.at && window.hubTime ? window.hubTime.t(e.at) : e.hk) }; }).concat(notes.map(function (n) { return { ts: n.ts, k: 'Note', text: n.text, when: window.hubTime ? window.hubTime.dt(n.ts) : new Date(n.ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; }));
+    var notes = (R.D.notes[key] || []).slice(), tl = d.entries.map(function (e) { return { ts: e.ts, sk: e.sk, k: 'Day End', stage: e.stage, text: e.notes, when: fmtDay(e.day) + ' · ' + (e.at && window.hubTime ? window.hubTime.t(e.at) : e.hk) }; }).concat(notes.map(function (n) { return { ts: n.ts, k: 'Note', text: n.text, when: window.hubTime ? window.hubTime.dt(n.ts) : new Date(n.ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; }));
     if (d.notes0) tl.push({ ts: d.ts, k: 'Note', text: d.notes0, when: 'Added' });
     supportOf(d).forEach(function (x) { tl.push({ ts: x.ts, k: x.kind === 'whatsapp' ? 'WhatsApp' : 'Call', text: x.text, when: fmtDay(x.day) + ' · ' + x.hk }); });
     tl.sort(function (a, b) { return b.ts - a.ts; });
     var cs = contactsOf(d), tk = ticketsOf(d);
+    var SUP = supportOf(d);   // Round 120: a call / WhatsApp / ticket saved with a deal stage is listed as a call / WhatsApp / ticket, not as a task
+    tl = tl.filter(function (x) { return !(x.sk && x.sk !== 'tasks' && x.sk !== 'tickets' && SUP.some(function (s) { return s.kind === x.sk && s.text === x.text; })); });
+    tl.forEach(function (x) { if (x.sk === 'calls') x.k = 'Call'; else if (x.sk === 'whatsapp') x.k = 'WhatsApp'; else if (x.sk === 'tickets') x.k = 'Ticket'; });
     var o = document.createElement('div'); o.className = 'tc-ov dl-ov'; o.setAttribute('data-key', key);
     o.innerHTML = '<div class="tc-modal wide dl-rec"><div class="dl-rh"><div><h3>' + esc(d.name || '(no deal name)') + '</h3><div class="tc-note">' + (linkA(d) || 'No HubSpot link yet') + '</div><div style="margin-top:8px">' + reachH(d) + '</div></div><button type="button" data-x="1" aria-label="Close">✕</button></div>' +
       '<div class="dl-props"><div><i>Stage</i><b>' + esc(d.stage || '—') + '</b></div><div><i>Plan</i><b>' + esc(planTxt(d) || '—') + '</b></div><div><i>Price</i><b>' + (d.price ? '$' + esc(d.price) + (d.mvr ? ' (' + esc(d.mvr) + ' MVR)' : '') : '—') + '</b></div><div><i>Registers</i><b>' + (d.regs ? '+' + esc(d.regs) : '—') + '</b></div><div><i>First activity</i><b>' + (d.first ? esc(fmtDay(new Date(d.first).toISOString().slice(0, 10))) : '—') + '</b></div></div>' +
