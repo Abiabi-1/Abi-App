@@ -12,4 +12,5 @@ Since R111 a call / WhatsApp / ticket that carries a deal stage is read like a t
 - Nothing stored changes; old data is fixed on display.
 
 ## Status
-(filled after tests)
+- Done and tested (`r120.test`, PC + phone, made-up data): entries keep their list; All activities shows one task, one call, one WhatsApp, one ticket; old pop-up labels them. Regression all OK: r119, r116, r111, r109, r105, r103, r100, r88, r106, hourly, check, session.
+- Not verified: the test was not run on the old code to see it fail; Contacts / Tickets sections not changed; not tested on a real iPhone or the real cloud.

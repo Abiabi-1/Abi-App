@@ -7,4 +7,5 @@ Owner: no cursor glowing effect in the Day End section, only there.
 - Everything else keeps the glow: Dashboard, Analytics, Deals, Won Deals, Settings, Achievements, etc. The glowing writing and edge glow on hover are not part of this request and stay.
 
 ## Status
-(filled after tests)
+- Done and tested (`r121.test`, PC + phone): Day End page marked no-spotlight, its box layer off, mouse move sets no glow position; other sections keep the glow; `r118.test` still OK.
+- Only the cursor glow was removed; hover text glow / edge glow in Day End unchanged. Not tested on a real iPhone.

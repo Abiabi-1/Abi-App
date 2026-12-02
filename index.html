@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="daa7bca52440">
+<meta name="app-build" content="0cb9afe7bf34">
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 <script src="config.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
@@ -1809,9 +1809,9 @@ function eachTask(days, fn) {
   Object.keys(days).sort().forEach(function (k) {
     var hs = (days[k] && days[k].hours) || {};
     Object.keys(hs).sort().forEach(function (hk) {
-      ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i); });
+      ((hs[hk] || {}).tasks || []).forEach(function (t, i) { if (t && typeof t === 'object') fn(t, k, hk, i, 'tasks'); });
       // Round 111: a call / WhatsApp / ticket entry that carries a deal stage counts like a task (deal stage, lost, Won Deals tracker)
-      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i); }); });
+      ['calls', 'whatsapp', 'tickets'].forEach(function (sk) { ((hs[hk] || {})[sk] || []).forEach(function (t, i) { if (t && typeof t === 'object' && t.stage) fn(t, k, hk, i, sk); }); });   // Round 120: 5th argument = which list it came from
     });
   });
 }
@@ -14866,13 +14866,13 @@ function installScrollNav(win, doc, getScroller) {
   function deals() {
     var D = load(), map = {}, list = [];
     try {
-      eachTask(readDays(), function (t, k, hk, i) {
+      eachTask(readDays(), function (t, k, hk, i, sk) {
         var nm = String(t.deal || '').trim(), dg = digits(t.number); if (!nm && !dg) return;
         var key = (dg ? dg.slice(-9) : '') + '|' + nm.toLowerCase(), d = map[key];
         if (!d) d = map[key] = { key: key, src: 'day', name: nm, numbers: [], links: [], email: '', entries: [], stage: '', plan: '', billing: '', price: '', mvr: '', regs: '', ts: 0, first: 0, pipeline: 'sales' };
         var ts = (t && t.at) || tsOf(k, hk, i), st = stageName(t.stage);
         if (isLink(t.number) && !hasLink(d.links, t.number)) d.links.push(window.hubLink ? window.hubLink.clean(t.number) : t.number);   // Round 47: no phone numbers or emails – only the HubSpot link
-        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0 });
+        d.entries.push({ at: (t && t.at) || 0, ts: ts, day: k, hk: hk, stage: st, notes: String(t.notes || ''), plan: t.plan || '', price: t.price || '', aw: t.aw ? 1 : 0, sk: sk || 'tasks' });
         if (!d.first || ts < d.first) d.first = ts;
         if (ts >= d.ts) { d.ts = ts; if (st) d.stage = st; }
         if (t.plan && !t.aw && (!d.plan || ts < (d.pts || 0))) { d.pts = ts; d.plan = t.plan; d.billing = t.billing || ''; d.price = t.price || ''; d.mvr = t.mvr || ''; d.regs = t.regs || ''; }   // Round 119: the plan details belong to the FIRST entry that has them – a later task or call never overrides them
@@ -14992,11 +14992,14 @@ function installScrollNav(win, doc, getScroller) {
   // ---------- deal record ----------
   function openDeal(key) {
     var R = deals(), d = R.list.filter(function (x) { return x.key === key; })[0]; if (!d) return;
-    var notes = (R.D.notes[key] || []).slice(), tl = d.entries.map(function (e) { return { ts: e.ts, k: 'Day End', stage: e.stage, text: e.notes, when: fmtDay(e.day) + ' · ' + (e.at && window.hubTime ? window.hubTime.t(e.at) : e.hk) }; }).concat(notes.map(function (n) { return { ts: n.ts, k: 'Note', text: n.text, when: window.hubTime ? window.hubTime.dt(n.ts) : new Date(n.ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; }));
+    var notes = (R.D.notes[key] || []).slice(), tl = d.entries.map(function (e) { return { ts: e.ts, sk: e.sk, k: 'Day End', stage: e.stage, text: e.notes, when: fmtDay(e.day) + ' · ' + (e.at && window.hubTime ? window.hubTime.t(e.at) : e.hk) }; }).concat(notes.map(function (n) { return { ts: n.ts, k: 'Note', text: n.text, when: window.hubTime ? window.hubTime.dt(n.ts) : new Date(n.ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; }));
     if (d.notes0) tl.push({ ts: d.ts, k: 'Note', text: d.notes0, when: 'Added' });
     supportOf(d).forEach(function (x) { tl.push({ ts: x.ts, k: x.kind === 'whatsapp' ? 'WhatsApp' : 'Call', text: x.text, when: fmtDay(x.day) + ' · ' + x.hk }); });
     tl.sort(function (a, b) { return b.ts - a.ts; });
     var cs = contactsOf(d), tk = ticketsOf(d);
+    var SUP = supportOf(d);   // Round 120: a call / WhatsApp / ticket saved with a deal stage is listed as a call / WhatsApp / ticket, not as a task
+    tl = tl.filter(function (x) { return !(x.sk && x.sk !== 'tasks' && x.sk !== 'tickets' && SUP.some(function (s) { return s.kind === x.sk && s.text === x.text; })); });
+    tl.forEach(function (x) { if (x.sk === 'calls') x.k = 'Call'; else if (x.sk === 'whatsapp') x.k = 'WhatsApp'; else if (x.sk === 'tickets') x.k = 'Ticket'; });
     var o = document.createElement('div'); o.className = 'tc-ov dl-ov'; o.setAttribute('data-key', key);
     o.innerHTML = '<div class="tc-modal wide dl-rec"><div class="dl-rh"><div><h3>' + esc(d.name || '(no deal name)') + '</h3><div class="tc-note">' + (linkA(d) || 'No HubSpot link yet') + '</div><div style="margin-top:8px">' + reachH(d) + '</div></div><button type="button" data-x="1" aria-label="Close">✕</button></div>' +
       '<div class="dl-props"><div><i>Stage</i><b>' + esc(d.stage || '—') + '</b></div><div><i>Plan</i><b>' + esc(planTxt(d) || '—') + '</b></div><div><i>Price</i><b>' + (d.price ? '$' + esc(d.price) + (d.mvr ? ' (' + esc(d.mvr) + ' MVR)' : '') : '—') + '</b></div><div><i>Registers</i><b>' + (d.regs ? '+' + esc(d.regs) : '—') + '</b></div><div><i>First activity</i><b>' + (d.first ? esc(fmtDay(new Date(d.first).toISOString().slice(0, 10))) : '—') + '</b></div></div>' +
@@ -17452,9 +17455,16 @@ function installScrollNav(win, doc, getScroller) {
   function dealModel(key) {
     try { if (window.hubCRM && hubCRM.sync && !S.synced) { S.synced = true; hubCRM.sync(); } } catch (e) {}
     var r = window.hubDeals.rec(key); if (!r) return null; var d = r.d, m = d.meta || {}, tl = [], up = [];
-    d.entries.forEach(function (e) { tl.push({ k: 'task', done: true, ts: e.ts, title: 'Task completed', tag: e.stage, text: e.notes }); });
+    var dc = dayCalls(d.numbers, ['calls', 'whatsapp'], d.name);
+    d.entries.forEach(function (e) {   // Round 120: a call / WhatsApp / ticket saved with a deal stage is a call / WhatsApp / ticket here, not a task
+      var sk = e.sk || 'tasks';
+      if (sk === 'tasks') { tl.push({ k: 'task', done: true, ts: e.ts, title: 'Task completed', tag: e.stage, text: e.notes }); return; }
+      var kd = sk === 'whatsapp' ? 'whatsapp' : sk === 'calls' ? 'call' : 'ticket';
+      if (kd !== 'ticket' && dc.some(function (x) { return x.k === kd && x.text === String(e.notes || ''); })) return;
+      tl.push({ k: kd, ts: e.ts, title: kd === 'ticket' ? 'Ticket' : kd === 'call' ? 'Call' : 'WhatsApp', tag: e.stage, text: e.notes });
+    });
     r.notes.forEach(function (n) { tl.push({ k: 'note', ts: n.ts, title: 'Note', text: n.text }); });
-    dayCalls(d.numbers, ['calls', 'whatsapp'], d.name).forEach(function (x) { tl.push(x); });
+    dc.forEach(function (x) { tl.push(x); });
     r.tickets.forEach(function (t) { tl.push({ k: 'ticket', ts: t.updated || t.created, title: 'Ticket · ' + (t.subject || ''), text: (t.desc || '').slice(0, 220), open: !t.closed, id: t.id }); });
     if (m.follow) up.push({ k: 'task', ts: Date.parse(m.follow + 'T00:00:00') || 0, title: 'Follow-up', text: m.fnote || '', due: m.follow });
     var plan = d.plan ? d.plan + (d.billing && d.plan !== 'Free' ? ' (' + d.billing + ')' : '') : '';
@@ -28306,6 +28316,10 @@ html[data-density="compact"] :is(.hour-block,.dl-sec,.st6-r,.kt-row){padding-top
 @media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-card,.tc-card,.r100-a,.r100-tl,.r105-row,.r105-card,.r105-g,.r106-day,.r83-t,.r88-a,.hr-it,.db-tile,.ld-tile,.cm-pc,.cm-stat,.an-k,.r118-box):hover{box-shadow:inset 0 0 0 1px var(--r118-edge),0 0 18px var(--r118-out)!important}}
 @media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.tk-card,.tc-card,.r100-a,.r100-tl,.r105-row,.r105-card,.r105-g,.r106-day,.r83-t,.r88-a,.hr-it,.db-tile,.ld-tile,.cm-pc,.cm-stat,.an-k,.r118-box):active{box-shadow:inset 0 0 0 1px var(--r118-edge),0 0 18px var(--r118-out)!important}}
 @media (prefers-reduced-motion:reduce){:is(.tk-card,.tc-card,.r86-card,.r88-card,.r86-nc,.r100-a,.r100-tl,.r105-row,.r105-card,.r105-g,.r106-day,.r83-t,.r88-a,.hr-card,.hr-it,.dbw,.r88-ag>*,.r86-sg>div,.r83-wkg>div,.hour-block,.day-card,.report-card,.deals-card,#statsCard,#periodCard,.r118-box,.db-tile,.db-card,.an-c,.an-k,.ld-tile,.ld-card,.cm-pc,.cm-stat,.cm-card){transition:none}}
+
+/* Round 121: no cursor glow in the Day End section only (class set on its page by script-95-r118.js) */
+html.r118-nospot *::before,html.r118-nospot *::after{--r118-spot:transparent}
+html.r118-nospot :is(.tk-card,.tc-card,.r86-card,.r88-card,.r100-a,.r100-tl,.r105-row,.r105-card,.r105-g,.r106-day,.r83-t,.r88-a,.hr-card,.hr-it,.dbw,.hour-block,.day-card,.report-card,.deals-card,#statsCard,#periodCard,.r118-box,.db-tile,.db-card,.an-c,.an-k,.ld-tile,.ld-card,.cm-pc,.cm-stat,.cm-card):not(.r86-nc)::after{opacity:0!important;background:none!important}
 </style>
 <script id="hubR118js">// ===== Round 118: the box base – the cursor spotlight for EVERY box (the old script only knew nine class names) =====
 (function () {
@@ -28321,7 +28335,7 @@ html[data-density="compact"] :is(.hour-block,.dl-sec,.st6-r,.kt-row){padding-top
       raf = requestAnimationFrame(function () { raf = 0; var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
     }, { passive: true });
   }
-  function frames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = document.getElementById(id), d = f && f.contentDocument; if (d && d.body) hook(d); } catch (e) {} }); }
+  function frames() { ['fDay', 'fDeals'].forEach(function (id) { try { var f = document.getElementById(id), d = f && f.contentDocument; if (!d || !d.body) return; if (id === 'fDay') d.documentElement.classList.add('r118-nospot'); else hook(d); } catch (e) {} }); }   // Round 121: the Day End section has no cursor glow (the text glow stays)
   hook(document); frames(); setInterval(frames, 3000); ['fDay', 'fDeals'].forEach(function (id) { var f = document.getElementById(id); if (f) f.addEventListener('load', function () { setTimeout(frames, 150); }); });
   window.hubBoxSel = BOX;
 })();
