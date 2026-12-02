@@ -153,7 +153,9 @@
     hoursEls().forEach(function (b) { b.classList.toggle('r128-cur', b.dataset.hk === cur); }); if (!all && slotManual(cur) !== false) qopen(cur, true); drawPager();
   }
   // another script (Quick Add hold, search jump, adding) opens an hour -> the pager shows that hour
-  new MutationObserver(function (ms) { if (!phone()) return; ms.forEach(function (m) { var b = m.target; if (b && b.classList && b.classList.contains('hour-block') && b.classList.contains('open') && !b.classList.contains('r128-cur') && /open/.test(' ' + (m.oldValue || '') + ' ') === false && !all) setCur(b.dataset.hk); }); }).observe($('blocks') || D.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+  new MutationObserver(function (ms) { if (!phone()) return; ms.forEach(function (m) { var b = m.target; if (b && b.classList && b.classList.contains('hour-block') && b.classList.contains('open') && !b.classList.contains('r128-cur') && /open/.test(' ' + (m.oldValue || '') + ' ') === false && !all) { navigated = true; setCur(b.dataset.hk); } }); }).observe($('blocks') || D.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+  // working in an hour (typing, opening it) makes it the page you are on – the page no longer follows the clock then
+  D.addEventListener('focusin', function (e) { if (!phone()) return; var b = e.target.closest && e.target.closest('.hour-block'); if (b && !all) { navigated = true; if (b.dataset.hk !== cur) setCur(b.dataset.hk); } }, true);
   // swipe left / right on the hour page = next / previous hour; swipe left on an entry = delete (with Undo)
   var sx = 0, sy = 0, sEntry = null, sT = 0;
   D.addEventListener('touchstart', function (e) { if (!phone() || e.touches.length !== 1) return; var t = e.touches[0]; sx = t.clientX; sy = t.clientY; sT = Date.now(); sEntry = e.target.closest && e.target.closest('.entry'); }, { passive: true });
