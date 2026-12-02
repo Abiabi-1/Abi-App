@@ -218,8 +218,9 @@ function cpIco(l) {
     if (!hit) { if (h) h.remove(); return; }
     // Round 49: a known deal fills its HubSpot link and deal stage by itself (only into empty boxes)
     try { window.__dpFilling = 1; var lk0 = (hit.links || [])[0], nb = form.querySelector('[data-f="number"]'), sb = form.querySelector('[data-f="stage"]');
-      if (lk0 && nb && !nb.value) { nb.value = lk0; nb.dispatchEvent(new Event('input', { bubbles: true })); }
-      var db0 = form.querySelector('[data-f="deal"]'); if (hit.name && db0 && !db0.value) { db0.value = hit.name; db0.dispatchEvent(new Event('input', { bubbles: true })); }   // Round 111: link -> deal name too
+      var db0 = form.querySelector('[data-f="deal"]'), cl = function (box, other) { return box && box.getAttribute('data-clr') != null && box.getAttribute('data-clr') === String(other && other.value || '').trim().toLowerCase(); };   // Round 129: a box you cleared by hand is not filled in again (the "Use last details" button does that)
+      if (lk0 && nb && !nb.value && !cl(nb, db0)) { nb.value = lk0; nb.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (hit.name && db0 && !db0.value && !cl(db0, nb)) { db0.value = hit.name; db0.dispatchEvent(new Event('input', { bubbles: true })); }   // Round 111: link -> deal name too
       if (hit.stage && sb && !sb.value) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.setAttribute('data-auto', '1'); sb.dispatchEvent(new Event('change', { bubbles: true })); } }
     } catch (x) {} finally { window.__dpFilling = 0; }
     if (!h) { h = document.createElement('div'); h.className = 'dp-hint'; host.insertAdjacentElement('afterend', h); }
@@ -248,6 +249,12 @@ function cpIco(l) {
     clearTimeout(h._t); h._t = setTimeout(function () { if (h.parentNode) h.remove(); }, 15000);
   }
   document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('.dp-x'); if (x && x.parentNode) { e.preventDefault(); x.parentNode.remove(); } }, true);
+  document.addEventListener('input', function (e) {   // Round 129: remember that YOU emptied the link / deal name box, so the other box does not refill it
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"],[data-f="deal"]') || !e.isTrusted) return;
+    var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
+    var other = form.querySelector(el.matches('[data-f="number"]') ? '[data-f="deal"]' : '[data-f="number"]');
+    if (!String(el.value).trim() && other && String(other.value).trim()) el.setAttribute('data-clr', String(other.value).trim().toLowerCase()); else el.removeAttribute('data-clr');
+  }, true);
   document.addEventListener('input', function (e) { var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"],[data-f="deal"]')) return; clearTimeout(T); T = setTimeout(function () { dup(el); }, 300); }, true);
   document.addEventListener('paste', function (e) {   // Round 47: pasted text in the link box -> only the HubSpot link is kept; the rest becomes the deal name
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"]')) return;
@@ -281,6 +288,8 @@ function cpIco(l) {
       var d = L.filter(function (z) { return z.key === k; })[0]; if (!d || !form) return;
       var g = function (f) { return (form.querySelector('[data-f="' + f + '"]') || {}).value; };
       if (!g('deal') && d.name) setv(form, 'deal', d.name); if (!g('stage') && d.stage) setv(form, 'stage', d.stage);
+      if (!g('number') && (d.links || [])[0]) setv(form, 'number', d.links[0]);   // Round 129: the button also puts the HubSpot link back
+      form.querySelectorAll('[data-clr]').forEach(function (b) { b.removeAttribute('data-clr'); });
       if (d.email && !g('email')) { var ei = form.querySelector('[data-f="email"]'); if (!ei) { var eb = form.querySelector('.mail-btn'); if (eb) eb.click(); } setv(form, 'email', d.email); }
       var nt = form.querySelector('[data-f="notes"]'); if (nt) nt.focus(); return;
     }

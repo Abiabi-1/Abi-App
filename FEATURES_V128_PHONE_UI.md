@@ -60,13 +60,36 @@ Owner: "my UI is way too complicated right now; a phone UI is supposed to look v
 - Rocket on the Day End moon (R126), no press glow on buttons (R127), interactive boxes light only their writing (R125), no cursor glow in Day End (R121), plan details stay on the first Closed Won All (R119), calls / WhatsApp / tickets keep their kind (R120), copy deal name + link from calls / WhatsApp / tickets (R123), deal merger finder + chains (R124), Day End stage colours in Deals (R122).
 - Phone is simple: fewer rows, one main action, details on demand; the design (black base, red glow, rounded boxes) stays.
 
-### More suggestions (29+): owner picks
-(list in the chat message; picked ones are added here)
+### Picked (third list, 29–44)
+29. **Swipe between sections** (Day End, Tasks, Deals, Tickets as full-screen pages; the bottom bar follows).
+30. **Day End by hour, in a better way**: a "Now" card with the current hour, previous / next arrows and an hour dropdown to jump; swipe between hours; a list icon opens all hours (and the hour boxes stay closed until their time, R128).
+31. no. 32. no.
+33. **Card pagers with a peek** of the next card and dots (Analytics, Dashboard, Deals).
+34. **One big number per card** in Dashboard / Analytics – built from the UI UX Pro Max stat-card designs, but in our theme (black, red glow, same fonts and radius).
+35. no – instead: **Quick Add uses pop-down selectors**: the type (Task / Call / WhatsApp / Ticket / Other) and the hour are chosen from a compact pop-down list instead of rows of big buttons, to save space; same colours and design.
+36. no.
+37. **Full-screen search sheet** with recent searches and filter chips (pull down to open).
+38. **One Undo bar** above the bottom bar, **on desktop too**, **plus an Undo / Redo button** for the last action (redo what was undone).
+   **Autofill fix (done, R129):** if both HubSpot link and deal name are filled, clearing one of them no longer refills it; "Use last details" puts the link and the name back.
+39. **Tiny sync dot** in the header (synced / syncing / offline).
+40. **Large titles that shrink** on scroll.
+41. **Focus mode** per section (only the list).
+42. no.
+43. **Home-screen shortcuts** (long-press the app icon: Add task, Today) – needs the installed app (Android Chrome; iOS Safari does not show web shortcuts for web apps).
+44. **Share a HubSpot link from the phone into Quick Add** – only possible where the browser supports Web Share Target (installed app on Android Chrome); iPhone Safari does not support it – said honestly.
 
-## Picked (third round)
+### New request: "Pro" look (owner, 2 Dec 2026)
+A professional, all-black, clean look: no themes / palette colours, no glow, no stars, no filigree; very neat. Moon nice and white. **All features stay**, only the look changes. A button switches it on and off, like a dark mode, **in the place of the old light / dark button**. (Proposal in the chat message; details below once the owner picks.)
+UI UX Pro Max basis: style "Dark Mode (OLED)" + "Minimalism & Swiss" – background #000000, text #FAFAFA, muted #94A3B8, cards #0A0A0A–#181818, hairline separators, no shadows or gradients, one neutral accent (white), 8 pt grid, sentence-case labels.
+
+### More suggestions (45+): owner picks
+(list in the chat message)
+
+## Picked (fourth round)
 (none yet)
 
 ## Status
 - Part 1 (hour boxes): done, tested, deployed (R128 part 1).
-- Part 2: not built yet (owner picked 13–27, asked for more suggestions first).
+- R129 (autofill fix) built, tested (`r129.test`; old build fails it) and deployed with the next deploy.
+- Part 2: not built yet (owner picked 13–27 and 29–44, asked for more suggestions + a Pro look first).
 - Chrome MCP: no Chrome connector is installed for this account and none was found in the registry, so it is not connected; the owner connects it at claude.ai/customize/connectors and starts a new session. Tests meanwhile run in the container's own Chromium (Playwright). Web search for research failed (the search tool's key is invalid), so research is from the UI UX Pro Max guideline database plus an audit of the app's own phone screens – said honestly.
