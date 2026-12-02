@@ -109,13 +109,19 @@
   setTimeout(nudges, 20000); setInterval(nudges, 300000);
 
   // ---------------------------------------------------------------- 16. duplicate finder (Round 116: finds the same link in any format, the same name ignoring capitals / accents / punctuation, and similar names; merge that survives the privacy clean-up)
-  function norm(n) { var t = String(n || '').toLowerCase(); try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {} return t.replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var NOISE = { the: 1, and: 1, co: 1, company: 1, ltd: 1, limited: 1, pvt: 1, private: 1, inc: 1, llc: 1, pte: 1, plc: 1, corp: 1, corporation: 1 };
+  function norm(n) { var t = String(n || '').toLowerCase(); try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {} var raw = t.replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(), kept = raw.split(' ').filter(function (w) { return !NOISE[w]; }).join(' '); return kept || raw; }   // Round 124: "The Blue Cafe Pvt Ltd" and "Blue Cafe" are the same name
   function lev1(a, b) { if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false; var i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length === b.length) { i++; j++; } else if (a.length > b.length) i++; else j++; } return d + (a.length - i) + (b.length - j) <= 1; }
+  function swap1(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length - 1; i++) if (a[i] !== b[i]) return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); return false; }   // two neighbouring letters swapped
+  function lev2(a, b) { if (Math.abs(a.length - b.length) > 2) return false; var p = [], c, i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length] <= 2; }
+  function nums(x) { return x.split(' ').filter(function (w) { return /\d/.test(w); }).join(' '); }
   function similar(x, y) {   // x, y are normalised, different
     if (x.length < 5 || y.length < 5) return false;
+    if (nums(x) !== nums(y)) return false;                                                                    // "cafe 2" and "cafe 3" are two shops, not a typo
     if (y.indexOf(x + ' ') === 0 || x.indexOf(y + ' ') === 0) return true;                                   // "sunrise hotel" starts "sunrise hotel and resort"
-    var wx = x.split(' ').sort().join(' '), wy = y.split(' ').sort().join(' '); if (wx === wy) return true;   // same words, other order
-    return Math.min(x.length, y.length) >= 6 && lev1(x, y);                                                    // one letter off
+    var tx = x.split(' '), ty = y.split(' '), wx = tx.slice().sort().join(' '), wy = ty.slice().sort().join(' '); if (wx === wy) return true;   // same words, other order
+    var sh = tx.length <= ty.length ? tx : ty, lg = sh === tx ? ty : tx; if (sh.length >= 2 && sh.every(function (w) { return lg.indexOf(w) >= 0; })) return true;   // every word of the shorter name is in the longer one
+    var m = Math.min(x.length, y.length); return (m >= 6 && (lev1(x, y) || swap1(x, y))) || (m >= 14 && lev2(x, y));   // one letter off / two letters swapped / two off in a long name
   }
   function safeIds() { var a = cfg().nodup || []; return a.map(function (x) { return typeof x === 'string' ? x : (x && x.id) || ''; }); }
   function dupGroups() {
@@ -123,7 +129,7 @@
     function find(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
     function uni(a, b, r) { a = find(a); b = find(b); if (a !== b) { par[b] = a; } var root = find(a); if (!why[root] || r < why[root]) why[root] = r; }   // r: 0 link, 1 same name, 2 similar
     var byL = {}, byN = {}, nm = L.map(function (d) { return norm(d.name); });
-    L.forEach(function (d, i) { (d.links || []).forEach(function (l) { var id = String((window.hubLink && window.hubLink.id && window.hubLink.id(l)) || l).toLowerCase(); (byL[id] = byL[id] || []).push(i); }); if (nm[i].length > 1) (byN[nm[i]] = byN[nm[i]] || []).push(i); });
+    L.forEach(function (d, i) { (d.links || []).forEach(function (l) { var id = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); (byL[id] = byL[id] || []).push(i); }); if (nm[i].length > 1) (byN[nm[i]] = byN[nm[i]] || []).push(i); });
     Object.keys(byL).forEach(function (k) { byL[k].forEach(function (x) { uni(byL[k][0], x, 0); }); });
     Object.keys(byN).forEach(function (k) { byN[k].forEach(function (x) { uni(byN[k][0], x, 1); }); });
     var names = Object.keys(byN); for (var a = 0; a < names.length; a++) for (var b = a + 1; b < names.length; b++) if (similar(names[a], names[b])) uni(byN[names[a]][0], byN[names[b]][0], 2);
@@ -132,7 +138,7 @@
       var ix = buckets[r]; if (ix.length < 2) return; var deals = ix.map(function (i) { return L[i]; }), id = deals.map(function (d) { return d.key; }).sort().join('~'); if (skip.indexOf(id) >= 0) return;
       // default "keep": has a HubSpot link, then the most entries
       deals.sort(function (p, q) { return ((q.links || []).length ? 1 : 0) - ((p.links || []).length ? 1 : 0) || (q.entries || []).length - (p.entries || []).length; });
-      var lk = {}, nk = {}, rr = 2; ix.forEach(function (i) { (L[i].links || []).forEach(function (l) { var q = String((window.hubLink && window.hubLink.id && window.hubLink.id(l)) || l).toLowerCase(); if (lk[q]) rr = 0; lk[q] = 1; }); if (nm[i].length > 1) { if (nk[nm[i]] && rr > 1) rr = 1; nk[nm[i]] = 1; } });
+      var lk = {}, nk = {}, rr = 2; ix.forEach(function (i) { (L[i].links || []).forEach(function (l) { var q = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); if (lk[q]) rr = 0; lk[q] = 1; }); if (nm[i].length > 1) { if (nk[nm[i]] && rr > 1) rr = 1; nk[nm[i]] = 1; } });
       gs.push({ id: id, label: rr === 0 ? 'Same HubSpot link' : rr === 1 ? 'Same name' : 'Similar name', rank: rr, deals: deals });
     });
     gs.sort(function (p, q) { return p.rank - q.rank; }); return gs;

@@ -702,3 +702,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 123 – copy deal name / HubSpot link from calls, WhatsApp, tickets
 - Entry copy buttons offer Deal name and HubSpot link for calls / WhatsApp / tickets like for tasks. See FEATURES_V123_COPY_SUPPORT.md.
+
+## Round 124 – deal merger check
+- Duplicate finder: link identity for all link forms; names ignore the/co/ltd/pvt..., swapped letters, long-name typos, word subsets; numbered shops not matched. Merge chains (A→B→C) keep every entry; merging into a merged deal goes to its final deal. See FEATURES_V124_MERGER_CHECK.md.
