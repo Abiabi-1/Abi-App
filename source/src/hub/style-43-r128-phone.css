@@ -1,0 +1,61 @@
+/* Round 128 stage C: phone app (<= 820 px) – simple layouts, pagers, deals pages, tasks rows, settings list, notices as dots, depth, readable labels */
+/* depth for cards (all widths, normal look): a faint top highlight and a deep black shadow */
+html:not([data-look="dark"]):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body :is(.hour-block,.entry,.cm-pc,.tk-card,.tc-card,.ld-card,.r86-card,.r88-card,.db-card,.an-c,.report-card){box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.55)!important}
+@media (max-width:820px){
+  /* bottom bar: 4 sections + the + button + More */
+  #dock49 .dk-s.r128-off{display:none!important}
+  #dock49 .dk-sc{overflow:visible!important;justify-content:space-around}
+  #dock49 .dk-s{flex:1 1 0!important;min-width:0!important;max-width:none!important;padding-left:2px!important;padding-right:2px!important}
+  #dock49 .dk-lb{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:.72rem}
+  #dock49 .dk-s :is(i,em,small,.dk-n,.dk-c,[class*=cnt],[class*=bdg]){display:none!important}
+  #dock49 .dk-pn{flex:0 0 auto}
+  /* notices as dots */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not(.r128-notes-open) #noticeBar,html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not(.r128-notes-open) #r88NewsBar{display:none!important}
+  #r128NoticeDot{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:2147480000;min-width:20px;height:20px;padding:0 6px;border:0;border-radius:999px;background:var(--accent,#fff);color:#000;font:800 .66rem/20px inherit;align-items:center;justify-content:center;cursor:pointer}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-notes-open #noticeBar,html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-notes-open #r88NewsBar{position:fixed!important;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 34px);z-index:2147479900;border-radius:14px}
+  /* moon bubble: small, out of the way */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #hbMoon{transform:scale(.62);transform-origin:left bottom}
+  /* spacing + type scale */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body{font-size:16px;line-height:1.45}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body :is(input,select,textarea){font-size:16px!important}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #dlMain{min-height:60vh}
+  /* glow budget: only the active thing glows */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body *:not(.on):not(.active):not([aria-pressed="true"]):not(.dk-q):not(.dk-q *):not(#hbMoon *){text-shadow:none!important}
+  /* readable labels */
+  .r128-rl{text-transform:none!important;letter-spacing:normal!important;font-family:inherit!important;font-size:.8rem!important}
+  /* cards: at most 3 lines */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body :is(.tk-card,.tc-card,.cm-pc,.ld-card) :is(p,.tk-n,.tc-d,.cm-pcm,.tk-t){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  /* header shrinks on scroll */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-scrolled :is(.tc-sub2,.ld-sub2,.an-head p){display:none!important}
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-scrolled :is(.tc-head,.an-head,.ld-head) h1{font-size:1.1rem!important;margin:0!important;transition:font-size .18s}
+  /* section slide */
+  @keyframes r128SlL{from{transform:translateX(28px);opacity:.2}to{transform:none;opacity:1}}@keyframes r128SlR{from{transform:translateX(-28px);opacity:.2}to{transform:none;opacity:1}}
+  .r128-sl-l{animation:r128SlL .22s cubic-bezier(.2,.8,.2,1)}.r128-sl-r{animation:r128SlR .22s cubic-bezier(.2,.8,.2,1)}
+  /* card pagers: one tile at a time, the next peeks in */
+  .r128-pg:not(.r128-board){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-right:16%;-webkit-overflow-scrolling:touch}
+  .r128-pg:not(.r128-board)>*{flex:0 0 78%!important;max-width:78%;scroll-snap-align:start}
+  .r128-pg .db-tile b,.r128-pg .an-k b,.r128-pg .ld-tile b{font-size:2.3rem!important;line-height:1.1}
+  .r128-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 12px}.r128-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}.r128-dots i.on{background:#fff;width:16px;border-radius:6px}
+  /* deals: one page per stage, a vertical list inside; swipe sideways between stages */
+  .r128-board{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:0!important}
+  .r128-board>.cm-col{flex:0 0 100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:start;scroll-snap-stop:always;max-height:calc(100vh - 330px);overflow-y:auto}
+  /* Tasks: two rows */
+  #tasksView .tk-bar{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
+  #tasksView .tk-bar #tkQ{order:1;flex:1 1 55%;min-width:0}#tasksView .tk-bar #tkFBtn{order:2}#tasksView .tk-bar #r128TkMore{order:3}#tasksView .tk-bar #tkSeg{order:4;flex:1 0 100%}
+  #tasksView .r128-more-i{display:none!important}#tasksView.r128-tkopen .r128-more-i{display:inline-flex!important;order:5}
+  .r128-tkmore{border:0;background:rgba(255,255,255,.07);color:var(--text,#fff);border-radius:12px;min-width:44px;min-height:44px;font:700 1.2rem inherit;cursor:pointer}
+  /* pop-ups as bottom sheets */
+  .tc-ov{align-items:flex-end!important}.tc-ov .tc-modal{width:100%!important;max-width:none!important;max-height:92vh;border-radius:22px 22px 0 0!important;padding-top:20px;position:relative;animation:r128Up .22s cubic-bezier(.2,.8,.2,1)}
+  .tc-ov .tc-modal::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.28)}
+  @keyframes r128Up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .kt-undo{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+  /* Settings as a grouped list */
+  .r128-ssearch{width:100%;box-sizing:border-box;min-height:46px;margin:0 0 10px;border-radius:12px;font-size:16px!important}
+  .r128-acc{padding:0!important}.r128-acc>:not(h5):not(h4){display:none}.r128-acc.r128-o>:not(h5):not(h4){display:revert}
+  .r128-acc>h5,.r128-acc>h4{margin:0!important;padding:16px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.r128-acc>h5::after,.r128-acc>h4::after{content:"▾";opacity:.6;transition:transform .2s}.r128-acc.r128-o>h5::after,.r128-acc.r128-o>h4::after{transform:rotate(180deg)}.r128-acc.r128-o{padding-bottom:12px!important}.r128-acc.r128-o>:not(h5):not(h4){margin-left:14px;margin-right:14px}
+  /* focus mode: only the list */
+  html.r128-ph:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6).r128-focus :is(.tc-head,.an-head,.ld-head,#r83Sub,.hl-sub,.hl-rec,.vw-bar,.tk-bar,.tc-bar,#noticeBar){display:none!important}
+  #r128Focus{position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:2147479000;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer}#r128Focus[aria-pressed="true"]{background:#fff;color:#000}
+}
+@media (min-width:821px){#r128NoticeDot,#r128Focus{display:none!important}}
+@media (prefers-reduced-motion:reduce){.r128-sl-l,.r128-sl-r{animation:none}}

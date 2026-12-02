@@ -720,3 +720,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Round 129 – clearing link / deal name stays cleared
 - A cleared HubSpot link or deal name box is not refilled by the other box; "Use last details" puts the link and name back. See FEATURES_V128_PHONE_UI.md.
+
+## Rounds 130–132 – phone UI update + Dark mode (see FEATURES_V128_PHONE_UI.md)
+- Splash + update-before-open, Dark mode (desktop + phone), Quick Add selectors / recent deals / Undo-Redo / suggestions / bracket match, long-press move, phone Today card + hour pager, bottom bar 4+1, notices as dots, Deals swipe pages, Tasks two rows, Dashboard Today first, pagers, Settings list, swipe between sections, share target. Tests r130, r131, r132.

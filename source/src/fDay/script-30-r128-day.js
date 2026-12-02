@@ -132,7 +132,7 @@
     // finish later: an entry without a stage gets a small "+ details" chip
     D.querySelectorAll('.entry').forEach(function (en) { if (en.querySelector('.r128-fl')) return; var ed = en.querySelector('[data-edit]'); if (!ed || ed.dataset.sk === 'other') return; var tags = en.querySelector('.entry-tags'); if (tags && tags.textContent.trim()) return; var b = el('button', 'r128-fl', '+ details'); b.type = 'button'; b.addEventListener('click', function (ev) { ev.stopPropagation(); ed.click(); }); (en.querySelector('.entry-text') || en).appendChild(b); });
   }
-  var pager = null, cur = null, all = false;
+  var pager = null, cur = null, all = false, navigated = false;   // navigated: you chose an hour yourself (until then the page follows the clock)
   function hoursEls() { return Array.prototype.slice.call(D.querySelectorAll('#blocks .hour-block')); }
   function isNowHk(k) { var n = new Date(); return state.date === todayKey() && k === (n.getHours() < 10 ? '0' : '') + n.getHours() + ':00'; }
   function qopen(k, on) { var b = D.querySelector('.hour-block[data-hk="' + k + '"]'); if (!b) return; try { slotQuiet(function () { b.classList.toggle('open', on); }); } catch (e) { b.classList.toggle('open', on); } }
@@ -145,10 +145,12 @@
   function pagerOn() {
     var host = $('blocks'); if (!host) return; var on = phone();
     if (!on) { if (pager) { pager.remove(); pager = null; } host.classList.remove('r128-pager'); return; }
-    if (!pager) { pager = el('div', 'r128-pager-bar'); pager.id = 'r128Pager'; host.parentNode.insertBefore(pager, host); pager.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var hs = hoursEls().map(function (x) { return x.dataset.hk; }), i = hs.indexOf(cur), a = b.dataset.a; if (a === 'prev' && i > 0) setCur(hs[i - 1]); else if (a === 'next' && i < hs.length - 1) setCur(hs[i + 1]); else if (a === 'all') { all = !all; host.classList.toggle('r128-pager', !all); drawPager(); } hap(6); }); pager.addEventListener('change', function (e) { if (e.target.id === 'r128HourSel') setCur(e.target.value); }); }
+    if (!pager) { pager = el('div', 'r128-pager-bar'); pager.id = 'r128Pager'; host.parentNode.insertBefore(pager, host); pager.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; navigated = true; var hs = hoursEls().map(function (x) { return x.dataset.hk; }), i = hs.indexOf(cur), a = b.dataset.a; if (a === 'prev' && i > 0) setCur(hs[i - 1]); else if (a === 'next' && i < hs.length - 1) setCur(hs[i + 1]); else if (a === 'all') { all = !all; host.classList.toggle('r128-pager', !all); drawPager(); } hap(6); }); pager.addEventListener('change', function (e) { if (e.target.id === 'r128HourSel') { navigated = true; setCur(e.target.value); } }); }
     host.classList.toggle('r128-pager', !all);
-    var hs2 = hoursEls().map(function (b) { return b.dataset.hk; }); if (!cur || hs2.indexOf(cur) < 0) { var n = new Date(), nk = (n.getHours() < 10 ? '0' : '') + n.getHours() + ':00'; cur = hs2.indexOf(nk) >= 0 && state.date === todayKey() ? nk : hs2[0]; }
-    hoursEls().forEach(function (b) { b.classList.toggle('r128-cur', b.dataset.hk === cur); }); if (!all) qopen(cur, true); drawPager();
+    var hs2 = hoursEls().map(function (b) { return b.dataset.hk; }), n = new Date(), nk = (n.getHours() < 10 ? '0' : '') + n.getHours() + ':00', same = state.date === todayKey() && hs2.indexOf(nk) >= 0, want = cur;
+    if (!cur || hs2.indexOf(cur) < 0) want = same ? nk : hs2[0]; else if (!navigated && same) want = nk;
+    if (want !== cur) { setCur(want); return; }
+    hoursEls().forEach(function (b) { b.classList.toggle('r128-cur', b.dataset.hk === cur); }); if (!all && slotManual(cur) !== false) qopen(cur, true); drawPager();
   }
   // another script (Quick Add hold, search jump, adding) opens an hour -> the pager shows that hour
   new MutationObserver(function (ms) { if (!phone()) return; ms.forEach(function (m) { var b = m.target; if (b && b.classList && b.classList.contains('hour-block') && b.classList.contains('open') && !b.classList.contains('r128-cur') && /open/.test(' ' + (m.oldValue || '') + ' ') === false && !all) setCur(b.dataset.hk); }); }).observe($('blocks') || D.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
@@ -160,10 +162,11 @@
     if (e.target.closest && e.target.closest('input,select,textarea,.qa-panel,#r128Pager,.hour-head')) return;
     if (sEntry && dx < 0) { var del = sEntry.querySelector('[data-del]'); if (del) { hap(12); del.click(); } return; }
     var host = $('blocks'); if (!host || all || !host.classList.contains('r128-pager') || !e.target.closest('#blocks')) return;
-    var hs = hoursEls().map(function (b) { return b.dataset.hk; }), i = hs.indexOf(cur); if (dx < 0 && i < hs.length - 1) setCur(hs[i + 1]); else if (dx > 0 && i > 0) setCur(hs[i - 1]); hap(6);
+    var hs = hoursEls().map(function (b) { return b.dataset.hk; }), i = hs.indexOf(cur); navigated = true; if (dx < 0 && i < hs.length - 1) setCur(hs[i + 1]); else if (dx > 0 && i > 0) setCur(hs[i - 1]); hap(6);
   }, { passive: true });
   var tmr = 0; function later() { clearTimeout(tmr); tmr = setTimeout(function () { try { phoneSetup(); pagerOn(); } catch (e) {} }, 120); }
   if ($('blocks')) new MutationObserver(later).observe($('blocks'), { childList: true });
   window.addEventListener('resize', later); later(); setInterval(later, 4000);
+  (function () { var h = qaPanel && qaPanel.querySelector('.qa-head'); if (!h) return; var y0 = 0, on = false; h.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; on = true; }, { passive: true }); h.addEventListener('touchend', function (e) { if (!on) return; on = false; if (e.changedTouches[0].clientY - y0 > 70) { var x = $('qaClose'); if (x) x.click(); } }, { passive: true }); })();
   window.__r128day = { fixName: fixName, setCur: setCur, deals: deals };
 })();

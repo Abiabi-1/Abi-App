@@ -92,8 +92,8 @@
   // ---------------------------------------------------------------- 17. pull down to refresh (Dashboard)
   var ptr = null, y0 = 0, pulling = false, pd = 0;
   function ptrEl() { if (!ptr || !ptr.isConnected) { ptr = D.createElement('div'); ptr.className = 'r117-ptr'; ptr.innerHTML = '<svg viewBox="0 0 34 34"><circle class="bg" cx="17" cy="17" r="14"/><circle class="fg" cx="17" cy="17" r="14"/></svg>'; D.body.appendChild(ptr); } return ptr; }
-  function atTop() { var v = $('dashView'); return v && v.offsetParent && (v.scrollTop || 0) === 0 && (window.scrollY || 0) === 0; }
-  D.addEventListener('touchstart', function (e) { pulling = false; pd = 0; if (!atTop() || e.touches.length !== 1 || !e.target.closest('#dashView')) return; y0 = e.touches[0].clientY; pulling = true; }, { passive: true });
+  function atTop() { var v = ['dashView', 'dealsView', 'ticketsView'].map($).filter(function (x) { return x && x.offsetParent; })[0]; return v && (v.scrollTop || 0) === 0 && (window.scrollY || 0) === 0; }   // Round 128: where it is useful – Dashboard, Deals, Tickets
+  D.addEventListener('touchstart', function (e) { pulling = false; pd = 0; if (!atTop() || e.touches.length !== 1 || !e.target.closest('#dashView,#dealsView,#ticketsView')) return; y0 = e.touches[0].clientY; pulling = true; }, { passive: true });
   D.addEventListener('touchmove', function (e) { if (!pulling) return; pd = e.touches[0].clientY - y0; if (pd <= 6) return; var p = ptrEl(); p.style.opacity = Math.min(1, pd / 50); p.style.transform = 'translateY(' + Math.min(24, pd / 3) + 'px)'; p.querySelector('.fg').style.strokeDashoffset = 88 * (1 - Math.min(1, pd / 90)); }, { passive: true });
   D.addEventListener('touchend', function () {
     if (!pulling) return; pulling = false; var p = ptr; if (!p) return;
