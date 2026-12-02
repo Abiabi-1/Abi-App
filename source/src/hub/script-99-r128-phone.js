@@ -39,11 +39,7 @@
   function pagers() {
     if (!phone()) return; var seen = [];
     D.querySelectorAll('#dashView .db-tile,#analyticsView .an-k,#lostView .ld-tile').forEach(function (t) { var p = t.parentElement; if (p && seen.indexOf(p) < 0) seen.push(p); });
-    seen.forEach(function (p) {
-      if (p.children.length < 3 || p.classList.contains('r128-pg')) return; p.classList.add('r128-pg'); var dots = el('div', 'r128-dots'); p.insertAdjacentElement('afterend', dots);
-      function upd() { var w = p.clientWidth, i = Math.round(p.scrollLeft / Math.max(1, (p.children[0].offsetWidth + 10))); dots.innerHTML = Array.prototype.map.call(p.children, function (c, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join(''); }
-      p.addEventListener('scroll', function () { clearTimeout(p.__t); p.__t = setTimeout(upd, 60); }, { passive: true }); upd();
-    });
+    seen.forEach(function (p) { if (p.children.length >= 3 && !p.classList.contains('r128-pg')) p.classList.add('r128-pg'); });   // no dots here: adding a node inside the Dashboard makes its own re-draw loop run again and again (the next card peeking in is the hint)
     // deals board: one page per stage (the stage you swipe to), vertical list inside
     var bd = D.querySelector('#dealsView .cm-board'); if (bd && !bd.classList.contains('r128-pg')) { bd.classList.add('r128-pg', 'r128-board'); var dots = el('div', 'r128-dots'); bd.insertAdjacentElement('beforebegin', dots); var upd2 = function () { var vis = Array.prototype.filter.call(bd.children, function (c) { return c.offsetWidth > 0; }), i = 0; vis.forEach(function (c, k) { if (c.offsetLeft - bd.scrollLeft < bd.clientWidth / 2 && c.offsetLeft + c.offsetWidth - bd.scrollLeft > bd.clientWidth / 2) i = k; }); dots.innerHTML = vis.map(function (c, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join(''); }; bd.addEventListener('scroll', function () { clearTimeout(bd.__t); bd.__t = setTimeout(upd2, 60); }, { passive: true }); upd2(); }
   }
