@@ -1,0 +1,125 @@
+/* Round 135: Dark mode look — warm grey, flat, one orange accent, 1px hairline everywhere.
+   Loads AFTER style-42-r128-dark.css and style-43-r128-phone.css and only overrides inside
+   html[data-look="dark"].r135-warm. "Warm look" Off (Settings -> Look and comfort) falls straight
+   back to the R128 pure-black / pure-white Dark mode; the normal glow look is never touched.
+   The :not(#w1)...:not(#w7) trick gives one more id of weight than style-42's :not(#d1)...:not(#d6). */
+
+/* ---------- tokens ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7){
+  --r135-bg:#0d0d0d;--r135-panel:#181818;--r135-card:#141414;--r135-card2:#1a1a19;--r135-pop:#1c1c1b;
+  --r135-line:#2b2b29;--r135-text:#e8e6df;--r135-text2:#b0aea5;--r135-text3:#8a8880;
+  --r135-accent:#d34500;--r135-on-accent:#fff;
+  --r135-t-slate:#1e2328;--r135-t-green:#1e2421;--r135-t-amber:#25221c;--r135-t-rose:#261d1d;
+  --r135-r-s:6px;--r135-r-m:8px;--r135-pad:16px;--r135-gap:12px;
+  --r135-sh:0 0 0 1px rgba(255,255,255,.06),0 12px 28px -8px rgba(0,0,0,.6);
+  /* feed the app's own variables so untouched components follow along */
+  --bg:#0d0d0d!important;--card:#141414!important;--card-solid:#141414!important;
+  --border:#2b2b29!important;--border-strong:#2b2b29!important;
+  --text:#e8e6df!important;--text2:#b0aea5!important;--text3:#8a8880!important;--text4:#8a8880!important;
+  --accent:#d34500!important;--accent-rgb:211,69,0!important;--on-t:#fff!important;
+  --t0-rgb:13,13,13!important;--t1-rgb:232,230,223!important;--t2-rgb:232,230,223!important;--t3-rgb:176,174,165!important;--t4:#e8e6df!important;
+  --chip-bg:#1a1a19!important;--texbg:#0d0d0d!important;--texbg2:#0d0d0d!important;--texin:#141414!important;
+  --r117-g:232,230,223!important}
+
+/* ---------- page ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(html,body,#frames,#app,main){background:var(--r135-bg)!important;background-image:none!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) body{color:var(--r135-text)!important;font-size:14px;line-height:20px}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(h1,h2){color:var(--r135-text)!important;-webkit-text-fill-color:var(--r135-text)!important;font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.01em}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(h3,h4,h5,.card-title,.r86-card>h5,.r88-card>h5,.tc-head,.ld-head,.an-head,.db-head){color:var(--r135-text)!important;font-size:16px;line-height:24px;font-weight:600}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(small,.st6-d,.hint,.muted,.sub,.meta,.entry-time,.dp-hint){color:var(--r135-text2)!important;font-size:13px;line-height:18px}
+
+/* ---------- atom: card ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.entry,.hour-block,.shift-card,.day-card,.report-card,.db-card,.an-c,.ld-card,.cm-pc,.cm-card,.tc-card,.tk-card,.r86-card,.r88-card,.r86-next,.r86-sat,.r86-nc,.r105-card,.r105-row,.r105-g,.hr-card,.hr-it,.r100-a,.r100-tl,.r106-day,.r88-a){
+  background:var(--r135-card)!important;background-image:none!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-m)!important;
+  box-shadow:var(--r135-sh)!important;padding:var(--r135-pad)!important}
+
+/* ---------- atom: panel ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.section,.st6-main,.dbw,.cm-col,.tc-tbl,.hl-sub,.tk-bar,.r117-rings){
+  background:var(--r135-panel)!important;background-image:none!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-m)!important;box-shadow:none!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) .r86-cards{gap:var(--r135-gap)!important}
+
+/* ---------- atom: stat tile (soft tints, meaning always in the label too) ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t){
+  background:var(--r135-t-slate)!important;background-image:none!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-m)!important;
+  padding:var(--r135-pad)!important;gap:8px!important;box-shadow:none!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t) :is(b,strong,.num,.big,.n){font-size:18px;line-height:28px;font-weight:600;color:var(--r135-text)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t) :is(span,small,label){font-size:13px;line-height:18px;color:var(--r135-text2)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t):is([data-k*="won"],[data-k*="done"],[data-k*="ready"],.good,.ok){background:var(--r135-t-green)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t):is([data-k*="money"],[data-k*="due"],[data-k*="balance"],.warn){background:var(--r135-t-amber)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t):is([data-k*="lost"],[data-k*="churn"],[data-k*="overdue"],.bad){background:var(--r135-t-rose)!important}
+
+/* ---------- atom: count chip ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) .chip{
+  background:var(--r135-card2)!important;color:var(--r135-text2)!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-s)!important;font-size:13px;line-height:18px}
+
+/* ---------- atom: primary button ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.btn-add,.qa-submit,.tc-p,.primary,.plus-btn,.dk-plus,.r83-keep.primary,.p){
+  background:var(--r135-accent)!important;background-image:none!important;color:var(--r135-on-accent)!important;
+  border:1px solid transparent!important;border-radius:var(--r135-r-s)!important;
+  min-height:40px;padding:0 16px;font-size:14px;font-weight:500;box-shadow:none!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.btn-add,.qa-submit,.tc-p,.plus-btn,.dk-plus) *{color:var(--r135-on-accent)!important;stroke:var(--r135-on-accent)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.badge-now,#dock49 .dk-ic,.dk-ic){background:var(--r135-accent)!important;color:var(--r135-on-accent)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) .dk-ic *{color:var(--r135-on-accent)!important;stroke:var(--r135-on-accent)!important}
+
+/* ---------- atom: secondary + ghost button ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.hb-btn,.r86-b,.r88-b,.theme-toggle,.r105-b){
+  background:transparent!important;color:var(--r135-text)!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-s)!important;
+  min-height:40px;padding:0 16px;font-size:14px;font-weight:500;box-shadow:none!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.hb-btn,.r86-b,.r88-b,.r105-b):hover{background:var(--r135-card2)!important}
+
+/* ---------- atom: tab row (the R128 underline marker is kept as well) ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.tab,.hl-sub button,.r101-days button){
+  background:transparent!important;color:var(--r135-text2)!important;border:1px solid transparent!important;
+  border-radius:4px!important;min-height:32px;padding:2px 14px;font-size:14px;font-weight:500}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.tab.active,.hl-sub button.on,.r101-days button.on,[aria-selected="true"],[aria-pressed="true"]){
+  background:var(--r135-card2)!important;color:var(--r135-text)!important}
+
+/* ---------- atom: input ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(input,select,textarea,.pk-box){
+  background:var(--r135-card2)!important;color:var(--r135-text)!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-s)!important;font-size:14px}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) ::placeholder{color:var(--r135-text3)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(input,select,textarea):focus{border-color:var(--r135-accent)!important}
+
+/* ---------- atom: pop-up / sheet ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.qa-panel,.tp-sh,.tc-modal,.r100-pg,.r100-ov>div,.dl-rec,#r128Sheet,.mn-pop,.hb-pop,.toast,.dp-hint){
+  background:var(--r135-pop)!important;background-image:none!important;
+  border:1px solid var(--r135-line)!important;border-radius:var(--r135-r-m)!important;box-shadow:var(--r135-sh)!important}
+
+/* ---------- atom: progress bar (neutral, not accent) ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(progress,.bar,.r117-bar,.pg-bar){height:6px;border-radius:999px;background:var(--r135-card2)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.bar>i,.bar>span,.r117-bar>i,.pg-bar>i){background:var(--r135-text)!important;border-radius:999px}
+
+/* ---------- atom: plain text action in a card head ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.card-link,.r86-more,.r88-more,.head-link,a.more){
+  background:transparent!important;border:0!important;color:var(--r135-text2)!important;font-size:14px;padding:0}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.card-link,.r86-more,.r88-more,.head-link,a.more):hover{color:var(--r135-accent)!important}
+
+/* ---------- Deals stage colours keep their R122 meaning, as flat tints ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) .cm-pc[data-stage*="Won"]{background:var(--r135-t-green)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.cm-pc[data-stage*="Lost"],.cm-pc[data-stage*="Churn"],.cm-pc[data-stage*="Overdue"]){background:var(--r135-t-rose)!important}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #dealsView .cm-pc::before{background:var(--r135-accent)!important;opacity:.8}
+
+/* ---------- scrollbars: thin, warm, only while scrolling ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7)[data-r128s] *::-webkit-scrollbar-thumb{background:rgba(232,230,223,.35)!important}
+
+/* ---------- focus ring in the accent ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--r135-accent)!important;outline-color:var(--r135-accent)!important;outline-offset:2px!important}
+
+/* ---------- phone (<=820px): one notch tighter ---------- */
+@media (max-width:820px){
+  html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7){--r135-pad:12px;--r135-gap:8px}
+  html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(h1,h2){font-size:24px;line-height:32px}
+  html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.entry,.hour-block,.shift-card,.day-card,.report-card,.db-card,.an-c,.ld-card,.cm-pc,.cm-card,.tc-card,.tk-card,.r86-card,.r88-card,.r105-card,.r105-row,.hr-card,.r100-a,.r106-day){padding:12px!important}
+  html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.stat-tile,.act-tile,.db-tile,.ld-tile,.cm-stat,.an-k,.r83-t){padding:12px!important}
+  html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) *{max-width:100%}
+}
+
+/* ---------- readability fix: hour heads and empty markers were too dim on the warm surface ---------- */
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.hour-time,.hour-head .hour-time,.section-title){color:var(--r135-text)!important;font-size:14px;font-weight:600}
+html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) :is(.hour-head .chip,.section-sub,.entry-num){color:var(--r135-text2)!important}

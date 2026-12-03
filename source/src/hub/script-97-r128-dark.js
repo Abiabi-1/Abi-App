@@ -5,7 +5,7 @@
   var D = document, LK = 'hub_r128_look', CK = 'hub_r128_cfg';
   function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function cfg() { var c = {}; try { c = JSON.parse(lg(CK) || '{}') || {}; } catch (e) {} return { calm: !!c.calm, quiet: !!c.quiet, compact: !!c.compact, follow: !!c.follow }; }
+  function cfg() { var c = {}; try { c = JSON.parse(lg(CK) || '{}') || {}; } catch (e) {} return { calm: !!c.calm, quiet: !!c.quiet, compact: !!c.compact, follow: !!c.follow, warm: c.warm !== false }; }
   function setCfg(k, v) { var c = cfg(); c[k] = v; ls(CK, JSON.stringify(c)); apply(); }
   function sysDark() { try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
   function on() { var c = cfg(); return c.follow ? sysDark() : lg(LK) === 'dark'; }   // follow = the phone's own dark setting (never the time of day)
@@ -14,7 +14,7 @@
     var c = cfg(), dk = on();
     docs().forEach(function (d) {
       var h = d.documentElement; if (dk) h.setAttribute('data-look', 'dark'); else h.removeAttribute('data-look');
-      h.classList.toggle('r128-calm', c.calm); h.classList.toggle('r128-quiet', c.quiet); h.classList.toggle('r128-compact', c.compact);
+      h.classList.toggle('r135-warm', dk && c.warm); h.classList.toggle('r128-calm', c.calm); h.classList.toggle('r128-quiet', c.quiet); h.classList.toggle('r128-compact', c.compact);
       if (!d.__r128s) { d.__r128s = 1; var t = 0; d.addEventListener('scroll', function () { if (!h.hasAttribute('data-r128s')) h.setAttribute('data-r128s', '1'); clearTimeout(t); t = setTimeout(function () { h.removeAttribute('data-r128s'); }, 900); }, true); }   // an attribute, not a class: page observers watch class changes }
     });
     var b = D.getElementById('hbDark'); if (b) b.setAttribute('aria-pressed', dk ? 'true' : 'false');
@@ -50,7 +50,7 @@
   D.addEventListener('click', function (e) { if (navigator.onLine === false && e.target.closest && e.target.closest('.btn-add,.qa-submit')) offN++; }, true);
   // ---------- Settings card ----------
   function sw(k, label, note) { var c = cfg(); return '<div class="st6-d" style="margin:8px 0 2px">' + label + (note ? ' <small>' + note + '</small>' : '') + '</div><div class="r101-days"><button type="button" data-r128="' + k + '" data-v="1" class="' + (c[k] ? 'on' : '') + '">On</button><button type="button" data-r128="' + k + '" data-v="0" class="' + (c[k] ? '' : 'on') + '">Off</button></div>'; }
-  function card() { return '<h5>Look and comfort</h5><p class="st6-d">Dark mode, calm mode, quiet mode and density.</p><div class="st6-d" style="margin:8px 0 2px">Dark mode</div><div class="r101-days"><button type="button" data-r128="dark" data-v="1" class="' + (on() ? 'on' : '') + '">On</button><button type="button" data-r128="dark" data-v="0" class="' + (on() ? '' : 'on') + '">Off</button></div>' + sw('follow', 'Follow the phone\'s dark setting', '(never by time of day)') + sw('calm', 'Calm mode', '(stars and particles hidden)') + sw('quiet', 'Quiet mode', '(no sounds, vibration, rocket or animations)') + sw('compact', 'Compact density'); }
+  function card() { return '<h5>Look and comfort</h5><p class="st6-d">Dark mode, calm mode, quiet mode and density.</p><div class="st6-d" style="margin:8px 0 2px">Dark mode</div><div class="r101-days"><button type="button" data-r128="dark" data-v="1" class="' + (on() ? 'on' : '') + '">On</button><button type="button" data-r128="dark" data-v="0" class="' + (on() ? '' : 'on') + '">Off</button></div>' + sw('follow', 'Follow the phone\'s dark setting', '(never by time of day)') + sw('warm', 'Warm look', '(new Dark mode look \u2013 off = pure black and white)') + sw('calm', 'Calm mode', '(stars and particles hidden)') + sw('quiet', 'Quiet mode', '(no sounds, vibration, rocket or animations)') + sw('compact', 'Compact density'); }
   function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = D.getElementById('r128Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r128Card'; c.className = 'r86-card r88-card'; c.innerHTML = card(); cards.appendChild(c); }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r128]'); if (!b) return; var k = b.getAttribute('data-r128'), v = b.getAttribute('data-v') === '1'; e.preventDefault();
