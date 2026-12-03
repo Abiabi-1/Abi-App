@@ -1,0 +1,92 @@
+/* Round 136: Tasks like HubSpot — tab row, queue panel, record panel, board, outcome chips.
+   Uses the app's own tokens, so the glow look and the R135 Dark mode warm look are both picked up
+   without a per-section override (standing rule 10). Boxes are classed per R122: the queue panel,
+   the record panel and board columns are CONTAINERS; tabs, task cards and chips are INTERACTIVE. */
+
+/* ---------- tab row ---------- */
+#r136Wrap{margin:0 0 10px}
+.r136-tabs{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scrollbar-width:auto}
+.r136-tabs::-webkit-scrollbar{height:4px}
+.r136-tab{position:relative;flex:0 0 auto;background:transparent;color:var(--text2,#b0aea5);border:1px solid var(--border,#2b2b29);border-radius:6px;min-height:32px;padding:2px 12px;font:500 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.r136-tab i{font-style:normal;font-size:12px;opacity:.75;background:var(--chip-bg,#1a1a19);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.r136-tab.on{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df)}
+.r136-tab.add{font-size:18px;line-height:1;padding:2px 10px}
+.r136-tab .r136-x{opacity:.5;font-size:11px;margin-left:2px}
+.r136-tab .r136-x:hover{opacity:1}
+.r136-sp{flex:1 1 auto}
+.r136-sum{font-size:13px;line-height:18px;color:var(--text2,#b0aea5);margin:2px 0 8px;font-variant-numeric:tabular-nums}
+
+/* ---------- type icon on a task row ---------- */
+.r136-ti{display:inline-block;margin-right:7px;font-size:13px;line-height:1;opacity:.9}
+.r136-ti[data-t="call"]{filter:hue-rotate(190deg)}
+
+/* ---------- buttons shared by the panels ---------- */
+.r136-b{background:transparent;color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;min-height:40px;padding:0 16px;font:500 14px/1 inherit;cursor:pointer}
+.r136-b.p{background:var(--accent,#d34500);border-color:transparent;color:#fff}
+.r136-b.d{color:#e0364b}
+.r136-b:disabled{opacity:.45;cursor:default}
+
+/* ---------- overlay shell (queue + record sheet) ---------- */
+.r136-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.r136-qw,.r136-sheet{width:min(1000px,100%);max-height:92vh;display:flex;flex-direction:column;gap:12px;background:var(--card,#141414);border:1px solid var(--border,#2b2b29);border-radius:8px;padding:16px;overflow:auto}
+.r136-sheet{width:min(460px,100%)}
+.r136-qbar{height:6px;border-radius:999px;background:var(--chip-bg,#1a1a19);overflow:hidden;flex:0 0 6px}
+.r136-qbar>i{display:block;height:100%;background:var(--text,#e8e6df);border-radius:999px;transition:width .2s}
+.r136-qh{display:flex;gap:8px;align-items:center}
+.r136-qh b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.r136-qb{display:grid;grid-template-columns:300px 1fr;gap:12px;align-items:start;min-height:0}
+.r136-qleft{min-width:0}
+.r136-qmain{min-width:0;display:flex;flex-direction:column;gap:10px}
+.r136-qt{font-size:18px;line-height:28px;font-weight:600}
+.r136-qtype{font-size:13px;color:var(--text2,#b0aea5)}
+.r136-qn{width:100%;min-height:120px;resize:vertical;background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:10px;font:400 14px/20px inherit}
+.r136-qf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.r136-qend{text-align:center;padding:40px 10px}
+.r136-qend h3{font-size:18px;font-weight:600;margin:0 0 6px}
+.r136-qend p{color:var(--text2,#b0aea5);margin:0 0 16px}
+.r136-qrh{font-size:13px;color:var(--text2,#b0aea5);margin:0 0 6px}
+
+/* ---------- record panel ---------- */
+.r136-rec{background:var(--chip-bg,#1a1a19);border:1px solid var(--border,#2b2b29);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.r136-rec h4{font-size:16px;line-height:24px;font-weight:600;margin:0 0 2px}
+.r136-rr{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:18px}
+.r136-rr span{color:var(--text2,#b0aea5);flex:0 0 auto}
+.r136-rr b{font-weight:500;text-align:right;word-break:break-word}
+.r136-rec .r136-b{margin-top:6px;text-align:center;line-height:38px;text-decoration:none}
+
+/* ---------- relative due-date presets ---------- */
+.r136-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.r136-pre button{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:inherit}
+.r136-pre button b{font-size:13px;font-weight:500}
+.r136-pre button i{font-style:normal;font-size:11px;color:var(--text2,#b0aea5)}
+.r136-mt{display:block;margin-top:8px;font-size:13px;color:var(--text2,#b0aea5)}
+.r136-mt select{display:block;margin-top:4px;width:100%}
+
+/* ---------- outcome chips ---------- */
+.r136-out{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:2147483100;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:var(--card,#141414);border:1px solid var(--border,#2b2b29);border-radius:8px;padding:10px 12px}
+.r136-out>span{font-size:13px;color:var(--text2,#b0aea5);margin-right:2px}
+.r136-out button{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:6px 10px;font:500 13px/1 inherit;cursor:pointer}
+.r136-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:2147483200;background:var(--card,#141414);border:1px solid var(--border,#2b2b29);border-radius:8px;padding:10px 14px;font-size:14px}
+
+/* ---------- board ---------- */
+#r136Board{margin-top:4px}
+.r136-bby{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text2,#b0aea5);margin:0 0 8px}
+.r136-bcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:start}
+.r136-bcol{background:var(--card,#141414);border:1px solid var(--border,#2b2b29);border-radius:8px;padding:10px;min-height:90px;display:flex;flex-direction:column;gap:8px}
+.r136-bh{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.r136-bh i{font-style:normal;font-weight:400;opacity:.7;background:var(--chip-bg,#1a1a19);border-radius:999px;padding:1px 6px;font-size:11px}
+.r136-bc{background:var(--chip-bg,#1a1a19);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:8px 10px;font-size:13px;line-height:18px;cursor:grab}
+.r136-bc i{display:block;font-style:normal;font-size:11px;color:var(--text2,#b0aea5);margin-top:3px}
+
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  .r136-qb{grid-template-columns:1fr}
+  .r136-qleft{order:-1}
+  .r136-rec{padding:12px}
+  .r136-qw,.r136-sheet{padding:12px;max-height:96vh}
+  .r136-qf .r136-b{flex:1 1 auto;padding:0 10px}
+  .r136-bcols{grid-template-columns:1fr}
+  .r136-out{bottom:104px}
+  .r136-tabs{padding-bottom:6px}
+  .r136-pre button{flex:1 1 44%}
+}

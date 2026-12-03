@@ -732,3 +732,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R135 – Dark mode gets the new look (warm grey, flat, orange accent)
 - Dark mode is now warm grey (#0d0d0d page, #141414 cards) with a 1px hairline on every box, 8px cards / 6px buttons, one orange accent (#d34500) and a tighter type scale — desktop and phone, hub + both pages. New Settings switch "Warm look" (on by default) turns it off and gives back the R128 pure-black / pure-white Dark mode. The normal glow look is untouched. See FEATURES_V135_DARK_MODE_LOOK.md. Test r135. Not tested on a real iPhone.
+
+## R136 – Tasks like HubSpot
+- Queue mode ("Start N tasks": one task at a time, record panel with the HubSpot link, Complete / Reschedule / Skip, auto-advance, keyboard), task type (to-do / call / WhatsApp / e-mail / ticket) with icons and a row selector, real tabs with counts (All, Due today, Overdue, Upcoming, Done), relative due dates that skip days off, saved views, outcome chips on complete, board view with drag, a Deal record sheet, CSV export with phone numbers and e-mails stripped, and a summary line. See FEATURES_V136_TASKS_LIKE_HUBSPOT.md. Test r136. Not tested on a real iPhone.

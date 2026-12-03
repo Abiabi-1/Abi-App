@@ -838,7 +838,8 @@ function installScrollNav(win, doc, getScroller) {
   window.__tkF = function () { return F; };
   window.hubTasksRemove = function (ids) { var m = {}; (ids || []).forEach(function (i) { m[i] = 1; }); var n = S.tasks.length; S.tasks = S.tasks.filter(function (t) { return !m[t.id]; }); if (S.tasks.length !== n) { save(); try { renderAll(); } catch (e) {} } return n - S.tasks.length; };
   window.hubTasksOpenList = function (all) { return S.tasks.filter(function (t) { return all || !t.done; }).map(function (t) { return Object.assign({}, t); }); };
-  window.hubTasks = { scan: function () { return scanNow(false); }, open: function () { return counts().open; } };
+  window.hubTasks = { scan: function () { return scanNow(false); }, open: function () { return counts().open; },
+    all: function () { return S.tasks; }, save: save, render: function () { try { renderAll(); } catch (e) {} }, uid: uid, filters: F, repeatNext: repeatNext, today: today, keyOf: keyOfDate };   // Round 136: read / write access for the Tasks round (added, nothing changed)
 
   function init() {
     ['fuHubStyle', 'fuStyle', 'snStyle'].forEach(function (id) { var o = document.getElementById(id); if (o) o.remove(); });
