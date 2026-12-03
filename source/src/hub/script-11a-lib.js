@@ -85,5 +85,46 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.day || ''))) { var t = new Date(Number(d.ts) || Date.now()); d = Object.assign({}, d, { day: t.getFullYear() + '-' + P(t.getMonth() + 1) + '-' + P(t.getDate()) }); }
         return d;
       }).filter(function (d) { var k = d.day; return (!from || k >= from) && (!to || k <= to); });
+    },
+    // Round 139: ONE entry per customer. The Won Deals tracker row where there is one, plus every deal whose
+    // stage is Closed Won All that has no row (set on the Deals board, or pulled in from HubSpot in R138),
+    // deduped by the deal key that deals() already resolves through merge chains. won() above is untouched.
+    wonDeals: function (from, to) {
+      function nm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+      var rows = [], L = [];
+      try { rows = window.hubLib.won(from, to) || []; } catch (e) {}
+      try { L = (window.hubDeals.deals().list) || []; } catch (e) {}
+      var byName = {}; L.forEach(function (d) { var k = nm(d.name); if (k && !byName[k]) byName[k] = d; });
+      var out = {}, order = [];
+      rows.forEach(function (r) {
+        var d = byName[nm(r.deal)], key = d ? d.key : 'row|' + nm(r.deal);
+        if (!out[key]) { out[key] = { key: key, name: (d && d.name) || r.deal, deal: r.deal, day: r.day || '', hk: r.hk || '', number: r.number || '', notes: r.notes || '', plan: r.plan || '', billing: r.billing || '', price: r.price || '', stageOnly: false }; order.push(key); }
+        else if (r.day && (!out[key].day || r.day < out[key].day)) out[key].day = r.day;   // the first time this customer was won
+      });
+      var P = function (n) { return String(n).padStart(2, '0'); };
+      function dayOfDeal(d) {
+        var ts = 0;
+        try { var pl = window.hubDeals.placeOf(d.key); if (pl && pl.ts) ts = pl.ts; } catch (e) {}
+        if (!ts) ts = Number(d.ts) || Number(d.first) || 0;
+        if (!ts) return '';
+        var x = new Date(ts); return x.getFullYear() + '-' + P(x.getMonth() + 1) + '-' + P(x.getDate());
+      }
+      L.forEach(function (d) {
+        if (String(d.stage || '').trim() !== 'Closed Won All') return;
+        if (out[d.key]) return;
+        var day = dayOfDeal(d);
+        if ((from && day && day < from) || (to && day && day > to)) return;
+        if (!day && (from || to)) return;                                   // no date, so it cannot be placed in a period
+        out[d.key] = { key: d.key, name: d.name, deal: d.name, day: day, hk: '', number: (d.links || [])[0] || '', notes: '', plan: d.plan || '', billing: d.billing || '', price: d.price || '', stageOnly: true };
+        order.push(d.key);
+      });
+      return order.map(function (k) { return out[k]; });
+    },
+    // Round 139: the win rate must divide deals by deals - lost was counted once per Day End entry (R83 audit 2)
+    lostDeals: function (list) {
+      function nm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+      var seen = {}, out = [];
+      (list || []).forEach(function (e) { var k = nm(e.name || e.deal || e.number || e.notes); if (!k || seen[k]) return; seen[k] = 1; out.push(e); });
+      return out;
     } };
 })();

@@ -98,3 +98,23 @@
 .r137-opts button{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:10px 12px;font:500 14px/1 inherit;cursor:pointer;text-align:left}
 .r137-opts button:hover{border-color:var(--accent,#d34500)}
 #r137Pick .r136-sheet h4{font-size:16px;line-height:24px;font-weight:600;margin:0}
+
+/* ---------- Round 139: the deal's history in the queue record panel, and the phone fold ---------- */
+.r139-hist{margin-top:10px;border-top:1px solid var(--border,#2b2b29);padding-top:8px}
+.r139-hist h5{margin:0 0 6px;font-size:13px;line-height:18px;font-weight:600}
+.r139-c{font-size:12px;line-height:17px;color:var(--text2,#b0aea5);margin:0 0 6px}
+.r139-h{margin:0 0 6px}
+.r139-h i{display:block;font-style:normal;font-size:11px;line-height:15px;color:var(--text2,#b0aea5)}
+.r139-h span{display:block;font-size:12px;line-height:17px;word-break:break-word}
+.r139-fold{display:none;width:100%;text-align:left;gap:8px;align-items:center;
+  background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);
+  border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer}
+.r139-fold b{display:block;font-size:13px;font-weight:600;line-height:18px}
+.r139-fold i{display:block;font-style:normal;font-size:11px;line-height:15px;color:var(--text2,#b0aea5)}
+.r139-fold span{margin-left:auto;font-size:12px;color:var(--text2,#b0aea5)}
+@media (max-width:820px){
+  .r139-fold{display:flex}
+  .r139-foldb[hidden]{display:none}
+  .r136-qleft{order:-1}
+  .r139-hist{max-height:34vh;overflow:auto}
+}

@@ -100,6 +100,13 @@
   // the tab hides rows script-06 drew; its own filters keep working underneath
   function filterList() {
     var tab = cfg().tab, box = D.getElementById('tkList'); if (!box) return;
+    // Round 139 (B4): script-06 only draws open tasks while its own segment is "Open", so the Done tab had
+    // nothing on screen and the Start button read 0. Move its segment with the tab, once, and never in a loop.
+    var a0 = api();
+    if (a0 && a0.filters) {
+      var want = tab === 'done' ? 'done' : (a0.filters.f === 'done' ? 'open' : a0.filters.f);
+      if (want !== a0.filters.f) { a0.filters.f = want; if (!filterList.__busy) { filterList.__busy = 1; try { a0.render(); } finally { filterList.__busy = 0; } } return; }
+    }
     var keep = null;
     if (tab !== 'all') {
       var view = tab.charAt(0) === 'v' ? (cfg().views[+tab.slice(1)] || null) : null;
@@ -111,9 +118,11 @@
     });
   }
   function applyView(v) { var a = api(); if (!a || !a.filters || !v.f) return; Object.keys(v.f).forEach(function (k) { a.filters[k] = v.f[k]; }); }
-  function shownIds() {
+  // Round 139 (B4): the Done tab used to offer "Start 0 tasks" because completed cards were dropped here
+  function shownIds(withDone) {
     var box = D.getElementById('tkList'); if (!box) return [];
-    return Array.prototype.filter.call(box.querySelectorAll('.tk-card'), function (c) { return c.style.display !== 'none' && !c.classList.contains('done'); })
+    var done = withDone == null ? cfg().tab === 'done' : !!withDone;
+    return Array.prototype.filter.call(box.querySelectorAll('.tk-card'), function (c) { return c.style.display !== 'none' && (done || !c.classList.contains('done')); })
       .map(function (c) { return c.getAttribute('data-id'); });
   }
   // type icon on every row
@@ -137,6 +146,26 @@
   }
 
   // ---------- record panel (also used inside the queue) ----------
+  // Round 139 (B1): the deal's own last entries, so you can see what was said last time while you work the task
+  function dealOf(t) {
+    var s = t.src || {}, want = String(s.deal || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!want) return null;
+    try { var L = window.hubDeals.deals().list || []; for (var i = 0; i < L.length; i++) if (String(L[i].name || '').toLowerCase().replace(/\s+/g, ' ').trim() === want) return L[i]; } catch (e) {}
+    return null;
+  }
+  function histHtml(t) {
+    var d = dealOf(t); if (!d) return '';
+    var KIND = { tasks: 'Task', calls: 'Call', whatsapp: 'WhatsApp', tickets: 'Ticket', other: 'Note', note: 'Note', stage: 'Stage' };
+    var es = (d.entries || []).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 5);
+    var contact = '';
+    try { if (window.hubR138) { var c = window.hubR138.contactOf(d); contact = c.last ? 'Last contacted ' + window.hubR138.ago(c.last) + ' \u00b7 ' + c.n + ' time' + (c.n === 1 ? '' : 's') : 'Never contacted'; } } catch (e) {}
+    if (!es.length) return contact ? '<div class="r139-hist"><h5>History</h5><div class="r139-c">' + esc(contact) + '</div></div>' : '';
+    return '<div class="r139-hist"><h5>History</h5>' + (contact ? '<div class="r139-c">' + esc(contact) + '</div>' : '') +
+      es.map(function (e) {
+        var when = e.ts ? new Date(e.ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : (e.day || '');
+        var txt = String(e.text || e.notes || e.title || '').replace(/\s+/g, ' ').trim();
+        return '<div class="r139-h"><i>' + esc(KIND[e.sk] || 'Entry') + ' \u00b7 ' + esc(when) + '</i>' + (txt ? '<span>' + esc(txt.slice(0, 160)) + (txt.length > 160 ? '\u2026' : '') + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
   function recordHtml(t) {
     var s = t.src || {}, rows = [];
     if (s.deal) rows.push(['Deal', s.deal]);
@@ -149,14 +178,18 @@
     var link = '';
     try { var n = String(s.number || ''); if (/^(https?:\/\/|www\.)/i.test(n.trim())) link = n.trim(); } catch (e) {}
     return '<div class="r136-rec"><h4>Record</h4>' + rows.map(function (r) { return '<div class="r136-rr"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') +
-      (link ? '<a class="r136-b p" target="_blank" rel="noopener" href="' + esc(link) + '">Open in HubSpot</a>' : '') + '</div>';
+      (link ? '<a class="r136-b p" target="_blank" rel="noopener" href="' + esc(link) + '">Open in HubSpot</a>' : '') + histHtml(t) + '</div>';
   }
 
   // ---------- queue mode ----------
-  var Q = null;
+  var Q = null, QOPEN = true, QNT = 0;          // Round 139 (B5): the record panel folds on a phone
+  function foldLine(t) {
+    try { var d = dealOf(t); if (d && window.hubR138) { var c = window.hubR138.contactOf(d); return c.last ? 'Last contacted ' + window.hubR138.ago(c.last) : 'Never contacted'; } } catch (e) {}
+    return (t.src && t.src.label) || typeName(typeOf(t));
+  }
   function startQueue(ids) {
     if (!ids.length) return toast('Nothing to run');
-    Q = { ids: ids, i: 0, t0: Date.now(), done: 0 };
+    Q = { ids: ids, i: 0, t0: Date.now(), done: 0 }; QOPEN = !(window.innerWidth <= 820);
     try { ls(QK, JSON.stringify({ ids: ids, i: 0 })); } catch (e) {}
     var ov = D.createElement('div'); ov.id = 'r136Q'; ov.className = 'r136-ov'; D.body.appendChild(ov);
     D.addEventListener('keydown', qKeys, true);
@@ -178,7 +211,7 @@
       '<b>Task ' + (Q.i + 1) + ' / ' + Q.ids.length + '</b>' +
       '<button type="button" class="r136-b" data-r136q="next" aria-label="Next">›</button>' +
       '<span class="r136-sp"></span><button type="button" class="r136-b" data-r136q="close">✕ Leave</button></div>' +
-      '<div class="r136-qb"><div class="r136-qleft">' + recordHtml(t) + '</div>' +
+      '<div class="r136-qb"><div class="r136-qleft"><button type="button" class="r139-fold" data-r136q="fold" aria-expanded="' + (QOPEN ? 'true' : 'false') + '"><b>' + esc((t.src && t.src.deal) || 'Record') + '</b><i>' + esc(foldLine(t)) + '</i><span>' + (QOPEN ? '\u25b4' : '\u25be') + '</span></button><div class="r139-foldb"' + (QOPEN ? '' : ' hidden') + '>' + recordHtml(t) + '</div></div>' +
       '<div class="r136-qmain"><div class="r136-qt">' + esc(t.title) + '</div>' +
       '<div class="r136-qtype">' + typeIcon(typeOf(t)) + ' ' + esc(typeName(typeOf(t))) + '</div>' +
       '<textarea class="r136-qn" id="r136QN" placeholder="Notes">' + esc(t.notes || '') + '</textarea>' +
@@ -188,8 +221,15 @@
       '<button type="button" class="r136-b" data-r136q="resch">Reschedule</button>' +
       '<button type="button" class="r136-b" data-r136q="skip">Skip</button>' +
       '<span class="r136-sp"></span><button type="button" class="r136-b d" data-r136q="del">Delete</button></div></div>';
+    hookNote();
   }
-  function qSaveNote() { var n = D.getElementById('r136QN'), t = qTask(); if (n && t && n.value !== (t.notes || '')) { t.notes = n.value; t.edited = true; save(); } }
+  function qSaveNote() { var n = D.getElementById('r136QN'), t = qTask(); if (n && t && n.value !== (t.notes || '')) { t.notes = n.value; t.edited = true; save(); return true; } return false; }
+  // Round 139 (B2): what you type is kept even if the app reloads or the phone locks mid-task
+  function hookNote() {
+    var n = D.getElementById('r136QN'); if (!n || n.__r139) return; n.__r139 = 1;
+    n.addEventListener('blur', function () { qSaveNote(); });
+    n.addEventListener('input', function () { clearTimeout(QNT); QNT = setTimeout(qSaveNote, 800); });
+  }
   function qStep(n) { qSaveNote(); Q.i += n; if (Q.i < 0) Q.i = 0; try { ls(QK, JSON.stringify({ ids: Q.ids, i: Q.i })); } catch (e) {} drawQ(); }
   function qComplete() {
     var t = qTask(); if (!t) return qStep(1);
@@ -211,6 +251,7 @@
 
   // ---------- outcome on complete ----------
   function askOutcome(t, after) {
+    var old = D.getElementById('r136Out'); if (old) { if (old.__close) old.__close(); else old.remove(); }   // Round 139 (B3): one bar at a time, so a pick never lands on the wrong task
     var k = typeOf(t);
     if (k === 'email' || k === 'ticket') { if (after) after(); return; }
     var bar = D.createElement('div'); bar.className = 'r136-out'; bar.id = 'r136Out';
@@ -329,6 +370,7 @@
       if (a2 === 'prev') return qStep(-1);
       if (a2 === 'done') return qComplete();
       if (a2 === 'resch') { var r = D.getElementById('r136QRe'); if (r) r.hidden = !r.hidden; return; }
+      if (a2 === 'fold') { QOPEN = !QOPEN; drawQ(); return; }
       if (a2 === 'del') { var t0 = qTask(); if (t0) { var all = tasks(), i = all.indexOf(t0); if (i >= 0) all.splice(i, 1); save(); } Q.ids.splice(Q.i, 1); drawQ(); redraw(); return; }
     }
     var due = el.closest('[data-r136due]');

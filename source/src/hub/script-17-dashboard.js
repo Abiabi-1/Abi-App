@@ -19,8 +19,12 @@
     try { lost = window.hubLost.entries(); } catch (e) {}
     var stages = {}; deals.forEach(function (d) { var s = d.stage || 'No stage'; stages[s] = (stages[s] || 0) + 1; });
     var won = lost.won || [], lostL = lost.list.filter(function (e) { return e.kind === 'lost'; }), churn = lost.list.filter(function (e) { return e.kind === 'churn'; });
+    try { won = window.hubLib.wonDeals() || won; } catch (e) {}                                   // Round 139: one entry per customer, tracker row or Closed Won All stage
+    var lostD = lostL; try { lostD = window.hubLib.lostDeals(lostL) || lostL; } catch (e) {}       // Round 139: the rate divides deals by deals
     function cnt(a, f, g) { return a.filter(function (e) { return inRange(e.day, f, g); }).length; }
     var wm = cnt(won, mo, t), lm = cnt(lostL, mo, t), ww = cnt(won, wk, t), lw = cnt(lostL, wk, t);
+    var lmD = cnt(lostD, mo, t), lwD = cnt(lostD, wk, t);
+    var wonSplit = { all: won.length, rows: won.filter(function (x) { return !x.stageOnly; }).length, stage: won.filter(function (x) { return !!x.stageOnly; }).length };
     var rate = function (w, l) { return w + l ? Math.round(100 * w / (w + l)) + '%' : '–'; };
     var mrr = 0, ren = [], fol = [], t30 = addDays(t, 30);
     deals.forEach(function (d) {
@@ -33,7 +37,7 @@
     var reasons = {}; lostL.forEach(function (e) { var r = e.reason || 'No reason'; reasons[r] = (reasons[r] || 0) + 1; });
     var tk = []; try { tk = (JSON.parse(localStorage.getItem('tickets_v1')) || {}).tickets || []; } catch (e) {}
     var today = dayStats(t);
-    return { t: t, today: today, stages: stages, wm: wm, lm: lm, ww: ww, lw: lw, rm: rate(wm, lm), rw: rate(ww, lw), rall: rate(won.length, lostL.length), mrr: mrr, ren: ren, fol: fol, reasons: reasons, churn: churn.length, openT: tk.filter(function (x) { return !x.closed; }).length, total: deals.length };
+    return { t: t, today: today, stages: stages, wm: wm, lm: lm, ww: ww, lw: lw, rm: rate(wm, lmD), rw: rate(ww, lwD), rall: rate(won.length, lostD.length), wonSplit: wonSplit,   /* Round 139 */ mrr: mrr, ren: ren, fol: fol, reasons: reasons, churn: churn.length, openT: tk.filter(function (x) { return !x.closed; }).length, total: deals.length };
   }
   // Today / Needs attention (read-only: counts and links to the existing sections)
   function attention(D) {
@@ -45,7 +49,9 @@
     return '<div class="db-card db-att"><h3>Today / Needs attention</h3><div class="db-att-g">' + cell(od.length, 'Tasks overdue', 'tasks', 1) + cell(td.length, 'Tasks due today', 'tasks') + cell(D.fol.length, 'Follow-ups due', 'dealboard', 1) + cell(D.openT, 'Open tickets', 'tickets', 1) + '</div>' +
       (rows.length ? '<div class="db-att-l">' + rows.join('') + '</div>' : '<div class="tc-note">Nothing needs attention right now.</div>') + '</div>';
   }
-  function tile(v, l, c) { return '<div class="db-tile"><b' + (c ? ' style="color:var(--accent)"' : '') + '>' + v + '</b><span>' + esc(l) + '</span></div>'; }
+  // Round 139: where the won number comes from, so the two definitions can never drift silently again
+  function wonTip(D) { var w = D.wonSplit || {}; return 'All time: ' + (w.all || 0) + ' won \u00b7 ' + (w.rows || 0) + ' from the Won Deals page \u00b7 ' + (w.stage || 0) + ' stage only (Closed Won All with no Won Deals row)'; }
+  function tile(v, l, c, tip) { return '<div class="db-tile"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><b' + (c ? ' style="color:var(--accent)"' : '') + '>' + v + '</b><span>' + esc(l) + '</span></div>'; }   // Round 139: a tile can say where its number comes from
   function reportText(k, kind) {
     var a = kind === 'week' ? addDays(k, -6) : k, s = range(a, k), ls = [(kind === 'week' ? 'Weekly Report — ' + a + ' to ' + k : 'Daily Report — ' + k), '', 'Tasks: ' + s.tasks, 'Calls: ' + s.calls, 'WhatsApp: ' + s.whatsapp, 'Tickets attended: ' + s.tickets, 'Other: ' + s.other, ''];
     var st = Object.keys(s.stages); if (st.length) { ls.push('Deal stages logged'); st.forEach(function (g) { ls.push('  ' + g + ': ' + s.stages[g]); }); ls.push(''); }
@@ -56,7 +62,7 @@
     var v = $('dbMain'); if (!v) return; var D = data(), t = D.today, max = Math.max.apply(null, [1].concat(Object.keys(D.stages).map(function (k) { return D.stages[k]; }))), rmax = Math.max.apply(null, [1].concat(Object.keys(D.reasons).map(function (k) { return D.reasons[k]; })));
     v.innerHTML = '<div class="tc-wrap"><div class="tc-head"><h1>Dashboard</h1><div class="tc-sub2">Live from Day End, Deals, Lost Deals and Tickets · ' + esc(D.t) + '</div></div>' + attention(D) +
       '<div class="db-sec">Today</div><div class="db-tiles">' + tile(t.calls, 'Calls today') + tile(t.tasks, 'Tasks today') + tile(t.whatsapp, 'WhatsApp today') + tile(t.tickets, 'Tickets attended today') + tile(D.total, 'Deals') + tile(D.openT, 'Open tickets', D.openT ? '#f5b942' : '') + tile(D.fol.length, 'Follow-ups due', D.fol.length ? '#ef5b5b' : '') + tile('$' + money(D.mrr), 'MRR (won deals)') + '</div>' +
-      '<div class="db-sec">Results</div><div class="db-tiles">' + tile(D.ww, 'Won, last 7 days', '#3ecf8e') + tile(D.lw, 'Lost, last 7 days', '#ef5b5b') + tile(D.wm, 'Won this month', '#3ecf8e') + tile(D.lm, 'Lost this month', '#ef5b5b') + tile(D.rw, 'Win rate, 7 days') + tile(D.rm, 'Win rate, month') + tile(D.rall, 'Win rate, all time') + tile(D.churn, 'Churn') + '</div>' +
+      '<div class="db-sec">Results</div><div class="db-tiles">' + tile(D.ww, 'Won, last 7 days', '#3ecf8e', wonTip(D)) + tile(D.lw, 'Lost, last 7 days', '#ef5b5b') + tile(D.wm, 'Won this month', '#3ecf8e', wonTip(D)) + tile(D.lm, 'Lost this month', '#ef5b5b') + tile(D.rw, 'Win rate, 7 days') + tile(D.rm, 'Win rate, month') + tile(D.rall, 'Win rate, all time') + tile(D.churn, 'Churn') + '</div>' +
       '<div class="db-sec">Pipeline and follow-up</div><div class="db-two"><div class="db-card"><h3>Deals per stage</h3>' + (Object.keys(D.stages).length ? Object.keys(D.stages).sort(function (a, b) { return D.stages[b] - D.stages[a]; }).map(function (k) { return '<div class="db-bar"><span>' + esc(k) + '</span><i style="width:' + Math.round(100 * D.stages[k] / max) + '%"></i><b>' + D.stages[k] + '</b></div>'; }).join('') : '<div class="tc-note">No deals yet.</div>') + '</div>' +
       '<div class="db-card"><h3>Lost reasons</h3>' + (Object.keys(D.reasons).length ? Object.keys(D.reasons).sort(function (a, b) { return D.reasons[b] - D.reasons[a]; }).map(function (k) { return '<div class="db-bar"><span>' + esc(k) + '</span><i style="width:' + Math.round(100 * D.reasons[k] / rmax) + '%"></i><b>' + D.reasons[k] + '</b></div>'; }).join('') + '<div class="tc-note">Churn is counted separately: ' + D.churn + '.</div>' : '<div class="tc-note">No lost deals yet. Churn: ' + D.churn + '.</div>') + '<div class="tc-tools"><button type="button" data-a="lostxlsx">Export Excel</button><button type="button" data-a="lostcopy">Copy</button></div></div></div>' +
       '<div class="db-two"><div class="db-card"><h3>Follow-ups due (' + D.fol.length + ')</h3>' + (D.fol.length ? D.fol.slice(0, 12).map(function (x) { return '<div class="dl-li" data-a="opendeal" data-key="' + esc(x.d.key) + '" style="cursor:pointer"><b>' + esc(x.d.name || x.d.numbers[0] || '') + '</b> <i>' + esc(x.f) + (x.n ? ' · ' + esc(x.n) : '') + '</i></div>'; }).join('') : '<div class="tc-note">Nothing due. Set a follow-up date on a deal record.</div>') + '</div>' +
@@ -126,12 +132,14 @@
     return out;
   }
   function dealRow(d) { return { main: d.name || (d.numbers && d.numbers[0]) || d.email || '(no name)', sub: [d.numbers && d.numbers[0], d.stage].filter(Boolean).join(' · '), side: d.price ? '$' + d.price : '', note: d.billing || '', go: function () { if (String(d.key).indexOf('won|') === 0) return window.hubShow('deals'); window.hubShow('dealboard'); setTimeout(function () { try { window.hubDeals.open(d.key); } catch (e) {} }, 250); } }; }
-  function entRow(e) { return { main: e.name || e.deal || e.number || String(e.notes || '').slice(0, 40) || '(no name)', sub: [e.reason, e.plan].filter(Boolean).join(' · '), side: e.day || '', note: e.notes || '' }; }
+  function entRow(e) { return { main: e.name || e.deal || e.number || String(e.notes || '').slice(0, 40) || '(no name)', sub: [e.reason, e.plan].filter(Boolean).join(' \u00b7 '), side: e.day || '', note: e.notes || '', chip: e.stageOnly ? 'stage only' : '' }; }   // Round 139: a won entry with no Won Deals row says so
   function between(list, a, b) { return list.filter(function (e) { return e.day >= a && e.day <= b; }); }
   function build(label, ctx) {
     var D = window.hubDash.data(), t = D.t, wk = addDays(t, -6), mo = t.slice(0, 8) + '01', deals = [], ent = { list: [], won: [] };
     try { deals = window.hubDeals.deals().list; } catch (e) {} try { ent = window.hubLost.entries(); } catch (e) {}
     var lost = ent.list.filter(function (e) { return e.kind === 'lost'; }), churn = ent.list.filter(function (e) { return e.kind === 'churn'; }), won = ent.won || [];
+    try { won = window.hubLib.wonDeals() || won; } catch (e) {}                                   // Round 139: the drill-down list must match the tile
+    try { lost = window.hubLib.lostDeals(lost) || lost; } catch (e) {}
     var m = {
       'Calls today': function () { return dayItems('calls'); }, 'Tasks today': function () { return dayItems('tasks'); }, 'WhatsApp today': function () { return dayItems('whatsapp'); }, 'Tickets attended today': function () { return dayItems('tickets'); },
       'Deals': function () { return deals.map(dealRow); },

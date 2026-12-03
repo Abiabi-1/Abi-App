@@ -742,3 +742,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R138 – Five things HubSpot had that the app did not
 - Last contacted and times contacted on every deal (calls, WhatsApp and tickets only — notes and stage changes do not count), with a day chip on deal cards. Closed Won reason to match the Lost reason. Saved segments for Deals. Follow-up cadences: start a named series of steps on a deal and it creates one typed task per step, due in working days with days off skipped, ticking off as you complete them. Going cold: per-stage thresholds and a Going cold filter on Deals. See FEATURES_V138_HUBSPOT_GAPS.md. Test r138. Not tested on a real iPhone or against the real cloud.
+
+## R139 – The won-deals count, and five queue bugs
+- Won count: the app had two meanings of "won" — rows on the Won Deals page (46) and deals at stage Closed Won All (93). New `hubLib.wonDeals()` gives one entry per customer from both, merges resolved; the Dashboard and Analytics use it and a tooltip shows the split. `hubLib.won()` and the Won Deals page are untouched. Win rate now divides deals by deals.
+- Queue: the deal's recent entries now show in the record panel (promised in R136, never built); notes save on blur and while typing; outcome bars can no longer stack; the Done tab offers a real "Start n tasks"; on a phone the record panel is a collapsible strip. See FEATURES_V139_WON_COUNT_AND_QUEUE_FIXES.md. Test r139.
