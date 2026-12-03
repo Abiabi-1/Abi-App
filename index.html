@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="100fd2ff9a7f">
+<meta name="app-build" content="8ee22c9abc42">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -30050,6 +30050,337 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 600); }); else setTimeout(boot, 600);
 
   window.hubR137 = { cfg: cfg, setCfg: setCfg, bulk: bulk, picked: picked, offLabel: offLabel, offs: OFFS, card: cardHtml, stampNew: stampNew, addBulk: addBulk, markRows: markRows };
+})();
+</script>
+<style id="hubR138s">/* Round 138: last contacted chips, Going cold, Deals segments, cadence card on the record.
+   Tokens only, so the glow look and the R135 Dark mode warm look both follow (standing rule 10).
+   Boxes per R122: the cadence card and the segment bar are CONTAINERS; chips and tabs are INTERACTIVE. */
+
+/* ---------- contact chip on a deal card ---------- */
+.r138-chip{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font:500 11px/16px inherit;
+  background:var(--chip-bg,#1a1a19);color:var(--text2,#b0aea5);border:1px solid var(--border,#2b2b29);
+  font-variant-numeric:tabular-nums;vertical-align:middle}
+.r138-chip.cold{background:#25221c;color:#e8c08a;border-color:#3a3228}
+
+/* ---------- Going cold + segments bar above the Deals list ---------- */
+.r138-bar{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:6px 0 8px}
+.r138-bar::-webkit-scrollbar{height:4px}
+.r138-tab{position:relative;flex:0 0 auto;background:transparent;color:var(--text2,#b0aea5);
+  border:1px solid var(--border,#2b2b29);border-radius:6px;min-height:32px;padding:2px 12px;
+  font:500 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.r138-tab.on{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df)}
+.r138-tab i{font-style:normal;font-size:12px;opacity:.8;background:var(--chip-bg,#1a1a19);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.r138-tab.add{font-size:18px;line-height:1;padding:2px 10px}
+.r138-tab .r138-x{opacity:.5;font-size:11px;margin-left:2px}
+.r138-tab .r138-x:hover{opacity:1}
+
+/* ---------- cadence card on the deal record ---------- */
+#r138Cad .rc-ach span{margin-left:auto;font-size:12px;color:var(--text2,#b0aea5);font-variant-numeric:tabular-nums}
+.r138-cad{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.r138-cad select{flex:1 1 150px;min-width:0}
+.r138-cn{font-size:13px;color:var(--text2,#b0aea5);flex:1 1 auto}
+.r138-b{background:transparent;color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);
+  border-radius:6px;min-height:36px;padding:0 14px;font:500 14px/1 inherit;cursor:pointer}
+.r138-b.p{background:var(--accent,#d34500);border-color:transparent;color:#fff}
+.r138-steps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.r138-step{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:6px;
+  background:var(--chip-bg,#1a1a19);border:1px solid var(--border,#2b2b29)}
+.r138-step b{display:block;font-size:13px;font-weight:500;line-height:18px}
+.r138-step i{display:block;font-style:normal;font-size:11px;color:var(--text2,#b0aea5);margin-top:2px}
+.r138-step.on{opacity:.65}
+.r138-step.on b{text-decoration:line-through}
+.r138-step.gone{opacity:.45}
+.r138-tick{flex:0 0 16px;width:16px;height:16px;border-radius:4px;border:1px solid var(--border,#2b2b29);
+  display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+.r138-step.on .r138-tick{background:var(--accent,#d34500);border-color:transparent;color:#fff}
+
+/* ---------- the two new rows on the record ---------- */
+.rc-pr.r138-pr.cold span{color:#e8c08a}
+
+/* ---------- Settings card ---------- */
+.r138-cold{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.r138-cold label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--text2,#b0aea5)}
+.r138-cold input{width:64px;text-align:right}
+.r138-cads div{font-size:13px;line-height:19px;margin:2px 0}
+.r138-cads i{font-style:normal;color:var(--text2,#b0aea5)}
+
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  .r138-bar{padding:4px 0 6px}
+  .r138-cad{gap:6px}
+  .r138-cad select{flex:1 1 100%}
+  .r138-cold{grid-template-columns:1fr}
+  .r138-chip{margin-left:6px}
+}
+</style>
+<script id="hubR138js">// ===== Round 138: five things HubSpot has that the app did not —
+// last contacted + times contacted, Closed Won reason, saved Deals segments,
+// follow-up cadences (sequences), and going cold. All added on top; nothing changed. =====
+(function () {
+  'use strict';
+  if (window.__r138done) return; window.__r138done = 1;
+  var D = document, CK = 'hub_r138_cfg', WK = 'hub_r138_won', RK = 'hub_r138_runs';
+  var WON_REASONS = ['Price', 'Features', 'Support', 'Referral', 'Timing', 'Other'];
+  var CONTACT_KINDS = { calls: 1, whatsapp: 1, tickets: 1 };            // what counts as really contacting someone
+  var CLOSED = { 'Closed Won All': 1, 'Closed Lost All': 1, 'Churn': 1 };
+  var COLD0 = { 'Lead': 7, 'Interested': 7, 'Demo Completed': 5, 'Going Live': 10, 'No response': 14, 'Waiting on Contact': 5, 'Overdue': 3 };
+  var CAD0 = [
+    { id: 'signup', name: 'New signup', steps: [[0, 'call', 'Call the new signup'], [2, 'whatsapp', 'WhatsApp follow-up'], [5, 'call', 'Second call'], [10, 'call', 'Last try']] },
+    { id: 'demo', name: 'Demo follow-up', steps: [[1, 'whatsapp', 'Thanks + next step'], [4, 'call', 'Check in after the demo'], [9, 'call', 'Decision call']] },
+    { id: 'live', name: 'Going live check-in', steps: [[3, 'call', 'First week check-in'], [14, 'call', 'Two week check-in'], [30, 'call', 'One month check-in']] }
+  ];
+
+  function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function jget(k, d) { try { var v = JSON.parse(lg(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function cfg() { var c = jget(CK, {}) || {}; return { segments: c.segments || [], cold: Object.assign({}, COLD0, c.cold || {}), cadences: c.cadences || CAD0, askWon: c.askWon !== false }; }
+  function setCfg(k, v) { var c = jget(CK, {}) || {}; c[k] = v; ls(CK, JSON.stringify(c)); }
+  function wons() { return jget(WK, {}) || {}; }
+  function setWon(key, r) { var w = wons(); w[key] = { r: r, ts: Date.now() }; ls(WK, JSON.stringify(w)); }
+  function runs() { return jget(RK, {}) || {}; }
+  function setRun(key, v) { var r = runs(); if (v) r[key] = v; else delete r[key]; ls(RK, JSON.stringify(r)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function toast(m) { var d = D.createElement('div'); d.className = 'r136-toast'; d.textContent = m; D.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  function deals() { try { return (window.hubDeals.deals().list) || []; } catch (e) { return []; } }
+  function dealBy(key) { var L = deals(); for (var i = 0; i < L.length; i++) if (L[i].key === key) return L[i]; return null; }
+
+  // ---------- dates, days off always asked (R101) ----------
+  function keyOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function today() { return keyOf(new Date()); }
+  function isOff(d) { try { return !!(window.hubOff && window.hubOff.isOff(d)); } catch (e) { return false; } }
+  function addWorking(n) { var d = new Date(), g = 0; if (n <= 0) { while (isOff(d) && g++ < 8) d.setDate(d.getDate() + 1); return keyOf(d); } while (n > 0 && g++ < 200) { d.setDate(d.getDate() + 1); if (!isOff(d)) n--; } return keyOf(d); }
+  function workingSince(ts) {                      // working days between then and now, days off not counted
+    if (!ts) return null;
+    var d = new Date(ts); d.setHours(0, 0, 0, 0); var end = new Date(); end.setHours(0, 0, 0, 0); var n = 0, g = 0;
+    while (d < end && g++ < 400) { d.setDate(d.getDate() + 1); if (!isOff(d)) n++; }
+    return n;
+  }
+  function ago(ts) { var n = workingSince(ts); return n == null ? '' : n === 0 ? 'today' : n === 1 ? '1 day ago' : n + ' days ago'; }
+
+  // ---------- 1. last contacted / times contacted ----------
+  function contactOf(d) {
+    var n = 0, last = 0;
+    (d && d.entries || []).forEach(function (e) {
+      var sk = e.sk || e.kind || '';
+      if (!CONTACT_KINDS[sk]) return;
+      n++; var ts = e.ts || 0; if (ts > last) last = ts;
+    });
+    return { n: n, last: last };
+  }
+  function coldDays(d) { var c = cfg().cold, s = String(d.stage || '').trim(); return c[s] == null ? 10 : c[s]; }
+  function isCold(d) {
+    if (!d || CLOSED[String(d.stage || '').trim()]) return false;
+    var c = contactOf(d), base = c.last || d.ts || d.first || 0;
+    if (!base) return false;
+    var n = workingSince(base);
+    return n != null && n > coldDays(d);
+  }
+  function coldList() { return deals().filter(isCold); }
+
+  // ---------- 4. cadences ----------
+  function cadence(id) { var L = cfg().cadences; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function startCadence(key, id) {
+    var d = dealBy(key), cad = cadence(id); if (!d || !cad) return null;
+    var link = (d.links || []).filter(function (l) { return /hubspot\.com/i.test(l); })[0] || '';
+    var run = { cad: id, name: cad.name, at: Date.now(), steps: [] };
+    cad.steps.forEach(function (s, i) {
+      var tid = 'r138_' + id + '_' + i + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      var t = { id: tid, title: s[2] + ' — ' + d.name, type: s[1], due: addWorking(s[0]), time: '', remind: null,
+        priority: 'normal', done: false, created: Date.now(), auto: false, notes: '',
+        src: { deal: d.name, number: link, label: cad.name + ' · step ' + (i + 1) } };
+      try { window.hubTasksAdd(t); } catch (e) {}
+      run.steps.push({ i: i, id: tid, day: s[0], type: s[1], title: s[2], due: t.due });
+    });
+    setRun(key, run); return run;
+  }
+  function stopCadence(key) {
+    var run = runs()[key]; if (!run) return 0;
+    var open = 0;
+    try {
+      var all = window.hubTasks && window.hubTasks.all ? window.hubTasks.all() : [];
+      run.steps.forEach(function (s) {
+        for (var i = all.length - 1; i >= 0; i--) if (all[i].id === s.id) { if (!all[i].done) { all.splice(i, 1); open++; } }
+      });
+      if (window.hubTasks && window.hubTasks.save) window.hubTasks.save();
+    } catch (e) {}
+    setRun(key, null); return open;
+  }
+  function stepState(run) {
+    var all = []; try { all = window.hubTasks && window.hubTasks.all ? window.hubTasks.all() : []; } catch (e) {}
+    var by = {}; all.forEach(function (t) { by[t.id] = t; });
+    return (run.steps || []).map(function (s) { var t = by[s.id]; return { s: s, done: !!(t && t.done), gone: !t }; });
+  }
+  function cadenceHtml(key) {
+    var run = runs()[key], C = cfg().cadences;
+    if (!run) {
+      return '<div class="rc-ach"><b>Follow-up cadence</b></div><div class="r138-cad"><select data-r138="cadpick">' +
+        C.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' · ' + c.steps.length + ' steps</option>'; }).join('') +
+        '</select><button type="button" class="r138-b p" data-r138="cadstart">Start cadence</button></div>';
+    }
+    var st = stepState(run), done = st.filter(function (x) { return x.done; }).length;
+    return '<div class="rc-ach"><b>Follow-up cadence</b><span>' + done + ' / ' + st.length + '</span></div>' +
+      '<div class="r138-steps">' + st.map(function (x) {
+        return '<div class="r138-step' + (x.done ? ' on' : '') + (x.gone ? ' gone' : '') + '"><span class="r138-tick">' + (x.done ? '✓' : '') + '</span>' +
+          '<span><b>' + esc(x.s.title) + '</b><i>day ' + x.s.day + ' · due ' + esc(x.s.due) + (x.gone ? ' · removed' : '') + '</i></span></div>';
+      }).join('') + '</div>' +
+      '<div class="r138-cad"><span class="r138-cn">' + esc(run.name) + '</span><button type="button" class="r138-b" data-r138="cadstop">Stop cadence</button></div>';
+  }
+
+  // ---------- 2. Closed Won reason ----------
+  function askWon(key, name) {
+    if (!cfg().askWon || wons()[key] || D.getElementById('r138Won')) return;
+    var bar = D.createElement('div'); bar.className = 'r136-out'; bar.id = 'r138Won';
+    bar.innerHTML = '<span>Won ' + esc(name) + ' — why?</span>' + WON_REASONS.map(function (r) { return '<button type="button" data-r138won="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
+    D.body.appendChild(bar);
+    var tm = setTimeout(function () { bar.remove(); }, 8000);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r138won]'); if (!b) return;
+      clearTimeout(tm); setWon(key, b.getAttribute('data-r138won')); bar.remove(); toast('Won reason saved'); paintRecord(true);
+    });
+  }
+  var seenWon = null;
+  function watchWon() {
+    var L = deals(), now = {};
+    L.forEach(function (d) { if (String(d.stage || '').trim() === 'Closed Won All') now[d.key] = d.name; });
+    if (seenWon === null) { seenWon = now; return; }                     // first pass only learns what is already won
+    Object.keys(now).forEach(function (k) { if (!seenWon[k]) askWon(k, now[k]); });
+    seenWon = now;
+  }
+
+  // ---------- record page: two props, the cadence card, won reason ----------
+  function paintRecord(force) {
+    var host = D.getElementById('recView'); if (!host || host.style.display === 'none') return;
+    var cur = null; try { cur = window.hubRecord.current(); } catch (e) {}
+    if (!cur || cur.kind !== 'd') return;
+    var d = dealBy(cur.id); if (!d) return;
+    var about = host.querySelector('.rc-l .rc-card:nth-of-type(2)') || host.querySelectorAll('.rc-l .rc-card')[1];
+    if (about && (force || !about.querySelector('.r138-pr'))) {
+      Array.prototype.forEach.call(about.querySelectorAll('.r138-pr'), function (n) { n.remove(); });
+      var c = contactOf(d), w = wons()[d.key];
+      var html = '<div class="rc-pr r138-pr"><i>Last contacted</i><span>' + (c.last ? esc(ago(c.last)) : 'never') + '</span></div>' +
+        '<div class="rc-pr r138-pr"><i>Times contacted</i><span>' + c.n + '</span></div>' +
+        (isCold(d) ? '<div class="rc-pr r138-pr cold"><i>Going cold</i><span>no contact for over ' + coldDays(d) + ' working days</span></div>' : '') +
+        (w ? '<div class="rc-pr r138-pr"><i>Won reason</i><span>' + esc(w.r) + '</span></div>' : '');
+      about.insertAdjacentHTML('beforeend', html);
+    }
+    var side = host.querySelector('.rc-r');
+    if (side) {
+      var card = side.querySelector('#r138Cad');
+      if (!card) { card = D.createElement('div'); card.className = 'rc-ac'; card.id = 'r138Cad'; side.insertBefore(card, side.firstChild); }
+      var next = cadenceHtml(d.key);
+      if (card.getAttribute('data-k') !== d.key || card.__h !== next) { card.innerHTML = next; card.setAttribute('data-k', d.key); card.__h = next; }
+    }
+  }
+
+  // ---------- 1b + 5: chips on deal cards, and the Going cold filter ----------
+  var COLDF = false;
+  function paintCards() {
+    var box = D.getElementById('dealsView'); if (!box || !box.offsetParent) return;
+    var byName = {}; deals().forEach(function (d) { byName[String(d.name || '').toLowerCase()] = d; });
+    Array.prototype.forEach.call(box.querySelectorAll('.cm-pc,.cm-card,.tc-card'), function (c) {
+      if (c.querySelector('.r138-chip')) return;
+      var t = c.querySelector('b,.cm-n,.cm-t,strong'); if (!t) return;
+      var d = byName[String(t.textContent || '').trim().toLowerCase()]; if (!d) return;
+      var cc = contactOf(d), n = cc.last ? workingSince(cc.last) : null;
+      var s = D.createElement('span'); s.className = 'r138-chip' + (isCold(d) ? ' cold' : '');
+      s.title = cc.last ? 'Last contacted ' + ago(cc.last) + ' · ' + cc.n + ' time' + (cc.n === 1 ? '' : 's') : 'Never contacted';
+      s.textContent = n == null ? '—' : n + 'd';
+      t.parentNode.insertBefore(s, t.nextSibling);
+      if (COLDF && !isCold(d)) c.style.display = 'none'; else if (COLDF) c.style.display = '';
+    });
+    if (!COLDF) Array.prototype.forEach.call(box.querySelectorAll('.cm-pc,.cm-card,.tc-card'), function (c) { if (c.style.display === 'none') c.style.display = ''; });
+  }
+  function mountDeals() {
+    var box = D.getElementById('dealsView'); if (!box || !box.offsetParent) return;
+    var head = box.querySelector('.hl-sub') || box.querySelector('.tk-top') || box.querySelector('h1,h2');
+    if (!head || box.querySelector('#r138Bar')) { paintCards(); return; }
+    var bar = D.createElement('div'); bar.id = 'r138Bar'; bar.className = 'r138-bar';
+    (head.parentNode || box).insertBefore(bar, head.nextSibling);
+    paintBar();
+  }
+  function paintBar() {
+    var bar = D.getElementById('r138Bar'); if (!bar) return;
+    var segs = cfg().segments, n = coldList().length;
+    bar.innerHTML = '<button type="button" class="r138-tab' + (COLDF ? ' on' : '') + '" data-r138="cold">Going cold <i>' + n + '</i></button>' +
+      segs.map(function (s, i) { return '<button type="button" class="r138-tab" data-r138="seg" data-i="' + i + '">' + esc(s.name) + '<span class="r138-x" data-r138="segdel" data-i="' + i + '">✕</span></button>'; }).join('') +
+      '<button type="button" class="r138-tab add" data-r138="segsave" title="Save the filters you have now as a tab">+</button>';
+  }
+  function dealFilters() {
+    var box = D.getElementById('dealsView'); if (!box) return {};
+    var o = {};
+    Array.prototype.forEach.call(box.querySelectorAll('select,input[type="search"]'), function (el, i) {
+      var id = el.id || el.getAttribute('data-f') || ('n' + i); o[id] = el.value;
+    });
+    o.__cold = COLDF; return o;
+  }
+  function applyFilters(f) {
+    var box = D.getElementById('dealsView'); if (!box || !f) return;
+    Array.prototype.forEach.call(box.querySelectorAll('select,input[type="search"]'), function (el, i) {
+      var id = el.id || el.getAttribute('data-f') || ('n' + i);
+      if (f[id] != null && el.value !== f[id]) { el.value = f[id]; el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    COLDF = !!f.__cold; paintBar(); setTimeout(paintCards, 300);
+  }
+
+  // ---------- Settings card ----------
+  function cardHtml() {
+    var c = cfg();
+    return '<h5>Follow-up</h5><p class="st6-d">When a deal counts as going cold, and the cadences you can start on a deal.</p>' +
+      '<div class="st6-d" style="margin:8px 0 2px">Ask for a Won reason</div><div class="r101-days">' +
+      '<button type="button" data-r138s="askWon" data-v="1" class="' + (c.askWon ? 'on' : '') + '">On</button>' +
+      '<button type="button" data-r138s="askWon" data-v="0" class="' + (c.askWon ? '' : 'on') + '">Off</button></div>' +
+      '<div class="st6-d" style="margin:10px 0 2px">Going cold after (working days, by stage)</div><div class="r138-cold">' +
+      Object.keys(c.cold).map(function (k) { return '<label>' + esc(k) + '<input type="number" min="1" max="90" value="' + c.cold[k] + '" data-r138c="' + esc(k) + '"></label>'; }).join('') + '</div>' +
+      '<div class="st6-d" style="margin:10px 0 2px">Cadences</div><div class="r138-cads">' +
+      c.cadences.map(function (x) { return '<div><b>' + esc(x.name) + '</b> <i>' + x.steps.map(function (s) { return 'day ' + s[0] + ' ' + s[1]; }).join(' · ') + '</i></div>'; }).join('') + '</div>';
+  }
+  function placeCard() {
+    var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return;
+    var c = D.getElementById('r138Card'); if (c && c.isConnected) return;
+    c = D.createElement('section'); c.id = 'r138Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c);
+  }
+
+  // ---------- events ----------
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r138]'); if (b) {
+      var a = b.getAttribute('data-r138');
+      if (a === 'cadstart') {
+        e.preventDefault(); var cur = window.hubRecord.current(); if (!cur) return;
+        var sel = D.querySelector('[data-r138="cadpick"]'); if (!sel) return;
+        if (runs()[cur.id] && !confirm('Replace the cadence already running on this deal?')) return;
+        var r = startCadence(cur.id, sel.value);
+        if (r) { toast(r.steps.length + ' follow-up tasks created'); paintRecord(true); try { window.hubTasksRefresh && window.hubTasksRefresh(); } catch (x) {} }
+        return;
+      }
+      if (a === 'cadstop') { e.preventDefault(); var c2 = window.hubRecord.current(); if (!c2) return; var n = stopCadence(c2.id); toast(n + ' open step(s) removed'); paintRecord(true); try { window.hubTasksRefresh && window.hubTasksRefresh(); } catch (x) {} return; }
+      if (a === 'cold') { e.preventDefault(); COLDF = !COLDF; paintBar(); paintCards(); return; }
+      if (a === 'segsave') { e.preventDefault(); var nm = prompt('Name this segment'); if (!nm) return; var s = cfg().segments.slice(); s.push({ name: String(nm).slice(0, 24), f: dealFilters() }); setCfg('segments', s); paintBar(); toast('Segment saved'); return; }
+      if (a === 'segdel') { e.preventDefault(); e.stopPropagation(); var s2 = cfg().segments.slice(); s2.splice(+b.getAttribute('data-i'), 1); setCfg('segments', s2); paintBar(); return; }
+      if (a === 'seg') { e.preventDefault(); applyFilters((cfg().segments[+b.getAttribute('data-i')] || {}).f); return; }
+    }
+    var s3 = e.target.closest && e.target.closest('[data-r138s]');
+    if (s3) { e.preventDefault(); setCfg(s3.getAttribute('data-r138s'), s3.getAttribute('data-v') === '1'); var cd = D.getElementById('r138Card'); if (cd) cd.innerHTML = cardHtml(); }
+  });
+  D.addEventListener('change', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-r138c');
+    if (i) { var c = cfg().cold; c[i] = Math.max(1, Math.min(90, +e.target.value || 1)); setCfg('cold', c); paintBar(); }
+  });
+
+  // ---------- keep up with the app's own re-renders ----------
+  var mo = new MutationObserver(function () { placeCard(); paintRecord(false); mountDeals(); });
+  function boot() {
+    if (!D.body) return setTimeout(boot, 500);
+    mo.observe(D.body, { childList: true, subtree: true });
+    placeCard(); mountDeals(); paintRecord(false); watchWon();
+    setInterval(function () { watchWon(); paintRecord(false); mountDeals(); }, 8000);
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 900); }); else setTimeout(boot, 900);
+
+  window.hubR138 = { contactOf: contactOf, isCold: isCold, coldList: coldList, coldDays: coldDays, ago: ago, workingSince: workingSince,
+    startCadence: startCadence, stopCadence: stopCadence, stepState: stepState, runs: runs, cadences: function () { return cfg().cadences; },
+    askWon: askWon, wons: wons, setWon: setWon, cfg: cfg, setCfg: setCfg, addWorking: addWorking, paintBar: paintBar, paintCards: paintCards,
+    paintRecord: paintRecord, card: cardHtml, segments: function () { return cfg().segments; }, applyFilters: applyFilters, dealFilters: dealFilters,
+    coldFilterOn: function () { return COLDF; }, setColdFilter: function (v) { COLDF = !!v; paintBar(); paintCards(); } };
 })();
 </script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
