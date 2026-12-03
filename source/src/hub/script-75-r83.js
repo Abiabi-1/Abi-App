@@ -21,7 +21,7 @@
   function perDay() {   // { 'YYYY-MM-DD': {entries, tasks, calls, whatsapp, tickets, won, done} }
     var out = {}; function at(k) { return out[k] || (out[k] = { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }); }
     var days = (jg('dayEndReport_v6', {}) || {}).days || {};
-    Object.keys(days).forEach(function (k) { var hs = (days[k] && days[k].hours) || {}; Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { var n = ((hs[h] || {})[f] || []).length; if (!n) return; var o = at(k); o.entries += n; if (o[f] != null) o[f] += n; }); }); });
+    Object.keys(days).forEach(function (k) { var hs = (days[k] && days[k].hours) || {}; var TF = {}; try { TF = window.hubTk.firsts(hs); } catch (e2) {} Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { var n = ((hs[h] || {})[f] || []).length; if (f === 'tickets') n = ((hs[h] || {}).tickets || []).filter(function (e, i) { return TF[h + '|' + i]; }).length; if (!n) return; var o = at(k); o.entries += n; if (o[f] != null) o[f] += n; }); }); });
     try { window.hubLib.won().forEach(function (w) { if (w.day) at(String(w.day)).won++; }); } catch (e) {}
     ((jg('followTasks_v1', {}) || {}).tasks || []).forEach(function (t) { if (t && t.done && t.doneAt) at(ymd(new Date(t.doneAt))).done++; });
     return out;

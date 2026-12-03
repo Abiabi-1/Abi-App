@@ -9,7 +9,7 @@
   function inRange(k, a, b) { return k >= a && k <= b; }
   function dayStats(k) {
     var o = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, stages: {}, notes: [] };
-    try { var d = readDays()[k], hs = (d && d.hours) || {}; Object.keys(hs).forEach(function (h) { var x = hs[h] || {}; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { o[f] += (x[f] || []).length; }); (x.tasks || []).forEach(function (t) { if (t && t.stage) o.stages[t.stage] = (o.stages[t.stage] || 0) + 1; if (t && (t.notes || t.deal)) o.notes.push((t.deal || t.number || '') + (t.stage ? ' [' + t.stage + ']' : '') + (t.notes ? ': ' + t.notes : '')); }); }); } catch (e) {}
+    try { var d = readDays()[k], hs = (d && d.hours) || {}; Object.keys(hs).forEach(function (h) { var x = hs[h] || {}; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { o[f] += (x[f] || []).length; }); (x.tasks || []).forEach(function (t) { if (t && t.stage) o.stages[t.stage] = (o.stages[t.stage] || 0) + 1; if (t && (t.notes || t.deal)) o.notes.push((t.deal || t.number || '') + (t.stage ? ' [' + t.stage + ']' : '') + (t.notes ? ': ' + t.notes : '')); }); }); try { o.tickets = window.hubTk.n(hs); } catch (e2) {} } catch (e) {}
     return o;
   }
   function range(a, b) { var s = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, stages: {}, notes: [] }, k = a; while (k <= b) { var x = dayStats(k); ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { s[f] += x[f]; }); Object.keys(x.stages).forEach(function (g) { s.stages[g] = (s.stages[g] || 0) + x.stages[g]; }); x.notes.forEach(function (n) { s.notes.push(k + ' · ' + n); }); k = addDays(k, 1); } return s; }

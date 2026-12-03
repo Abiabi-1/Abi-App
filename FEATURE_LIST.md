@@ -726,3 +726,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R133 – Phone fixes (picker + Deals cards)
 - Touch tap opens only the app picker (no native iPhone one); Deals phone page = fixed card that fits the screen, scroll inside. See FEATURES_V133_PHONE_FIXES.md. Test r133. Not tested on a real iPhone.
+
+## R134 – One ticket over many hours + contact ticks in Quick Add
+- Same ticket in several hours counts once per day (tid / link / text), badges + Continue button, all reports + Dashboard counters. Quick Add (Task): WhatsApp + Email icons with ticks in one line under the stage row; icons light from the note, tick saved as `tk`. See FEATURES_V134_TICKETS_CONTACT.md. Test r134. Not tested on a real iPhone.

@@ -351,3 +351,17 @@ window.addEventListener('DOMContentLoaded', function () {
   if (!storageOK) document.getElementById('hint').textContent = 'This browser is blocking storage, so data cannot be kept or synced. Open the file directly in a normal browser window.';
   updateBadge(); setInterval(updateBadge, 1500);
 });
+
+// Round 134: one ticket worked over several hours counts once per day (same key rule as the Day End page: tid, else HubSpot link, else text)
+window.hubTk = (function () {
+  function key(e) {
+    if (e && typeof e === 'object' && e.tid) return String(e.tid);
+    var l = (e && typeof e === 'object' && e.number) ? String(e.number).toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '') : '';
+    if (l) return 'l:' + l;
+    var t = typeof e === 'string' ? e : (e && typeof e === 'object' ? [e.deal, e.text != null ? e.text : e.notes].filter(Boolean).join(' \u2013 ') : '');
+    return 't:' + String(t).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
+  function firsts(hs) { var seen = {}, f = {}; Object.keys(hs || {}).sort().forEach(function (h) { ((hs[h] || {}).tickets || []).forEach(function (e, i) { var k = key(e); if (!seen[k]) { seen[k] = 1; f[h + '|' + i] = 1; } }); }); return f; }
+  function n(hs) { var c = 0, f = firsts(hs); Object.keys(f).forEach(function () { c++; }); return c; }
+  return { key: key, firsts: firsts, n: n };
+})();

@@ -159,7 +159,7 @@
   document.addEventListener('pointerout', function (e) { if (TCUR && !(e.relatedTarget && TCUR.host.contains(e.relatedTarget))) hideTip(); }, true); document.addEventListener('scroll', hideTip, true); document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { setTimeout(function () { hideTip(); }, 2500); } }, true);
 
   // ========================================================= N27 dashboard arrows + N20 "Your day" + N17 arrange tiles
-  function dayCount(key, sec) { var d = ((jget('dayEndReport_v6', {}).days || {})[key] || {}).hours || {}, n = 0; Object.keys(d).forEach(function (h) { n += ((d[h] || {})[sec] || []).length; }); return n; }
+  function dayCount(key, sec) { var d = ((jget('dayEndReport_v6', {}).days || {})[key] || {}).hours || {}, n = 0; var TF = sec === 'tickets' ? window.hubTk.firsts(d) : null; Object.keys(d).forEach(function (h) { n += sec === 'tickets' ? ((d[h] || {}).tickets || []).filter(function (e, i) { return TF[h + '|' + i]; }).length : ((d[h] || {})[sec] || []).length; }); return n; }
   function stageCount(a, b, rx) { var n = 0; deals().forEach(function (d) { if ((d.entries || []).some(function (e) { var t = e.at || e.ts || 0; return t >= a && t < b && rx.test(e.stage || ''); })) n++; }); return n; }
   function delta(cur, prev, goodUp) { if (prev == null) return ''; var d = cur - prev; if (!d) return '<em class="db-d fl">same as before</em>'; var up = d > 0; return '<em class="db-d ' + ((up === goodUp) ? 'good' : 'bad') + '">' + (up ? '▲ +' : '▼ ') + d + ' vs before</em>'; }
   function decorateDash() {

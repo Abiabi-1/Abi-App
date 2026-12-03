@@ -115,6 +115,7 @@
     if (isTL(selType) && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
     var entry = def.make ? def.make(values) : def.join(values);
     if (!entry) return;
+    try { if (window.__r134Tk) window.__r134Tk(form, selType, entry); } catch (e) {}   // Round 134: WhatsApp / Email sent ticks
     var hk = selHk;
     if (entry && typeof entry === 'object' && !entry.at) entry.at = Date.now();
     ensureHourSlot(hk)[selType].push(entry);

@@ -102,6 +102,9 @@
       if (form.querySelector('.cx-co')) return; var nt = form.querySelector('[data-f="notes"]'); if (!nt) return;
       var r = document.createElement('div'); r.className = 'cx-co'; r.innerHTML = rowHtml();
       var anchor = form.querySelector('.hc-oc') || form.querySelector('.qn-tpl') || form.querySelector('.qn-row') || nt; anchor.insertAdjacentElement('afterend', r);
+      // Round 134: in Quick Add (Task) the WhatsApp / Email icons + their ticks sit in ONE line right under the deal stage row
+      var sr = form.id === 'qaForm' && form.getAttribute('data-section') === 'tasks' ? form.querySelector('.stage-row') : null, pr = r.querySelector('.cx-pairs');
+      if (sr && pr) { var ln = document.createElement('div'); ln.className = 'r134-mk'; ln.appendChild(pr); sr.insertAdjacentElement('afterend', ln); }
     });
   }
   function syncRow(form) {
@@ -109,6 +112,19 @@
     form.querySelectorAll('.cx-c').forEach(function (b) { b.classList.toggle('on', set.indexOf(b.getAttribute('data-rc')) >= 0); });
     form.querySelectorAll('.cx-tk').forEach(function (b) { var ch = b.getAttribute('data-ch'), st = set.indexOf(ch) >= 0 ? 'y' : set.indexOf('n' + ch) >= 0 ? 'n' : ''; b.setAttribute('data-s', st); b.textContent = CXT[st]; b.title = CXL[ch] + ': ' + (st === 'y' ? 'confirmed (tap for \u2717)' : st === 'n' ? 'not possible (tap to clear)' : 'not marked (tap to confirm)'); });
   }
+  // Round 134: the icons light up from what is written in the note (same words the entry list uses); the tick = already sent, saved with the entry
+  function autoMk(form) {
+    var nt = form.querySelector('[data-f="notes"]'); if (!nt || typeof mkAuto !== 'function') return; var tx = nt.value || '';
+    form.querySelectorAll('.cx-pr').forEach(function (pr) { var pi = pr.querySelector('.cx-pi'), m = pi ? mkAuto(tx, pr.getAttribute('data-ch')) : ''; if (pi && (pi.getAttribute('data-m') || '') !== m) pi.setAttribute('data-m', m); });
+  }
+  document.addEventListener('input', function (e) { var f = e.target && e.target.closest && formOf(e.target); if (f) autoMk(f); }, true);
+  window.__r134Tk = function (form, key, entry) {
+    try {
+      var h = form && form.querySelector('[data-f="rcp"]'); if (key !== 'tasks' || !h || !entry || typeof entry !== 'object') return; var set = String(h.value || '').split(','), tk = {};
+      [['wa', 'wa'], ['em', 'em']].forEach(function (c) { if (set.indexOf(c[0]) >= 0) tk[c[1]] = 'y'; else if (set.indexOf('n' + c[0]) >= 0) tk[c[1]] = 'n'; });
+      if (tk.wa || tk.em) entry.tk = Object.assign(entry.tk || {}, tk);
+    } catch (x) {}
+  };
   function setPhrase(nt, ph, on) {
     var v = nt.value || '', rx = new RegExp('(?:^|\\.\\s*)' + ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.?', 'i');
     if (on) { if (!rx.test(v)) nt.value = v ? v.replace(/\s+$/, '') + '. ' + ph : ph; } else nt.value = v.replace(rx, '').replace(/^[.\s]+/, '').trim();
@@ -174,10 +190,11 @@
       (filOn() ? '<span class="cx-sum">' + shown + ' of ' + total + '</span><button type="button" class="cx-ft cx-clr" data-ft="clear" title="Clear the filter" aria-label="Clear the filter">✕</button>' : '');
     var sig = html; if (b._sig !== sig) { b._sig = sig; b.innerHTML = html; }
   }
-  function soon() { if (!T) T = setTimeout(function () { scan(); injectRow(); document.querySelectorAll('[data-section="tasks"], #qaForm').forEach(syncRow); }, 140); }
+  function soon() { if (!T) T = setTimeout(function () { scan(); injectRow(); document.querySelectorAll('[data-section="tasks"], #qaForm').forEach(function (f) { syncRow(f); autoMk(f); }); }, 140); }
   try { var be = document.getElementById('blocks'); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { setInterval(soon, 800); }
   soon();
 
+  (function () { var s2 = document.createElement('style'); s2.textContent = '#qaForm .r134-mk{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin:6px 0 2px;min-width:0}#qaForm .r134-mk .cx-pairs{display:inline-flex;flex-direction:row;gap:16px;align-items:center}#qaForm .r134-mk .cx-pr{display:inline-flex;flex-direction:row;align-items:center;gap:6px}.cx-pi[data-m="g"]{color:var(--green,#4ade80)}.cx-pi[data-m="r"]{color:var(--rose,#fb7185)}'; (document.head || document.documentElement).appendChild(s2); })();
   var st = document.createElement('style');
   st.textContent = '.cx-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 10px;min-width:0}.cx-t{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-right:2px}' +
     '.cx-f,.cx-l,.cx-c{font:inherit;font-size:.68rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.45));background:transparent;color:inherit;cursor:pointer;opacity:.85;max-width:100%}' +

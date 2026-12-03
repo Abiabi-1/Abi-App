@@ -400,6 +400,29 @@ document.addEventListener('change', ev => {
   const sec = t.closest('[data-section]'); if (!sec || !isTL(sec.getAttribute('data-section'))) return;
   if (t.value && PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
+// Round 134: one ticket worked over several hours = one ticket per day. Same ticket = same `tid`, else same HubSpot link, else same text.
+function tkKey(e) {
+  if (e && typeof e === 'object' && e.tid) return String(e.tid);
+  let l = ''; try { l = (e && typeof e === 'object' && e.number) ? String(e.number).toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '') : ''; } catch (x) {}
+  return l ? 'l:' + l : 't:' + entryText('tickets', e).toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+function tkDay(d) {
+  const first = {}, seen = {}, hrs = {};
+  Object.keys((d && d.hours) || {}).sort().forEach(hk => (((d.hours[hk] || {}).tickets) || []).forEach((e, i) => {
+    const k = tkKey(e); (hrs[k] = hrs[k] || []).push(hk); if (!seen[k]) { seen[k] = 1; first[hk + '|' + i] = k; }
+  }));
+  return { first, hrs };
+}
+function tkNote(TD, hk, i, e) {
+  const k = tkKey(e), h = TD.hrs[k] || [];
+  if (TD.first[hk + '|' + i]) return h.length > 1 ? 'Ticket continues at ' + h.slice(1).map(fmt12).join(', ') : '';
+  return 'continued';
+}
+function tkBadge(hk, i, e) {
+  const TD = tkDay(state), n = tkNote(TD, hk, i, e); if (!n) return '';
+  const first = !!TD.first[hk + '|' + i], c = (TD.hrs[tkKey(e)] || []).length;
+  return '<span class="chip purple tk-badge" title="' + escapeHtml(n) + '">' + (first ? '× ' + c + ' hours' : 'continued') + '</span>';
+}
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing && editing.hk === hourKey && editing.sk === def.key);
@@ -413,6 +436,7 @@ function buildSection(hourKey, def) {
       '<span class="entry-num">' + String(i+1).padStart(2,'0') + '</span>' +
       entryHtml(def.key, e, atGet(slot, def.key, i, e)) +
       (def.key === 'tasks' ? markBtns(hourKey, i, e) : '') +
+      (def.key === 'tickets' ? tkBadge(hourKey, i, e) + '<button class="entry-fu" data-tkc data-hk="' + hourKey + '" data-i="' + i + '" title="Same ticket again in the current hour (counts once)">Continue</button>' : '') +
       '<button class="entry-fu" data-fu data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Add a follow-up task">Follow-up</button>' +
       '<button class="entry-edit" data-edit data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Edit">Edit</button>' +
       '<button class="entry-del" data-del data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Delete">✕</button>' +
@@ -526,11 +550,13 @@ function renderBlocks() {
     if (isNow) cls.push('is-now');
     { const mo = slotManual(hk); if (mo === true || (mo !== false && isNow)) { cls.push('open'); if (isNow && mo !== true) autoOpen.add(hk); } }
     if (isFuture) cls.push('is-future');
+    const TKD = tkDay(state);
     const counts = {
       tasks: slot.tasks.length, calls: slot.calls.length, wa: slot.whatsapp.length,
-      tickets: slot.tickets.length, other: slot.other.length,
+      tickets: slot.tickets.filter((e, i) => TKD.first[hk + '|' + i]).length, other: slot.other.length,
     };
-    const totalCount = counts.tasks + counts.calls + counts.wa + counts.tickets + counts.other;
+    const tkCont = slot.tickets.length - counts.tickets;
+    const totalCount = counts.tasks + counts.calls + counts.wa + slot.tickets.length + counts.other;
     return '<div class="' + cls.join(' ') + '" data-hk="' + hk + '" style="animation-delay:' + Math.min(idx * 55, 500) + 'ms">' +
       '<div class="hour-head" data-toggle>' +
         '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">' +
@@ -541,7 +567,7 @@ function renderBlocks() {
           (counts.tasks ? '<span class="chip green">Tasks ' + counts.tasks + '</span>' : '') +
           (counts.calls ? '<span class="chip blue">Calls ' + counts.calls + '</span>' : '') +
           (counts.wa ? '<span class="chip amber">WA ' + counts.wa + '</span>' : '') +
-          (counts.tickets ? '<span class="chip purple">Tickets ' + counts.tickets + '</span>' : '') +
+          ((counts.tickets || tkCont) ? '<span class="chip purple">Tickets ' + counts.tickets + (tkCont ? ' +' + tkCont + ' cont.' : '') + '</span>' : '') +
           (counts.other ? '<span class="chip pink">Other ' + counts.other + '</span>' : '') +
           (!totalCount ? '<span class="chip">empty</span>' : '') +
           '<span class="caret">▾</span>' +
@@ -566,6 +592,21 @@ function renderBlocks() {
   });
   blocks.querySelectorAll('[data-cancel]').forEach(btn => {
     btn.addEventListener('click', () => { clearEditing(); renderBlocks(); });
+  });
+  blocks.querySelectorAll('[data-tkc]').forEach(btn => {
+    btn.addEventListener('click', () => {   // Round 134: same ticket again in the current hour (or the next one on another day)
+      const src = state.hours[btn.dataset.hk].tickets[+btn.dataset.i]; if (src == null) return;
+      const o = typeof src === 'string' ? { text: src } : Object.assign({}, src);
+      ['id', 'at', 'ts', 'wa', 'em', 'tk'].forEach(f => delete o[f]);
+      o.tid = tkKey(src); o.at = Date.now();
+      const hl = generateHours(); let hk = btn.dataset.hk;
+      if (state.date === todayKey()) { const c = pad(new Date().getHours()) + ':00'; if (hl.indexOf(c) >= 0) hk = c; }
+      else { const j = hl.indexOf(hk); if (j >= 0 && hl[j + 1]) hk = hl[j + 1]; }
+      ensureHourSlot(hk).tickets.push(o); lastAddedEntry = { hk, sk: 'tickets' };
+      saveState(); renderBlocks(); renderReport();
+      const b = document.querySelector('.hour-block[data-hk="' + hk + '"]'); if (b) b.classList.add('open');
+      toast('Ticket continued in ' + fmt12(hk) + ' (counts once)');
+    });
   });
   blocks.querySelectorAll('[data-del]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -690,18 +731,20 @@ function addEntry(btn) {
 function clockLines(k) { try { return (window.parent && window.parent.hubHR) ? window.parent.hubHR.dayLines(k) : []; } catch (e) { return []; } }
 function clockCells(k) { try { return (window.parent && window.parent.hubHR) ? window.parent.hubHR.dayCells(k) : ['', '', '', '', '']; } catch (e) { return ['', '', '', '', '']; } }
 function dayBodyLines(d, acc) {
-  const lines = [];
+  const TD = tkDay(d), lines = [];
   let logged = 0;
   generateHours(d).forEach(hk => {
     const slot = slotOf(d, hk);
+    const tkN = slot.tickets.filter((e, i) => TD.first[hk + '|' + i]).length;
     const slotTotal = slot.tasks.length + slot.calls.length + slot.whatsapp.length + slot.tickets.length + slot.other.length;
     if (!slotTotal) return;
     logged++;
     const endMin = timeToMin(hk) + 60;
     lines.push(fmt12(hk) + ' - ' + fmt12(minToTime(endMin)));
     const block = (label, sk) => {
-      lines.push(label + ': ' + slot[sk].length);
-      if (slot[sk].length) slot[sk].forEach((e, i) => lines.push('  • ' + reportEntry(sk, e) + atSuffix(slot, sk, i, e))); else lines.push('  • —');
+      const tk = sk === 'tickets';
+      lines.push(label + ': ' + (tk ? tkN : slot[sk].length) + (tk && slot.tickets.length > tkN ? ' (+' + (slot.tickets.length - tkN) + ' continued)' : ''));
+      if (slot[sk].length) slot[sk].forEach((e, i) => lines.push('  • ' + reportEntry(sk, e) + atSuffix(slot, sk, i, e) + (tk && tkNote(TD, hk, i, e) ? '  (' + tkNote(TD, hk, i, e) + ')' : ''))); else lines.push('  • —');
     };
     block('Tasks Completed', 'tasks');
     block('Support Calls', 'calls');
@@ -712,7 +755,7 @@ function dayBodyLines(d, acc) {
     acc.totals.tasks += slot.tasks.length;
     acc.totals.calls += slot.calls.length;
     acc.totals.wa += slot.whatsapp.length;
-    acc.totals.tickets += slot.tickets.length;
+    acc.totals.tickets += tkN;
     acc.totals.other += slot.other.length;
     slot.tasks.forEach(e => acc.tasks.push(e));
   });
@@ -1182,14 +1225,14 @@ function idKey(s) {
 function actStats(keys) {
   const S = { calls: { n: 0, ids: {} }, whatsapp: { n: 0, ids: {} }, tickets: { n: 0, types: {}, none: 0 }, other: { n: 0 } };
   keys.forEach(k => {
-    const d = days[k]; if (!d) return;
+    const d = days[k]; if (!d) return; const TD = tkDay(d);
     Object.keys(d.hours || {}).forEach(hk => {
       const s = d.hours[hk] || {};
       ['calls', 'whatsapp'].forEach(sk => (s[sk] || []).forEach(e => {
         S[sk].n++; const id = idKey(entryText(sk, e)); if (id) S[sk].ids[id] = (S[sk].ids[id] || 0) + 1;
       }));
-      (s.tickets || []).forEach(e => {
-        S.tickets.n++; const sp = splitTicket(entryText('tickets', e)), t = sp ? ticketKind(sp.type) : '';
+      (s.tickets || []).forEach((e, ti) => {
+        if (!TD.first[hk + '|' + ti]) return; S.tickets.n++; const sp = splitTicket(entryText('tickets', e)), t = sp ? ticketKind(sp.type) : '';
         if (t) S.tickets.types[t] = (S.tickets.types[t] || 0) + 1; else S.tickets.none++;
       });
       S.other.n += (s.other || []).length;
@@ -1416,9 +1459,9 @@ function exportPeriodExcel() {
   if (!keys.length) { toast('No activity in ' + periodTitle() + ' to export'); return; }
   let tasks = [], cnt = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0 }, perMonth = {};
   keys.forEach(k => {
-    tasks = tasks.concat(tasksOfDay(days[k]));
+    tasks = tasks.concat(tasksOfDay(days[k])); const TD = tkDay(days[k]);
     Object.keys(days[k].hours).forEach(hk => SECTION_KEYS.forEach(sk => {
-      const n = (days[k].hours[hk][sk] || []).length; cnt[sk] += n;
+      const n = (days[k].hours[hk][sk] || []).filter((e, i) => sk !== 'tickets' || TD.first[hk + '|' + i]).length; cnt[sk] += n;
       const m = +k.slice(5, 7); perMonth[m] = (perMonth[m] || 0) + n;
     }));
   });

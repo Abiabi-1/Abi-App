@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="5f42c03ba104">
+<meta name="app-build" content="c691d51b5913">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -2135,6 +2135,20 @@ window.addEventListener('DOMContentLoaded', function () {
   if (!storageOK) document.getElementById('hint').textContent = 'This browser is blocking storage, so data cannot be kept or synced. Open the file directly in a normal browser window.';
   updateBadge(); setInterval(updateBadge, 1500);
 });
+
+// Round 134: one ticket worked over several hours counts once per day (same key rule as the Day End page: tid, else HubSpot link, else text)
+window.hubTk = (function () {
+  function key(e) {
+    if (e && typeof e === 'object' && e.tid) return String(e.tid);
+    var l = (e && typeof e === 'object' && e.number) ? String(e.number).toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '') : '';
+    if (l) return 'l:' + l;
+    var t = typeof e === 'string' ? e : (e && typeof e === 'object' ? [e.deal, e.text != null ? e.text : e.notes].filter(Boolean).join(' \u2013 ') : '');
+    return 't:' + String(t).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
+  function firsts(hs) { var seen = {}, f = {}; Object.keys(hs || {}).sort().forEach(function (h) { ((hs[h] || {}).tickets || []).forEach(function (e, i) { var k = key(e); if (!seen[k]) { seen[k] = 1; f[h + '|' + i] = 1; } }); }); return f; }
+  function n(hs) { var c = 0, f = firsts(hs); Object.keys(f).forEach(function () { c++; }); return c; }
+  return { key: key, firsts: firsts, n: n };
+})();
 </script>
 <script>
 // ===== Smart Text: learns the sentences you type and suggests them again =====
@@ -4328,6 +4342,29 @@ document.addEventListener('change', ev =&gt; {
   const sec = t.closest('[data-section]'); if (!sec || !isTL(sec.getAttribute('data-section'))) return;
   if (t.value &amp;&amp; PV()) { const u = PV().cleanLink(t.value); if (u !== t.value) { t.value = u; toast(u ? 'Link cleaned' : 'Only a HubSpot link is kept here – phone numbers aren’t stored'); } }
 }, true);
+// Round 134: one ticket worked over several hours = one ticket per day. Same ticket = same `tid`, else same HubSpot link, else same text.
+function tkKey(e) {
+  if (e &amp;&amp; typeof e === 'object' &amp;&amp; e.tid) return String(e.tid);
+  let l = ''; try { l = (e &amp;&amp; typeof e === 'object' &amp;&amp; e.number) ? String(e.number).toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '') : ''; } catch (x) {}
+  return l ? 'l:' + l : 't:' + entryText('tickets', e).toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+function tkDay(d) {
+  const first = {}, seen = {}, hrs = {};
+  Object.keys((d &amp;&amp; d.hours) || {}).sort().forEach(hk =&gt; (((d.hours[hk] || {}).tickets) || []).forEach((e, i) =&gt; {
+    const k = tkKey(e); (hrs[k] = hrs[k] || []).push(hk); if (!seen[k]) { seen[k] = 1; first[hk + '|' + i] = k; }
+  }));
+  return { first, hrs };
+}
+function tkNote(TD, hk, i, e) {
+  const k = tkKey(e), h = TD.hrs[k] || [];
+  if (TD.first[hk + '|' + i]) return h.length &gt; 1 ? 'Ticket continues at ' + h.slice(1).map(fmt12).join(', ') : '';
+  return 'continued';
+}
+function tkBadge(hk, i, e) {
+  const TD = tkDay(state), n = tkNote(TD, hk, i, e); if (!n) return '';
+  const first = !!TD.first[hk + '|' + i], c = (TD.hrs[tkKey(e)] || []).length;
+  return '&lt;span class=&quot;chip purple tk-badge&quot; title=&quot;' + escapeHtml(n) + '&quot;&gt;' + (first ? '× ' + c + ' hours' : 'continued') + '&lt;/span&gt;';
+}
 function buildSection(hourKey, def) {
   const slot = ensureHourSlot(hourKey);
   const editingHere = !!(editing &amp;&amp; editing.hk === hourKey &amp;&amp; editing.sk === def.key);
@@ -4341,6 +4378,7 @@ function buildSection(hourKey, def) {
       '&lt;span class=&quot;entry-num&quot;&gt;' + String(i+1).padStart(2,'0') + '&lt;/span&gt;' +
       entryHtml(def.key, e, atGet(slot, def.key, i, e)) +
       (def.key === 'tasks' ? markBtns(hourKey, i, e) : '') +
+      (def.key === 'tickets' ? tkBadge(hourKey, i, e) + '&lt;button class=&quot;entry-fu&quot; data-tkc data-hk=&quot;' + hourKey + '&quot; data-i=&quot;' + i + '&quot; title=&quot;Same ticket again in the current hour (counts once)&quot;&gt;Continue&lt;/button&gt;' : '') +
       '&lt;button class=&quot;entry-fu&quot; data-fu data-hk=&quot;' + hourKey + '&quot; data-sk=&quot;' + def.key + '&quot; data-i=&quot;' + i + '&quot; title=&quot;Add a follow-up task&quot;&gt;Follow-up&lt;/button&gt;' +
       '&lt;button class=&quot;entry-edit&quot; data-edit data-hk=&quot;' + hourKey + '&quot; data-sk=&quot;' + def.key + '&quot; data-i=&quot;' + i + '&quot; title=&quot;Edit&quot;&gt;Edit&lt;/button&gt;' +
       '&lt;button class=&quot;entry-del&quot; data-del data-hk=&quot;' + hourKey + '&quot; data-sk=&quot;' + def.key + '&quot; data-i=&quot;' + i + '&quot; title=&quot;Delete&quot;&gt;✕&lt;/button&gt;' +
@@ -4454,11 +4492,13 @@ function renderBlocks() {
     if (isNow) cls.push('is-now');
     { const mo = slotManual(hk); if (mo === true || (mo !== false &amp;&amp; isNow)) { cls.push('open'); if (isNow &amp;&amp; mo !== true) autoOpen.add(hk); } }
     if (isFuture) cls.push('is-future');
+    const TKD = tkDay(state);
     const counts = {
       tasks: slot.tasks.length, calls: slot.calls.length, wa: slot.whatsapp.length,
-      tickets: slot.tickets.length, other: slot.other.length,
+      tickets: slot.tickets.filter((e, i) =&gt; TKD.first[hk + '|' + i]).length, other: slot.other.length,
     };
-    const totalCount = counts.tasks + counts.calls + counts.wa + counts.tickets + counts.other;
+    const tkCont = slot.tickets.length - counts.tickets;
+    const totalCount = counts.tasks + counts.calls + counts.wa + slot.tickets.length + counts.other;
     return '&lt;div class=&quot;' + cls.join(' ') + '&quot; data-hk=&quot;' + hk + '&quot; style=&quot;animation-delay:' + Math.min(idx * 55, 500) + 'ms&quot;&gt;' +
       '&lt;div class=&quot;hour-head&quot; data-toggle&gt;' +
         '&lt;div style=&quot;display:flex; align-items:center; gap:10px; flex-wrap:wrap&quot;&gt;' +
@@ -4469,7 +4509,7 @@ function renderBlocks() {
           (counts.tasks ? '&lt;span class=&quot;chip green&quot;&gt;Tasks ' + counts.tasks + '&lt;/span&gt;' : '') +
           (counts.calls ? '&lt;span class=&quot;chip blue&quot;&gt;Calls ' + counts.calls + '&lt;/span&gt;' : '') +
           (counts.wa ? '&lt;span class=&quot;chip amber&quot;&gt;WA ' + counts.wa + '&lt;/span&gt;' : '') +
-          (counts.tickets ? '&lt;span class=&quot;chip purple&quot;&gt;Tickets ' + counts.tickets + '&lt;/span&gt;' : '') +
+          ((counts.tickets || tkCont) ? '&lt;span class=&quot;chip purple&quot;&gt;Tickets ' + counts.tickets + (tkCont ? ' +' + tkCont + ' cont.' : '') + '&lt;/span&gt;' : '') +
           (counts.other ? '&lt;span class=&quot;chip pink&quot;&gt;Other ' + counts.other + '&lt;/span&gt;' : '') +
           (!totalCount ? '&lt;span class=&quot;chip&quot;&gt;empty&lt;/span&gt;' : '') +
           '&lt;span class=&quot;caret&quot;&gt;▾&lt;/span&gt;' +
@@ -4494,6 +4534,21 @@ function renderBlocks() {
   });
   blocks.querySelectorAll('[data-cancel]').forEach(btn =&gt; {
     btn.addEventListener('click', () =&gt; { clearEditing(); renderBlocks(); });
+  });
+  blocks.querySelectorAll('[data-tkc]').forEach(btn =&gt; {
+    btn.addEventListener('click', () =&gt; {   // Round 134: same ticket again in the current hour (or the next one on another day)
+      const src = state.hours[btn.dataset.hk].tickets[+btn.dataset.i]; if (src == null) return;
+      const o = typeof src === 'string' ? { text: src } : Object.assign({}, src);
+      ['id', 'at', 'ts', 'wa', 'em', 'tk'].forEach(f =&gt; delete o[f]);
+      o.tid = tkKey(src); o.at = Date.now();
+      const hl = generateHours(); let hk = btn.dataset.hk;
+      if (state.date === todayKey()) { const c = pad(new Date().getHours()) + ':00'; if (hl.indexOf(c) &gt;= 0) hk = c; }
+      else { const j = hl.indexOf(hk); if (j &gt;= 0 &amp;&amp; hl[j + 1]) hk = hl[j + 1]; }
+      ensureHourSlot(hk).tickets.push(o); lastAddedEntry = { hk, sk: 'tickets' };
+      saveState(); renderBlocks(); renderReport();
+      const b = document.querySelector('.hour-block[data-hk=&quot;' + hk + '&quot;]'); if (b) b.classList.add('open');
+      toast('Ticket continued in ' + fmt12(hk) + ' (counts once)');
+    });
   });
   blocks.querySelectorAll('[data-del]').forEach(btn =&gt; {
     btn.addEventListener('click', () =&gt; {
@@ -4618,18 +4673,20 @@ function addEntry(btn) {
 function clockLines(k) { try { return (window.parent &amp;&amp; window.parent.hubHR) ? window.parent.hubHR.dayLines(k) : []; } catch (e) { return []; } }
 function clockCells(k) { try { return (window.parent &amp;&amp; window.parent.hubHR) ? window.parent.hubHR.dayCells(k) : ['', '', '', '', '']; } catch (e) { return ['', '', '', '', '']; } }
 function dayBodyLines(d, acc) {
-  const lines = [];
+  const TD = tkDay(d), lines = [];
   let logged = 0;
   generateHours(d).forEach(hk =&gt; {
     const slot = slotOf(d, hk);
+    const tkN = slot.tickets.filter((e, i) =&gt; TD.first[hk + '|' + i]).length;
     const slotTotal = slot.tasks.length + slot.calls.length + slot.whatsapp.length + slot.tickets.length + slot.other.length;
     if (!slotTotal) return;
     logged++;
     const endMin = timeToMin(hk) + 60;
     lines.push(fmt12(hk) + ' - ' + fmt12(minToTime(endMin)));
     const block = (label, sk) =&gt; {
-      lines.push(label + ': ' + slot[sk].length);
-      if (slot[sk].length) slot[sk].forEach((e, i) =&gt; lines.push('  • ' + reportEntry(sk, e) + atSuffix(slot, sk, i, e))); else lines.push('  • —');
+      const tk = sk === 'tickets';
+      lines.push(label + ': ' + (tk ? tkN : slot[sk].length) + (tk &amp;&amp; slot.tickets.length &gt; tkN ? ' (+' + (slot.tickets.length - tkN) + ' continued)' : ''));
+      if (slot[sk].length) slot[sk].forEach((e, i) =&gt; lines.push('  • ' + reportEntry(sk, e) + atSuffix(slot, sk, i, e) + (tk &amp;&amp; tkNote(TD, hk, i, e) ? '  (' + tkNote(TD, hk, i, e) + ')' : ''))); else lines.push('  • —');
     };
     block('Tasks Completed', 'tasks');
     block('Support Calls', 'calls');
@@ -4640,7 +4697,7 @@ function dayBodyLines(d, acc) {
     acc.totals.tasks += slot.tasks.length;
     acc.totals.calls += slot.calls.length;
     acc.totals.wa += slot.whatsapp.length;
-    acc.totals.tickets += slot.tickets.length;
+    acc.totals.tickets += tkN;
     acc.totals.other += slot.other.length;
     slot.tasks.forEach(e =&gt; acc.tasks.push(e));
   });
@@ -5110,14 +5167,14 @@ function idKey(s) {
 function actStats(keys) {
   const S = { calls: { n: 0, ids: {} }, whatsapp: { n: 0, ids: {} }, tickets: { n: 0, types: {}, none: 0 }, other: { n: 0 } };
   keys.forEach(k =&gt; {
-    const d = days[k]; if (!d) return;
+    const d = days[k]; if (!d) return; const TD = tkDay(d);
     Object.keys(d.hours || {}).forEach(hk =&gt; {
       const s = d.hours[hk] || {};
       ['calls', 'whatsapp'].forEach(sk =&gt; (s[sk] || []).forEach(e =&gt; {
         S[sk].n++; const id = idKey(entryText(sk, e)); if (id) S[sk].ids[id] = (S[sk].ids[id] || 0) + 1;
       }));
-      (s.tickets || []).forEach(e =&gt; {
-        S.tickets.n++; const sp = splitTicket(entryText('tickets', e)), t = sp ? ticketKind(sp.type) : '';
+      (s.tickets || []).forEach((e, ti) =&gt; {
+        if (!TD.first[hk + '|' + ti]) return; S.tickets.n++; const sp = splitTicket(entryText('tickets', e)), t = sp ? ticketKind(sp.type) : '';
         if (t) S.tickets.types[t] = (S.tickets.types[t] || 0) + 1; else S.tickets.none++;
       });
       S.other.n += (s.other || []).length;
@@ -5344,9 +5401,9 @@ function exportPeriodExcel() {
   if (!keys.length) { toast('No activity in ' + periodTitle() + ' to export'); return; }
   let tasks = [], cnt = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0 }, perMonth = {};
   keys.forEach(k =&gt; {
-    tasks = tasks.concat(tasksOfDay(days[k]));
+    tasks = tasks.concat(tasksOfDay(days[k])); const TD = tkDay(days[k]);
     Object.keys(days[k].hours).forEach(hk =&gt; SECTION_KEYS.forEach(sk =&gt; {
-      const n = (days[k].hours[hk][sk] || []).length; cnt[sk] += n;
+      const n = (days[k].hours[hk][sk] || []).filter((e, i) =&gt; sk !== 'tickets' || TD.first[hk + '|' + i]).length; cnt[sk] += n;
       const m = +k.slice(5, 7); perMonth[m] = (perMonth[m] || 0) + n;
     }));
   });
@@ -6114,6 +6171,7 @@ window.__hubRemoveTask = function (ref) {
     if (isTL(selType) &amp;&amp; values.mvr &amp;&amp; isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
     var entry = def.make ? def.make(values) : def.join(values);
     if (!entry) return;
+    try { if (window.__r134Tk) window.__r134Tk(form, selType, entry); } catch (e) {}   // Round 134: WhatsApp / Email sent ticks
     var hk = selHk;
     if (entry &amp;&amp; typeof entry === 'object' &amp;&amp; !entry.at) entry.at = Date.now();
     ensureHourSlot(hk)[selType].push(entry);
@@ -8190,6 +8248,9 @@ function cpIco(l) {
       if (form.querySelector('.cx-co')) return; var nt = form.querySelector('[data-f=&quot;notes&quot;]'); if (!nt) return;
       var r = document.createElement('div'); r.className = 'cx-co'; r.innerHTML = rowHtml();
       var anchor = form.querySelector('.hc-oc') || form.querySelector('.qn-tpl') || form.querySelector('.qn-row') || nt; anchor.insertAdjacentElement('afterend', r);
+      // Round 134: in Quick Add (Task) the WhatsApp / Email icons + their ticks sit in ONE line right under the deal stage row
+      var sr = form.id === 'qaForm' &amp;&amp; form.getAttribute('data-section') === 'tasks' ? form.querySelector('.stage-row') : null, pr = r.querySelector('.cx-pairs');
+      if (sr &amp;&amp; pr) { var ln = document.createElement('div'); ln.className = 'r134-mk'; ln.appendChild(pr); sr.insertAdjacentElement('afterend', ln); }
     });
   }
   function syncRow(form) {
@@ -8197,6 +8258,19 @@ function cpIco(l) {
     form.querySelectorAll('.cx-c').forEach(function (b) { b.classList.toggle('on', set.indexOf(b.getAttribute('data-rc')) &gt;= 0); });
     form.querySelectorAll('.cx-tk').forEach(function (b) { var ch = b.getAttribute('data-ch'), st = set.indexOf(ch) &gt;= 0 ? 'y' : set.indexOf('n' + ch) &gt;= 0 ? 'n' : ''; b.setAttribute('data-s', st); b.textContent = CXT[st]; b.title = CXL[ch] + ': ' + (st === 'y' ? 'confirmed (tap for \u2717)' : st === 'n' ? 'not possible (tap to clear)' : 'not marked (tap to confirm)'); });
   }
+  // Round 134: the icons light up from what is written in the note (same words the entry list uses); the tick = already sent, saved with the entry
+  function autoMk(form) {
+    var nt = form.querySelector('[data-f=&quot;notes&quot;]'); if (!nt || typeof mkAuto !== 'function') return; var tx = nt.value || '';
+    form.querySelectorAll('.cx-pr').forEach(function (pr) { var pi = pr.querySelector('.cx-pi'), m = pi ? mkAuto(tx, pr.getAttribute('data-ch')) : ''; if (pi &amp;&amp; (pi.getAttribute('data-m') || '') !== m) pi.setAttribute('data-m', m); });
+  }
+  document.addEventListener('input', function (e) { var f = e.target &amp;&amp; e.target.closest &amp;&amp; formOf(e.target); if (f) autoMk(f); }, true);
+  window.__r134Tk = function (form, key, entry) {
+    try {
+      var h = form &amp;&amp; form.querySelector('[data-f=&quot;rcp&quot;]'); if (key !== 'tasks' || !h || !entry || typeof entry !== 'object') return; var set = String(h.value || '').split(','), tk = {};
+      [['wa', 'wa'], ['em', 'em']].forEach(function (c) { if (set.indexOf(c[0]) &gt;= 0) tk[c[1]] = 'y'; else if (set.indexOf('n' + c[0]) &gt;= 0) tk[c[1]] = 'n'; });
+      if (tk.wa || tk.em) entry.tk = Object.assign(entry.tk || {}, tk);
+    } catch (x) {}
+  };
   function setPhrase(nt, ph, on) {
     var v = nt.value || '', rx = new RegExp('(?:^|\\.\\s*)' + ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&amp;') + '\\.?', 'i');
     if (on) { if (!rx.test(v)) nt.value = v ? v.replace(/\s+$/, '') + '. ' + ph : ph; } else nt.value = v.replace(rx, '').replace(/^[.\s]+/, '').trim();
@@ -8262,10 +8336,11 @@ function cpIco(l) {
       (filOn() ? '&lt;span class=&quot;cx-sum&quot;&gt;' + shown + ' of ' + total + '&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;cx-ft cx-clr&quot; data-ft=&quot;clear&quot; title=&quot;Clear the filter&quot; aria-label=&quot;Clear the filter&quot;&gt;✕&lt;/button&gt;' : '');
     var sig = html; if (b._sig !== sig) { b._sig = sig; b.innerHTML = html; }
   }
-  function soon() { if (!T) T = setTimeout(function () { scan(); injectRow(); document.querySelectorAll('[data-section=&quot;tasks&quot;], #qaForm').forEach(syncRow); }, 140); }
+  function soon() { if (!T) T = setTimeout(function () { scan(); injectRow(); document.querySelectorAll('[data-section=&quot;tasks&quot;], #qaForm').forEach(function (f) { syncRow(f); autoMk(f); }); }, 140); }
   try { var be = document.getElementById('blocks'); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { setInterval(soon, 800); }
   soon();
 
+  (function () { var s2 = document.createElement('style'); s2.textContent = '#qaForm .r134-mk{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin:6px 0 2px;min-width:0}#qaForm .r134-mk .cx-pairs{display:inline-flex;flex-direction:row;gap:16px;align-items:center}#qaForm .r134-mk .cx-pr{display:inline-flex;flex-direction:row;align-items:center;gap:6px}.cx-pi[data-m=&quot;g&quot;]{color:var(--green,#4ade80)}.cx-pi[data-m=&quot;r&quot;]{color:var(--rose,#fb7185)}'; (document.head || document.documentElement).appendChild(s2); })();
   var st = document.createElement('style');
   st.textContent = '.cx-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 10px;min-width:0}.cx-t{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-right:2px}' +
     '.cx-f,.cx-l,.cx-c{font:inherit;font-size:.68rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.45));background:transparent;color:inherit;cursor:pointer;opacity:.85;max-width:100%}' +
@@ -15841,7 +15916,7 @@ function installScrollNav(win, doc, getScroller) {
   function inRange(k, a, b) { return k >= a && k <= b; }
   function dayStats(k) {
     var o = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, stages: {}, notes: [] };
-    try { var d = readDays()[k], hs = (d && d.hours) || {}; Object.keys(hs).forEach(function (h) { var x = hs[h] || {}; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { o[f] += (x[f] || []).length; }); (x.tasks || []).forEach(function (t) { if (t && t.stage) o.stages[t.stage] = (o.stages[t.stage] || 0) + 1; if (t && (t.notes || t.deal)) o.notes.push((t.deal || t.number || '') + (t.stage ? ' [' + t.stage + ']' : '') + (t.notes ? ': ' + t.notes : '')); }); }); } catch (e) {}
+    try { var d = readDays()[k], hs = (d && d.hours) || {}; Object.keys(hs).forEach(function (h) { var x = hs[h] || {}; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { o[f] += (x[f] || []).length; }); (x.tasks || []).forEach(function (t) { if (t && t.stage) o.stages[t.stage] = (o.stages[t.stage] || 0) + 1; if (t && (t.notes || t.deal)) o.notes.push((t.deal || t.number || '') + (t.stage ? ' [' + t.stage + ']' : '') + (t.notes ? ': ' + t.notes : '')); }); }); try { o.tickets = window.hubTk.n(hs); } catch (e2) {} } catch (e) {}
     return o;
   }
   function range(a, b) { var s = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, stages: {}, notes: [] }, k = a; while (k <= b) { var x = dayStats(k); ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { s[f] += x[f]; }); Object.keys(x.stages).forEach(function (g) { s.stages[g] = (s.stages[g] || 0) + x.stages[g]; }); x.notes.forEach(function (n) { s.notes.push(k + ' · ' + n); }); k = addDays(k, 1); } return s; }
@@ -22145,7 +22220,7 @@ function cpIco(l) {
   document.addEventListener('pointerout', function (e) { if (TCUR && !(e.relatedTarget && TCUR.host.contains(e.relatedTarget))) hideTip(); }, true); document.addEventListener('scroll', hideTip, true); document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { setTimeout(function () { hideTip(); }, 2500); } }, true);
 
   // ========================================================= N27 dashboard arrows + N20 "Your day" + N17 arrange tiles
-  function dayCount(key, sec) { var d = ((jget('dayEndReport_v6', {}).days || {})[key] || {}).hours || {}, n = 0; Object.keys(d).forEach(function (h) { n += ((d[h] || {})[sec] || []).length; }); return n; }
+  function dayCount(key, sec) { var d = ((jget('dayEndReport_v6', {}).days || {})[key] || {}).hours || {}, n = 0; var TF = sec === 'tickets' ? window.hubTk.firsts(d) : null; Object.keys(d).forEach(function (h) { n += sec === 'tickets' ? ((d[h] || {}).tickets || []).filter(function (e, i) { return TF[h + '|' + i]; }).length : ((d[h] || {})[sec] || []).length; }); return n; }
   function stageCount(a, b, rx) { var n = 0; deals().forEach(function (d) { if ((d.entries || []).some(function (e) { var t = e.at || e.ts || 0; return t >= a && t < b && rx.test(e.stage || ''); })) n++; }); return n; }
   function delta(cur, prev, goodUp) { if (prev == null) return ''; var d = cur - prev; if (!d) return '<em class="db-d fl">same as before</em>'; var up = d > 0; return '<em class="db-d ' + ((up === goodUp) ? 'good' : 'bad') + '">' + (up ? '▲ +' : '▼ ') + d + ' vs before</em>'; }
   function decorateDash() {
@@ -24831,7 +24906,7 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
   function perDay() {   // { 'YYYY-MM-DD': {entries, tasks, calls, whatsapp, tickets, won, done} }
     var out = {}; function at(k) { return out[k] || (out[k] = { entries: 0, tasks: 0, calls: 0, whatsapp: 0, tickets: 0, won: 0, done: 0 }); }
     var days = (jg('dayEndReport_v6', {}) || {}).days || {};
-    Object.keys(days).forEach(function (k) { var hs = (days[k] && days[k].hours) || {}; Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { var n = ((hs[h] || {})[f] || []).length; if (!n) return; var o = at(k); o.entries += n; if (o[f] != null) o[f] += n; }); }); });
+    Object.keys(days).forEach(function (k) { var hs = (days[k] && days[k].hours) || {}; var TF = {}; try { TF = window.hubTk.firsts(hs); } catch (e2) {} Object.keys(hs).forEach(function (h) { ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (f) { var n = ((hs[h] || {})[f] || []).length; if (f === 'tickets') n = ((hs[h] || {}).tickets || []).filter(function (e, i) { return TF[h + '|' + i]; }).length; if (!n) return; var o = at(k); o.entries += n; if (o[f] != null) o[f] += n; }); }); });
     try { window.hubLib.won().forEach(function (w) { if (w.day) at(String(w.day)).won++; }); } catch (e) {}
     ((jg('followTasks_v1', {}) || {}).tasks || []).forEach(function (t) { if (t && t.done && t.doneAt) at(ymd(new Date(t.doneAt))).done++; });
     return out;
