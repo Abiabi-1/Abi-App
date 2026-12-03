@@ -271,7 +271,11 @@
         return true;
       }
     }
-    return !!document.querySelector('.cm-ov,.fu-ov,.st-ov,.ld-ov,.tc-ov');
+    // Round 137: a leftover overlay that is hidden (or left behind by a section you switched away from)
+    // used to count as "a pop-up is open" for the rest of the session and held every update back.
+    var ovs = document.querySelectorAll('.cm-ov,.fu-ov,.st-ov,.ld-ov,.tc-ov');
+    for (var o = 0; o < ovs.length; o++) { var ov = ovs[o]; if (ov.offsetParent || ov.getClientRects().length) return true; }
+    return false;
   }
   function banner(on) {
     var b = $('cloudBanner');
@@ -288,13 +292,15 @@
     m = document.createElement('div'); m.id = 'cloudMenu'; m.className = 'cl-menu';
     m.innerHTML = '<div class="cl-who">' + (S ? 'Signed in as<br><b>' + esc(S.user && S.user.email) + '</b>' : 'Not signed in') + '</div>' +
       '<div class="cl-small">' + esc(ST.status === 'synced' ? 'All changes are in the cloud.' : ST.status === 'offline' ? 'Offline. Changes are saved on this device.' : ST.detail || LABEL[ST.status] || '') + '</div>' +
+      (S && ST.why ? '<div class="cl-small">Waiting because: ' + esc(ST.why) + '.</div><button type="button" data-c="apply">Apply now</button>' : '') +
       (S ? '<button type="button" data-c="sync">Sync now</button><button type="button" data-c="dev">Devices &amp; settings</button>' : '<button type="button" data-c="login">Sign in</button>') +
       (n ? '<button type="button" data-c="conf">Download conflict log (' + n + ')</button>' : '') +
       (S ? '<button type="button" data-c="out">Sign out</button>' : '');
     document.body.appendChild(m);
     m.addEventListener('click', function (e) {
       var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; m.remove();
-      if (c === 'sync') { setStatus('syncing'); cycle(true).then(function () { toast(ST.status === 'synced' ? 'Synced' : LABEL[ST.status]); }); }
+      if (c === 'sync') { setStatus('syncing'); ST.syncSince = Date.now(); ST.nudged = 0; (ST.ws ? cycle(true) : start()).then(function () { toast(ST.status === 'synced' ? 'Synced' : LABEL[ST.status]); }); }   // Round 137: with no workspace yet, cycle() returns at once and nothing happens — reconnect instead
+      else if (c === 'apply') { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; cycle(true); }
       else if (c === 'dev') { if (window.hubSettings) window.hubSettings.open('sync'); }
       else if (c === 'login') showLogin('');
       else if (c === 'out') signOut();
@@ -801,6 +807,17 @@
     try { await http('/auth/v1/logout?scope=others', { method: 'POST' }); } catch (e) {}
   }
   function dvRename(n) { n = String(n || '').trim().slice(0, 40); if (n) lset('hub_device_name', n); else ldel('hub_device_name'); return dvBeat(); }
+  // Round 137: the pill must never sit on "Syncing…" for ever. After 90s it is forced to try again,
+  // after another 90s it is called a problem. Reaching synced / pending / offline resets the clock.
+  function watchdog() {
+    var now = Date.now();
+    if (ST.status !== 'syncing') { ST.syncSince = 0; ST.nudged = 0; return; }
+    if (!ST.syncSince) { ST.syncSince = now; return; }
+    var age = now - ST.syncSince;
+    if (age > 90000 && !ST.nudged) { ST.nudged = 1; ST.busy = false; try { (ST.hist = ST.hist || []).push([now % 1e6, 'watchdog', 'forced retry', '']); } catch (e) {} if (ST.ws) cycle(true); else start(); return; }
+    if (age > 180000) { ST.nudged = 0; ST.syncSince = 0; setStatus('error', 'Sync did not finish — tap the pill and choose Sync now'); }
+  }
+  setInterval(watchdog, 15000);
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
@@ -827,7 +844,9 @@
       await connect();
     } catch (e) {
       if (e.offline) { setStatus('offline'); return; }
-      if (e.status === 401 || !S) return;
+      // Round 137: this used to return with no status change, so the pill stayed on "Syncing…" for ever,
+      // the loops never started and nothing synced at all. Always say what happened.
+      if (e.status === 401 || !S) { setStatus('signedout', 'Your sign-in has expired — tap to sign in again'); return; }
       setStatus('error', e.message); toast('Could not connect to the cloud: ' + e.message);
     }
   }

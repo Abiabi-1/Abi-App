@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="3b98f8cf140f">
+<meta name="app-build" content="100fd2ff9a7f">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -29477,6 +29477,14 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
   .r136-tabs{padding-bottom:6px}
   .r136-pre button{flex:1 1 44%}
 }
+
+/* ---------- Round 137: extra bulk buttons and the pick sheet ---------- */
+.r137-bk{display:contents}
+#tkBulk .r137-bk button{font:inherit}
+.r137-opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.r137-opts button{background:var(--chip-bg,#1a1a19);color:var(--text,#e8e6df);border:1px solid var(--border,#2b2b29);border-radius:6px;padding:10px 12px;font:500 14px/1 inherit;cursor:pointer;text-align:left}
+.r137-opts button:hover{border-color:var(--accent,#d34500)}
+#r137Pick .r136-sheet h4{font-size:16px;line-height:24px;font-weight:600;margin:0}
 </style>
 <script id="hubR136js">// ===== Round 136: Tasks like HubSpot — queue mode, task type, real tabs with counts, relative due dates,
 // saved views, outcome on complete, board view, extra bulk actions, reminder offsets, record panel, export.
@@ -29880,6 +29888,170 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
     presets: presets, addWorking: addWorking, typeOf: typeOf, isOverdue: isOverdue, board: drawBoard, paint: paint, cfg: cfg, setCfg: setCfg, clean: clean };
 })();
 </script>
+<script id="hubR137js">// ===== Round 137 (part B): the three things R136 left — bulk bar additions, reminder offsets,
+// relative presets in the bulk date form, and a Tasks card in Settings. All added on top; nothing changed. =====
+(function () {
+  'use strict';
+  if (window.__r137done) return; window.__r137done = 1;
+  var D = document, CK = 'hub_r137_cfg';
+  var OFFS = [['0', 'At the time'], ['15', '15 minutes before'], ['60', '1 hour before'], ['1440', '1 day before']];
+
+  function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function cfg() { var c = {}; try { c = JSON.parse(lg(CK) || '{}') || {}; } catch (e) {} return { type: c.type || 'todo', off: c.off == null ? '0' : String(c.off), first: c.first || 'table' }; }
+  function setCfg(k, v) { var c = cfg(); c[k] = v; ls(CK, JSON.stringify(c)); }
+  function R136() { return window.hubR136 || null; }
+  function api() { return window.hubTasks && window.hubTasks.all ? window.hubTasks : null; }
+  function tasks() { var a = api(); return a ? a.all() : []; }
+  function save() { var a = api(); if (a) a.save(); }
+  function redraw() { var a = api(); if (a) a.render(); var r = R136(); if (r) r.paint(); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function toast(m) { var d = D.createElement('div'); d.className = 'r136-toast'; d.textContent = m; D.body.appendChild(d); setTimeout(function () { d.remove(); }, 2400); }
+  function offLabel(v) { var x = OFFS.filter(function (o) { return o[0] === String(v); })[0]; return x ? x[1] : 'At the time'; }
+
+  // selection is read from the page, so script-06 keeps full ownership of its own list
+  function picked() {
+    return Array.prototype.map.call(D.querySelectorAll('#tkList .tk-card.bk-picked, #tkList .tk-sel:checked'), function (n) {
+      var c = n.closest ? (n.closest('.tk-card') || n) : n; return c.getAttribute('data-id');
+    }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  }
+  function chosen() { var ids = {}; picked().forEach(function (i) { ids[i] = 1; }); return tasks().filter(function (t) { return ids[t.id]; }); }
+
+  // ---------- B1: four more buttons on the bulk bar ----------
+  function addBulk() {
+    var bar = D.getElementById('tkBulk'); if (!bar || bar.querySelector('[data-r137]')) return;
+    var html = '<button type="button" data-r137="type">Type</button>' +
+      '<button type="button" data-r137="rem">Add a reminder</button>' +
+      '<button type="button" data-r137="nodue">Clear due date</button>' +
+      '<button type="button" data-r137="allover">Select all overdue</button>';
+    var w = D.createElement('span'); w.className = 'r137-bk'; w.innerHTML = html;
+    var clear = bar.querySelector('[data-b="clear"]');
+    if (clear) bar.insertBefore(w, clear); else bar.appendChild(w);
+  }
+  function pickBox(title, opts, onPick) {
+    var ov = D.createElement('div'); ov.className = 'r136-ov'; ov.id = 'r137Pick';
+    ov.innerHTML = '<div class="r136-sheet"><h4>' + esc(title) + '</h4><div class="r137-opts">' +
+      opts.map(function (o) { return '<button type="button" data-r137p="' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') +
+      '</div><button type="button" class="r136-b" data-r137p="__x">Cancel</button></div>';
+    D.body.appendChild(ov);
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r137p]'); if (!b) return;
+      var v = b.getAttribute('data-r137p'); ov.remove(); if (v !== '__x') onPick(v);
+    });
+  }
+  function bulk(a) {
+    var L = chosen();
+    if (a === 'allover') {
+      var r = R136(); if (!r) return;
+      var over = {}; r.tabList('over').forEach(function (t) { over[t.id] = 1; });
+      var n = 0;
+      Array.prototype.forEach.call(D.querySelectorAll('#tkList .tk-card'), function (c) {
+        var id = c.getAttribute('data-id'), box = c.querySelector('.tk-sel');
+        if (over[id] && box && !box.checked) { box.click(); n++; }
+      });
+      return toast(n ? n + ' overdue task(s) selected' : 'No overdue tasks here');
+    }
+    if (!L.length) return toast('Select tasks first');
+    if (a === 'type') return pickBox('Set the type of ' + L.length + ' task(s)',
+      [['todo', '☑ To-do'], ['call', '☎ Call'], ['whatsapp', '💬 WhatsApp'], ['email', '✉ E-mail'], ['ticket', '🎫 Ticket']],
+      function (v) { L.forEach(function (t) { t.type = v; t.edited = true; }); save(); redraw(); toast('Type set on ' + L.length); });
+    if (a === 'rem') return pickBox('Remind for ' + L.length + ' task(s)', OFFS,
+      function (v) { L.forEach(function (t) { if (t.due) { t.remindOff = v; t.remind = typeof t.remind === 'number' ? t.remind : 0; t.edited = true; } }); save(); redraw(); toast('Reminder set: ' + offLabel(v)); });
+    if (a === 'nodue') { L.forEach(function (t) { t.due = ''; t.edited = true; }); save(); redraw(); return toast('Due date cleared on ' + L.length); }
+  }
+
+  // ---------- B2: the reminder offset shown on a task row ----------
+  function markRows() {
+    var box = D.getElementById('tkList'); if (!box) return;
+    var by = {}; tasks().forEach(function (t) { by[t.id] = t; });
+    Array.prototype.forEach.call(box.querySelectorAll('.tk-card'), function (c) {
+      var t = by[c.getAttribute('data-id')]; if (!t || t.remindOff == null || c.querySelector('.r137-ro')) return;
+      var chips = c.querySelector('.tk-chips'); if (!chips) return;
+      var s = D.createElement('span'); s.className = 'tk-chip au r137-ro'; s.textContent = '🔔 ' + offLabel(t.remindOff);
+      chips.appendChild(s);
+    });
+  }
+
+  // ---------- B3: presets in the bulk date form + a reminder row in New / Edit ----------
+  function enhanceForm(m) {
+    if (!m || m.__r137) return; m.__r137 = 1;
+    var date = m.querySelector('input[type="date"]');
+    if (date && !m.querySelector('.r136-pre') && R136()) {
+      var w = D.createElement('div'); w.className = 'r136-pre';
+      w.innerHTML = R136().presets().map(function (p) {
+        return '<button type="button" data-r136mdue="' + esc(p[0]) + '"><b>' + esc(p[1]) + '</b></button>';
+      }).join('');
+      date.parentNode.insertBefore(w, date);
+    }
+    if (date && !m.querySelector('[data-r137="foff"]')) {
+      var l = D.createElement('label'); l.className = 'r136-mt';
+      l.innerHTML = 'Remind me <select data-r137="foff">' + OFFS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cfg().off ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+      date.parentNode.appendChild(l);
+    }
+  }
+
+  // ---------- Settings card ----------
+  function cardHtml() {
+    var c = cfg();
+    return '<h5>Tasks</h5><p class="st6-d">What a new task starts with, and which view opens first.</p>' +
+      '<div class="st6-d" style="margin:8px 0 2px">Outcome chips when you complete a task</div><div class="r101-days">' +
+      '<button type="button" data-r137s="outcome" data-v="1" class="' + (R136() && R136().cfg().outcome ? 'on' : '') + '">On</button>' +
+      '<button type="button" data-r137s="outcome" data-v="0" class="' + (R136() && R136().cfg().outcome ? '' : 'on') + '">Off</button></div>' +
+      '<div class="st6-d" style="margin:8px 0 2px">New tasks start as</div><div class="r101-days">' +
+      [['todo', 'To-do'], ['call', 'Call'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'], ['ticket', 'Ticket']].map(function (x) {
+        return '<button type="button" data-r137s="type" data-v="' + x[0] + '" class="' + (c.type === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="st6-d" style="margin:8px 0 2px">Reminder offered by default</div><div class="r101-days">' +
+      OFFS.map(function (o) { return '<button type="button" data-r137s="off" data-v="' + o[0] + '" class="' + (c.off === o[0] ? 'on' : '') + '">' + o[1].replace(' before', '') + '</button>'; }).join('') + '</div>' +
+      '<div class="st6-d" style="margin:8px 0 2px">Tasks opens as</div><div class="r101-days">' +
+      '<button type="button" data-r137s="first" data-v="table" class="' + (c.first === 'table' ? 'on' : '') + '">Table</button>' +
+      '<button type="button" data-r137s="first" data-v="board" class="' + (c.first === 'board' ? 'on' : '') + '">Board</button></div>';
+  }
+  function placeCard() {
+    var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return;
+    var c = D.getElementById('r137Card'); if (c && c.isConnected) return;
+    c = D.createElement('section'); c.id = 'r137Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c);
+  }
+
+  // ---------- events ----------
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-r137]');
+    if (b && !/^(foff)$/.test(b.getAttribute('data-r137'))) { e.preventDefault(); return bulk(b.getAttribute('data-r137')); }
+    var s = e.target.closest && e.target.closest('[data-r137s]');
+    if (s) {
+      e.preventDefault(); var k = s.getAttribute('data-r137s'), v = s.getAttribute('data-v');
+      if (k === 'outcome') { if (R136()) R136().setCfg('outcome', v === '1'); }
+      else setCfg(k, v);
+      var card = D.getElementById('r137Card'); if (card) card.innerHTML = cardHtml();
+      if (k === 'first' && R136()) { R136().setCfg('board', v === 'board'); R136().paint(); }
+    }
+  });
+  // a new task picks up the default type, and the chosen reminder offset is kept
+  D.addEventListener('change', function (e) {
+    var sel = e.target; if (!sel.getAttribute) return;
+    if (sel.getAttribute('data-r137') === 'foff') { var f = sel.closest('.tk-modal, .fu-ov, form, div'); if (f) f.__r137off = sel.value; }
+  });
+  function stampNew() {
+    var c = cfg(), changed = false;
+    tasks().forEach(function (t) { if (t.type == null) { t.type = c.type; changed = true; } });
+    if (changed) save();
+  }
+
+  var mo = new MutationObserver(function () {
+    addBulk(); markRows(); placeCard();
+    var m = D.querySelector('.tk-modal, .fu-ov'); if (m) enhanceForm(m);
+  });
+  function boot() {
+    if (!D.body) return setTimeout(boot, 400);
+    mo.observe(D.body, { childList: true, subtree: true });
+    addBulk(); markRows(); placeCard();
+    if (cfg().first === 'board' && R136()) { R136().setCfg('board', true); }
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 600); }); else setTimeout(boot, 600);
+
+  window.hubR137 = { cfg: cfg, setCfg: setCfg, bulk: bulk, picked: picked, offLabel: offLabel, offs: OFFS, card: cardHtml, stampNew: stampNew, addBulk: addBulk, markRows: markRows };
+})();
+</script>
 <script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
@@ -30226,7 +30398,11 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
         return true;
       }
     }
-    return !!document.querySelector('.cm-ov,.fu-ov,.st-ov,.ld-ov,.tc-ov');
+    // Round 137: a leftover overlay that is hidden (or left behind by a section you switched away from)
+    // used to count as "a pop-up is open" for the rest of the session and held every update back.
+    var ovs = document.querySelectorAll('.cm-ov,.fu-ov,.st-ov,.ld-ov,.tc-ov');
+    for (var o = 0; o < ovs.length; o++) { var ov = ovs[o]; if (ov.offsetParent || ov.getClientRects().length) return true; }
+    return false;
   }
   function banner(on) {
     var b = $('cloudBanner');
@@ -30243,13 +30419,15 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
     m = document.createElement('div'); m.id = 'cloudMenu'; m.className = 'cl-menu';
     m.innerHTML = '<div class="cl-who">' + (S ? 'Signed in as<br><b>' + esc(S.user && S.user.email) + '</b>' : 'Not signed in') + '</div>' +
       '<div class="cl-small">' + esc(ST.status === 'synced' ? 'All changes are in the cloud.' : ST.status === 'offline' ? 'Offline. Changes are saved on this device.' : ST.detail || LABEL[ST.status] || '') + '</div>' +
+      (S && ST.why ? '<div class="cl-small">Waiting because: ' + esc(ST.why) + '.</div><button type="button" data-c="apply">Apply now</button>' : '') +
       (S ? '<button type="button" data-c="sync">Sync now</button><button type="button" data-c="dev">Devices &amp; settings</button>' : '<button type="button" data-c="login">Sign in</button>') +
       (n ? '<button type="button" data-c="conf">Download conflict log (' + n + ')</button>' : '') +
       (S ? '<button type="button" data-c="out">Sign out</button>' : '');
     document.body.appendChild(m);
     m.addEventListener('click', function (e) {
       var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; m.remove();
-      if (c === 'sync') { setStatus('syncing'); cycle(true).then(function () { toast(ST.status === 'synced' ? 'Synced' : LABEL[ST.status]); }); }
+      if (c === 'sync') { setStatus('syncing'); ST.syncSince = Date.now(); ST.nudged = 0; (ST.ws ? cycle(true) : start()).then(function () { toast(ST.status === 'synced' ? 'Synced' : LABEL[ST.status]); }); }   // Round 137: with no workspace yet, cycle() returns at once and nothing happens — reconnect instead
+      else if (c === 'apply') { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; cycle(true); }
       else if (c === 'dev') { if (window.hubSettings) window.hubSettings.open('sync'); }
       else if (c === 'login') showLogin('');
       else if (c === 'out') signOut();
@@ -30756,6 +30934,17 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
     try { await http('/auth/v1/logout?scope=others', { method: 'POST' }); } catch (e) {}
   }
   function dvRename(n) { n = String(n || '').trim().slice(0, 40); if (n) lset('hub_device_name', n); else ldel('hub_device_name'); return dvBeat(); }
+  // Round 137: the pill must never sit on "Syncing…" for ever. After 90s it is forced to try again,
+  // after another 90s it is called a problem. Reaching synced / pending / offline resets the clock.
+  function watchdog() {
+    var now = Date.now();
+    if (ST.status !== 'syncing') { ST.syncSince = 0; ST.nudged = 0; return; }
+    if (!ST.syncSince) { ST.syncSince = now; return; }
+    var age = now - ST.syncSince;
+    if (age > 90000 && !ST.nudged) { ST.nudged = 1; ST.busy = false; try { (ST.hist = ST.hist || []).push([now % 1e6, 'watchdog', 'forced retry', '']); } catch (e) {} if (ST.ws) cycle(true); else start(); return; }
+    if (age > 180000) { ST.nudged = 0; ST.syncSince = 0; setStatus('error', 'Sync did not finish — tap the pill and choose Sync now'); }
+  }
+  setInterval(watchdog, 15000);
   function startLoops() {
     if (ST.loops) return; ST.loops = true;
     ST.timer = setInterval(function () { cycle(false); }, TICK);
@@ -30782,7 +30971,9 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
       await connect();
     } catch (e) {
       if (e.offline) { setStatus('offline'); return; }
-      if (e.status === 401 || !S) return;
+      // Round 137: this used to return with no status change, so the pill stayed on "Syncing…" for ever,
+      // the loops never started and nothing synced at all. Always say what happened.
+      if (e.status === 401 || !S) { setStatus('signedout', 'Your sign-in has expired — tap to sign in again'); return; }
       setStatus('error', e.message); toast('Could not connect to the cloud: ' + e.message);
     }
   }

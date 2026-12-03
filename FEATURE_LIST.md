@@ -735,3 +735,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R136 – Tasks like HubSpot
 - Queue mode ("Start N tasks": one task at a time, record panel with the HubSpot link, Complete / Reschedule / Skip, auto-advance, keyboard), task type (to-do / call / WhatsApp / e-mail / ticket) with icons and a row selector, real tabs with counts (All, Due today, Overdue, Upcoming, Done), relative due dates that skip days off, saved views, outcome chips on complete, board view with drag, a Deal record sheet, CSV export with phone numbers and e-mails stripped, and a summary line. See FEATURES_V136_TASKS_LIKE_HUBSPOT.md. Test r136. Not tested on a real iPhone.
+
+## R137 – "Syncing…" that never finished, and the Tasks follow-up
+- Sync: a dead sign-in used to leave the pill on "Syncing…" with the retry loop never started and no message — it now says "Sign in" and why. A hidden leftover pop-up no longer holds updates back for the rest of the session. A watchdog never lets the pill sit on Syncing… (forced retry at 90s, "Sync problem" at 180s). "Sync now" reconnects instead of doing nothing, and the pill menu says why an update is waiting with an Apply now button.
+- Tasks: bulk Type / Add a reminder / Clear due date / Select all overdue, reminder offsets (at the time, 15 min, 1 hour, 1 day before), relative presets in the bulk date form, and a Tasks card in Settings. See FEATURES_V137_SYNC_STUCK_AND_TASK_FOLLOWUP.md. Test r137. Not tested on a real iPhone or against the real cloud.
