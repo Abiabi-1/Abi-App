@@ -37,8 +37,11 @@ html:not([data-look="dark"]):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p
   .r128-pg .db-tile b,.r128-pg .an-k b,.r128-pg .ld-tile b{font-size:2.3rem!important;line-height:1.1}
   .r128-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 12px}.r128-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}.r128-dots i.on{background:#fff;width:16px;border-radius:6px}
   /* deals: one page per stage, a vertical list inside; swipe sideways between stages */
-  .r128-board{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:0!important}
-  .r128-board>.cm-col{flex:0 0 100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:start;scroll-snap-stop:always;max-height:calc(100vh - 330px);overflow-y:auto}
+  .r128-board{height:var(--r128-bh,auto);display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:0!important}
+  .r128-board>.cm-col{flex:0 0 100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:start;scroll-snap-stop:always;height:var(--r128-bh,calc(100vh - 330px));max-height:var(--r128-bh,calc(100vh - 330px));overflow:hidden;display:flex!important;flex-direction:column}
+  .r128-board>.cm-col>.cm-cards{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:none!important}
+  .r128-board>.cm-col>.cm-colh{flex:0 0 auto}
+  .r128-board>.cm-col.cm-ec{display:none!important}
   /* Tasks: two rows */
   #tasksView .tk-bar{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
   #tasksView .tk-bar #tkQ{order:1;flex:1 1 55%;min-width:0}#tasksView .tk-bar #tkFBtn{order:2}#tasksView .tk-bar #r128TkMore{order:3}#tasksView .tk-bar #tkSeg{order:4;flex:1 0 100%}

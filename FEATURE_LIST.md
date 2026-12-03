@@ -723,3 +723,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## Rounds 130–132 – phone UI update + Dark mode (see FEATURES_V128_PHONE_UI.md)
 - Splash + update-before-open, Dark mode (desktop + phone), Quick Add selectors / recent deals / Undo-Redo / suggestions / bracket match, long-press move, phone Today card + hour pager, bottom bar 4+1, notices as dots, Deals swipe pages, Tasks two rows, Dashboard Today first, pagers, Settings list, swipe between sections, share target. Tests r130, r131, r132.
+
+## R133 – Phone fixes (picker + Deals cards)
+- Touch tap opens only the app picker (no native iPhone one); Deals phone page = fixed card that fits the screen, scroll inside. See FEATURES_V133_PHONE_FIXES.md. Test r133. Not tested on a real iPhone.

@@ -123,6 +123,10 @@
       return null;
     }
     doc.addEventListener('mousedown', function (e) { if (e.button) return; var el = target(e); if (!el) return; e.preventDefault(); swallow = el; try { el.focus({ preventScroll: true }); } catch (x) {} openFor(doc, el); }, true);
+    // touch (iPhone): stop the native picker – open only the app one on a clean tap
+    var tp = null;
+    doc.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tp = t && target(e) ? { x: t.clientX, y: t.clientY, el: target(e) } : null; }, { capture: true, passive: true });
+    doc.addEventListener('touchend', function (e) { if (!tp) return; var t = e.changedTouches && e.changedTouches[0], el = tp.el, mv = t ? Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) : 99; tp = null; if (mv > 10 || !el.isConnected) return; e.preventDefault(); swallow = el; try { el.focus({ preventScroll: true }); } catch (x) {} if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, { capture: true, passive: false });
     doc.addEventListener('click', function (e) { var el = target(e); if (!el) return; e.preventDefault(); if (swallow === el) { swallow = null; return; } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, true);   // touch browsers that skip mousedown
     doc.addEventListener('keydown', function (e) { var t = e.target; if (!t || !t.tagName || doc.__r92p) return; var isSel = t.tagName === 'SELECT' && !t.multiple && usable(t), isIn = t.tagName === 'INPUT' && PK[t.type] && usable(t); if (!isSel && !isIn) return; if ((isSel && (e.key === ' ')) || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) { e.preventDefault(); openFor(doc, t); } }, true);
     try { var P = w.HTMLInputElement.prototype, orig = P.showPicker; if (orig && !P.__r92) { P.__r92 = 1; P.showPicker = function () { if (PK[this.type] && usable(this)) { openFor(doc, this); return; } return orig.apply(this, arguments); }; } } catch (e) {}
