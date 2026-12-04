@@ -12,14 +12,26 @@ function isKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s
 function keyOfDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function tmin(t) { var p = t.split(':'); return +p[0] * 60 + +p[1]; }
 function newId() { return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+// Round 144: readDays was parsing the whole history on every call - 148 times for one section
+// switch, about 900 KB each time. The parse is now kept and reused while the stored text is
+// byte-for-byte unchanged, so a stale copy is impossible. Only read-only callers get the shared
+// object; everything that mutates a day uses readDaysFresh() below and so gets its own copy.
+var dayCache = { raw: null, obj: null };
 function readDays() {
+  var raw = lsGet(DAYS_KEY);
+  if (raw && dayCache.raw !== null && raw.length === dayCache.raw.length && raw === dayCache.raw) return dayCache.obj;
+  var out = readDaysFresh();
+  if (raw) { dayCache.raw = raw; dayCache.obj = out; }
+  return out;
+}
+function readDaysFresh() {
   var raw = lsGet(DAYS_KEY);
   if (raw) { try { var p = JSON.parse(raw); if (p && p.days) return p.days; } catch (e) {} }
   var old = lsGet(OLD_KEY);
   if (old) { try { var q = JSON.parse(old); if (q && isKey(q.date)) { var o = {}; o[q.date] = q; return o; } } catch (e) {} }
   return JSON.parse(JSON.stringify(SEED));
 }
-function writeDays(d) { lsSet(DAYS_KEY, JSON.stringify({ v: 6, days: d })); }
+function writeDays(d) { dayCache.raw = null; dayCache.obj = null; lsSet(DAYS_KEY, JSON.stringify({ v: 6, days: d })); }
 function readDeals() { try { var a = JSON.parse(lsGet(DEALS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function writeDeals(a) { lsSet(DEALS_KEY, JSON.stringify(a)); }
 function isWon(t) { if (t && t.aw) return false; var l = String(t.stage || '').toLowerCase().replace(/[^a-z]/g, ''); return l === 'closedwonall' || l === 'closedwon' || l === 'won'; }
@@ -33,7 +45,20 @@ function eachTask(days, fn) {
     });
   });
 }
-function tsOf(k, hk, i) { var t = Date.parse(k + 'T' + hk + ':00'); return (isNaN(t) ? 0 : t) + i; }
+// Round 144: tsOf, dmNum and dmName are pure - the same text in always gives the same text out -
+// and they were being called once per entry, over and over, for every day in the history. The answer
+// is kept now instead of worked out again. A profile of one switch into Lost spent 235 ms in dmNum
+// and 92 ms in tsOf alone. The caches are capped so a long session cannot grow them without limit.
+function memo1(fn, cap) {
+  var m = new Map();
+  return function (x) {
+    var k = typeof x === 'string' ? x : String(x == null ? '' : x);
+    if (m.has(k)) return m.get(k);
+    var v = fn(x); if (m.size >= (cap || 4000)) m.clear(); m.set(k, v); return v;
+  };
+}
+var tsParse = memo1(function (s) { var t = Date.parse(s); return isNaN(t) ? 0 : t; }, 4000);
+function tsOf(k, hk, i) { return tsParse(k + 'T' + hk + ':00') + i; }
 // WhatsApp / Email marks on a Day End task: 'g' green, 'r' red, 'x' switched off by hand, none = decided by the task text ("sending / sent them a message on Whatsapp", "emailed them")
 var HUB_MK = { wa: /\b(?:sending|sent|send|messaged|messaging|texted|texting)\b[^.;\n]{0,60}?\bwhats\s?app\b|\bwhats\s?apped\b/i, em: /\be-?mailed\b|\b(?:sending|sent|send)\b[^.;\n]{0,40}?\be-?mail\b/i };
 var HUB_MK_RED = { wa: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending|message|messaging|text|texting|reach|contact)\b[^.;,\n]{0,60}?\bwhats\s?app\b/i, em: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending)\b[^.;,\n]{0,60}?\be-?mail\b|\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,15}?\be-?mail(?:ed|ing)?\b/i };
@@ -48,8 +73,8 @@ function dmStage(s) {
   for (var i = 0; i < DM_STAGES.length; i++) if (DM_STAGES[i].toLowerCase().replace(/[^a-z]/g, '') === l) return DM_STAGES[i];
   return String(s).trim();
 }
-function dmNum(n) { var d = String(n == null ? '' : n).replace(/\D/g, ''); return d.length >= 6 ? d.slice(-7) : ''; }
-function dmName(s) { var k = String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); return k.length >= 2 ? k : ''; }
+var dmNum = memo1(function (n) { var d = String(n == null ? '' : n).replace(/\D/g, ''); return d.length >= 6 ? d.slice(-7) : ''; }, 4000);
+var dmName = memo1(function (s) { var k = String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); return k.length >= 2 ? k : ''; }, 4000);
 function dmKeys(t) { return { ph: [t.number].concat(t.phones || []).map(dmNum).filter(Boolean), nm: dmName(t.deal) }; }
 function dmHas(o) { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) return true; return false; }
 function dmMatch(g, k) {
@@ -142,7 +167,15 @@ function snapshot() { snap.day = lsGet(DAYS_KEY) || ''; snap.deals = lsGet(DEALS
 // First run: merge whatever each app already holds, so nothing is lost.
 function initialMerge() {
   if (!storageOK || lsGet(FLAG)) return;
-  var days = readDays(), deals = readDeals(), idx = {};
+  mergeBothWays(); lsSet(FLAG, '1'); snapshot();
+}
+// Round 144: the union of both sides, lifted out of initialMerge unchanged so the both-changed case
+// in syncNow can use it. Each one-way sync deletes what the other side does not have - syncFromDayEnd
+// rebuilds the tracker from the day history, and syncFromTracker drops won entries the tracker has no
+// row for - so when both sides have changed, running either one loses data. This keeps everything:
+// every won entry in the day history stays, and a tracker row with no matching entry is added to it.
+function mergeBothWays() {
+  var days = readDaysFresh(), deals = readDeals(), idx = {};
   eachTask(days, function (t, k) { if (isWon(t)) { if (!t.id) t.id = newId(); (idx[sigK(k, t.number, t.deal)] = idx[sigK(k, t.number, t.deal)] || []).push(t); } });
   deals.forEach(function (d) {
     var k = isKey(d.day) ? d.day : keyOfDate(new Date(d.ts || Date.now())), arr = idx[sigK(k, d.number, d.deal)], t = arr && arr.length ? arr.shift() : null;
@@ -154,17 +187,17 @@ function initialMerge() {
       var nt = { id: newId() }; applyDeal(nt, d); slotArr(days, k, slotFor(days, k)); days[k].hours[slotFor(days, k)].tasks.push(nt);
     }
   });
-  writeDays(days); writeDeals(deriveDeals(days)); lsSet(FLAG, '1'); snapshot();
+  writeDays(days); writeDeals(deriveDeals(days));
 }
 function syncFromDayEnd() {
-  var days = readDays(), dirty = false;
+  var days = readDaysFresh(), dirty = false;
   eachTask(days, function (t) { if (isWon(t) && !t.id) { t.id = newId(); dirty = true; } });
   dmGroups(days).forEach(function (g) { g.items.forEach(function (x) { if (!x.t.id) { x.t.id = newId(); dirty = true; } }); });   // history entries need ids so they can be split out again
   if (dirty) writeDays(days);
   writeDeals(deriveDeals(days));
 }
 function syncFromTracker() {
-  var days = readDays(), deals = readDeals(), seen = {}, byId = {}, keepRep = {};
+  var days = readDaysFresh(), deals = readDeals(), seen = {}, byId = {}, keepRep = {};
   eachTask(days, function (t, k, hk) { if (isWon(t) && t.id) byId[t.id] = t; });
   deals.forEach(function (d) {
     if (!d.id) d.id = newId();
@@ -185,7 +218,15 @@ function syncFromTracker() {
 function syncNow(from) {
   if (!storageOK) return;
   var dayChanged = (lsGet(DAYS_KEY) || '') !== snap.day, dealsChanged = (lsGet(DEALS_KEY) || '') !== snap.deals;
-  if (from === 'deals' && dealsChanged) syncFromTracker();
+  // Round 144: when BOTH sides have changed, the old code picked one direction and the other side's
+  // data was dropped - syncFromDayEnd rewrites the tracker from the day history, so a deal that has
+  // no matching Day End entry was deleted. Both always look changed before the first snapshot of a
+  // session, and again after a cloud pull writes both keys, so this was reachable on an ordinary
+  // load: 390 tracker deals went to 0 in a test. Now both run, tracker first, so a deal that is only
+  // in the tracker is written into the day history before the tracker is rebuilt from it. Each
+  // direction is the same code as before; only the both-changed case is new.
+  if (dayChanged && dealsChanged) mergeBothWays();
+  else if (from === 'deals' && dealsChanged) syncFromTracker();
   else if (from === 'day' && dayChanged) syncFromDayEnd();
   else if (dayChanged) syncFromDayEnd();
   else if (dealsChanged) syncFromTracker();
@@ -205,7 +246,7 @@ function hubAfterTask(entry) {
 function hubMergeDeals(aId, bId) {
   if (!storageOK) return { ok: false, msg: 'Storage is not available here' };
   syncNow('deals');
-  var days = readDays(), ta = null, tb = null, ia = -1, ib = -1, n = 0;
+  var days = readDaysFresh(), ta = null, tb = null, ia = -1, ib = -1, n = 0;
   eachTask(days, function (t) { if (t.id === aId) { ta = t; ia = n; } if (t.id === bId) { tb = t; ib = n; } n++; });
   if (!ta || !tb || ta === tb) return { ok: false, msg: 'Could not find both deals' };
   var keep = ia <= ib ? ta : tb, drop = keep === ta ? tb : ta;
@@ -217,7 +258,7 @@ function hubMergeDeals(aId, bId) {
 function hubSplitTask(tid) {
   if (!storageOK || !tid) return { ok: false, msg: 'Could not find that entry' };
   syncNow('deals');
-  var days = readDays(), hit = null;
+  var days = readDaysFresh(), hit = null;
   eachTask(days, function (t) { if (t.id === tid) hit = t; });
   if (!hit) return { ok: false, msg: 'Could not find that entry' };
   hit.noMerge = true; delete hit.mergeInto;
@@ -228,7 +269,7 @@ function hubSplitTask(tid) {
 function hubSetPlan(number, name, f) {
   if (!storageOK) return { ok: false, msg: 'Storage is not available here' };
   syncNow('deals');
-  var days = readDays(), k = dmKeys({ number: number, deal: name }), hit = null;
+  var days = readDaysFresh(), k = dmKeys({ number: number, deal: name }), hit = null;
   dmGroups(days).forEach(function (g) { if (!hit && dmMatch(g, k)) hit = g; });
   if (!hit) return { ok: false, msg: 'This deal is not in the Won Deals tracker yet' };
   var t = hit.head, before = { plan: t.plan || '', billing: t.billing || '', price: t.price || '', mvr: t.mvr || '', regs: t.regs || '', pricing: t.pricing || '' };

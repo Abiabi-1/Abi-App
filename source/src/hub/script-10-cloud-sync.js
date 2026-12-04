@@ -51,7 +51,13 @@
   var LS_SESSION = 'cloud_session_v1', LS_WS = 'cloud_ws_v1', LS_CONFLICTS = 'cloud_conflicts_v1';
   var $ = function (i) { return document.getElementById(i); };
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lset(k, v) {
+    // Round 144: a write from here is a same-tab setItem, which fires no storage event, so anything
+    // holding a parsed copy of a key has to be told. readDays notices on its own (its cache is keyed
+    // on the stored text); the days-off setting does not, so drop it by hand.
+    try { if (k === 'hub_r101_off' && window.hubOff && window.hubOff.drop) window.hubOff.drop(); } catch (e) {}
+    try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+  }
   function ldel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = null;                       // session { access, refresh, exp, user:{id,email} }

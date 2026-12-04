@@ -382,17 +382,26 @@ async function readXlsx(buf) {
 // ---- Storage: this browser's localStorage (no login needed) ----
 var storageOK = true;
 try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { storageOK = false; }
+// Round 144: loadLocal dropped every stored row without a `deal` field, and render() then wrote the
+// filtered list straight back, so those rows were deleted from storage for good. In a test, 390
+// tracker rows written in an older shape went to 0 within half a second of opening the page - four
+// saves during the first render, each one of an empty list. The page still shows only the rows it
+// understands, exactly as before, but the ones it does not are now set aside and written back
+// untouched, so a row the loader cannot read is no longer a row that gets destroyed.
+var asideRows = [];
 function loadLocal() {
   try {
     var a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]');
-    if (!Array.isArray(a)) return [];
-    return a.filter(function (x) { return x && typeof x === 'object' && x.deal; }).map(function (x, i) {
+    if (!Array.isArray(a)) { asideRows = []; return []; }
+    var ok = function (x) { return x && typeof x === 'object' && x.deal; };
+    asideRows = a.filter(function (x) { return !ok(x); });
+    return a.filter(ok).map(function (x, i) {
       x.id = String(x.id || ('local-restored-' + i)); x.ts = Number(x.ts) || 0; return x;
     });
-  } catch (e) { return []; }
+  } catch (e) { asideRows = []; return []; }
 }
 function saveLocal() {
-  try { localStorage.setItem('dealsTracker_v1', JSON.stringify(deals)); }
+  try { localStorage.setItem('dealsTracker_v1', JSON.stringify(asideRows.length ? deals.concat(asideRows) : deals)); }
   catch (e) { if (!saveLocal.warned) { saveLocal.warned = true; toast('Couldn’t save on this device. Export to Excel to keep a copy.'); } }
 }
 

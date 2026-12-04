@@ -14,8 +14,18 @@
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Could not save: storage is full or blocked'); } }
   function fmtDay(k) { var d = new Date(k + 'T00:00:00'); return isNaN(d) ? k : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
-  function stageKind(s) { s = String(s || '').toLowerCase().replace(/[^a-z]/g, ''); return s === 'closedlostall' || s === 'closedlost' || s === 'lost' ? 'lost' : s === 'churn' ? 'churn' : s === 'closedwonall' || s === 'closedwon' || s === 'won' ? 'won' : ''; }
-  function mkey(day, hk, t) { return day + '|' + hk + '|' + String(t.number || '').replace(/\D/g, '') + '|' + String(t.deal || '').trim().toLowerCase(); }
+  var skCache = new Map();
+  function stageKind(s) {
+    var ck = String(s || ''); if (skCache.has(ck)) return skCache.get(ck);
+    var r = stageKindRaw(ck); if (skCache.size >= 400) skCache.clear(); skCache.set(ck, r); return r;
+  }
+  function stageKindRaw(s) { s = String(s || '').toLowerCase().replace(/[^a-z]/g, ''); return s === 'closedlostall' || s === 'closedlost' || s === 'lost' ? 'lost' : s === 'churn' ? 'churn' : s === 'closedwonall' || s === 'closedwon' || s === 'won' ? 'won' : ''; }
+  // Round 144: mkey ran two string rewrites per entry, for every entry in the history, on every
+  // render. The two parts are pure, so they are kept by input instead.
+  var mkN = new Map(), mkD = new Map();
+  function mkNum(x) { var k = String(x || ''); if (mkN.has(k)) return mkN.get(k); var v = k.replace(/\D/g, ''); if (mkN.size >= 4000) mkN.clear(); mkN.set(k, v); return v; }
+  function mkDeal(x) { var k = String(x || ''); if (mkD.has(k)) return mkD.get(k); var v = k.trim().toLowerCase(); if (mkD.size >= 4000) mkD.clear(); mkD.set(k, v); return v; }
+  function mkey(day, hk, t) { return day + '|' + hk + '|' + mkNum(t.number) + '|' + mkDeal(t.deal); }
   function digits(x) { return String(x || '').replace(/\D/g, ''); }
   function sig(e) { return [e.day, digits(e.number), String(e.deal || '').trim().toLowerCase(), e.kind].join('|'); }
   function priceTxt(e) { return e.price ? '$' + e.price + (e.mvr ? ' (' + e.mvr + ' MVR)' : '') : (e.mvr ? e.mvr + ' MVR' : ''); }
