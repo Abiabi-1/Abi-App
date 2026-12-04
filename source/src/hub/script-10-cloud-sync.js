@@ -256,8 +256,12 @@
     ST.status = s; ST.detail = detail || '';
     try { (ST.hist = ST.hist || []).push([Date.now() % 1e6, s, String(detail || '').slice(0, 40), (new Error().stack || '').split('\n').slice(2, 4).map(function (x) { return x.trim().replace(/^at /, '').slice(0, 50); }).join(' < ')]); if (ST.hist.length > 25) ST.hist.shift(); } catch (e) {}
     var p = $('cloudPill'); if (!p) return;
-    p.setAttribute('data-s', s); p.querySelector('.cl-lb').textContent = (LABEL[s] || s) + (ST.pendN && (s === 'offline' || s === 'error' || s === 'syncing') ? ' · ' + ST.pendN : '');
-    p.title = (detail || '') ? LABEL[s] + ': ' + detail : (s === 'offline' ? 'Offline: changes are saved on this device and will be sent when you are back online' : s === 'synced' ? 'All changes are saved to the cloud' : 'Cloud sync');
+    if (p.getAttribute('data-s') !== s) p.setAttribute('data-s', s);
+    var lbEl = p.querySelector('.cl-lb');
+    var lb = (LABEL[s] || s) + (ST.pendN && (s === 'offline' || s === 'error' || s === 'syncing') ? ' · ' + ST.pendN : '');
+    if (lbEl && lbEl.textContent !== lb) lbEl.textContent = lb;
+    var ti = (detail || '') ? LABEL[s] + ': ' + detail : (s === 'offline' ? 'Offline: changes are saved on this device and will be sent when you are back online' : s === 'synced' ? 'All changes are saved to the cloud' : 'Cloud sync');
+    if (p.title !== ti) p.title = ti;
   }
   function drafts() {
     var docs = [document]; ['fDay', 'fDeals'].forEach(function (id) { var f = $(id); try { if (f && f.contentDocument) docs.push(f.contentDocument); } catch (e) {} });
@@ -702,7 +706,7 @@
         var dirty = L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L));
         if (dirty && !ST.needApply[k] && (force || Date.now() - (ST.lastChange[k] || 0) >= DEBOUNCE)) pend.push(k);
       }
-      ST.pendN = pend.length; try { var pl0 = $('cloudPill'); if (pl0) pl0.setAttribute('title', pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'); } catch (e) {}
+      ST.pendN = pend.length; try { var pl0 = $('cloudPill'), t0 = pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'; if (pl0 && pl0.getAttribute('title') !== t0) pl0.setAttribute('title', t0); } catch (e) {}
       if (pend.length) setStatus('syncing');
       for (i = 0; i < pend.length; i++) await pushKey(pend[i]);
       if (force || pend.length || Date.now() - ST.lastPull >= PULL) await pullAll();

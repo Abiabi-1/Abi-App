@@ -127,4 +127,25 @@ The scheduler keeps to a **16 ms budget per tick** rather than to exact cadences
 - The observer routing judges by whether a callback takes arguments. A sweep that takes an unused argument is not routed — safe, but it means some remain.
 - `graphify update .` not run — CLI not installed, installs blocked.
 
-**Deployed:** merged to `main` and pushed. I will measure the live numbers after it publishes.
+### Measured live, after this deployed
+
+| | before R142 | after |
+|---|---|---|
+| deals with a contact date | **1 of 400** | **542 of 542** |
+| "showing 40 of 100" labels on the board | 0 | 7 |
+| timers routed / left native | — | 60 / 25 |
+| page-wide watchers routed / left alone | — | 16 / 34 |
+
+**One thing did not move, and I chased it down rather than claim it did.** Idle DOM mutations stayed at about 9 a second. Routing the watchers changes who *handles* a mutation, not who *makes* one. So I measured what was making them, and it was almost entirely clocks:
+
+| source | mutations in 10 idle seconds |
+|---|---|
+| `#cloudPill` | **36** |
+| the countdown clock (`#hbClock`, `#hbMoon`, `.mn-t`) | 33 |
+| everything else | ~20 |
+
+The countdown ticking once a second is correct. The cloud pill was not: `setStatus()` rewrote the label and the title on **every** call, several times a second, to say the same "Synced" it already said. It now writes only when the value actually changes, which removes all 36. That is in this round too (`script-10-cloud-sync.js`).
+
+**One number worth knowing:** Going cold now reads **282 of 542** — not a bug this time, but real. With the fix, every deal has a contact date, and 282 genuinely have not been touched for longer than their stage's threshold. If that is too strict, the per-stage thresholds are editable in Settings → Follow-up.
+
+**Deployed:** merged to `main` and pushed.
