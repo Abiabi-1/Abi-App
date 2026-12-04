@@ -11,9 +11,11 @@ async function open(ctx, w, h) {
   const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2200); }
   return p;
 }
+// Round 140: Dark mode's default style is now Vercel, and the R135 warm look is the third choice.
+// This test is about the warm look, so it asks for it by name; nothing here was deleted.
 const setLook = (p, dark, warm) => p.evaluate(([d, w]) => {
   localStorage.setItem('hub_r128_look', d ? 'dark' : '');
-  localStorage.setItem('hub_r128_cfg', JSON.stringify({ warm: w }));
+  localStorage.setItem('hub_r128_cfg', JSON.stringify({ warm: w, dstyle: w ? 'warm' : 'plain' }));
 }, [dark, warm]);
 
 // a probe card / button, so the test does not depend on which section happens to be open

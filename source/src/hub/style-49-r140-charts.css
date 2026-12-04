@@ -1,0 +1,72 @@
+/* Round 140: the chart look, in BOTH themes. Flat fills, hairline horizontal gridlines with values,
+   12px grey axis labels, no dots except the one you hover, a real tooltip, and Vercel's row bars.
+   Loaded after the toolkit's own injected CSS, so these win without touching that string. */
+
+/* The primary series has its own colour: Vercel's buttons are white but its chart line is blue,
+   so the chart must not follow --accent. Falls back to the app accent in the normal glow look. */
+:root{--hc-1:var(--accent,#0072f5)}
+html[data-look="dark"].r140-vercel{--hc-1:#0072f5}
+
+/* ---------- row bars (Vercel's Pages / Referrers pattern) ---------- */
+.hc-hb{display:flex;flex-direction:column;gap:2px}
+.hc-row{position:relative;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;
+  border-radius:6px;cursor:pointer;font-size:13px;line-height:18px;overflow:hidden}
+.hc-row>i{position:absolute;left:0;top:0;bottom:0;background:var(--chip-bg,rgba(127,127,127,.14));border-radius:6px;z-index:0}
+.hc-row>span{position:relative;z-index:1;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-row>b{position:relative;z-index:1;flex:0 0 auto;font-weight:600;font-variant-numeric:tabular-nums}
+.hc-row:hover>i{filter:brightness(1.25)}
+
+/* ---------- columns: flat fill, gridlines behind ---------- */
+.hc-colwrap{position:relative;padding-left:30px}
+.hc-gl{position:absolute;left:30px;right:0;height:0;border-top:1px solid var(--border,#292929);pointer-events:none}
+.hc-gl>s{position:absolute;left:-30px;top:-8px;width:26px;text-align:right;text-decoration:none;
+  font-size:11px;line-height:16px;color:var(--text3,#a1a1a1);font-variant-numeric:tabular-nums}
+.hc-cols{position:relative;z-index:1;display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:4px;overflow-x:auto}
+.hc-col{flex:1 0 24px;max-width:64px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:3px;cursor:pointer;min-width:0}
+.hc-col>i{display:block;width:72%;min-height:2px;border-radius:2px;background:var(--hc-1)!important}
+.hc-col:hover>i{filter:brightness(1.15)}
+.hc-col>em{font-style:normal;font-size:11px;color:var(--text3,#a1a1a1);font-variant-numeric:tabular-nums}
+.hc-col>span{font-size:11px;color:var(--text3,#a1a1a1);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- line / area ---------- */
+.hc-line svg{width:100%;height:150px;display:block;overflow:visible}
+.hc-gr{stroke:var(--border,#292929);stroke-width:1;vector-effect:non-scaling-stroke}
+.hc-gt{font-size:11px;fill:var(--text3,#a1a1a1)}
+
+.hc-ln{fill:none;stroke:var(--hc-1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hc-ar{fill:var(--hc-1);opacity:.1}
+.hc-hit .hc-pt{fill:var(--hc-1);stroke:var(--card,#0a0a0a);stroke-width:2;opacity:0;transition:opacity .1s}
+.hc-hit:hover .hc-pt{opacity:1}
+.hc-hit{cursor:pointer}
+.hc-lx{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:16px;color:var(--text3,#a1a1a1);margin-top:4px}
+.hc-lx>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- the tooltip ---------- */
+#hcTip{position:fixed;z-index:2147483300;pointer-events:none;opacity:0;transform:translate(-50%,-130%);
+  background:var(--card,#0a0a0a);color:var(--text,#ededed);border:1px solid var(--border,#1f1f1f);
+  border-radius:6px;padding:6px 9px;font-size:12px;line-height:17px;white-space:nowrap;
+  box-shadow:0 2px 2px rgba(0,0,0,.32),0 8px 8px -8px rgba(0,0,0,.16);transition:opacity .08s}
+#hcTip.on{opacity:1}
+
+/* ---------- empty state ---------- */
+.hc-none{display:flex;flex-direction:column;gap:3px;padding:22px 10px;text-align:center}
+.hc-none b{font-size:14px;font-weight:600}
+.hc-none span{font-size:13px;color:var(--text2,#8f8f8f)}
+
+/* ---------- delta chip ---------- */
+.hc-dl{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:1px 7px;border-radius:999px;
+  font-size:12px;line-height:17px;font-weight:500;font-variant-numeric:tabular-nums;
+  background:var(--chip-bg,rgba(127,127,127,.14));color:var(--text2,#8f8f8f);vertical-align:middle}
+.hc-dl.up{color:#45a557}
+.hc-dl.dn{color:#ff6166}
+
+/* ---------- less motion means no entry animation ---------- */
+@media (prefers-reduced-motion:reduce){
+  .hc-col>i,.hc-ln,.hc-row>i{transition:none!important;animation:none!important}
+}
+@media (max-width:820px){
+  .hc-cols{height:128px}
+  .hc-line svg{height:132px}
+  .hc-row{min-height:32px;font-size:12px}
+}

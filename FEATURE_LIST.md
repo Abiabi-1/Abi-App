@@ -746,3 +746,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## R139 – The won-deals count, and five queue bugs
 - Won count: the app had two meanings of "won" — rows on the Won Deals page (46) and deals at stage Closed Won All (93). New `hubLib.wonDeals()` gives one entry per customer from both, merges resolved; the Dashboard and Analytics use it and a tooltip shows the split. `hubLib.won()` and the Won Deals page are untouched. Win rate now divides deals by deals.
 - Queue: the deal's recent entries now show in the record panel (promised in R136, never built); notes save on blur and while typing; outcome bars can no longer stack; the Done tab offers a real "Start n tasks"; on a phone the record panel is a collapsible strip. See FEATURES_V139_WON_COUNT_AND_QUEUE_FIXES.md. Test r139.
+
+## R140 – Dark mode is Vercel, and the graphs were rebuilt
+- Dark mode now uses Vercel's own measured palette and parts: black page, #0a0a0a cards at radius 12 with a #1f1f1f hairline, #ededed writing, a white primary button, no glow anywhere (the moon is greyed flat, hour rows are hairlines). Settings → Dark mode style: Vercel (default) · Plain black · Warm; nothing was removed.
+- Charts (both themes, all through hubCharts): flat fills, 2px line with a hover marker instead of dots, 4 gridlines with abbreviated values, thinned x labels, 17.7K / 1.2M formatting, a real tooltip, Vercel's categorical palette, a useful empty state, Vercel row bars in lists, and delta chips on the Dashboard tiles. See FEATURES_V140_VERCEL_DARK_AND_CHARTS.md. Test r140.
