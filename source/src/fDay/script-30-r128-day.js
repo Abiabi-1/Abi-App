@@ -9,7 +9,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function deals() { try { return (P && P.hubDeals && P.hubDeals.deals().list) || []; } catch (e) { return []; } }
   function hap(p) { try { if (P && P.hubHaptic) P.hubHaptic(p); } catch (e) {} }
-  function rec(msg, fn, toast) { try { if (P && P.hubR128) P.hubR128.record(msg, fn, toast); setTimeout(function () { try { var u = $('r128Undo'), r = $('r128Redo'); if (u) u.disabled = !P.hubR128.canUndo(); if (r) r.disabled = !P.hubR128.canRedo(); } catch (e) {} }, 0); } catch (e) {} }
+  function rec(msg, fn, toast) { try { if (P && P.hubR128) P.hubR128.record(msg, fn, toast); setTimeout(function () { try { var u = $('r128Undo'), r = $('r128Redo'); var cu = !P.hubR128.canUndo(), cr = !P.hubR128.canRedo(); if (u && u.disabled !== cu) u.disabled = cu; if (r && r.disabled !== cr) r.disabled = cr; } catch (e) {} }, 0); } catch (e) {} }
   var qaTypes = $('qaTypes'), qaHours = $('qaHours'), qaPanel = $('qaPanel'), qaForm = $('qaForm'), foot = qaPanel && qaPanel.querySelector('.qa-foot');
 
   // ---------- Quick Add: pop-down selectors for type and hour (phone) ----------
@@ -62,7 +62,7 @@
   function addUR() {
     if (!foot || $('r128UR')) return; var w = el('div', 'r128-ur'); w.id = 'r128UR'; w.innerHTML = '<button type="button" id="r128Undo" aria-label="Undo last action">↶ Undo</button><button type="button" id="r128Redo" aria-label="Redo">↷ Redo</button>'; foot.appendChild(w);
   }
-  function upd() { try { var u = $('r128Undo'), r = $('r128Redo'); if (u) u.disabled = !(P && P.hubR128 && P.hubR128.canUndo()); if (r) r.disabled = !(P && P.hubR128 && P.hubR128.canRedo()); } catch (e) {} }
+  function upd() { try { var u = $('r128Undo'), r = $('r128Redo'), cu = !(P && P.hubR128 && P.hubR128.canUndo()), cr = !(P && P.hubR128 && P.hubR128.canRedo()); if (u && u.disabled !== cu) u.disabled = cu; if (r && r.disabled !== cr) r.disabled = cr; } catch (e) {} }   // Round 143: these ran on a timer and rewrote the same value every second
   addUR(); drawRecent(); setInterval(function () { drawRecent(); upd(); }, 2000);
   // ---------- undo records for adding and deleting entries ----------
   function removeRef(ent) { try { Object.keys(state.hours).forEach(function (hk) { var s = state.hours[hk]; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) { var a = s[sk] || [], i = a.indexOf(ent); if (i >= 0) { a.splice(i, 1); atDel(s, sk, i); } }); }); saveState(); renderBlocks(); renderReport(); } catch (e) {} }

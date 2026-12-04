@@ -760,3 +760,12 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Last contacted was dead: 850 of 878 deal entries are tasks, and R138 only counted calls, WhatsApp and tickets, so 399 of every 400 deals read "never" and every card showed "—". A task now counts as contact; the record breaks the kinds down. Going cold works again.
 - Also fixed: the "showing 40 of 100" column label (wrong class), the Quick Add rail still covering the last column, and hubSched running only one job per tick (harmless at five jobs, a timing bomb at sixty).
 - One clock and one watcher for the whole app: setInterval of 2000 ms or more is routed into hubSched (55 routed, 24 quick ones left native so the countdown clock keeps its own timer), and a page-wide MutationObserver whose callback ignores its records is routed into hubBus, batched per frame and throttled to 150 ms (16 routed, 33 left alone). Not a line inside those modules changed. Also: the cloud pill rewrote its label and title several times a second to say the same thing (36 of the ~90 idle DOM mutations in ten seconds) and now writes only on change. See FEATURES_V142_BUGS_AND_ONE_CLOCK.md. Test r142.
+
+## R143 — the Day End section (4 Dec 2026)
+`FEATURES_V143_DAY_END.md`
+- **A closed hour is no longer laid out.** `content-visibility` on the inner body of a collapsed hour. A reflow of the Day End frame measured **50.4 ms with the fix vs 94.9 ms without** — about half. (`source/src/hub/style-51-r143.css`, injected into the fDay frame as `r143Fr`.)
+- **Undo, Redo, Sent and the shift badge write only on change** — they were rewriting themselves about once a second. (`fDay/script-30-r128-day.js`, `hub/script-78-r86b.js`, new `setPhase()` in `fDay/script-02-day-main.js`.)
+- **Day off fixed:** the badge no longer says "Day off" and "On Shift" at once. It reads "Day off", or "Day off · working" when a shift really is running. `setPhase()` consults `hubOff`, per the standing Friday rule.
+- **Hour label made safe, not changed:** an `@supports` fallback so it can never render as nothing, and a solid `#ededed` in the Vercel dark mode. The glow gradient is untouched. My original "transparent text is a bug" diagnosis was wrong and is corrected in the md.
+- Still not done: the 679 form controls are still *built* on an empty day (A1 only stops them being laid out); not tested on a real iPhone or against the real cloud.
+- Test `r143.test.cjs` (12 checks). Regressions green: `r142`, `r141`, `r140`, `r136`, `check`, `sync2`.

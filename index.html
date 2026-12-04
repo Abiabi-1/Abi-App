@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="3d7d6983005f">
+<meta name="app-build" content="ecfc4ea2718f">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -3940,7 +3940,19 @@ Other Items: 0&lt;/div&gt;
 
 &lt;input type=&quot;file&quot; id=&quot;importFile&quot; accept=&quot;.xlsx,.html,.htm,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/html,text/plain&quot; style=&quot;display:none&quot;&gt;
 
-&lt;script&gt;
+&lt;script&gt;  // Round 143: two things at once. It writes only when the value changes - these ran on every clock tick
+  // and set the same strings over and over - and on a day off it no longer contradicts the &quot;Day off&quot; badge:
+  // &quot;Day off&quot; when no shift is running, &quot;Day off \u00b7 working&quot; when one is, since a shift on a day off is
+  // real and the clock should keep running.
+  function setPhase(cls, text) {
+    var off = false;
+    try { var P = window.parent; off = !!(P &amp;&amp; P.hubOff &amp;&amp; P.hubOff.isOff(new Date())); } catch (e) {}
+    if (off) text = (cls === 'live') ? 'Day off \u00b7 working' : 'Day off';
+    var c = 'shift-phase ' + cls;
+    if (shiftPhase.className !== c) shiftPhase.className = c;
+    if (shiftPhaseText.textContent !== text) shiftPhaseText.textContent = text;
+  }
+
 const STATE_KEY = 'dayEndReport_v5';   // old single-day key, read once to migrate
 const DAYS_KEY = 'dayEndReport_v6';    // all days live here
 const THEME_KEY = 'dayEndReport_theme';
@@ -4156,8 +4168,7 @@ function updateCountdown() {
     countdownTime.textContent = '--:--:--';
     countdownLabel.textContent = 'standby';
     ringFg.style.strokeDashoffset = RING_C;
-    shiftPhase.className = 'shift-phase upcoming';
-    shiftPhaseText.textContent = 'Standby';
+    setPhase('upcoming', 'Standby');
     return;
   }
 
@@ -4167,8 +4178,7 @@ function updateCountdown() {
     countdownLabel.textContent = 'to start';
     countdownWrap.classList.remove('overtime');
     ringFg.style.strokeDashoffset = RING_C;
-    shiftPhase.className = 'shift-phase upcoming';
-    shiftPhaseText.textContent = 'Upcoming';
+    setPhase('upcoming', 'Upcoming');
   } else if (nowMin &lt; end) {
     const secsLeft = (end * 60) - (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds());
     const total = (end - start) * 60;
@@ -4178,16 +4188,14 @@ function updateCountdown() {
     countdownLabel.textContent = 'left';
     countdownWrap.classList.remove('overtime');
     ringFg.style.strokeDashoffset = RING_C * (1 - frac);
-    shiftPhase.className = 'shift-phase live';
-    shiftPhaseText.textContent = 'On Shift';
+    setPhase('live', 'On Shift');
   } else {
     const secsOver = (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds()) - (end * 60);
     countdownTime.textContent = fmtDur(-secsOver);
     countdownLabel.textContent = 'overtime';
     countdownWrap.classList.add('overtime');
     ringFg.style.strokeDashoffset = 0;
-    shiftPhase.className = 'shift-phase done';
-    shiftPhaseText.textContent = 'Finished';
+    setPhase('done', 'Finished');
   }
 }
 updateCountdown();
@@ -8987,7 +8995,7 @@ html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.gr
   function esc(s) { return String(s == null ? '' : s).replace(/[&amp;&lt;&gt;&quot;]/g, function (c) { return { '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '&quot;': '&amp;quot;' }[c]; }); }
   function deals() { try { return (P &amp;&amp; P.hubDeals &amp;&amp; P.hubDeals.deals().list) || []; } catch (e) { return []; } }
   function hap(p) { try { if (P &amp;&amp; P.hubHaptic) P.hubHaptic(p); } catch (e) {} }
-  function rec(msg, fn, toast) { try { if (P &amp;&amp; P.hubR128) P.hubR128.record(msg, fn, toast); setTimeout(function () { try { var u = $('r128Undo'), r = $('r128Redo'); if (u) u.disabled = !P.hubR128.canUndo(); if (r) r.disabled = !P.hubR128.canRedo(); } catch (e) {} }, 0); } catch (e) {} }
+  function rec(msg, fn, toast) { try { if (P &amp;&amp; P.hubR128) P.hubR128.record(msg, fn, toast); setTimeout(function () { try { var u = $('r128Undo'), r = $('r128Redo'); var cu = !P.hubR128.canUndo(), cr = !P.hubR128.canRedo(); if (u &amp;&amp; u.disabled !== cu) u.disabled = cu; if (r &amp;&amp; r.disabled !== cr) r.disabled = cr; } catch (e) {} }, 0); } catch (e) {} }
   var qaTypes = $('qaTypes'), qaHours = $('qaHours'), qaPanel = $('qaPanel'), qaForm = $('qaForm'), foot = qaPanel &amp;&amp; qaPanel.querySelector('.qa-foot');
 
   // ---------- Quick Add: pop-down selectors for type and hour (phone) ----------
@@ -9040,7 +9048,7 @@ html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.gr
   function addUR() {
     if (!foot || $('r128UR')) return; var w = el('div', 'r128-ur'); w.id = 'r128UR'; w.innerHTML = '&lt;button type=&quot;button&quot; id=&quot;r128Undo&quot; aria-label=&quot;Undo last action&quot;&gt;↶ Undo&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;r128Redo&quot; aria-label=&quot;Redo&quot;&gt;↷ Redo&lt;/button&gt;'; foot.appendChild(w);
   }
-  function upd() { try { var u = $('r128Undo'), r = $('r128Redo'); if (u) u.disabled = !(P &amp;&amp; P.hubR128 &amp;&amp; P.hubR128.canUndo()); if (r) r.disabled = !(P &amp;&amp; P.hubR128 &amp;&amp; P.hubR128.canRedo()); } catch (e) {} }
+  function upd() { try { var u = $('r128Undo'), r = $('r128Redo'), cu = !(P &amp;&amp; P.hubR128 &amp;&amp; P.hubR128.canUndo()), cr = !(P &amp;&amp; P.hubR128 &amp;&amp; P.hubR128.canRedo()); if (u &amp;&amp; u.disabled !== cu) u.disabled = cu; if (r &amp;&amp; r.disabled !== cr) r.disabled = cr; } catch (e) {} }   // Round 143: these ran on a timer and rewrote the same value every second
   addUR(); drawRecent(); setInterval(function () { drawRecent(); upd(); }, 2000);
   // ---------- undo records for adding and deleting entries ----------
   function removeRef(ent) { try { Object.keys(state.hours).forEach(function (hk) { var s = state.hours[hk]; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) { var a = s[sk] || [], i = a.indexOf(ent); if (i &gt;= 0) { a.splice(i, 1); atDel(s, sk, i); } }); }); saveState(); renderBlocks(); renderReport(); } catch (e) {} }
@@ -26703,7 +26711,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
     }, true);
     sentUi(d, w);
   }
-  function sentUi(d, w) { var sb = d.getElementById('r86Sent'); if (!sb) return; var k = dayKey(w), t = sentMap()[k], txt = t ? '✓ Sent · ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Mark as sent'; if (sb.textContent !== txt) sb.textContent = txt; sb.classList.toggle('on', !!t); sb.title = t ? 'This day’s report was sent. Tap to undo.' : 'Tap after you send the report'; }
+  function sentUi(d, w) { var sb = d.getElementById('r86Sent'); if (!sb) return; var k = dayKey(w), t = sentMap()[k], txt = t ? '✓ Sent · ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Mark as sent'; if (sb.textContent !== txt) sb.textContent = txt; if (sb.classList.contains('on') !== !!t) sb.classList.toggle('on', !!t); var ti = t ? 'This day’s report was sent. Tap to undo.' : 'Tap after you send the report'; if (sb.title !== ti) sb.title = ti; }
 
   // ---- Won Deals: ⋯ menu, side panel, monthly chart
   var fm = null;
@@ -27869,7 +27877,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.ac
   if (window.__r93) return; window.__r93 = true;
   var D = document;
   function frames() { return ['fDay', 'fDeals'].map(function (id) { try { var f = D.getElementById(id); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; } }).filter(Boolean); }
-  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr'], ['hubR101', 'r101Fr'], ['hubR112', 'r112Fr'], ['hubR117', 'r117Fr'], ['hubR118', 'r118Fr'], ['hubR128d', 'r128dFr'], ['hubR135', 'r135Fr'], ['hubR140s', 'r140Fr'], ['hubR140c', 'r140cFr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
+  function inject() { [['hubR93', 'r93Fr'], ['hubR96', 'r96Fr'], ['hubR97', 'r97Fr'], ['hubFocusKill', 'r98Fk'], ['hubR100', 'r100Fr'], ['hubR101', 'r101Fr'], ['hubR112', 'r112Fr'], ['hubR117', 'r117Fr'], ['hubR118', 'r118Fr'], ['hubR128d', 'r128dFr'], ['hubR135', 'r135Fr'], ['hubR140s', 'r140Fr'], ['hubR140c', 'r140cFr'], ['hubR143s', 'r143Fr']].forEach(function (x) { var src = D.getElementById(x[0]); if (!src) return; frames().forEach(function (d) { if (!d.getElementById(x[1])) { var s = d.createElement('style'); s.id = x[1]; s.textContent = src.textContent; (d.head || d.documentElement).appendChild(s); } }); }); }   // Round 96 adds the calmer filigree to both pages
   function soon() {
     var d = null; try { var f = D.getElementById('fDay'); d = f && f.contentDocument; } catch (e) {} if (!d) return;
     var card = d.querySelector('.shift-card'), t = d.getElementById('countdownTime'); if (!card || !t) return;
@@ -31221,6 +31229,37 @@ html:not(#r141a):not(#r141b):not(#r141c):not(#r141d):not(#r141e):not(#r141f):not
 @media (prefers-reduced-motion:reduce){
   .r141-meter>i{transition:none!important}
 }
+</style>
+<style id="hubR143s">/* Round 143: the Day End section. Both themes.
+   Injected into the Day End frame as well, so it reaches the hour blocks. */
+
+/* ---------- A1: a closed hour stops laying out its contents ----------
+   An hour collapses with grid-template-rows:0fr and an overflow:hidden inner, which hides it but still
+   lays out all 302 nodes and 47 inputs inside - times the 13 hours that are closed. content-visibility
+   skips layout and paint for those while keeping them in the DOM and queryable; adding .open restores
+   them in the same frame the row animates. */
+.hour-block:not(.open) .hour-body-inner{
+  content-visibility:hidden;
+  contain-intrinsic-size:auto 220px}
+.hour-block.open .hour-body-inner{content-visibility:visible}
+
+/* ---------- B2: the hour label must never be invisible ----------
+   .hour-time paints its text through background-clip, with a transparent fill underneath. That is how the
+   technique is meant to work, NOT a bug - I first wrote it up as one. A plain colour cannot show through
+   either, because -webkit-text-fill-color:transparent beats it. What is worth fixing is only the failure
+   case: if background-clip:text is unavailable the label renders as nothing rather than as plain text.
+   So: a @supports fallback, and a solid label in the Vercel dark mode where the gradient reads dim.
+   The glow look's gradient is untouched. */
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .hour-time{-webkit-text-fill-color:var(--text,#e8e6df)!important;background:none!important}
+}
+/* in the Vercel dark mode the label is plain and readable, no gradient at all */
+html[data-look="dark"].r140-vercel .hour-time{
+  background:none!important;-webkit-text-fill-color:#ededed!important;color:#ededed!important;font-weight:500}
+html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
+
+/* ---------- the day-off badge sits beside the shift phase without shouting ---------- */
+.shift-phase.live .r143-off,.r143-off{opacity:.85}
 </style>
 <script id="hubR141djs">// ===== Round 141: the Deals board. Windowed columns (40 cards at a time instead of all 542),
 // the floating moon, the header, and the three wrong numbers. Added on top of script-13; nothing changed there. =====

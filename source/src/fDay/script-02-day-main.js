@@ -1,3 +1,15 @@
+  // Round 143: two things at once. It writes only when the value changes - these ran on every clock tick
+  // and set the same strings over and over - and on a day off it no longer contradicts the "Day off" badge:
+  // "Day off" when no shift is running, "Day off \u00b7 working" when one is, since a shift on a day off is
+  // real and the clock should keep running.
+  function setPhase(cls, text) {
+    var off = false;
+    try { var P = window.parent; off = !!(P && P.hubOff && P.hubOff.isOff(new Date())); } catch (e) {}
+    if (off) text = (cls === 'live') ? 'Day off \u00b7 working' : 'Day off';
+    var c = 'shift-phase ' + cls;
+    if (shiftPhase.className !== c) shiftPhase.className = c;
+    if (shiftPhaseText.textContent !== text) shiftPhaseText.textContent = text;
+  }
 
 const STATE_KEY = 'dayEndReport_v5';   // old single-day key, read once to migrate
 const DAYS_KEY = 'dayEndReport_v6';    // all days live here
@@ -214,8 +226,7 @@ function updateCountdown() {
     countdownTime.textContent = '--:--:--';
     countdownLabel.textContent = 'standby';
     ringFg.style.strokeDashoffset = RING_C;
-    shiftPhase.className = 'shift-phase upcoming';
-    shiftPhaseText.textContent = 'Standby';
+    setPhase('upcoming', 'Standby');
     return;
   }
 
@@ -225,8 +236,7 @@ function updateCountdown() {
     countdownLabel.textContent = 'to start';
     countdownWrap.classList.remove('overtime');
     ringFg.style.strokeDashoffset = RING_C;
-    shiftPhase.className = 'shift-phase upcoming';
-    shiftPhaseText.textContent = 'Upcoming';
+    setPhase('upcoming', 'Upcoming');
   } else if (nowMin < end) {
     const secsLeft = (end * 60) - (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds());
     const total = (end - start) * 60;
@@ -236,16 +246,14 @@ function updateCountdown() {
     countdownLabel.textContent = 'left';
     countdownWrap.classList.remove('overtime');
     ringFg.style.strokeDashoffset = RING_C * (1 - frac);
-    shiftPhase.className = 'shift-phase live';
-    shiftPhaseText.textContent = 'On Shift';
+    setPhase('live', 'On Shift');
   } else {
     const secsOver = (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds()) - (end * 60);
     countdownTime.textContent = fmtDur(-secsOver);
     countdownLabel.textContent = 'overtime';
     countdownWrap.classList.add('overtime');
     ringFg.style.strokeDashoffset = 0;
-    shiftPhase.className = 'shift-phase done';
-    shiftPhaseText.textContent = 'Finished';
+    setPhase('done', 'Finished');
   }
 }
 updateCountdown();

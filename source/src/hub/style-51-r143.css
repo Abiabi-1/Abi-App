@@ -1,0 +1,30 @@
+/* Round 143: the Day End section. Both themes.
+   Injected into the Day End frame as well, so it reaches the hour blocks. */
+
+/* ---------- A1: a closed hour stops laying out its contents ----------
+   An hour collapses with grid-template-rows:0fr and an overflow:hidden inner, which hides it but still
+   lays out all 302 nodes and 47 inputs inside - times the 13 hours that are closed. content-visibility
+   skips layout and paint for those while keeping them in the DOM and queryable; adding .open restores
+   them in the same frame the row animates. */
+.hour-block:not(.open) .hour-body-inner{
+  content-visibility:hidden;
+  contain-intrinsic-size:auto 220px}
+.hour-block.open .hour-body-inner{content-visibility:visible}
+
+/* ---------- B2: the hour label must never be invisible ----------
+   .hour-time paints its text through background-clip, with a transparent fill underneath. That is how the
+   technique is meant to work, NOT a bug - I first wrote it up as one. A plain colour cannot show through
+   either, because -webkit-text-fill-color:transparent beats it. What is worth fixing is only the failure
+   case: if background-clip:text is unavailable the label renders as nothing rather than as plain text.
+   So: a @supports fallback, and a solid label in the Vercel dark mode where the gradient reads dim.
+   The glow look's gradient is untouched. */
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .hour-time{-webkit-text-fill-color:var(--text,#e8e6df)!important;background:none!important}
+}
+/* in the Vercel dark mode the label is plain and readable, no gradient at all */
+html[data-look="dark"].r140-vercel .hour-time{
+  background:none!important;-webkit-text-fill-color:#ededed!important;color:#ededed!important;font-weight:500}
+html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
+
+/* ---------- the day-off badge sits beside the shift phase without shouting ---------- */
+.shift-phase.live .r143-off,.r143-off{opacity:.85}

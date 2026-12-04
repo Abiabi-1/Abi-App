@@ -267,7 +267,7 @@
     }, true);
     sentUi(d, w);
   }
-  function sentUi(d, w) { var sb = d.getElementById('r86Sent'); if (!sb) return; var k = dayKey(w), t = sentMap()[k], txt = t ? '✓ Sent · ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Mark as sent'; if (sb.textContent !== txt) sb.textContent = txt; sb.classList.toggle('on', !!t); sb.title = t ? 'This day’s report was sent. Tap to undo.' : 'Tap after you send the report'; }
+  function sentUi(d, w) { var sb = d.getElementById('r86Sent'); if (!sb) return; var k = dayKey(w), t = sentMap()[k], txt = t ? '✓ Sent · ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Mark as sent'; if (sb.textContent !== txt) sb.textContent = txt; if (sb.classList.contains('on') !== !!t) sb.classList.toggle('on', !!t); var ti = t ? 'This day’s report was sent. Tap to undo.' : 'Tap after you send the report'; if (sb.title !== ti) sb.title = ti; }
 
   // ---- Won Deals: ⋯ menu, side panel, monthly chart
   var fm = null;
