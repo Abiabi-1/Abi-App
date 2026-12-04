@@ -6,7 +6,7 @@ Read this first. The owner is not a developer, works mostly from a phone, and wa
 One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won Deals `fDeals`), cloud sync through Supabase (`kv` table), installable on phone and PC. No server of its own.
 - **Live site:** Vercel project `abi-app` → `abi-app-nine.vercel.app` (publishes from `main`, plain static files, `vercel.json`, Root Directory must stay empty). The old project `abi-app-xhib` was deleted.
 - **Repository root = the deployed files** (`index.html`, `sw.js`, `manifest.webmanifest`, icons, `schema.sql`). **`source/` = the real source.** Never edit root `index.html` by hand.
-- Build: `cd source && python3 tools/build.py --deploy <dir>` then copy `index.html`, `sw.js`, `manifest.webmanifest` to the repo root. The build stamps a version in the page (the open app shows "Update now" when a newer one is online).
+- Build: `cd source && python3 tools/build.py --deploy <dir>` then copy `index.html`, `index.full.html`, `sw.js`, `manifest.webmanifest` **and every `app-*.js`** to the repo root, deleting the old `app-*.js` first (`rm -f app-*.js`). **R145: the app is no longer one file** - the scripts live in 23 content-hashed `app-NN.<hash>.js` files that `index.html` loads, so copying only `index.html` ships a broken app. `index.full.html` is the single-file backup copy (not served). The build stamps a version in the page (the open app shows "Update now" when a newer one is online).
 - Code map: `graphify-out/graph.json` + `GRAPH_REPORT.md` (`graphify explain "name()"`; refresh with `graphify update .`).
 
 ## Standing rules (obey every round)

@@ -8,7 +8,8 @@ src/<iframe>/index.template.html   skeleton of an embedded page (Day End Report,
 src/**/style-*.css, script-*.js    every style / script block, in page order
 src/manifest.json                  order of pieces and the quote escaping each piece uses
 """
-import json, os, re, sys
+import json
+import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -52,11 +53,66 @@ HEAD_ADD = (
     '<meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">\n'
     '<meta name="app-build" content="@@BUILD@@">\n'
     '<style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>\n'
-    '<script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>\n'
-    '<script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\\"button\\" style=\\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>\n'
+    '<script data-boot>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>\n'
+    '<script data-boot>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\\"button\\" style=\\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>\n'
     '<script src="config.js"></script>\n'
-    '<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>\n')
+    '<script data-boot>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>\n')
 
+
+
+# ---------------------------------------------------------------- Round 145: the file split
+# The scripts move out of index.html into content-hashed files the browser can keep, so a deploy
+# re-fetches only what changed instead of the whole 3.92 MB, and so the app no longer has to run
+# top-to-bottom as it downloads (which is what blocks moving the data stores into IndexedDB).
+#
+# Order and position are what matter for scripts. Blocks are grouped ONLY where they are already
+# adjacent with nothing between them: a <style> or any markup between two scripts ends the group, and
+# the group's file is written back exactly where the run was. So no script runs earlier or later
+# relative to anything else than it does today. Plain <script src> with no defer/async keeps the
+# execution point too. Styles are left alone: they are 12% of the bytes and reordering stylesheets
+# would disturb the cascade this app relies on, and 16 of them are read out of the DOM by id by
+# script-84 to style the two embedded pages, so they could not move regardless.
+SCRIPT_RE = re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*\bdata-boot\b)([^>]*)>(.*?)</script>', re.S)
+
+
+def split_scripts(html, outdir, min_bytes=4096):
+    """Replace runs of adjacent inline <script> blocks with hashed external files. Returns the new html."""
+    import hashlib
+    blocks = list(SCRIPT_RE.finditer(html))
+    if not blocks:
+        return html, []
+    runs, cur = [], [blocks[0]]
+    for b in blocks[1:]:
+        if html[cur[-1].end():b.start()].strip() == '':      # nothing but whitespace between them
+            cur.append(b)
+        else:
+            runs.append(cur); cur = [b]
+    runs.append(cur)
+
+    written, out, pos, n = [], [], 0, 0
+    for run in runs:
+        body = '\n;\n'.join(m.group(2) for m in run)
+        if len(body.encode('utf8')) < min_bytes:
+            continue                                          # too small to be worth a request
+        n += 1
+        name = 'app-%02d.%s.js' % (n, hashlib.sha1(body.encode('utf8')).hexdigest()[:10])
+        with open(os.path.join(outdir, name), 'w', encoding='utf8', newline='') as f:
+            f.write(body)
+        written.append((name, len(body.encode('utf8'))))
+        out.append(html[pos:run[0].start()])
+        out.append('<script src="%s"></script>' % name)
+        pos = run[-1].end()
+    out.append(html[pos:])
+    return ''.join(out), written
+
+
+def check_bundles(outdir, written):
+    """A syntax error used to kill one inline block; in a bundle it kills the file. Catch it here."""
+    import subprocess
+    for name, _ in written:
+        r = subprocess.run(['node', '--check', os.path.join(outdir, name)], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit('bundle %s does not parse:\n%s' % (name, (r.stderr or '')[:2000]))
 
 def deploy(outdir):
     """deploy folder: the app + installable-app files + config.js. (dist/index.html itself stays untouched.)"""
@@ -70,8 +126,19 @@ def deploy(outdir):
     html = html[:i] + HEAD_ADD + html[i:]
     import hashlib
     html = html.replace('@@BUILD@@', hashlib.sha1(html.replace('@@BUILD@@', 'x').encode('utf8')).hexdigest()[:12])   # Round 69: build stamp, so an open app can tell a newer version is online
-    with open(os.path.join(outdir, 'index.html'), 'w', encoding='utf8', newline='') as f:
+    # Round 145: the full single-file copy is kept as a backup you can email yourself or open from
+    # file:, and the site is served the split version. The build stamp is computed above, over the
+    # whole inlined html, so it still changes whenever any script changes and still raises the
+    # "Update now" bar; both copies carry the same stamp.
+    with open(os.path.join(outdir, 'index.full.html'), 'w', encoding='utf8', newline='') as f:
         f.write(html)
+    split_html, written = split_scripts(html, outdir)
+    check_bundles(outdir, written)
+    with open(os.path.join(outdir, 'index.html'), 'w', encoding='utf8', newline='') as f:
+        f.write(split_html)
+    kb = sum(n for _, n in written) / 1024.0
+    print('split: %d script files, %.0f KB moved out; index.html %.2f MB -> %.2f MB; index.full.html kept'
+          % (len(written), kb, len(html.encode('utf8')) / 1048576.0, len(split_html.encode('utf8')) / 1048576.0))
     for n in ('sw.js', 'manifest.webmanifest', 'config.js'):
         dst = os.path.join(outdir, n)
         if n == 'config.js' and (os.path.exists(dst) or '--with-config' not in sys.argv):
