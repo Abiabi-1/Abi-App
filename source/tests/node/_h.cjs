@@ -6,7 +6,7 @@ const NEXT = path.join(__dirname, '..', '..', 'next');
 const LEGACY = process.env.LEGACY_DIST || '';
 function mime(f) { return /\.js$/.test(f) ? 'text/javascript' : /\.css$/.test(f) ? 'text/css' : /\.html$/.test(f) ? 'text/html' : /\.json|webmanifest$/.test(f) ? 'application/json' : /\.png$/.test(f) ? 'image/png' : /\.jpg$/.test(f) ? 'image/jpeg' : 'application/octet-stream'; }
 function fakeSupabase() {
-  const S = { rows: new Map(), ver: 0, users: { 'u1': { id: 'u1', email: 'tester@example.test' } }, devices: new Map(), clock: 0, calls: 0, failNext: 0 };
+  const S = { rows: new Map(), ver: 0, users: { 'u1': { id: 'u1', email: 'someone@example.test' } }, devices: new Map(), clock: 0, calls: 0, failNext: 0 };
   const now = () => new Date(Date.UTC(2026, 10, 27, 0, 0, 0) + (++S.clock) * 1000).toISOString();
   function filt(url) { const u = new URL(url); const p = {}; u.searchParams.forEach((v, k) => { p[k] = v; }); return p; }
   function match(row, p) {

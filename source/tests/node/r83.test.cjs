@@ -14,7 +14,7 @@ function seed() {
 (async () => {
   const b = await H.chromium.launch();
   const mk = async (viewport, sb) => {
-    const ctx = await H.context(b, { viewport, supabase: sb, init: { fn: a => { if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); localStorage.setItem('dayEndReport_v6', a.d); localStorage.setItem('hub_cloud_local', '1'); if (a.sess) localStorage.setItem('cloud_session_v1', a.sess); }, arg: { d: seed(), sess: sb ? JSON.stringify({ access: 'tok', refresh: 'ref', exp: Date.now() + 36e5, user: { id: 'u1', email: 'tester@example.test' } }) : '' } } });
+    const ctx = await H.context(b, { viewport, supabase: sb, init: { fn: a => { if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); localStorage.setItem('dayEndReport_v6', a.d); localStorage.setItem('hub_cloud_local', '1'); if (a.sess) localStorage.setItem('cloud_session_v1', a.sess); }, arg: { d: seed(), sess: sb ? JSON.stringify({ access: 'tok', refresh: 'ref', exp: Date.now() + 36e5, user: { id: 'u1', email: 'someone@example.test' } }) : '' } } });
     const p = await ctx.newPage(); p.__e = []; p.on('pageerror', e => p.__e.push(String(e && (e.stack || e.message || e)).slice(0, 200)));
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(2500);
     const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2500); }

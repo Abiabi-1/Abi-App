@@ -77,34 +77,34 @@ Email: not marked
 CONTACT	PHONE	EMAIL	DEALS	PLAN	DEAL STAGE	LAST CONTACTED	LAST INTERACTION	FOLLOW-UP
 Alpha Mart
 Alpha Mart
-	+960-777-1001		1 · $29	Starter (Monthly)	Closed Won All	28 Oct 2026, 10:00	—
+			1 · $29	Starter (Monthly)	Closed Won All	28 Oct 2026, 10:00	—
 Beta Cafe
 Beta Cafe
-	+960-777-1002		0		No response	28 Oct 2026, 10:00	—
+			0		No response	28 Oct 2026, 10:00	—
 Delta Foods
 Delta Foods
-	+960-777-2003	delta@example.com	0		Demo Completed	10 Nov 2026, 11:00	—
+		someone@example.test	0		Demo Completed	10 Nov 2026, 11:00	—
 Epsilon Hardware
 Epsilon Hardware
-	+960-777-3001		1	Free	Closed Won All	10 Nov 2026, 14:00	—
+			1	Free	Closed Won All	10 Nov 2026, 14:00	—
 Eta Pharmacy
 Eta Pharmacy
-	+960-777-3004		0		No response	10 Nov 2026, 14:00	—
+			0		No response	10 Nov 2026, 14:00	—
 Gamma Traders
 Gamma Traders
-	+960-777-2001	gamma@example.com	1 · $990	Professional (Annual)	Closed Won All	10 Nov 2026, 11:00	—
+		someone@example.test	1 · $990	Professional (Annual)	Closed Won All	10 Nov 2026, 11:00	—
 Iota Store
 Iota Store
-	+960-777-4001		1 · $150	Starter (Biannual)	Closed Won All	15 Nov 2026, 10:00	—
+			1 · $150	Starter (Biannual)	Closed Won All	15 Nov 2026, 10:00	—
 Kappa Gym
 Kappa Gym
-	+960-777-4002		0		Interested	15 Nov 2026, 10:00	—
+			0		Interested	15 Nov 2026, 10:00	—
 Lambda Spa
 Lambda Spa
-	+960-777-4003		0		—	15 Nov 2026, 10:00	—
+			0		—	15 Nov 2026, 10:00	—
 Theta Books
 Theta Books
-	+960-777-3005		0		Waiting on Contact	10 Nov 2026, 14:00	—
+			0		Waiting on Contact	10 Nov 2026, 14:00	—
 Zeta Salon
 Zeta Salon
-	+960-777-3003		0		Closed Lost All	10 Nov 2026, 14:00	—
+			0		Closed Lost All	10 Nov 2026, 14:00	—

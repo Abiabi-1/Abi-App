@@ -11,14 +11,14 @@ def loads(pg):
     except Exception: return [-1, -1]
 SEED = """(m)=>{const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const o=JSON.parse(localStorage.getItem('dayEndReport_v6')||'{"v":6,"days":{}}');o.days=o.days||{};o.days[k]=o.days[k]||{hours:{}};
- o.days[k].hours['10:00']={tasks:[{number:'+960-771-2345',deal:m,notes:'x'}],calls:[],whatsapp:[],tickets:[],other:[]};localStorage.setItem('dayEndReport_v6',JSON.stringify(o))}"""
+ o.days[k].hours['10:00']={tasks:[{number:'',deal:m,notes:'x'}],calls:[],whatsapp:[],tickets:[],other:[]};localStorage.setItem('dayEndReport_v6',JSON.stringify(o))}"""
 def toasts(pg): return pg.evaluate("[...document.querySelectorAll('.bk-toast,#cloudBanner')].map(e=>e.textContent)")
 with sync_playwright() as p:
     br = p.chromium.launch()
     def dev():
         ctx = br.new_context(viewport={'width': 1100, 'height': 800}); ctx.route(lambda u: u.startswith('http') and '127.0.0.1' not in u, lambda r: r.abort()); ctx.add_init_script(CFG + INIT); pg = ctx.new_page(); return ctx, pg
-    cA, A = dev(); A.goto(APP); login(A, 'abi@example.com', 'secret1', signup=True); wait(A, lambda: st(A) == 'synced')
-    cB, B = dev(); B.goto(APP); login(B, 'abi@example.com', 'secret1'); dismiss_choice(B, 'cloud'); wait(B, lambda: st(B) == 'synced', 10000)
+    cA, A = dev(); A.goto(APP); login(A, 'someone@example.test', 'secret1', signup=True); wait(A, lambda: st(A) == 'synced')
+    cB, B = dev(); B.goto(APP); login(B, 'someone@example.test', 'secret1'); dismiss_choice(B, 'cloud'); wait(B, lambda: st(B) == 'synced', 10000)
     A.wait_for_timeout(4000); B.wait_for_timeout(2500)
     a0, b0 = loads(A), loads(B)
     # 1) an entry made on A reaches B in place

@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.evaluate("hubShow('day')"); pg.clock.run_for(800)
     # ---- Round 47: phone formatting (MDV) was removed together with the phone-number boxes ----
     sec=fr.locator('.hour-block.is-now .section[data-section=tasks]'); num=sec.locator('[data-f=number]').first
-    num.fill(''); num.press_sequentially('7777777'); ok(num.input_value()!='+960-777-7777','typed digits are not formatted any more (%s)'%num.input_value())
+    num.fill(''); num.press_sequentially('7777777'); ok(num.input_value()!='','typed digits are not formatted any more (%s)'%num.input_value())
     ok(sec.locator('.mdv-b').count()==0 and fr.locator('#hubPhFmt').count()==0,'no MDV button')
     ok(pg.evaluate("(window.hubToolsItems.filter(x=>/MDV/.test(typeof x.label=='function'?x.label():x.label)).length)")==0,'no MDV tool entry')
     num.fill('')

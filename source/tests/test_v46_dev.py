@@ -9,8 +9,8 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     def dev():
         ctx = br.new_context(viewport={'width': 1100, 'height': 800}); ctx.route(lambda u: u.startswith('http') and '127.0.0.1' not in u, lambda r: r.abort()); ctx.add_init_script(CFG); pg = ctx.new_page(); return ctx, pg
-    cA, A = dev(); A.goto(APP); login(A, 'abi@example.com', 'secret1', signup=True); check('A synced', wait(A, lambda: st(A) == 'synced'))
-    cB, B = dev(); B.goto(APP); login(B, 'abi@example.com', 'secret1'); dismiss_choice(B, 'cloud'); check('B synced', wait(B, lambda: st(B) == 'synced', 10000))
+    cA, A = dev(); A.goto(APP); login(A, 'someone@example.test', 'secret1', signup=True); check('A synced', wait(A, lambda: st(A) == 'synced'))
+    cB, B = dev(); B.goto(APP); login(B, 'someone@example.test', 'secret1'); dismiss_choice(B, 'cloud'); check('B synced', wait(B, lambda: st(B) == 'synced', 10000))
     A.evaluate("localStorage.setItem('hub_device_name','Abi PC')"); B.evaluate("localStorage.setItem('hub_device_name','Abi iPhone')")
     check('both devices registered', wait(A, lambda: len(M.ST.devices) == 2, 8000))
     L = A.evaluate("hubCloud.devices.list()")
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     check('A is still signed in and synced', st(A) in ('synced', 'syncing'))
     L2 = A.evaluate("hubCloud.devices.list()"); check('removed device no longer listed in the UI data', all(not r['removed'] or r['device_id'] == bid for r in L2['rows']))
     # signing in again on B clears the removal
-    B.evaluate("document.getElementById('clEmail').value='abi@example.com';document.getElementById('clPass').value='secret1'"); B.click('#clGo'); dismiss_choice(B, 'cloud')
+    B.evaluate("document.getElementById('clEmail').value='someone@example.test';document.getElementById('clPass').value='secret1'"); B.click('#clGo'); dismiss_choice(B, 'cloud')
     check('B can sign in again', wait(B, lambda: st(B) == 'synced', 10000))
     check('...and is active again', wait(A, lambda: not any(r.get('removed') for r in M.ST.devices.values()), 6000))
     # sign out all others uses the account-wide call

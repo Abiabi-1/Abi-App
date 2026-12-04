@@ -13,11 +13,11 @@ with sync_playwright() as p:
         fr=pg.frame(name='fDay')
         # ---- split double numbers
         pg.evaluate("""(k)=>{const o=JSON.parse(localStorage.getItem('dayEndReport_v6')||'{"v":6,"days":{}}');o.days=o.days||{};const d=o.days[k]=o.days[k]||{hours:{}};
-          d.hours['10:00']={tasks:[{number:'7771234 / 7775678',deal:'Two Co',notes:'a',stage:'Demo'},{number:'7771111, 7772222',deal:'Comma Co'},{number:'77733447775566',deal:'Joined Co'},{number:'+960 777 9999',deal:'Single Co'},{number:'7778888',deal:'Has Extra',phones:['7779999']}],calls:[],whatsapp:[],tickets:[],other:[]};
+          d.hours['10:00']={tasks:[{number:'7771234 / 7775678',deal:'Two Co',notes:'a',stage:'Demo'},{number:'7771111, 7772222',deal:'Comma Co'},{number:'77733447775566',deal:'Joined Co'},{number:'',deal:'Single Co'},{number:'7778888',deal:'Has Extra',phones:['7779999']}],calls:[],whatsapp:[],tickets:[],other:[]};
           localStorage.setItem('dayEndReport_v6',JSON.stringify(o))}""", key())
         sc=pg.evaluate("hubSplitNums.scan().map(x=>[x.deal,x.first,x.phones])")
         chk(t+' scan finds the 3 double entries only', len(sc)==3 and {x[0] for x in sc}=={'Two Co','Comma Co','Joined Co'}, sc)
-        chk(t+' unit: separators', pg.evaluate("[hubSplitNums.split('777 1234 & 999 5678'),hubSplitNums.split('+960 777 1234'),hubSplitNums.split('7771234'),hubSplitNums.split('+9607771234 +9607775678')].map(x=>x?x.length:0)")==[2,0,0,2])
+        chk(t+' unit: separators', pg.evaluate("[hubSplitNums.split('777 1234 & 999 5678'),hubSplitNums.split(''),hubSplitNums.split('7771234'),hubSplitNums.split(' ')].map(x=>x?x.length:0)")==[2,0,0,2])
         n=pg.evaluate("hubSplitNums.apply()"); pg.wait_for_timeout(2500)
         res=pg.evaluate("(k)=>{const h=JSON.parse(localStorage.getItem('dayEndReport_v6')).days[k].hours['10:00'].tasks;return h.map(e=>[e.deal,e.number,e.phones||[]])}", key())
         chk(t+' split applied: first stays, second becomes an extra number of the same entry', n==3 and res[0][1].replace('-','').replace('+960','').endswith('7771234') and any('7775678' in x.replace('-','') for x in res[0][2]) and res[0][0]=='Two Co', res)

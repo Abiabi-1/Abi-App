@@ -8,7 +8,7 @@ D = json.load(open(os.path.join(ROOT, 'tests', 'test_data_days.json'), encoding=
 days = D['days'] if 'days' in D else D
 # add a Churn task on the first day
 k = sorted(days)[0]; hk = sorted(days[k]['hours'])[0]
-days[k]['hours'][hk]['tasks'].append({'number': '+9607771234', 'deal': 'Churned Cafe', 'notes': 'Left for competitor', 'stage': 'Churn', 'plan': 'Starter', 'billing': 'Monthly', 'price': '30'})
+days[k]['hours'][hk]['tasks'].append({'number': '', 'deal': 'Churned Cafe', 'notes': 'Left for competitor', 'stage': 'Churn', 'plan': 'Starter', 'billing': 'Monthly', 'price': '30'})
 data = json.dumps({'v': 6, 'days': days})
 res = []
 def check(n, ok, extra=''):
@@ -32,10 +32,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     mm = list(st['meta'].values())[0]
     check('reason, plan, registers, price saved', mm['reason'] == 'Too expensive' and mm['plan'] == 'Professional' and mm['regs'] == '2' and mm['price'] == '99' and 'Too expensive' in pg.inner_text('#lostView .ld-bd'), mm)
     # manual add
-    pg.click('#lostView [data-a=add]'); pg.fill('.ld-modal [name=number]', '+9607000000'); pg.fill('.ld-modal [name=deal]', 'Manual Shop'); pg.click('.ld-modal button[type=submit]'); pg.wait_for_timeout(300)
+    pg.click('#lostView [data-a=add]'); pg.fill('.ld-modal [name=number]', ''); pg.fill('.ld-modal [name=deal]', 'Manual Shop'); pg.click('.ld-modal button[type=submit]'); pg.wait_for_timeout(300)
     check('manual lost deal added', pg.locator('#lostView .ld-card').count() == 2 and 'Manual Shop' in pg.inner_text('#lostView .ld-list'))
     # quick add
-    pg.click('#ldQaTab'); pg.fill('#ldQaForm [name=number]', '+9607555555'); pg.fill('#ldQaForm [name=deal]', 'Quick Shop'); pg.select_option('#ldQaForm [name=plan]', 'Starter'); pg.select_option('#ldQaForm [name=billing]', 'Annual'); pg.wait_for_timeout(200)
+    pg.click('#ldQaTab'); pg.fill('#ldQaForm [name=number]', ''); pg.fill('#ldQaForm [name=deal]', 'Quick Shop'); pg.select_option('#ldQaForm [name=plan]', 'Starter'); pg.select_option('#ldQaForm [name=billing]', 'Annual'); pg.wait_for_timeout(200)
     check('quick add auto price Starter annual 350', pg.input_value('#ldQaForm [name=price]') == '350')
     pg.click('#ldQaGo'); pg.wait_for_timeout(400)
     check('quick add entry listed', 'Quick Shop' in pg.inner_text('#lostView .ld-list') and pg.locator('#lostView .ld-card').count() == 3)

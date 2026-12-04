@@ -47,13 +47,13 @@ with sync_playwright() as p:
     check('without keys: only a Sync set-up button (no login screen, no sync)', pg0.evaluate("!!document.getElementById('cloudPill')&&document.getElementById('cloudPill').classList.contains('cl-setup')&&!document.getElementById('cloudLogin')")); c0.close()
     # --- device A: has local data, signs up
     cA, A = dev("localStorage.getItem('followTasks_v1')||localStorage.setItem('followTasks_v1',JSON.stringify({tasks:[{id:'t1',title:'from A'}]}));")
-    A.goto(APP); login(A, 'abi@example.com', 'secret1', signup=True)
+    A.goto(APP); login(A, 'someone@example.test', 'secret1', signup=True)
     check('A synced', wait(A, lambda: st(A) == 'synced'))
     A.wait_for_timeout(600)
     rows = {k[1]: r for k, r in M.ST.rows.items()}
     check('A local data uploaded', 'followTasks_v1' in rows and 'from A' in rows['followTasks_v1']['value'])
     # --- device B: new device, signs in, receives data
-    cB, B = dev(); B.goto(APP); login(B, 'abi@example.com', 'secret1'); dismiss_choice(B, 'cloud')
+    cB, B = dev(); B.goto(APP); login(B, 'someone@example.test', 'secret1'); dismiss_choice(B, 'cloud')
     check('B got A data', wait(B, lambda: (ls(B, 'followTasks_v1') or '').find('from A') > 0, 10000))
     B.wait_for_timeout(2500)
     check('B synced', wait(B, lambda: st(B) == 'synced'))
@@ -97,13 +97,13 @@ with sync_playwright() as p:
     B.evaluate("document.getElementById('fakeDraft').remove()")
     check('B applies after draft gone', wait(B, lambda: 'new from A' in (ls(B, 'followTasks_v1') or ''), 25000))
     # --- wrong password
-    cC, C = dev(); C.goto(APP); login(C, 'abi@example.com', 'bad'); C.wait_for_timeout(800)
+    cC, C = dev(); C.goto(APP); login(C, 'someone@example.test', 'bad'); C.wait_for_timeout(800)
     check('wrong password message', 'Wrong email or password' in C.inner_text('#clMsg'))
     # --- sign out keeps local data
     B.wait_for_timeout(1500); B.evaluate("window.hubCloud.signOut()"); B.wait_for_timeout(500)
     check('signed out shows login, data kept', B.evaluate("!!document.getElementById('cloudLogin')") and 'new from A' in (ls(B, 'followTasks_v1') or ''))
     # --- new device with different local data: choice dialog, backup kept
-    cD, D = dev("localStorage.setItem('followTasks_v1',JSON.stringify({tasks:[{id:'zz',title:'D local'}]}));"); D.goto(APP); login(D, 'abi@example.com', 'secret1')
+    cD, D = dev("localStorage.setItem('followTasks_v1',JSON.stringify({tasks:[{id:'zz',title:'D local'}]}));"); D.goto(APP); login(D, 'someone@example.test', 'secret1')
     D.wait_for_selector('#cloudChoice', timeout=8000); D.click('#cloudChoice [data-c=merge]')
     check('merge keeps both', wait(D, lambda: all(s in (ls(D, 'followTasks_v1') or '') for s in ('D local', 'new from A')), 10000))
     for c in (cA, cB, cC, cD): c.close()

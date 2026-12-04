@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ok(en.count()==1,'entry added')
     en.hover(); chips=en.locator('.cp-chip')
     ok(chips.count()>=3,'copy chips (%d)'%chips.count()); print([chips.nth(i).inner_text() for i in range(chips.count())])
-    ok('a@b.com' not in en.inner_text() and '@' not in en.inner_text(),'no e-mail shown')
+    ok('someone@example.test' not in en.inner_text() and '@' not in en.inner_text(),'no e-mail shown')
     # moon clock state
     pg.evaluate("hubShow('deals')"); pg.clock.run_for(1500)
     pg.evaluate("hubHR.act('in')"); pg.clock.run_for(3000)

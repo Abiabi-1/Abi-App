@@ -28,7 +28,7 @@ with sync_playwright() as p:
         fr.evaluate("document.querySelector('.e41-ov [data-i=\"0\"]').click()"); pg.wait_for_timeout(900)
         chk(t+' add anyway saves', fr.evaluate("document.querySelector('#qaPanel [data-f=number]').value")=='')
         # paste parse
-        fr.evaluate("(()=>{const n=document.querySelector('#qaPanel [data-f=number]');const dt=new DataTransfer();dt.setData('text','Ali Hassan\\n+960 777 8899\\nasked about pricing');n.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:dt}))})()"); pg.wait_for_timeout(300)
+        fr.evaluate("(()=>{const n=document.querySelector('#qaPanel [data-f=number]');const dt=new DataTransfer();dt.setData('text','Ali Hassan\\n\\nasked about pricing');n.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:dt}))})()"); pg.wait_for_timeout(300)
         r=fr.evaluate("(()=>{const p=document.getElementById('qaPanel');return [p.querySelector('[data-f=number]').value,p.querySelector('[data-f=deal]').value,p.querySelector('[data-f=notes]').value]})()")
         chk(t+' smart paste fills deal/notes and never a phone number', r[0]=='' and '8899' not in (r[0]+r[1]+r[2]) and 'Ali Hassan' in r[1] and 'pricing' in (r[1]+r[2]), r)
         # keyboard hints

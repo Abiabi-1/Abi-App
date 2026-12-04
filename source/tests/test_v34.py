@@ -71,7 +71,7 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.clock.run_for(200)
     # paste list
     pg.evaluate("hubB3.pasteList()"); pg.clock.run_for(200)
-    n0=pg.evaluate("hubDeals.deals().list.length"); pg.locator('#b3Ta').fill('7770001 Alpha Cafe alpha@cafe.mv\n7770002 Beta Shop'); pg.locator('#b3Go').click(); pg.clock.run_for(600)
+    n0=pg.evaluate("hubDeals.deals().list.length"); pg.locator('#b3Ta').fill('7770001 Alpha Cafe someone@example.test\n7770002 Beta Shop'); pg.locator('#b3Go').click(); pg.clock.run_for(600)
     chk('paste list creates deals', pg.evaluate("hubDeals.deals().list.length")>=n0+2, pg.locator('#b3Out').inner_text())
     pg.keyboard.press('Escape'); pg.evaluate("document.querySelectorAll('.ef-ov,.tc-ov').forEach(e=>e.remove())")
     chk('csv parser', pg.evaluate("hubB3.csvRows('Name,Number\\nA,7771111\\n\"B, Inc\",7772222').length")==3)

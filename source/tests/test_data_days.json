@@ -8,7 +8,7 @@
     "10:00": {
      "tasks": [
       {
-       "number": "+960-777-1001",
+       "number": "",
        "deal": "Alpha Mart",
        "notes": "Signed up and paid",
        "stage": "Closed Won All",
@@ -19,7 +19,7 @@
        "id": "t1"
       },
       {
-       "number": "+960-777-1002",
+       "number": "",
        "deal": "Beta Cafe",
        "notes": "Did not pick up, will retry",
        "stage": "No response",
@@ -29,10 +29,10 @@
       }
      ],
      "calls": [
-      "+960-777-1003: billing question"
+      "billing question"
      ],
      "whatsapp": [
-      "+960-777-1004: asked for demo"
+      "asked for demo"
      ],
      "tickets": [
       "Printer setup at Beta Cafe"
@@ -50,7 +50,7 @@
     "11:00": {
      "tasks": [
       {
-       "number": "+960-777-2001",
+       "number": "",
        "deal": "Gamma Traders",
        "notes": "Annual deal, 2 registers",
        "stage": "Closed Won All",
@@ -60,20 +60,20 @@
        "mvr": "15300",
        "regs": "2",
        "phones": [
-        "+960-777-2002"
+        ""
        ],
-       "email": "gamma@example.com",
+       "email": "someone@example.test",
        "id": "t2"
       },
       {
-       "number": "+960-777-2003",
+       "number": "",
        "deal": "Delta Foods",
        "notes": "Demo done, waiting on owner",
        "stage": "Demo Completed",
        "plan": "",
        "billing": "",
        "price": "",
-       "email": "delta@example.com"
+       "email": "someone@example.test"
       }
      ],
      "calls": [],
@@ -84,7 +84,7 @@
     "14:00": {
      "tasks": [
       {
-       "number": "+960-777-3001",
+       "number": "",
        "deal": "Epsilon Hardware",
        "notes": "Number 1 - wants free plan; Number 2 - manager phone",
        "stage": "Closed Won All",
@@ -92,12 +92,12 @@
        "billing": "",
        "price": "",
        "phones": [
-        "+960-777-3002"
+        ""
        ],
        "id": "t3"
       },
       {
-       "number": "+960-777-3003",
+       "number": "",
        "deal": "Zeta Salon",
        "notes": "Cancelled subscription, too expensive",
        "stage": "Closed Lost All",
@@ -106,7 +106,7 @@
        "price": ""
       },
       {
-       "number": "+960-777-3004",
+       "number": "",
        "deal": "Eta Pharmacy",
        "notes": "Switched off",
        "stage": "No response",
@@ -115,7 +115,7 @@
        "price": ""
       },
       {
-       "number": "+960-777-3005",
+       "number": "",
        "deal": "Theta Books",
        "notes": "Waiting for their reply",
        "stage": "Waiting on Contact",
@@ -125,7 +125,7 @@
       }
      ],
      "calls": [
-      "+960-777-3006: how to add stock"
+      "how to add stock"
      ],
      "whatsapp": [],
      "tickets": [
@@ -142,7 +142,7 @@
     "10:00": {
      "tasks": [
       {
-       "number": "+960-777-4001",
+       "number": "",
        "deal": "Iota Store",
        "notes": "Paid 6 months",
        "stage": "Closed Won All",
@@ -154,7 +154,7 @@
        "id": "t4"
       },
       {
-       "number": "+960-777-4002",
+       "number": "",
        "deal": "Kappa Gym",
        "notes": "Interested, call back Friday",
        "stage": "Interested",
@@ -163,7 +163,7 @@
        "price": ""
       },
       {
-       "number": "+960-777-4003",
+       "number": "",
        "deal": "Lambda Spa",
        "notes": "No stage note only",
        "stage": "",
@@ -174,7 +174,7 @@
      ],
      "calls": [],
      "whatsapp": [
-      "+960-777-4004: pricing inquiry"
+      "pricing inquiry"
      ],
      "tickets": [],
      "other": []

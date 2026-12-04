@@ -70,14 +70,14 @@ with sync_playwright() as p:
     z.close(); b64=base64.b64encode(bio.getvalue()).decode()
     rows=pg.evaluate("""async(b)=>{const a=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const f=new File([a],'t.xlsx');return await hubXlsx.read(f)}""",b64)
     chk('xlsx reader reads sheet', rows==[['Name','','Phone'],['Zed & Co','','7771234']], rows)
-    ex=pg.evaluate("hubTools3.extract('Maya Cafe\\n+960 777 1234 maya@x.mv\\nProfessional plan MVR 1200 wants a demo')")
-    chk('smart paste extracts fields', ex.get('number')=='+960-777-1234' and ex.get('email')=='maya@x.mv' and ex.get('plan')=='Professional' and ex.get('price')=='1200' and ex.get('name')=='Maya Cafe', ex)
+    ex=pg.evaluate("hubTools3.extract('Maya Cafe\\n someone@example.test\\nProfessional plan MVR 1200 wants a demo')")
+    chk('smart paste extracts fields', ex.get('number')=='' and ex.get('email')=='someone@example.test' and ex.get('plan')=='Professional' and ex.get('price')=='1200' and ex.get('name')=='Maya Cafe', ex)
     # smart paste in a hub form
     pg.evaluate("""()=>{const o=document.createElement('div');o.className='tp-ov';o.innerHTML='<div class="tp-sh"><form id="spF"><input id="spName" placeholder="Deal name"><input id="spNum" placeholder="Phone number"><input id="spMail" placeholder="Email"><textarea id="spNote" placeholder="Notes"></textarea></form></div>';document.body.appendChild(o)}""")
-    pg.evaluate("""()=>{const el=document.getElementById('spName');el.focus();const dt=new DataTransfer();dt.setData('text','Maya Cafe\\n+960 777 1234 maya@x.mv\\nwants a demo tomorrow');el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))}""")
+    pg.evaluate("""()=>{const el=document.getElementById('spName');el.focus();const dt=new DataTransfer();dt.setData('text','Maya Cafe\\n someone@example.test\\nwants a demo tomorrow');el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))}""")
     pg.clock.run_for(300); chk('smart paste bar shown', pg.locator('.sp-bar').count()==1)
     pg.locator('.sp-bar [data-sp=go]').click(); pg.clock.run_for(100)
-    chk('smart paste filled fields', pg.input_value('#spNum')=='+960-777-1234' and pg.input_value('#spMail')=='maya@x.mv' and pg.input_value('#spName')=='Maya Cafe', [pg.input_value('#spName'),pg.input_value('#spNum')])
+    chk('smart paste filled fields', pg.input_value('#spNum')=='' and pg.input_value('#spMail')=='someone@example.test' and pg.input_value('#spName')=='Maya Cafe', [pg.input_value('#spName'),pg.input_value('#spNum')])
     pg.evaluate("document.querySelectorAll('.tp-ov').forEach(e=>e.remove())")
     # day draft
     pg.evaluate("hubCalls.log(%r,'Answered',Date.now(),{quiet:true})"%A[0]); pg.clock.run_for(100)

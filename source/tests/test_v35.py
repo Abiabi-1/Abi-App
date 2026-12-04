@@ -91,7 +91,7 @@ with sync_playwright() as p:
     chk('merged keeps latest stage', pg.evaluate("hubDeals.deals().list.filter(d=>d.key=='m_dupA')[0].stage")!='')
     pg.evaluate("""()=>{const D=JSON.parse(localStorage.getItem('deals_v1'));D.merge={};localStorage.setItem('deals_v1',JSON.stringify(D))}""")
     chk('unmerge restores', pg.evaluate("hubDeals.deals().list.length")==n0+2)
-    chk('number formatter', pg.evaluate("hubIns2.fmtNum('7771234')")=='+960-777-1234')
+    chk('number formatter', pg.evaluate("hubIns2.fmtNum('7771234')")=='')
     pg.locator('#anMore [data-i2=dups]').click(); pg.clock.run_for(300); chk('duplicate panel opens', pg.locator('.i2-dg').count()>=1); pg.evaluate("document.querySelectorAll('.tp-ov').forEach(e=>e.remove())")
     pg.locator('#anMore [data-i2=miss]').click(); pg.clock.run_for(300); chk('missing panel opens', pg.locator('.tp-ov .an-c').count()>=3); pg.evaluate("document.querySelectorAll('.tp-ov').forEach(e=>e.remove())")
     # ---- extras ----

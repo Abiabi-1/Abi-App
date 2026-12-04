@@ -20,7 +20,7 @@ def run(pg,tag,phone):
     pg.evaluate("hubShow('dealboard')"); pg.wait_for_timeout(800)
     pg.evaluate("document.querySelector('.tp-ov')&&document.querySelector('.tp-ov').remove()")
     # --- CSV import wizard
-    open('/tmp/sc/imp.csv','w').write('Company,HubSpot link,Phone,E-mail,Plan,Price,Stage,Tags\nAcme Test Co,https://app.hubspot.com/contacts/1/deal/1,+960 700 0001,a@acme.test,Professional,25,Interested,hot;vip\nBeta Test Co,https://app.hubspot.com/contacts/1/deal/2,+960 700 0002,b@beta.test,Starter,10,Lead,\nAcme Again,https://app.hubspot.com/contacts/1/deal/1,+960 700 0001,x@x.test,,,,\n,,,,,,,\n')
+    open('/tmp/sc/imp.csv','w').write('Company,HubSpot link,Phone,E-mail,Plan,Price,Stage,Tags\nAcme Test Co,https://app.hubspot.com/contacts/1/deal/1,,someone@example.test,Professional,25,Interested,hot;vip\nBeta Test Co,https://app.hubspot.com/contacts/1/deal/2,,someone@example.test,Starter,10,Lead,\nAcme Again,https://app.hubspot.com/contacts/1/deal/1,,someone@example.test,,,,\n,,,,,,,\n')
     pg.evaluate("hubShow('dealboard')"); pg.wait_for_timeout(500); n0=pg.evaluate("hubDeals.deals().list.length")
     pg.evaluate("hubImport.open('deals')"); pg.wait_for_timeout(200)
     with pg.expect_file_chooser() as fc: pg.click('.im-sh [data-a=file]')

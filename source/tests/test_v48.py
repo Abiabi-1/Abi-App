@@ -6,12 +6,12 @@ def chk(n, c, x=''):
 TODAY = __import__('datetime').date.today().isoformat()
 SEED = {
  'dayEndReport_v6': {'v': 6, 'days': {TODAY: {'shiftStart': '09:00', 'shiftEnd': '21:00', 'hours': {'10:00': {
-     'tasks': [{'number': '+960 777 1234', 'deal': 'Zed Cafe', 'notes': 'asked price', 'phones': ['999 5678'], 'stage': 'Demo Completed'}],
+     'tasks': [{'number': '', 'deal': 'Zed Cafe', 'notes': 'asked price', 'phones': ['999 5678'], 'stage': 'Demo Completed'}],
      'calls': ['777 1234: asked about the plan', '555 0000: stranger asked something', 'Ali: follow up on invoice'],
      'whatsapp': ['999 5678: sent the brochure'], 'tickets': [], 'other': []}}}}},
- 'dealsTracker_v1': [{'id': 'a1', 'day': TODAY, 'number': '888 1111', 'email': 'a@b.co', 'deal': 'Ali Shop', 'notes': 'won', 'phones': []}],
- 'crm_v1': {'v': 1, 'contacts': {'c1': {'id': 'c1', 'phones': ['888 1111'], 'first': 'Ali', 'last': '', 'company': 'Ali Shop', 'emails': ['x@y.mv']}}, 'tasks': {}, 'notes': {}, 'acts': {}, 'ignored': []},
- 'tickets_v1': {'v': 1, 'tickets': [{'id': 't1', 'no': 1, 'subject': 'Printer', 'contact': 'Ali', 'number': '888 1111', 'email': 'q@w.mv', 'desc': 'broken', 'notes': [], 'deal': ''}]},
+ 'dealsTracker_v1': [{'id': 'a1', 'day': TODAY, 'number': '888 1111', 'email': 'someone@example.test', 'deal': 'Ali Shop', 'notes': 'won', 'phones': []}],
+ 'crm_v1': {'v': 1, 'contacts': {'c1': {'id': 'c1', 'phones': ['888 1111'], 'first': 'Ali', 'last': '', 'company': 'Ali Shop', 'emails': ['someone@example.test']}}, 'tasks': {}, 'notes': {}, 'acts': {}, 'ignored': []},
+ 'tickets_v1': {'v': 1, 'tickets': [{'id': 't1', 'no': 1, 'subject': 'Printer', 'contact': 'Ali', 'number': '888 1111', 'email': 'someone@example.test', 'desc': 'broken', 'notes': [], 'deal': ''}]},
 }
 _PH = re.compile(r'(?<![\d,.A-Za-z_-])\+?\d[\d \-().]{6,}\d(?![\d,])')
 class PHONE:

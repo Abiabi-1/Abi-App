@@ -15,7 +15,7 @@ with sync_playwright() as p:
     chk('duplicate hint', sec.locator('.dp-hint').count()==1)
     # smart paste: link kept, phone + e-mail dropped, name goes to the deal box
     sec.locator('[data-f=number]').first.fill(''); sec.locator('[data-f=deal]').first.fill('')
-    sec.locator('[data-f=number]').first.evaluate("el=>{const d=new DataTransfer();d.setData('text','Zed Cafe https://app.hubspot.com/contacts/1/deal/555 7771234 zed@cafe.mv');el.focus();el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}")
+    sec.locator('[data-f=number]').first.evaluate("el=>{const d=new DataTransfer();d.setData('text','Zed Cafe https://app.hubspot.com/contacts/1/deal/555 7771234 someone@example.test');el.focus();el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}")
     pg.clock.run_for(500)
     nv=sec.locator('[data-f=number]').first.input_value(); dv=sec.locator('[data-f=deal]').first.input_value()
     chk('smart paste keeps only the link', nv.endswith('/deal/555') and '7771234' not in nv, nv)

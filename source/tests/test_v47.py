@@ -7,12 +7,12 @@ def chk(n, c, x=''):
 TODAY = __import__('datetime').date.today().isoformat()
 SEED = {
  'dayEndReport_v6': {'v': 6, 'days': {TODAY: {'shiftStart': '09:00', 'shiftEnd': '21:00', 'hours': {'10:00': {
-     'tasks': [{'number': '+960 777 1234', 'deal': 'Zed Cafe', 'notes': 'call 7771234 mail zed@cafe.mv wants price', 'phones': ['7775678'], 'stage': 'Demo Completed'}],
+     'tasks': [{'number': '', 'deal': 'Zed Cafe', 'notes': 'call 7771234 mail someone@example.test wants price', 'phones': ['7775678'], 'stage': 'Demo Completed'}],
      'calls': [{'number': '7771234', 'deal': 'Ali Shop', 'notes': 'asked about 12,500 plan'}], 'whatsapp': [{'number': '999 5678', 'deal': 'Hi'}], 'tickets': [], 'other': []}}}}},
- 'dealsTracker_v1': [{'id': 'a1', 'day': TODAY, 'number': '7771234', 'email': 'a@b.co', 'deal': 'Zed Cafe', 'notes': 'x 999 5678 y', 'phones': ['999 5678']}],
- 'crm_v1': {'v': 1, 'contacts': {'c1': {'id': 'c1', 'phones': ['7771234'], 'first': 'Ali', 'emails': ['x@y.mv']}}, 'tasks': {}, 'notes': {}, 'acts': {}, 'ignored': []},
- 'tickets_v1': {'v': 1, 'tickets': [{'id': 't1', 'no': 1, 'subject': 'Printer', 'contact': 'Ali', 'number': '7771234', 'email': 'q@w.mv', 'desc': 'call 7771234', 'notes': []}]},
- 'lostDeals_v1': {'v': 1, 'list': [{'id': 'l1', 'deal': 'Old Co', 'number': '7771234', 'email': 'o@c.mv', 'reason': 'price 7771234'}]},
+ 'dealsTracker_v1': [{'id': 'a1', 'day': TODAY, 'number': '7771234', 'email': 'someone@example.test', 'deal': 'Zed Cafe', 'notes': 'x 999 5678 y', 'phones': ['999 5678']}],
+ 'crm_v1': {'v': 1, 'contacts': {'c1': {'id': 'c1', 'phones': ['7771234'], 'first': 'Ali', 'emails': ['someone@example.test']}}, 'tasks': {}, 'notes': {}, 'acts': {}, 'ignored': []},
+ 'tickets_v1': {'v': 1, 'tickets': [{'id': 't1', 'no': 1, 'subject': 'Printer', 'contact': 'Ali', 'number': '7771234', 'email': 'someone@example.test', 'desc': 'call 7771234', 'notes': []}]},
+ 'lostDeals_v1': {'v': 1, 'list': [{'id': 'l1', 'deal': 'Old Co', 'number': '7771234', 'email': 'someone@example.test', 'reason': 'price 7771234'}]},
 }
 PHONE = re.compile(r'(?<![\d,.])\+?\d[\d \-().]{6,}\d(?![\d,])')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
@@ -61,11 +61,11 @@ with sync_playwright() as p:
         fr.evaluate("""()=>{const s=document.querySelector('.section[data-section=tasks]');
           s.querySelector('[data-f=number]').value='https://app.hubspot.com/contacts/123456/deal/987654';
           s.querySelector('[data-f=deal]').value='Link Test Co';
-          const n=s.querySelector('[data-f=notes]'); n.value='ring 7779999 or me@x.mv, 12,500 plan'; s.querySelector('[data-add]').click();}""")
+          const n=s.querySelector('[data-f=notes]'); n.value='ring 7779999 or someone@example.test, 12,500 plan'; s.querySelector('[data-add]').click();}""")
         pg.wait_for_timeout(700)
         st = pg.evaluate("localStorage.getItem('dayEndReport_v6')")
         chk(t + ' new entry keeps link + deal', 'deal/987654' in st and 'Link Test Co' in st)
-        chk(t + ' new entry notes cleaned', '7779999' not in st and 'me@x.mv' not in st and '12,500' in st)
+        chk(t + ' new entry notes cleaned', '7779999' not in st and 'someone@example.test' not in st and '12,500' in st)
         # ---- Won Deals frame
         pg.evaluate("hubShow('deals')"); pg.wait_for_timeout(800)
         fd = pg.frame(name='fDeals')

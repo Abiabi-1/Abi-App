@@ -43,9 +43,9 @@ with sync_playwright() as p:
     FAKE = "window.__wsm=[];window.__wsi=null;window.WebSocket=function(u){var s=this;window.__wsi=s;s.url=u;s.send=function(m){window.__wsm.push(m)};s.close=function(){};setTimeout(function(){s.onopen&&s.onopen()},50)};"
     def dev(inject=''):
         ctx = br.new_context(); ctx.route(lambda u: u.startswith('http') and '127.0.0.1' not in u, lambda r: r.abort()); ctx.add_init_script(CFG + inject); pg = ctx.new_page(); return ctx, pg
-    cA, A = dev(); A.goto(APP); login(A, 'abi@example.com', 'secret1', signup=True)
+    cA, A = dev(); A.goto(APP); login(A, 'someone@example.test', 'secret1', signup=True)
     check('A synced', wait(A, lambda: st(A) == 'synced'))
-    cB, B = dev(FAKE); B.goto(APP); login(B, 'abi@example.com', 'secret1'); dismiss_choice(B, 'cloud')
+    cB, B = dev(FAKE); B.goto(APP); login(B, 'someone@example.test', 'secret1'); dismiss_choice(B, 'cloud')
     check('B synced', wait(B, lambda: st(B) == 'synced', 10000)); B.wait_for_timeout(2500)
     check('B opened the live connection', wait(B, lambda: B.evaluate("(window.__wsi&&window.__wsi.url||'').indexOf('/realtime/v1/websocket')>0")))
     check('B joined its workspace channel', wait(B, lambda: B.evaluate("window.__wsm.some(function(m){return m.indexOf('phx_join')>0&&m.indexOf('workspace_id=eq.')>0})")))

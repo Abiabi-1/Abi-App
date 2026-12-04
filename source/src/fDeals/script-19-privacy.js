@@ -99,7 +99,7 @@
   // ---------- Round 48: calls / WhatsApp that belong to a known number are moved to that deal BEFORE the number is cut ----------
   // The number -> deal list lives in memory only (never stored). Contact names become the deal name; numbers stay removed.
   var NUMMAP = {}, CONMAP = {};
-  function tail9(s) { var d = String(s == null ? '' : s).replace(/\D/g, ''); return d.length >= 7 ? d.slice(-7) : ''; }   // last 7 digits: "+960 777 1234" and "777 1234" are the same number
+  function tail9(s) { var d = String(s == null ? '' : s).replace(/\D/g, ''); return d.length >= 7 ? d.slice(-7) : ''; }   // last 7 digits: "+960 555 0000" and "555 1234" are the same number
   function lc(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   function clip(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function learn(o, depth) {

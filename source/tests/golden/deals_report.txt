@@ -2,17 +2,17 @@ Deals Report — Tuesday, 10 November 2026
 
 Deals: 2
 1. Gamma Traders
-  • Number: +960-777-2001
-  • Extra numbers: +960-777-2002
-  • Email: gamma@example.com
+  • Number: 
+  • Extra numbers: 
+  • Email: someone@example.test
   • Plan: Professional (Annual)
   • Notes: Annual deal, 2 registers
   • Price: $990 (15,300 MVR)
   • Registers: +2
 
 2. Epsilon Hardware
-  • Number: +960-777-3001
-  • Extra numbers: +960-777-3002
+  • Number: 
+  • Extra numbers: 
   • Plan: Free
   • Notes: Number 1 - wants free plan; Number 2 - manager phone
 

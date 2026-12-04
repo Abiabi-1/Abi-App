@@ -9,12 +9,12 @@ Shift: 9am – 9pm
 
 10am - 11am
 Tasks Completed: 2
-  • +960-777-1001: Alpha Mart, Signed up and paid | Stage: Closed Won All | Plan: Starter (Monthly) | Price: $29 (450 MVR)
-  • +960-777-1002: Beta Cafe, Did not pick up, will retry | Stage: No response
+  • Alpha Mart, Signed up and paid | Stage: Closed Won All | Plan: Starter (Monthly) | Price: $29 (450 MVR)
+  • Beta Cafe, Did not pick up, will retry | Stage: No response
 Support Calls: 1
-  • +960-777-1003: billing question
+  • billing question
 Whatsapp Inquiries: 1
-  • +960-777-1004: asked for demo
+  • asked for demo
 Tickets Attended: 1
   • Printer setup at Beta Cafe
 Other: 1
@@ -29,8 +29,8 @@ Shift: 9am – 9pm
 
 11am - 12pm
 Tasks Completed: 2
-  • +960-777-2001 / +960-777-2002: Gamma Traders, Annual deal, 2 registers | Stage: Closed Won All | Plan: Professional (Annual) | Price: $990 (15,300 MVR) | Registers: +2
-  • +960-777-2003: Delta Foods, Demo done, waiting on owner | Stage: Demo Completed
+  •  / Gamma Traders, Annual deal, 2 registers | Stage: Closed Won All | Plan: Professional (Annual) | Price: $990 (15,300 MVR) | Registers: +2
+  • Delta Foods, Demo done, waiting on owner | Stage: Demo Completed
 Support Calls: 0
   • —
 Whatsapp Inquiries: 0
@@ -42,12 +42,12 @@ Other: 0
 
 2pm - 3pm
 Tasks Completed: 4
-  • +960-777-3001 / +960-777-3002: Epsilon Hardware, Number 1 - wants free plan; Number 2 - manager phone | Stage: Closed Won All | Plan: Free
-  • +960-777-3003: Zeta Salon, Cancelled subscription, too expensive | Stage: Closed Lost All
-  • +960-777-3004: Eta Pharmacy, Switched off | Stage: No response
-  • +960-777-3005: Theta Books, Waiting for their reply | Stage: Waiting on Contact
+  •  / Epsilon Hardware, Number 1 - wants free plan; Number 2 - manager phone | Stage: Closed Won All | Plan: Free
+  • Zeta Salon, Cancelled subscription, too expensive | Stage: Closed Lost All
+  • Eta Pharmacy, Switched off | Stage: No response
+  • Theta Books, Waiting for their reply | Stage: Waiting on Contact
 Support Calls: 1
-  • +960-777-3006: how to add stock
+  • how to add stock
 Whatsapp Inquiries: 0
   • —
 Tickets Attended: 1
@@ -62,13 +62,13 @@ Shift: 9am – 9pm
 
 10am - 11am
 Tasks Completed: 3
-  • +960-777-4001: Iota Store, Paid 6 months | Stage: Closed Won All | Plan: Starter (Biannual) | Price: $150 (2,300 MVR)
-  • +960-777-4002: Kappa Gym, Interested, call back Friday | Stage: Interested
-  • +960-777-4003: Lambda Spa, No stage note only
+  • Iota Store, Paid 6 months | Stage: Closed Won All | Plan: Starter (Biannual) | Price: $150 (2,300 MVR)
+  • Kappa Gym, Interested, call back Friday | Stage: Interested
+  • Lambda Spa, No stage note only
 Support Calls: 0
   • —
 Whatsapp Inquiries: 1
-  • +960-777-4004: pricing inquiry
+  • pricing inquiry
 Tickets Attended: 0
   • —
 Other: 0

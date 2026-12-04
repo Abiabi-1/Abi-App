@@ -114,7 +114,7 @@ const goTasks = async p => { await p.evaluate(() => { const b = document.querySe
 
   // 11. export has no phone number and no e-mail
   const csv = await p.evaluate(() => {
-    const t = window.hubTasks.all()[0]; t.notes = 'call +960-777-1234 or write to abi@example.com'; t.title = 'Ring back +960 999 0568';
+    const t = window.hubTasks.all()[0]; t.notes = 'call  or write to someone@example.test'; t.title = 'Ring back ';
     window.hubTasks.save(); window.hubTasks.render(); window.hubR136.paint();
     return window.hubR136.clean(t.title + ' ' + t.notes);
   });
