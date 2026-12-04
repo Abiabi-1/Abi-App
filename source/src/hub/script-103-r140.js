@@ -101,12 +101,12 @@
     var w = D.getElementById('r140Row'); if (w) w.innerHTML = cardHtml();
   });
 
-  var mo = new MutationObserver(function () { applyStyle(); placeRow(); chips(); });
+  function onChange() { applyStyle(); placeRow(); chips(); }   // Round 141: one shared page watcher and one shared timer, instead of this module's own
   function boot() {
     if (!D.body) return setTimeout(boot, 400);
     applyStyle(); placeRow(); chips();
-    mo.observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-look', 'class'] });
-    setInterval(function () { applyStyle(); chips(); }, 4000);
+    if (window.hubBus) window.hubBus.on('', onChange);   // the look is page-wide, so this one has no selector
+    (window.hubSched ? window.hubSched.every.bind(window.hubSched) : setInterval)(4000, function () { applyStyle(); chips(); });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 500); }); else setTimeout(boot, 500);
 

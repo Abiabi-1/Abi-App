@@ -147,13 +147,13 @@
     if (changed) save();
   }
 
-  var mo = new MutationObserver(function () {
+  function onChange() {
     addBulk(); markRows(); placeCard();
     var m = D.querySelector('.tk-modal, .fu-ov'); if (m) enhanceForm(m);
-  });
+  }   // Round 141: one shared page watcher and one shared timer, instead of this module's own
   function boot() {
     if (!D.body) return setTimeout(boot, 400);
-    mo.observe(D.body, { childList: true, subtree: true });
+    if (window.hubBus) window.hubBus.on('#tasksView, .st6-main, .tk-modal, .fu-ov', onChange);
     addBulk(); markRows(); placeCard();
     if (cfg().first === 'board' && R136()) { R136().setCfg('board', true); }
   }

@@ -423,15 +423,16 @@
   });
 
   // ---------- keep up with script-06's own re-renders ----------
-  var mo = new MutationObserver(function () {
+  function onChange() {
     var v = D.getElementById('tasksView'); if (!v) return;
     if (!v.querySelector('#r136Tabs')) mount(); else { filterList(); decorate(); var b = v.querySelector('#r136Start'); if (b) { var n = shownIds().length; b.textContent = '▶ Start ' + n + ' task' + (n === 1 ? '' : 's'); b.disabled = !n; } }
     var m = D.querySelector('.tk-modal, .fu-ov'); if (m) enhanceModal(m);
-  });
+  }   // Round 141: one shared page watcher and one shared timer, instead of this module's own
   function boot() {
     var v = D.getElementById('tasksView'); if (!v) return setTimeout(boot, 600);
-    mount(); mo.observe(D.body, { childList: true, subtree: true });
-    setInterval(function () { if (v.offsetParent && !Q) paint(); }, 5000);
+    mount();
+    if (window.hubBus) window.hubBus.on('#tasksView, .tk-modal, .fu-ov', onChange);
+    (window.hubSched ? window.hubSched.every.bind(window.hubSched) : setInterval)(5000, function () { if (v.offsetParent && !Q) paint(); });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); }); else setTimeout(boot, 400);
 

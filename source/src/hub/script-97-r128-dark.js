@@ -5,7 +5,7 @@
   var D = document, LK = 'hub_r128_look', CK = 'hub_r128_cfg';
   function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function cfg() { var c = {}; try { c = JSON.parse(lg(CK) || '{}') || {}; } catch (e) {} return { calm: !!c.calm, quiet: !!c.quiet, compact: !!c.compact, follow: !!c.follow, warm: c.warm !== false }; }
+  function cfg() { var c = {}; try { c = JSON.parse(lg(CK) || '{}') || {}; } catch (e) {} return { calm: !!c.calm, quiet: !!c.quiet, compact: !!c.compact, follow: !!c.follow, warm: c.warm !== false, dstyle: c.dstyle || 'vercel' }; }
   function setCfg(k, v) { var c = cfg(); c[k] = v; ls(CK, JSON.stringify(c)); apply(); }
   function sysDark() { try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
   function on() { var c = cfg(); return c.follow ? sysDark() : lg(LK) === 'dark'; }   // follow = the phone's own dark setting (never the time of day)
@@ -14,7 +14,7 @@
     var c = cfg(), dk = on();
     docs().forEach(function (d) {
       var h = d.documentElement; if (dk) h.setAttribute('data-look', 'dark'); else h.removeAttribute('data-look');
-      h.classList.toggle('r135-warm', dk && c.warm); h.classList.toggle('r128-calm', c.calm); h.classList.toggle('r128-quiet', c.quiet); h.classList.toggle('r128-compact', c.compact);
+      h.classList.toggle('r135-warm', dk && c.warm && c.dstyle === 'warm'); h.classList.toggle('r128-calm', c.calm); h.classList.toggle('r128-quiet', c.quiet); h.classList.toggle('r128-compact', c.compact);
       if (!d.__r128s) { d.__r128s = 1; var t = 0; d.addEventListener('scroll', function () { if (!h.hasAttribute('data-r128s')) h.setAttribute('data-r128s', '1'); clearTimeout(t); t = setTimeout(function () { h.removeAttribute('data-r128s'); }, 900); }, true); }   // an attribute, not a class: page observers watch class changes }
     });
     var b = D.getElementById('hbDark'); if (b) b.setAttribute('aria-pressed', dk ? 'true' : 'false');

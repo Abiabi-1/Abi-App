@@ -18,7 +18,7 @@
   function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function jget(k, d) { try { var v = JSON.parse(lg(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
-  function cfg() { var c = jget(CK, {}) || {}; return { segments: c.segments || [], cold: Object.assign({}, COLD0, c.cold || {}), cadences: c.cadences || CAD0, askWon: c.askWon !== false }; }
+  function cfg() { var c = jget(CK, {}) || {}; return { segments: c.segments || [], cold: Object.assign({}, COLD0, c.cold || {}), cadences: c.cadences || CAD0, askWon: c.askWon !== false, neverDays: c.neverDays == null ? 30 : c.neverDays }; }
   function setCfg(k, v) { var c = jget(CK, {}) || {}; c[k] = v; ls(CK, JSON.stringify(c)); }
   function wons() { return jget(WK, {}) || {}; }
   function setWon(key, r) { var w = wons(); w[key] = { r: r, ts: Date.now() }; ls(WK, JSON.stringify(w)); }
@@ -53,12 +53,16 @@
     return { n: n, last: last };
   }
   function coldDays(d) { var c = cfg().cold, s = String(d.stage || '').trim(); return c[s] == null ? 10 : c[s]; }
+  // Round 141: the first version called every deal with no Day End contact entry cold, which was most of
+  // them (282 of 542). A deal that was never contacted through the app is judged on its own age instead,
+  // against a separate and much longer threshold, and one with no date at all is never counted.
   function isCold(d) {
     if (!d || CLOSED[String(d.stage || '').trim()]) return false;
-    var c = contactOf(d), base = c.last || d.ts || d.first || 0;
-    if (!base) return false;
-    var n = workingSince(base);
-    return n != null && n > coldDays(d);
+    var c = contactOf(d);
+    if (c.last) { var n = workingSince(c.last); return n != null && n > coldDays(d); }
+    var born = d.ts || d.first || 0; if (!born) return false;
+    var age = workingSince(born), limit = cfg().neverDays;
+    return age != null && age > limit;
   }
   function coldList() { return deals().filter(isCold); }
 
@@ -216,6 +220,7 @@
       '<button type="button" data-r138s="askWon" data-v="0" class="' + (c.askWon ? '' : 'on') + '">Off</button></div>' +
       '<div class="st6-d" style="margin:10px 0 2px">Going cold after (working days, by stage)</div><div class="r138-cold">' +
       Object.keys(c.cold).map(function (k) { return '<label>' + esc(k) + '<input type="number" min="1" max="90" value="' + c.cold[k] + '" data-r138c="' + esc(k) + '"></label>'; }).join('') + '</div>' +
+      '<div class="st6-d" style="margin:10px 0 2px">Never contacted through the app: cold after <b>' + c.neverDays + '</b> working days</div>' +
       '<div class="st6-d" style="margin:10px 0 2px">Cadences</div><div class="r138-cads">' +
       c.cadences.map(function (x) { return '<div><b>' + esc(x.name) + '</b> <i>' + x.steps.map(function (s) { return 'day ' + s[0] + ' ' + s[1]; }).join(' · ') + '</i></div>'; }).join('') + '</div>';
   }
@@ -252,12 +257,12 @@
   });
 
   // ---------- keep up with the app's own re-renders ----------
-  var mo = new MutationObserver(function () { placeCard(); paintRecord(false); mountDeals(); });
+  function onChange() { placeCard(); paintRecord(false); mountDeals(); }   // Round 141: one shared page watcher and one shared timer, instead of this module's own
   function boot() {
     if (!D.body) return setTimeout(boot, 500);
-    mo.observe(D.body, { childList: true, subtree: true });
+    if (window.hubBus) window.hubBus.on('#dealsView, #recView, .st6-main', onChange);
     placeCard(); mountDeals(); paintRecord(false); watchWon();
-    setInterval(function () { watchWon(); paintRecord(false); mountDeals(); }, 8000);
+    (window.hubSched ? window.hubSched.every.bind(window.hubSched) : setInterval)(8000, function () { watchWon(); paintRecord(false); mountDeals(); });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 900); }); else setTimeout(boot, 900);
 
