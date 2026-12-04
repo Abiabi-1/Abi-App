@@ -8,7 +8,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function view() { var v = D.getElementById('dealsView'); return v && v.offsetParent ? v : null; }
-  function colKey(col) { return col.getAttribute('data-stage') || col.getAttribute('data-col') || (col.querySelector('.cm-h,.cm-hd,h3,b') || {}).textContent || 'c'; }
+  function colKey(col) { return col.getAttribute('data-stage') || col.getAttribute('data-col') || (col.querySelector('.cm-colh,.cm-h,.cm-hd,h3,b') || {}).textContent || 'c'; }
   // script-13 asks this before it builds a column, so the cards past the window are never created at all.
   // That is where the 1,344 ms went: building 542 cards, not drawing them.
   function slice(name, items) { var n = shown[name] || PAGE; return items.length <= n ? items : items.slice(0, n); }
@@ -32,7 +32,7 @@
       foot.setAttribute('data-k', k);
       foot.hidden = more <= 0;
       foot.textContent = more > 0 ? 'Show ' + Math.min(PAGE, more) + ' more (' + Math.min(n, total) + ' of ' + total + ')' : '';
-      var head = col.querySelector('.cm-h,.cm-hd,h3');
+      var head = col.querySelector('.cm-colh,.cm-h,.cm-hd,h3');
       if (head && !head.querySelector('.r141-of')) { var s = D.createElement('span'); s.className = 'r141-of'; head.appendChild(s); }
       var of = head && head.querySelector('.r141-of');
       if (of) of.textContent = more > 0 ? ' showing ' + Math.min(n, total) + ' of ' + total : '';

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="be3409bb5a4d">
+<meta name="app-build" content="8dd407d26424">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -14373,17 +14373,28 @@ function installScrollNav(win, doc, getScroller) {
 
   // ---------------------------------------------------------------- hubSched: one timer
   // (named hubSched, not hubTick: script-66-mob41.js already owns window.hubTick for the haptic tick sound)
-  var jobs = [], tickTimer = null, n0 = 0;
+  var jobs = [], tickTimer = null, n0 = 0, nativeInterval = window.setInterval;
+  // Round 142: R141 ran ONE job per tick. With five jobs that was invisible; with the ~65 that routing the
+  // app's own timers adds, a job asking for every four seconds would have run about once a minute.
+  // Now every due job runs, inside a time budget, and whatever does not fit carries over from where it stopped.
+  var BUDGET = 16;
   function tickRun() {
     if (D.hidden) return;                                                  // nothing runs while the tab is away
-    var now = Date.now();
-    for (var i = 0; i < jobs.length; i++) {
-      var j = jobs[i];
-      if (now - j.last >= j.ms) { j.last = now; try { j.fn(); } catch (e) {} return; }   // one job per tick, so they never share a frame
+    var now = Date.now(), t0 = (performance && performance.now) ? performance.now() : 0, due = [], i;
+    for (i = 0; i < jobs.length; i++) { var j = jobs[i]; if (j && now - j.last >= j.ms) due.push(j); }
+    if (!due.length) return;
+    // Sorted by how late each job is RELATIVE to its own cadence, not by raw lateness: a one-second job that
+    // is one second late matters more than a one-minute job that is two seconds late. Sorting by raw lateness
+    // starves the quick jobs, which is exactly what the first attempt did.
+    due.sort(function (a, b) { return ((now - b.last) / b.ms) - ((now - a.last) / a.ms); });
+    for (i = 0; i < due.length; i++) {
+      due[i].last = now;
+      try { due[i].fn(); } catch (e) {}
+      if (t0 && (performance.now() - t0) > BUDGET) break;                  // the rest are more overdue next tick
     }
   }
   var hubSched = {
-    every: function (ms, fn) { jobs.push({ ms: ms, fn: fn, last: Date.now() + (n0++ % 5) * 300 }); if (!tickTimer) tickTimer = setInterval(tickRun, 1000); return jobs.length - 1; },
+    every: function (ms, fn) { jobs.push({ ms: ms, fn: fn, last: Date.now() + (n0++ % 5) * 300 }); if (!tickTimer) tickTimer = nativeInterval.call(window, tickRun, 1000); return jobs.length - 1; },
     clear: function (i) { if (jobs[i]) jobs[i] = { ms: 1e9, fn: function () {}, last: Date.now() }; },
     count: function () { return jobs.length; }
   };
@@ -14418,6 +14429,76 @@ function installScrollNav(win, doc, getScroller) {
     hubSched.every(10000, placeCard);
     placeCard();
   });
+})();
+</script>
+<script id="hubR142js">// ===== Round 142: one clock and one watcher for the WHOLE app.
+// R141 converted the four modules it wrote; the other 27 are converted here from the outside, so not a line
+// inside them changes. Only WHEN they are called changes: from "every mutation, at once" to "once a frame,
+// at most every 150 ms", and from 61 separate timers to one. Two conservative rules decide what is routed. =====
+(function () {
+  'use strict';
+  if (window.__r142done) return; window.__r142done = 1;
+
+  // 2000 ms, not 1000. At 1000 the app's own one-second jobs - including the shift countdown clock - were
+  // routed, and under load the shared budget starved them, so the clock would have stuttered. Everything at
+  // one second or faster keeps its own timer; two seconds and slower is housekeeping and is safe to spread.
+  var SLOW_MS = 2000;
+  var THROTTLE = 150;        // a routed watcher runs at most this often
+  var OFFSET = 900000000;    // routed timer ids live above this, so clearInterval can tell them apart
+
+  // ------------------------------------------------------------------ B1: every slow timer joins one clock
+  var nativeSet = window.setInterval, nativeClear = window.clearInterval;
+  var routedTimers = 0, nativeTimers = 0;
+  window.setInterval = function (fn, ms) {
+    var sched = window.hubSched;
+    // only a plain function on a slow cadence is routed. A string body, an animation, or no scheduler yet
+    // all fall through to the real setInterval untouched.
+    if (sched && typeof fn === 'function' && arguments.length <= 2 && typeof ms === 'number' && ms >= SLOW_MS) {
+      routedTimers++;
+      return OFFSET + sched.every(ms, fn);
+    }
+    nativeTimers++;
+    return nativeSet.apply(window, arguments);
+  };
+  window.clearInterval = function (id) {
+    if (typeof id === 'number' && id >= OFFSET) { if (window.hubSched) window.hubSched.clear(id - OFFSET); return; }
+    return nativeClear.call(window, id);
+  };
+
+  // ------------------------------------------------------------------ B2: every page-wide sweep joins one watcher
+  var NativeMO = window.MutationObserver;
+  var routedObs = 0, nativeObs = 0;
+  function isRoot(n) { return n === document.body || n === document.documentElement || n === document; }
+
+  function Wrapped(cb) {
+    var real = new NativeMO(cb);
+    var self = this;
+    this.__cb = cb; this.__real = real; this.__sub = null; this.__last = 0; this.__routed = false;
+    this.observe = function (target, opts) {
+      opts = opts || {};
+      // routed only when it watches the whole page AND the callback ignores its records
+      var qualifies = window.hubBus && isRoot(target) && opts.subtree && typeof cb === 'function' && cb.length === 0;
+      if (!qualifies) { nativeObs++; return real.observe(target, opts); }
+      if (self.__sub != null) return;
+      routedObs++; self.__routed = true;
+      self.__sub = window.hubBus.on('', function () {
+        var now = Date.now(); if (now - self.__last < THROTTLE) return; self.__last = now;
+        try { cb([], self); } catch (e) {}
+      });
+    };
+    this.disconnect = function () {
+      if (self.__sub != null) { if (window.hubBus) window.hubBus.off(self.__sub); self.__sub = null; return; }
+      return real.disconnect();
+    };
+    this.takeRecords = function () { return self.__sub != null ? [] : real.takeRecords(); };
+  }
+  Wrapped.prototype = NativeMO.prototype;
+  window.MutationObserver = Wrapped;
+
+  window.hubR142 = {
+    counts: function () { return { routedTimers: routedTimers, nativeTimers: nativeTimers, routedObservers: routedObs, nativeObservers: nativeObs }; },
+    slowMs: SLOW_MS, throttle: THROTTLE, offset: OFFSET, nativeSetInterval: nativeSet, NativeMutationObserver: NativeMO
+  };
 })();
 </script>
 <script id="hubOffScript">// ===== Round 101: days off (Friday by default). One place that every schedule, streak and reminder asks. =====
@@ -30496,7 +30577,10 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
   if (window.__r138done) return; window.__r138done = 1;
   var D = document, CK = 'hub_r138_cfg', WK = 'hub_r138_won', RK = 'hub_r138_runs';
   var WON_REASONS = ['Price', 'Features', 'Support', 'Referral', 'Timing', 'Other'];
-  var CONTACT_KINDS = { calls: 1, whatsapp: 1, tickets: 1 };            // what counts as really contacting someone
+  // Round 142: 850 of this app's 878 deal entries are tasks - customer work is logged as a task, not as a
+  // call - so leaving tasks out made contactOf() find nothing for 399 of every 400 deals, and every deal card
+  // read "-" instead of a day count. A task counts as contact; the record still breaks the kinds down.
+  var CONTACT_KINDS = { tasks: 1, calls: 1, whatsapp: 1, tickets: 1 };
   var CLOSED = { 'Closed Won All': 1, 'Closed Lost All': 1, 'Churn': 1 };
   var COLD0 = { 'Lead': 7, 'Interested': 7, 'Demo Completed': 5, 'Going Live': 10, 'No response': 14, 'Waiting on Contact': 5, 'Overdue': 3 };
   var CAD0 = [
@@ -30534,13 +30618,19 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
 
   // ---------- 1. last contacted / times contacted ----------
   function contactOf(d) {
-    var n = 0, last = 0;
+    var n = 0, last = 0, by = {};
     (d && d.entries || []).forEach(function (e) {
       var sk = e.sk || e.kind || '';
       if (!CONTACT_KINDS[sk]) return;
-      n++; var ts = e.ts || 0; if (ts > last) last = ts;
+      n++; by[sk] = (by[sk] || 0) + 1;
+      var ts = e.ts || 0; if (ts > last) last = ts;
     });
-    return { n: n, last: last };
+    return { n: n, last: last, by: by };
+  }
+  var KINDNAME = { tasks: 'task', calls: 'call', whatsapp: 'WhatsApp', tickets: 'ticket' };
+  function breakdown(c) {
+    var p = Object.keys(c.by || {}).map(function (k) { return c.by[k] + ' ' + KINDNAME[k] + (c.by[k] === 1 || k === 'whatsapp' ? '' : 's'); });
+    return p.length > 1 ? ' (' + p.join(', ') + ')' : '';
   }
   function coldDays(d) { var c = cfg().cold, s = String(d.stage || '').trim(); return c[s] == null ? 10 : c[s]; }
   // Round 141: the first version called every deal with no Day End contact entry cold, which was most of
@@ -30637,7 +30727,7 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
       Array.prototype.forEach.call(about.querySelectorAll('.r138-pr'), function (n) { n.remove(); });
       var c = contactOf(d), w = wons()[d.key];
       var html = '<div class="rc-pr r138-pr"><i>Last contacted</i><span>' + (c.last ? esc(ago(c.last)) : 'never') + '</span></div>' +
-        '<div class="rc-pr r138-pr"><i>Times contacted</i><span>' + c.n + '</span></div>' +
+        '<div class="rc-pr r138-pr"><i>Times contacted</i><span>' + c.n + esc(breakdown(c)) + '</span></div>' +
         (isCold(d) ? '<div class="rc-pr r138-pr cold"><i>Going cold</i><span>no contact for over ' + coldDays(d) + ' working days</span></div>' : '') +
         (w ? '<div class="rc-pr r138-pr"><i>Won reason</i><span>' + esc(w.r) + '</span></div>' : '');
       about.insertAdjacentHTML('beforeend', html);
@@ -31104,8 +31194,8 @@ html[data-look="dark"].r140-vercel{--hc-1:#0072f5}
 .r141-deals .r138-bar{margin-top:2px}
 
 /* ---------- 4d: the Quick Add rail stops sitting on the last column ---------- */
-.r141-deals .cm-cols,.r141-deals .cm-board{padding-right:46px}
-@media (max-width:820px){.r141-deals .cm-cols,.r141-deals .cm-board{padding-right:0}}
+html:not(#r142a):not(#r142b):not(#r142c):not(#r142d):not(#r142e) :is(.r141-deals .cm-cols,.r141-deals .cm-board){padding-right:52px!important}
+@media (max-width:820px){html:not(#r142a):not(#r142b):not(#r142c):not(#r142d):not(#r142e) :is(.r141-deals .cm-cols,.r141-deals .cm-board){padding-right:0!important}}
 
 /* ---------- 4a: the mini moon belongs to Day End only ---------- */
 .r141-nomoon{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -31142,7 +31232,7 @@ html:not(#r141a):not(#r141b):not(#r141c):not(#r141d):not(#r141e):not(#r141f):not
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function view() { var v = D.getElementById('dealsView'); return v && v.offsetParent ? v : null; }
-  function colKey(col) { return col.getAttribute('data-stage') || col.getAttribute('data-col') || (col.querySelector('.cm-h,.cm-hd,h3,b') || {}).textContent || 'c'; }
+  function colKey(col) { return col.getAttribute('data-stage') || col.getAttribute('data-col') || (col.querySelector('.cm-colh,.cm-h,.cm-hd,h3,b') || {}).textContent || 'c'; }
   // script-13 asks this before it builds a column, so the cards past the window are never created at all.
   // That is where the 1,344 ms went: building 542 cards, not drawing them.
   function slice(name, items) { var n = shown[name] || PAGE; return items.length <= n ? items : items.slice(0, n); }
@@ -31166,7 +31256,7 @@ html:not(#r141a):not(#r141b):not(#r141c):not(#r141d):not(#r141e):not(#r141f):not
       foot.setAttribute('data-k', k);
       foot.hidden = more <= 0;
       foot.textContent = more > 0 ? 'Show ' + Math.min(PAGE, more) + ' more (' + Math.min(n, total) + ' of ' + total + ')' : '';
-      var head = col.querySelector('.cm-h,.cm-hd,h3');
+      var head = col.querySelector('.cm-colh,.cm-h,.cm-hd,h3');
       if (head && !head.querySelector('.r141-of')) { var s = D.createElement('span'); s.className = 'r141-of'; head.appendChild(s); }
       var of = head && head.querySelector('.r141-of');
       if (of) of.textContent = more > 0 ? ' showing ' + Math.min(n, total) + ' of ' + total : '';

@@ -6,7 +6,10 @@
   if (window.__r138done) return; window.__r138done = 1;
   var D = document, CK = 'hub_r138_cfg', WK = 'hub_r138_won', RK = 'hub_r138_runs';
   var WON_REASONS = ['Price', 'Features', 'Support', 'Referral', 'Timing', 'Other'];
-  var CONTACT_KINDS = { calls: 1, whatsapp: 1, tickets: 1 };            // what counts as really contacting someone
+  // Round 142: 850 of this app's 878 deal entries are tasks - customer work is logged as a task, not as a
+  // call - so leaving tasks out made contactOf() find nothing for 399 of every 400 deals, and every deal card
+  // read "-" instead of a day count. A task counts as contact; the record still breaks the kinds down.
+  var CONTACT_KINDS = { tasks: 1, calls: 1, whatsapp: 1, tickets: 1 };
   var CLOSED = { 'Closed Won All': 1, 'Closed Lost All': 1, 'Churn': 1 };
   var COLD0 = { 'Lead': 7, 'Interested': 7, 'Demo Completed': 5, 'Going Live': 10, 'No response': 14, 'Waiting on Contact': 5, 'Overdue': 3 };
   var CAD0 = [
@@ -44,13 +47,19 @@
 
   // ---------- 1. last contacted / times contacted ----------
   function contactOf(d) {
-    var n = 0, last = 0;
+    var n = 0, last = 0, by = {};
     (d && d.entries || []).forEach(function (e) {
       var sk = e.sk || e.kind || '';
       if (!CONTACT_KINDS[sk]) return;
-      n++; var ts = e.ts || 0; if (ts > last) last = ts;
+      n++; by[sk] = (by[sk] || 0) + 1;
+      var ts = e.ts || 0; if (ts > last) last = ts;
     });
-    return { n: n, last: last };
+    return { n: n, last: last, by: by };
+  }
+  var KINDNAME = { tasks: 'task', calls: 'call', whatsapp: 'WhatsApp', tickets: 'ticket' };
+  function breakdown(c) {
+    var p = Object.keys(c.by || {}).map(function (k) { return c.by[k] + ' ' + KINDNAME[k] + (c.by[k] === 1 || k === 'whatsapp' ? '' : 's'); });
+    return p.length > 1 ? ' (' + p.join(', ') + ')' : '';
   }
   function coldDays(d) { var c = cfg().cold, s = String(d.stage || '').trim(); return c[s] == null ? 10 : c[s]; }
   // Round 141: the first version called every deal with no Day End contact entry cold, which was most of
@@ -147,7 +156,7 @@
       Array.prototype.forEach.call(about.querySelectorAll('.r138-pr'), function (n) { n.remove(); });
       var c = contactOf(d), w = wons()[d.key];
       var html = '<div class="rc-pr r138-pr"><i>Last contacted</i><span>' + (c.last ? esc(ago(c.last)) : 'never') + '</span></div>' +
-        '<div class="rc-pr r138-pr"><i>Times contacted</i><span>' + c.n + '</span></div>' +
+        '<div class="rc-pr r138-pr"><i>Times contacted</i><span>' + c.n + esc(breakdown(c)) + '</span></div>' +
         (isCold(d) ? '<div class="rc-pr r138-pr cold"><i>Going cold</i><span>no contact for over ' + coldDays(d) + ' working days</span></div>' : '') +
         (w ? '<div class="rc-pr r138-pr"><i>Won reason</i><span>' + esc(w.r) + '</span></div>' : '');
       about.insertAdjacentHTML('beforeend', html);

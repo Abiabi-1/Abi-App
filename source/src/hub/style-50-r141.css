@@ -24,8 +24,8 @@
 .r141-deals .r138-bar{margin-top:2px}
 
 /* ---------- 4d: the Quick Add rail stops sitting on the last column ---------- */
-.r141-deals .cm-cols,.r141-deals .cm-board{padding-right:46px}
-@media (max-width:820px){.r141-deals .cm-cols,.r141-deals .cm-board{padding-right:0}}
+html:not(#r142a):not(#r142b):not(#r142c):not(#r142d):not(#r142e) :is(.r141-deals .cm-cols,.r141-deals .cm-board){padding-right:52px!important}
+@media (max-width:820px){html:not(#r142a):not(#r142b):not(#r142c):not(#r142d):not(#r142e) :is(.r141-deals .cm-cols,.r141-deals .cm-board){padding-right:0!important}}
 
 /* ---------- 4a: the mini moon belongs to Day End only ---------- */
 .r141-nomoon{display:none!important;visibility:hidden!important;pointer-events:none!important}

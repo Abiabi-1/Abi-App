@@ -150,17 +150,28 @@
 
   // ---------------------------------------------------------------- hubSched: one timer
   // (named hubSched, not hubTick: script-66-mob41.js already owns window.hubTick for the haptic tick sound)
-  var jobs = [], tickTimer = null, n0 = 0;
+  var jobs = [], tickTimer = null, n0 = 0, nativeInterval = window.setInterval;
+  // Round 142: R141 ran ONE job per tick. With five jobs that was invisible; with the ~65 that routing the
+  // app's own timers adds, a job asking for every four seconds would have run about once a minute.
+  // Now every due job runs, inside a time budget, and whatever does not fit carries over from where it stopped.
+  var BUDGET = 16;
   function tickRun() {
     if (D.hidden) return;                                                  // nothing runs while the tab is away
-    var now = Date.now();
-    for (var i = 0; i < jobs.length; i++) {
-      var j = jobs[i];
-      if (now - j.last >= j.ms) { j.last = now; try { j.fn(); } catch (e) {} return; }   // one job per tick, so they never share a frame
+    var now = Date.now(), t0 = (performance && performance.now) ? performance.now() : 0, due = [], i;
+    for (i = 0; i < jobs.length; i++) { var j = jobs[i]; if (j && now - j.last >= j.ms) due.push(j); }
+    if (!due.length) return;
+    // Sorted by how late each job is RELATIVE to its own cadence, not by raw lateness: a one-second job that
+    // is one second late matters more than a one-minute job that is two seconds late. Sorting by raw lateness
+    // starves the quick jobs, which is exactly what the first attempt did.
+    due.sort(function (a, b) { return ((now - b.last) / b.ms) - ((now - a.last) / a.ms); });
+    for (i = 0; i < due.length; i++) {
+      due[i].last = now;
+      try { due[i].fn(); } catch (e) {}
+      if (t0 && (performance.now() - t0) > BUDGET) break;                  // the rest are more overdue next tick
     }
   }
   var hubSched = {
-    every: function (ms, fn) { jobs.push({ ms: ms, fn: fn, last: Date.now() + (n0++ % 5) * 300 }); if (!tickTimer) tickTimer = setInterval(tickRun, 1000); return jobs.length - 1; },
+    every: function (ms, fn) { jobs.push({ ms: ms, fn: fn, last: Date.now() + (n0++ % 5) * 300 }); if (!tickTimer) tickTimer = nativeInterval.call(window, tickRun, 1000); return jobs.length - 1; },
     clear: function (i) { if (jobs[i]) jobs[i] = { ms: 1e9, fn: function () {}, last: Date.now() }; },
     count: function () { return jobs.length; }
   };
