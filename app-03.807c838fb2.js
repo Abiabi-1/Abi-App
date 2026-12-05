@@ -3204,7 +3204,29 @@ function installScrollNav(win, doc, getScroller) {
     if (by[k]) return k; var nm = k.slice(k.indexOf('|') + 1).trim(), c = Object.keys(by).filter(function (q) { return q !== to && q.slice(q.indexOf('|') + 1).trim() === nm; });
     return c.length === 1 ? c[0] : '';
   }
+  // Round 146: deals() rebuilds the list by walking every entry in the whole history, and one tap on
+  // Quick Add called it 15-19 times (184-247 ms); closing it called it 16-17 times. Its answer depends
+  // on exactly three stored things, so it is kept and reused while all three are unchanged. The day
+  // history is compared by object identity, which is free and exact: R144 made readDays() hand back
+  // the same object while the stored text is byte-for-byte unchanged, and a new one as soon as it is
+  // not. The other two are small enough to compare as text. Any write to any of them changes the key,
+  // so a stale list is impossible and there are no invalidation hooks to get wrong.
+  var dCache = null;
+  function dKey() {
+    var day = null, tr = '', own = '';
+    try { day = readDays(); } catch (e) {}
+    try { tr = localStorage.getItem('dealsTracker_v1') || ''; } catch (e) {}
+    try { own = localStorage.getItem(KEY) || ''; } catch (e) {}
+    return { day: day, tr: tr, own: own };
+  }
   function deals() {
+    var k = dKey();
+    if (dCache && dCache.k.day === k.day && dCache.k.tr === k.tr && dCache.k.own === k.own) return dCache.v;
+    var v = dealsFresh();
+    dCache = { k: k, v: v };
+    return v;
+  }
+  function dealsFresh() {
     var D = load(), map = {}, list = [];
     try {
       eachTask(readDays(), function (t, k, hk, i, sk) {
