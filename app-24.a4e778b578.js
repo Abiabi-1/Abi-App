@@ -426,7 +426,17 @@
 
   // ---------- rows ----------
   var enc = encodeURIComponent;
-  async function fetchRows(ws, light) { return (await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=not.like.' + HB_PREFIX + '*&select=' + (light ? 'key,version' : 'key,value,version'))) || []; }
+  // Round 148: the cloud returns at most 1000 rows per request. This account has more, so keys past the first 1000 were never
+  // seen (Sync check said "only on this device", changes from another device were never pulled). Read page after page, sorted by key.
+  async function fetchRows(ws, light) {
+    var base = '/rest/v1/kv?workspace_id=eq.' + ws + '&key=not.like.' + HB_PREFIX + '*&select=' + (light ? 'key,version' : 'key,value,version') + '&order=key.asc', out = [], seen = {};
+    for (var pg = 0; pg < 30; pg++) {
+      var a = (await http(base + '&limit=1000&offset=' + (pg * 1000))) || [], fresh = 0;
+      a.forEach(function (r) { if (!seen[r.key]) { seen[r.key] = 1; out.push(r); fresh++; } });
+      if (a.length < 1000 || !fresh) break;
+    }
+    return out;
+  }
   async function fetchRow(ws, key) { var a = await http('/rest/v1/kv?workspace_id=eq.' + ws + '&key=eq.' + enc(key) + '&select=key,value,version'); return (a && a[0]) || null; }
   async function insertRow(ws, key, value) {
     try { var a = await http('/rest/v1/kv', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { workspace_id: ws, key: key, value: value } }); return (a && a[0]) || null; }

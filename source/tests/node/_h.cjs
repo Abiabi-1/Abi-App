@@ -37,7 +37,7 @@ function fakeSupabase() {
     if (u.pathname === '/rest/v1/devices') return json([]);
     if (u.pathname === '/rest/v1/kv') {
       const p = filt(url);
-      if (m === 'GET') { let a = [...S.rows.values()].filter(r => match(r, p)); if (p.order && p.order.startsWith('updated_at')) a.sort((x, y) => (x.updated_at < y.updated_at ? -1 : x.updated_at > y.updated_at ? 1 : x.key < y.key ? -1 : 1)); else a.sort((x, y) => (x.key < y.key ? -1 : 1)); const off = +(p.offset || 0), lim = +(p.limit || 1e9); return json(a.slice(off, off + lim)); }
+      if (m === 'GET') { let a = [...S.rows.values()].filter(r => match(r, p)); if (p.order && p.order.startsWith('updated_at')) a.sort((x, y) => (x.updated_at < y.updated_at ? -1 : x.updated_at > y.updated_at ? 1 : x.key < y.key ? -1 : 1)); else a.sort((x, y) => (x.key < y.key ? -1 : 1)); const off = +(p.offset || 0), lim = Math.min(+(p.limit || 1e9), S.maxRows || 1e9); return json(a.slice(off, off + lim)); }
       if (m === 'POST') { const body = JSON.parse(req.postData() || '[]'); const arr = Array.isArray(body) ? body : [body]; const out = []; const ts = now();
         for (const b of arr) { const k = b.key; if (S.rows.has(k)) continue; const row = { workspace_id: b.workspace_id, key: k, value: b.value, version: 1, updated_at: ts }; S.rows.set(k, row); out.push(row); }
         return json(out, 201); }

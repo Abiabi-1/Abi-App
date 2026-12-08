@@ -41,6 +41,11 @@ const settle = async (...ps) => { for (let i = 0; i < 3; i++) for (const p of ps
   await settle(A.p, A.p, A.p);
   const row2 = sb.S.rows.get('dealsTracker_v1');
   check('an unchanged key whose cloud row is missing is sent again', !!row2 && row2.value === keep, row2 ? 'value differs' : 'no row');
+  // the cloud returns at most 1000 rows per request: more than 1000 other rows must not hide the real keys (real live cause)
+  sb.S.maxRows = 1000; for (let i = 0; i < 1150; i++) sb.S.rows.set('aaa_filler_' + String(i).padStart(4, '0'), { workspace_id: 'ws1', key: 'aaa_filler_' + String(i).padStart(4, '0'), value: '{}', version: 1, updated_at: '2026-11-27T00:00:00Z' });
+  c = await A.p.evaluate(() => window.hubCloud.check());
+  check('with 1150 other rows in the cloud every key is still seen (no false "only on this device")', c.rows.length >= 2 && c.rows.every(x => x.same), JSON.stringify(c.rows.filter(x => !x.same).map(x => x.key + ': ' + x.state)));
+  sb.S.maxRows = 0; for (const k of [...sb.S.rows.keys()]) if (k.startsWith('aaa_filler_')) sb.S.rows.delete(k);
   // a key the cloud will not take: state says why, retries back off
   sb.S.rows.delete('hub_goals_v1');
   await A.p.evaluate(() => localStorage.setItem('hub_goals_v1', JSON.stringify({ day: 11 })));
