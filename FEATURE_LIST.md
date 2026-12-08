@@ -730,8 +730,10 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## R134 – One ticket over many hours + contact ticks in Quick Add
 - Same ticket in several hours counts once per day (tid / link / text), badges + Continue button, all reports + Dashboard counters. Quick Add (Task): WhatsApp + Email icons with ticks in one line under the stage row; icons light from the note, tick saved as `tk`. See FEATURES_V134_TICKETS_CONTACT.md. Test r134. Not tested on a real iPhone.
 
+## R147 – Data beyond 5 MB (IndexedDB spill)
+- localStorage overflow goes to IndexedDB, same calls, start-up waits for it only when something is spilled. See FEATURES_V147_IDB_SPILL.md. Test r147. Not tested on a real iPhone.
 ## R135 – Dark mode gets the new look (warm grey, flat, orange accent)
-- Dark mode is now warm grey (#0d0d0d page, #141414 cards) with a 1px hairline on every box, 8px cards / 6px buttons, one orange accent (#d34500) and a tighter type scale — desktop and phone, hub + both pages. New Settings switch "Warm look" (on by default) turns it off and gives back the R128 pure-black / pure-white Dark mode. The normal glow look is untouched. See FEATURES_V135_DARK_MODE_LOOK.md. Test r135. Not tested on a real iPhone.
+- Dark mode is now warm grey (#0d0d0d page, #141414 cards) with a 1px hairline on every box, 8px cards / 6px buttons, one orange accent (#d34500) and a tighter type scale — desktop and phone, hub + both pages. New Settings switch "Warm look" (on by default) turns it off and gives back the R128 pure-black / pure-white Dark mode. The normal glow look is untouched. See FEATURES_V135_DARK_MODE_LOOK.md. Test r147. Not tested on a real iPhone.
 
 ## R136 – Tasks like HubSpot
 - Queue mode ("Start N tasks": one task at a time, record panel with the HubSpot link, Complete / Reschedule / Skip, auto-advance, keyboard), task type (to-do / call / WhatsApp / e-mail / ticket) with icons and a row selector, real tabs with counts (All, Due today, Overdue, Upcoming, Done), relative due dates that skip days off, saved views, outcome chips on complete, board view with drag, a Deal record sheet, CSV export with phone numbers and e-mails stripped, and a summary line. See FEATURES_V136_TASKS_LIKE_HUBSPOT.md. Test r136. Not tested on a real iPhone.

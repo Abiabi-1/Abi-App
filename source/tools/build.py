@@ -26,8 +26,12 @@ def esc(t, mode):
     return t.replace("'", '&#x27;') if mode == 'x27' else t
 
 
+FRAME_SHIM = '<script>try{parent.__hubKV&&parent.__hubKV.install(window)}catch(e){}</script>'   # Round 135: the frame's localStorage spills to IndexedDB like the hub's
+
+
 def build_iframe(fr):
     skel = read(fr['skeleton'])
+    skel = skel.replace('<head>', '<head>' + FRAME_SHIM, 1)
     modes = {b['path']: b['mode'] for b in fr['blocks']}
     out, pos, gi = [], 0, 0
     for m in INC.finditer(skel):
@@ -42,6 +46,12 @@ def build_iframe(fr):
 def build():
     man = json.load(open(os.path.join(SRC, 'manifest.json'), encoding='utf8'))
     top = read(man['top']['skeleton'])
+    # Round 135: every inline app script waits for window.__hubGo (runs them in order, after the spilled data is back); the two pages load after it
+    # calm / privacy / links scripts read no saved data and must run at parse time (delaying them started a re-draw storm), so they stay ungated
+    top = re.sub(r'<script((?:\s+id="[^"]*")?)>(?!window\.__r88e=|@@INCLUDE:hub/script-7[014]-)', r'<script type="text/hub-gate"\1>', top)   # also the ones with an id: left ungated they ran at parse time, before the gated ones they wrap
+    top = top.replace(' srcdoc="@@IFRAME:', ' data-srcdoc="@@IFRAME:')
+    top = top.replace('<head>', '<head>\n<script>' + read('hub/shim-idb.js') + '</script>', 1)
+    top = top.replace('</body>', '<script>window.__hubGo&&window.__hubGo()</script>\n</body>', 1) if '</body>' in top else top
     for fr in man['iframes']:
         top = top.replace('@@IFRAME:%s@@' % fr['name'], build_iframe(fr))   # str.replace: no escape surprises
     return INC.sub(lambda m: read(m.group(1)), top)
@@ -73,6 +83,7 @@ HEAD_ADD = (
 # would disturb the cascade this app relies on, and 16 of them are read out of the DOM by id by
 # script-84 to style the two embedded pages, so they could not move regardless.
 SCRIPT_RE = re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*\bdata-boot\b)([^>]*)>(.*?)</script>', re.S)
+GATE = 'type="text/hub-gate"'   # R147: gated runs stay gated: <script type="text/hub-gate" data-src=...>, loaded in order by __hubGo
 
 
 def split_scripts(html, outdir, min_bytes=4096):
@@ -83,7 +94,7 @@ def split_scripts(html, outdir, min_bytes=4096):
         return html, []
     runs, cur = [], [blocks[0]]
     for b in blocks[1:]:
-        if html[cur[-1].end():b.start()].strip() == '':      # nothing but whitespace between them
+        if html[cur[-1].end():b.start()].strip() == '' and (GATE in b.group(1)) == (GATE in cur[-1].group(1)):      # only whitespace between them, same gate state
             cur.append(b)
         else:
             runs.append(cur); cur = [b]
@@ -100,7 +111,7 @@ def split_scripts(html, outdir, min_bytes=4096):
             f.write(body)
         written.append((name, len(body.encode('utf8'))))
         out.append(html[pos:run[0].start()])
-        out.append('<script src="%s"></script>' % name)
+        out.append('<script %s data-src="%s"></script>' % (GATE, name) if GATE in run[0].group(1) else '<script src="%s"></script>' % name)
         pos = run[-1].end()
     out.append(html[pos:])
     return ''.join(out), written

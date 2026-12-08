@@ -11,7 +11,7 @@ const FRAME_STYLES = ['hubR93','hubR96','hubR97','hubFocusKill','hubR100','hubR1
 (async () => {
   const idx = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   const full = fs.readFileSync(path.join(dist, 'index.full.html'), 'utf8');
-  const refs = [...idx.matchAll(/<script src="(app-[^"]+\.js)">/g)].map(m => m[1]);
+  const refs = [...idx.matchAll(/<script (?:type="text\/hub-gate" data-)?src="(app-[^"]+\.js)">/g)].map(m => m[1]);
 
   check('A1. index.html is much smaller than the one-file copy',
     idx.length < full.length * 0.55, (idx.length/1048576).toFixed(2)+' MB vs '+(full.length/1048576).toFixed(2)+' MB');

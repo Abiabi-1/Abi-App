@@ -1,6 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>// Round 135: data beyond the 5 MB localStorage limit goes to IndexedDB ("spill"). Same localStorage calls, nothing else in the app changes.
+// Normal case (everything fits): nothing is spilled and the app starts exactly as before.
+(function () {
+  'use strict';
+  if (window.__hubKV) return;
+  var DB = 'hubData', ST = 'kv', LIST = 'hub_idb_spill', STUB = '\u0001hub-idb', DEL = { d: 1 };
+  var L0; try { L0 = window.localStorage; } catch (e) { return; }
+  var mem = Object.create(null), spill = Object.create(null), pend = Object.create(null), timer = 0, fails = 0, started = false, idbOK = true;
+  var N0 = { g: Storage.prototype.getItem, s: Storage.prototype.setItem, r: Storage.prototype.removeItem, c: Storage.prototype.clear };
+  try { var a0 = JSON.parse(N0.g.call(L0, LIST) || '[]'); if (Array.isArray(a0)) a0.forEach(function (k) { spill[k] = 1; }); } catch (e) {}
+  function idb(cb) { try { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore(ST); }; r.onsuccess = function () { cb(r.result); }; r.onerror = r.onblocked = function () { cb(null); }; } catch (e) { cb(null); } }
+  function writeList() { try { N0.s.call(L0, LIST, JSON.stringify(Object.keys(spill))); return true; } catch (e) { return false; } }
+  function quota(e) { return !!e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message))); }
+  function sched(ms) { if (!timer) timer = setTimeout(flush, ms == null ? 40 : ms); }
+  function flush() {
+    timer = 0; var keys = Object.keys(pend); if (!keys.length) return; var batch = pend; pend = Object.create(null);
+    function back() { keys.forEach(function (k) { if (!(k in pend)) pend[k] = batch[k]; }); if (++fails < 6) sched(2000); }
+    idb(function (db) {
+      if (!db) return back();
+      try {
+        var t = db.transaction(ST, 'readwrite'), s = t.objectStore(ST);
+        keys.forEach(function (k) { if (batch[k] === DEL) s.delete(k); else s.put(batch[k], k); });
+        t.oncomplete = function () { fails = 0; keys.forEach(function (k) { if (batch[k] !== DEL && spill[k] && mem[k] === batch[k]) { try { N0.s.call(L0, k, STUB); } catch (e) {} } }); try { db.close(); } catch (e) {} };
+        t.onerror = t.onabort = back;
+      } catch (e) { back(); }
+    });
+  }
+  function flushNow() { if (timer) { clearTimeout(timer); timer = 0; } flush(); }
+  addEventListener('pagehide', flushNow); document.addEventListener('visibilitychange', function () { if (document.hidden) flushNow(); });
+  function install(win) {
+    var P, L, N; try { P = win.Storage.prototype; L = win.localStorage; N = { g: P.getItem, s: P.setItem, r: P.removeItem, c: P.clear }; } catch (e) { return; }
+    if (P.__hubKV) return;
+    function spillKey(k, v, err) {
+      if (!idbOK) throw err;
+      var had = spill[k]; spill[k] = 1; mem[k] = v;
+      if (!writeList()) { if (!had) delete spill[k]; delete mem[k]; throw err; }
+      pend[k] = v; sched(0);
+    }
+    Object.defineProperty(P, 'getItem', { configurable: true, writable: true, value: function (k) {
+      if (this === L) { k = String(k); if (k === LIST) return null; if (spill[k]) return k in mem ? mem[k] : null; }
+      return N.g.apply(this, arguments);
+    } });
+    Object.defineProperty(P, 'setItem', { configurable: true, writable: true, value: function (k, v) {
+      if (this !== L) return N.s.apply(this, arguments);
+      k = String(k); v = String(v); if (k === LIST) return;
+      if (spill[k]) { mem[k] = v; pend[k] = v; sched(); return; }
+      try { return N.s.call(this, k, v); } catch (e) { if (!quota(e)) throw e; spillKey(k, v, e); }
+    } });
+    Object.defineProperty(P, 'removeItem', { configurable: true, writable: true, value: function (k) {
+      if (this === L) { k = String(k); if (k === LIST) return; if (spill[k]) { delete spill[k]; delete mem[k]; pend[k] = DEL; writeList(); sched(); } }
+      return N.r.apply(this, arguments);
+    } });
+    Object.defineProperty(P, 'clear', { configurable: true, writable: true, value: function () {
+      if (this === L) { Object.keys(spill).forEach(function (k) { pend[k] = DEL; }); spill = Object.create(null); mem = Object.create(null); sched(); }
+      return N.c.apply(this, arguments);
+    } });
+    P.__hubKV = 1;
+  }
+  function hydrate(done) {
+    var keys = Object.keys(spill); if (!keys.length) return done(true);
+    idb(function (db) {
+      if (!db) { idbOK = false; }
+      var bad = 0, left = keys.length;
+      function one(k, v) {
+        if (v == null) { var nv = null; try { nv = N0.g.call(L0, k); } catch (e) {} if (nv != null && nv !== STUB) { mem[k] = nv; pend[k] = nv; } else bad++; } else mem[k] = v;
+        if (!--left) { if (Object.keys(pend).length) sched(0); done(!bad); }
+      }
+      keys.forEach(function (k) {
+        if (!db) return one(k, null);
+        try { var q = db.transaction(ST).objectStore(ST).get(k); q.onsuccess = function () { one(k, q.result); }; q.onerror = function () { one(k, null); }; } catch (e) { one(k, null); }
+      });
+    });
+  }
+  var dcl = document.readyState !== 'loading' && document.readyState !== 'interactive', ld = document.readyState === 'complete';
+  document.addEventListener('DOMContentLoaded', function () { dcl = true; }); addEventListener('load', function () { ld = true; });
+  function run() {
+    // bundles are fetched first (in parallel), then every script runs in one go, so timing equals the inline build (no event fires between scripts)
+    var q = [].slice.call(document.querySelectorAll('script[type="text/hub-gate"]')), left = q.length, bad = false;
+    function go() {
+      q.forEach(function (o) { var n = document.createElement('script'); n.textContent = o.__t != null ? o.__t : o.textContent; o.parentNode.replaceChild(n, o); });
+      document.querySelectorAll('iframe[data-srcdoc]').forEach(function (f) { f.srcdoc = f.getAttribute('data-srcdoc'); f.removeAttribute('data-srcdoc'); });
+      // replay only the events that already really happened (readyState 'interactive' can come just BEFORE the real DOMContentLoaded: replaying then ran every start-up twice)
+      if (dcl) { try { document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {} }
+      if (ld) { try { window.dispatchEvent(new Event('load')); } catch (e) {} }
+    }
+    function one() { if (--left === 0) { if (bad) fail(); else go(); } }
+    if (!left) return go();
+    q.forEach(function (o) {
+      var src = o.getAttribute('data-src');
+      if (!src) return one();
+      fetch(src).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { o.__t = t; one(); }, function () { bad = true; one(); });
+    });
+  }
+  function fail() {
+    var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;font:600 16px system-ui,sans-serif;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center';
+    d.innerHTML = '<div>The app could not open its saved data.<br>Nothing was deleted. Close the app fully and open it again.</div><button type="button" style="background:#e0364b;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:700 16px system-ui,sans-serif">Try again</button>';
+    d.querySelector('button').onclick = function () { location.reload(); }; (document.body || document.documentElement).appendChild(d);
+    try { document.documentElement.classList.add('r128-ready'); } catch (e) {}
+  }
+  window.__hubGo = function () { if (started) return; started = true; hydrate(function (good) { if (good) run(); else fail(); }); };
+  window.__hubKV = { install: install, spilled: function () { return Object.keys(spill); }, flush: flushNow };
+  install(window);
+})();
+</script>
 <style id="hubFocusKill">:focus,:focus-visible{outline:0!important;outline-color:transparent!important}.tab,#bar button,#dock49 button{-webkit-tap-highlight-color:transparent}</style>
 <script>window.__r88e=[];(function(){function add(m){try{m=String(m||"").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,"[x]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[#]").slice(0,200);window.__r88e.push(new Date().toISOString().slice(11,19)+" "+m);if(window.__r88e.length>20)window.__r88e.shift();}catch(e){}}window.addEventListener("error",function(e){add((e&&e.message)||"error")});window.addEventListener("unhandledrejection",function(e){add("promise: "+(e&&e.reason&&e.reason.message||e&&e.reason||""))});})();</script>
 <meta charset="UTF-8">
@@ -10,7 +114,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<meta name="app-build" content="3590cbf14505">
+<meta name="app-build" content="73035fdc16f5">
 <style id="r128Splash">html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 46%,#fff 0 22px,#cfcfcf 23px 24px,#000 26px) ,#000;pointer-events:auto}html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .28s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}</style>
 <script data-boot>(function(){var d=document.documentElement;if(location.protocol==="file:"){d.classList.add("r128-ready");return}var done=0,t0=Date.now();function go(){if(done)return;done=1;setTimeout(function(){d.classList.add("r128-ready")},Math.max(0,300-(Date.now()-t0)))}setTimeout(go,2200);var me=null,chk=0,loaded=0;function fin(){if(chk&&loaded)go()}addEventListener("load",function(){loaded=1;setTimeout(fin,260)});function upd(){var m=document.querySelector("meta[name=app-build]");if(!m){chk=1;return fin()}var tried=0;try{tried=+sessionStorage.getItem("r128_upd")||0}catch(e){}fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(x&&x[1]!==m.content&&tried<1){try{sessionStorage.setItem("r128_upd","1")}catch(e){}done=1;Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()});return}chk=1;fin()}).catch(function(){chk=1;fin()})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",upd);else upd();setTimeout(function(){chk=1;fin()},1500)})();</script>
 <script data-boot>(function(){var me=document.querySelector("meta[name=app-build]");if(!me||location.protocol==="file:")return;var mine=me.content,last=0,shown=0;function chk(){var n=Date.now();if(n-last<120000)return;last=n;fetch("index.html",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);if(!m||m[1]===mine||shown)return;shown=1;var b=document.createElement("div");b.id="appUpdBar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e0364b;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between";b.innerHTML="<span>A new version of the app is ready.</span><button type=\"button\" style=\"background:#e0364b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif\">Update now</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[]).then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){location.reload()},function(){location.reload()})}}).catch(function(){})}setTimeout(chk,8000);addEventListener("focus",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
@@ -1782,7 +1886,7 @@ html[data-pal=mono] #hbFab{background:#fff;color:#000;box-shadow:0 6px 22px rgba
 :where(button,input,select,textarea){font-family:inherit}
 :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]),select,textarea){border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;background-color:var(--input-bg,var(--card-solid,var(--bar,transparent)));color:inherit}
 </style>
-<script>
+<script type="text/hub-gate">
 // ===== Hub: keeps the Day End Report and the Deals Tracker in sync =====
 // Deals Tracker deals  =  "Closed Won All" tasks of the Day End Report (same records, two views).
 var DAYS_KEY = 'dayEndReport_v6', OLD_KEY = 'dayEndReport_v5', DEALS_KEY = 'dealsTracker_v1', FLAG = 'hub_synced_v1';
@@ -2191,7 +2295,7 @@ window.hubTk = (function () {
   return { key: key, firsts: firsts, n: n };
 })();
 </script>
-<script>
+<script type="text/hub-gate">
 // ===== Smart Text: learns the sentences you type and suggests them again =====
 // Self-contained add-on. It attaches to the Day End Report and Deals Tracker frames with delegated
 // listeners (works for fields created later), stores everything locally (localStorage 'smartText_v1')
@@ -2767,7 +2871,7 @@ window.hubTk = (function () {
   <span id="hint">Closed Won deals sync between both views</span>
 </div>
 <div id="frames">
-<iframe id="fDay" allow="clipboard-write" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot; data-theme=&quot;dark&quot;&gt;&lt;head&gt;
+<iframe id="fDay" allow="clipboard-write" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot; data-theme=&quot;dark&quot;&gt;&lt;head&gt;&lt;script&gt;try{parent.__hubKV&amp;&amp;parent.__hubKV.install(window)}catch(e){}&lt;/script&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;title&gt;Day End Report&lt;/title&gt;
@@ -9201,9 +9305,9 @@ html:root:not(#r89) body .qa-type.active:not(#r89b):not(#r89c):not(#r89d):is(.gr
 })();
 &lt;/script&gt;
 &lt;/body&gt;&lt;/html&gt;"></iframe>
-<iframe id="fDeals" allow="clipboard-write" style="display:none" srcdoc="&lt;!DOCTYPE html&gt;
+<iframe id="fDeals" allow="clipboard-write" style="display:none" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;
+&lt;head&gt;&lt;script&gt;try{parent.__hubKV&amp;&amp;parent.__hubKV.install(window)}catch(e){}&lt;/script&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
 &lt;title&gt;Won Deals&lt;/title&gt;
@@ -12571,7 +12675,7 @@ html .cx-tkf{display:inline-flex}
 <div id="dashView"></div>
 <div id="analyticsView"></div>
 </div>
-<script>
+<script type="text/hub-gate">
 (function () {
   'use strict';
   // ===== Customers (CRM) - Stage 1. Data access is isolated in DB so it can move to Firebase later. =====
@@ -13353,7 +13457,7 @@ html .cx-tkf{display:inline-flex}
 })();
 
 </script>
-<script>
+<script type="text/hub-gate">
 // ===== Tasks (follow-ups + auto deal-stage tasks) and scroll shortcut =====
 function installScrollNav(win, doc, getScroller) {
   var ZONE = 84, reduce = false, coarse = false;
@@ -14279,7 +14383,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="hubR141js">// ===== Round 141 core: hubBig (the heavy keys live in IndexedDB, not localStorage),
+<script type="text/hub-gate" id="hubR141js">// ===== Round 141 core: hubBig (the heavy keys live in IndexedDB, not localStorage),
 // hubBus (one page watcher instead of 31) and hubSched (one timer instead of 112), plus a storage meter.
 // The cloud sync, the Supabase schema and hubStorage's own mirror are not touched. =====
 (function () {
@@ -14489,7 +14593,7 @@ function installScrollNav(win, doc, getScroller) {
   });
 })();
 </script>
-<script id="hubR142js">// ===== Round 142: one clock and one watcher for the WHOLE app.
+<script type="text/hub-gate" id="hubR142js">// ===== Round 142: one clock and one watcher for the WHOLE app.
 // R141 converted the four modules it wrote; the other 27 are converted here from the outside, so not a line
 // inside them changes. Only WHEN they are called changes: from "every mutation, at once" to "once a frame,
 // at most every 150 ms", and from 61 separate timers to one. Two conservative rules decide what is routed. =====
@@ -14559,7 +14663,7 @@ function installScrollNav(win, doc, getScroller) {
   };
 })();
 </script>
-<script id="hubOffScript">// ===== Round 101: days off (Friday by default). One place that every schedule, streak and reminder asks. =====
+<script type="text/hub-gate" id="hubOffScript">// ===== Round 101: days off (Friday by default). One place that every schedule, streak and reminder asks. =====
 (function () {
   'use strict';
   if (window.hubOff) return; var K = 'hub_r101_off', NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -14583,7 +14687,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubOff = { days: days, isOff: isOff, drop: drop, next: next, set: set, key: K, names: NAMES, working: function (a, b) { var n = 0, d = new Date(a + 'T12:00:00'), e = new Date(b + 'T12:00:00'); while (d <= e) { if (!isOff(d)) n++; d.setDate(d.getDate() + 1); } return n; } };
 })();
 </script>
-<script id="hubStoreScript">// ===== Round 115: keep the data safe from a cleared browser (second copy in IndexedDB, wipe detection) + install helper =====
+<script type="text/hub-gate" id="hubStoreScript">// ===== Round 115: keep the data safe from a cleared browser (second copy in IndexedDB, wipe detection) + install helper =====
 (function () {
   'use strict';
   if (window.__hubStore) return; window.__hubStore = true;
@@ -14654,7 +14758,7 @@ function installScrollNav(win, doc, getScroller) {
   boot();
 })();
 </script>
-<script id="hubLibScript">// ===== Shared helpers for the newer sections (Lost Deals, Tickets, Deals) =====
+<script type="text/hub-gate" id="hubLibScript">// ===== Shared helpers for the newer sections (Lost Deals, Tickets, Deals) =====
 // Same price table, Excel file reader/writer, report download and clipboard helpers the Won Deals tracker uses.
 (function () {
   'use strict';
@@ -14785,7 +14889,7 @@ function installScrollNav(win, doc, getScroller) {
     } };
 })();
 </script>
-<script id="hubKitScript">// ===== hubKit: shared popup / bottom sheet, notice bar, undo toast, compact filters =====
+<script type="text/hub-gate" id="hubKitScript">// ===== hubKit: shared popup / bottom sheet, notice bar, undo toast, compact filters =====
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -14895,7 +14999,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubKit = K;
 })();
 </script>
-<script id="hubXfScript">
+<script type="text/hub-gate" id="hubXfScript">
 // ===== hubXF: the Contacts filter set (last activity, email, billing, follow-up) for Deals, Tickets and Lost Deals =====
 (function () {
   'use strict';
@@ -14947,7 +15051,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubXF = { ui: ui, pass: pass, bind: bind, state: st };
 })();
 </script>
-<script id="hubLostScript">// ===== Lost Deals (new tab) =====
+<script type="text/hub-gate" id="hubLostScript">// ===== Lost Deals (new tab) =====
 // Added feature. Lists Day End tasks with the stage "Closed Lost All", with Churn as a subsection (stage "Churn"), plus lost deals added here.
 // Day End entries are read live (nothing is copied), so editing or deleting a task in Day End updates this tab at once.
 // Stored here (key lostDeals_v1): plan / billing / price / registers / reason / notes you add per entry, hand-added entries, and the reason list.
@@ -15257,7 +15361,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="hubTicketsScript">// ===== Tickets (new tab) =====
+<script type="text/hub-gate" id="hubTicketsScript">// ===== Tickets (new tab) =====
 // Added feature. Support cases with pipelines (add / rename / remove), editable stages, board and list views, and two automatic columns:
 // "Today" (open tickets due or touched today) and "Closed this month". Stored in tickets_v1. Nothing in the existing sections is touched.
 (function () {
@@ -15655,7 +15759,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="hubDealsScript">// ===== Deals (new tab): one record per deal, built live from Day End; contacts and tickets are attached to it =====
+<script type="text/hub-gate" id="hubDealsScript">// ===== Deals (new tab): one record per deal, built live from Day End; contacts and tickets are attached to it =====
 // Added feature. Nothing is copied: stages, notes, plan and price come straight from the Day End tasks, so this view is always current.
 // Stored here (deals_v1): extra pipelines and which deals sit in them, notes you add on a deal, and deals added by hand.
 (function () {
@@ -16139,7 +16243,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="hubLinksScript">
+<script type="text/hub-gate" id="hubLinksScript">
 // ===== hubLinks: Deals <-> Contacts <-> Tickets associations (automatic + manual, HubSpot style) =====
 (function () {
   'use strict';
@@ -16329,7 +16433,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="hubDashScript">// ===== Dashboard: today, pipeline, win rate, MRR, renewals, follow-ups, lost reasons, daily + weekly report =====
+<script type="text/hub-gate" id="hubDashScript">// ===== Dashboard: today, pipeline, win rate, MRR, renewals, follow-ups, lost reasons, daily + weekly report =====
 (function () {
   'use strict';
   var L = window.hubLib, esc = L.esc, num = L.num, money = L.money, $ = function (i) { return document.getElementById(i); };
@@ -16505,7 +16609,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); }); else setTimeout(init, 0);
 })();
 </script>
-<script id="hubChartsScript">
+<script type="text/hub-gate" id="hubChartsScript">
 // ===== hubCharts: one chart toolkit for Dashboard widgets and Analytics (accent colour only, light + dark) =====
 (function () {
   'use strict';
@@ -16651,7 +16755,7 @@ function installScrollNav(win, doc, getScroller) {
     } };
 })();
 </script>
-<script id="hubDashBuilderScript">// ===== Dashboard builder: your own widgets, hide/show built-in tiles, period switch =====
+<script type="text/hub-gate" id="hubDashBuilderScript">// ===== Dashboard builder: your own widgets, hide/show built-in tiles, period switch =====
 (function () {
   'use strict';
   var KEY = 'dash_v1', L = window.hubLib, K = function () { return window.hubKit; };
@@ -16860,7 +16964,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(run, 500);
 })();
 </script>
-<script id="hubAnalyticsScript">
+<script type="text/hub-gate" id="hubAnalyticsScript">
 // ===== Analytics: filter anything, pick the chart, save the report =====
 (function () {
   'use strict';
@@ -16990,7 +17094,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(init, 80);
 })();
 </script>
-<script id="hubRulesScript">// ===== Automations engine: rules that scan the data and add tasks to folders by themselves =====
+<script type="text/hub-gate" id="hubRulesScript">// ===== Automations engine: rules that scan the data and add tasks to folders by themselves =====
 (function () {
   'use strict';
   var KEY = 'rules_v1', L = window.hubLib;
@@ -17253,7 +17357,7 @@ function installScrollNav(win, doc, getScroller) {
   setInterval(tick, 60000); setTimeout(function () { try { tick(); } catch (e) {} }, 5000);
 })();
 </script>
-<script id="hubRulesUiScript">// ===== Automations manager: rules, folders, No response time, synonyms =====
+<script type="text/hub-gate" id="hubRulesUiScript">// ===== Automations manager: rules, folders, No response time, synonyms =====
 (function () {
   'use strict';
   var L = window.hubLib, K = function () { return window.hubKit; }, R = function () { return window.hubRules; };
@@ -17435,7 +17539,7 @@ function installScrollNav(win, doc, getScroller) {
 
 (function(){var c=document.createElement('style');c.textContent='.kt-head h3{background:linear-gradient(120deg,var(--text) 30%,var(--accent) 70%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.au-card{background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.04) 55%,transparent),var(--bar);border-color:rgba(var(--accent-rgb),.18);border-left-color:var(--accent)}';document.head.appendChild(c);})();
 </script>
-<script id="hubToolsScript">// ===== Tools: global search, duplicate finder, Trash + activity log, message templates, weekly backup reminder, follow-up notifications =====
+<script type="text/hub-gate" id="hubToolsScript">// ===== Tools: global search, duplicate finder, Trash + activity log, message templates, weekly backup reminder, follow-up notifications =====
 (function () {
   'use strict';
   var L = window.hubLib, KEY = 'tools_v1', esc = L.esc, $ = function (i) { return document.getElementById(i); };
@@ -17638,7 +17742,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else window.addEventListener('load', boot);
 })();
 </script>
-<script id="hubHeaderScript">// ===== App switcher: tabs scroll inside their own box, tools live in one menu on small screens =====
+<script type="text/hub-gate" id="hubHeaderScript">// ===== App switcher: tabs scroll inside their own box, tools live in one menu on small screens =====
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, ITEMS = window.hubToolsItems || [];
@@ -17795,7 +17899,7 @@ function installScrollNav(win, doc, getScroller) {
   window.addEventListener('load', function () { setTimeout(go, 350); setTimeout(go, 1400); });
 })();
 </script>
-<script id="hubMobileScript">// ===== Mobile layout: labelled Smart text / Cloud / Backup / Restore row under the tabs, and touch fixes inside the two classic tabs =====
+<script type="text/hub-gate" id="hubMobileScript">// ===== Mobile layout: labelled Smart text / Cloud / Backup / Restore row under the tabs, and touch fixes inside the two classic tabs =====
 (function () {
   'use strict';
   var mq = window.matchMedia ? window.matchMedia('(max-width:640px)') : null;
@@ -17834,7 +17938,7 @@ function installScrollNav(win, doc, getScroller) {
   setInterval(inject, 3000);
 })();
 </script>
-<script id="hubCopyBtnScript">
+<script type="text/hub-gate" id="hubCopyBtnScript">
 (function () {
   'use strict';
   if (window.__hubCopyBtn) return; window.__hubCopyBtn = true;
@@ -17940,7 +18044,7 @@ function installScrollNav(win, doc, getScroller) {
   (document.body || document.documentElement).appendChild(btn);
 })();
 </script>
-<script id="hubPolishScript">
+<script type="text/hub-gate" id="hubPolishScript">
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
@@ -18033,7 +18137,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();
 </script>
-<script id="hubNavScript">
+<script type="text/hub-gate" id="hubNavScript">
 // ===== Navigation drawer: menu button on the left opens every section, grouped; follows your section order =====
 (function () {
   'use strict';
@@ -18126,7 +18230,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubNav = { open: open, close: close, refresh: sync };
 })();
 </script>
-<script id="hubSubnavScript">// ===== Deals as the parent section: Contacts, Tickets, Won Deals and Lost Deals live under it =====
+<script type="text/hub-gate" id="hubSubnavScript">// ===== Deals as the parent section: Contacts, Tickets, Won Deals and Lost Deals live under it =====
 // Visual/navigation only: the four top-bar tabs are hidden by CSS (they still exist, so the side menu, search, order and
 // every hubShow() route keep working). The Deals tab stays highlighted while you are inside any of them, and the
 // Won Deals / Lost Deals pages get a slim trail bar with a way back.
@@ -18170,7 +18274,7 @@ function installScrollNav(win, doc, getScroller) {
   window.addEventListener('load', function () { setTimeout(init, 700); });
 })();
 </script>
-<script id="hubAmbientScript">// ===== Blackout design: ambient glow layer, section entrance, pointer spotlight (visual only) =====
+<script type="text/hub-gate" id="hubAmbientScript">// ===== Blackout design: ambient glow layer, section entrance, pointer spotlight (visual only) =====
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
@@ -18206,7 +18310,7 @@ function installScrollNav(win, doc, getScroller) {
   window.addEventListener('load', function () { setTimeout(init, 900); });
 })();
 </script>
-<script id="hubSpotScript">// ===== Round 11: stage colours, board height, rows-per-page pop-up (Deals, Tickets, Contacts) =====
+<script type="text/hub-gate" id="hubSpotScript">// ===== Round 11: stage colours, board height, rows-per-page pop-up (Deals, Tickets, Contacts) =====
 (function () {
   'use strict';
   var LS = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -18284,7 +18388,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(run, 400);
 })();
 </script>
-<script id="hubMoonScript">// ===== Round 11: floating blood-moon timer for every section except Day End (drag, hover-hide, remembered) =====
+<script type="text/hub-gate" id="hubMoonScript">// ===== Round 11: floating blood-moon timer for every section except Day End (drag, hover-hide, remembered) =====
 (function () {
   'use strict';
   // ---- blood moon: your moon artwork, lit by phase (0 = new moon ... 1 = full moon, waxing: right side lights first) ----
@@ -18406,7 +18510,7 @@ function installScrollNav(win, doc, getScroller) {
   var hs = window.hubShow; if (typeof hs === 'function') { window.hubShow = function () { var r = hs.apply(this, arguments); setTimeout(tick, 30); return r; }; }
 })();
 </script>
-<script id="hubRecordScript">// ===== Round 12: full-page record for Deals, Contacts and Tickets (same layout for all three) =====
+<script type="text/hub-gate" id="hubRecordScript">// ===== Round 12: full-page record for Deals, Contacts and Tickets (same layout for all three) =====
 // Click a deal / contact / ticket anywhere and it opens as a page: details on the left, Overview + Activities in the middle,
 // associations on the right. "Edit" still opens the original editor, so nothing was removed.
 (function () {
@@ -18621,7 +18725,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(wrapApis, 0); window.addEventListener('load', wrapApis); setTimeout(wrapApis, 800);
 })();
 </script>
-<script id="hubPaletteScript">// ===== Round 21: colour palettes for the whole app (hub + Day End + Won Deals), artwork re-tint, calm mode =====
+<script type="text/hub-gate" id="hubPaletteScript">// ===== Round 21: colour palettes for the whole app (hub + Day End + Won Deals), artwork re-tint, calm mode =====
 (function () {
   'use strict';
   var KP = 'hub_palette', KC = 'hub_calm';
@@ -18738,7 +18842,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubPalette = { toggle: toggle, apply: apply, list: function () { return PALS.map(function (p) { return { id: p.id, name: p.name }; }); }, current: function () { return cur; }, calm: calm, isCalm: isCalm, tokens: function (id) { return toks(pal(id || cur)); } };
 })();
 </script>
-<script id="hubWorkflowScript">// ===== Round 21: Today view, stuck-deal badges, goals, keyboard shortcuts (additive; nothing existing is changed) =====
+<script type="text/hub-gate" id="hubWorkflowScript">// ===== Round 21: Today view, stuck-deal badges, goals, keyboard shortcuts (additive; nothing existing is changed) =====
 (function () {
   'use strict';
   function $(i) { return document.getElementById(i); }
@@ -18824,7 +18928,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); watch(); }); else { mount(); watch(); }
 })();
 </script>
-<script id="hubBulkScript">// ===== Round 23: bulk select + bulk actions for Contacts, Tickets, Lost deals (+ extra bulk actions for Deals), shared dialog =====
+<script type="text/hub-gate" id="hubBulkScript">// ===== Round 23: bulk select + bulk actions for Contacts, Tickets, Lost deals (+ extra bulk actions for Deals), shared dialog =====
 (function () {
   'use strict';
   function $(i) { return document.getElementById(i); }
@@ -18967,7 +19071,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 400); }); else setTimeout(init, 400);
 })();
 </script>
-<script id="hubTemplatesScript">// ===== Round 24: WhatsApp / Email templates (manager, record-page picker, bulk walk-through) =====
+<script type="text/hub-gate" id="hubTemplatesScript">// ===== Round 24: WhatsApp / Email templates (manager, record-page picker, bulk walk-through) =====
 (function () {
   'use strict';
   var KEY = 'hub_templates';
@@ -19072,7 +19176,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubTemplates = { pick: pick, manage: manage, walk: walk, fill: fill, ctx: ctxOf, list: load };
 })();
 </script>
-<script id="hubImportScript">// ===== Round 24: CSV import wizard (choose file -> map columns -> preview -> import, duplicates skipped, undo) =====
+<script type="text/hub-gate" id="hubImportScript">// ===== Round 24: CSV import wizard (choose file -> map columns -> preview -> import, duplicates skipped, undo) =====
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -19162,7 +19266,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubImport = { open: open, parse: parse, _state: function () { return ST; } };
 })();
 </script>
-<script id="hubSafetyScript">// ===== Round 24: undo for bulk actions + daily restore points (snapshots of the app's own data on this device) =====
+<script type="text/hub-gate" id="hubSafetyScript">// ===== Round 24: undo for bulk actions + daily restore points (snapshots of the app's own data on this device) =====
 (function () {
   'use strict';
   var KS = 'hub_snaps', KEEP = 6, MAXB = 700000;
@@ -19196,7 +19300,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(daily, 4000);
 })();
 </script>
-<script id="hubSalesScript">// ===== Round 24: reminders, forecast, lists, required fields on Closed Won =====
+<script type="text/hub-gate" id="hubSalesScript">// ===== Round 24: reminders, forecast, lists, required fields on Closed Won =====
 (function () {
   'use strict';
   function $(i) { return document.getElementById(i); }
@@ -19275,7 +19379,7 @@ function installScrollNav(win, doc, getScroller) {
   setTimeout(drawBanner, 2500); setInterval(drawBanner, 60000);
 })();
 </script>
-<script id="hubPolishScript">// ===== Round 24: empty states, skeleton shimmer, light workflows (rules) =====
+<script type="text/hub-gate" id="hubPolishScript">// ===== Round 24: empty states, skeleton shimmer, light workflows (rules) =====
 (function () {
   'use strict';
   function $(i) { return document.getElementById(i); }
@@ -19351,7 +19455,7 @@ function installScrollNav(win, doc, getScroller) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 600); }); else setTimeout(init, 600);
 })();
 </script>
-<script id="hubHrScript">/* Round 25 — Time clock, exact time, and HR suite (single-user). Storage: hub_hr_v1 (covered by backup via hub_ prefix). */
+<script type="text/hub-gate" id="hubHrScript">/* Round 25 — Time clock, exact time, and HR suite (single-user). Storage: hub_hr_v1 (covered by backup via hub_ prefix). */
 (function () {
   'use strict';
   if (window.hubHR) return;
@@ -20180,7 +20284,7 @@ function installScrollNav(win, doc, getScroller) {
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.hr-pdq')) e.stopImmediatePropagation(); }, true);
 })();
 </script>
-<script id="hubAidsScript2">/* Round 26 — swipe right on a task to complete it (touch screens) */
+<script type="text/hub-gate" id="hubAidsScript2">/* Round 26 — swipe right on a task to complete it (touch screens) */
 (function () {
   'use strict';
   if (window.__hubSwipe) return; window.__hubSwipe = 1;
@@ -20205,7 +20309,7 @@ function installScrollNav(win, doc, getScroller) {
   document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', end, { passive: true });
 })();
 </script>
-<script id="hubViewsScript">/* Round 26 — sortable tables + column picker, saved views, owners, cell edit */
+<script type="text/hub-gate" id="hubViewsScript">/* Round 26 — sortable tables + column picker, saved views, owners, cell edit */
 (function () {
   'use strict';
   if (window.hubViews) return;
@@ -20352,7 +20456,7 @@ function installScrollNav(win, doc, getScroller) {
   window.hubViews = { apply: apply, owners: OW };
 })();
 </script>
-<script id="hubReportsScript">/* Round 26 — Call log (outcomes), Renewals board, Speed reports */
+<script type="text/hub-gate" id="hubReportsScript">/* Round 26 — Call log (outcomes), Renewals board, Speed reports */
 (function () {
   'use strict';
   if (window.hubReports) return;
@@ -20415,10 +20519,10 @@ function installScrollNav(win, doc, getScroller) {
   I.push({ label: 'Call log', icon: '☎', fn: function () { callLog(30); } }); I.push({ label: 'Renewals board', icon: '🔁', fn: board }); I.push({ label: 'Speed report', icon: '⏱', fn: speed });
 })();
 </script>
-<script id="hubPhoneFmtScript">// Round 47: phone formatting removed (no phone numbers are stored any more). Kept as an empty stub so nothing else breaks.
+<script type="text/hub-gate" id="hubPhoneFmtScript">// Round 47: phone formatting removed (no phone numbers are stored any more). Kept as an empty stub so nothing else breaks.
 (function () { 'use strict'; window.__hubPhFmt = true; })();
 </script>
-<script id="hubRowCopyScript">// ===== Round 29: hover copy chips on hub rows (Deals list / cards, Contacts) – number, deal name, notes, email =====
+<script type="text/hub-gate" id="hubRowCopyScript">// ===== Round 29: hover copy chips on hub rows (Deals list / cards, Contacts) – number, deal name, notes, email =====
 (function () {
   'use strict';
   if (window.__rowCopy) return; window.__rowCopy = true;
@@ -20478,7 +20582,7 @@ function cpIco(l) {
   document.head.appendChild(st);
 })();
 </script>
-<script id="hubHScrollScript">// ===== Round 30: invisible hover scroll buttons for every horizontal bar (press = next section, hold = jump to the end) =====
+<script type="text/hub-gate" id="hubHScrollScript">// ===== Round 30: invisible hover scroll buttons for every horizontal bar (press = next section, hold = jump to the end) =====
 (function () {
   'use strict';
   if (window.__hScrollBtns) return; window.__hScrollBtns = true;
@@ -20538,7 +20642,7 @@ function cpIco(l) {
   window.hubHScroll = { bar: bar, step: step, current: function () { return cur; } };
 })();
 </script>
-<script id="hubSnippetsScript">// ===== Round 30: text expander (type a shortcut like .np and it becomes the full text) — same engine in the hub and both frames =====
+<script type="text/hub-gate" id="hubSnippetsScript">// ===== Round 30: text expander (type a shortcut like .np and it becomes the full text) — same engine in the hub and both frames =====
 (function () {
   'use strict';
   if (window.__hubSnip) return; window.__hubSnip = true;
@@ -20674,7 +20778,7 @@ function cpIco(l) {
   window.hubSnippets = { get: function () { return state; }, save: save, reload: load, starter: starter, parse: parse, finish: finish, fmt: fmt, preview: function (t) { var p = parse(t, document.body); return finish(p, p.asks.map(function (a) { return a.t === 'choose' ? a.opts[0] : (a.def || '‹' + a.label + '›'); }), '‹clipboard›').text; }, expand: function (trig, el) { var sn = map[trig]; return sn ? sn.text : ''; } };
 })();
 </script>
-<script id="hubSnippetsUiScript">// ===== Round 30: Snippets manager (hub) — add / edit / duplicate / delete / folders / search / import / export / starter pack =====
+<script type="text/hub-gate" id="hubSnippetsUiScript">// ===== Round 30: Snippets manager (hub) — add / edit / duplicate / delete / folders / search / import / export / starter pack =====
 (function () {
   'use strict';
   var S = function () { return window.hubSnippets; }, api = null, Q = '', FO = '', editing = null;
@@ -20751,7 +20855,7 @@ function cpIco(l) {
   document.head.appendChild(css);
 })();
 </script>
-<script id="hubIconsScript">// ===== Round 31: theme icons - every colourful emoji / odd symbol used as a UI icon is drawn as a line icon in the current text colour =====
+<script type="text/hub-gate" id="hubIconsScript">// ===== Round 31: theme icons - every colourful emoji / odd symbol used as a UI icon is drawn as a line icon in the current text colour =====
 (function () {
   'use strict';
   if (window.__hubGlyphs) return; window.__hubGlyphs = true;
@@ -20809,7 +20913,7 @@ function cpIco(l) {
   setTimeout(function () { fix(document.body); }, 100);
 })();
 </script>
-<script id="hubEffScript">// ===== Round 32: efficiency tools - Follow-up dashboard, weekly/daily summary, goals, one-tap log call + template send, auto-backup, update notice, offline pill, voice notes =====
+<script type="text/hub-gate" id="hubEffScript">// ===== Round 32: efficiency tools - Follow-up dashboard, weekly/daily summary, goals, one-tap log call + template send, auto-backup, update notice, offline pill, voice notes =====
 // Only adds things. Reads deals through window.hubDeals; writes only its own keys (hub_goals_v1, hub_autobk_v1, hub_ver_v1).
 (function () {
   'use strict';
@@ -20936,7 +21040,7 @@ function cpIco(l) {
   window.hubEff = { dashboard: dashboard, summary: summaryText, progress: progress };
 })();
 </script>
-<script id="hubEff2Script">// ===== Round 33: Today screen, call-back queue, timeline, health, snooze presets, insights/charts/forecast, streaks, month report, CSV, shortcuts, clock-out check =====
+<script type="text/hub-gate" id="hubEff2Script">// ===== Round 33: Today screen, call-back queue, timeline, health, snooze presets, insights/charts/forecast, streaks, month report, CSV, shortcuts, clock-out check =====
 (function () {
   'use strict';
   if (window.__hubEff2) return; window.__hubEff2 = true;
@@ -21065,7 +21169,7 @@ function cpIco(l) {
   window.hubEff2 = { csv: csv, insightsModal: insights, today: today, queue: queue, insights: insights, timeline: timeline, health: health, streak: streak, monthReport: monthReport };
 })();
 </script>
-<script id="hubSkyScript">// ===== Round 34: moving stars in every section on phones/tablets (touch screens) =====
+<script type="text/hub-gate" id="hubSkyScript">// ===== Round 34: moving stars in every section on phones/tablets (touch screens) =====
 // Desktop keeps its own sparkle around the moon. On touch screens a soft starfield (slow drift + twinkle) covers every section, including Day End.
 (function () {
   'use strict';
@@ -21088,7 +21192,7 @@ function cpIco(l) {
   window.hubSky = { sync: sync };
 })();
 </script>
-<script id="hubMob34Script">// ===== Round 34: quick-add button + pipeline stage jump bar on phones =====
+<script type="text/hub-gate" id="hubMob34Script">// ===== Round 34: quick-add button + pipeline stage jump bar on phones =====
 (function () {
   'use strict';
   if (window.__hubMob34) return; window.__hubMob34 = true;
@@ -21120,7 +21224,7 @@ function cpIco(l) {
   window.addEventListener('resize', jump); setTimeout(jump, 800);
 })();
 </script>
-<script id="hubInsScript">// ===== Round 34: Insights as a section inside Analytics (pipeline conversion, goals, activity, forecast, lost reasons, best hours, missing info) + Today strip on the Dashboard =====
+<script type="text/hub-gate" id="hubInsScript">// ===== Round 34: Insights as a section inside Analytics (pipeline conversion, goals, activity, forecast, lost reasons, best hours, missing info) + Today strip on the Dashboard =====
 (function () {
   'use strict';
   if (window.__hubIns) return; window.__hubIns = true;
@@ -21231,7 +21335,7 @@ function cpIco(l) {
   document.head.appendChild(st);
 })();
 </script>
-<script id="hubB3Script">// ===== Round 34: command palette (Ctrl+K), bulk assign / follow-up / log on selected deals, daily start screen, paste-list + CSV import, recurring tasks, home-screen shortcuts =====
+<script type="text/hub-gate" id="hubB3Script">// ===== Round 34: command palette (Ctrl+K), bulk assign / follow-up / log on selected deals, daily start screen, paste-list + CSV import, recurring tasks, home-screen shortcuts =====
 (function () {
   'use strict';
   if (window.__hubB3) return; window.__hubB3 = true;
@@ -21357,7 +21461,7 @@ function cpIco(l) {
   window.hubB3 = { palette: palette, pasteList: pasteList, importCsv: importCsv, recurring: recurring, dueRecur: dueRecur, parseLine: parseLine, csvRows: csvRows };
 })();
 </script>
-<script id="hubCallsScript">// ===== Round 35: call-outcome engine – per-contact best hours to call, answer-rate heatmap, contact score, auto ordering =====
+<script type="text/hub-gate" id="hubCallsScript">// ===== Round 35: call-outcome engine – per-contact best hours to call, answer-rate heatmap, contact score, auto ordering =====
 // Data: explicit outcomes in hub_calls_v1 (one tap anywhere) + estimates read from Day End entries / calls (notes such as "did not pick up").
 (function () {
   'use strict';
@@ -21663,7 +21767,7 @@ function cpIco(l) {
   items.push({ label: 'Best hours to call', icon: '✦', fn: function () { try { window.hubShow('analytics'); } catch (e) {} setTimeout(function () { mountSection(); var s = document.getElementById('anCalls'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); } });
 })();
 </script>
-<script id="hubAuto2Script">// ===== Round 35: Smart rules – automations driven by time of day, call outcomes, best hours, stages, renewals and the clock =====
+<script type="text/hub-gate" id="hubAuto2Script">// ===== Round 35: Smart rules – automations driven by time of day, call outcomes, best hours, stages, renewals and the clock =====
 // Lives in Automations → "Smart rules". Runs while the app is open, and catches up when it opens. Every run is written to the run history.
 (function () {
   'use strict';
@@ -21910,7 +22014,7 @@ function cpIco(l) {
   window.hubAuto2 = { tab: tab, fire: fire, tick: tick, run: run, rules: function () { return S.rules; }, log: runlog, TRIG: TRIG, ACT: ACT, TPL: TPL, load: function () { S = load(); }, blank: blank, add: function (r) { S.rules.push(r); save(); }, targets: targets, act: act, vars: vars, fill: fill, passes: passes, dealsList: dealsList, STAGES: STAGES };
 })();
 </script>
-<script id="hubMoonEchoScript">// ===== Round 35: the moon stays bright on every screen – also behind dialogs and pop-ups =====
+<script type="text/hub-gate" id="hubMoonEchoScript">// ===== Round 35: the moon stays bright on every screen – also behind dialogs and pop-ups =====
 // Dialogs dim the page, which used to dim the moon too. Each dialog now gets an "echo" of the moon drawn above its dim layer and below the dialog itself.
 (function () {
   'use strict';
@@ -21934,7 +22038,7 @@ function cpIco(l) {
   window.hubMoonEcho = { scan: scan };
 })();
 </script>
-<script id="hubIns2Script">// ===== Round 35: more insights in Analytics – patterns, plan & price mix, months, productivity, objections, phrases, scripts, data quality, weekly review =====
+<script type="text/hub-gate" id="hubIns2Script">// ===== Round 35: more insights in Analytics – patterns, plan & price mix, months, productivity, objections, phrases, scripts, data quality, weekly review =====
 (function () {
   'use strict';
   if (window.hubIns2) return;
@@ -22171,7 +22275,7 @@ function cpIco(l) {
   window.hubIns2 = { mount: mount, tix: tix, objLog: objLog, objections: OBJ.map(function (o) { return o[0]; }), dupGroups: dupGroups, missing: missing, badNumbers: badNumbers, fixNumbers: fixNumbers, fmtNum: fmtNum, periodStats: periodStats, weeklyText: weeklyText, relMap: relMap, phraseStats: phraseStats, tabs: TABS.map(function (x) { return x[0]; }), render: sectionHtml };
 })();
 </script>
-<script id="hubExtrasScript">// ===== Round 35: number menu, calendar, app lock, haptics, share =====
+<script type="text/hub-gate" id="hubExtrasScript">// ===== Round 35: number menu, calendar, app lock, haptics, share =====
 (function () {
   'use strict';
   if (window.hubExtras) return;
@@ -22265,7 +22369,7 @@ function cpIco(l) {
   window.hubExtras = { openCal: openCal, calData: calData, lockPanel: lockPanel, showLock: showLock, openNum: openNum, wrap: wrap, scan: scan, buzz: buzz };
 })();
 </script>
-<script id="hubWork2Script">// ===== Round 36: edit history + restore, stuck alerts, ticket chip, objection tag, greetings + renewal message, snooze with time, swipe, focus mode, one-hand dock, empty states =====
+<script type="text/hub-gate" id="hubWork2Script">// ===== Round 36: edit history + restore, stuck alerts, ticket chip, objection tag, greetings + renewal message, snooze with time, swipe, focus mode, one-hand dock, empty states =====
 (function () {
   'use strict';
   if (window.hubWork2) return;
@@ -22555,7 +22659,7 @@ function cpIco(l) {
   window.hubWork2 = { msgBox: msgBox, rnMsg: rnMsg, sweep: sweep, hist: hist, snapOf: snapOf, restore: restore, histCard: histCard, stuckLevel: stuckLevel, chips: chips, greetItems: greetItems, msgFor: msgFor, openFocus: openFocus, focusList: focusList, snoozeMenu: snoozeMenu, snoozeOptions: snoozeOptions, ohToggle: ohToggle, ohApply: ohApply, emptyScan: emptyScan, stuckPanel: stuckPanel, greetPanel: greetPanel, mountRec: mountRec, swipe: function () { return SW; } };
 })();
 </script>
-<script id="hubTools3Script">// ===== Round 36: Excel reader, smart paste, Day End draft, invoices, shortcuts, chart tooltips, dashboard (arrows, your day, arrange) =====
+<script type="text/hub-gate" id="hubTools3Script">// ===== Round 36: Excel reader, smart paste, Day End draft, invoices, shortcuts, chart tooltips, dashboard (arrows, your day, arrange) =====
 (function () {
   'use strict';
   if (window.hubTools3) return;
@@ -22771,7 +22875,7 @@ function cpIco(l) {
   window.hubTools3 = { xlsx: xlsxRows, extract: extract, roleOf: roleOf, dayLines: dayLines, draftPanel: draftPanel, invList: invList, invForm: invForm, sumInv: sumInv, invText: invText, shortcuts: shortcuts, scPanel: scPanel, yourDay: yourDay, decorate: decorateDash, arrange: function (on) { ARR = on !== false; applyTileOrder(); }, tileOrder: applyTileOrder };
 })();
 </script>
-<script id="hubTyping37Script">// Round 37: "see what I'm typing" on phones + no jump to the top while typing. Same file runs in the hub and in both frames.
+<script type="text/hub-gate" id="hubTyping37Script">// Round 37: "see what I'm typing" on phones + no jump to the top while typing. Same file runs in the hub and in both frames.
 (function () {
   'use strict';
   var W = window; if (W.__hubTyping37) return; W.__hubTyping37 = true;
@@ -22921,7 +23025,7 @@ function cpIco(l) {
   (doc.head || doc.documentElement).appendChild(s2);
 })();
 </script>
-<script id="hubMoonHoldScript">// Round 39: hold the moon for 0.4 seconds -> open Day End Quick Add (hub moon, its tab, Day End moon)
+<script type="text/hub-gate" id="hubMoonHoldScript">// Round 39: hold the moon for 0.4 seconds -> open Day End Quick Add (hub moon, its tab, Day End moon)
 (function () {
   'use strict';
   var HOLD_MS = 400; try { window.hubMoonHoldMs = HOLD_MS; } catch (e) {}
@@ -22983,7 +23087,7 @@ function cpIco(l) {
   (function () { var hs = document.createElement('style'); hs.textContent = '#fDay.qa-sheet{display:block!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(420px,100vw)!important;height:100%!important;z-index:2147483000!important;border:0!important;background:transparent!important}@media(max-width:820px){#fDay.qa-sheet{left:0!important;top:auto!important;bottom:var(--r99dock,0px)!important;width:100%!important;height:58vh!important}}'; (document.head || document.documentElement).appendChild(hs); })();
 })();
 </script>
-<script id="hubQn39Script">// Round 39: the Day End quick notes / templates / Contact row (with automatic WhatsApp Today & Email Today tasks), for any notes box.
+<script type="text/hub-gate" id="hubQn39Script">// Round 39: the Day End quick notes / templates / Contact row (with automatic WhatsApp Today & Email Today tasks), for any notes box.
 // Used by Won Deals (form + Quick Add) and the hub record note box. API: hubQn39.mount({notes:fn,num:fn,name:fn})  hubQn39.saved(scopeKey,num,name,notes)
 (function () {
   'use strict';
@@ -23127,7 +23231,7 @@ function cpIco(l) {
   try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { setInterval(soon, 900); }
 })();
 </script>
-<script id="hubTplPageScript">// ===== Round 41: Message Templates page – categories you can scroll, copy, use, move (phone + PC) =====
+<script type="text/hub-gate" id="hubTplPageScript">// ===== Round 41: Message Templates page – categories you can scroll, copy, use, move (phone + PC) =====
 (function () {
   'use strict';
   var L = window.hubLib, esc = L.esc, TK = 'tools_v1', PK = 'hub_templates', MK = 'hub_tplmeta_v1';
@@ -23318,7 +23422,7 @@ function cpIco(l) {
   document.head.appendChild(st);
 })();
 </script>
-<script id="hubMob41Script">// ===== Round 41: mobile/desktop speed pack – bottom bar, comfort settings, remember place, install as app, shortcuts, sent-check, voice, pull to refresh, saver =====
+<script type="text/hub-gate" id="hubMob41Script">// ===== Round 41: mobile/desktop speed pack – bottom bar, comfort settings, remember place, install as app, shortcuts, sent-check, voice, pull to refresh, saver =====
 (function () {
   'use strict';
   var L = window.hubLib, esc = L.esc, CK = 'hub_comfort_v1', LK = 'hub_last_v1', PEND = null;
@@ -23458,7 +23562,7 @@ function cpIco(l) {
   window.hubComfort = { cfg: cfg, set: setCfg, panel: panel, parseVoice: parseVoice };
 })();
 </script>
-<script id="hubMsgAutoScript">// ===== Round 45: WhatsApp / Email message tasks – automatic tasks, four folders, per-day view, tick state =====
+<script type="text/hub-gate" id="hubMsgAutoScript">// ===== Round 45: WhatsApp / Email message tasks – automatic tasks, four folders, per-day view, tick state =====
 // Reads the Day End entries (dayEndReport_v6), finds the ones where you mention sending a WhatsApp / an email (green button, or wording),
 // or that the contact has no WhatsApp / no email ("unable"), and makes ONE task per contact, per channel, per day in four folders.
 // Tasks are made from START onwards (never for the day before). A tick (✓) in Day End or in Tasks completes the task.
@@ -23740,7 +23844,7 @@ function cpIco(l) {
     flags: flags, mkAuto: mkAuto, minDay: minDay, FOLD: FOLD };
 })();
 </script>
-<script id="hubFlowsScript">// ===== Round 45: Automation Studio – automations for everything (sections, triggers, conditions, actions, waits, safety) =====
+<script type="text/hub-gate" id="hubFlowsScript">// ===== Round 45: Automation Studio – automations for everything (sections, triggers, conditions, actions, waits, safety) =====
 // Lives in Automations -> Studio. Uses the same record scanner as Rules, the triggers/actions of Smart rules, and the message items of the
 // WhatsApp / Email automation, and adds waits, new triggers (schedules, tasks, message intent, quiet hours), new actions (complete/move tasks,
 // message tasks from templates, tickets, snapshots, clean-up, web address) and safety (test run, history, undo, limits).
@@ -24271,7 +24375,7 @@ function cpIco(l) {
   window.hubFlows = { tab: tab, tick: tick, fire: fire, run: run, flows: function () { S = load(); return S.flows; }, add: function (f) { S.flows.push(f); save(); }, load: function () { S = load(); }, TPL: TPL, SEC: SEC, TR: trAll, AC: AC, queue: function () { return S.queue; }, runQueue: runQueue, targets: targetsOf, sentence: sentence, blank: blank, state: function () { return S; }, undo: undo };
 })();
 </script>
-<script id="hubSettings46Script">// Round 46: Settings hub (organised), feature switches, Quick Add customising, Tools menu preferences, devices UI, split double numbers.
+<script type="text/hub-gate" id="hubSettings46Script">// Round 46: Settings hub (organised), feature switches, Quick Add customising, Tools menu preferences, devices UI, split double numbers.
 // Shared with the two frames through window.parent.hubFeat / hubQaCfg.
 (function () {
   'use strict';
@@ -25059,7 +25163,7 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Tasks for deals without a HubSpot link', icon: '🔗', fn: function () { var n = run(); try { window.hubLib.toast(n ? n + ' task' + (n === 1 ? '' : 's') + ' made in “' + FOLDER + '”' : 'Every deal already has a link or a task'); } catch (e) {} } });
 })();
 </script>
-<script id="hubDock49">// ===== Round 49: customizable navigation bar =====
+<script type="text/hub-gate" id="hubDock49">// ===== Round 49: customizable navigation bar =====
 // Phone (<= 820px): the navigation lives at the BOTTOM in one seamless bar (sections, Quick Add, Tools, Search...), bigger, and you choose what is in it.
 // Computer: the top bar keeps every section tab, and you can also add any section action or tool next to Search.
 // Each device keeps its own choice (phone and computer are stored separately), so a change made on one device only changes that device.
@@ -25257,7 +25361,7 @@ html body .fk-pop section+section,html body .fk-pop .fk-sec+.fk-sec{border-top:1
   window.addEventListener('load', function () { setTimeout(init, 900); });
 })();
 </script>
-<script id="hubR52js">// Round 52: stage tab strip for boards (phone) – follows the swipe, jumps on tap; type tab strip keeps its active tab in view.
+<script type="text/hub-gate" id="hubR52js">// Round 52: stage tab strip for boards (phone) – follows the swipe, jumps on tap; type tab strip keeps its active tab in view.
 (function () {
   'use strict';
   var VIEWS = ['ticketsView'];   // Deals already has its own stage jump chips (.cm-jump)
@@ -25379,7 +25483,7 @@ html[data-theme=light] .r83-t.hs b{color:var(--accent,#e12a39);text-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){.r83-bar,.r83-tm{animation:none}.r83-ring .fg{transition:none}}
 </style>
-<script id="hubR83js">// ===== Round 83: Dashboard › Today (motivation), weekly summary card, Day End reminder, Undo bar, add-button tags for the nav-bar button look =====
+<script type="text/hub-gate" id="hubR83js">// ===== Round 83: Dashboard › Today (motivation), weekly summary card, Day End reminder, Undo bar, add-button tags for the nav-bar button look =====
 // Only adds things. Reads the app's own data; writes only its own keys (hub_r83_*), the shared daily goal (hub_goals_v1.day) when the owner edits it,
 // and – only when Undo is pressed – the values that were there a moment before.
 (function () {
@@ -25728,7 +25832,7 @@ html[data-theme=light] :is(.es-box,.es59,.tk-empty,.tc-empty,.ld-empty,.kt-empty
 html[data-theme=light] :is(.tk-empty,.tc-empty,.ld-empty,.kt-empty,.rc-empty,.es59):not(#r85z)::before{background:radial-gradient(circle,rgba(var(--accent-rgb),.5),rgba(var(--accent-rgb),.1) 60%,transparent 72%);box-shadow:0 0 16px rgba(var(--accent-rgb),.3)}
 html[data-theme=light] #tasksView .tk-g::before{background:rgb(var(--r85-s60));box-shadow:0 0 8px rgba(var(--r85-s60),.6)}
 </style>
-<script id="hubR85js">// ===== Round 85: one design everywhere (nav-bar glow), Today extras, phone comfort – see FEATURES_V85_DESIGN_UNIFY.md =====
+<script type="text/hub-gate" id="hubR85js">// ===== Round 85: one design everywhere (nav-bar glow), Today extras, phone comfort – see FEATURES_V85_DESIGN_UNIFY.md =====
 // Looks and helpers only. Writes nothing to the app's data; its own small keys: hub_r85_tgt, hub_r85_pulse (per device).
 (function () {
   'use strict';
@@ -26158,7 +26262,7 @@ html[data-theme=light] :is(.r86-chip,.r86-pc .tk-chip,.r86-pc .hc-pill){backgrou
 html[data-theme=light] .r86-hot{background:rgba(var(--accent-rgb),.28)!important;color:#17171a!important}
 html[data-theme=light] .r86-pr a{color:var(--accent)}
 </style>
-<script id="hubR86js">// ===== Round 86: cleaner Tasks and Deals, one card design (⋯ menu + side panel), long-press drag, recent items, offline dot, bigger text =====
+<script type="text/hub-gate" id="hubR86js">// ===== Round 86: cleaner Tasks and Deals, one card design (⋯ menu + side panel), long-press drag, recent items, offline dot, bigger text =====
 // See FEATURES_V86_CLEAN_TASKS_DEALS.md. Rearranges the existing screens (controls are MOVED, never copied, so every old handler still works).
 // Writes only its own keys: hub_r86_recent, hub_r86_text. The Undo bar comes from script-75 (window.hubUndo).
 (function () {
@@ -26536,7 +26640,7 @@ html[data-theme=light] .r86-pr a{color:var(--accent)}
   setTimeout(function () { applyText(); run(); }, 600); setTimeout(applyText, 4000);
 })();
 </script>
-<script id="hubR86bjs">// ===== Round 86 (part 2): What's next, tile drag, Saturday check-in, Settings overview + backup health, restore-one-item, Day End preview + Sent, Won Deals menu + chart =====
+<script type="text/hub-gate" id="hubR86bjs">// ===== Round 86 (part 2): What's next, tile drag, Saturday check-in, Settings overview + backup health, restore-one-item, Day End preview + Sent, Won Deals menu + chart =====
 // See FEATURES_V86_CLEAN_TASKS_DEALS.md. Own keys: hub_r86_sat (on/off), hub_r86_sat_done, hub_r86_nopreview, hub_r86_sent_v1 (synced: which days were sent).
 (function () {
   'use strict';
@@ -26884,7 +26988,7 @@ html[data-theme=light] #r87Step button{color:#17171a}
 html[data-theme=light] #r87Step button:is(:hover,:active){background:radial-gradient(ellipse 62% 72% at 50% 50%,rgba(var(--accent-rgb,59,111,224),.22),rgba(var(--accent-rgb,59,111,224),0) 100%);color:var(--accent,#3b6fe0);text-shadow:none}
 html[data-theme=light] #r87Step i{background:rgba(0,0,0,.12)}
 </style>
-<script id="hubR87js">// ===== Round 87: themed − / + pill for number boxes (hub, Day End page, Won Deals page, pop-ups) – replaces the browser's up/down arrows =====
+<script type="text/hub-gate" id="hubR87js">// ===== Round 87: themed − / + pill for number boxes (hub, Day End page, Won Deals page, pop-ups) – replaces the browser's up/down arrows =====
 // The pill is a separate floating element under (or above) the box, so it never covers it. Uses the box's own stepUp()/stepDown(): min, max and step are respected.
 (function () {
   'use strict';
@@ -27075,7 +27179,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
 .r86-pr dd{white-space:pre-line}
 @media (max-width:820px){.r88-ag{grid-template-columns:repeat(2,minmax(0,1fr))}.r88-cmpt{font-size:.78rem}.r88-hr{flex-direction:column;align-items:flex-start}.r88-hr>span:last-child{justify-content:flex-start}}
 </style>
-<script id="hubR88js">// ===== Round 88 (part 1): keyboard on cards, task calendar, focus mode with the deal's details, reason when a deal is lost =====
+<script type="text/hub-gate" id="hubR88js">// ===== Round 88 (part 1): keyboard on cards, task calendar, focus mode with the deal's details, reason when a deal is lost =====
 // See FEATURES_V88_MORE_TOOLS.md. Reads and writes the app's own keys through its own functions (hubTasksAdd, hubLost, hubDeals, hubRecord).
 (function () {
   'use strict';
@@ -27309,7 +27413,7 @@ html[data-theme=light] .r86-ti::before{background:rgba(0,0,0,.12)}html[data-them
   setTimeout(run, 700);
 })();
 </script>
-<script id="hubR88bjs">// ===== Round 88 (part 2): search words and > commands, weekly report, compare periods, achievements, targets per type, recap, confetti,
+<script type="text/hub-gate" id="hubR88bjs">// ===== Round 88 (part 2): search words and > commands, weekly report, compare periods, achievements, targets per type, recap, confetti,
 // Settings cards (recently deleted, undo history, support report, what's new). Only adds things. No contact data is read into any text it makes.
 (function () {
   'use strict';
@@ -27665,7 +27769,7 @@ html #r87Step i{height:55%!important;background:rgba(var(--t1-rgb,225,42,57),.5)
 @media (pointer:coarse){html #r87Step button{width:21px!important}}
 @media (prefers-reduced-motion:reduce){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-submit,.shift-card,.tk-chip.od){animation:none!important}}
 </style>
-<script id="hubR91js">// ===== Round 91: glow look helpers – the shared CSS goes into both embedded pages, glowing dots on nav tabs, press-and-hold ripple, scroll bar glow at the end of a list =====
+<script type="text/hub-gate" id="hubR91js">// ===== Round 91: glow look helpers – the shared CSS goes into both embedded pages, glowing dots on nav tabs, press-and-hold ripple, scroll bar glow at the end of a list =====
 (function () {
   'use strict';
   if (window.__r91) return; window.__r91 = true;
@@ -27777,7 +27881,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]
 #r85Sticky [data-r85s=top],[data-r85s=top],.m41-top,#hubTop{border:0!important;background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),rgba(var(--t1-rgb,225,42,57),.1) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.r92-flash,.r92-pop,.r92-bd{animation:none!important}}
 </style>
-<script id="hubR92js">// ===== Round 92: our own date / month / time pickers and drop-down lists (black glass, glow), save flash =====
+<script type="text/hub-gate" id="hubR92js">// ===== Round 92: our own date / month / time pickers and drop-down lists (black glass, glow), save flash =====
 // The real <input> / <select> stays in the page: its value is set and its input + change events are fired, so saving and syncing work as before.
 // Works in the hub and in both embedded pages. If anything fails the browser's own control still works (the handlers only open ours when they can).
 (function () {
@@ -27965,7 +28069,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop:not(#r94a){bo
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:not(#r94a){border:0!important;border-radius:10px!important}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .st-pop .st-it:is(.act,:hover):not(#r94a){background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)!important}
 </style>
-<script id="hubR93js">// ===== Round 93: the shared glow CSS goes into both embedded pages; the moon digits pulse when the shift is about to end (under 15 minutes left) =====
+<script type="text/hub-gate" id="hubR93js">// ===== Round 93: the shared glow CSS goes into both embedded pages; the moon digits pulse when the shift is about to end (under 15 minutes left) =====
 (function () {
   'use strict';
   if (window.__r93) return; window.__r93 = true;
@@ -28073,7 +28177,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body table tbody tr:hover:
 @media (max-width:820px){.r97-ov{align-items:flex-end;padding:0}.r97-kp{width:100%;max-height:80vh;border-radius:18px 18px 0 0}}
 @media (prefers-reduced-motion:reduce){.r97-in,.r97-ov,.r97-tip,.r97-cap.on{animation:none!important}}
 </style>
-<script id="hubR97js">// ===== Round 97: shortcut panel with keys you can change, section fade + focus clean-up, glass tooltips =====
+<script type="text/hub-gate" id="hubR97js">// ===== Round 97: shortcut panel with keys you can change, section fade + focus clean-up, glass tooltips =====
 (function () {
   'use strict';
   if (window.__r97) return; window.__r97 = true;
@@ -28236,7 +28340,7 @@ html body.qa-sheet-on #dock49{visibility:visible!important}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qatab:not(#r99a){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95);isolation:isolate;overflow:visible}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .ld-qatab:not(#r99a)::before{content:"";position:absolute;inset:-16px -12px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.65),rgba(var(--t1-rgb,225,42,57),.22) 55%,rgba(var(--t1-rgb,225,42,57),0) 100%)}
 </style>
-<script id="hubR99js">// ===== Round 99: Quick Add docks – the top bar, notice bar and page shrink (like the left nav menu) while a Quick Add is open =====
+<script type="text/hub-gate" id="hubR99js">// ===== Round 99: Quick Add docks – the top bar, notice bar and page shrink (like the left nav menu) while a Quick Add is open =====
 (function () {
   'use strict';
   if (window.__r99) return; window.__r99 = true;
@@ -28319,7 +28423,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.btn-add,.qa-subm
 .r100-grp{margin:0 0 18px}.r100-gh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 2px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}.r100-gh b{font-size:1rem}.r100-gh span{color:rgba(255,255,255,.6);font-size:.78rem;white-space:nowrap}.r100-gh s{flex:1;min-width:30px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);text-decoration:none;overflow:hidden}.r100-gh s i{display:block;height:100%;background:var(--accent,#e11d2e);box-shadow:0 0 8px var(--accent,#e11d2e)}.r100-gh em{font-style:normal;opacity:.6}.r100-gh:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent,#e11d2e)}
 @media (max-width:820px){.r100-tiles{gap:8px}.r100-tl{padding:8px 10px}.r100-gh{gap:8px}.r100-gh span{font-size:.7rem}}
 </style>
-<script id="hubR100js">// ===== Round 100: Achievements section (≈70, with how many times each was earned) + fix deals from Tasks (smart folders: No deal stage / No HubSpot link) =====
+<script type="text/hub-gate" id="hubR100js">// ===== Round 100: Achievements section (≈70, with how many times each was earned) + fix deals from Tasks (smart folders: No deal stage / No HubSpot link) =====
 (function () {
   'use strict';
   if (window.__r100) return; window.__r100 = true;
@@ -28584,7 +28688,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)
 .r101-days button{border:0;border-radius:999px;padding:8px 13px;background:#000;color:rgba(255,255,255,.7);font:700 .8rem inherit;cursor:pointer;box-shadow:0 0 8px rgba(var(--t1-rgb,225,42,57),.25)}
 .r101-days button.on{color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.95);background:radial-gradient(ellipse closest-side,rgba(var(--t1-rgb,225,42,57),.6),rgba(var(--t1-rgb,225,42,57),.12) 100%);box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.6)}
 </style>
-<script id="hubR101js">// ===== Round 101: "Days off" setting + off-day markers, and the nav focus clean-up that keeps the white pill away =====
+<script type="text/hub-gate" id="hubR101js">// ===== Round 101: "Days off" setting + off-day markers, and the nav focus clean-up that keeps the white pill away =====
 (function () {
   'use strict';
   if (window.__r101) return; window.__r101 = true;
@@ -28630,7 +28734,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #bar .tab:not(#r101a)
 /* Round 104: add buttons in closed hours do not animate */
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hour-block:not(.open) :is(.btn-add,.qa-submit):not(#r100a)::after{animation:none!important;opacity:.5}
 </style>
-<script id="hubR103js">// ===== Round 103: app changes stay out of the Day End report unless you allow them (Settings → Overview) =====
+<script type="text/hub-gate" id="hubR103js">// ===== Round 103: app changes stay out of the Day End report unless you allow them (Settings → Overview) =====
 (function () {
   'use strict';
   if (window.__r103) return; window.__r103 = true;
@@ -28699,7 +28803,7 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
 #tasksView .tk-card{content-visibility:auto;contain-intrinsic-size:auto 84px}
 #lostView .ld-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
 </style>
-<script id="hubR105js">// ===== Round 105: Do next + Call queue, call-back suggestion, wrap-up / clock / weekly-hours nudges, duplicate finder that merges =====
+<script type="text/hub-gate" id="hubR105js">// ===== Round 105: Do next + Call queue, call-back suggestion, wrap-up / clock / weekly-hours nudges, duplicate finder that merges =====
 (function () {
   'use strict';
   if (window.__r105) return; window.__r105 = true;
@@ -28898,7 +29002,7 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
   window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, nextList: nextList, buildQueue: buildQueue };
 })();
 </script>
-<script id="hubR106js">// ===== Round 106/107: morning briefing, week view, going-live tracker, week review, merge history, PDF export, storage check, select mode on deal cards =====
+<script type="text/hub-gate" id="hubR106js">// ===== Round 106/107: morning briefing, week view, going-live tracker, week review, merge history, PDF export, storage check, select mode on deal cards =====
 (function () {
   'use strict';
   if (window.__r106) return; window.__r106 = true;
@@ -29121,7 +29225,7 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
   window.hubR106 = { brief: openBrief, week: openWeek, live: openLive, review: openReview, merges: openMerges, pdf: openPdf, pdfOf: pdfOf, slowLive: slowLive, liveList: liveList, storage: storageInfo, briefPlan: briefPlan, briefNudge: briefNudge, selOn: selOn, selOff: selOff, close: close, pace: pace };
 })();
 </script>
-<script id="hubR108js">// ===== Round 108: calmer idle – endless animations pause when you are away or the window is in the background =====
+<script type="text/hub-gate" id="hubR108js">// ===== Round 108: calmer idle – endless animations pause when you are away or the window is in the background =====
 (function () {
   'use strict';
   if (window.__r108) return; window.__r108 = true;
@@ -29201,7 +29305,7 @@ html[data-density="compact"] :is(.hour-block,.dl-sec,.st6-r,.kt-row){padding-top
 .r117-ptr{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;width:34px;height:34px;margin-left:-17px;z-index:2147482000;pointer-events:none;opacity:0;transform:translateY(-20px);transition:opacity .15s}.r117-ptr svg{width:34px;height:34px;transform:rotate(-90deg)}.r117-ptr circle{fill:rgba(0,0,0,.7);stroke-width:3}.r117-ptr .bg{stroke:rgba(255,255,255,.15)}.r117-ptr .fg{stroke:rgb(var(--r117-g));stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(var(--r117-g),.9));stroke-dasharray:88;stroke-dashoffset:88}
 .r117-ptr.spin svg{animation:r117Spin .8s linear infinite}@keyframes r117Spin{to{transform:rotate(270deg)}}
 </style>
-<script id="hubR117js">// ===== Round 117: look and feel – tooltips, section transition, popups that grow, items that settle, sparklines, header rings, density, accent row, scroll fades, bottom bar feedback, pull to refresh =====
+<script type="text/hub-gate" id="hubR117js">// ===== Round 117: look and feel – tooltips, section transition, popups that grow, items that settle, sparklines, header rings, density, accent row, scroll fades, bottom bar feedback, pull to refresh =====
 (function () {
   'use strict';
   if (window.__r117) return; window.__r117 = true;
@@ -29335,7 +29439,7 @@ html.r118-nospot :is(.db-card,.an-c,.an-k,.cm-stat,.r86-card,.r88-card,.r105-car
 @media (hover:hover){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-nc:hover{text-shadow:0 0 12px var(--r118-tx)}}
 @media (hover:none){html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .r86-nc:active{text-shadow:0 0 12px var(--r118-tx)}}
 </style>
-<script id="hubR118js">// ===== Round 118: the box base – the cursor spotlight for EVERY box (the old script only knew nine class names) =====
+<script type="text/hub-gate" id="hubR118js">// ===== Round 118: the box base – the cursor spotlight for EVERY box (the old script only knew nine class names) =====
 (function () {
   'use strict';
   if (window.__r118) return; window.__r118 = true;
@@ -29382,7 +29486,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #dealsView .tc-head>.
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hl-sub{border-color:rgba(var(--accent-rgb,225,42,57),.38)!important;box-shadow:0 0 14px rgba(var(--accent-rgb,225,42,57),.18),inset 0 0 0 1px rgba(var(--accent-rgb,225,42,57),.08)!important}
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body .hl-sub button:not(.on):hover{color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.7)}
 </style>
-<script id="hubR126js">// ===== Round 126: Settings card "Rocket" – animation, sound and vibration switches for the rocket that lands on the Day End moon =====
+<script type="text/hub-gate" id="hubR126js">// ===== Round 126: Settings card "Rocket" – animation, sound and vibration switches for the rocket that lands on the Day End moon =====
 (function () {
   'use strict';
   var D = document, KEY = 'hub_r126_cfg';
@@ -29468,7 +29572,7 @@ html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) .r1
 /* focus ring in dark mode */
 html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #fff!important;outline-color:#fff!important}
 </style>
-<script id="hubR128djs">// ===== Round 128: Dark mode switch + comfort switches (calm, quiet, compact, follow phone) + sync dot + haptics =====
+<script type="text/hub-gate" id="hubR128djs">// ===== Round 128: Dark mode switch + comfort switches (calm, quiet, compact, follow phone) + sync dot + haptics =====
 (function () {
   'use strict';
   if (window.hubDark) return;
@@ -29534,7 +29638,7 @@ html[data-look="dark"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) :is
   window.hubHaptic = haptic;
 })();
 </script>
-<script id="hubR128undo">// ===== Round 128: one Undo / Redo for the last action (desktop + phone). Undo = the toast's own undo function; Redo = the data as it was before that undo. =====
+<script type="text/hub-gate" id="hubR128undo">// ===== Round 128: one Undo / Redo for the last action (desktop + phone). Undo = the toast's own undo function; Redo = the data as it was before that undo. =====
 (function () {
   'use strict';
   var K = window.hubKit; if (!K || K.__r128) return; K.__r128 = 1;
@@ -29628,7 +29732,7 @@ html:not([data-look="dark"]):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p
 @media (min-width:821px){#r128NoticeDot,#r128Focus{display:none!important}}
 @media (prefers-reduced-motion:reduce){.r128-sl-l,.r128-sl-r{animation:none}}
 </style>
-<script id="hubR128pjs">// ===== Round 128 (stage C): phone app – simple layouts, swipe between sections, card pagers, deals pages, settings list, notices as dots, share target =====
+<script type="text/hub-gate" id="hubR128pjs">// ===== Round 128 (stage C): phone app – simple layouts, swipe between sections, card pagers, deals pages, settings list, notices as dots, share target =====
 (function () {
   'use strict';
   function main() {
@@ -30001,7 +30105,7 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
   .r139-hist{max-height:34vh;overflow:auto}
 }
 </style>
-<script id="hubR136js">// ===== Round 136: Tasks like HubSpot — queue mode, task type, real tabs with counts, relative due dates,
+<script type="text/hub-gate" id="hubR136js">// ===== Round 136: Tasks like HubSpot — queue mode, task type, real tabs with counts, relative due dates,
 // saved views, outcome on complete, board view, extra bulk actions, reminder offsets, record panel, export.
 // Everything is added on top of script-06; its store, its list and its filters are used, never replaced. =====
 (function () {
@@ -30446,7 +30550,7 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
     presets: presets, addWorking: addWorking, typeOf: typeOf, isOverdue: isOverdue, board: drawBoard, paint: paint, cfg: cfg, setCfg: setCfg, clean: clean };
 })();
 </script>
-<script id="hubR137js">// ===== Round 137 (part B): the three things R136 left — bulk bar additions, reminder offsets,
+<script type="text/hub-gate" id="hubR137js">// ===== Round 137 (part B): the three things R136 left — bulk bar additions, reminder offsets,
 // relative presets in the bulk date form, and a Tasks card in Settings. All added on top; nothing changed. =====
 (function () {
   'use strict';
@@ -30671,7 +30775,7 @@ html[data-look="dark"].r135-warm:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):no
   .r138-chip{margin-left:6px}
 }
 </style>
-<script id="hubR138js">// ===== Round 138: five things HubSpot has that the app did not —
+<script type="text/hub-gate" id="hubR138js">// ===== Round 138: five things HubSpot has that the app did not —
 // last contacted + times contacted, Closed Won reason, saved Deals segments,
 // follow-up cadences (sequences), and going cold. All added on top; nothing changed. =====
 (function () {
@@ -31155,7 +31259,7 @@ html[data-look="dark"].r140-vercel{--hc-1:#0072f5}
   .hc-row{min-height:32px;font-size:12px}
 }
 </style>
-<script id="hubR140js">// ===== Round 140: the chart tooltip, the delta chips on the Dashboard tiles,
+<script type="text/hub-gate" id="hubR140js">// ===== Round 140: the chart tooltip, the delta chips on the Dashboard tiles,
 // and the Dark mode style switch (Vercel / Plain black). Added on top; nothing existing is changed. =====
 (function () {
   'use strict';
@@ -31355,7 +31459,7 @@ html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
 /* ---------- the day-off badge sits beside the shift phase without shouting ---------- */
 .shift-phase.live .r143-off,.r143-off{opacity:.85}
 </style>
-<script id="hubR141djs">// ===== Round 141: the Deals board. Windowed columns (40 cards at a time instead of all 542),
+<script type="text/hub-gate" id="hubR141djs">// ===== Round 141: the Deals board. Windowed columns (40 cards at a time instead of all 542),
 // the floating moon, the header, and the three wrong numbers. Added on top of script-13; nothing changed there. =====
 (function () {
   'use strict';
@@ -31466,7 +31570,7 @@ html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
     setPage: function (k, n) { shown[k] = n; windowCols(); }, numbers: numbers, moon: moon };
 })();
 </script>
-<script id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
+<script type="text/hub-gate" id="hubBackupScript">// ===== Backup / Restore: one-click copy of all app data to a file, and back again =====
 // Added feature. It only reads and writes the app's own saved data (the keys below) and touches nothing else.
 // Backup downloads a .json file. Restore asks first, downloads a backup of what is there now, then loads the chosen file.
 (function () {
@@ -31539,7 +31643,7 @@ html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();
 </script>
-<script id="hubCloudScript">// ===== Cloud login + sync (Supabase), local-first =====
+<script type="text/hub-gate" id="hubCloudScript">// ===== Cloud login + sync (Supabase), local-first =====
 // Added feature. Inert unless config.js defines window.CLOUD_CONFIG = { url, anonKey }: without it the app behaves exactly as before.
 // Your data stays in this browser first (the app keeps working offline). When signed in, every change is also sent to your private
 // cloud database, and changes made on another device are brought in. No library needed: plain fetch against Supabase's REST API.
@@ -32429,5 +32533,6 @@ html[data-look="dark"].r140-vercel .hour-block{background:#0a0a0a!important}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script>window.__hubGo&&window.__hubGo()</script>
 </body>
 </html>

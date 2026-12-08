@@ -104,7 +104,7 @@ async function open(ctx, w, h) {
     const d = document.getElementById('fDay').contentDocument, w = document.getElementById('fDay').contentWindow;
     const h = d.documentElement;
     h.setAttribute('data-look', 'dark'); h.classList.add('r140-vercel');
-    await new Promise(r => setTimeout(r, 300));
+    // no wait: hubDark re-applies the real look every 700 ms for the first 20 s after start and would undo this probe; computed style is synchronous
     const t = d.querySelector('.hour-time');
     const fill = t ? w.getComputedStyle(t).webkitTextFillColor : null;
     h.removeAttribute('data-look'); h.classList.remove('r140-vercel');
