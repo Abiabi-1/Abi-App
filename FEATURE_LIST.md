@@ -802,3 +802,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - **Three wrong guesses, recorded:** (1) the `MutationObserver` on the whole panel subtree in `fDay/script-30-r128-day.js` feeding itself via `syncSel()` — measured zero mutations and zero `deals()` calls while open, no loop; (2) the cost being spread over the open animation — it is all in the click burst; (3) **the glass blur** — one run showed 193→145 ms without it, a second showed it *worse* (172 vs 167, spread 130–305), so it is noise and **her design was left alone**.
 - Still open: ~485 ms of blocking remains and is **not** JavaScript; style recalc + layout are only ~51 ms of it, so the rest is paint/compositing, unattributed. One real contributor found but not fixed: opening the panel narrows the Day End page **1100 → 890 px**, relaying out every hour block — making the panel overlay instead of resize would avoid it, but that changes behaviour and is the owner's call. Never tested on a real iPhone.
 - Test `r146.test.cjs` (11 checks, including three staleness guards and a field-for-field comparison against a fresh computation).
+
+## R148 – keys that never reached the cloud (sync)
+- A key whose cloud row was gone is created again (was stuck for ever); one failing key no longer blocks the others.
+- Failed keys retry with a growing wait (5 s up to 5 min) instead of every 3 s.
+- Sync check says why a key could not be sent.
+- Note: `FEATURES_V148_SYNC_PUSH.md`, test `r148.test`.
