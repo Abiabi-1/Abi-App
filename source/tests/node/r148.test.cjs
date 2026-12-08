@@ -36,6 +36,11 @@ const settle = async (...ps) => { for (let i = 0; i < 3; i++) for (const p of ps
   check('the missing cloud row is created again with this device\'s data', !!row && /Row Gone Deal/.test(row.value), row ? row.value.slice(0, 80) : 'no row');
   c = await A.p.evaluate(() => window.hubCloud.check());
   check('Sync check shows it as the same afterwards', c.rows.every(x => x.same), JSON.stringify(c.rows.filter(x => !x.same)));
+  // same, but the data on this device did NOT change since the last sync (the real live case: record says synced, cloud has no row)
+  const keep = sb.S.rows.get('dealsTracker_v1').value; sb.S.rows.delete('dealsTracker_v1');
+  await settle(A.p, A.p, A.p);
+  const row2 = sb.S.rows.get('dealsTracker_v1');
+  check('an unchanged key whose cloud row is missing is sent again', !!row2 && row2.value === keep, row2 ? 'value differs' : 'no row');
   // a key the cloud will not take: state says why, retries back off
   sb.S.rows.delete('hub_goals_v1');
   await A.p.evaluate(() => localStorage.setItem('hub_goals_v1', JSON.stringify({ day: 11 })));

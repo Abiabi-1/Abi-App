@@ -247,7 +247,7 @@
   function ldel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = null;                       // session { access, refresh, exp, user:{id,email} }
-  var ST = { ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, pushFail: {}, lastPull: 0, status: 'off', loops: false, forced: false };
+  var ST = { ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, pushFail: {}, recreate: {}, lastPull: 0, status: 'off', loops: false, forced: false };
 
   // ---------- small IndexedDB store: the last version of each key that is known to be in the cloud (the merge base) ----------
   var mem = {}, idbP = null;
@@ -866,28 +866,37 @@
     setStatus('synced'); startLoops();
   }
   async function pushKey(k) {
-    var L = lget(k), B = await bget(k), row, hasBase = !!(B && B.ws === ST.ws);
+    var L = lget(k), B = await bget(k), row, hasBase = !!(B && B.ws === ST.ws && !ST.recreate[k]);
     if (L == null) return;
     row = hasBase ? await updateRow(ST.ws, k, L, B.version) : await insertRow(ST.ws, k, L);
     if (!row) {
       var R = await fetchRow(ST.ws, k);
-      if (R) { ST.needApply[k] = R; delete ST.pushFail[k]; return; }   // somebody else saved first: merge below
+      if (R) { ST.needApply[k] = R; delete ST.pushFail[k]; delete ST.recreate[k]; return; }   // somebody else saved first: merge below
       // Round 148: no cloud row at all. The saved "last synced" record was stale (row deleted or never stored), so the
       // update matched nothing for ever. Nothing exists in the cloud to overwrite, so create the row.
       if (hasBase) row = await insertRow(ST.ws, k, L);
     }
-    if (row) { await bput({ key: k, ws: ST.ws, version: row.version, value: L }); ST.lastSeen[k] = L; delete ST.pushFail[k]; return; }
+    if (row) { await bput({ key: k, ws: ST.ws, version: row.version, value: L }); ST.lastSeen[k] = L; delete ST.pushFail[k]; delete ST.recreate[k]; return; }
     pushFailed(k, 'the cloud did not accept the save');
   }
   // Round 148: remember why a key could not be sent and wait longer before trying again (5 s, 10 s … 5 min)
   function pushFailed(k, why) { var f = ST.pushFail[k] || { n: 0 }; f.n++; f.why = why; f.at = Date.now(); f.next = f.at + Math.min(300000, 5000 * Math.pow(2, f.n - 1)); ST.pushFail[k] = f; }
+  // Round 148: a key this device believes is synced (its saved "last synced" record matches) but that has NO row in the cloud
+  // was never stored, or the row was removed. It is sent again (insert only, so a row that appeared meanwhile is merged, never overwritten).
+  function missingRows(rows) {
+    if (!rows || !rows.length) return;
+    var have = {}; rows.forEach(function (r) { have[r.key] = 1; });
+    SYNC_KEYS.forEach(function (k) { if (!have[k] && lget(k) != null && !ST.needApply[k]) ST.recreate[k] = true; });
+  }
   async function pullAll() {
     if (ST.fullPull) {   // Round 68 "Fix now": compare every row's content, not just its version number
       ST.fullPull = false; var all = await fetchRows(ST.ws, false);
+      missingRows(all);
       for (var j = 0; j < all.length; j++) { var q = all[j]; if (SYNC_KEYS.indexOf(q.key) < 0) continue; var Lq = lget(q.key); if (Lq == null || !sameData(Lq, q.value)) ST.needApply[q.key] = q; else { var Bq = await bget(q.key); if (!Bq || Bq.ws !== ST.ws || Bq.version !== q.version) await bput({ key: q.key, ws: ST.ws, version: q.version, value: q.value }); } }
       ST.lastPull = Date.now(); return;
     }
     var rows = await fetchRows(ST.ws, true);
+    missingRows(rows);
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i]; if (SYNC_KEYS.indexOf(r.key) < 0) continue;
       var B = await bget(r.key);
@@ -904,7 +913,7 @@
       for (i = 0; i < SYNC_KEYS.length; i++) {
         k = SYNC_KEYS[i]; L = lget(k); B = await bget(k);
         if (L !== ST.lastSeen[k]) { ST.lastSeen[k] = L; ST.lastChange[k] = Date.now(); delete ST.pushFail[k]; }
-        var dirty = L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L));
+        var dirty = L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L) || !!ST.recreate[k]);
         if (dirty && !ST.needApply[k] && (force || !ST.pushFail[k] || Date.now() >= ST.pushFail[k].next) && (force || Date.now() - (ST.lastChange[k] || 0) >= DEBOUNCE)) pend.push(k);
       }
       ST.pendN = pend.length; try { var pl0 = $('cloudPill'), t0 = pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'; if (pl0 && pl0.getAttribute('title') !== t0) pl0.setAttribute('title', t0); } catch (e) {}
