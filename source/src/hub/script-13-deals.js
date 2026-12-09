@@ -12,6 +12,9 @@
     o = o && typeof o === 'object' ? o : {};
     return { v: 1, pipelines: Array.isArray(o.pipelines) ? o.pipelines : [], place: o.place && typeof o.place === 'object' ? o.place : {}, notes: o.notes && typeof o.notes === 'object' ? o.notes : {}, manual: Array.isArray(o.manual) ? o.manual : [], meta: o.meta && typeof o.meta === 'object' ? o.meta : {}, fields: Array.isArray(o.fields) ? o.fields : [], saved: Array.isArray(o.saved) ? o.saved : [], merge: o.merge && typeof o.merge === 'object' ? o.merge : {} };
   }
+  // Round 165: read-only copy cached by the stored text (the board asked for a fresh parse of ~1 MB for every card); callers must not change it
+  var RO = { raw: null, v: null };
+  function loadRO() { var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {} if (RO.v && RO.raw === raw) return RO.v; RO.v = load(); RO.raw = raw; return RO.v; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Could not save: storage is full or blocked'); } }
   function digits(x) { return String(x || '').replace(/\D/g, ''); }
   function trash(kind, item) { try { if (window.hubTools) window.hubTools.trash(kind, item, 'Deals'); } catch (e) {} }
@@ -58,7 +61,7 @@
   }
   // Round 48: WhatsApp + Email icons are back (no links – there is no number / address any more) with one ✓ / ✗ confirmation button beneath each
   var RX_T = { y: '✓', n: '✗', '': '' }, RX_L = { wa: 'WhatsApp', mail: 'Email' };
-  function rxStateOf(key, k) { try { var m = (load().meta || {})[key] || {}; return (m.rx || {})[k] || ''; } catch (e) { return ''; } }
+  function rxStateOf(key, k) { try { var m = (loadRO().meta || {})[key] || {}; return (m.rx || {})[k] || ''; } catch (e) { return ''; } }
   function rxBtn(key, k, s) {
     return '<button type="button" class="rx-t" data-a="rx" data-k="' + k + '" data-key="' + esc(key) + '" data-s="' + s + '" title="' + RX_L[k] + ': ' + (s === 'y' ? 'confirmed (tap for ✗)' : s === 'n' ? 'not possible (tap to clear)' : 'not marked (tap to confirm)') + '" aria-label="' + RX_L[k] + ' confirmation">' + RX_T[s] + '</button>';
   }
@@ -92,7 +95,7 @@
   function stuckOf(d) {
     if (['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') >= 0) return false;
     var n = 7; try { n = +JSON.parse(localStorage.getItem('hub_stuck_days')) || 7; } catch (e) {}
-    var t = d.ts || 0, nt = ((d.meta && d.meta.__notes) || []); try { var D0 = load(); ((D0.notes || {})[d.key] || []).forEach(function (x) { if (x.ts > t) t = x.ts; }); } catch (e) {}
+    var t = d.ts || 0, nt = ((d.meta && d.meta.__notes) || []); try { var D0 = loadRO(); ((D0.notes || {})[d.key] || []).forEach(function (x) { if (x.ts > t) t = x.ts; }); } catch (e) {}
     return !!t && (Date.now() - t) / 864e5 >= n;
   }
   function hasLink(arr, u) { return (arr || []).some(function (x) { return x === u || (window.hubLink && window.hubLink.same(x, u)); }); }   // Round 55
@@ -233,7 +236,7 @@
   function ageH(d) { if (!d.since || ['Closed Won All', 'Closed Lost All', 'Churn'].indexOf(d.stage || '') >= 0) return ''; var n = Math.max(0, Math.floor((Date.now() - d.since) / 864e5)); return '<span class="dl-age' + (n >= stuckLimit() ? ' slow' : '') + '" title="In this stage for ' + n + ' day' + (n === 1 ? '' : 's') + '">' + n + ' d</span>'; }
   function cardH(d) {
     var t = ticketsOf(d), open = t.filter(function (x) { return !x.closed; }).length, cs = 0;
-    var P0 = pipeOf(load(), V.pid), ren = renewalOf(d);
+    var P0 = pipeOf(loadRO(), V.pid), ren = renewalOf(d);
     return '<div class="cm-pc" draggable="true" data-a="open" data-key="' + esc(d.key) + '" data-stage="' + esc(d.stage || '') + '"><b>' + esc(d.name || '(no deal name)') + '</b>' + ageH(d) + (window.hubCalls ? window.hubCalls.pill(d) : '') + '<div class="dl-cr">' + reachH(d) + '</div><div class="cm-pcm">' + (planTxt(d) ? '<span class="tc-cat">' + esc(planTxt(d)) + '</span> ' : '') + (d.price ? '<span class="tc-cat">$' + esc(d.price) + '</span> ' : '') + (cs ? '<span class="tc-cat">' + cs + ' contact' + (cs > 1 ? 's' : '') + '</span> ' : '') + (open ? '<span class="tc-due od">' + open + ' open ticket' + (open > 1 ? 's' : '') + '</span> ' : '') + (d.tags || []).map(function (t) { return '<span class="tc-cat">#' + esc(t) + '</span> '; }).join('') + ((d.meta || {}).follow ? '<span class="tc-due">⏰ ' + esc(d.meta.follow) + '</span> ' : '') + (ren ? '<span class="tc-cat">↻ ' + esc(ren) + '</span>' : '') + '</div><select class="dl-mv" data-a="mv" data-key="' + esc(d.key) + '"><option value="">Move to…</option>' + P0.stages.filter(function (x) { return x !== d.stage; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
   }
   function ordD(arr, sec) { var o = window.hubCalls && window.hubCalls.ORD.mode(sec); return o && o.m ? window.hubCalls.ORD.sort(arr, sec) : arr.sort(function (a, b) { return b.ts - a.ts; }); }

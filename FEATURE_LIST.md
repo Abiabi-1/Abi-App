@@ -860,3 +860,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R164 – Analytics period bar, December wins, best-hours filters
 - Period bar incl. custom range, Won in <month>, best hours by type, entries by type, wins per weekday, win rate, stage-differences Excel. See FEATURES_V164_ANALYTICS_FILTERS.md.
+
+## R165 – Reports section, speed
+- 10 reports, any period, saved reports, Excel/CSV/PDF/copy/print; builder row cache; deals read cache. See FEATURES_V165_REPORTS.md.

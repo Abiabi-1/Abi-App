@@ -225,7 +225,7 @@
       }
       v.style.display = 'none'; return prev.apply(this, arguments);
     };
-    window.hubReports = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, set: function (o) { V = Object.assign(V, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
+    window.hubR165 = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, set: function (o) { V = Object.assign(V, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
   }
   setTimeout(init, 80);
 })();
