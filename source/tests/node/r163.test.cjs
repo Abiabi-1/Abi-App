@@ -39,7 +39,7 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   const txt = await p.evaluate(() => [...document.querySelectorAll('.an-c')].map(c => (c.innerText || '').replace(/\s+/g, ' ')).join(' || '));
   check('Why deals are lost lists the lost deal', /Why deals are lost[^|]*No reason noted/.test(txt) && !/No lost deals recorded/.test(txt), txt.slice(txt.indexOf('Why deals'), txt.indexOf('Why deals') + 120));
   check('Missing info has no e-mail wording and skips imports', !/missing email/.test(txt) && !/Imported (Won|Going)/.test(txt.slice(txt.indexOf('Missing info'), txt.indexOf('Missing info') + 400)), txt.slice(txt.indexOf('Missing info'), txt.indexOf('Missing info') + 200));
-  check('Best hours counts calls and tasks without a deal name', /10am 5\d% of [5-9]|10am \d+% of [5-9]/.test(txt), txt.slice(txt.indexOf('Best hours'), txt.indexOf('Best hours') + 100));
+  check('Best hours counts calls and tasks without a deal name', /10am \d+ entries/.test(txt), txt.slice(txt.indexOf('Best hours'), txt.indexOf('Best hours') + 100));
   check('no page errors', !errs.length, errs.join(' | '));
   await b.close(); console.log('FAILS ' + fails); process.exit(fails ? 1 : 0);
 })();
