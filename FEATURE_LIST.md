@@ -824,3 +824,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R152 – start-up freeze + Day End moon loader
 - Faster start (deal matching indexed, text-learning cached and delayed). Opening screen = Day End moon on black that fills with real loading steps. See FEATURES_V152_START_FREEZE.md.
+
+## R153 – open without waiting for the version check
+- Version check at open skipped when done in the last 10 min (saved on device). See FEATURES_V153_LAG_CACHE.md.
