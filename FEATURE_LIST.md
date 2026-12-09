@@ -842,3 +842,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R158 – HubSpot No Response deals imported
 - 530 missing No Response deals (name + HubSpot link + stage only) added to the Deals board after a dry run; 74 already there left alone. See FEATURES_V158_HUBSPOT_NO_RESPONSE.md.
+
+## R159 – HubSpot Interested / Demo Completed / Going Live deals imported
+- 58 missing deals (name + HubSpot link + stage only) added after a dry run; 318 already there left alone; synced to the cloud. See FEATURES_V159_HUBSPOT_ACTIVE_STAGES.md.
