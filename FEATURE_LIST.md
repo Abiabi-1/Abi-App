@@ -848,3 +848,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R160 – HubSpot Closed Won All deals imported (data only)
 - 1,953 missing Closed Won All deals added as manual Deals-board deals (name, HubSpot link, stage). Won Deals tracker untouched (129 rows, count 55). Cloud synced. See FEATURES_V160_HUBSPOT_CLOSED_WON.md.
+
+## R161 – Audit: links, stages, Analytics, shared pool
+- Pool cap 3,000 -> 20,000 (live pool 3,089 names); Analytics funnel / Missing info skip imported Closed Won All deals; test r161. Open items for the owner listed in FEATURES_V161_AUDIT_LINKS_STAGES_POOL.md.

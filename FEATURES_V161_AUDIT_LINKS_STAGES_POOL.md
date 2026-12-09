@@ -15,4 +15,19 @@ Owner request (9 Dec 2026): make sure all links work and all stages are correct 
 - Fill Status honestly.
 
 ## Status
-(filled after implementation)
+**Done, tested, deployed (main e06670d):**
+- Pool cap 3,000 -> 20,000. After deploy the live pool holds 3,089 deal names (3,142 deals; duplicates by name collapse; 4 not shared on purpose or by length: one name with an e-mail sign, one with a 7+ digit run, two names shorter than 2 characters). Every shared name carries its stage and link where the deal has one.
+- Analytics funnel and Missing info skip imported Closed Won All deals. Live funnel now: Lead 520, Interested 457, Demo Completed 315, Going Live 226, Won 55 (Won = Won Deals tracker, unchanged: 55 / 129 rows).
+- Test `r161.test` (3,100 deals reach the pool; a new account autofills the last deal by name and by pasting its link; funnel check; no page errors) passes. `r157`, `r154`, `r124` re-run: pass.
+- Autofill checked by test for a second account that typed nothing, name and link, with 3,100 deals: works.
+- All 1,953 imported links: correct HubSpot form, unique ids (checked in R160). Sample links opened in HubSpot: right deal, right stage.
+
+**Found, NOT changed (your own entries, need your decision):**
+- HubSpot id 17767438113 (THAMBI SHOP): HubSpot says **Closed Lost All**; in Day End it is "[ONLINE] Thambi Shop" = Closed Lost All **and** "[SIGNUP] thambi shop" = Closed Won All with the same link. One of the two is wrong.
+- HubSpot id 32212757265: one deal is named with the link itself, the other is "[SIGNUP] Ableon Investments Pvt ltd" (both Demo Completed): same deal twice; use Settings > Duplicate finder to merge.
+- "[SIGNUP] Fresh 4 U" appears twice with the same link (both Demo Completed): same deal twice.
+- 65 Day End links end with a slash or carry a query part: HubSpot opens them; autofill by link still matches (tested for the slash form).
+- 10 deals have no link, 8 Day End lines have no stage (blank "[SIGNUP]", "a", "1" ...).
+- 28 deals that HubSpot lists as Closed Won All are in another stage in the app (Churn, Closed Lost All, Going Live, Interested, Lead, No response): left as they are, because the app may be newer than HubSpot.
+- Only one link per HubSpot stage list was opened by hand; the rest are checked by format and by the HubSpot id they came from.
+- Not tested on a real iPhone. The other account's pool autofill was tested in the fake cloud only; the real pool was created on this account and synced.
