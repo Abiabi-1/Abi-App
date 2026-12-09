@@ -30,3 +30,18 @@ html body #navDrawer :is(.nv-i.on,.nv-i:active)::after{content:"";position:absol
 html body #navDrawer .nv-i:active::after{background:radial-gradient(ellipse at 38% 50%,rgba(var(--t1-rgb,225,42,57),.46),rgba(var(--t1-rgb,225,42,57),.16) 52%,transparent 76%)}
 /* page name in the top bar: only when the menu is folded (no room for it beside the open menu) */
 html body.r167-dock:not(.r167-rail) #navCur{display:none!important}
+
+/* ===== R168: nicer menu icons - a little bigger, thinner line, soft rose when idle, white with a glow when selected ===== */
+:root:not([data-theme="light"]):not(#r168z) body #navDrawer .nv-i svg{width:32px;height:32px;padding:6px;stroke-width:1.6;color:rgba(255,196,203,.62);background:transparent;box-shadow:none;transition:color .2s,filter .25s,transform .2s;filter:none}
+:root:not([data-theme="light"]):not(#r168z) body #navDrawer .nv-sub .nv-i svg{width:28px;height:28px;padding:6px}
+:root:not([data-theme="light"]):not(#r168z) body #navDrawer .nv-i:hover svg{color:rgba(255,226,230,.95);filter:drop-shadow(0 0 5px rgba(var(--t1-rgb,225,42,57),.7))}
+:root:not([data-theme="light"]):not(#r168z) body #navDrawer .nv-i.on svg{color:#fff;filter:drop-shadow(0 0 6px rgba(var(--t2-rgb,254,89,104),.95)) drop-shadow(0 0 14px rgba(var(--t1-rgb,225,42,57),.55))}
+:root:not([data-theme="light"]):not(#r168z) body #navDrawer .nv-i:active svg{transform:scale(.92)}
+:root:not([data-theme="light"]):not(#r168z) body.r167-dock.r167-rail #navDrawer .nv-i svg{width:36px;height:36px;padding:7px}
+
+/* R168: the floating moon's label follows the colour palette (was always pink) and the night sky drifts a little more */
+html body #hbMoon .mn-l:not(.x){color:rgb(var(--t4-rgb,255,194,200))}
+@keyframes r168hb{0%{opacity:.12;transform:translate(0,0) scale(.65)}40%{opacity:1;transform:translate(var(--dx,3px),var(--dy,-4px)) scale(1.3)}100%{opacity:.5;transform:translate(calc(var(--dx,3px)*-.6),calc(var(--dy,-4px)*.6)) scale(.9)}}
+html body #hbNight i.on:nth-child(n){animation:r168hb 3.2s ease-in-out infinite alternate!important}
+html body #hbNight i.on:nth-child(3n+1){animation:none!important;opacity:.8}
+#hbNight i:nth-child(7n+1){--dx:6px;--dy:-7px}#hbNight i:nth-child(7n+2){--dx:-5px;--dy:6px}#hbNight i:nth-child(7n+3){--dx:8px;--dy:3px}#hbNight i:nth-child(7n+4){--dx:-7px;--dy:-4px}#hbNight i:nth-child(7n+5){--dx:4px;--dy:9px}

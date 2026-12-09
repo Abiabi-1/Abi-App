@@ -172,3 +172,11 @@
   (function () { var h = qaPanel && qaPanel.querySelector('.qa-head'); if (!h) return; var y0 = 0, on = false; h.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; on = true; }, { passive: true }); h.addEventListener('touchend', function (e) { if (!on) return; on = false; if (e.changedTouches[0].clientY - y0 > 70) { var x = $('qaClose'); if (x) x.click(); } }, { passive: true }); })();
   window.__r128day = { fixName: fixName, setCur: setCur, deals: deals };
 })();
+
+// ===== R168: tell the Day End page when the real window is wide (the page itself can be narrow because the side menu is docked) =====
+(function () {
+  'use strict';
+  if (window.__r168w) return; window.__r168w = true;
+  function sync() { var w = 0; try { w = window.top.innerWidth; } catch (e) { w = window.innerWidth; } document.documentElement.classList.toggle('r168w', w > 820); }
+  sync(); window.addEventListener('resize', sync); setInterval(sync, 1000);
+})();

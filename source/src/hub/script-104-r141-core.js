@@ -123,15 +123,26 @@
 
   // ---------------------------------------------------------------- hubBus: one page watcher
   var subs = [], pending = false, touched = [];
+  // R168: a watcher that costs more than 6 ms is slowed down (next run after 8x its own cost, at most 2 s) so one heavy watcher
+  // can no longer eat every frame; whatever changed in between is handed to it on its next run.
+  var laterT = 0;
+  function later(ms) { if (laterT) return; laterT = setTimeout(function () { laterT = 0; if (!pending) { pending = true; requestAnimationFrame(flush); } }, Math.max(30, ms)); }
   function flush() {
-    pending = false; var t = touched; touched = [];
+    pending = false; var t = touched; touched = []; var now = Date.now(), wait = 0;
     subs.forEach(function (s) {
-      if (!s.sel) return s.fn(t);
-      for (var i = 0; i < t.length; i++) {
-        var n = t[i]; if (!n || n.nodeType !== 1) continue;
-        try { if (n.matches(s.sel) || n.closest(s.sel) || n.querySelector(s.sel)) { s.fn(t); return; } } catch (e) {}
+      if (s.next && now < s.next) { s.q = (s.q || t).concat(s.q ? t : []).slice(-400); var w = s.next - now; wait = wait ? Math.min(wait, w) : w; return; }
+      var tt = s.q ? s.q.concat(t) : t; s.q = null;
+      var a0 = performance.now();
+      if (!s.sel) { try { s.fn(tt); } catch (e) {} }
+      else for (var i = 0; i < tt.length; i++) {
+        var n = tt[i]; if (!n || n.nodeType !== 1) continue;
+        try { if (n.matches(s.sel) || n.closest(s.sel) || n.querySelector(s.sel)) { s.fn(tt); break; } } catch (e) {}
       }
+      var c = performance.now() - a0; s.cost = c; s.tot = (s.tot || 0) + c; s.runs = (s.runs || 0) + 1;
+      s.next = c > 6 ? Date.now() + Math.min(2000, c * 8) : 0;
+      if (s.next) { var w2 = s.next - Date.now(); wait = wait ? Math.min(wait, w2) : w2; }
     });
+    if (wait) later(wait);
   }
   var busMo = null;
   function busStart() {
@@ -145,7 +156,8 @@
   var hubBus = {
     on: function (sel, fn) { subs.push({ sel: sel || '', fn: fn }); busStart(); return subs.length - 1; },
     off: function (i) { if (subs[i]) subs[i] = { sel: '#__never', fn: function () {} }; },
-    count: function () { return subs.length; }
+    count: function () { return subs.length; },
+    stats: function () { return subs.map(function (s, i) { return { i: i, sel: s.sel, runs: s.runs || 0, ms: Math.round(s.tot || 0), last: Math.round(s.cost || 0) }; }); }
   };
 
   // ---------------------------------------------------------------- hubSched: one timer

@@ -62,7 +62,7 @@
     var m = D.getElementById('hbMoon'); if (!m) return;
     var day = D.getElementById('fDay');
     var inDay = !!(day && day.offsetParent);
-    m.classList.toggle('r141-nomoon', !inDay);
+    m.classList.remove('r141-nomoon');   // R168: the interactive moon is back in every section (owner)
   }
 
   // ---------- 5a + 5c: the header numbers come from one source ----------

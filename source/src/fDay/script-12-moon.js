@@ -71,7 +71,7 @@
   if (card) {
     sky = document.createElement('div'); sky.className = 'ns-sky'; sky.setAttribute('aria-hidden', 'true'); card.insertBefore(sky, card.firstChild);
     var seed = 20261120, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-    for (var i = 0; i < 205; i++) { var st = document.createElement('i'), sz = rnd() < 0.82 ? 1.2 + rnd() * 1.2 : 2.4 + rnd() * 1.6; st.style.cssText = 'left:' + (rnd() * 100).toFixed(2) + '%;top:' + (rnd() * 100).toFixed(2) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;animation-delay:' + (rnd() * 4).toFixed(2) + 's;animation-duration:' + (i % 4 === 0 ? 1.3 + rnd() * 1.4 : 2.4 + rnd() * 3).toFixed(1) + 's'; sky.appendChild(st); STARS.push({ el: st, t: i < 55 ? 0 : rnd() }); }
+    for (var i = 0; i < 270; i++) { var st = document.createElement('i'), sz = rnd() < 0.82 ? 1.2 + rnd() * 1.2 : 2.4 + rnd() * 1.6; st.style.cssText = 'left:' + (rnd() * 100).toFixed(2) + '%;top:' + (rnd() * 100).toFixed(2) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;animation-delay:' + (rnd() * 4).toFixed(2) + 's;animation-duration:' + (i % 4 === 0 ? 1.3 + rnd() * 1.4 : 2.4 + rnd() * 3).toFixed(1) + 's'; sky.appendChild(st); STARS.push({ el: st, t: i < 55 ? 0 : i >= 205 ? 0.55 + rnd() * 0.45 : rnd() }); }
   }
   function sync(f) {
     if (!card) return; var a = card.getBoundingClientRect(), b = wrap.getBoundingClientRect();

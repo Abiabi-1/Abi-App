@@ -869,3 +869,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R167 – Side menu
 - Docked left menu on PC, icon rail, new groups, borderless glow; switch in Tools. See FEATURES_V167_SIDE_MENU.md.
+
+## R168 - Quick Add at half screen, moon everywhere, loading sky, lag
+See FEATURES_V168_QUICKADD_MOON_LAG.md. Quick Add keeps its side panel + tab when the page is narrow only because the menu is docked; menu folds while Quick Add is open; moon back in all sections; loading screen stars; livelier Day End sky; hubBus watcher throttle; Tasks timer no forced layout.

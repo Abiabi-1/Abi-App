@@ -90,12 +90,12 @@ async function open(ctx, w, h, seedLS) {
   }));
 
   // ===== the mini moon =====
-  check('10. the mini moon is hidden while Day End is not the open section', await p.evaluate(() => {
+  check('10. (R168) the mini moon is NOT hidden outside Day End any more', await p.evaluate(() => {
     let m = document.getElementById('hbMoon');
     if (!m) { m = document.createElement('div'); m.id = 'hbMoon'; m.className = 'moved show'; document.body.appendChild(m); }
     const day = document.getElementById('fDay'); if (day) day.style.display = 'none';
     window.hubR141.moon();
-    return m.classList.contains('r141-nomoon');
+    return !m.classList.contains('r141-nomoon');
   }));
 
   // ===== going cold =====

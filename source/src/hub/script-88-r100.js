@@ -242,6 +242,6 @@
     var c = e.target.closest && e.target.closest('[data-r100c]'); if (c) { var id = c.getAttribute('data-r100c'); mode = mode === id ? '' : id; shownN = 30; ensureHost(); paint(); markChips(); return; }
     var f = e.target.closest && e.target.closest('#tkFolders .tk-fo:not(.r100-chip),#tkFolders .tkdd-i'); if (f && mode) { mode = ''; paint(); markChips(); }
   }, true);
-  var T = 0; function tick() { T = 0; if (D.hidden) return; var tv = $('tasksView'); if (!tv || !tv.getClientRects().length) { if (mode) { mode = ''; D.body.classList.remove('r100-fix'); } return; } ensureHost(); chips(); paint(); }
+  var T = 0; function tick() { T = 0; if (D.hidden) return; var tv = $('tasksView'); if (!tv || tv.style.display === 'none' || !tv.getClientRects().length) {   /* R168: no forced layout while the view is hidden */ if (mode) { mode = ''; D.body.classList.remove('r100-fix'); } return; } ensureHost(); chips(); paint(); }
   setInterval(tick, 1500); D.addEventListener('click', function () { if (!T) T = setTimeout(tick, 300); }, true);
 })();

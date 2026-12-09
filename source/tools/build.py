@@ -64,16 +64,41 @@ def _r152_css():
     m = _re.search(r"'(data:image/jpeg;base64,[A-Za-z0-9+/=]+)'", src)
     img = m.group(1) if m else ''
     # R152: opening screen = the Day End moon (same artwork, blood-red glow) on pure black; the phase fills with real loading steps (--r152p 0..1)
+    import random as _rd
+    rr = _rd.Random(168)
+    stars = []
+    # R168: stars around the moon (fixed spots, mostly close) + two drifting tiles of far stars
+    for i in range(46):
+        ang = rr.random() * 6.2832; dist = 85 + rr.random() * 300 * (rr.random() ** 1.2)
+        import math as _m
+        x = int(_m.cos(ang) * dist); y = int(_m.sin(ang) * dist * 0.8); sz = 1.3 + rr.random() * 1.9
+        col = '255,255,255' if i % 3 else '255,170,180'
+        stars.append('radial-gradient(%.1fpx %.1fpx at calc(50%% + %dpx) calc(46%% + %dpx),rgba(%s,.95),rgba(%s,0) 100%%)' % (sz, sz, x, y, col, col))
+    tiles = []
+    for (T, n) in ((240, 7), (330, 6)):
+        for i in range(n):
+            sz = 0.9 + rr.random() * 1.3
+            tiles.append('radial-gradient(%.1fpx %.1fpx at %dpx %dpx,rgba(255,235,238,.9),rgba(255,235,238,0) 100%%)' % (sz, sz, rr.randint(5, T - 5), rr.randint(5, T - 5)))
+    nF, nA = len(stars), 7
+    bg = ','.join(stars + tiles)
+    size = ','.join(['100% 100%'] * nF + ['240px 240px'] * 7 + ['330px 330px'] * 6)
+    pos0 = ','.join(['0 0'] * (nF + 13))
+    pos1 = ','.join(['0 0'] * nF + ['-240px 240px'] * 7 + ['330px -330px'] * 6)
+    sky = ('html:not(.r128-ready)::before{background-color:#000;background-image:' + bg + ';background-size:' + size + ';background-repeat:no-repeat,' + ','.join(['no-repeat'] * (nF - 1)) + ',' + ','.join(['repeat'] * 13) + ';animation:r168dr 46s linear infinite,r168tw 2.6s ease-in-out infinite alternate}'
+      '@keyframes r168dr{from{background-position:' + pos0 + '}to{background-position:' + pos1 + '}}'
+      '@keyframes r168tw{from{filter:brightness(.55)}to{filter:brightness(1.7)}}'
+      '@media (prefers-reduced-motion:reduce){html:not(.r128-ready)::before{animation:none}}')
     css = ('@property --r152p{syntax:"<number>";inherits:true;initial-value:0.04}'
       'html{--r152p:0.04;transition:--r152p .9s ease-out}'
       'html:not(.r128-ready)::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#000;pointer-events:auto}'
       'html:not(.r128-ready)::after,html.r128-ready::after{content:"";position:fixed;left:50%;top:46%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;z-index:2147483647;pointer-events:none;'
-      'background:radial-gradient(circle 61px at calc(60px - 128px*var(--r152p)) 60px,rgba(2,0,1,.96) 0 59px,rgba(2,0,1,0) 61px),url("' + img + '") center/120px 120px no-repeat,#120004;'
+      'background:radial-gradient(circle 70px at calc(60px - 128px*var(--r152p)) 60px,rgba(2,0,1,.96) 0 52px,rgba(2,0,1,0) 68px),radial-gradient(circle at 46% 47%,rgba(8,0,2,0) 45%,rgba(8,0,2,.62) 100%),url("' + img + '") center/120px 120px no-repeat,#120004;'
       'box-shadow:0 0 calc(18px + 46px*var(--r152p)) rgba(205,22,40,calc(.18 + .42*var(--r152p))),0 0 90px rgba(150,10,28,calc(.08 + .22*var(--r152p)));'
       'will-change:transform;animation:r152pu 2.6s ease-in-out infinite}'
       '@keyframes r152pu{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}'
       '@media (prefers-reduced-motion:reduce){html:not(.r128-ready)::after{animation:none}html{transition:none}}'
       'html.r128-ready::after{opacity:0;transition:opacity .35s ease}'
+      + sky +
       'html.r128-ready::before{opacity:0;pointer-events:none;transition:opacity .35s ease;content:"";position:fixed;inset:0;z-index:2147483647;background:#000}')
     return css
 R152_CSS = _r152_css()
