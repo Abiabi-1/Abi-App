@@ -2,7 +2,7 @@
 // Only these three things are shared. Never contact data: names / phrases with an e-mail or a run of 7+ digits are dropped on the way out AND on the way in.
 (function () {
   'use strict';
-  var D = document, KEY = 'hub_r154_pool', MAXN = 3000, MAXP = 1500, busy = false, msg = '';
+  var D = document, KEY = 'hub_r154_pool', MAXN = 20000, MAXP = 1500, busy = false, msg = '';
   function $(i) { return D.getElementById(i); }
   function load() { var c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} c.names = Array.isArray(c.names) ? c.names : []; c.phrases = Array.isArray(c.phrases) ? c.phrases : []; return c; }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }

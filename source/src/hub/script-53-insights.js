@@ -13,9 +13,11 @@
   function deals() { try { return window.hubDeals.deals().list || []; } catch (e) { return []; } }
   function goals() { return Object.assign({ day: 30, week: 150, month: 10 }, ls('hub_goals_v1', {})); }
   function maxIdx(d) { var m = idx(d.stage); (d.entries || []).forEach(function (e) { m = Math.max(m, idx(e.stage)); }); return m; }
+  // R161: deals imported from HubSpot as Closed Won All (no Day End history, plan unknown) are not part of the funnel or the Missing info list
+  function impWon(d) { return d && d.src === 'manual' && d.stage === 'Closed Won All' && !(d.entries && d.entries.length); }
   function periodCut(p) { return p === 'all' ? 0 : Date.now() - (+p) * 864e5; }
   function funnel(p) {
-    var cut = periodCut(p), L = deals().filter(function (d) { return (d.first || d.ts || 0) >= cut; }), reached = [0, 0, 0, 0, 0], days = [];
+    var cut = periodCut(p), L = deals().filter(function (d) { return !impWon(d) && (d.first || d.ts || 0) >= cut; }), reached = [0, 0, 0, 0, 0], days = [];
     L.forEach(function (d) { var m = maxIdx(d); for (var i = 0; i <= m && i < 5; i++) reached[i]++; if (m >= 4) { var t = null; (d.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && (t == null || e.ts < t)) t = e.ts; }); if (t == null) t = d.ts; if (t && d.first && t >= d.first) days.push(Math.round((t - d.first) / 864e5)); } });
     days.sort(function (a, b) { return a - b; }); var med = days.length ? days[Math.floor(days.length / 2)] : null, avg = days.length ? Math.round(days.reduce(function (a, b) { return a + b; }, 0) / days.length) : null;
     var wn = reached[4]; try { wn = window.hubLib.won(cut ? new Date(cut).getFullYear() + '-' + ('0' + (new Date(cut).getMonth() + 1)).slice(-2) + '-' + ('0' + new Date(cut).getDate()).slice(-2) : '', '').length; } catch (e) {}   // Round 100: the same Won Deals list as everywhere else
@@ -46,7 +48,7 @@
     var lr = Object.keys(lost).sort(function (a, b) { return lost[b] - lost[a]; }).slice(0, 6).map(function (r) { return [r, lost[r]]; });
     var hrs = {}; L.forEach(function (d) { (d.entries || []).forEach(function (e) { var h = parseInt(String(e.hk || '').slice(0, 2), 10); if (isNaN(h)) return; var o = hrs[h] = hrs[h] || { n: 0, a: 0 }; o.n++; if (!noAns(e.notes)) o.a++; }); });
     var hr = Object.keys(hrs).map(Number).sort(function (a, b) { return a - b; }).filter(function (h) { return hrs[h].n >= 3; }).map(function (h) { return [(h % 12 || 12) + (h >= 12 ? 'pm' : 'am'), hrs[h].a, pct(hrs[h].a, hrs[h].n) + '% of ' + hrs[h].n]; });
-    var missing = L.filter(function (d) { return !d.email || !d.plan || !d.stage; }).slice(0, 8);
+    var missing = L.filter(function (d) { return !impWon(d) && (!d.email || !d.plan || !d.stage); }).slice(0, 8);
     var seg = ['30', '90', 'all'].map(function (p) { return '<button type="button" class="' + (per === p ? 'on' : '') + '" data-in="per" data-p="' + p + '">' + (p === 'all' ? 'All time' : 'Last ' + p + ' days') + '</button>'; }).join('');
     var kp = function (l, v, s) { return '<div class="an-k"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<i>' + s + '</i>' : '') + '</div>'; };
     var h = '<section id="anIns" class="in-sec"><div class="in-hd"><h2>Pipeline &amp; insights</h2><div class="in-seg">' + seg + '</div></div>' +
