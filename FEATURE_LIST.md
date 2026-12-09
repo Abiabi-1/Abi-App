@@ -808,3 +808,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Failed keys retry with a growing wait (5 s up to 5 min) instead of every 3 s.
 - Sync check says why a key could not be sent.
 - Note: `FEATURES_V148_SYNC_PUSH.md`, test `r148.test`.
+
+## R149 – sync storm guard
+- A key pushed 4 times within 60 s is held back (60 s, 2 min, up to 5 min); Sync check says so; Fix now / leaving the app ignore the hold.
+- Cause on the real data not found; note `FEATURES_V149_SYNC_STORM.md`, test `r149.test`.
