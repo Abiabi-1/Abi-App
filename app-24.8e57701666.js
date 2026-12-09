@@ -596,13 +596,14 @@
   function cloudReload(ms) {
     var now = Date.now(), L = [];
     try { L = JSON.parse(sessionStorage.getItem('cloud_rl') || '[]').filter(function (t) { return now - t < 60000; }); } catch (e) {}
-    if (L.length >= 3) { window.__cloudApplying = false; ST.holdUntil = now + 20000; return false; }
+    if (L.length >= 3) { var lv = 1; try { lv = (+sessionStorage.getItem('cloud_rl_lv') || 0) + 1; sessionStorage.setItem('cloud_rl_lv', String(lv)); } catch (e) {} window.__cloudApplying = false; ST.holdUntil = now + Math.min(300000, 20000 * Math.pow(2, lv - 1)); return false; }   // Round 150: the wait grows while updates keep coming
+    if (!L.length) { try { sessionStorage.removeItem('cloud_rl_lv'); } catch (e) {} }
     L.push(now); try { sessionStorage.setItem('cloud_rl', JSON.stringify(L)); } catch (e) {}
     setTimeout(function () { location.reload(); }, ms); return true;
   }
   // ---------- Round 46: apply updates in place, never while you are busy ----------
   var VOLATILE = ['hub_runlog_v1', 'hub_msgauto_v1', 'hub_flows_v1', 'hub_hist_v1'];                       // background records: merged silently
-  var LIVE = ['followTasks_v1', 'smartText_v1', 'hub_hr_v1', 'hub_snippets_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_chips_v1', 'hub_etpl_v1', 'hub_templates'];   // modules re-read these on a change event
+  var LIVE = ['followTasks_v1', 'smartText_v1', 'hub_auto2_v1', 'hub_hr_v1', 'hub_snippets_v1', 'hub_order_v1', 'hub_order_side_v1', 'hub_tools_hidden_v1', 'hub_feat_v1', 'hub_qa_cfg_v1', 'hub_tools_cfg_v1', 'hub_chips_v1', 'hub_etpl_v1', 'hub_templates'];   // modules re-read these on a change event
   var FRAME_OF = { dayEndReport_v6: 'fDay', dealsTracker_v1: 'fDeals' };                                      // only that frame is redrawn
   var IDLE_MS = CFG.idleMs != null ? CFG.idleMs : 12000, hooked = {};
   function frameDocs() { var out = [document]; ['fDay', 'fDeals'].forEach(function (id) { try { var f = $(id); if (f && f.contentDocument && f.contentDocument.documentElement) out.push(f.contentDocument); } catch (e) {} }); return out; }

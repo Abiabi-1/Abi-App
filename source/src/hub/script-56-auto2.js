@@ -41,6 +41,8 @@
   // ---------- store ----------
   function load() { var d = jget(KEY, null); if (!d || !Array.isArray(d.rules)) d = { v: 1, rules: [], seen: {} }; d.seen = d.seen || {}; return d; }
   var S = load(); function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // Round 150: the rules are kept in memory; when another tab or the cloud changes the saved copy, read it again (else the old memory would overwrite it on the next save)
+  window.addEventListener('storage', function (e) { if (e && e.key === KEY) { try { S = load(); } catch (x) {} } });
   function runlog() { return jget(LOGK, []); }
   function addLog(e) { var L = runlog(); L.push(e); if (L.length > 300) L = L.slice(-300); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (x) {} }
 

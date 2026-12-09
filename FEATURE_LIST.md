@@ -812,3 +812,8 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## R149 – sync storm guard
 - A key pushed 4 times within 60 s is held back (60 s, 2 min, up to 5 min); Sync check says so; Fix now / leaving the app ignore the hold.
 - Cause on the real data not found; note `FEATURES_V149_SYNC_STORM.md`, test `r149.test`.
+
+## R150 – page kept refreshing
+- Smart rules (`hub_auto2_v1`) are applied in place (no page reload) and re-read when another copy changes them.
+- After 3 reloads in a minute the wait grows (20 s up to 5 min) instead of staying at 20 s.
+- Note: `FEATURES_V150_RELOAD_LOOP.md`, test `r150.test`.
