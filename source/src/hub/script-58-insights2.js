@@ -36,7 +36,7 @@
     var wonN = won.length; try { wonN = window.hubLib.won().length; } catch (e) {}   // Round 100: same Won Deals list as everywhere else
     h += '<div class="an-ks"><div class="an-k"><small>Deals</small><b>' + L.length + '</b><em>' + wonN + ' won · ' + lost.length + ' lost/churned</em></div><div class="an-k"><small>Win rate</small><b>' + (wonN + lost.length ? pct(wonN, wonN + lost.length) + '%' : '—') + '</b><em>of closed deals</em></div></div>';
     h += '<div class="in-grid">' + block('Win rate by plan', byPlan) + block('First contact: weekday', byWd, ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']) + block('First contact: time of day', byBand, ['Morning (before 12)', 'Midday (12–3 pm)', 'Afternoon (3–6 pm)', 'Evening (after 6)']);
-    var rs = {}; try { window.hubLost.entries().forEach(function (e) { if (e.kind !== 'churn' || true) { var r = e.reason || 'No reason'; rs[r] = (rs[r] || 0) + 1; } }); } catch (e) {}
+    var rs = {}; try { window.hubLost.entries().list.forEach(function (e) { if (e.kind !== 'churn' || true) { var r = e.reason || 'No reason'; rs[r] = (rs[r] || 0) + 1; } }); } catch (e) {}
     var rk = sortObj(rs), rm = rs[rk[0]] || 1; h += '<div class="an-c"><div class="an-ch">Why deals were lost</div>' + (rk.length ? rk.slice(0, 8).map(function (k) { return bar(k, rs[k], rm, rs[k] + ''); }).join('') : '<p class="in-note">Add a reason on Lost Deals to see this.</p>') + '</div></div>';
     return h;
   }

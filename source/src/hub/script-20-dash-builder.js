@@ -21,7 +21,7 @@
   function rows(src) {
     var out = [];
     try {
-      if (src === 'deals') window.hubDeals.deals().list.forEach(function (d) { out.push({ name: d.name || (d.numbers || [])[0] || '', stage: d.stage || 'No stage', plan: d.plan || '', billing: d.billing || '', price: num(d.price), day: d.ts ? key(new Date(d.ts)) : '', text: [d.name, d.notes].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { try { window.hubDeals.open(d.key); } catch (e) {} }, 250); } }); });
+      if (src === 'deals') window.hubDeals.deals().list.forEach(function (d) { out.push({ name: d.name || (d.numbers || [])[0] || '', stage: d.stage || 'No stage', plan: d.plan || '', billing: d.billing || '', price: num(d.price), day: d.ts && !d.imp ? key(new Date(d.ts)) : '', text: [d.name, d.notes].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { try { window.hubDeals.open(d.key); } catch (e) {} }, 250); } }); });
       else if (src === 'won' || src === 'lost' || src === 'churn') { var e = window.hubLost.entries(); var wonL = e.won || []; try { if (src === 'won') wonL = window.hubLib.wonDeals() || wonL; } catch (ex) {} (src === 'won' ? wonL : e.list.filter(function (x) { return x.kind === (src === 'lost' ? 'lost' : 'churn'); })).forEach(function (x) { out.push({ name: x.name || x.deal || '', stage: src === 'won' ? 'Closed Won All' : src === 'lost' ? 'Closed Lost All' : 'Churn', plan: x.plan || '', billing: x.billing || '', price: num(x.price), day: x.day || '', reason: x.reason || (src === 'won' ? '' : 'No reason'), text: [x.name, x.reason, x.notes].join(' ') }); }); }
       else if (src === 'tickets') ((JSON.parse(localStorage.getItem('tickets_v1')) || {}).tickets || []).forEach(function (t) { out.push({ name: t.subject, stage: t.stage || '', reason: t.category || '', priority: t.priority || '', day: key(new Date(t.created || Date.now())), text: [t.subject, t.desc, t.contact].join(' '), closed: !!t.closed, go: function () { window.hubShow('tickets'); } }); });
       else if (src === 'tasks') ((JSON.parse(localStorage.getItem('followTasks_v1')) || {}).tasks || []).forEach(function (t) { var f = t.folder ? ((window.hubRules && window.hubRules.folders().filter(function (x) { return x.id === t.folder; })[0]) || { name: t.folder }).name : 'All tasks'; out.push({ name: t.title, folder: f, priority: t.priority || 'normal', day: t.due || key(new Date(t.created || Date.now())), text: [t.title, t.notes].join(' '), closed: !!t.done, go: function () { window.hubShow('tasks'); } }); });
@@ -52,7 +52,7 @@
       if (f.minPrice && r.price < num(f.minPrice)) return false; if (f.maxPrice && r.price > num(f.maxPrice)) return false;
       if (t && String(r.text || '').toLowerCase().indexOf(t) < 0 && String(r.name || '').toLowerCase().indexOf(t) < 0) return false;
       if (rg.a && r.day && r.day < rg.a) return false; if (rg.b && r.day && r.day > rg.b) return false;
-      if ((rg.a || rg.b) && !r.day && rg.per !== 'all' && w.source !== 'deals') return false;
+      if ((rg.a || rg.b) && !r.day && rg.per !== 'all') return false;   // Round 163: an undated row is never placed in a dated period
       return true;
     });
   }
@@ -64,10 +64,10 @@
     if (g === 'month') return (r.day || '').slice(0, 7) || '—'; if (g === 'day') return r.day || '—'; if (g === 'year') return (r.day || '').slice(0, 4) || '—';
     if (g === 'weekday') return d ? WD[(d.getDay() + 6) % 7] : '—';
     if (g === 'week') { if (!d) return '—'; d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return key(d); }
-    return (r[g] || '—');
+    return (r[g] || 'Not set');
   }
   function groups(list, w) {
-    var o = {}; list.forEach(function (r) { var k = gkey(r, w.group); (o[k] = o[k] || []).push(r); });
+    var o = {}; list.forEach(function (r) { var k = gkey(r, w.group); if (k === '—' && TIMEG[w.group]) return; (o[k] = o[k] || []).push(r); });   // Round 163: rows without a date stay out of time charts
     var a = Object.keys(o).map(function (k) { return { k: k, rows: o[k], v: meas(o[k], w.measure) }; }), lim = +w.limit || 0;
     if (TIMEG[w.group]) { a.sort(function (x, y) { return w.group === 'weekday' ? WD.indexOf(x.k) - WD.indexOf(y.k) : (x.k < y.k ? -1 : x.k > y.k ? 1 : 0); }); if (lim > 0 && w.group !== 'weekday') a = a.slice(-lim); }
     else { a.sort(function (x, y) { return w.sort === 'name' ? String(x.k).localeCompare(String(y.k)) : w.sort === 'asc' ? x.v - y.v : y.v - x.v; }); if (lim > 0) a = a.slice(0, lim); }
@@ -80,7 +80,8 @@
     if (sh === 'ring') { var base = applyR({ source: w.source, f: {} }, rangeOf(w.f || {})).length; return C.draw('ring', [], { fmt: function (v) { return String(v); }, value: list.length, base: base, fmtBase: base + ' ' + (base === 1 ? 'item' : 'items') + ' in this period' }); }
     if (sh === 'list') return list.slice(0, 8).map(function (r, j) { return '<div class="dl-li dbw-l" data-w="row" data-j="' + j + '"><b>' + esc(r.name || r.text || '(no name)') + '</b> <i>' + esc([r.stage, r.price ? '$' + r.price : ''].filter(Boolean).join(' · ')) + '</i></div>'; }).join('') + (list.length ? '<div class="tc-note" data-w="open" style="cursor:pointer">Show all ' + list.length + '</div>' : '<div class="tc-note">Nothing matches.</div>');
     if (sh === 'number' || w.group === 'none') return '<div class="dbw-n" data-w="open"><b>' + f(meas(list, w.measure)) + '</b><span>' + list.length + ' item' + (list.length === 1 ? '' : 's') + '</span></div>';
-    return C.draw(sh === 'hbars' ? 'bars' : sh, groups(list, w), { fmt: f });
+    var und = TIMEG[w.group] ? list.filter(function (r) { return !r.day; }).length : 0;
+    return C.draw(sh === 'hbars' ? 'bars' : sh, groups(list, w), { fmt: f }) + (und ? '<div class="tc-note">' + und + ' without a date not shown here (imported from HubSpot).</div>' : '');
   }
   function pop(title, list) { if (K() && K().listPopup) K().listPopup({ title: title, sub: 'Dashboard widget', rows: list.map(function (r) { return { main: r.name || '(no name)', sub: [r.stage, r.plan, r.billing].filter(Boolean).join(' · '), side: r.price ? '$' + r.price : '', note: r.reason || r.day || '', go: r.go }; }), empty: 'Nothing matches.' }); }
 

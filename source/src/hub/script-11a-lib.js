@@ -103,6 +103,7 @@
       });
       var P = function (n) { return String(n).padStart(2, '0'); };
       function dayOfDeal(d) {
+        if (d.imp) return '';   // Round 163: a deal imported from HubSpot has no known win date
         var ts = 0;
         try { var pl = window.hubDeals.placeOf(d.key); if (pl && pl.ts) ts = pl.ts; } catch (e) {}
         if (!ts) ts = Number(d.ts) || Number(d.first) || 0;
