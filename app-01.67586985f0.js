@@ -82,6 +82,7 @@
       // replay only the events that already really happened (readyState 'interactive' can come just BEFORE the real DOMContentLoaded: replaying then ran every start-up twice)
       if (dcl) { try { document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {} }
       if (ld) { try { window.dispatchEvent(new Event('load')); } catch (e) {} }
+      window.__r151Ran = Date.now();   // Round 151: the opening screen (moon) waits for this
     }
     function one() { if (--left === 0) { if (bad) fail(); else go(); } }
     if (!left) return go();

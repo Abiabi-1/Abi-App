@@ -817,3 +817,7 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 - Smart rules (`hub_auto2_v1`) are applied in place (no page reload) and re-read when another copy changes them.
 - After 3 reloads in a minute the wait grows (20 s up to 5 min) instead of staying at 20 s.
 - Note: `FEATURES_V150_RELOAD_LOOP.md`, test `r150.test`.
+
+## R151 – moon loading animation
+- The opening screen is an animated moon (full → shadow passes → full, glow pulse; still moon with reduce-motion) and stays until the app has really started (cap 45 s) instead of 2.2 s.
+- Note: `FEATURES_V151_MOON_LOADING.md`, test `r151.test`.
