@@ -35,7 +35,7 @@ async function device(b, sb, deal, link) {
   const sug = await B.p.evaluate(() => window.hubPool.entries().map(e => e.name + '|' + e.links[0]));
   check('autofill entries carry name + link', sug.some(x => /^Zed Bakery\|https:\/\/app\.hubspot/.test(x)), JSON.stringify(sug));
   const phr = await B.p.evaluate(() => window.SmartText.has('Sent the price list to the owner'));
-  check('shared autofill phrase is in B\'s Smart text', phr === true);
+  check('R157: shared pool no longer brings in Smart text phrases', phr === false);
   const counted = await B.p.evaluate(() => (window.hubDeals.deals().list || []).some(d => d.name === 'Zed Bakery'));
   check('shared names are not counted as deals', counted === false);
   // the Day End box offers it

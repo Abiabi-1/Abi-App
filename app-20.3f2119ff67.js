@@ -137,19 +137,25 @@
   function bad(s) { return /@/.test(s) || /\d{7,}/.test(s.replace(/[\s().+-]/g, '')) || /\b(?:https?:|www\.)/i.test(s); }
   function cleanName(s) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length >= 2 && s.length <= 80 && !bad(s) ? s : ''; }
   function cleanPhrase(s) { s = String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim(); return s.length >= 3 && s.length <= 160 && !bad(s) ? s : ''; }
+  function cleanStage(s) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length >= 2 && s.length <= 30 && !bad(s) ? s : ''; }
   function cleanLink(s) { s = String(s == null ? '' : s).trim(); return /^https?:\/\/[^\s"<>]+$/i.test(s) && s.length <= 300 ? s : ''; }
   function nk(n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function lk(l) { try { return window.hubLink && window.hubLink.key ? String(window.hubLink.key(l) || l) : String(l); } catch (e) { return String(l); } }
   // union by deal name (a link is filled in when only one side has it)
   function mergeNames(a, b) {
     var m = {}, out = [];
-    [a, b].forEach(function (L) { (L || []).forEach(function (x) { var n = cleanName(x && x[0]); if (!n) return; var k = nk(n); if (!k) return; var l = cleanLink(x[1]); var cur = m[k]; if (!cur) { cur = m[k] = [n, l]; out.push(cur); } else if (!cur[1] && l) cur[1] = l; }); });
-    return out;
+    [a, b].forEach(function (L) { (L || []).forEach(function (x) {
+      var n = cleanName(x && x[0]); if (!n) return; var k = nk(n); if (!k) return; var l = cleanLink(x[1]), st = cleanStage(x[2]), ts = Number(x[3]) || 0; var cur = m[k];
+      if (!cur) { cur = m[k] = [n, l, st, ts]; out.push(cur); return; }
+      if (!cur[1] && l) cur[1] = l;
+      if (st && (!cur[2] || ts > cur[3])) { cur[2] = st; cur[3] = ts; }   // R157: the most recent stage wins
+    }); });
+    return out.map(function (x) { return x[2] ? x : (x[1] ? [x[0], x[1]] : [x[0], '']); });
   }
   function mergePhrases(a, b) { var seen = {}, out = []; [a, b].forEach(function (L) { (L || []).forEach(function (t) { var p = cleanPhrase(t); if (!p) return; var k = p.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(p); }); }); return out; }
   function localNames() {
     var out = [];
-    try { (window.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) out.push([d.name, (d.links || [])[0] || '']); }); } catch (e) {}
+    try { (window.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) out.push([d.name, (d.links || [])[0] || '', d.stage || '', Number(d.ts) || 0]); }); } catch (e) {}
     return out;
   }
   function localPhrases() { try { return window.SmartText ? window.SmartText.phrases() : []; } catch (e) { return []; } }
@@ -167,11 +173,10 @@
     try {
       for (var tries = 0; tries < 3; tries++) {
         var R = await rows(c.pid), ok = true;
-        var rn = parse(R.names || { value: '[]' }), rp = parse(R.phrases || { value: '[]' });
-        var names = mergeNames(rn, localNames()).slice(0, MAXN), phrases = mergePhrases(rp, localPhrases()).slice(0, MAXP);
+        var rn = parse(R.names || { value: '[]' });   // R157: Smart text is never shared
+        var names = mergeNames(rn, localNames()).slice(0, MAXN);
         if (JSON.stringify(names) !== JSON.stringify(mergeNames(rn, []))) ok = (await push(c.pid, 'names', names, R.names)) && ok;
-        if (JSON.stringify(phrases) !== JSON.stringify(mergePhrases(rp, []))) ok = (await push(c.pid, 'phrases', phrases, R.phrases)) && ok;
-        if (ok) { c.names = names; c.phrases = phrases; c.last = Date.now(); c.err = ''; save(c); try { if (window.SmartText) window.SmartText.addShared(phrases.slice(0, 400)); } catch (e) {} msg = manual ? 'Synced.' : msg; return true; }
+        if (ok) { c.names = names; c.phrases = []; c.last = Date.now(); c.err = ''; save(c); msg = manual ? 'Synced.' : msg; return true; }
       }
       c.err = 'Busy, try again'; save(c); return false;
     } catch (e) { c.err = e && e.offline ? 'Offline' : (e && e.status === 404 ? 'Run schema_pool.sql in Supabase first' : String((e && e.message) || e).slice(0, 80)); save(c); return false; }
@@ -190,10 +195,10 @@
     paint();
   }
   function cardHtml() {
-    var c = load(), si = ready(), h = '<h5>Shared pool</h5><p class="st6-d">Deal names, HubSpot links and autofill phrases shared with accounts you invite. Your Day End and everything else stays private. No phone numbers or e-mails are ever shared.</p>';
+    var c = load(), si = ready(), h = '<h5>Shared pool</h5><p class="st6-d">Deal names, HubSpot links and deal stages shared with accounts you invite. Your Smart text, your Day End and everything else stays private. No phone numbers or e-mails are ever shared.</p>';
     if (!si) return h + '<p class="st6-d">Sign in to the cloud first.</p>';
     if (!c.pid) h += '<div class="r101-days" style="margin-top:8px"><button type="button" data-r154="create">Create shared pool</button></div><div class="st6-d" style="margin:10px 0 4px">Or join with a code</div>';
-    else h += '<p class="st6-d">Shared: <b>' + c.names.length + '</b> deal names, <b>' + c.phrases.length + '</b> phrases' + (c.last ? ' · synced ' + esc(new Date(c.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '') + (c.err ? ' · ' + esc(c.err) : '') + '</p><div class="r101-days" style="margin-top:8px"><button type="button" data-r154="sync">Sync now</button><button type="button" data-r154="invite">New invite code</button><button type="button" data-r154="leave">Leave pool</button></div>' + (c.code ? '<p class="st6-d" style="margin-top:8px">Invite code: <b id="r154Code" style="letter-spacing:.12em;user-select:all">' + esc(c.code) + '</b> <button type="button" data-r154="copy">Copy</button></p>' : '') + '<div class="st6-d" style="margin:10px 0 4px">Join another pool with a code</div>';
+    else h += '<p class="st6-d">Shared: <b>' + c.names.length + '</b> deal names' + (c.last ? ' · synced ' + esc(new Date(c.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '') + (c.err ? ' · ' + esc(c.err) : '') + '</p><div class="r101-days" style="margin-top:8px"><button type="button" data-r154="sync">Sync now</button><button type="button" data-r154="invite">New invite code</button><button type="button" data-r154="leave">Leave pool</button></div>' + (c.code ? '<p class="st6-d" style="margin-top:8px">Invite code: <b id="r154Code" style="letter-spacing:.12em;user-select:all">' + esc(c.code) + '</b> <button type="button" data-r154="copy">Copy</button></p>' : '') + '<div class="st6-d" style="margin:10px 0 4px">Join another pool with a code</div>';
     h += '<div class="r101-days"><input id="r154In" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" style="min-width:0;flex:1 1 120px;background:transparent;color:inherit;border:0;padding:8px 10px;border-radius:10px;font:inherit"><button type="button" data-r154="join">Join</button></div>';
     return h + (msg ? '<p class="st6-d" style="margin-top:8px">' + esc(msg) + '</p>' : '');
   }
@@ -205,9 +210,47 @@
     act(a, a === 'join' ? ($('r154In') || {}).value : '');
   }, true);
   setInterval(function () { if (!D.hidden) place(); }, 1200);
-  setTimeout(function () { sync(false); }, 45000);
+  setTimeout(function () { sync(false); }, 8000);   // R157: pulls the shared names even if this account has typed nothing yet
+  setInterval(function () { var c = load(); if (c.pid && !D.hidden && Date.now() - (c.last || 0) > 120000) sync(false); }, 30000);
+  function touch() { var c = load(); if (c.pid && Date.now() - (c.last || 0) > 60000) sync(false); }
   setInterval(function () { if (!D.hidden) sync(false); }, 300000);
   // used by Day End / Quick Add autofill: shared names that are not already deals
-  function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: '' }; }); }
-  window.hubPool = { entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
+  function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }
+  window.hubPool = { touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
+})();
+
+;
+// R156: Settings cards - icon on each card head, five labelled groups (order by CSS, cards are never moved)
+(function () {
+  'use strict';
+  var D = document, G = ['Look and comfort', 'Sync and data', 'Day End and tasks', 'Reminders and days', 'Privacy and help', 'More'];
+  var M = {
+    'Look': [0, '◐'], r117Look: [0, '✦'], r128Card: [0, '☾'],
+    'Sync & backup': [1, '⇄'], r115Card: [1, '⛨'], r141Card: [1, '▤'], r106Card: [1, '▥'], r88Del: [1, '⌫'], r88Undo: [1, '↶'], r154Card: [1, '◎'],
+    'Day End': [2, '☰'], r137Card: [2, '☑'], r138Card: [2, '↻'], r103Day: [2, '⇆'], r126Card: [2, '▲'],
+    'Reminders': [3, '◔'], r105Card: [3, '◔'], r101Off: [3, '○'],
+    'Privacy': [4, '⛨'], r88Help: [4, '?']
+  };
+  function run() {
+    var wrap = D.querySelector('.st6-main .r86-cards'); if (!wrap) return;
+    var cards = wrap.querySelectorAll('.r86-card'), used = {}, idx = 0;
+    cards.forEach(function (c) {
+      var h = c.querySelector(':scope>h5'); if (!h) return;
+      var k = c.id && M[c.id] ? c.id : h.textContent.trim(), m = M[k] || [5, ''];
+      idx++;
+      if (c.getAttribute('data-r156') !== String(m[0])) { c.setAttribute('data-r156', m[0]); c.style.order = String(m[0] * 100 + idx); }
+      if (m[1] && h.getAttribute('data-ic') !== m[1]) h.setAttribute('data-ic', m[1]);
+      used[m[0]] = 1;
+    });
+    Object.keys(used).forEach(function (g) {
+      var e = wrap.querySelector('.r156-gh[data-g="' + g + '"]');
+      if (!e) { e = D.createElement('div'); e.className = 'r156-gh'; e.setAttribute('data-g', g); e.textContent = G[g]; wrap.appendChild(e); }
+      var first = 1e9; wrap.querySelectorAll('.r86-card[data-r156="' + g + '"]').forEach(function (c) { first = Math.min(first, parseInt(c.style.order, 10) || 1e9); });
+      var o = String(first - 1); if (e.style.order !== o) e.style.order = o;
+    });
+  }
+  var t = 0; function soon() { if (t) return; t = setTimeout(function () { t = 0; try { run(); } catch (e) {} }, 300); }
+  new MutationObserver(soon).observe(D.body, { childList: true, subtree: true });
+  D.addEventListener('input', function (e) { var s = e.target; if (s && s.closest && s.closest('.st6-main') && s.type === 'search' || (s && s.closest && s.closest('.st6-main') && s.tagName === 'INPUT' && s.type === 'text')) D.documentElement.classList.toggle('r156-q', !!String(s.value || '').trim()); }, true);
+  soon();
 })();

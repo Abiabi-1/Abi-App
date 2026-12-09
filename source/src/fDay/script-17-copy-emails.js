@@ -208,12 +208,12 @@ function cpIco(l) {
   'use strict';
   if (window.__hubDupPaste) return; window.__hubDupPaste = true;
   var dg = function (x) { return String(x || '').replace(/\D/g, '').slice(-7); };
-  function list() { try { var L = window.parent.hubDeals.deals().list || [], P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L; var nm = {}; L.forEach(function (x) { nm[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')] = 1; }); return L.concat(E.filter(function (e) { return !nm[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')]; })); } catch (e) { return []; } }   // Round 154: shared pool names too
+  function list() { try { var L = window.parent.hubDeals.deals().list || [], P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L; var N = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, nm = {}, es = {}; E.forEach(function (e) { if (e.stage) es[N(e.name)] = e.stage; }); L = L.map(function (x) { return !x.stage && es[N(x.name)] ? Object.assign({}, x, { stage: es[N(x.name)] }) : x; }); L.forEach(function (x) { nm[N(x.name)] = 1; }); return L.concat(E.filter(function (e) { return !nm[N(e.name)]; })); } catch (e) { return []; } }   // Round 154/157: shared pool names + stages too
   var T = null;
   function dup(el) {
     var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
     var lk = String((form.querySelector('[data-f="number"]') || {}).value || '').trim().toLowerCase(), nm = String((form.querySelector('[data-f="deal"]') || {}).value || '').trim().toLowerCase();   // Round 47: matched by HubSpot link or deal name (no phone numbers / e-mails)
-    var hit = null; if (lk || nm.length >= 3) list().forEach(function (d) { if (hit) return; if ((lk && (d.links || []).some(function (x) { return String(x).toLowerCase() === lk || (window.hubLink && window.hubLink.same(x, lk)); })) || (nm.length >= 3 && String(d.name || '').trim().toLowerCase() === nm)) hit = d; });
+    var hit = null; if (lk || nm.length >= 3) list().forEach(function (d) { if (hit) return; if ((lk && (d.links || []).some(function (x) { return String(x).toLowerCase() === lk || (window.hubLink && window.hubLink.same(x, lk)); })) || (nm.length >= 3 && String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') === nm.replace(/[^a-z0-9]/g, ''))) hit = d; });
     var h = form.querySelector('.dp-hint'), host = (form.querySelector('[data-f="number"]') || el);
     if (!hit) { if (h) h.remove(); return; }
     // Round 49: a known deal fills its HubSpot link and deal stage by itself (only into empty boxes)
@@ -347,6 +347,7 @@ function cpIco(l) {
     try {
       var P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L;
       var nm = {}, ln = {}; L.forEach(function (d) { nm[String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')] = 1; (d.links || []).forEach(function (x) { ln[String(x).toLowerCase()] = 1; }); });
+      var es = {}; E.forEach(function (e) { if (e.stage) es[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] = e.stage; }); L = L.map(function (d) { var q = String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return !d.stage && es[q] ? Object.assign({}, d, { stage: es[q] }) : d; });
       return L.concat(E.filter(function (e) { return !nm[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] && !(e.links || []).some(function (x) { return ln[String(x).toLowerCase()]; }); }));
     } catch (e) { return L; }
   }
@@ -362,7 +363,7 @@ function cpIco(l) {
     dn.innerHTML = L.filter(function (d) { return d.name; }).map(function (d) { return '<option value="' + String(d.name).replace(/"/g, '&quot;') + '"></option>'; }).join('');
     dnum.innerHTML = '';
   }
-  document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.matches && el.matches('[data-f="deal"],[data-f="number"]')) { try { lists(); } catch (x) {} } }, true);   // Round 154: names shared by others show up as soon as the box is used
+  document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.matches && el.matches('[data-f="deal"],[data-f="number"]')) { try { lists(); } catch (x) {} try { window.parent.hubPool && window.parent.hubPool.touch(); } catch (x) {} } }, true);   // Round 154: names shared by others show up as soon as the box is used
   document.addEventListener('change', function (e) {
     if (window.__dpFilling) return; var el = e.target; if (!el || !el.matches || !el.matches('[data-f="deal"],[data-f="number"]') || !e.isTrusted && !el.__dpOk) return; var form = formOf(el); if (!form) return;
     var v = String(el.value || '').trim().toLowerCase(), isName = el.matches('[data-f="deal"]'), L = deals(), d = null;

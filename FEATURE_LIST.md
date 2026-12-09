@@ -833,3 +833,9 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R155 – paste old Day End reports
 - Old-format reports (number first, [TAG], [[TYPE] DEAL] tickets) import with deal name, HubSpot link and latest stage matched by deal name. See FEATURES_V155_OLD_REPORT_IMPORT.md.
+
+## R156 – Settings cards redesign
+- Icon + title heads, five labelled groups, even spacing, PC cards no longer stretch. See FEATURES_V156_SETTINGS_CARDS.md.
+
+## R157 – shared pool: empty accounts, stage autofill, no Smart text
+- Pool carries latest stage, pulls early and on focus, autofill matches name/link and fills stage; Smart text never shared. See FEATURES_V157_POOL_AUTOFILL.md.

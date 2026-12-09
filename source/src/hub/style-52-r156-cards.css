@@ -1,0 +1,30 @@
+/* R156 Settings cards: tokens -> atoms -> molecules -> organisms (see FEATURES_V156_SETTINGS_CARDS.md) */
+:root{--r156-rad:20px;--r156-pad:16px;--r156-gap:14px;--r156-tile:30px;--r156-sep:rgba(255,255,255,.07);--r156-mute:rgba(255,255,255,.58);--r156-cap:.7rem}
+/* organism: grouped overview */
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards{align-items:start;gap:var(--r156-gap);grid-auto-flow:row}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards>.r156-gh{grid-column:1/-1;order:0;display:flex;align-items:center;gap:12px;margin:10px 2px 0;font:700 .72rem var(--dv-mono,ui-monospace,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--r156-mute)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards>.r156-gh:first-child{margin-top:2px}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards>.r156-gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--r156-sep),transparent)}
+html.r156-q .st6-main .r86-cards>.r156-gh{display:none!important}
+/* molecule: card head = icon tile + title */
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card{padding:var(--r156-pad);border-radius:var(--r156-rad)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card>h5{display:flex;align-items:center;justify-content:flex-start;gap:11px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--r156-sep);font-family:inherit;font-weight:700;font-size:1rem;line-height:1.2;letter-spacing:0;text-transform:none;color:var(--text,#fff)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card>h5::before{content:attr(data-ic);flex:0 0 var(--r156-tile);width:var(--r156-tile);height:var(--r156-tile);display:grid;place-items:center;border-radius:10px;background:#000;color:var(--t2,#fe5968);font-family:inherit;font-weight:700;font-size:.9rem;line-height:1;box-shadow:0 0 12px rgba(var(--t2-rgb,254,89,104),.32),inset 0 0 8px rgba(var(--t2-rgb,254,89,104),.14);text-shadow:0 0 8px rgba(var(--t2-rgb,254,89,104),.7)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card>h5:not([data-ic])::before{display:none}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card>h5::after{margin-left:auto}
+/* atoms: captions, button rows, rows */
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card .st6-d{margin:12px 0 6px!important;font-size:var(--r156-cap);letter-spacing:.04em;line-height:1.45;color:var(--r156-mute)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card>h5+.st6-d{margin-top:0!important}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card:not(.r128-acc:not(.r128-o)) :is(.r101-days,.r86-btns){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card .r86-row{padding:11px 0;border-bottom:1px solid var(--r156-sep)}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card .r86-row:last-child{border-bottom:0;padding-bottom:2px}
+html:root:not(#r156a):not(#r156b) body .st6-main .r86-card .r86-row .m i{color:var(--r156-mute)}
+@media (max-width:820px){
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards{gap:10px}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-card.r128-acc>h5{padding:14px;margin:0;border-bottom:0}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-card.r128-acc.r128-o>h5{border-bottom:1px solid var(--r156-sep);margin-bottom:10px;padding-bottom:12px}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-card.r128-acc{padding:0 14px!important}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-card.r128-acc>h5{margin-left:-14px;margin-right:-14px}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-card.r128-acc.r128-o{padding-bottom:14px!important}
+  html:root:not(#r156a):not(#r156b) body .st6-main .r86-cards>.r156-gh{margin-top:14px}
+}
