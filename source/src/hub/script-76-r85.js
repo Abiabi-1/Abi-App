@@ -71,7 +71,7 @@
     if (!card || card.querySelector(':scope>.r85-rings')) return;
     // the rings show exactly the numbers of the bars under them (same counting as Analytics)
     var tx = card.textContent.replace(/\s+/g, ' '), html = '';
-    [['Closed this month', 'Closed this month'], ['Entries today', 'Entries today'], ['Entries this week', 'Entries this week']].forEach(function (x) { var m = new RegExp(x[0] + ' ?(\\d+) ?/ ?(\\d+)').exec(tx); if (m) html += ring(+m[1] / Math.max(1, +m[2]), m[1] + '/' + m[2], x[1]); });
+    [['(?:Closed this month|Won in [A-Za-z]+)', 'Won this month'], ['Entries today', 'Entries today'], ['Entries this week', 'Entries this week']].forEach(function (x) { var m = new RegExp(x[0] + ' ?(\\d+) ?/ ?(\\d+)').exec(tx); if (m) html += ring(+m[1] / Math.max(1, +m[2]), m[1] + '/' + m[2], x[1]); });
     if (!html) return;
     var box = card.querySelector(':scope>.r85-rings'); if (!box) { box = D.createElement('div'); box.className = 'r85-rings'; var hd = card.querySelector('.an-ch'); card.insertBefore(box, hd ? hd.nextSibling : card.firstChild); }
     if (box.__h !== html) { box.innerHTML = html; box.__h = html; }

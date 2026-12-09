@@ -92,7 +92,7 @@
   var SKEY = 'hub_order_side_v1', TKEY = 'hub_tools_hidden_v1';
   function lj(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function sj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var SIDE_DEF = ['day', 'dashboard', 'analytics', 'tasks', 'dealboard', 'deals', 'lost', 'crm', 'tickets', 'hr'];
+  var SIDE_DEF = ['day', 'dashboard', 'analytics', 'reports', 'tasks', 'dealboard', 'deals', 'lost', 'crm', 'tickets', 'hr'];
   function loadSide() { var o = lj(SKEY, null); return { order: o && Array.isArray(o.order) ? o.order : [], hidden: o && Array.isArray(o.hidden) ? o.hidden : [] }; }
   function saveSide(o) { sj(SKEY, { v: 1, order: o.order, hidden: o.hidden }); try { if (window.hubNav && window.hubNav.refresh) window.hubNav.refresh(); } catch (e) {} }
   function toolsHidden() { var a = lj(TKEY, []); return Array.isArray(a) ? a : []; }

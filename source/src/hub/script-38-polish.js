@@ -34,7 +34,7 @@
     v.classList.remove('r83-in'); void v.offsetWidth; v.classList.add('r83-in'); clearTimeout(v.__r83); v.__r83 = setTimeout(function () { v.classList.remove('r83-in'); }, 260);
   }
 
-  var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView' };
+  var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView', reports: 'reportsView' };
   // ---------- light workflows ----------
   var KW = 'hub_wf', KSEEN = 'hub_wf_seen';
   function rules() { return ls(KW, []); }

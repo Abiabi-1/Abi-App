@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
-  var SECS = ['day', 'dashboard', 'analytics', 'deals', 'dealboard', 'lost', 'tickets', 'crm', 'tasks'];
-  var VIEW = { dashboard: 'dashView', analytics: 'analyticsView', dealboard: 'dealsView', lost: 'lostView', tickets: 'ticketsView', crm: 'crmView', tasks: 'tasksView' };
+  var SECS = ['day', 'dashboard', 'analytics', 'reports', 'deals', 'dealboard', 'lost', 'tickets', 'crm', 'tasks'];
+  var VIEW = { dashboard: 'dashView', analytics: 'analyticsView', reports: 'reportsView', dealboard: 'dealsView', lost: 'lostView', tickets: 'ticketsView', crm: 'crmView', tasks: 'tasksView' };
   var amb;
   function build() {
     if ($('hbAmb')) { amb = $('hbAmb'); return; }

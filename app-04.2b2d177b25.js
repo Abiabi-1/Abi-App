@@ -4116,7 +4116,9 @@ function installScrollNav(win, doc, getScroller) {
   function months(b) { return b === 'Annual' ? 12 : b === 'Biannual' ? 6 : 1; }
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
 
-  function rows(src) {
+  var RC = {};   // Round 165: one build of the rows per second (a render asks for them 5 times)
+  function rows(src) { var c = RC[src], n = Date.now(); if (c && n - c.t < 1000) return c.v; var v = rowsRaw(src); RC[src] = { t: n, v: v }; return v; }
+  function rowsRaw(src) {
     var out = [];
     try {
       if (src === 'deals') window.hubDeals.deals().list.forEach(function (d) { out.push({ name: d.name || (d.numbers || [])[0] || '', stage: d.stage || 'No stage', plan: d.plan || '', billing: d.billing || '', price: num(d.price), day: d.ts && !d.imp ? key(new Date(d.ts)) : '', text: [d.name, d.notes].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { try { window.hubDeals.open(d.key); } catch (e) {} }, 250); } }); });
@@ -5183,7 +5185,7 @@ function installScrollNav(win, doc, getScroller) {
   var SKEY = 'hub_order_side_v1', TKEY = 'hub_tools_hidden_v1';
   function lj(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function sj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var SIDE_DEF = ['day', 'dashboard', 'analytics', 'tasks', 'dealboard', 'deals', 'lost', 'crm', 'tickets', 'hr'];
+  var SIDE_DEF = ['day', 'dashboard', 'analytics', 'reports', 'tasks', 'dealboard', 'deals', 'lost', 'crm', 'tickets', 'hr'];
   function loadSide() { var o = lj(SKEY, null); return { order: o && Array.isArray(o.order) ? o.order : [], hidden: o && Array.isArray(o.hidden) ? o.hidden : [] }; }
   function saveSide(o) { sj(SKEY, { v: 1, order: o.order, hidden: o.hidden }); try { if (window.hubNav && window.hubNav.refresh) window.hubNav.refresh(); } catch (e) {} }
   function toolsHidden() { var a = lj(TKEY, []); return Array.isArray(a) ? a : []; }
@@ -5494,8 +5496,8 @@ function installScrollNav(win, doc, getScroller) {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var GROUPS = [['Workspace', ['day', 'dashboard', 'analytics', 'tasks']], ['Sales', ['dealboard']], ['Records', ['deals', 'lost']]];
-  var ICON = {day: 'M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3zM9 13l2 2 4-4', dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', analytics: 'M4 20V10M9.5 20V4M15 20v-8M20.5 20V7', deals: 'M5 12.5l4.2 4.2L19 7', dealboard: 'M3 12l5-5 4 3 4-3 5 5-6 6h-6zM8 12l3 2', lost: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9 9l6 6M15 9l-6 6', tickets: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12', crm: 'M12 5a3.6 3.6 0 1 0 0 7.2A3.6 3.6 0 0 0 12 5zM4.5 20c.8-3.6 3.6-5.4 7.5-5.4s6.7 1.8 7.5 5.4', tasks: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 12.3l2.4 2.4 4.6-5'};
+  var GROUPS = [['Workspace', ['day', 'dashboard', 'analytics', 'reports', 'tasks']], ['Sales', ['dealboard']], ['Records', ['deals', 'lost']]];
+  var ICON = {day: 'M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3zM9 13l2 2 4-4', dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', analytics: 'M4 20V10M9.5 20V4M15 20v-8M20.5 20V7', reports: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7M9 9h3', deals: 'M5 12.5l4.2 4.2L19 7', dealboard: 'M3 12l5-5 4 3 4-3 5 5-6 6h-6zM8 12l3 2', lost: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9 9l6 6M15 9l-6 6', tickets: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12', crm: 'M12 5a3.6 3.6 0 1 0 0 7.2A3.6 3.6 0 0 0 12 5zM4.5 20c.8-3.6 3.6-5.4 7.5-5.4s6.7 1.8 7.5 5.4', tasks: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 12.3l2.4 2.4 4.6-5'};
   var CH = { dealboard: ['tickets'] }, EXPK = 'nav_exp_v1';
   function isExp() { try { return localStorage.getItem(EXPK) !== '0'; } catch (e) { return true; } }
   function setExp(v) { try { localStorage.setItem(EXPK, v ? '1' : '0'); } catch (e) {} }
@@ -5631,8 +5633,8 @@ function installScrollNav(win, doc, getScroller) {
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
-  var SECS = ['day', 'dashboard', 'analytics', 'deals', 'dealboard', 'lost', 'tickets', 'crm', 'tasks'];
-  var VIEW = { dashboard: 'dashView', analytics: 'analyticsView', dealboard: 'dealsView', lost: 'lostView', tickets: 'ticketsView', crm: 'crmView', tasks: 'tasksView' };
+  var SECS = ['day', 'dashboard', 'analytics', 'reports', 'deals', 'dealboard', 'lost', 'tickets', 'crm', 'tasks'];
+  var VIEW = { dashboard: 'dashView', analytics: 'analyticsView', reports: 'reportsView', dealboard: 'dealsView', lost: 'lostView', tickets: 'ticketsView', crm: 'crmView', tasks: 'tasksView' };
   var amb;
   function build() {
     if ($('hbAmb')) { amb = $('hbAmb'); return; }
@@ -6779,7 +6781,7 @@ function installScrollNav(win, doc, getScroller) {
     v.classList.remove('r83-in'); void v.offsetWidth; v.classList.add('r83-in'); clearTimeout(v.__r83); v.__r83 = setTimeout(function () { v.classList.remove('r83-in'); }, 260);
   }
 
-  var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView' };
+  var MAP = { crm: 'crmView', tickets: 'ticketsView', tasks: 'tasksView', lost: 'lostView', dealboard: 'dealsView', dashboard: 'dashView', analytics: 'analyticsView', reports: 'reportsView' };
   // ---------- light workflows ----------
   var KW = 'hub_wf', KSEEN = 'hub_wf_seen';
   function rules() { return ls(KW, []); }

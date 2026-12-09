@@ -31,8 +31,8 @@ function seed() {
   check('Won Deals page, Lost Deals/Dashboard/Analytics source and the badge all give the same number', W.lib === W.tracker && W.lost === W.tracker && W.badge === W.tracker, JSON.stringify(W));
   const mon = await P.evaluate(() => { const t = window.hubLib.today(); return window.hubLib.won(t.slice(0, 8) + '01', t).length; });
   await show(P, 'analytics'); await P.waitForTimeout(1800);
-  const an = await P.evaluate(() => { const k = [...document.querySelectorAll('#analyticsView *')].find(e => e.children.length === 0 && /^closed this month$/i.test(e.textContent.trim())); const box = k && k.parentElement; return box ? box.textContent : ''; });
-  check('Analytics "Closed this month" = Won Deals dated this month (' + mon + ')', new RegExp('closed this month\\s*' + mon + '(?!\\d)', 'i').test(an.replace(/\s+/g, ' ')), an.slice(0, 120));
+  const an = await P.evaluate(() => { const k = [...document.querySelectorAll('#analyticsView *')].find(e => e.children.length === 0 && /^(closed this month|won in [a-z]+)$/i.test(e.textContent.trim())); const box = k && k.parentElement; return box ? box.textContent : ''; });
+  check('Analytics "Won in <month>" = wins dated this month (' + mon + ')', new RegExp('(closed this month|won in [a-z]+)\\s*' + mon + '(?!\\d)', 'i').test(an.replace(/\s+/g, ' ')), an.slice(0, 120));
 
   // 2. tickets list does not jump, lost deals does not blink
   await show(P, 'tickets'); await P.waitForTimeout(1200);

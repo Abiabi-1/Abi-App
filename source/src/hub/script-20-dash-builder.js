@@ -18,7 +18,9 @@
   function months(b) { return b === 'Annual' ? 12 : b === 'Biannual' ? 6 : 1; }
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
 
-  function rows(src) {
+  var RC = {};   // Round 165: one build of the rows per second (a render asks for them 5 times)
+  function rows(src) { var c = RC[src], n = Date.now(); if (c && n - c.t < 1000) return c.v; var v = rowsRaw(src); RC[src] = { t: n, v: v }; return v; }
+  function rowsRaw(src) {
     var out = [];
     try {
       if (src === 'deals') window.hubDeals.deals().list.forEach(function (d) { out.push({ name: d.name || (d.numbers || [])[0] || '', stage: d.stage || 'No stage', plan: d.plan || '', billing: d.billing || '', price: num(d.price), day: d.ts && !d.imp ? key(new Date(d.ts)) : '', text: [d.name, d.notes].join(' '), go: function () { window.hubShow('dealboard'); setTimeout(function () { try { window.hubDeals.open(d.key); } catch (e) {} }, 250); } }); });
