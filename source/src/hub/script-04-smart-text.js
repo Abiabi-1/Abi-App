@@ -557,7 +557,11 @@
     window.addEventListener('storage', function (e) { if (e.key && /dayEndReport_v6|dealsTracker_v1|followTasks_v1|tickets_v1|crm_v1/.test(e.key)) bfSoon(6000); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) bfSoon(3000); });
     setInterval(function () { if (!document.hidden) bfSoon(1); }, 90000);
-    window.SmartText = { open: openPanel, store: store, flush: function () { save(true); }, backfill: backfill };
+    window.SmartText = { open: openPanel, store: store, flush: function () { save(true); }, backfill: backfill,
+      // Round 154: shared pool (phrases the owner used at least twice go out; phrases from others come in as new, unused suggestions)
+      has: function (t) { return !!byNorm[norm(t)]; },
+      phrases: function () { return store.items.filter(function (it) { return it.count >= 2 && (it.kind === 'sentence' || it.kind === 'phrase') && it.text && it.text.length <= 160; }).map(function (it) { return it.text; }); },
+      addShared: function (arr) { var c = 0, now = Date.now(); (arr || []).forEach(function (t) { if (typeof t !== 'string' || !validUnit(t)) return; var n = norm(t); if (n.length < 3 || byNorm[n]) return; var it = fix({ text: t, forms: {}, first: now, last: now, kind: 'sentence' }); it.count = 1; it.n = n; it.forms[t] = 1; store.items.push(it); byNorm[n] = it; c++; }); if (c) { reindex(); save(true); } return c; } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

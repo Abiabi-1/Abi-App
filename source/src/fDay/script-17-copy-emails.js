@@ -208,7 +208,7 @@ function cpIco(l) {
   'use strict';
   if (window.__hubDupPaste) return; window.__hubDupPaste = true;
   var dg = function (x) { return String(x || '').replace(/\D/g, '').slice(-7); };
-  function list() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
+  function list() { try { var L = window.parent.hubDeals.deals().list || [], P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L; var nm = {}; L.forEach(function (x) { nm[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')] = 1; }); return L.concat(E.filter(function (e) { return !nm[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')]; })); } catch (e) { return []; } }   // Round 154: shared pool names too
   var T = null;
   function dup(el) {
     var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
@@ -224,7 +224,7 @@ function cpIco(l) {
       if (hit.stage && sb && !sb.value) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.setAttribute('data-auto', '1'); sb.dispatchEvent(new Event('change', { bubbles: true })); } }
     } catch (x) {} finally { window.__dpFilling = 0; }
     if (!h) { h = document.createElement('div'); h.className = 'dp-hint'; host.insertAdjacentElement('afterend', h); }
-    h.textContent = 'Already in Deals: ' + hit.name + (hit.stage ? ' (' + hit.stage + ')' : '') + ' '; h.setAttribute('data-k', hit.key); var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'dp-use'; ub.textContent = 'Use last details'; h.appendChild(ub);
+    h.textContent = (hit.pool ? 'Shared deal: ' : 'Already in Deals: ') + hit.name + (hit.stage ? ' (' + hit.stage + ')' : '') + ' '; h.setAttribute('data-k', hit.key); var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'dp-use'; ub.textContent = 'Use last details'; h.appendChild(ub);
     // Round 37: a popup in an empty part of the screen (opposite side to the box being typed in), never over the text boxes
     var xb = document.createElement('button'); xb.type = 'button'; xb.className = 'dp-x'; xb.setAttribute('aria-label', 'Dismiss'); xb.textContent = '\u2715'; h.appendChild(xb);
     var lmode = 'rows'; try { lmode = window.parent.hubQaCfg ? window.parent.hubQaCfg.get().last : 'rows'; } catch (e) {}
@@ -342,18 +342,27 @@ function cpIco(l) {
 (function () {
   'use strict';
   if (window.__hubR34f) return; window.__hubR34f = true;
-  function deals() { try { return window.parent.hubDeals.deals().list || []; } catch (e) { return []; } }
+  // Round 154: names / HubSpot links shared by invited accounts (hubPool) are suggested too; they are not deals and are never counted
+  function withPool(L) {
+    try {
+      var P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L;
+      var nm = {}, ln = {}; L.forEach(function (d) { nm[String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')] = 1; (d.links || []).forEach(function (x) { ln[String(x).toLowerCase()] = 1; }); });
+      return L.concat(E.filter(function (e) { return !nm[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] && !(e.links || []).some(function (x) { return ln[String(x).toLowerCase()]; }); }));
+    } catch (e) { return L; }
+  }
+  function deals() { try { return withPool(window.parent.hubDeals.deals().list || []); } catch (e) { return []; } }
   function formOf(el) { return el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); }
   function setv(form, f, v) { var x = form.querySelector('[data-f="' + f + '"]'); if (x && v != null && v !== '') { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); } }
   function fillFrom(form, d) { if (!d) return; var n = (d.links || [])[0]; if (n) setv(form, 'number', n); setv(form, 'deal', d.name); if (d.stage) { setv(form, 'stage', d.stage); var sx = form.querySelector('[data-f="stage"]'); if (sx && sx.value === d.stage) sx.setAttribute('data-auto', '1'); } if (d.email) { var ei = form.querySelector('[data-f="email"]'); if (!ei) { var eb = form.querySelector('.mail-btn'); if (eb) eb.click(); } setv(form, 'email', d.email); } }
   // ---- auto-complete (datalists) ----
   function lists() {
-    var L = deals().slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 250), dn = document.getElementById('dpNames'), dnum = document.getElementById('dpNums');
+    var L = deals().slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 1500), dn = document.getElementById('dpNames'), dnum = document.getElementById('dpNums');
     if (!dn) { dn = document.createElement('datalist'); dn.id = 'dpNames'; document.body.appendChild(dn); dnum = document.createElement('datalist'); dnum.id = 'dpNums'; document.body.appendChild(dnum); }
     var sig = L.length + ':' + (L[0] && L[0].ts); if (dn.getAttribute('data-s') === sig) return; dn.setAttribute('data-s', sig);
     dn.innerHTML = L.filter(function (d) { return d.name; }).map(function (d) { return '<option value="' + String(d.name).replace(/"/g, '&quot;') + '"></option>'; }).join('');
     dnum.innerHTML = '';
   }
+  document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.matches && el.matches('[data-f="deal"],[data-f="number"]')) { try { lists(); } catch (x) {} } }, true);   // Round 154: names shared by others show up as soon as the box is used
   document.addEventListener('change', function (e) {
     if (window.__dpFilling) return; var el = e.target; if (!el || !el.matches || !el.matches('[data-f="deal"],[data-f="number"]') || !e.isTrusted && !el.__dpOk) return; var form = formOf(el); if (!form) return;
     var v = String(el.value || '').trim().toLowerCase(), isName = el.matches('[data-f="deal"]'), L = deals(), d = null;

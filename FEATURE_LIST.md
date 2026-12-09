@@ -827,3 +827,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R153 – open without waiting for the version check
 - Version check at open skipped when done in the last 10 min (saved on device). See FEATURES_V153_LAG_CACHE.md.
+
+## R154 – shared pool (invite only)
+- Deal names, HubSpot links and autofill phrases shared between invited accounts; `schema_pool.sql` must be run in Supabase. See FEATURES_V154_SHARED_POOL.md.

@@ -34,6 +34,20 @@ function fakeSupabase() {
     if (u.pathname.startsWith('/auth/v1/token')) return json({ access_token: 'tok' + S.clock, refresh_token: 'ref', expires_in: 3600, user: S.users.u1 });
     if (u.pathname === '/auth/v1/logout') return json({});
     if (u.pathname === '/rest/v1/rpc/ensure_workspace') return json('ws1');
+    if (u.pathname.startsWith('/rest/v1/rpc/pool_')) {   // Round 154: shared pool
+      const fn = u.pathname.split('/').pop(); S.pool = S.pool || { rows: new Map(), joined: false, codes: new Set(), calls: [] }; S.pool.calls.push(fn);
+      if (S.pool.sqlMissing) return json({ message: 'function not found' }, 404);
+      if (fn === 'pool_ensure') return json('p1');
+      if (fn === 'pool_invite') { S.pool.codes.add('ABCDE12345'); return json('ABCDE12345'); }
+      if (fn === 'pool_join') { let c = ''; try { c = JSON.parse(req.postData() || '{}').c; } catch (e) {} if (!S.pool.codes.has(String(c).toUpperCase())) return json({ message: 'invalid or used code' }, 400); S.pool.codes.delete(String(c).toUpperCase()); return json('p1'); }
+      return json(null, 200);
+    }
+    if (u.pathname === '/rest/v1/pool_kv') {
+      S.pool = S.pool || { rows: new Map(), codes: new Set(), calls: [] }; const p = filt(url);
+      if (m === 'GET') return json([...S.pool.rows.values()]);
+      if (m === 'POST') { const b = JSON.parse(req.postData() || '{}'); if (S.pool.rows.has(b.key)) return json({ message: 'dup' }, 409); const row = { pool_id: b.pool_id, key: b.key, value: b.value, version: 1 }; S.pool.rows.set(b.key, row); return json([row], 201); }
+      if (m === 'PATCH') { const b = JSON.parse(req.postData() || '{}'); const k = (p.key || '').replace(/^eq\./, ''), ver = (p.version || '').replace(/^eq\./, ''); const r = S.pool.rows.get(k); if (!r || String(r.version) !== ver) return json([]); r.value = b.value; r.version++; return json([r]); }
+    }
     if (u.pathname === '/rest/v1/devices') return json([]);
     if (u.pathname === '/rest/v1/kv') {
       const p = filt(url);

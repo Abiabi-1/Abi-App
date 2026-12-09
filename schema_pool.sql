@@ -1,0 +1,127 @@
+-- Shared pool (R154): deal names, HubSpot links and autofill phrases shared between accounts you invite.
+-- Run once: Supabase dashboard -> SQL Editor -> New query -> paste all -> Run. Safe to run again.
+-- It does not touch the workspaces / kv tables: every account keeps its own private data.
+
+create table if not exists public.pools (
+  id uuid primary key default gen_random_uuid(),
+  name text not null default 'Shared pool',
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.pool_members (
+  pool_id uuid not null references public.pools(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member',
+  created_at timestamptz not null default now(),
+  primary key (pool_id, user_id)
+);
+create table if not exists public.pool_invites (
+  code text primary key,
+  pool_id uuid not null references public.pools(id) on delete cascade,
+  created_by uuid not null default auth.uid(),
+  created_at timestamptz not null default now(),
+  used_by uuid,
+  used_at timestamptz
+);
+-- only two kinds of row: key 'names' (deal name + HubSpot link) and key 'phrases' (autofill text)
+create table if not exists public.pool_kv (
+  pool_id uuid not null references public.pools(id) on delete cascade,
+  key text not null check (key in ('names','phrases')),
+  value text not null,
+  version bigint not null default 1,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (pool_id, key)
+);
+
+create or replace function public.pool_kv_bump() returns trigger language plpgsql as $$
+begin new.version := old.version + 1; new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;
+drop trigger if exists pool_kv_bump on public.pool_kv;
+create trigger pool_kv_bump before update on public.pool_kv for each row execute function public.pool_kv_bump();
+
+create or replace function public.is_pool_member(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.pool_members m where m.pool_id = p and m.user_id = auth.uid());
+$$;
+
+alter table public.pools enable row level security;
+alter table public.pool_members enable row level security;
+alter table public.pool_invites enable row level security;
+alter table public.pool_kv enable row level security;
+
+drop policy if exists pool_select on public.pools;
+create policy pool_select on public.pools for select to authenticated using (public.is_pool_member(id));
+drop policy if exists pm_select on public.pool_members;
+create policy pm_select on public.pool_members for select to authenticated using (user_id = auth.uid());
+-- pool_invites: no policy = nobody can read or write it directly; the functions below do it
+drop policy if exists pkv_select on public.pool_kv;
+create policy pkv_select on public.pool_kv for select to authenticated using (public.is_pool_member(pool_id));
+drop policy if exists pkv_insert on public.pool_kv;
+create policy pkv_insert on public.pool_kv for insert to authenticated with check (public.is_pool_member(pool_id));
+drop policy if exists pkv_update on public.pool_kv;
+create policy pkv_update on public.pool_kv for update to authenticated using (public.is_pool_member(pool_id)) with check (public.is_pool_member(pool_id));
+-- no delete rule on purpose
+
+-- the signed-in user's pool (created the first time they ask)
+create or replace function public.pool_ensure() returns uuid
+language plpgsql security definer set search_path = public as $$
+declare p uuid;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  select pool_id into p from public.pool_members where user_id = auth.uid() order by created_at limit 1;
+  if p is null then
+    insert into public.pools (owner_id) values (auth.uid()) returning id into p;
+    insert into public.pool_members (pool_id, user_id, role) values (p, auth.uid(), 'owner');
+  end if;
+  return p;
+end $$;
+
+-- a one-use invite code, valid 7 days, only for members
+create or replace function public.pool_invite() returns text
+language plpgsql security definer set search_path = public as $$
+declare p uuid; c text;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  select pool_id into p from public.pool_members where user_id = auth.uid() order by created_at limit 1;
+  if p is null then raise exception 'no pool'; end if;
+  c := upper(substr(md5(random()::text || clock_timestamp()::text || auth.uid()::text), 1, 10));
+  insert into public.pool_invites (code, pool_id) values (c, p);
+  return c;
+end $$;
+
+-- join with a code; an account that is alone in its own pool moves over, one that shares a pool must leave first
+create or replace function public.pool_join(c text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare inv public.pool_invites; mine uuid; n int;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  select * into inv from public.pool_invites where code = upper(trim(c)) and used_by is null and created_at > now() - interval '7 days' for update;
+  if inv.code is null then raise exception 'invalid or used code'; end if;
+  select pool_id into mine from public.pool_members where user_id = auth.uid() order by created_at limit 1;
+  if mine is not null and mine = inv.pool_id then return mine; end if;
+  if mine is not null then
+    select count(*) into n from public.pool_members where pool_id = mine;
+    if n > 1 then raise exception 'leave your current pool first'; end if;
+    delete from public.pool_members where pool_id = mine and user_id = auth.uid();
+  end if;
+  insert into public.pool_members (pool_id, user_id, role) values (inv.pool_id, auth.uid(), 'member') on conflict do nothing;
+  update public.pool_invites set used_by = auth.uid(), used_at = now() where code = inv.code;
+  return inv.pool_id;
+end $$;
+
+create or replace function public.pool_leave() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  delete from public.pool_members where user_id = auth.uid();
+end $$;
+
+create or replace function public.pool_people() returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.pool_members where pool_id in (select pool_id from public.pool_members where user_id = auth.uid());
+$$;
+
+revoke all on public.pools, public.pool_members, public.pool_invites, public.pool_kv from anon;
+grant select on public.pools, public.pool_members to authenticated;
+grant select, insert, update on public.pool_kv to authenticated;
+grant execute on function public.pool_ensure(), public.pool_invite(), public.pool_join(text), public.pool_leave(), public.pool_people() to authenticated;
