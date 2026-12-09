@@ -1,0 +1,30 @@
+/* ===== Round 167: docked side menu. Borderless like the top bar; pressed / chosen = glowing writing + soft haze (shared nav glow atom). ===== */
+/* no frames in the menu, in every mode */
+html body #navDrawer .nv-sub{border-left:0!important}
+html body #navDrawer .nv-f{border-top:0!important}
+html body #navDrawer .nv-i em{border:0!important;background:rgba(var(--t1-rgb,225,42,57),.22)!important;color:#ffd0d5;font-weight:700;box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.35)}
+html body #navDrawer .nv-g{font:600 .62rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;color:var(--text3,#8a7c80);opacity:1}
+html body #navDrawer .nv-cl{display:none}
+/* docked (PC) */
+html body.r167-dock{--nvw:var(--r167-w,236px)}
+@media(min-width:821px){html body.r167-dock #bar,html body.r167-dock #noticeBar,html body.r167-dock #frames{left:var(--nvw)}
+html body.r167-dock #hbMoon:not(.moved){left:calc(var(--nvw) + 14px)}}
+html body.r167-dock #navDrawer{width:var(--nvw)!important;max-width:none;border-radius:0!important;border:0!important;box-shadow:none!important;background:#000!important;transform:none;transition:width .25s ease}
+html body.r167-dock :is(#navBtn,#navBk,#tabScroll,#hint,#navDrawer .nv-h){display:none!important}
+html body.r167-dock #navCur{display:block!important;flex:1 1 auto;min-width:0;padding:0 8px 0 4px;font-weight:600;font-size:1rem;color:#fff;text-shadow:0 0 10px rgba(var(--t2-rgb,254,89,104),.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.r167-dock #barRight{margin-left:auto}
+html body.r167-dock #navDrawer .nv-b{padding-top:16px}
+html body.r167-dock #navDrawer .nv-f{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+html body.r167-dock #navDrawer .nv-f button:not(.nv-cl){display:none}
+html body.r167-dock #navDrawer .nv-f .nv-cl{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:38px;height:34px;margin-left:auto;font-size:1.1rem;color:var(--text2,#ab9fa2);padding:0}
+html body.r167-dock.r167-rail #navDrawer .nv-f .nv-cl{margin:0 auto;transform:rotate(180deg)}
+/* rail: icons only */
+html body.r167-dock.r167-rail #navDrawer :is(.nv-i span,.nv-i em,.nv-g,.nv-t,.nv-sub){display:none!important}
+html body.r167-dock.r167-rail #navDrawer .nv-b{padding-left:6px;padding-right:6px}
+html body.r167-dock.r167-rail #navDrawer .nv-i{justify-content:center;padding:5px 0}
+html body.r167-dock.r167-rail #navDrawer .nv-p>.nv-row{display:block}
+html body.r167-dock.r167-rail #navDrawer .nv-i[title]{position:relative}
+/* soft haze behind the chosen / pressed item (edgeless, like the top bar's glow) */
+html body #navDrawer .nv-i{isolation:isolate}
+html body #navDrawer :is(.nv-i.on,.nv-i:active)::after{content:"";position:absolute;inset:-3px 0;z-index:-1;border-radius:999px;background:radial-gradient(ellipse at 38% 50%,rgba(var(--t1-rgb,225,42,57),.32),rgba(var(--t1-rgb,225,42,57),.10) 52%,transparent 76%);filter:blur(6px);pointer-events:none}
+html body #navDrawer .nv-i:active::after{background:radial-gradient(ellipse at 38% 50%,rgba(var(--t1-rgb,225,42,57),.46),rgba(var(--t1-rgb,225,42,57),.16) 52%,transparent 76%)}

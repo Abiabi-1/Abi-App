@@ -866,3 +866,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R166 – Reports second round
 - Day End detailed, Deal history (search), Performance (weekday / hour), report search + topic groups, What-to-include and Download panel. See FEATURES_V166_REPORTS_2.md.
+
+## R167 – Side menu
+- Docked left menu on PC, icon rail, new groups, borderless glow; switch in Tools. See FEATURES_V167_SIDE_MENU.md.

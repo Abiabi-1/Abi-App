@@ -256,6 +256,41 @@
 })();
 
 ;
+// ===== Round 167: docked side menu (PC) – the navigation drawer stays open on the left, can fold to an icon rail, switch in Tools =====
+(function () {
+  'use strict';
+  if (window.__hubR167) return; window.__hubR167 = true;
+  var KEY = 'hub_r167_side', MINW = 821;
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var cfg = Object.assign({ on: 1, rail: 0 }, load());
+  function want() { return !!cfg.on && window.innerWidth >= MINW; }
+  var tries = 0, docked = false;
+  function apply() {
+    var b = document.body, dr = document.getElementById('navDrawer'), root = document.documentElement;
+    if (!b) return;
+    if (want()) {
+      if (!dr || !window.hubNav) { if (++tries < 80) setTimeout(apply, 150); return; }
+      b.classList.add('r167-dock'); b.classList.toggle('r167-rail', !!cfg.rail); root.style.setProperty('--r167-w', cfg.rail ? '64px' : '236px');
+      dr.classList.add('open'); docked = true;
+      try { window.hubNav.refresh(); } catch (e) {}
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    } else if (docked || b.classList.contains('r167-dock')) {
+      b.classList.remove('r167-dock', 'r167-rail'); root.style.removeProperty('--r167-w'); docked = false;
+      if (dr) dr.classList.remove('open');
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var w = want(); if (w !== docked) apply(); }, 120); });
+  function toggle() { cfg.rail = cfg.rail ? 0 : 1; save(cfg); apply(); }
+  function setOn(v) { cfg.on = v ? 1 : 0; save(cfg); apply(); }
+  window.hubR167 = { toggle: toggle, on: setOn, state: function () { return { on: !!cfg.on, rail: !!cfg.rail, docked: docked }; }, dock: apply };
+  window.hubToolsItems = window.hubToolsItems || [];
+  window.hubToolsItems.push({ label: 'Side menu: ' + (cfg.on ? 'turn off' : 'turn on'), icon: '▤', fn: function () { setOn(!cfg.on); try { location.reload(); } catch (e) {} } });
+  window.addEventListener('load', function () { setTimeout(apply, 700); setTimeout(apply, 1900); });
+})();
+
+;
 // ===== Round 165: Reports section – report types, any day or period, saved reports, export (Excel / CSV / PDF / copy / print) =====
 (function () {
   'use strict';
@@ -458,7 +493,7 @@
   function render() {
     var v = $('reportsView'); if (!v) return; var res = last = build(), ty = res.type, sv = saved(), rq = String(V.rq || '').toLowerCase().trim();
     var spills = sv.length ? '<div class="rp-saved"><span class="rp-sl">Saved</span>' + sv.map(function (s) { return '<span class="rp-sp' + (sid === s.id ? ' on' : '') + '"><button type="button" data-rp="open" data-v="' + esc(s.id) + '">★ ' + esc(s.name) + '</button><button type="button" class="rp-x" data-rp="del" data-v="' + esc(s.id) + '" aria-label="Delete saved report">✕</button></span>'; }).join('') + '</div>' : '';
-    var groups = TOPICS.map(function (tp) { var l = TYPES.filter(function (t) { return t.topic === tp && (!rq || (t.name + ' ' + t.ds + ' ' + tp).toLowerCase().indexOf(rq) >= 0); }); return l.length ? '<div class="rp-gh">' + esc(tp) + '</div><div class="rp-types">' + l.map(function (t) { return '<button type="button" class="' + (V.type === t.id ? 'on' : '') + '" data-rp="type" data-v="' + t.id + '" title="' + esc(t.ds) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>' : ''; }).join('') || '<div class="rp-note">No report matches “' + esc(V.rq) + '”.</div>';
+    var groups = TOPICS.map(function (tp) { var l = TYPES.filter(function (t) { return t.topic === tp && (!rq || (t.name + ' ' + tp).toLowerCase().indexOf(rq) >= 0); }); return l.length ? '<div class="rp-gh">' + esc(tp) + '</div><div class="rp-types">' + l.map(function (t) { return '<button type="button" class="' + (V.type === t.id ? 'on' : '') + '" data-rp="type" data-v="' + t.id + '" title="' + esc(t.ds) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>' : ''; }).join('') || '<div class="rp-note">No report matches “' + esc(V.rq) + '”.</div>';
     var per = PER.map(function (p) { return '<button type="button" class="' + (V.per === p[0] ? 'on' : '') + '" data-rp="per" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('');
     var cust = V.per === 'custom' ? '<div class="rp-cr"><label>From<input type="date" data-rp="cr" data-k="from" value="' + esc(V.from) + '"></label><label>To<input type="date" data-rp="cr" data-k="to" value="' + esc(V.to) + '"></label></div>' : '';
     var gk2 = ty.gv || 'g', gl = ty.gl || GRP, grp = ty.grp || ty.gl ? '<label class="rp-gs">Group<select data-rp="grp" data-k="' + gk2 + '" aria-label="Group">' + gl.map(function (g) { return '<option value="' + g[0] + '"' + (V[gk2] === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>' : '';

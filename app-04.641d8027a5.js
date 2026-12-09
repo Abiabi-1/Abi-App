@@ -5499,7 +5499,7 @@ function installScrollNav(win, doc, getScroller) {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var GROUPS = [['Workspace', ['day', 'dashboard', 'analytics', 'reports', 'tasks']], ['Sales', ['dealboard']], ['Records', ['deals', 'lost']]];
+  var GROUPS = [['Today', ['day', 'dashboard', 'tasks']], ['Sales', ['dealboard', 'deals']], ['Insights', ['analytics', 'reports']], ['Records', ['crm', 'lost']]];   // R167: grouped like a back-office app
   var ICON = {day: 'M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3zM9 13l2 2 4-4', dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', analytics: 'M4 20V10M9.5 20V4M15 20v-8M20.5 20V7', reports: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7M9 9h3', deals: 'M5 12.5l4.2 4.2L19 7', dealboard: 'M3 12l5-5 4 3 4-3 5 5-6 6h-6zM8 12l3 2', lost: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9 9l6 6M15 9l-6 6', tickets: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12', crm: 'M12 5a3.6 3.6 0 1 0 0 7.2A3.6 3.6 0 0 0 12 5zM4.5 20c.8-3.6 3.6-5.4 7.5-5.4s6.7 1.8 7.5 5.4', tasks: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 12.3l2.4 2.4 4.6-5'};
   var CH = { dealboard: ['tickets'] }, EXPK = 'nav_exp_v1';
   function isExp() { try { return localStorage.getItem(EXPK) !== '0'; } catch (e) { return true; } }
@@ -5531,17 +5531,17 @@ function installScrollNav(win, doc, getScroller) {
     }
     if (cfg.order.length) {   // custom flat order chosen in Customize sections
       var seq = cfg.order.filter(function (k) { return k === 'hr' || by[k]; }); Object.keys(by).forEach(function (k) { if (seq.indexOf(k) < 0) seq.push(k); });
-      return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + seq.filter(function (k) { return !hid(k); }).map(function (k) { return k === 'hr' ? hrRow() : item(by[k], cur); }).join('') + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button></div>';
+      return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + seq.filter(function (k) { return !hid(k); }).map(function (k) { return k === 'hr' ? hrRow() : item(by[k], cur); }).join('') + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
     }
     GROUPS.forEach(function (g) { var l = g[1].filter(function (k) { return by[k] && !hid(k); }); if (!l.length) return; l.forEach(function (k) { used[k] = 1; }); out += '<div class="nv-g">' + esc(g[0]) + '</div>' + l.map(row).join(''); });
     if (!hid('hr')) out += '<div class="nv-g">People</div>' + hrRow();
     var rest = Object.keys(by).filter(function (k) { return !used[k] && !hid(k); }); if (rest.length) out += '<div class="nv-g">More</div>' + rest.map(function (k) { return item(by[k], cur); }).join('');
-    return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + out + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button></div>';
+    return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + out + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
   }
   function syBtn() { var cp = $('cloudPill'); if (!cp) return ''; var t = (cp.textContent || '').replace(/\s+/g, ' ').trim() || 'Sync'; return '<button type="button" class="nv-sy" data-nv="sync">☁ ' + esc(t.slice(0, 22)) + '</button>'; }
   var dr, bk, btn, lab;
   function open() { dr.innerHTML = html(); document.body.classList.add('nv-open'); dr.classList.add('open'); bk.classList.add('open'); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 330); }
-  function close() { dr.classList.remove('open'); bk.classList.remove('open'); document.body.classList.remove('nv-open'); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 330); }
+  function close() { if (document.body.classList.contains('r167-dock')) return; dr.classList.remove('open'); bk.classList.remove('open'); document.body.classList.remove('nv-open'); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 330); }
   function sync() { if (dr && dr.classList.contains('open')) dr.innerHTML = html(); if (!lab) return; var by = ordered(), c = window.current || 'day'; lab.textContent = c === 'dealboard' ? 'Deals' : by[c] ? nameOf(by[c]) : ''; }
   function build() {
     var bar = $('bar'); if (!bar || $('navBtn') || !$('tabScroll')) return false;
@@ -5553,6 +5553,7 @@ function installScrollNav(win, doc, getScroller) {
       var tg = e.target.closest('[data-nvt]'); if (tg) { var pp = tg.closest('.nv-p'); var o = !pp.classList.contains('open'); pp.classList.toggle('open', o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); setExp(o); return; }
       var b = e.target.closest('[data-nv]'); if (!b) return; var k = b.getAttribute('data-nv');
       if (k === 'close') return close();
+      if (k === 'collapse') { if (window.hubR167) window.hubR167.toggle(); return; }
       if (k === 'search') { close(); if (window.hubSearch) window.hubSearch.open(); return; }
       if (k === 'hr') { close(); if (window.hubHR) window.hubHR.open(); return; }
       if (k.indexOf('hrt:') === 0) { close(); if (window.hubHR) window.hubHR.open(k.slice(4)); return; }

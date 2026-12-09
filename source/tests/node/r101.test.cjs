@@ -52,7 +52,7 @@ const seed = () => { const days = {}, now = new Date(); for (let i = 0; i < N; i
     await p.evaluate(() => window.hubOff.set([5]));
     // white pill: no ring on non-selected nav, and a mouse click leaves no focus on the tab
     await p.evaluate(() => window.hubShow('tasks')); await p.waitForTimeout(800);
-    if (!touch) { const t = await p.$('#bar .tab[data-t=dashboard]'); if (t) { await t.click(); await p.waitForTimeout(500); } check('PC: clicking a tab does not leave focus on it', await p.evaluate(() => !document.activeElement || !document.activeElement.classList.contains('tab'))); }
+    if (!touch) { const t = (await p.$('#tabScroll .tab[data-t=dashboard]:visible')) || (await p.$('#navDrawer .nv-i[data-nv=dashboard]')); if (t) { await t.click(); await p.waitForTimeout(500); } check('PC: clicking a tab (or the side menu item) does not leave focus on it', await p.evaluate(() => !document.activeElement || !(document.activeElement.classList.contains('tab') || document.activeElement.classList.contains('nv-i')))); }
     const ring = await p.evaluate(() => [...document.querySelectorAll('#bar .tab:not(.active)')].filter(e => e.getClientRects().length).map(e => { const c = getComputedStyle(e); return (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || (parseFloat(c.borderTopWidth) > 0 && c.borderTopColor !== 'rgba(0, 0, 0, 0)') || /inset 0px 0px 0px [1-9]/.test(c.boxShadow); }).filter(Boolean).length);
     check(name + ': no non-selected tab has an outline, border or ring', ring === 0, ring);
     check(name + ': no page errors', !p.__e.length, p.__e.join(' | '));
