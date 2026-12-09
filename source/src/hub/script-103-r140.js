@@ -67,8 +67,10 @@
   }
   function chips() {
     if (!window.hubCharts || !window.hubCharts.delta) return;
+    // R168: the dashboard numbers were recomputed on EVERY page change even with no tile waiting for its arrow; only compute them when a tile needs one
+    var tiles = Array.prototype.filter.call(D.querySelectorAll('.db-tile'), function (t) { if (t.querySelector('.hc-dl')) return false; var l = t.querySelector('span'); return !!(l && PREV[String(l.textContent || '').trim()]); }); if (!tiles.length) return;
     var D0 = null; try { D0 = window.hubDash.data(); } catch (e) { return; }
-    Array.prototype.forEach.call(D.querySelectorAll('.db-tile'), function (tile) {
+    tiles.forEach(function (tile) {
       var lab = tile.querySelector('span'); if (!lab) return;
       var name = String(lab.textContent || '').trim(), spec = PREV[name]; if (!spec) return;
       if (tile.querySelector('.hc-dl')) return;

@@ -12,7 +12,7 @@
 - Moon: R141 hid it outside Day End; removed (`hub/script-105`). Its small label follows the palette.
 - Loading screen (`tools/build.py` `_r152_css`): stars around the moon + two drifting layers of far stars + twinkle, limb darkening, soft shadow edge.
 - Day End sky: 270 stars (65 more light up in the second half of the shift), drift + twinkle, faster the closer to the end (`--moon-lit`); a third of the stars stay still to keep it light. The floating moon sky drifts too.
-- Lag: `hubBus` (hub/script-104) now times every watcher; one that costs more than 6 ms is slowed (next run after 8x its cost, max 2 s) and gets the missed changes later. The Tasks timer no longer forces a page layout while Tasks is hidden. Measured on the live app before the fix: the shared watcher frame cost ~1.5 s per section switch, and the Tasks timer showed 8 s of layout after the Deals board opened.
+- Lag: `hubBus` (hub/script-104) now times every watcher; one that costs more than 6 ms is slowed (next run after 8x its cost, max 2 s) and gets the missed changes later. The Tasks timer no longer forces a page layout while Tasks is hidden. Found on the live app: the Dashboard change-arrows watcher (`hub/script-103`, `chips()`) recomputed all dashboard numbers on EVERY page change (about 135 ms each); it now computes them only when a tile still needs its arrow. Measured on the live app before the fix: the shared watcher frame cost ~1.5 s per section switch, and the Tasks timer showed 8 s of layout after the Deals board opened.
 
 ## Status
 Done and tested (own test `r168.test`, plus r167, r99, r98, r100, r126, r141, r152 pass; r141 check 10 changed on purpose, the moon is no longer hidden):
