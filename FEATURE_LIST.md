@@ -845,3 +845,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R159 – HubSpot Interested / Demo Completed / Going Live deals imported
 - 58 missing deals (name + HubSpot link + stage only) added after a dry run; 318 already there left alone; synced to the cloud. See FEATURES_V159_HUBSPOT_ACTIVE_STAGES.md.
+
+## R160 – HubSpot Closed Won All deals imported (data only)
+- 1,953 missing Closed Won All deals added as manual Deals-board deals (name, HubSpot link, stage). Won Deals tracker untouched (129 rows, count 55). Cloud synced. See FEATURES_V160_HUBSPOT_CLOSED_WON.md.
