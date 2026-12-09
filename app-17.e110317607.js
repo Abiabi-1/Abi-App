@@ -11,7 +11,7 @@
   function today() { return ymd(new Date()); }
   function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
   function off(k) { try { return !!(window.hubOff && window.hubOff.isOff(k)); } catch (e) { return false; } }
-  function cfg() { var c = jg('hub_r105_cfg', {}) || {}; return { on: c.on !== false, wd: c.wd == null ? 4 : c.wd, nodup: c.nodup || [], snz: c.snz || {}, live: c.live || 7 }; }
+  function cfg() { var c = jg('hub_r105_cfg', {}) || {}; return { on: c.on !== false, wd: c.wd == null ? 4 : c.wd, nodup: c.nodup || [], snz: c.snz || {}, live: c.live || 7, auto: c.auto !== false }; }
   function setCfg(p) { var c = Object.assign(cfg(), p); js('hub_r105_cfg', c); }
   function mins(t) { var q = String(t || '').split(':'); return q.length < 2 ? null : (+q[0]) * 60 + (+q[1]); }
   // Round 106: snooze (hide an item until a later working day) and moving tasks to any day
@@ -124,34 +124,57 @@
     var m = Math.min(x.length, y.length); return (m >= 6 && (lev1(x, y) || swap1(x, y))) || (m >= 14 && lev2(x, y));   // one letter off / two letters swapped / two off in a long name
   }
   function safeIds() { var a = cfg().nodup || []; return a.map(function (x) { return typeof x === 'string' ? x : (x && x.id) || ''; }); }
+  // Round 162: the finder ignores the source tag ([SIGNUP] / [WEBSITE] / [VISIT] ...), never chains groups, is fast, keeps the most recent deal and can merge the obvious ones by itself
+  function stripTag(n) { return String(n == null ? '' : n).replace(/^\s*[\[\(]\s*[A-Za-z][A-Za-z ]{0,20}\s*[\]\)]\s*/, '').replace(/^\s*[A-Za-z]{3,12}\]\s*/, ''); }
+  function tagOf(n) { var m = String(n == null ? '' : n).match(/^\s*[\[\(]?\s*([A-Za-z][A-Za-z ]{0,20}?)\s*[\]\)]/); return m ? m[1].toLowerCase() : ''; }
+  function linkName(n) { return /^\s*(?:https?:\/\/|www\.)\S+\s*$/i.test(String(n || '')); }
+  function lastAct(d) { var t = 0; (d.entries || []).forEach(function (e) { if ((e.ts || 0) > t) t = e.ts; }); return t || d.ts || 0; }
+  function keeperSort(a) { return a.sort(function (p, q) { return ((q.entries || []).length ? 1 : 0) - ((p.entries || []).length ? 1 : 0) || lastAct(q) - lastAct(p) || ((q.links || []).length ? 1 : 0) - ((p.links || []).length ? 1 : 0); }); }
   function dupGroups() {
-    var L = []; try { L = window.hubDeals.deals().list; } catch (e) {} var skip = safeIds(), n = L.length, par = L.map(function (_, i) { return i; }), why = {};
+    var L = []; try { L = window.hubDeals.deals().list; } catch (e) {} var skip = safeIds(), n = L.length, par = [], sz = [], soft = [], why = {};
+    for (var i0 = 0; i0 < n; i0++) { par[i0] = i0; sz[i0] = 1; soft[i0] = false; }
     function find(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
-    function uni(a, b, r) { a = find(a); b = find(b); if (a !== b) { par[b] = a; } var root = find(a); if (!why[root] || r < why[root]) why[root] = r; }   // r: 0 link, 1 same name, 2 similar
-    var byL = {}, byN = {}, nm = L.map(function (d) { return norm(d.name); });
-    L.forEach(function (d, i) { (d.links || []).forEach(function (l) { var id = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); (byL[id] = byL[id] || []).push(i); }); if (nm[i].length > 1) (byN[nm[i]] = byN[nm[i]] || []).push(i); });
-    Object.keys(byL).forEach(function (k) { byL[k].forEach(function (x) { uni(byL[k][0], x, 0); }); });
-    Object.keys(byN).forEach(function (k) { byN[k].forEach(function (x) { uni(byN[k][0], x, 1); }); });
-    var names = Object.keys(byN); for (var a = 0; a < names.length; a++) for (var b = a + 1; b < names.length; b++) if (similar(names[a], names[b])) uni(byN[names[a]][0], byN[names[b]][0], 2);
+    function uni(a, b, r, isSoft, cap) { a = find(a); b = find(b); if (a === b) return; if (cap && sz[a] + sz[b] > cap) return; par[b] = a; sz[a] += sz[b]; soft[a] = soft[a] || soft[b] || !!isSoft; var w = Math.min(why[a] == null ? 9 : why[a], why[b] == null ? 9 : why[b], r); why[a] = w; }   // r: 0 link, 1 same name, 2 similar
+    var S = L.map(function (d) { return linkName(d.name) ? '' : norm(stripTag(d.name)); }), F = L.map(function (d, i) { return S[i].length >= 3 ? tagOf(d.name) + '|' + S[i] : ''; });
+    var byL = {}, byF = {}, byS = {};
+    L.forEach(function (d, i) { (d.links || []).forEach(function (l) { var id = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); (byL[id] = byL[id] || []).push(i); }); if (F[i]) (byF[F[i]] = byF[F[i]] || []).push(i); if (S[i].length >= 4) (byS[S[i]] = byS[S[i]] || []).push(i); });
+    Object.keys(byL).forEach(function (k) { byL[k].forEach(function (x) { uni(byL[k][0], x, 0, false); }); });
+    Object.keys(byF).forEach(function (k) { byF[k].forEach(function (x) { uni(byF[k][0], x, 1, false); }); });
+    Object.keys(byS).forEach(function (k) { byS[k].forEach(function (x) { uni(byS[k][0], x, 1, true); }); });   // same name, other tag: ask the owner
+    // similar names: only candidate pairs (shared word or shared start), and a group never grows past 4 deals
+    var names = Object.keys(byS).filter(function (k) { return k.length >= 5; }), W = {}, P = {}, seen = {};
+    names.forEach(function (k, ni) { k.split(' ').forEach(function (w) { if (w.length >= 4) (W[w] = W[w] || []).push(ni); }); var p4 = k.slice(0, 4); (P[p4] = P[p4] || []).push(ni); });
+    [W, P].forEach(function (M) { Object.keys(M).forEach(function (k) { var a = M[k]; if (a.length < 2 || a.length > 60) return; for (var x = 0; x < a.length; x++) for (var y = x + 1; y < a.length; y++) { var key = a[x] * 100003 + a[y]; if (seen[key]) continue; seen[key] = 1; if (similar(names[a[x]], names[a[y]])) uni(byS[names[a[x]]][0], byS[names[a[y]]][0], 2, true, 4); } }); });
     var buckets = {}; for (var i = 0; i < n; i++) { var r = find(i); (buckets[r] = buckets[r] || []).push(i); }
     var gs = []; Object.keys(buckets).forEach(function (r) {
-      var ix = buckets[r]; if (ix.length < 2) return; var deals = ix.map(function (i) { return L[i]; }), id = deals.map(function (d) { return d.key; }).sort().join('~'); if (skip.indexOf(id) >= 0) return;
-      // default "keep": has a HubSpot link, then the most entries
-      deals.sort(function (p, q) { return ((q.links || []).length ? 1 : 0) - ((p.links || []).length ? 1 : 0) || (q.entries || []).length - (p.entries || []).length; });
-      var lk = {}, nk = {}, rr = 2; ix.forEach(function (i) { (L[i].links || []).forEach(function (l) { var q = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); if (lk[q]) rr = 0; lk[q] = 1; }); if (nm[i].length > 1) { if (nk[nm[i]] && rr > 1) rr = 1; nk[nm[i]] = 1; } });
-      gs.push({ id: id, label: rr === 0 ? 'Same HubSpot link' : rr === 1 ? 'Same name' : 'Similar name', rank: rr, deals: deals });
+      var ix = buckets[r]; if (ix.length < 2) return; var deals = keeperSort(ix.map(function (i) { return L[i]; })), id = deals.map(function (d) { return d.key; }).sort().join('~'); if (skip.indexOf(id) >= 0) return;
+      var rk = why[find(+r)] == null ? 2 : why[find(+r)], obv = !soft[find(+r)] && ix.length <= 6;
+      if (obv && rk === 0) { var k0 = S[L.indexOf(deals[0])]; obv = ix.every(function (i) { return !S[i] || !k0 || S[i] === k0 || similar(S[i], k0) || (S[i].length < 5 && k0.length < 5 && S[i] === k0); }); }   // same HubSpot link but two different names: ask
+      gs.push({ id: id, label: rk === 0 ? 'Same HubSpot link' : rk === 1 ? 'Same name' : 'Similar name', rank: rk, deals: deals, obvious: obv });
     });
     gs.sort(function (p, q) { return p.rank - q.rank; }); return gs;
   }
+  function autoMerge(manual) {
+    var c = cfg(); if (!manual && !c.auto) return 0; var G; try { G = dupGroups(); } catch (e) { return 0; }
+    var H = []; try { H = JSON.parse(localStorage.getItem('hub_r106_merges') || '[]'); } catch (e) {} var undone = {}; H.forEach(function (h) { if (h.undone) undone[h.from] = 1; });
+    var pairs = []; G.forEach(function (g) { if (!g.obvious) return; var keep = g.deals[0]; g.deals.slice(1).forEach(function (d) { if (!undone[d.key]) pairs.push([d.key, keep.key]); }); });
+    if (!pairs.length) return 0;
+    try { window.hubSafety && window.hubSafety.guard('Merge obvious duplicate deals'); } catch (er) {}
+    var m = window.hubDeals.mergeMany(pairs, true); if (!m) return 0; toast('Merged ' + m + ' duplicate deal' + (m > 1 ? 's' : '') + ' into the most recent one');
+    try { window.hubKit.undo('Merged ' + m + ' duplicates', function () { pairs.forEach(function (pr) { window.hubDeals.unmerge(pr[0]); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {}
+    return m;
+  }
+  setTimeout(function () { try { autoMerge(false); } catch (e) {} }, 25000); setInterval(function () { if (!D.hidden) { try { autoMerge(false); } catch (e) {} } }, 600000);
   var dupSel = {};
   function mergedHtml() {
     var M = {}; try { M = (JSON.parse(localStorage.getItem('deals_v1') || '{}') || {}).merge || {}; } catch (e) {} var ks = Object.keys(M), L = []; try { L = window.hubDeals.deals().list; } catch (e) {} if (!ks.length) return '';
     var nameOf = function (k) { var d = L.filter(function (x) { return x.key === k; })[0]; return d ? (d.name || '(no name)') : String(k).slice(String(k).indexOf('|') + 1) || k; };
     return '<h3 class="r106-h">Merged deals</h3><div class="r105-list">' + ks.map(function (k) { var to = window.hubDeals.mergeTarget(M[k]); return '<div class="r105-row"><i>Merged</i><div class="r105-t"><b>' + esc(nameOf(k)) + ' → ' + esc(nameOf(to)) + '</b></div><button type="button" class="r105-b" data-r105="unm" data-k="' + esc(k) + '">Undo</button></div>'; }).join('') + '</div>';
   }
+  function dupBar(G) { var o = G.filter(function (g) { return g.obvious; }).length; return '<div class="r105-act">' + (o ? '<button type="button" class="r105-b" data-r105="mall">Merge all obvious (' + o + ')</button>' : '') + '<button type="button" class="r105-b" data-r105="atog">Auto-merge obvious: ' + (cfg().auto ? 'on' : 'off') + '</button></div>'; }
   function openDupes() {
     var G = dupGroups(); mode = 'dupes';
-    shell('r105Dup', 'Duplicate deals', G.length ? G.length + ' group' + (G.length > 1 ? 's' : '') + ' to check – pick the one to keep' : 'No duplicates found', (G.map(function (g, gi) {
+    shell('r105Dup', 'Duplicate deals', G.length ? G.length + ' group' + (G.length > 1 ? 's' : '') + ' to check – pick the one to keep' : 'No duplicates found', (dupBar(G) + G.map(function (g, gi) {
       var keep = dupSel[g.id] != null ? dupSel[g.id] : 0;
       return '<section class="r105-g"><h3>' + esc(g.label) + '</h3>' + g.deals.map(function (d, di) { var lid = ''; try { lid = (d.links || [])[0] ? String(window.hubLink.id(d.links[0]) || '').slice(-6) : ''; } catch (e) {} return '<label class="r105-dr"><input type="radio" name="dup' + gi + '" data-r105="pick" data-g="' + gi + '" data-d="' + di + '"' + (di === keep ? ' checked' : '') + '><span><b>' + esc(d.name || '(no name)') + '</b><small>' + esc([d.stage || 'no stage', lid ? 'link …' + lid : 'no link', (d.entries || []).length + ' entries', d.ts ? new Date(d.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('') + '<div class="r105-act"><button type="button" class="r105-b p" data-r105="merge" data-g="' + gi + '">Merge into the selected</button><button type="button" class="r105-b" data-r105="notdup" data-g="' + gi + '">Not duplicates</button></div></section>';
     }).join('') || '<p class="r100-empty">Nothing to merge.</p>') + mergedHtml() + '<div class="r105-act"><button type="button" class="r105-b" data-r105="mhist">Merge history</button></div>');
@@ -169,11 +192,13 @@
     else if (a === 'skip' && Q) { Q.i++; paintQueue(); }
     else if (a === 'qsnz' && Q) { var c4 = Q.L[Q.i]; snooze(c4.task ? 'task' : 'deal', c4.task || c4.key, 1); Q.i++; paintQueue(); }
     else if (a === 'snz') { var z1 = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (z1) { snooze(z1.k, z1.id, +b.getAttribute('data-d')); toast('Hidden until ' + addWork(+b.getAttribute('data-d'))); openNext(); } }
+    else if (a === 'mall') { var mm = autoMerge(true); if (!mm) toast('No obvious duplicates'); openDupes(); }
+    else if (a === 'atog') { setCfg({ auto: !cfg().auto }); openDupes(); }
     else if (a === 'mhist') { if (window.hubR106) window.hubR106.merges(); }
     else if (a === 'qdone' && Q) { var c2 = Q.L[Q.i]; try { window.hubTasksPatch(c2.task, { done: true }); } catch (er) {} Q.done++; Q.i++; paintQueue(); }
     else if (a === 'qopen' && Q) goDeal(Q.L[Q.i].key);
     else if (a === 'pick') { var g0 = ov.__G[+b.getAttribute('data-g')]; dupSel[g0.id] = +b.getAttribute('data-d'); }
-    else if (a === 'merge') { try { window.hubSafety && window.hubSafety.guard('Merge deals'); } catch (er) {} var g = ov.__G[+b.getAttribute('data-g')], keep = g.deals[dupSel[g.id] || 0], from = g.deals.filter(function (d) { return d !== keep; }).map(function (d) { return d.key; }); from.forEach(function (k) { window.hubDeals.mergeInto(k, keep.key); }); toast('Merged ' + from.length + ' into ' + (keep.name || 'the deal')); try { window.hubKit.undo('Merged into ' + (keep.name || 'deal'), function () { from.forEach(function (k) { window.hubDeals.unmerge(k); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {} openDupes(); }
+    else if (a === 'merge') { try { window.hubSafety && window.hubSafety.guard('Merge deals'); } catch (er) {} var g = ov.__G[+b.getAttribute('data-g')], keep = g.deals[dupSel[g.id] || 0], from = g.deals.filter(function (d) { return d !== keep; }).map(function (d) { return d.key; }); window.hubDeals.mergeMany(from.map(function (k) { return [k, keep.key]; })); toast('Merged ' + from.length + ' into ' + (keep.name || 'the deal')); try { window.hubKit.undo('Merged into ' + (keep.name || 'deal'), function () { from.forEach(function (k) { window.hubDeals.unmerge(k); }); if (ov && mode === 'dupes') openDupes(); }); } catch (er) {} openDupes(); }
     else if (a === 'notdup') { var g2 = ov.__G[+b.getAttribute('data-g')], c3 = cfg(); c3.nodup.push({ id: g2.id }); setCfg({ nodup: c3.nodup }); openDupes(); }   // saved as {id}: the privacy clean-up leaves "id" alone
     else if (a === 'unm') { try { window.hubSafety && window.hubSafety.guard('Undo a merge'); } catch (er) {} window.hubDeals.unmerge(b.getAttribute('data-k')); openDupes(); }
     else if (a === 'cfgon') { setCfg({ on: b.getAttribute('data-v') === '1' }); cardRefresh(); }
@@ -194,7 +219,7 @@
   setInterval(function () { if (!D.hidden) place(); }, 1200);
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Do next', icon: '➜', fn: openNext }, { label: 'Call queue', icon: '☎', fn: startQueue }, { label: 'Duplicate deals', icon: '⧉', fn: openDupes });
   setTimeout(function () { try { window.hubDeals.repairMerges(); } catch (e) {} }, 4000); setTimeout(function () { try { window.hubDeals.repairMerges(); } catch (e) {} }, 25000);
-  window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, nextList: nextList, buildQueue: buildQueue };
+  window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, autoMerge: autoMerge, nextList: nextList, buildQueue: buildQueue };
 })();
 
 ;
