@@ -839,3 +839,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R157 – shared pool: empty accounts, stage autofill, no Smart text
 - Pool carries latest stage, pulls early and on focus, autofill matches name/link and fills stage; Smart text never shared. See FEATURES_V157_POOL_AUTOFILL.md.
+
+## R158 – HubSpot No Response deals imported
+- 530 missing No Response deals (name + HubSpot link + stage only) added to the Deals board after a dry run; 74 already there left alone. See FEATURES_V158_HUBSPOT_NO_RESPONSE.md.
