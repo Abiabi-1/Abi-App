@@ -854,3 +854,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R162 – Duplicate finder fixed, merge works, obvious duplicates auto-merged
 - Tags ignored, no chained groups (largest 4, was 2,242), 133 ms (was 13.5 s), keeps the most recent deal, auto-merge of obvious duplicates with Undo, `hubDeals.mergeMany`. 44 merged on live data. See FEATURES_V162_DUPLICATE_FINDER.md.
+
+## R163 – Analytics shows true data only
+- Imported deals undated (flag `imp`), Analytics entry counts = Dashboard, lost reasons fixed, best hours, missing info, funnel; full test sweep. See FEATURES_V163_ANALYTICS_TRUTH.md.
