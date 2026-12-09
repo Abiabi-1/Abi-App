@@ -21,10 +21,14 @@ let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAI
   check('No borders on the menu, items, badges, sub-list or footer', bd.items === 0 && bd.drawer === 0 && bd.badge === 0 && bd.sub === 0 && bd.foot === 0, JSON.stringify(bd));
   const gl = await p.evaluate(() => { const on = document.querySelector('#navDrawer .nv-i.on'), c = getComputedStyle(on), a = getComputedStyle(on, '::after'); return { ts: c.textShadow, bg: a.backgroundImage.slice(0, 60), sh: c.boxShadow, col: c.color }; });
   check('Selected item glows like the top bar (writing glow + soft haze, no box edge)', gl.ts !== 'none' && /radial-gradient/.test(gl.bg) && (gl.sh === 'none' || !/inset/.test(gl.sh)), JSON.stringify(gl));
+  const nc = await p.evaluate(() => getComputedStyle(document.getElementById('navCur')).display);
+  check('Open menu: page name is not shown in the top bar', nc === 'none', nc);
   // rail
   await p.evaluate(() => window.hubR167.toggle()); await p.waitForTimeout(700); s = await S();
   const lbl = await p.evaluate(() => [...document.querySelectorAll('#navDrawer .nv-i span')].every(x => getComputedStyle(x).display === 'none'));
   check('Collapse: 64 px icon rail, labels hidden, page follows', s.rail && s.dr === '64px' && s.frL === '64px' && lbl, JSON.stringify(s));
+  const nc2 = await p.evaluate(() => { const e = document.getElementById('navCur'); return { d: getComputedStyle(e).display, t: e.textContent.trim(), w: e.getBoundingClientRect().width }; });
+  check('Folded menu: page name is shown in the top bar, not cut to one letter', nc2.d !== 'none' && nc2.t.length > 3 && nc2.w > 60, JSON.stringify(nc2));
   await p.reload(); await p.waitForTimeout(3000); try { await p.click('text=Use this device only for now', { timeout: 1500 }); } catch (e) {} await p.waitForTimeout(5500); s = await S();
   check('Rail choice is remembered after a reload', s.rail && s.dr === '64px', JSON.stringify(s));
   await p.evaluate(() => window.hubR167.toggle()); await p.waitForTimeout(500);

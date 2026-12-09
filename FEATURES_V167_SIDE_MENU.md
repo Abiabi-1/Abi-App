@@ -26,6 +26,6 @@ Only add: the old tabs stay in the page (hidden on PC while docked) so every `da
 **Not done / not verified:**
 - Not tested on a real iPhone or a real tablet. The phone menu only got the new groups and borderless sub-list.
 - No separate Settings card for the switch (it is in Tools).
-- The page title in the top bar is hidden when the top bar is crowded (the page has its own heading).
+- Fix (same day): the page name in the top bar is hidden while the menu is open (it was cut to one letter) and shown when the menu is folded to the rail.
 - Reports sub-list under the Reports item was not built.
 - Settings, Tools and Sync stay in the top bar, not in the menu footer.

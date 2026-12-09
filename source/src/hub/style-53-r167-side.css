@@ -28,3 +28,5 @@ html body.r167-dock.r167-rail #navDrawer .nv-i[title]{position:relative}
 html body #navDrawer .nv-i{isolation:isolate}
 html body #navDrawer :is(.nv-i.on,.nv-i:active)::after{content:"";position:absolute;inset:-3px 0;z-index:-1;border-radius:999px;background:radial-gradient(ellipse at 38% 50%,rgba(var(--t1-rgb,225,42,57),.32),rgba(var(--t1-rgb,225,42,57),.10) 52%,transparent 76%);filter:blur(6px);pointer-events:none}
 html body #navDrawer .nv-i:active::after{background:radial-gradient(ellipse at 38% 50%,rgba(var(--t1-rgb,225,42,57),.46),rgba(var(--t1-rgb,225,42,57),.16) 52%,transparent 76%)}
+/* page name in the top bar: only when the menu is folded (no room for it beside the open menu) */
+html body.r167-dock:not(.r167-rail) #navCur{display:none!important}
