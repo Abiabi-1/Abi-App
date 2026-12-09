@@ -269,7 +269,7 @@
   var SK = 'hub_r165_saved', CK = 'hub_r165_cur';
   var PER = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', '7 days'], ['30', '30 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year'], ['all', 'All time'], ['custom', 'Custom']];
   var GRP = [['day', 'By day'], ['week', 'By week'], ['month', 'By month']];
-  var V = Object.assign({ type: 'daily', per: '7', from: '', to: '', g: 'day' }, ls(CK, {}));
+  var V = Object.assign({ type: 'daily', per: '7', from: '', to: '', g: 'day', pg: 'weekday', inc: 'tcwko', tt: 1, dk: '', dq: '', rq: '' }, ls(CK, {}));
   var sid = '', last = null, T = {};
 
   function dAdd(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
@@ -300,9 +300,9 @@
     Object.keys(DY).forEach(function (k) {
       if (!inR(k, r)) return; var hs = (DY[k] && DY[k].hours) || {}, o = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, ans: 0, tot: 0, hrs: 0, hours: {} };
       Object.keys(hs).forEach(function (hk) {
-        var b = hs[hk] || {}, h = parseInt(String(hk).slice(0, 2), 10), n = 0, ho = o.hours[h] = o.hours[h] || { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, ans: 0, tot: 0 };
+        var b = hs[hk] || {}, h = parseInt(String(hk).slice(0, 2), 10), n = 0, ho = o.hours[h] = o.hours[h] || { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0, ans: 0, tot: 0 };
         ['tasks', 'calls', 'whatsapp', 'tickets'].forEach(function (s) { (b[s] || []).forEach(function (it) { o[s]++; ho[s]++; n++; if (s !== 'tickets') { o.tot++; ho.tot++; if (!noAns(txtOf(it))) { o.ans++; ho.ans++; } } else { ho.tot++; if (!noAns(txtOf(it))) ho.ans++; } }); });
-        o.other += (b.other || []).length; if (n || (b.other || []).length) o.hrs++;
+        o.other += (b.other || []).length; ho.other += (b.other || []).length; if (n || (b.other || []).length) o.hrs++;
       });
       try { o.tickets = window.hubTk.n(hs); } catch (e) {}
       o.all = o.tasks + o.calls + o.whatsapp + o.tickets + o.other; if (o.all) out[k] = o;
@@ -390,35 +390,101 @@
         return { cols: ['Week', 'Days worked', 'Entries', 'Won', 'Lost', 'Tickets'], rows: rows, total: tot, num: 1, kpi: [['Weeks', rows.length], ['Entries', tot[1]], ['Won', tot[2]]] };
       } }
   ];
+
+  // ---- R166: masking, detail, deal history, performance ----
+  function mask(x) { return String(x == null ? '' : x).replace(/(https?:\/\/\S+)|([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})|(\+?\d[\d\s().\-]{5,}\d)/g, function (m, u, e, n) { if (u) return u; if (e) return '[e-mail]'; return n.replace(/\D/g, '').length >= 7 ? '[number]' : n; }); }
+  var KIND = { tasks: 'Task', calls: 'Call', whatsapp: 'WhatsApp', tickets: 'Ticket', other: 'Other' }, INC = { tasks: 't', calls: 'c', whatsapp: 'w', tickets: 'k', other: 'o' };
+  function hlab(h) { h = parseInt(h, 10); return isNaN(h) ? '' : (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
+  function entText(it) { if (typeof it === 'string') return ['', mask(it), '']; it = it || {}; return [mask(it.deal || it.name || ''), mask([it.notes, it.text, it.reason].filter(Boolean).join(' · ')), it.stage || '']; }
+  var WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  TYPES.push(
+    { id: 'detail', name: 'Day End detailed', topic: 'Day End', ds: 'Every Day End entry in the period: date, hour, type, deal or text, stage.', inc: 1,
+      run: function (r, g, inc) {
+        var DY = {}; try { DY = readDays() || {}; } catch (e) {} var rows = [], by = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0 }; inc = inc || V.inc;
+        Object.keys(DY).sort().reverse().forEach(function (k) {
+          if (!inR(k, r)) return; var hs = (DY[k] && DY[k].hours) || {};
+          Object.keys(hs).sort().forEach(function (hk) { var b = hs[hk] || {}; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) { if (inc.indexOf(INC[sk]) < 0) return; (b[sk] || []).forEach(function (it) { var e = entText(it); by[sk]++; rows.push([k, hlab(hk), KIND[sk], e[0], e[1], e[2]]); }); }); });
+        });
+        return { cols: ['Date', 'Hour', 'Type', 'Deal', 'Notes', 'Stage'], rows: rows, total: null, num: 0, kpi: [['Entries', rows.length], ['Tasks', by.tasks], ['Calls', by.calls], ['WhatsApp', by.whatsapp], ['Tickets', by.tickets], ['Other', by.other]], note: 'Every ticket line is listed. The Day End summary counts a ticket worked over several hours once a day. Numbers and e-mail addresses in notes are masked.' };
+      } },
+    { id: 'deal', name: 'Deal history', topic: 'Deals', ds: 'Search a deal for its full timeline, or see every deal with activity in the period.', deal: 1,
+      run: function (r) {
+        var L = []; try { L = window.hubDeals.deals().list || []; } catch (e) {} var q = String(V.dk || '').toLowerCase(), one = q ? L.filter(function (d) { return String(d.name || '').toLowerCase() === q && d.entries.length; })[0] : null;
+        if (one) {
+          var es = one.entries.filter(function (e) { return inR(e.day, r); }).sort(function (a, b) { return String(b.day + b.hk).localeCompare(String(a.day + a.hk)); });
+          var rows = es.map(function (e) { return [e.day, hlab(e.hk), KIND[e.sk] || 'Task', e.stage || '', mask(e.notes)]; });
+          return { cols: ['Date', 'Hour', 'Type', 'Stage', 'Notes'], rows: rows, total: null, num: 0, kpi: [['Deal', one.name], ['Entries', rows.length], ['Current stage', one.stage || '–'], ['First entry', rows.length ? rows[rows.length - 1][0] : '–']], note: (one.links && one.links[0] ? 'HubSpot link: ' + one.links[0] : '') };
+        }
+        var f = String(V.dq || '').toLowerCase(), rows2 = [];
+        L.forEach(function (d) { if (!d.entries.length || (f && String(d.name || '').toLowerCase().indexOf(f) < 0)) return; var es = d.entries.filter(function (e) { return inR(e.day, r); }); if (!es.length) return; var ds = es.map(function (e) { return e.day; }).sort(); rows2.push([d.name || '', es.length, ds[0], ds[ds.length - 1], d.stage || '', (d.links && d.links[0]) || '']); });
+        rows2.sort(function (a, b) { return b[1] - a[1] || String(a[0]).localeCompare(String(b[0])); });
+        var tot = rows2.reduce(function (a, x) { return a + x[1]; }, 0);
+        return { cols: ['Deal', 'Entries', 'First day', 'Last day', 'Stage', 'HubSpot link'], rows: rows2, total: [tot, '', '', '', ''], num: 1, kpi: [['Deals with activity', rows2.length], ['Entries', tot]], note: 'Pick a deal above to see its timeline.' };
+      } },
+    { id: 'perf', name: 'Performance', topic: 'Day End', ds: 'Your activity by weekday or by hour: entries, average a day, answered rate, wins.', gv: 'pg', gl: [['weekday', 'By weekday'], ['hour', 'By hour']],
+      run: function (r, g) {
+        var D = dayData(r), W = countByDay('won', r);
+        if (g === 'hour') {
+          var H = {}; Object.keys(D).forEach(function (k) { var d = D[k]; Object.keys(d.hours).forEach(function (h) { var s = d.hours[h], o = H[h] = H[h] || { t: 0, c: 0, w: 0, k: 0, ot: 0, a: 0, n: 0 }; o.t += s.tasks; o.c += s.calls; o.w += s.whatsapp; o.k += s.tickets; o.ot += s.other; o.a += s.ans; o.n += s.tot; }); });
+          var rows = Object.keys(H).map(Number).sort(function (a, b) { return a - b; }).map(function (h) { var o = H[h]; return [hlab(h), o.t + o.c + o.w + o.k + o.ot, o.t, o.c, o.w, o.k, o.ot, pct(o.a, o.n)]; });
+          var tot = sumCols(rows, [1, 2, 3, 4, 5, 6]);
+          return { cols: ['Hour', 'Entries', 'Tasks', 'Calls', 'WhatsApp', 'Tickets', 'Other', 'Answered'], rows: rows, total: tot.concat(['']), num: 1, kpi: [['Entries', tot[0]], ['Busiest hour', rows.length ? rows.slice().sort(function (a, b) { return b[1] - a[1]; })[0][0] : '–']], note: 'Tickets are counted per line here; the Day End summary counts a ticket worked over several hours once a day.' };
+        }
+        var A = {}; for (var i = 0; i < 7; i++) A[i] = { d: 0, e: 0, c: 0, w: 0, a: 0, n: 0, won: 0 };
+        var days = {}; Object.keys(D).concat(Object.keys(W)).forEach(function (k) { days[k] = 1; });
+        Object.keys(days).forEach(function (k) { if (!inR(k, r)) return; var wd = (new Date(k + 'T00:00:00').getDay() + 6) % 7, o = A[wd], d = D[k]; if (d) { o.d++; o.e += d.all; o.c += d.calls; o.w += d.whatsapp; o.a += d.ans; o.n += d.tot; } o.won += W[k] || 0; });
+        var rows3 = WD.map(function (nm, i) { var o = A[i]; return [nm, o.d, o.e, o.d ? Math.round(o.e * 10 / o.d) / 10 : 0, o.c, o.w, pct(o.a, o.n), o.won]; }).filter(function (x) { return x[1] || x[7]; });
+        var t = sumCols(rows3, [1, 2, 4, 5, 7]), an = 0, nn = 0; WD.forEach(function (x, i) { an += A[i].a; nn += A[i].n; });
+        var best = rows3.slice().sort(function (a, b) { return b[3] - a[3]; })[0];
+        return { cols: ['Weekday', 'Days worked', 'Entries', 'Average a day', 'Calls', 'WhatsApp', 'Answered', 'Won'], rows: rows3, total: [t[0], t[1], t[0] ? Math.round(t[1] * 10 / t[0]) / 10 : 0, t[2], t[3], pct(an, nn), t[4]], num: 1, kpi: [['Entries', t[1]], ['Days worked', t[0]], ['Best weekday', best ? best[0] : '–'], ['Won', t[4]]] };
+      } });
+  var TOPICS = ['Day End', 'Sales', 'Deals', 'Support'], TOP = { daily: 'Day End', hourly: 'Day End', calls: 'Day End', tickets: 'Support', sales: 'Sales', plans: 'Sales', weekly: 'Sales', pipeline: 'Deals', lost: 'Deals', follow: 'Deals' };
+  TYPES.forEach(function (t) { t.topic = t.topic || TOP[t.id] || 'Day End'; });
   function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0] || TYPES[0]; }
   function saved() { var s = ls(SK, []); return Array.isArray(s) ? s : []; }
 
   function build() {
-    var t0 = performance.now(), ty = typeOf(V.type), r = rangeOf(V.per, V.from, V.to), res = ty.run(r, V.g);
+    var t0 = performance.now(), ty = typeOf(V.type), r = rangeOf(V.per, V.from, V.to), res = ty.run(r, V[ty.gv || 'g']);
     res.title = ty.name; res.label = r.label; res.type = ty; res.range = r; res.ms = Math.round(performance.now() - t0); return res;
   }
   function cell(v, res, i) { var m = res.money && res.money.indexOf(i) >= 0; if (m) return v ? '$' + (Math.round(v * 100) / 100).toLocaleString() : ''; return typeof v === 'number' ? v.toLocaleString() : String(v == null ? '' : v); }
   var CAP = 300;
+  function dealPick() {
+    if (V.dk) return '<div class="rp-dk"><span>Deal: <b>' + esc(V.dk) + '</b></span><button type="button" data-rp="cleardeal" aria-label="Clear deal">✕</button></div>';
+    var q = String(V.dq || '').toLowerCase(), hit = '';
+    if (q) { var L = []; try { L = window.hubDeals.deals().list || []; } catch (e) {} var n = 0, seen = {}; for (var i = 0; i < L.length && n < 8; i++) { var d = L[i], nm = String(d.name || ''); if (!d.entries.length || nm.toLowerCase().indexOf(q) < 0 || seen[nm]) continue; seen[nm] = 1; n++; hit += '<button type="button" data-rp="pickdeal" data-v="' + esc(nm) + '">' + esc(nm) + ' · ' + d.entries.length + '</button>'; } if (!hit) hit = '<span class="rp-note">No deal with Day End entries matches.</span>'; }
+    return '<input class="rp-nm" data-rp="dq" placeholder="Search a deal for its history" maxlength="60" value="' + esc(V.dq || '') + '">' + (hit ? '<div class="rp-hits">' + hit + '</div>' : '');
+  }
   function render() {
-    var v = $('reportsView'); if (!v) return; var res = last = build(), ty = res.type, sv = saved();
-    var pills = TYPES.map(function (t) { return '<button type="button" class="' + (V.type === t.id ? 'on' : '') + '" data-rp="type" data-v="' + t.id + '">' + esc(t.name) + '</button>'; }).join('');
+    var v = $('reportsView'); if (!v) return; var res = last = build(), ty = res.type, sv = saved(), rq = String(V.rq || '').toLowerCase().trim();
     var spills = sv.length ? '<div class="rp-saved"><span class="rp-sl">Saved</span>' + sv.map(function (s) { return '<span class="rp-sp' + (sid === s.id ? ' on' : '') + '"><button type="button" data-rp="open" data-v="' + esc(s.id) + '">★ ' + esc(s.name) + '</button><button type="button" class="rp-x" data-rp="del" data-v="' + esc(s.id) + '" aria-label="Delete saved report">✕</button></span>'; }).join('') + '</div>' : '';
+    var groups = TOPICS.map(function (tp) { var l = TYPES.filter(function (t) { return t.topic === tp && (!rq || (t.name + ' ' + t.ds + ' ' + tp).toLowerCase().indexOf(rq) >= 0); }); return l.length ? '<div class="rp-gh">' + esc(tp) + '</div><div class="rp-types">' + l.map(function (t) { return '<button type="button" class="' + (V.type === t.id ? 'on' : '') + '" data-rp="type" data-v="' + t.id + '" title="' + esc(t.ds) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>' : ''; }).join('') || '<div class="rp-note">No report matches “' + esc(V.rq) + '”.</div>';
     var per = PER.map(function (p) { return '<button type="button" class="' + (V.per === p[0] ? 'on' : '') + '" data-rp="per" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('');
     var cust = V.per === 'custom' ? '<div class="rp-cr"><label>From<input type="date" data-rp="cr" data-k="from" value="' + esc(V.from) + '"></label><label>To<input type="date" data-rp="cr" data-k="to" value="' + esc(V.to) + '"></label></div>' : '';
-    var grp = ty.grp ? '<select data-rp="grp" aria-label="Group">' + GRP.map(function (g) { return '<option value="' + g[0] + '"' + (V.g === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select>' : '';
+    var gk2 = ty.gv || 'g', gl = ty.gl || GRP, grp = ty.grp || ty.gl ? '<label class="rp-gs">Group<select data-rp="grp" data-k="' + gk2 + '" aria-label="Group">' + gl.map(function (g) { return '<option value="' + g[0] + '"' + (V[gk2] === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>' : '';
+    var opts = '';
+    if (ty.inc) opts += '<div class="rp-ck"><span>Include</span>' + [['t', 'Tasks'], ['c', 'Calls'], ['w', 'WhatsApp'], ['k', 'Tickets'], ['o', 'Other']].map(function (x) { return '<label><input type="checkbox" data-rp="inc" data-k="' + x[0] + '"' + (V.inc.indexOf(x[0]) >= 0 ? ' checked' : '') + '>' + x[1] + '</label>'; }).join('') + '</div>';
+    if (ty.deal) opts += '<div class="rp-dl">' + dealPick() + '</div>';
+    if (res.total) opts += '<div class="rp-ck"><label><input type="checkbox" data-rp="tot"' + (V.tt !== 0 ? ' checked' : '') + '>Include the total row in downloads</label></div>';
     var kp = (res.kpi || []).map(function (k) { return '<div class="an-k"><span>' + esc(k[0]) + '</span><b>' + esc(typeof k[1] === 'number' ? k[1].toLocaleString() : k[1]) + '</b></div>'; }).join('');
-    var shown = res.rows.slice(0, CAP);
-    var tb = '<table class="rp-t"><thead><tr>' + res.cols.map(function (c, i) { return '<th' + (i >= res.num && res.num ? ' class="n"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + (shown.length ? shown.map(function (row) { return '<tr>' + row.map(function (c, i) { return '<td' + (res.num && i >= res.num ? ' class="n"' : '') + '>' + esc(cell(c, res, i)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + res.cols.length + '" class="rp-empty">Nothing in this period.</td></tr>') + '</tbody>' + (res.total && shown.length ? '<tfoot><tr><td>Total</td>' + res.total.slice(0, res.cols.length - 1).concat([]).map(function (c, i) { return '<td' + (res.num && i + 1 >= res.num ? ' class="n"' : '') + '>' + esc(cell(c, res, i + 1)) + '</td>'; }).join('') + '</tr></tfoot>' : '') + '</table>';
-    var sy = v.scrollTop, act = document.activeElement, keep = act && act.getAttribute && act.getAttribute('data-rp') === 'nm';
-    v.innerHTML = '<div class="rp-wrap"><div class="rp-head"><h1>Reports</h1><div class="rp-sub">Pick a report and a day or period, then save it or export it.</div></div>' + spills +
-      '<div class="rp-types">' + pills + '</div><div class="rp-bar"><div class="rp-per">' + per + '</div>' + cust + grp + '</div>' +
+    var shown = res.rows.slice(0, CAP), nr = res.rows.length;
+    var tb = '<table class="rp-t"><thead><tr>' + res.cols.map(function (c, i) { return '<th' + (i >= res.num && res.num ? ' class="n"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + (shown.length ? shown.map(function (row) { return '<tr>' + row.map(function (c, i) { return '<td' + (res.num && i >= res.num ? ' class="n"' : '') + '>' + esc(cell(c, res, i)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + res.cols.length + '" class="rp-empty">Nothing in this period.</td></tr>') + '</tbody>' + (res.total && shown.length && V.tt !== 0 ? '<tfoot><tr><td>Total</td>' + res.total.slice(0, res.cols.length - 1).map(function (c, i) { return '<td' + (res.num && i + 1 >= res.num ? ' class="n"' : '') + '>' + esc(cell(c, res, i + 1)) + '</td>'; }).join('') + '</tr></tfoot>' : '') + '</table>';
+    var DL = [['xlsx', 'XLSX', 'Excel sheet', 'All ' + nr + ' rows'], ['csv', 'CSV', 'Comma separated', 'All ' + nr + ' rows'], ['pdf', 'PDF', 'Printable report', 'Text layout']];
+    if (!ty.inc && ty.topic === 'Day End') DL.push(['dcsv', 'CSV', 'Detailed entries for this period', 'Every entry']);
+    DL.push(['copy', 'TEXT', 'Copy to clipboard', 'Paste into a message or sheet'], ['print', 'PAPER', 'Print', 'Opens the print dialog']);
+    var dl = DL.map(function (x) { return '<div class="rp-dr"><span class="rp-bd">' + x[1] + '</span><span class="rp-dn">' + esc(x[2]) + '<small>' + esc(x[3]) + '</small></span><button type="button" data-rp="' + x[0] + '">Download</button></div>'; }).join('').replace(/>Download<\/button><\/div>(?=[^]*TEXT)/g, function (m) { return m; });
+    dl = dl.replace(/(data-rp="(?:copy|print)">)Download/g, function (m, a2) { return a2 + (/copy/.test(a2) ? 'Copy' : 'Print'); });
+    var sy = v.scrollTop, act = document.activeElement, ak = act && act.getAttribute ? act.getAttribute('data-rp') : '', keep = ['nm', 'dq', 'rq'].indexOf(ak) >= 0;
+    v.innerHTML = '<div class="rp-wrap"><div class="rp-head"><h1>Reports</h1><div class="rp-sub">Pick a report, say what to include, then save it or download it.</div></div>' + spills +
+      '<input class="rp-q" data-rp="rq" type="search" placeholder="Search reports" maxlength="40" value="' + esc(V.rq || '') + '">' + groups +
+      '<div class="rp-card"><h3>What to include</h3><div class="rp-bar"><div class="rp-per">' + per + '</div>' + cust + grp + '</div>' + opts + '</div>' +
       '<div class="rp-title"><b>' + esc(res.title) + '</b><span>' + esc(res.label) + '</span><em>' + esc(ty.ds) + '</em></div><div class="an-ks rp-ks">' + kp + '</div>' +
-      '<div class="rp-act"><input class="rp-nm" data-rp="nm" placeholder="Name this report" maxlength="40" value="' + esc(T.nm || '') + '"><button type="button" data-rp="save">★ Save report</button><button type="button" data-rp="xlsx">Excel</button><button type="button" data-rp="csv">CSV</button><button type="button" data-rp="pdf">PDF</button><button type="button" data-rp="copy">Copy</button><button type="button" data-rp="print">Print</button></div>' +
-      '<div class="rp-tw">' + tb + '</div>' + (res.rows.length > CAP ? '<div class="rp-note">Showing ' + CAP + ' of ' + res.rows.length + ' rows. Exports have all of them.</div>' : '') + (res.note ? '<div class="rp-note">' + esc(res.note) + '</div>' : '') + '</div>';
-    v.scrollTop = sy; if (keep) { var i = v.querySelector('[data-rp=nm]'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
+      '<div class="rp-card"><h3>Save and download</h3><div class="rp-act"><input class="rp-nm" data-rp="nm" placeholder="Name this report" maxlength="40" value="' + esc(T.nm || '') + '"><button type="button" data-rp="save">★ Save report</button></div><div class="rp-dls">' + dl + '</div></div>' +
+      '<div class="rp-tw">' + tb + '</div>' + (nr > CAP ? '<div class="rp-note">Showing ' + CAP + ' of ' + nr + ' rows. Downloads have all of them.</div>' : '') + (res.note ? '<div class="rp-note">' + esc(res.note) + '</div>' : '') + '</div>';
+    v.scrollTop = sy; if (keep) { var i = v.querySelector('[data-rp=' + ak + ']'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
   }
   // ---- Export ----
-  function matrix(res) { var m = [res.cols].concat(res.rows.map(function (r) { return r.map(function (c, i) { return typeof c === 'number' ? c : String(c == null ? '' : c); }); })); if (res.total && res.rows.length) m.push(['Total'].concat(res.total.slice(0, res.cols.length - 1))); return m; }
+  function matrix(res) { var m = [res.cols].concat(res.rows.map(function (r) { return r.map(function (c, i) { return typeof c === 'number' ? c : String(c == null ? '' : c); }); })); if (res.total && res.rows.length && V.tt !== 0) m.push(['Total'].concat(res.total.slice(0, res.cols.length - 1))); return m; }
   function fname(res, ext) { return (res.title + ' ' + (res.range.a || 'start') + ' to ' + (res.range.b || 'now')).replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim() + '.' + ext; }
   function csvOf(m) { return '﻿' + m.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n'); }
   function textOf(res) { var m = matrix(res), w = res.cols.map(function (c, i) { return Math.min(28, Math.max.apply(null, m.map(function (r) { return String(r[i] == null ? '' : r[i]).length; }))); }); return res.title + '\n' + res.label + '\n\n' + m.map(function (r) { return r.map(function (c, i) { c = String(c == null ? '' : c); return (c.length > w[i] ? c.slice(0, w[i] - 1) + '.' : c).padEnd(w[i]); }).join('  ').replace(/\s+$/, ''); }).join('\n'); }
@@ -427,6 +493,7 @@
   function exportAs(kind) {
     var res = last || build(), m = matrix(res); if (res.rows.length === 0) { toast('Nothing to export in this period'); return; }
     if (kind === 'xlsx') { var b = window.hubLib.xlsx(m, res.cols.map(function (c, i) { return i === 1 && /Deal|Ticket/.test(c) ? 34 : 16; }), res.title.slice(0, 28)); if (b) { dl(fname(res, 'xlsx'), b); toast('Excel downloaded · ' + res.rows.length + ' rows'); } }
+    else if (kind === 'dcsv') { var dt = typeOf('detail').run(res.range, 'day', 'tcwko'), dm = [dt.cols].concat(dt.rows); if (!dt.rows.length) { toast('No entries in this period'); return; } dl('Day End detailed ' + (res.range.a || 'start') + ' to ' + (res.range.b || 'now') + '.csv', csvOf(dm), 'text/csv'); toast('CSV downloaded · ' + dt.rows.length + ' entries'); }
     else if (kind === 'csv') { dl(fname(res, 'csv'), csvOf(m), 'text/csv'); toast('CSV downloaded · ' + res.rows.length + ' rows'); }
     else if (kind === 'pdf') { try { var pb = window.hubR106.pdfOf(textOf(res)); dl(fname(res, 'pdf'), pb); toast('PDF downloaded'); } catch (e) { toast('PDF is not available here'); } }
     else if (kind === 'copy') { try { window.hubLib.copy(m.map(function (r) { return r.join('\t'); }).join('\n'), 'Copied ' + res.rows.length + ' rows'); } catch (e) {} }
@@ -438,21 +505,22 @@
   }
   function save() {
     var nm = (T.nm || '').trim(); if (!nm) { var i = document.querySelector('#reportsView [data-rp=nm]'); if (i) { i.focus(); i.placeholder = 'Type a name first'; } return; }
-    var s = saved(), ex = s.filter(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })[0], o = { id: ex ? ex.id : 'rp' + Date.now().toString(36), name: nm, type: V.type, per: V.per, from: V.from, to: V.to, g: V.g };
+    var s = saved(), ex = s.filter(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })[0], o = { id: ex ? ex.id : 'rp' + Date.now().toString(36), name: nm, type: V.type, per: V.per, from: V.from, to: V.to, g: V.g, pg: V.pg, inc: V.inc, tt: V.tt, dk: V.dk };
     if (ex) s[s.indexOf(ex)] = o; else s.push(o); lw(SK, s); sid = o.id; T.nm = ''; toast('Report saved'); render();
   }
-  function openSaved(id) { var o = saved().filter(function (x) { return x.id === id; })[0]; if (!o) return; V = Object.assign(V, { type: o.type, per: o.per, from: o.from || '', to: o.to || '', g: o.g || 'day' }); sid = id; lw(CK, V); render(); }
+  function openSaved(id) { var o = saved().filter(function (x) { return x.id === id; })[0]; if (!o) return; V = Object.assign(V, { type: o.type, per: o.per, from: o.from || '', to: o.to || '', g: o.g || 'day', pg: o.pg || 'weekday', inc: o.inc || 'tcwko', tt: o.tt === 0 ? 0 : 1, dk: o.dk || '', dq: '' }); sid = id; lw(CK, V); render(); }
   function click(e) {
     var b = e.target.closest && e.target.closest('[data-rp]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return; var a = b.getAttribute('data-rp'), v = b.getAttribute('data-v');
     if (a === 'type') { V.type = v; sid = ''; } else if (a === 'per') { V.per = v; sid = ''; if (v === 'custom' && !V.from && !V.to) { V.from = V.to = ymd(new Date()); } }
     else if (a === 'save') { save(); return; } else if (a === 'open') { openSaved(v); return; }
     else if (a === 'del') { lw(SK, saved().filter(function (x) { return x.id !== v; })); if (sid === v) sid = ''; render(); return; }
-    else if (['xlsx', 'csv', 'pdf', 'copy', 'print'].indexOf(a) >= 0) { exportAs(a); return; } else return;
+    else if (a === 'pickdeal') { V.dk = v; V.dq = ''; sid = ''; } else if (a === 'cleardeal') { V.dk = ''; sid = ''; }
+    else if (['xlsx', 'csv', 'pdf', 'copy', 'print', 'dcsv'].indexOf(a) >= 0) { exportAs(a); return; } else return;
     lw(CK, V); render();
   }
   function change(e) {
     var t = e.target, a = t.getAttribute && t.getAttribute('data-rp'); if (!a) return;
-    if (a === 'cr') { V[t.getAttribute('data-k')] = t.value; V.per = 'custom'; sid = ''; } else if (a === 'grp') { V.g = t.value; sid = ''; } else return;
+    if (a === 'cr') { V[t.getAttribute('data-k')] = t.value; V.per = 'custom'; sid = ''; } else if (a === 'grp') { V[t.getAttribute('data-k') || 'g'] = t.value; sid = ''; } else if (a === 'inc') { var kk = t.getAttribute('data-k'), cur = V.inc.replace(kk, ''); V.inc = t.checked ? cur + kk : cur; if (!V.inc) V.inc = kk; sid = ''; } else if (a === 'tot') { V.tt = t.checked ? 1 : 0; } else return;
     lw(CK, V); render();
   }
   function css() {
@@ -464,12 +532,16 @@
       '@media(max-width:820px){#reportsView{padding:12px 12px 96px}.rp-types{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.rp-per{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}.rp-nm{max-width:none;flex-basis:100%}.rp-t th,.rp-t td{padding:7px 9px}}';
     document.head.appendChild(s);
   }
+  function css2() {
+    var s = document.createElement('style'); s.id = 'hubR166s'; s.textContent = '.rp-q{width:100%;max-width:420px;margin:0 0 10px;font:inherit;font-size:.85rem;padding:9px 12px;border-radius:99px;border:1px solid var(--border);background:var(--bar);color:var(--text)}.rp-gh{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin:8px 0 5px}.rp-card{border:1px solid rgba(var(--accent-rgb),.18);border-radius:14px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.06),transparent 60%),var(--bar);padding:12px 14px;margin:10px 0}.rp-card h3{margin:0 0 8px;font-size:.9rem}.rp-card .rp-bar{border:0;background:none;padding:0;margin:0 0 6px}.rp-gs{display:flex;flex-direction:column;gap:3px;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}.rp-ck{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.8rem;margin-top:8px}.rp-ck label{display:flex;gap:6px;align-items:center;cursor:pointer}.rp-ck>span{opacity:.65;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}.rp-dl{margin-top:8px}.rp-dl .rp-nm{max-width:360px}.rp-hits{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rp-hits button,.rp-dk button{font:600 .76rem inherit;font-family:inherit;background:var(--bar);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:6px 12px;cursor:pointer}.rp-dk{display:flex;gap:8px;align-items:center;font-size:.82rem}.rp-dls{margin-top:10px;display:flex;flex-direction:column}.rp-dr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}.rp-bd{font:700 .62rem inherit;font-family:inherit;letter-spacing:.06em;padding:3px 7px;border-radius:6px;background:rgba(var(--accent-rgb),.15);color:var(--accent);min-width:46px;text-align:center}.rp-dn{flex:1;font-size:.84rem;display:flex;flex-direction:column}.rp-dn small{opacity:.55;font-size:.7rem}.rp-dr button{font:600 .78rem inherit;font-family:inherit;background:var(--bar);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:7px 14px;cursor:pointer}@media(max-width:820px){.rp-q{max-width:none}.rp-gs{flex:1 1 100%}}';
+    document.head.appendChild(s);
+  }
   var tries = 0, done = false;
   function init() {
     var v = $('reportsView'); if (!v || document.readyState === 'loading' || !window.hubShow) { if (!done && ++tries < 200) setTimeout(init, 50); return; }
-    if (done) return; done = true; css();
+    if (done) return; done = true; css(); css2();
     v.addEventListener('click', click); v.addEventListener('change', change);
-    v.addEventListener('input', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-rp') === 'nm') T.nm = t.value; });
+    v.addEventListener('input', function (e) { var t = e.target, a = t && t.getAttribute && t.getAttribute('data-rp'); if (a === 'nm') T.nm = t.value; else if (a === 'rq' || a === 'dq') { V[a] = t.value; sid = ''; clearTimeout(T.dbn); T.dbn = setTimeout(function () { lw(CK, V); render(); }, 140); } });
     v.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('data-rp') === 'nm') { e.preventDefault(); save(); } });
     window.addEventListener('storage', function (e) { if (e.key === SK && v.style.display === 'block') render(); });
     var prev = window.hubShow;
@@ -483,7 +555,7 @@
       }
       v.style.display = 'none'; return prev.apply(this, arguments);
     };
-    window.hubReports = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, set: function (o) { V = Object.assign(V, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
+    window.hubR165 = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, mask: mask, set: function (o) { V = Object.assign(V, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
   }
   setTimeout(init, 80);
 })();

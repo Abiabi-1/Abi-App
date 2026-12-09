@@ -863,3 +863,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R165 – Reports section, speed
 - 10 reports, any period, saved reports, Excel/CSV/PDF/copy/print; builder row cache; deals read cache. See FEATURES_V165_REPORTS.md.
+
+## R166 – Reports second round
+- Day End detailed, Deal history (search), Performance (weekday / hour), report search + topic groups, What-to-include and Download panel. See FEATURES_V166_REPORTS_2.md.

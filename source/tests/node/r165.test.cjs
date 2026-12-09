@@ -26,7 +26,7 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   const vis = await p.evaluate(() => ({ shown: getComputedStyle(document.getElementById('reportsView')).display, an: getComputedStyle(document.getElementById('analyticsView')).display, tabOn: document.querySelector('#bar .tab.active').dataset.t }));
   check('hubShow(reports) shows only Reports', vis.shown === 'block' && vis.an === 'none' && vis.tabOn === 'reports', JSON.stringify(vis));
   const types = await p.evaluate(() => window.hubR165.types());
-  check('10 report types', types.length === 10, types.join());
+  check('13 report types (10 + detail, deal, perf)', types.length === 13, types.join());
   const all = await p.evaluate(types => { const out = {}; types.forEach(t => { const a = performance.now(); const r = window.hubR165.set({ type: t, per: 'all', g: 'day' }); out[t] = { rows: r.rows.length, cols: r.cols.length, ok: r.rows.every(x => x.length === r.cols.length), ms: Math.round(performance.now() - a), totalOk: !r.total || r.total.length === r.cols.length - 1 }; }); return out; }, types);
   Object.keys(all).forEach(t => check('report ' + t + ': rows have the right number of cells' + (all[t].rows ? '' : ' (empty ok)'), all[t].ok && all[t].totalOk, JSON.stringify(all[t])));
   check('Won deals (all time) lists the imported wins', all.sales.rows >= 60, all.sales.rows);
