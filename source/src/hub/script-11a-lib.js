@@ -106,7 +106,7 @@
         if (d.imp) return '';   // Round 163: a deal imported from HubSpot has no known win date
         var ts = 0;
         try { var pl = window.hubDeals.placeOf(d.key); if (pl && pl.ts) ts = pl.ts; } catch (e) {}
-        if (!ts) ts = Number(d.ts) || Number(d.first) || 0;
+        if (!ts && d.src === 'manual') ts = Number(d.ts) || 0;   // Round 163: a deal only seen in Day End with the stage Closed Won All was won earlier – the day it was last touched is not its win day
         if (!ts) return '';
         var x = new Date(ts); return x.getFullYear() + '-' + P(x.getMonth() + 1) + '-' + P(x.getDate());
       }

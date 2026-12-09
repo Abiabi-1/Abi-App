@@ -11,7 +11,7 @@ for (let i = 0; i < 60; i++) man.push({ imp: 1, id: 'w' + i, name: 'Imported Won
 for (let i = 0; i < 5; i++) man.push({ imp: 1, id: 'g' + i, name: 'Imported Going ' + i, number: LK(81000000000 + i), pipeline: 'sales', stage: 'Going Live', ts: Date.now() });
 man.push({ id: 'l1', name: 'Lost One', number: LK(82000000001), pipeline: 'sales', stage: 'Closed Lost All', ts: Date.now() });
 const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', hours: { '10:00': {
-  tasks: [{ id: 't1', deal: 'Real Deal', number: LK(83000000001), notes: 'talked', stage: 'Lead' }, { id: 't2', deal: '', number: '', notes: 'did not pick up', stage: '' }],
+  tasks: [{ id: 'tw', deal: 'Old Winner', number: LK(84000000001), notes: 'already won earlier', stage: 'Closed Won All', aw: 1 }, { id: 't1', deal: 'Real Deal', number: LK(83000000001), notes: 'talked', stage: 'Lead' }, { id: 't2', deal: '', number: '', notes: 'did not pick up', stage: '' }],
   calls: ['plain call one', 'plain call two did not pick up'], whatsapp: ['wa one'], tickets: ['[T] a ticket'], other: ['other one'] } } } } };
 (async () => {
   const b = await H.chromium.launch(), sb = H.fakeSupabase();
@@ -32,6 +32,8 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   check('imported wins are not placed in "This month"', r.wMonth === 0 && r.dMonImp === 0, JSON.stringify([r.wMonth, r.dMonImp]));
   check('imported wins stay in the all-time total', r.wAll >= 60, r.wAll);
   check('wonDeals with a date range leaves imported wins out', r.wd < 5, r.wd);
+  const mw = await p.evaluate(() => { const t = new Date(), a = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-01'; return { board: window.hubLib.wonDeals(a, '2999-12-31').length, tracker: window.hubLib.won(a, '2999-12-31').length, all: window.hubLib.wonDeals().length }; });
+  check('wins this month match the Won Deals tracker (a deal merely touched again is not a new win)', mw.board === mw.tracker && mw.all >= 61, JSON.stringify(mw));
   await p.evaluate(() => { try { window.hubShow('analytics'); } catch (e) {} }); await p.waitForTimeout(1500);
   await p.evaluate(() => window.hubIns.mount && window.hubIns.mount()); await p.waitForTimeout(1500);
   const txt = await p.evaluate(() => [...document.querySelectorAll('.an-c')].map(c => (c.innerText || '').replace(/\s+/g, ' ')).join(' || '));

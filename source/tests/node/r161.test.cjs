@@ -5,7 +5,7 @@ const H = require('./_h.cjs');
 let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || !info ? '' : ' :: ' + String(info).slice(0, 300))); if (!ok) fails++; };
 const LINK = 'https://app.hubspot.com/contacts/1/record/0-3/111111111';
 const days = deal => JSON.stringify({ v: 6, days: deal ? { '2026-11-28': { shiftStart: '10:00', shiftEnd: '14:00', hours: { '10:00': { tasks: [{ id: 'e1', deal, number: LINK, notes: 'n', stage: 'Lead' }] } } } } : {} });
-const MAN = JSON.stringify({ manual: Array.from({ length: 3100 }, (_, i) => ({ id: 'm' + i, name: 'Shop Number ' + String.fromCharCode(97 + i % 26) + String.fromCharCode(97 + (i / 26 | 0) % 26) + String.fromCharCode(97 + (i / 676 | 0)) + ' Trading', number: 'https://app-na2.hubspot.com/contacts/6294249/record/0-3/' + (50000000000 + i) + (i === 3099 ? '/' : ''), pipeline: 'sales', stage: i % 3 ? 'Closed Won All' : 'No response', ts: Date.now() })) });
+const MAN = JSON.stringify({ manual: Array.from({ length: 3100 }, (_, i) => ({ id: 'm' + i, name: 'Shop Number x' + i + ' Trading', number: 'https://app-na2.hubspot.com/contacts/6294249/record/0-3/' + (50000000000 + i) + (i === 3099 ? '/' : ''), pipeline: 'sales', stage: i % 3 ? 'Closed Won All' : 'No response', ts: Date.now() })) });
 async function device(b, sb, deal) {
   const ctx = await H.context(b, { supabase: sb, init: { fn: a => { if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); localStorage.setItem('cloud_session_v1', JSON.stringify({ access: 'tok', refresh: 'ref', exp: Date.now() + 3e6, user: { id: 'u1', email: 'someone@example.test' } })); localStorage.setItem('dayEndReport_v6', a.days); if (a.man) localStorage.setItem('deals_v1', a.man); }, arg: { days: days(deal), man: MAN } } });
   const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', e => p.__errs.push(String(e)));
@@ -20,7 +20,7 @@ const fill = (p, field, val) => p.evaluate(async ([field, val]) => { const d = d
   await A.p.evaluate(() => window.hubPool.act('create')); await A.p.waitForTimeout(6000);
   const rows = JSON.parse(sb.S.pool.rows.get('names').value);
   check('all 3,100 deals reach the pool (no 3,000 cut-off)', rows.length >= 3100, rows.length);
-  check('last deal is in the pool with stage', rows.some(x => /Number daa/i.test(x[0]) || /Shop Number [a-z]{3} Trading/.test(x[0])) && rows.filter(x => x[2]).length >= 3100, rows.filter(x => x[2]).length);
+  check('last deal is in the pool with stage', rows.some(x => /Number daa/i.test(x[0]) || /Shop Number x\d+ Trading/.test(x[0])) && rows.filter(x => x[2]).length >= 3100, rows.filter(x => x[2]).length);
   const f = await A.p.evaluate(() => { const L = window.hubIns && window.hubIns.funnel ? window.hubIns.funnel('all') : null; return L; });
   check('funnel leaves imported Closed Won All deals out', f && f.n < 3100 && f.n >= 1000 && f.n <= 1100, JSON.stringify(f));
   await A.p.evaluate(() => window.hubPool.act('invite')); await A.p.waitForTimeout(400);
