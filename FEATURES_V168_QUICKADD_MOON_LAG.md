@@ -22,4 +22,5 @@ Done and tested (own test `r168.test`, plus r167, r99, r98, r100, r126, r141, r1
 - Moon visible in Deals in red / blue / green palettes; label follows the palette.
 - Loading screen stars checked in a still render only; the animation (drift, twinkle) was not watched on a real phone.
 - Lag: the watcher throttle is generic and measured locally only (the synthetic 3,100-deal data did not freeze before either); the real effect has to be measured on the live app after this deploy.
-Not done: Deals page re-layout (needs its own round); not tested on a real iPhone; not tested against the real cloud.
+Live check after deploy (real data, browser frame profiler, same four section switches): Deals board 13.2 s -> 2.6 s of blocked time, Tasks timer 8 s -> about 1 s per run; Dashboard still about 4.8 s over 6 s (the shared watcher ~1 s, timers ~0.6 s) - not solved, next round.
+Not done: Deals page re-layout (her answers '1' and '3': one toolbar row and one slim stats line) - next round (needs its own round); not tested on a real iPhone; not tested against the real cloud.
