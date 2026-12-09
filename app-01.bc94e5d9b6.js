@@ -73,18 +73,20 @@
   }
   var dcl = document.readyState !== 'loading' && document.readyState !== 'interactive', ld = document.readyState === 'complete';
   document.addEventListener('DOMContentLoaded', function () { dcl = true; }); addEventListener('load', function () { ld = true; });
+  function P(v) { try { if (window.__r152P) window.__r152P(v); } catch (e) {} }   // Round 152: moon opening screen fills with real steps
   function run() {
     // bundles are fetched first (in parallel), then every script runs in one go, so timing equals the inline build (no event fires between scripts)
     var q = [].slice.call(document.querySelectorAll('script[type="text/hub-gate"]')), left = q.length, bad = false;
     function go() {
+      P(0.78);
       q.forEach(function (o) { var n = document.createElement('script'); n.textContent = o.__t != null ? o.__t : o.textContent; o.parentNode.replaceChild(n, o); });
       document.querySelectorAll('iframe[data-srcdoc]').forEach(function (f) { f.srcdoc = f.getAttribute('data-srcdoc'); f.removeAttribute('data-srcdoc'); });
       // replay only the events that already really happened (readyState 'interactive' can come just BEFORE the real DOMContentLoaded: replaying then ran every start-up twice)
       if (dcl) { try { document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {} }
       if (ld) { try { window.dispatchEvent(new Event('load')); } catch (e) {} }
-      window.__r151Ran = Date.now();   // Round 151: the opening screen (moon) waits for this
+      P(0.95); window.__r151Ran = Date.now();   // Round 151: the opening screen (moon) waits for this
     }
-    function one() { if (--left === 0) { if (bad) fail(); else go(); } }
+    function one() { P(0.32 + 0.42 * (1 - left / Math.max(1, q.length))); if (--left === 0) { if (bad) fail(); else go(); } }
     if (!left) return go();
     q.forEach(function (o) {
       var src = o.getAttribute('data-src');
@@ -98,7 +100,7 @@
     d.querySelector('button').onclick = function () { location.reload(); }; (document.body || document.documentElement).appendChild(d);
     try { document.documentElement.classList.add('r128-ready'); } catch (e) {}
   }
-  window.__hubGo = function () { if (started) return; started = true; hydrate(function (good) { if (good) run(); else fail(); }); };
+  window.__hubGo = function () { if (started) return; started = true; hydrate(function (good) { P(0.32); if (good) run(); else fail(); }); };
   window.__hubKV = { install: install, spilled: function () { return Object.keys(spill); }, flush: flushNow };
   install(window);
 })();

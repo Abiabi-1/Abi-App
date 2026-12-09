@@ -821,3 +821,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 ## R151 – moon loading animation
 - The opening screen is an animated moon (full → shadow passes → full, glow pulse; still moon with reduce-motion) and stays until the app has really started (cap 45 s) instead of 2.2 s.
 - Note: `FEATURES_V151_MOON_LOADING.md`, test `r151.test`.
+
+## R152 – start-up freeze + Day End moon loader
+- Faster start (deal matching indexed, text-learning cached and delayed). Opening screen = Day End moon on black that fills with real loading steps. See FEATURES_V152_START_FREEZE.md.

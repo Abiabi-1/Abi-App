@@ -84,21 +84,29 @@ function dmMatch(g, k) {
 }
 function dmAbsorb(g, k) { k.ph.forEach(function (p) { g.ph[p] = 1; }); if (k.nm) g.nm[k.nm] = 1; }
 function dmGroups(days) {
-  var groups = [], byId = {};
+  var groups = [], byId = {}, ixN = {}, ixP = {};
+  // R152: index of groups by deal name and by number, so a task is compared with the few groups that share a key (not with every group); the FIRST matching group still wins
+  function ixAdd(g, gi, k) { k.ph.forEach(function (p) { (ixP[p] || (ixP[p] = [])).push(gi); }); if (k.nm) (ixN[k.nm] || (ixN[k.nm] = [])).push(gi); }
+  function ixFind(keys) {
+    var best = -1, c, j, n;
+    if (keys.nm && (c = ixN[keys.nm])) for (j = 0; j < c.length; j++) if (best < 0 || c[j] < best) best = c[j];
+    for (n = 0; n < keys.ph.length; n++) if ((c = ixP[keys.ph[n]])) for (j = 0; j < c.length; j++) if ((best < 0 || c[j] < best) && dmMatch(groups[c[j]], keys)) best = c[j];
+    return best;
+  }
   eachTask(days, function (t, k, hk, i) {
     var won = isWon(t), keys = dmKeys(t), g = null, manual = false;
     if (t.noMerge) { if (!won) return; }
     else {
       if (won && t.mergeInto && byId[t.mergeInto]) { g = byId[t.mergeInto]; manual = true; }
-      if (!g) for (var n = 0; n < groups.length; n++) if (dmMatch(groups[n], keys)) { g = groups[n]; break; }
+      if (!g) { var fi = ixFind(keys); if (fi >= 0) g = groups[fi]; }
     }
     if (g) {
       g.items.push({ t: t, day: k, hk: hk, i: i, won: won, manual: manual });
-      if (won) dmAbsorb(g, keys);
+      if (won) { dmAbsorb(g, keys); ixAdd(g, groups.indexOf(g), keys); }
       if (t.id) byId[t.id] = g;
     } else if (won) {
       g = { head: t, day: k, hk: hk, i: i, ph: {}, nm: {}, items: [] };
-      dmAbsorb(g, keys); groups.push(g);
+      dmAbsorb(g, keys); groups.push(g); ixAdd(g, groups.length - 1, keys);
       if (t.id) byId[t.id] = g;
     }
   });
@@ -439,7 +447,9 @@ window.hubTk = (function () {
   }
   function norm(s) { return normMap(String(s || '')).replace(/ $/, ''); }
   function toks(n) { return n ? n.split(' ') : []; }
-  function bigrams(s) { var m = {}, n = 0, k; for (var i = 0; i < s.length - 1; i++) { k = s.substr(i, 2); m[k] = (m[k] || 0) + 1; n++; } return { m: m, n: n }; }
+  var bgC = {}, bgN = 0; // R152: bigram counts are kept per string (bounded), the fuzzy search compares one new text with thousands of saved ones
+  function bigrams(s) { var c = bgC[s]; if (c) return c; if (bgN > 6000) { bgC = {}; bgN = 0; } bgN++; return (bgC[s] = bigrams0(s)); }
+  function bigrams0(s) { var m = {}, n = 0, k; for (var i = 0; i < s.length - 1; i++) { k = s.substr(i, 2); m[k] = (m[k] || 0) + 1; n++; } return { m: m, n: n }; }
   function dice(a, b) {
     if (a === b) return 1; if (a.length < 2 || b.length < 2) return 0;
     var A = bigrams(a), B = bigrams(b), inter = 0, k;
@@ -961,7 +971,7 @@ window.hubTk = (function () {
       return store.items.length - n0;
     }
     var bfT = 0; function bfSoon(ms) { clearTimeout(bfT); bfT = setTimeout(function () { if (store.learn && !window.__cloudApplying) { try { backfill(); } catch (e) {} } }, ms || 4000); }
-    if (store.learn) bfSoon(2500);
+    if (store.learn) bfSoon(20000); // R152: was 2.5 s, it blocked the page while it opened
     window.addEventListener('storage', function (e) { if (e.key && /dayEndReport_v6|dealsTracker_v1|followTasks_v1|tickets_v1|crm_v1/.test(e.key)) bfSoon(6000); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) bfSoon(3000); });
     setInterval(function () { if (!document.hidden) bfSoon(1); }, 90000);

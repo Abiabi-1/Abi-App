@@ -84,21 +84,29 @@ function dmMatch(g, k) {
 }
 function dmAbsorb(g, k) { k.ph.forEach(function (p) { g.ph[p] = 1; }); if (k.nm) g.nm[k.nm] = 1; }
 function dmGroups(days) {
-  var groups = [], byId = {};
+  var groups = [], byId = {}, ixN = {}, ixP = {};
+  // R152: index of groups by deal name and by number, so a task is compared with the few groups that share a key (not with every group); the FIRST matching group still wins
+  function ixAdd(g, gi, k) { k.ph.forEach(function (p) { (ixP[p] || (ixP[p] = [])).push(gi); }); if (k.nm) (ixN[k.nm] || (ixN[k.nm] = [])).push(gi); }
+  function ixFind(keys) {
+    var best = -1, c, j, n;
+    if (keys.nm && (c = ixN[keys.nm])) for (j = 0; j < c.length; j++) if (best < 0 || c[j] < best) best = c[j];
+    for (n = 0; n < keys.ph.length; n++) if ((c = ixP[keys.ph[n]])) for (j = 0; j < c.length; j++) if ((best < 0 || c[j] < best) && dmMatch(groups[c[j]], keys)) best = c[j];
+    return best;
+  }
   eachTask(days, function (t, k, hk, i) {
     var won = isWon(t), keys = dmKeys(t), g = null, manual = false;
     if (t.noMerge) { if (!won) return; }
     else {
       if (won && t.mergeInto && byId[t.mergeInto]) { g = byId[t.mergeInto]; manual = true; }
-      if (!g) for (var n = 0; n < groups.length; n++) if (dmMatch(groups[n], keys)) { g = groups[n]; break; }
+      if (!g) { var fi = ixFind(keys); if (fi >= 0) g = groups[fi]; }
     }
     if (g) {
       g.items.push({ t: t, day: k, hk: hk, i: i, won: won, manual: manual });
-      if (won) dmAbsorb(g, keys);
+      if (won) { dmAbsorb(g, keys); ixAdd(g, groups.indexOf(g), keys); }
       if (t.id) byId[t.id] = g;
     } else if (won) {
       g = { head: t, day: k, hk: hk, i: i, ph: {}, nm: {}, items: [] };
-      dmAbsorb(g, keys); groups.push(g);
+      dmAbsorb(g, keys); groups.push(g); ixAdd(g, groups.length - 1, keys);
       if (t.id) byId[t.id] = g;
     }
   });
