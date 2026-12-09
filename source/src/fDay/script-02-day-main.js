@@ -1635,6 +1635,7 @@ function applyImport(items, shifts, dup, skipped, noDay) {
   if (dup) msg += ', skipped ' + dup + ' already here';
   if (skipped) msg += ', skipped ' + skipped + ' unreadable';
   if (noDay) msg += '. ' + noDay + ' had no day, so added to ' + fmtDay(selDay);
+  { const st = window.__impStat; window.__impStat = null; if (st && (st.linked || st.none)) msg += '. Linked ' + st.linked + ' to a HubSpot deal' + (st.none ? ', ' + st.none + ' deal' + (st.none === 1 ? '' : 's') + ' not found' : ''); }
   toast(msg);
 }
 
@@ -1660,10 +1661,64 @@ function dayFromText(s) {
   const mi = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
   return mi < 0 ? '' : m[3] + '-' + pad(mi + 1) + '-' + pad(+m[1]);
 }
+// ---- Round 155: OLD-format report lines (number first, [TAG] before the deal, "[[TYPE] DEAL] text" tickets) -> Deal name + HubSpot link + latest stage ----
+function oldNk(s) { return String(s == null ? '' : s).toLowerCase().replace(/^\s*(\[[^\]]*\]\s*)+/, '').replace(/[^a-z0-9]/g, ''); }
+function oldIndex() {
+  var L = [], seen = {};
+  try { (window.parent.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) { L.push(d); seen[oldNk(d.name)] = 1; } }); } catch (e) {}
+  try { var P = window.parent.hubPool; if (P) P.entries().forEach(function (e) { var k = oldNk(e.name); if (k && !seen[k]) { seen[k] = 1; L.push({ name: e.name, links: e.links || [], stage: '' }); } }); } catch (e) {}
+  var by = {}; L.forEach(function (d) { var k = oldNk(d.name); if (k && !by[k]) by[k] = d; });
+  return { L: L, by: by, stat: { linked: 0, none: 0 } };
+}
+function oldFind(ix, name) {
+  var k = oldNk(name); if (k.length < 2) return null;
+  if (ix.by[k]) return ix.by[k];
+  if (k.length < 6) return null;
+  var c = ix.L.filter(function (d) { var a = oldNk(d.name); return a.length >= 6 && (a.indexOf(k) >= 0 || k.indexOf(a) >= 0); });
+  return c.length === 1 ? c[0] : null;
+}
+function oldContactHead(h) { h = String(h || '').trim(); return !!h && !/^https?:\/\//i.test(h) && (/@/.test(h) || (h.match(/\d/g) || []).length >= 5); }
+function oldStripEdit(s) { return String(s || '').replace(/^\s*Edit the following text:\s*/i, '').trim(); }
+function oldFmt(sk, t, ix) {
+  t = String(t || '').trim();
+  if (sk === 'tickets') {
+    const m = /^\[\[([^\]]*)\]\s*([^\]]+)\]\s*(.*)$/.exec(t); if (!m) return null;
+    const tag = m[1].trim(), dn = m[2].trim(), desc = oldStripEdit(m[3]), hit = oldFind(ix, dn);
+    if (!dn) return null;
+    ix.stat[hit ? 'linked' : 'none']++;
+    const link = hit && (hit.links || [])[0] || '', st = hit && hit.stage || '';
+    return makeSupport('tickets', { deal: hit ? hit.name : dn, number: link, stage: st, aw: st === WON ? 1 : 0 }, tag, desc);
+  }
+  const i = t.indexOf(': '); if (i < 1 || i > 80) return null;
+  const head = t.slice(0, i), rest0 = t.slice(i + 2).trim();
+  if (!oldContactHead(head)) return null;
+  if (sk === 'calls' || sk === 'whatsapp') return oldStripEdit(rest0) || null;
+  if (sk !== 'tasks') return null;
+  const tm = /^\[([^\]]+)\]\s*/.exec(rest0), tag = tm ? tm[1].trim() : '', rest = tm ? rest0.slice(tm[0].length) : rest0;
+  let deal = '', notes = '', hit = null, pos = -1;
+  for (let n = 0; n < 4 && !hit; n++) {
+    pos = rest.indexOf(',', pos + 1); if (pos < 1 || pos > 80) break;
+    const d1 = rest.slice(0, pos).trim(), h1 = oldFind(ix, d1);
+    if (h1) { hit = h1; deal = d1; notes = rest.slice(pos + 1).trim(); }
+  }
+  if (!hit) {
+    const sp = splitDealNotes(rest);
+    if (sp) { deal = sp[0]; notes = sp[1]; }
+    else { const h2 = oldFind(ix, rest); if (h2) { hit = h2; deal = rest.trim(); } else notes = rest.trim(); }
+  }
+  notes = oldStripEdit(notes);
+  const tagStage = normStage(tag), stage = (hit && hit.stage) || tagStage, keepTag = !!tag && !tagStage;   // a tag that is itself a stage name becomes the stage (same result on a second paste)
+  if (keepTag) notes = '[' + tag + ']' + (notes ? ' ' + notes : '');
+  if (!deal && !notes) return null;
+  ix.stat[hit ? 'linked' : 'none']++;
+  const e = { number: hit && (hit.links || [])[0] || '', deal: hit ? hit.name : deal, notes: notes, stage: stage, plan: '', billing: '', price: '' };
+  if (stage === WON) e.aw = 1;
+  return e;
+}
 function importReportText(text) {
   const SEC = { 'Tasks Completed': 'tasks', 'Support Calls': 'calls', 'Whatsapp Inquiries': 'whatsapp', 'Tickets Attended': 'tickets', 'Other': 'other' };
   const items = [], shifts = {};
-  let day = '', hk = '', sk = '', noDay = 0, sawHeader = false, noDayCounted = false;
+  let day = '', hk = '', sk = '', noDay = 0, sawHeader = false, noDayCounted = false, ix = null;
   const lines = String(text).replace(/\r/g, '').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -1684,11 +1739,14 @@ function importReportText(text) {
       if (!t || t === '—') continue;
       let d = day;
       if (!d) { d = selDay; if (!noDayCounted) { noDay++; noDayCounted = true; } }
-      items.push({ day: d, hk, sk, entry: sk === 'tasks' ? parseTaskLine(t) : t });
+      let en = sk === 'tasks' ? parseTaskLine(t) : t;
+      if (!/ \| (Stage|Plan|Price|Registers): /.test(t)) { if (!ix) ix = oldIndex(); let o = null; try { o = oldFmt(sk, t, ix); } catch (x) {} if (o != null) en = o; }
+      items.push({ day: d, hk, sk, entry: en });
     }
   }
   if (!sawHeader) { toast('That doesn’t look like a report from this page'); return; }
   if (!items.length) { toast('No entries found in that report'); return; }
+  window.__impStat = ix ? ix.stat : null;
   applyImport(items, shifts, 0, 0, noDay);
 }
 async function importAny(f) {

@@ -830,3 +830,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R154 – shared pool (invite only)
 - Deal names, HubSpot links and autofill phrases shared between invited accounts; `schema_pool.sql` must be run in Supabase. See FEATURES_V154_SHARED_POOL.md.
+
+## R155 – paste old Day End reports
+- Old-format reports (number first, [TAG], [[TYPE] DEAL] tickets) import with deal name, HubSpot link and latest stage matched by deal name. See FEATURES_V155_OLD_REPORT_IMPORT.md.
