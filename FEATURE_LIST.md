@@ -851,3 +851,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R161 – Audit: links, stages, Analytics, shared pool
 - Pool cap 3,000 -> 20,000 (live pool 3,089 names); Analytics funnel / Missing info skip imported Closed Won All deals; test r161. Open items for the owner listed in FEATURES_V161_AUDIT_LINKS_STAGES_POOL.md.
+
+## R162 – Duplicate finder fixed, merge works, obvious duplicates auto-merged
+- Tags ignored, no chained groups (largest 4, was 2,242), 133 ms (was 13.5 s), keeps the most recent deal, auto-merge of obvious duplicates with Undo, `hubDeals.mergeMany`. 44 merged on live data. See FEATURES_V162_DUPLICATE_FINDER.md.
