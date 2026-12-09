@@ -162,7 +162,18 @@
   var mode = '', shownN = 30;
   function proper(u) { try { return !!(window.hubLink && window.hubLink.id(String(u || '').trim())); } catch (e) { return false; } }
   // one entry per deal: { key, name, tasks, stage, hasLink }
+  // R168: scan() parsed every task and looked up its deal twice per tick (every 1.5 s while Tasks is open): 2-4 s of freezing with real data.
+  // The result is now reused for 8 s while the task list is unchanged, and dropped at once on any click / change / bust.
+  var SC = null, SCt = 0, SCraw = '';
+  function scanDirty() { SC = null; }
+  D.addEventListener('click', scanDirty, true); D.addEventListener('change', scanDirty, true);
+  try { if (window.hubCalls && window.hubCalls.bust && !window.hubCalls.__r168b) { var ob = window.hubCalls.bust; window.hubCalls.bust = function () { scanDirty(); return ob.apply(this, arguments); }; window.hubCalls.__r168b = 1; } } catch (e) {}
   function scan() {
+    var raw = ''; try { raw = localStorage.getItem('followTasks_v1') || ''; } catch (e) {}
+    var now = Date.now(); if (SC && raw === SCraw && now - SCt < 8000) return SC;
+    SC = scanNow(); SCraw = raw; SCt = now; return SC;
+  }
+  function scanNow() {
     var T = ((jg('followTasks_v1', {}) || {}).tasks || []).filter(function (t) { return t && !t.done; }), map = {}, HC = window.hubCalls, out = { stage: [], link: [] };
     T.forEach(function (t) {
       var d = null; try { d = HC && HC.dealForTask(t); } catch (e) {} if (!d || !d.key) return;

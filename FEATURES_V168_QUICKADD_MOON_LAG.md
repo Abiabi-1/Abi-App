@@ -14,6 +14,8 @@
 - Day End sky: 270 stars (65 more light up in the second half of the shift), drift + twinkle, faster the closer to the end (`--moon-lit`); a third of the stars stay still to keep it light. The floating moon sky drifts too.
 - Lag: `hubBus` (hub/script-104) now times every watcher; one that costs more than 6 ms is slowed (next run after 8x its cost, max 2 s) and gets the missed changes later. The Tasks timer no longer forces a page layout while Tasks is hidden. Found on the live app: the Dashboard change-arrows watcher (`hub/script-103`, `chips()`) recomputed all dashboard numbers on EVERY page change (about 135 ms each); it now computes them only when a tile still needs its arrow. Measured on the live app before the fix: the shared watcher frame cost ~1.5 s per section switch, and the Tasks timer showed 8 s of layout after the Deals board opened.
 
+- Tasks freeze (found on the live app with the browser's frame profiler): the Tasks timer in `hub/script-88-r100.js` ran `scan()` (parses every task and looks up each deal) twice every 1.5 s while Tasks is open: 1.8-3.9 s per run. The result is now reused for 8 s while the task list is unchanged and dropped on any click/change.
+
 ## Status
 Done and tested (own test `r168.test`, plus r167, r99, r98, r100, r126, r141, r152 pass; r141 check 10 changed on purpose, the moon is no longer hidden):
 - Quick Add side panel + tab + squeeze at 960 px with the menu open (Day End and Deals), menu folds to the rail and comes back, phone unchanged, 1500 px keeps the menu open.
