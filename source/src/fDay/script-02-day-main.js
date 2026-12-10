@@ -334,13 +334,14 @@ let lastAddedEntry = null;
 let editing = null;   // { hk, sk, i } while an entry is being edited
 
 // WhatsApp / Email marks on tasks: click cycles green -> red -> off. Tasks whose text says they were messaged / emailed start green.
+const MK_WA = '(?:whats\\s?app|whats\\s?ap|watsapp|whatsap|wh?ats\\s?up|w\\/?a|w\\.a\\.?|wapp|wtsp)', MK_VB = '(?:sending|sent|send|sends|messaged|messaging|message|texted|texting|text|dm\\s?\'?d|dmed|pinged|forwarded|shared|replied|reply|wrote|written|dropped)', MK_ML = '(?:e[-\\s]?mails?|mails?|gmail|outlook)';
 const MK_RX = {
-  wa: /\b(?:sending|sent|send|messaged|messaging|texted|texting)\b[^.;\n]{0,60}?\bwhats\s?app\b|\b(?:sending|sent|send)\b[^.;\n]{0,30}?\b(?:message|msg|text)\b|\bwhats\s?apped\b|\bwhats\s?app\s+(?:sent|done)\b/i,
-  em: /\be-?mailed\b|\b(?:sending|sent|send)\b[^.;\n]{0,40}?\be-?mail\b|\be-?mail\s+(?:sent|done)\b/i
+  wa: new RegExp('\\b' + MK_VB + '\\b[^;\\n]{0,60}?\\b' + MK_WA + '\\b|\\b' + MK_WA + '\\b[^;\\n]{0,40}?\\b(?:sent|done|delivered|message\\s+sent|msg\\s+sent|text\\s+sent|reply\\s+sent)\\b|\\b(?:sending|sent|send|sends)\\b[^.;\\n]{0,30}?\\b(?:message|msg|text)\\b|\\b(?:texted|messaged)\\b|\\bwhats\\s?app(?:ed|ing)\\b', 'i'),
+  em: new RegExp('\\be[-\\s]?mail(?:ed|ing)\\b|\\bmailed\\b|\\b' + MK_VB + '\\b[^;\\n]{0,60}?\\b' + MK_ML + '\\b|\\b' + MK_ML + '\\b[^;\\n]{0,30}?\\b(?:sent|done|delivered)\\b', 'i')
 };
 const MK_RED = {
-  wa: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending|message|messaging|text|texting|reach|contact)\b[^.;,\n]{0,60}?\bwhats\s?app\b|\b(?:unable|not able|can'?t|cannot|couldn'?t)\s+to\s+whats\s?app\b|\bnot on whats\s?app\b/i,
-  em: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending)\b[^.;,\n]{0,60}?\be-?mail\b|\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,15}?\be-?mail(?:ed|ing)?\b/i
+  wa: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending|message|messaging|text|texting|reach|contact|whats\s?app)\b[^.;,\n]{0,60}?\bwhats\s?app\b|\b(?:unable|not able|can'?t|cannot|couldn'?t)\s+to\s+whats\s?app\b|\b(?:not on|isn'?t on|is not on|not available on|not registered on|not using|no|without|doesn'?t have|does not have|don'?t have)\s+whats\s?app\b|\bwhats\s?app\s+(?:not\s+(?:available|working|reachable)|failed|unavailable)\b/i,
+  em: /\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,25}?\b(?:send|sending)\b[^.;,\n]{0,60}?\be[-\s]?mail\b|\b(?:unable|not able|can'?t|cannot|couldn'?t|could not|failed|fail)\b[^.;,\n]{0,15}?\be[-\s]?mail(?:ed|ing)?\b|\b(?:no|invalid|wrong|bounced)\s+e[-\s]?mail\b|\be[-\s]?mail\s+(?:bounced|failed|invalid|not\s+working|not\s+available)\b/i
 };
 function mkAuto(tx, k) { return MK_RED[k].test(tx) ? 'r' : MK_RX[k].test(tx) ? 'g' : ''; }
 const MK_LABEL = { wa: 'WhatsApp', em: 'Email' };
