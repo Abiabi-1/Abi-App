@@ -31,3 +31,11 @@ html body #navDrawer .nv-hi:hover{color:#fff}
 html body.r167-dock .hr-menu{display:none}
 html body.r167-dock #bar #r172Side{order:-1}
 html body.r167-dock.r167-rail #bar #navCur{min-width:88px;flex:0 0 auto}html body.r167-dock #bar #barRight{min-width:0;flex:0 1 auto}
+
+/* R173: quiet button: double arrows, icon only on hover, a small glow that brightens as the pointer comes near */
+#r172Side{--r173p:0;overflow:visible}
+#r172Side::before{content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--t2-rgb,254,89,104),calc(.16 + var(--r173p) * .5)),transparent 70%);filter:blur(5px);transition:opacity .25s}
+#r172Side svg{opacity:0;position:relative;transition:opacity .2s,filter .25s,transform .25s}
+#r172Side:hover svg,#r172Side:focus-visible svg{opacity:1}
+#r172Side:hover::before{opacity:1.6}
+#r172Side.r172-rail .r172-a{transform:scaleX(-1);transform-origin:12px 12px}

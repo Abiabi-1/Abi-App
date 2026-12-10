@@ -338,7 +338,7 @@
 (function () {
   'use strict';
   if (window.__hubR172) return; window.__hubR172 = true;
-  var D = document, ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/><path class="r172-a" d="M15.5 10l-2 2 2 2"/></svg>';
+  var D = document, ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="r172-a" d="M12.5 7l-5 5 5 5M18 7l-5 5 5 5"/></svg>';
   var tries = 0;
   function st() { try { return window.hubR167 ? window.hubR167.state() : null; } catch (e) { return null; } }
   function upd() {
@@ -353,6 +353,25 @@
     b.addEventListener('click', function (e) { e.preventDefault(); try { window.hubR167.toggle(); } catch (x) {} setTimeout(upd, 30); setTimeout(upd, 400); });
     bar.insertBefore(b, bar.firstChild); upd();
   }
+  // R173: the nearer the pointer, the brighter the little glow (0..1 in --r173p); invisible icon until hovered
+  var raf = 0, px = 0, py = 0;
+  function prox() {
+    raf = 0; var b = D.getElementById('r172Side'); if (!b || b.offsetParent === null) return;
+    var r = b.getBoundingClientRect(), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.sqrt(dx * dx + dy * dy), v = Math.max(0, Math.min(1, 1 - d / 160));
+    b.style.setProperty('--r173p', v.toFixed(2));
+  }
+  D.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(prox); }, { passive: true });
+  // R173: only the scroll bar of the area that is moving shows (the rest stay hidden even while another area scrolls)
+  function bindSb(d) {
+    if (!d || d.__r173sb) return; d.__r173sb = 1; var T = new WeakMap();
+    d.addEventListener('scroll', function (e) {
+      var t = e.target; if (!t) return; if (t.nodeType === 9) t = t.documentElement; if (!t.setAttribute) return;
+      if (!t.hasAttribute('data-r173s')) t.setAttribute('data-r173s', '1');
+      clearTimeout(T.get(t)); T.set(t, setTimeout(function () { t.removeAttribute('data-r173s'); }, 900));
+    }, true);
+  }
+  function bindAll() { bindSb(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { bindSb(f.contentDocument); } catch (e) {} }); } catch (e) {} }
+  bindAll(); setInterval(bindAll, 2500);
   mk(); window.addEventListener('load', function () { setTimeout(mk, 400); });
   window.addEventListener('resize', function () { setTimeout(upd, 60); });
   setInterval(function () { if (D.body && D.body.classList.contains('r167-dock') && !D.hidden) upd(); }, 1000);

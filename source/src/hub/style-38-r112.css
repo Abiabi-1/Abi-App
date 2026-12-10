@@ -12,3 +12,12 @@ html body .theme-toggle:hover,html body .theme-toggle:active,html body .theme-to
 html body .theme-toggle svg{transition:transform .22s ease,filter .22s ease}
 html body .theme-toggle:hover svg{transform:rotate(18deg) scale(1.08);filter:drop-shadow(0 0 5px rgba(var(--t2-rgb,254,89,104),.8))}
 html body .theme-toggle:active svg{transform:scale(.94)}
+
+/* R173: scroll bars: only the bar of the area that is scrolling shows (data-r173s is set on the moving element by hub/script-108) */
+html[data-r128s]:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e):not(#r173f):not(#r173g) *:not([data-r173s])::-webkit-scrollbar-thumb{background:transparent!important;box-shadow:none!important}
+
+/* R173: Day End top (date) box and Quick Add: borderless, no glow (the filigree stays) */
+html body .day-card:not(#r173a){border:0!important;box-shadow:none!important}
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(input,select,textarea,.qa-foot,.qa-sheet){border:0!important;box-shadow:none!important}
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(input,select,textarea):is(:hover,:focus,:focus-visible){box-shadow:none!important}
+html body #qaPanel:not(#r173a) .qa-foot{border-top:0!important}
