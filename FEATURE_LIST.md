@@ -935,3 +935,6 @@ See FEATURES_V187_PEER_TEMPLATE_IMPORT.md. Template parsed into hours/sections, 
 
 ## R188 - Shared pool for added accounts
 See FEATURES_V188_POOL_FOR_ALL_USERS.md. Test r188.
+
+## R189 - New sign-ups start with the owner settings
+See FEATURES_V189_DEFAULT_SETTINGS.md. Test r189.
