@@ -22,19 +22,20 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   const r2 = await p.evaluate(async () => {
     const d = document.getElementById('fDay').contentDocument, f = d.getElementById('qaForm'), nt = f.querySelector('[data-f="notes"]');
     const set = async v => { nt.value = v; nt.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); };
-    const st = ch => (f.querySelector('.cx-tk[data-ch="' + ch + '"]') || {}).getAttribute && f.querySelector('.cx-tk[data-ch="' + ch + '"]').getAttribute('data-s');
-    const o = {}; await set('sent whatsapp to client'); o.wa1 = st('wa'); o.em1 = st('em');
-    await set('sending them an email'); o.wa2 = st('wa'); o.em2 = st('em');
-    await set('sent a message'); o.wa3 = st('wa');
-    await set(''); o.cleared = st('wa') + '|' + st('em');
-    await set('sent whatsapp'); f.querySelector('.cx-tk[data-ch="wa"]').click(); await new Promise(r => setTimeout(r, 200)); o.manual = st('wa'); await set('sent whatsapp now'); o.manualKept = st('wa');
+    const st = ch => f.querySelector('.cx-tk[data-ch="' + ch + '"]').getAttribute('data-s'), ic = ch => f.querySelector('.cx-pr[data-ch="' + ch + '"] .cx-pi').getAttribute('data-m') || '';
+    const o = {}; await set('sent whatsapp to client'); o.wa1 = ic('wa'); o.em1 = ic('em'); o.tk1 = st('wa') + st('em');
+    await set('sending them an email'); o.wa2 = ic('wa'); o.em2 = ic('em'); o.tk2 = st('wa') + st('em');
+    await set('sent a message'); o.wa3 = ic('wa');
+    await set(''); o.cleared = ic('wa') + '|' + ic('em');
+    await set('sent whatsapp'); f.querySelector('.cx-tk[data-ch="wa"]').click(); await new Promise(r => setTimeout(r, 200)); o.manual = st('wa'); o.manualIcon = ic('wa');
     const aw = f.querySelector('.aw-btn'); o.awText = aw && aw.textContent.trim(); return o;
   });
-  ck('WhatsApp tick switches on from "sent whatsapp"', r2.wa1 === 'y' && r2.em1 !== 'y', r2);
-  ck('Email tick switches on from "sending them an email", WhatsApp goes back off', r2.em2 === 'y' && r2.wa2 !== 'y', r2);
-  ck('"sent a message" switches WhatsApp on', r2.wa3 === 'y', r2);
-  ck('clearing the note switches the auto ticks off', r2.cleared === '|', r2);
-  ck('a tick changed by hand is left alone', r2.manual !== 'y' && r2.manualKept !== 'y', r2);
+  ck('WhatsApp icon lights from "sent whatsapp", Email does not', r2.wa1 === 'g' && r2.em1 === '', r2);
+  ck('Email icon lights from "sending them an email", WhatsApp goes off', r2.em2 === 'g' && r2.wa2 === '', r2);
+  ck('"sent a message" lights WhatsApp', r2.wa3 === 'g', r2);
+  ck('clearing the note switches the icons off', r2.cleared === '|', r2);
+  ck('ticks stay empty by themselves (R176)', r2.tk1 === '' && r2.tk2 === '', r2);
+  ck('a tick can be set by hand', r2.manual === 'y', r2);
   ck('"Already in Closed Won All" is written on the button', r2.awText === 'Already in Closed Won All', r2);
   const r3 = await p.evaluate(async () => {
     const hd = window.hubDeals; hd.create({ name: 'Zeta Test Deal', stage: 'Closed Won All', link: 'https://app-na2.hubspot.com/contacts/1/record/0-3/9876543210' });

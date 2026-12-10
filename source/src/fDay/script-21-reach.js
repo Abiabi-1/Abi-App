@@ -116,16 +116,7 @@
   function autoMk(form) {
     var nt = form.querySelector('[data-f="notes"]'); if (!nt || typeof mkAuto !== 'function') return; var tx = nt.value || '';
     form.querySelectorAll('.cx-pr').forEach(function (pr) { var pi = pr.querySelector('.cx-pi'), m = pi ? mkAuto(tx, pr.getAttribute('data-ch')) : ''; if (pi && (pi.getAttribute('data-m') || '') !== m) pi.setAttribute('data-m', m); });
-    // Round 175: the tick button under WhatsApp / Email switches itself on (or to the cross) from what is written, before the entry is added; a tap by hand always wins
-    var h = form.querySelector('[data-f="rcp"]'); if (!h) return; var A = form.__cxAuto = form.__cxAuto || {}, M = form.__cxMan = form.__cxMan || {}, set = String(h.value || '').split(',').filter(Boolean), chg = false;
-    if (!tx) form.__cxMan = M = {};
-    ['wa', 'em'].forEach(function (ch) {
-      if (M[ch]) return; var m = mkAuto(tx, ch), want = m === 'g' ? ch : m === 'r' ? 'n' + ch : '', have = A[ch] || '';
-      if (want === have) return;
-      if (have) { var i = set.indexOf(have); if (i >= 0) set.splice(i, 1); chg = true; A[ch] = ''; }
-      if (want && set.indexOf(ch) < 0 && set.indexOf('n' + ch) < 0) { set.push(want); A[ch] = want; chg = true; }
-    });
-    if (chg) { h.value = set.join(','); syncRow(form); }
+    // Round 176: only the WhatsApp / Email icons switch themselves on from the note; the confirmation ticks are set by hand only
   }
   document.addEventListener('input', function (e) { var f = e.target && e.target.closest && formOf(e.target); if (f) autoMk(f); }, true);
   window.__r134Tk = function (form, key, entry) {
@@ -141,7 +132,7 @@
     nt.dispatchEvent(new Event('input', { bubbles: true }));
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.cx-c,.cx-tk,.cx-pi'); if (!b) return; e.preventDefault(); var form = formOf(b); if (!form) return;
+    var b = e.target.closest && e.target.closest('.cx-c,.cx-tk,.cx-pi'); if (!b) return; e.preventDefault(); if (b.classList.contains('cx-pi')) return; var form = formOf(b); if (!form) return;
     var h = form.querySelector('[data-f="rcp"]'), nt = form.querySelector('[data-f="notes"]'); if (!h) return; var isT = !b.classList.contains('cx-c'), ch = isT ? ((b.closest('.cx-pr') || b).getAttribute('data-ch')) : '';
     var set = String(h.value || '').split(',').filter(Boolean), k, was;
     if (isT) { (form.__cxMan = form.__cxMan || {})[ch] = 1; var cur = set.indexOf(ch) >= 0 ? 'y' : set.indexOf('n' + ch) >= 0 ? 'n' : ''; k = cur === '' ? ch : cur === 'y' ? 'n' + ch : ''; was = false; }
