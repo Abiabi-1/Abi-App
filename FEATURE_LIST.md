@@ -965,3 +965,6 @@ Risky R194 rules removed, safe-area var in all phone sections, 5-tap error log o
 
 ## R198 - No double pickers on iPhone
 App picker no longer focuses date/time/month boxes on phone, focus() is a no-op for them in phone mode, native boxes untouchable (pointer-events none), tap found by position. Test r198.test. See FEATURES_V198_NO_DOUBLE_PICKERS.md.
+
+## R199 - phone moon, stars, palettes, Log layout
+See FEATURES_V199_PHONE_MOON_STARS_PALETTE.md. Idle-load reduction only partly done.

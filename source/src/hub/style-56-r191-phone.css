@@ -88,5 +88,17 @@
   html.r191w #dock49{display:none!important}
   html.r191w:not(#a1):not(#a2) body:not(#a3):not(#a4) #frames{bottom:0!important}
 }
+
+/* Round 199: full glowing orb (desktop size and drawing) with the time left, label and clock state inside it; one-canvas star sky */
+@media (max-width:820px){
+  html.r191 #r191Sky canvas{position:absolute;top:0;left:0;display:block}
+  html.r191 #r191Moon{overflow:visible}
+  html.r191 #r191Moon .r191-left{bottom:auto!important;top:calc(var(--r191-safe,0px) + 52px)!important;z-index:2}
+  html.r191 #r191Moon .r191-left b{font-size:1.35rem!important}
+  html.r191 #r191Moon .r191-left small{font-size:.58rem!important;margin-top:2px}
+  html.r191 #r191Moon .r191-pill{bottom:auto!important;top:calc(var(--r191-safe,0px) + 100px)!important;font-size:.68rem!important}
+  html.r191 #r191Moon::after{left:calc(50% - 74px)!important;right:auto!important;width:148px;top:calc(var(--r191-safe,0px) + 6px)!important;bottom:auto!important;height:148px;border-radius:50%}
+}
+
 @media (min-width:821px){#r191Sky,#r191Moon,#r191Menu,#r191Search,#r191Clk{display:none!important}}
 @media (prefers-reduced-motion:reduce){#r191Sky i{animation:none;opacity:.5}.r191-sheet{transition:none}}

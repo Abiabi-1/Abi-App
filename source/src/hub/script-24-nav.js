@@ -36,12 +36,17 @@
     }
     if (cfg.order.length) {   // custom flat order chosen in Customize sections
       var seq = cfg.order.filter(function (k) { return k === 'hr' || by[k]; }); Object.keys(by).forEach(function (k) { if (seq.indexOf(k) < 0) seq.push(k); });
-      return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + seq.filter(function (k) { return !hid(k); }).map(function (k) { return k === 'hr' ? hrRow() : item(by[k], cur); }).join('') + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
+      return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + seq.filter(function (k) { return !hid(k); }).map(function (k) { return k === 'hr' ? hrRow() : item(by[k], cur); }).join('') + '</div>' + palRow() + '<div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
     }
     GROUPS.forEach(function (g) { var l = g[1].filter(function (k) { return by[k] && !hid(k); }); if (!l.length) return; l.forEach(function (k) { used[k] = 1; }); out += '<div class="nv-g">' + esc(g[0]) + '</div>' + l.map(row).join(''); });
     if (!hid('hr')) out += '<div class="nv-g">People</div>' + hrRow();
     var rest = Object.keys(by).filter(function (k) { return !used[k] && !hid(k); }); if (rest.length) out += '<div class="nv-g">More</div>' + rest.map(function (k) { return item(by[k], cur); }).join('');
-    return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + out + '</div><div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
+    return '<div class="nv-h"><b>Menu</b>' + syBtn() + '<button type="button" class="nv-x" data-nv="close" aria-label="Close menu">✕</button></div><div class="nv-b">' + out + '</div>' + palRow() + '<div class="nv-f"><button type="button" data-nv="settings">⚙ Settings</button><button type="button" data-nv="tools">Tools</button><button type="button" class="nv-cl" data-nv="collapse" aria-label="Collapse or expand the menu">«</button></div>';
+  }
+  // R199: colour palettes in the side menu (same switch as Settings > Look)
+  function palRow() {
+    try { var P = window.hubPalette; if (!P) return ''; var cur = P.current();
+      return '<div class="nv-pal"><div class="nv-g">Colour</div><div class="nv-pg">' + P.list().map(function (p) { var T = P.tokens(p.id); return '<button type="button" class="nv-ps' + (p.id === cur ? ' cur' : '') + '" data-nvp="' + esc(p.id) + '" aria-label="' + esc(p.name) + '" title="' + esc(p.name) + '" style="background:radial-gradient(circle at 35% 30%,rgb(' + T[2].join(',') + '),rgb(' + T[1].join(',') + ') 55%,rgb(' + T[3].join(',') + '))"></button>'; }).join('') + '</div></div>'; } catch (e) { return ''; }
   }
   function syBtn() { var cp = $('cloudPill'); if (!cp) return ''; var t = (cp.textContent || '').replace(/\s+/g, ' ').trim() || 'Sync'; return '<button type="button" class="nv-sy" data-nv="sync">☁ ' + esc(t.slice(0, 22)) + '</button>'; }
   var dr, bk, btn, lab;
@@ -55,6 +60,7 @@
     bk = document.createElement('div'); bk.id = 'navBk'; dr = document.createElement('nav'); dr.id = 'navDrawer'; dr.setAttribute('aria-label', 'Sections'); document.body.appendChild(bk); document.body.appendChild(dr);
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (dr.classList.contains('open')) close(); else open(); }); bk.addEventListener('click', close);
     dr.addEventListener('click', function (e) {
+      var pb = e.target.closest('[data-nvp]'); if (pb) { try { window.hubPalette.apply(pb.getAttribute('data-nvp')); } catch (x) {} dr.innerHTML = html(); try { window.hubR191 && window.hubR191.redraw(); } catch (x) {} return; }
       var tg = e.target.closest('[data-nvt]'); if (tg) { var pp = tg.closest('.nv-p'); var o = !pp.classList.contains('open'); pp.classList.toggle('open', o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); setExp(o); return; }
       var b = e.target.closest('[data-nv]'); if (!b) return; var k = b.getAttribute('data-nv');
       if (k === 'close') return close();

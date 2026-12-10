@@ -14,3 +14,10 @@
   html.r191w:not(.r191) :is(.an-chips,.rp-chips,.cm-filt,.tk-chips,.hl-sub,.seg)::-webkit-scrollbar{display:none}
 }
 @media (min-width:821px){#r191Sec{display:none!important}}
+
+/* Round 199: colour swatches in the side menu */
+#navDrawer .nv-pal{padding:6px 14px 8px}
+#navDrawer .nv-pal .nv-g{padding-left:0}
+#navDrawer .nv-pg{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px 4px}
+#navDrawer .nv-ps{width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:50%;border:0!important;cursor:pointer;box-shadow:0 0 0 1.5px rgba(255,255,255,.12)!important;transition:transform .15s,box-shadow .15s}
+#navDrawer .nv-ps.cur{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 12px rgba(var(--accent-rgb),.8)!important;transform:scale(1.08)}

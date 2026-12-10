@@ -13,16 +13,38 @@
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
   function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
   var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null, secT = null, secN = '';
-  // ---------- sky: ~48 stars, opacity-only animation (cheap) ----------
-  function buildSky() {
-    if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true');
-    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, h = '';
-    for (var i = 0; i < 120; i++) {
-      var big = rnd() < 0.14, s = big ? 2.4 + rnd() * 1.4 : 1 + rnd() * 1.3, acc = rnd() < 0.42;
-      h += '<i class="' + (big ? 'b ' : '') + (acc ? 'a' : '') + '" style="left:' + (rnd() * 100).toFixed(2) + '%;top:' + (rnd() * 100).toFixed(2) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;animation-duration:' + (3 + rnd() * 6).toFixed(1) + 's;animation-delay:-' + (rnd() * 8).toFixed(1) + 's"></i>';
-    }
-    sky.innerHTML = h; D.body.insertBefore(sky, D.body.firstChild);
+  // ---------- sky: one canvas (one layer), ~260 stars with their own twinkle, tint and size; more of them the fuller the moon is ----------
+  var SK = [], skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
+  function sprite(tint) {
+    if (SPR[tint]) return SPR[tint]; var c = D.createElement('canvas'); c.width = c.height = 48; var x = c.getContext('2d'), col = tint === 0 ? '255,250,246' : tint === 1 ? '255,226,190' : (getComputedStyle(H).getPropertyValue('--accent-rgb') || '236,52,64').trim() || '236,52,64';
+    var g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(' + col + ',0.95)'); g.addColorStop(0.35, 'rgba(' + col + ',0.28)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return (SPR[tint] = c);
   }
+  function buildSky() {
+    if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true'); skyCv = el('canvas'); sky.appendChild(skyCv); skyX = skyCv.getContext('2d');
+    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 260;
+    for (var i = 0; i < N; i++) {
+      var q = rnd(), size = q < 0.68 ? 0.5 + rnd() * 0.5 : q < 0.93 ? 1 + rnd() * 0.7 : 1.9 + rnd() * 0.9, tr = rnd(), tint = tr < 0.62 ? 0 : tr < 0.82 ? 1 : 2;
+      SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.3 + rnd() * 0.55, f1: 0.5 + rnd() * 1.6, f2: 2 + rnd() * 3, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
+    }
+    D.body.insertBefore(sky, D.body.firstChild);
+  }
+  function skyFrame(now) {
+    skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
+    var calm = still(); if (!calm && now - skyLast < 62) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
+    var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; }
+    var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < SK.length; i++) {
+      var s = SK[i], target = s.t <= lit ? 1 : 0; s.vis += (target - s.vis) * 0.04; if (s.vis < 0.02) continue;
+      var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * sp * tt + s.p2));
+      var fl = Math.floor(tt * 2) * 7 + i * 13; if (((fl * 2654435761) >>> 0) % 997 < 7) a *= 0.15;   // the odd quick flicker
+      if (calm) a = s.base * 0.7; if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; if (a < 0.02) continue;
+      var d = s.r * (s.big ? 2.6 : 3.8) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
+      if (s.big && a > 0.35) { x.globalAlpha = a * 0.32; var L = d * 1.6; x.fillStyle = '#fff'; x.fillRect(px - L, py - 0.4, 2 * L, 0.8); x.fillRect(px - 0.4, py - L, 0.8, 2 * L); }
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (!calm) skyRaf = requestAnimationFrame(skyFrame);
+  }
+  function skyGo() { if (!skyRaf && sky) skyRaf = requestAnimationFrame(skyFrame); }
+  D.addEventListener('visibilitychange', function () { if (!D.hidden) skyGo(); });
   // ---------- moon (same artwork + lighting rule as the desktop Day End moon, cut off by the top edge) ----------
   var img = null, imgSrc = '', imgOk = false, lastF = -1, lastPal = '', lastW = 0;
   function pcol(i, j, m, fb) { var P = window.__palRGB; if (!P) return fb; var a = P[i], b = P[j]; return [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * m); }).join(','); }
@@ -31,22 +53,27 @@
     if (img && imgSrc === want) { if (imgOk) cb(img); else img.__q.push(cb); return; }
     var im = img = new Image(); imgSrc = want; imgOk = false; im.__q = [cb]; im.onload = function () { if (img !== im) return; imgOk = true; im.__q.splice(0).forEach(function (f) { f(im); }); }; im.src = want;
   }
-  function geo() { var W = H.clientWidth || 390, R = Math.round(W * 0.74), top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; return { W: W, R: R, hm: HM + top }; }
+  var MR = 64, MCY = 80;   // orb radius and centre (below the status bar): desktop size
+  function geo() { var W = H.clientWidth || 390, top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; return { W: W, R: MR, cy: top + MCY, hm: HM + top }; }
   function draw(f) {
-    if (!cv) return; var g = geo(), dpr = Math.min(2.5, window.devicePixelRatio || 1), ch = g.hm;
+    if (!cv) return; var g = geo(), dpr = Math.min(2.5, window.devicePixelRatio || 1), ch = g.hm + 60;
     cv.style.width = g.W + 'px'; cv.style.height = ch + 'px'; var w = Math.round(g.W * dpr), h = Math.round(ch * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     loadImg(function (im) {
-      var x = cv.getContext('2d'), R = g.R * dpr, cx = w / 2, cy = g.hm * dpr - R; f = Math.max(0, Math.min(1, f)); var sh = Math.pow(f, 1.4);
-      x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
-      var cH = pcol(3, 1, 0.45, '176,16,36'), cB = pcol(1, 2, 0.38, '236,52,64'), out = 54 * dpr, gh = x.createRadialGradient(cx, cy, R * 0.98, cx, cy, R + out), gb = x.createRadialGradient(cx, cy, R * 0.98, cx, cy, R + out);
-      for (var k = 0; k <= 12; k++) { var t = k / 12, e = Math.pow(1 - t, 2); gh.addColorStop(t, 'rgba(' + cH + ',' + ((0.06 + 0.26 * sh) * e).toFixed(4) + ')'); gb.addColorStop(t, 'rgba(' + cB + ',' + ((0.1 + 0.4 * sh) * Math.exp(-4 * t * t) * e).toFixed(4) + ')'); }
-      x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); x.fillStyle = gh; x.fillRect(0, 0, w, h); x.fillStyle = gb; x.fillRect(0, 0, w, h); x.restore(); x.globalCompositeOperation = 'source-over';
-      x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); x.drawImage(im, cx - R, cy - R, 2 * R, 2 * R);
-      var lb = x.createRadialGradient(cx - R * 0.12, cy - R * 0.1, R * 0.35, cx, cy, R * 1.02); lb.addColorStop(0, 'rgba(0,0,0,0)'); lb.addColorStop(0.72, 'rgba(10,0,2,0.18)'); lb.addColorStop(1, 'rgba(8,0,2,0.78)'); x.fillStyle = lb; x.fillRect(0, 0, w, h);
-      if (f < 0.995) { var a0 = R * Math.abs(1 - 2 * f), N = 7, fe = R * 0.07; for (var i = 0; i < N; i++) { var a = Math.max(0.01, a0 + (i - (N - 1) / 2) * fe / (N / 2)); x.beginPath(); x.moveTo(cx, cy - R); x.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2, true); x.ellipse(cx, cy, a, R, 0, Math.PI / 2, -Math.PI / 2, f >= 0.5 ? false : true); x.closePath(); x.fillStyle = 'rgba(2,0,1,' + (0.93 / N * 1.9) + ')'; x.fill(); } }
+      var x = cv.getContext('2d'), r = g.R * dpr, cx = w / 2, cy = g.cy * dpr, Ro = r / 0.62; f = Math.max(0, Math.min(1, f)); var sh = Math.pow(f, 1.4), over = f >= 0.9999 && lastOver;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+      // same soft, ringless corona as the desktop moon: wide haze + tight bloom, both grow with the phase, exactly zero at the outer edge
+      var cH = pcol(3, 1, 0.45, '176,16,36'), cB = pcol(1, 2, 0.38, '236,52,64'), gh = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, Ro), gb = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, Ro), ex = over ? 0.06 : 0;
+      for (var k = 0; k <= 16; k++) { var t = k / 16, d = (r * 0.8 + t * (Ro - r * 0.8) - r) / r, u = Math.max(0, d), edge = Math.pow(1 - t, 2);
+        gh.addColorStop(t, 'rgba(' + cH + ',' + ((0.05 + 0.24 * sh + ex) * Math.exp(-0.4 * u * u) * edge).toFixed(4) + ')');
+        gb.addColorStop(t, 'rgba(' + cB + ',' + ((0.09 + 0.34 * sh + ex) * Math.exp(-4 * u * u) * edge).toFixed(4) + ')'); }
+      x.fillStyle = gh; x.fillRect(0, 0, w, h); x.fillStyle = gb; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip(); x.drawImage(im, cx - r, cy - r, 2 * r, 2 * r);
+      var lb = x.createRadialGradient(cx - r * 0.12, cy - r * 0.1, r * 0.35, cx, cy, r * 1.02); lb.addColorStop(0, 'rgba(0,0,0,0)'); lb.addColorStop(0.72, 'rgba(10,0,2,0.18)'); lb.addColorStop(1, 'rgba(8,0,2,0.78)'); x.fillStyle = lb; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      if (f < 0.995) { var a0 = r * Math.abs(1 - 2 * f), N = 7, fe = r * 0.07; for (var i = 0; i < N; i++) { var a = Math.max(0.01, a0 + (i - (N - 1) / 2) * fe / (N / 2)); x.beginPath(); x.moveTo(cx, cy - r); x.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, true); x.ellipse(cx, cy, a, r, 0, Math.PI / 2, -Math.PI / 2, f >= 0.5 ? false : true); x.closePath(); x.fillStyle = 'rgba(2,0,1,' + (0.93 / N * 1.9) + ')'; x.fill(); } }
       x.restore();
     });
   }
+  var lastOver = false;
   // how full the moon is: today's shift in Day End (start → end), like the desktop moon
   function shift() {
     try { var fw = $('fDay').contentWindow, s = fw.eval('[state.shiftStart,state.shiftEnd,state.date,todayKey()]'); return s; } catch (e) { return null; }
@@ -55,14 +82,14 @@
   function phase() {
     if (typeof window.__r191Phase === 'number') return window.__r191Phase;   // (test / preview: force a phase)
     var s = shift(), a = s ? mins(s[0]) : 540, b = s ? mins(s[1]) : 1020; if (b <= a) b = a + 60;
-    var n = new Date(), m = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; if (m < a) return 0; if (m >= b) return 1; return (m - a) / (b - a);
+    var n = new Date(), m = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; lastOver = m >= b; if (m < a) return 0; if (m >= b) return 1; return (m - a) / (b - a);
   }
   var lastT = 0, lastURL = '';
   function redraw(force) {
     var pal = getComputedStyle(H).getPropertyValue('--accent-rgb'), url = window.__moonURL || '', w = H.clientWidth, now = Date.now(), pc = pal !== lastPal || url !== lastURL || w !== lastW;
     if (!force && !pc && now - lastT < 15000) return;   // palette / width change = at once, the shift phase = every 15 s
     var f = phase(); if (!force && !pc && Math.abs(f - lastF) < 0.003) { lastT = now; return; }
-    lastF = f; lastPal = pal; lastURL = url; lastW = w; lastT = now; draw(f); H.style.setProperty('--r191p', f.toFixed(3));
+    if (pc) SPR = {}; lastF = f; skyLit = f; lastPal = pal; lastURL = url; lastW = w; lastT = now; draw(f); H.style.setProperty('--r191p', f.toFixed(3));
   }
   // ---------- clock pill ----------
   var lastTxt = '', lastSt = '';
@@ -143,12 +170,12 @@
   // ---------- twinkle burst after an Add (stars + moon pulse), ~2.4 s ----------
   var bT = 0;
   function burst() {
-    if (!on() || still()) return; H.classList.add('r191-burst'); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
+    if (!on() || still()) return; H.classList.add('r191-burst'); burstUntil = Date.now() + 2400; skyGo(); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
   }
   // ---------- state ----------
   function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
   function mark() {
-    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); secTick(); H.classList.toggle('r191', a); if (w && !a) { try { var q = D.createElement('div'); q.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(q); H.style.setProperty('--r191-safe', q.getBoundingClientRect().height + 'px'); q.remove(); } catch (e) {} } if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
+    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); secTick(); H.classList.toggle('r191', a); if (a) skyGo(); if (w && !a) { try { var q = D.createElement('div'); q.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(q); H.style.setProperty('--r191-safe', q.getBoundingClientRect().height + 'px'); q.remove(); } catch (e) {} } if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
     try { var f = $('fDay'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.classList.toggle('r191d', a); } catch (e) {}
   }
   window.addEventListener('resize', function () { clearTimeout(mark.t); mark.t = setTimeout(mark, 120); });
