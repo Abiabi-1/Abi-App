@@ -878,3 +878,6 @@ See FEATURES_V169_PALETTES_POOL_ADMIN.md. All 8 palettes checked (PC + phone); D
 
 ## R170 - pool sync pop-up after paste import
 See FEATURES_V170_POOL_SYNC_POPUP.md. Test r170.test.
+
+## R170b - owner set-up as default for new sign-ups
+See FEATURES_V170B_DEFAULTS.md. Test r170b.test.

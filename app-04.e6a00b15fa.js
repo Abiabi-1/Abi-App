@@ -4122,7 +4122,7 @@ function installScrollNav(win, doc, getScroller) {
   var SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['f', 'Full width']], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], TIMEG = { day: 1, week: 1, month: 1, year: 1, weekday: 1 };
   var PAL = ['#4b7bec', '#3aa66b', '#e5484d', '#d9a21b', '#8a63d2', '#2fb5a8', '#f08c3a', '#d6579b'];
   var edit = false, S = load();
-  function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} d = d && typeof d === 'object' ? d : {}; d.v = 1; d.widgets = d.widgets || []; d.hidden = d.hidden || []; d.period = d.period || 'all'; return d; }
+  function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} var fresh = !d; d = d && typeof d === 'object' ? d : {}; d.v = 1; d.widgets = d.widgets || []; d.hidden = d.hidden || (fresh ? ['Churn'] : []);   d.period = d.period || 'all'; return d; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function pad(n) { return String(n).padStart(2, '0'); }
   function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -5165,7 +5165,7 @@ function installScrollNav(win, doc, getScroller) {
   }
   // ---------- section order: hold and drag a tab, or use Customize ----------
   var OKEY = 'hub_order_v1';
-  function loadOrder() { try { var o = JSON.parse(localStorage.getItem(OKEY)); if (o && Array.isArray(o.order)) return { order: o.order, hidden: Array.isArray(o.hidden) ? o.hidden : [] }; } catch (e) {} return { order: [], hidden: [] }; }
+  function loadOrder() { try { var o = JSON.parse(localStorage.getItem(OKEY)); if (o && Array.isArray(o.order)) return { order: o.order, hidden: Array.isArray(o.hidden) ? o.hidden : [] }; } catch (e) {} return { order: ['deals', 'lost', 'tickets', 'dashboard', 'day', 'dealboard', 'tasks', 'analytics'], hidden: [] }; }   // R170: new accounts start with the owner's tab order
   function saveOrder(o) { try { localStorage.setItem(OKEY, JSON.stringify({ v: 1, order: o.order, hidden: o.hidden })); } catch (e) {} }
   function tabs() { return Array.prototype.slice.call(document.querySelectorAll('#tabScroll .tab')); }
   function tabName(t) { return (t.textContent || '').replace(/\s*\d+\s*$/, '').trim(); }
@@ -11864,8 +11864,9 @@ function cpIco(l) {
     ['calltile', 'Call outcome tile on deals', 'The small “Log call outcome” tile on deal cards, rows and the deal page. Off: it is gone everywhere (use Settings → Quick Add → Call outcome to hide the row in Quick Add too).']
   ];
   var FCSS = { msgtick: '.entry-tk{display:none!important}', hint: '.hc-hint{display:none!important}', copychips: '.cp-chip{display:none!important}', calltile: '.hc-tile{display:none!important}' };
-  function featOn(k) { return jget(FK, {})[k] !== false; }
-  function featSet(k, on) { var o = jget(FK, {}); if (on) delete o[k]; else o[k] = false; jset(FK, o); poke(FK); styles(); }
+  var FDEF = { calltile: false };   // R170: the Call outcome tile on deals is off by default
+  function featOn(k) { var v = jget(FK, {})[k]; return v === undefined ? FDEF[k] !== false : v !== false; }
+  function featSet(k, on) { var o = jget(FK, {}); if (on && FDEF[k] === false) o[k] = true; else if (on) delete o[k]; else o[k] = false; jset(FK, o); poke(FK); styles(); }
   window.hubFeat = { on: featOn, set: featSet, list: FEATS };
 
   // ================= Quick Add configuration =================
@@ -11873,16 +11874,17 @@ function cpIco(l) {
   var OUT_DEF = ['Answered', 'No answer', 'Busy', 'Voicemail', 'Call back', 'Wrong number'];
   var CON_DEF = [['wa', 'WhatsApped'], ['nwa', 'No WhatsApp'], ['twa', 'WhatsApp today'], ['em', 'Emailed'], ['nem', 'No email'], ['tem', 'Email today']];
   var ROWS = [['recent', 'Recent', 'Your latest deals (tap to fill the boxes)'], ['notes', 'Quick notes', 'No answer, Left message … (go into Notes)'], ['tpl', 'Templates', 'Entry templates: note + stage presets (Demo booked, Paid …). Not your WhatsApp / email message templates.'], ['outcome', 'Call outcome', 'Logs how a call went'], ['contact', 'Contact', 'WhatsApp / Email buttons that feed the automatic message tasks']];
+  var QDEF = { rows: { recent: false, notes: true, tpl: false, outcome: false, contact: false } };   // R170
   function qaGet() {
     var s = jget(QK, {}) || {}, rows = {}, outs = [], cons = [], i;
-    ROWS.forEach(function (r) { rows[r[0]] = r[0] === 'tpl' ? !!(s.rows && s.rows.tpl === true) : !(s.rows && s.rows[r[0]] === false); });
+    ROWS.forEach(function (r) { var sv = s.rows && s.rows[r[0]]; rows[r[0]] = typeof sv === 'boolean' ? sv : QDEF.rows[r[0]]; });   // R170: defaults = the owner's own set-up (Recent, Call outcome, Contact off)
     var so = Array.isArray(s.outcomes) ? s.outcomes : [];
-    so.forEach(function (o) { if (o && OUT_DEF.indexOf(o.v) >= 0 && !outs.some(function (x) { return x.v === o.v; })) outs.push({ v: o.v, l: String(o.l || o.v).slice(0, 24), on: o.on !== false }); });
-    OUT_DEF.forEach(function (v) { if (!outs.some(function (x) { return x.v === v; })) outs.push({ v: v, l: v, on: true }); });
+    so.forEach(function (o) { if (o && OUT_DEF.indexOf(o.v) >= 0 && !outs.some(function (x) { return x.v === o.v; })) outs.push({ v: o.v, l: String(o.l || o.v).slice(0, 24), on: o.on === true }); });
+    OUT_DEF.forEach(function (v) { if (!outs.some(function (x) { return x.v === v; })) outs.push({ v: v, l: v, on: false }); });
     var sc = Array.isArray(s.contacts) ? s.contacts : [];
     sc.forEach(function (o) { if (o && CON_DEF.some(function (d) { return d[0] === o.k; }) && !cons.some(function (x) { return x.k === o.k; })) cons.push({ k: o.k, l: String(o.l || '').slice(0, 24) || labelOfCon(o.k), on: o.on !== false }); });
     CON_DEF.forEach(function (d) { if (!cons.some(function (x) { return x.k === d[0]; })) cons.push({ k: d[0], l: d[1], on: true }); });
-    return { rows: rows, outcomes: outs, contacts: cons, compact: s.compact === true, cstyle: ['icons', 'text', 'both'].indexOf(s.cstyle) >= 0 ? s.cstyle : 'icons', labels: s.labels !== false, maxOut: Math.max(0, Math.min(6, parseInt(s.maxOut, 10) || 0)), sugg: ['chips', 'list', 'off'].indexOf(s.sugg) >= 0 ? s.sugg : 'chips', last: ['rows', 'under', 'float'].indexOf(s.last) >= 0 ? s.last : 'rows', typing: ['near', 'dock'].indexOf(s.typing) >= 0 ? s.typing : 'near' };
+    return { rows: rows, outcomes: outs, contacts: cons, compact: s.compact !== false, cstyle: ['icons', 'text', 'both'].indexOf(s.cstyle) >= 0 ? s.cstyle : 'icons', labels: s.labels !== false, maxOut: Math.max(0, Math.min(6, s.maxOut == null ? 2 : (parseInt(s.maxOut, 10) || 0))), sugg: ['chips', 'list', 'off'].indexOf(s.sugg) >= 0 ? s.sugg : 'chips', last: ['rows', 'under', 'float'].indexOf(s.last) >= 0 ? s.last : 'rows', typing: ['near', 'dock'].indexOf(s.typing) >= 0 ? s.typing : 'near' };
   }
   function labelOfCon(k) { for (var i = 0; i < CON_DEF.length; i++) if (CON_DEF[i][0] === k) return CON_DEF[i][1]; return k; }
   function qaSave(c) { jset(QK, c); poke(QK); styles(); }

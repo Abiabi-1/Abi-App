@@ -9,7 +9,7 @@
   var SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['f', 'Full width']], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], TIMEG = { day: 1, week: 1, month: 1, year: 1, weekday: 1 };
   var PAL = ['#4b7bec', '#3aa66b', '#e5484d', '#d9a21b', '#8a63d2', '#2fb5a8', '#f08c3a', '#d6579b'];
   var edit = false, S = load();
-  function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} d = d && typeof d === 'object' ? d : {}; d.v = 1; d.widgets = d.widgets || []; d.hidden = d.hidden || []; d.period = d.period || 'all'; return d; }
+  function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} var fresh = !d; d = d && typeof d === 'object' ? d : {}; d.v = 1; d.widgets = d.widgets || []; d.hidden = d.hidden || (fresh ? ['Churn'] : []);   d.period = d.period || 'all'; return d; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function pad(n) { return String(n).padStart(2, '0'); }
   function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }

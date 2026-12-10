@@ -56,7 +56,7 @@
   }
   // ---------- section order: hold and drag a tab, or use Customize ----------
   var OKEY = 'hub_order_v1';
-  function loadOrder() { try { var o = JSON.parse(localStorage.getItem(OKEY)); if (o && Array.isArray(o.order)) return { order: o.order, hidden: Array.isArray(o.hidden) ? o.hidden : [] }; } catch (e) {} return { order: [], hidden: [] }; }
+  function loadOrder() { try { var o = JSON.parse(localStorage.getItem(OKEY)); if (o && Array.isArray(o.order)) return { order: o.order, hidden: Array.isArray(o.hidden) ? o.hidden : [] }; } catch (e) {} return { order: ['deals', 'lost', 'tickets', 'dashboard', 'day', 'dealboard', 'tasks', 'analytics'], hidden: [] }; }   // R170: new accounts start with the owner's tab order
   function saveOrder(o) { try { localStorage.setItem(OKEY, JSON.stringify({ v: 1, order: o.order, hidden: o.hidden })); } catch (e) {} }
   function tabs() { return Array.prototype.slice.call(document.querySelectorAll('#tabScroll .tab')); }
   function tabName(t) { return (t.textContent || '').replace(/\s*\d+\s*$/, '').trim(); }
