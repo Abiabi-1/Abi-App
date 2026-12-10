@@ -908,3 +908,6 @@ See FEATURES_V178_FOUR_BUTTONS.md. Test r175.
 
 ## R179 - auto toggle wordings
 See FEATURES_V179_AUTO_TOGGLE_WORDINGS.md. Test r175.
+
+## R180 - revert wordings, icon colour
+See FEATURES_V180_REVERT_WORDINGS_ICON_COLOUR.md. Test r175.

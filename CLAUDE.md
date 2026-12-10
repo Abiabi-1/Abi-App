@@ -28,7 +28,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (2 Dec 2026, Rounds 66–132)
-- R179: `MK_WA/MK_VB/MK_ML` word lists build `MK_RX`/`MK_RED` (fDay/script-02): many wordings switch the icons. Test r175.
+- R180: R179 wordings reverted; icon colour fix `html body .cx-pr .cx-pi[data-m]` (theme47 rule beat the old colour rule); full stops allowed in the sent-email / sent-whatsapp patterns. Test r175.
 - R178: Quick Add WhatsApp/Email icons = own 3-state buttons (auto from note, hand override `form.__cxIc`, saved as entry.wa/em); ticks separate. Test r175.
 - R177: Quick Add WhatsApp/Email icons auto-light from the note; ticks (`.cx-tk`) only by hand, icon click does nothing (R175 auto-tick removed). Test r175.
 - R176: R175 tab hiding REVERTED (owner wanted the Close tab kept). Grey bar beside moon-sheet Quick Add = opaque canvas from colour-scheme mismatch; `#fDay.qa-sheet{color-scheme:dark}` fixes it (`style-55`). Hub `.ld-qa.open .ld-qatab` shows "✕ Close" beside the panel (>= 641 px). Test r175/r174.
