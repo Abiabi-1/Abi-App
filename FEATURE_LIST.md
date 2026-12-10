@@ -896,3 +896,6 @@ See FEATURES_V174_QUICK_ADD_SMALL.md. Test r174.
 
 ## R175 - no long Close bar, Already in Closed Won All written out, auto ticks
 See FEATURES_V175_CLOSE_BAR_AWTEXT_AUTOTICKS.md. Test r175.
+
+## R176 - Close tab back, grey bar gone
+See FEATURES_V176_CLOSE_TAB_BACK_GREY_BAR.md. Tests r174, r175.

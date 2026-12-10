@@ -11,5 +11,12 @@ html:root:not(#r91a):not(#r91b) body :is(.r173-box,.cm-col,.rp-card,.an-c) :is(.
 /* R174: the phone notice dot must not sit on the Quick Add close button */
 html body.qa-sheet-on #r128NoticeDot{display:none!important}
 
-/* R175: no long Close bar next to an open Quick Add (Deals, Tickets, Lost Deals): the panel's own ✕ closes it, like Day End */
-html body .ld-qa.open .ld-qatab:not(#r175a):not(#r175b){display:none!important}
+
+/* R176: the Day End frame is color-scheme dark but the page is not: the browser then paints an opaque grey backdrop behind the whole frame (the grey bar beside the Quick Add opened from the moon). Same scheme on the frame = fully transparent. */
+html body #fDay.qa-sheet{color-scheme:dark!important}
+
+/* R176: hub Quick Adds (Deals / Tickets / Lost) show the same "✕ Close" side tab as Day End while open. */
+html body .ld-qa.open .ld-qatab span{font-size:0!important}
+html body .ld-qa.open .ld-qatab span::after{content:"✕ Close";font-size:12px;letter-spacing:.04em}
+@media(min-width:641px){html body .ld-qa.open .ld-qatab{display:block!important;right:340px!important;z-index:2}}
+@media(max-width:640px){html body .ld-qa.open .ld-qatab{display:none!important}}

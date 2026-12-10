@@ -18,8 +18,8 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
     if (W < 821) ck(W + ': moon sheet is full height (details + Add visible)', r.h > 700 && r.add, r);
     const s = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; d.querySelectorAll('#qaHours .qa-chip')[5].click(); [...d.querySelectorAll('#qaTypes button')].find(x => /Call/.test(x.textContent)).click(); return d.querySelector('#qaHours .active').textContent + '|' + d.querySelector('#qaTypes .active').textContent; });
     ck(W + ': hour and type can be chosen', /2pm\|.*Call/.test(s), s);
-    const tabHidden = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; return getComputedStyle(d.getElementById('qaTab')).display === 'none' && getComputedStyle(d.getElementById('qaClose')).display !== 'none'; });
-    ck(W + ': no long Close bar while open, the ✕ button is there', tabHidden);
+    const tabHidden = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; return getComputedStyle(d.getElementById('qaClose')).display === 'none'; });
+    ck(W + ': the close (✕) button is there (full-width sheet, R176)', !tabHidden);
     await ctx.close();
   }
   const ctx = await H.context(b, {}); const p = await ctx.newPage(); await p.setViewportSize({ width: 1400, height: 900 }); await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(7000);

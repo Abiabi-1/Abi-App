@@ -1,4 +1,4 @@
-// R175: no long Close bar, "Already in Closed Won All" written out, WhatsApp / Email ticks switch on from the note
+// R175: Close tab kept (R176), "Already in Closed Won All" written out, WhatsApp / Email ticks switch on from the note
 process.env.LEGACY_DIST = process.argv[2];
 const H = require('./_h.cjs');
 let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok ? '' : ' :: ' + (typeof x === 'string' ? x : JSON.stringify(x)))); if (!ok) fails++; };
@@ -9,10 +9,10 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   // 1. close bars
   for (const k of ['day', 'dealboard', 'lost', 'tickets']) {
     await go(k);
-    if (k === 'day') await p.evaluate(() => window.hubOpenDayQA()); else await p.evaluate(() => { const t = document.querySelector('.ld-qa .ld-qatab'); t && t.click(); });
+    if (k === 'day') await p.evaluate(() => window.hubOpenDayQA()); else await p.evaluate(() => { const t = [...document.querySelectorAll('.ld-qatab')].find(e => e.getBoundingClientRect().width > 0); t && t.click(); });
     await p.waitForTimeout(1200);
-    const r = await p.evaluate(k => { if (k === 'day') { const d = document.getElementById('fDay').contentDocument; return { tab: getComputedStyle(d.getElementById('qaTab')).display, x: getComputedStyle(d.getElementById('qaClose')).display }; } const q = [...document.querySelectorAll('.ld-qa.open')].find(e => e.getBoundingClientRect().width > 0); return q ? { tab: getComputedStyle(q.querySelector('.ld-qatab')).display, x: getComputedStyle(q.querySelector('[data-q=close]')).display } : { none: 1 }; }, k);
-    ck(k + ': no long Close bar while Quick Add is open, ✕ button present', (r.none || (r.tab === 'none' && r.x !== 'none')) ? true : false, r);
+    const r = await p.evaluate(k => { if (k === 'day') { const d = document.getElementById('fDay').contentDocument; return { tab: getComputedStyle(d.getElementById('qaTab')).display, x: getComputedStyle(d.getElementById('qaClose')).display }; } const q = document.querySelector('.ld-qa.open'); return q ? { tab: getComputedStyle(q.querySelector('.ld-qatab')).display, x: getComputedStyle(q.querySelector('[data-q=close]')).display } : { none: 1 }; }, k);
+    ck(k + ': Close tab shown while Quick Add is open (R176)', r.none ? false : r.tab !== 'none', r);
     if (k === 'day') await p.evaluate(() => document.getElementById('fDay').contentDocument.getElementById('qaClose').click()); else await p.evaluate(() => { const c = document.querySelector('.ld-qa.open [data-q=close]'); c && c.click(); });
     await p.waitForTimeout(500);
   }

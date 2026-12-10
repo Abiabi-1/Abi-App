@@ -36,8 +36,6 @@ html:has(.deals-card) body :is(.deals-card,.report-card,.r86-chart):not(#r173a):
 html:has(.deals-card) body :is(.stat-tile,.form,.deal-row,.dl-row):not(#r173a):not(#r173b){background:var(--texbg2)!important;border:0!important;border-radius:16px!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.04)!important}
 html:has(.deals-card) body .day-card:not(#r173a){border:0!important;box-shadow:none!important}
 
-/* R175: no long "Close" bar while Quick Add is open: the panel's own ✕ button closes it */
-html body .qa-tab[aria-expanded="true"]:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e){display:none!important}
 
 /* R175: "Already in Closed Won All" is written out (no tick tile): dim writing when off, green glowing writing when on */
 html body .aw-btn.entry-tk:not(#r175a):not(#r175b):not(#r175c){flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:30px;padding:4px 12px!important;font-size:.8rem!important;font-weight:600;line-height:1.2;color:var(--text3,#9a8f92)!important;border:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;cursor:pointer;white-space:nowrap}
@@ -45,3 +43,7 @@ html body .aw-btn.entry-tk:not(#r175a):not(#r175b):not(#r175c)::before,html body
 html body .aw-btn.entry-tk[data-s="y"]:not(#r175a):not(#r175b):not(#r175c){color:rgb(var(--glow-ok,74,222,128))!important;text-shadow:0 0 6px rgba(var(--glow-ok,74,222,128),.9),0 0 14px rgba(var(--glow-ok,74,222,128),.55);filter:none!important}
 html body .aw-btn.entry-tk:hover:not(#r175a):not(#r175b):not(#r175c){color:#fff!important}
 html body .aw-btn.entry-tk[data-s="y"]:hover:not(#r175a):not(#r175b):not(#r175c){color:rgb(var(--glow-ok,74,222,128))!important}
+
+/* R176: Quick Add opened from the moon in other sections: no grey dimmed strip beside the panel (the dim shadow was clipped to the frame); seamless: no shadow, the strip beside the panel is the page black. The "✕ Close" side tab stays, as in Day End. */
+html.qa-only #qaPanel:not(#r173a):not(#r173b):not(#r173c){box-shadow:none!important;filter:none!important}
+html.qa-only body:not(#r173a):not(#r173b),html.qa-only:not(#r173a){background:transparent!important}
