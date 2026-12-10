@@ -80,4 +80,17 @@
   }
   function tick() { var r = frac(); moonDraw(cv, r.f, r.o, true); sync(r.f); document.documentElement.style.setProperty('--moon-lit', (0.1 + 0.9 * Math.pow(r.f, 1.3)).toFixed(3)); wrap.classList.toggle('moon-over', r.o); wrap.title = moonPhaseName(r.f) + ' · ' + Math.round(r.f * 100) + '% of shift'; }
   tick(); setInterval(tick, 1000); window.addEventListener('resize', tick);
+  // R170: stars vanish and come back (more of them the fuller the moon is) and the whole sky twinkles for a few seconds after every entry
+  if (sky) {
+    var root = document.documentElement, gT = 0, still = function () { try { return window.matchMedia('(prefers-reduced-motion:reduce)').matches && window.matchMedia('(pointer:fine)').matches; } catch (e) { return false; } };
+    setInterval(function () {
+      if (document.hidden || still() || !sky.offsetParent) return;
+      var lit = parseFloat(root.style.getPropertyValue('--moon-lit')) || 0.1, n = 1 + Math.round(lit * 6), on = STARS.filter(function (s) { return s.el.classList.contains('on') && !s.el.classList.contains('gone'); });
+      for (var k = 0; k < n && on.length; k++) { var j = Math.floor(Math.random() * on.length), el = on.splice(j, 1)[0].el; el.classList.add('gone'); (function (e) { setTimeout(function () { e.classList.remove('gone'); }, 1400 + Math.random() * 2600); })(el); }
+    }, 800);
+    window.__r170Twinkle = function (ms) {
+      if (still()) return; root.classList.add('r170burst'); clearTimeout(gT); gT = setTimeout(function () { root.classList.remove('r170burst'); }, ms || 6000);
+      var on = STARS.filter(function (s) { return s.el.classList.contains('on'); }); for (var k = 0; k < 24 && on.length; k++) { var el = on.splice(Math.floor(Math.random() * on.length), 1)[0].el; el.classList.add('gone'); (function (e, d) { setTimeout(function () { e.classList.remove('gone'); }, d); })(el, 500 + Math.random() * 1200); }
+    };
+  }
 })();

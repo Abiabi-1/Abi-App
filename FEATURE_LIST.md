@@ -881,3 +881,6 @@ See FEATURES_V170_POOL_SYNC_POPUP.md. Test r170.test.
 
 ## R170b - owner set-up as default for new sign-ups
 See FEATURES_V170B_DEFAULTS.md. Test r170b.test.
+
+## R171 - star twinkle
+See FEATURES_V171_STAR_TWINKLE.md. Test r171.test.

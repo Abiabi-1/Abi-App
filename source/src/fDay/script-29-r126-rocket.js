@@ -59,6 +59,7 @@
 
   // ---------- launch ----------
   function launch(sk, btn) {
+    try { if (window.__r170Twinkle) window.__r170Twinkle(); if (window.parent && window.parent !== window && window.parent.__r170Twinkle) window.parent.__r170Twinkle(); } catch (e) {}   // R170: the sky twinkles after every entry
     var o = cfg(); if (!o.fx || dayOff() || document.documentElement.getAttribute('data-look') === 'dark' || document.documentElement.classList.contains('r128-quiet')) { refresh(true); return; }   // Round 128: no rocket in Dark mode or Quiet mode
     var col = colour(sk), r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
     var from = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: VW / 2 || 200, y: (VH || 600) - 40 };

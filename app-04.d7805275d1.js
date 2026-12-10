@@ -5841,8 +5841,19 @@ function installScrollNav(win, doc, getScroller) {
   function night(on) {
     var r = el.getBoundingClientRect(); nt.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); nt.style.setProperty('--my', (r.top + r.height / 2) + 'px');
     NS.forEach(function (n) { n.el.classList.toggle('on', n.t <= 0.05 + 0.95 * curF); });
-    nt.classList.toggle('on', !!on);
+    nt.classList.toggle('on', !!on); nt.style.setProperty('--moon-lit', (0.1 + 0.9 * Math.pow(curF, 1.3)).toFixed(3));
   }
+  // R170: stars vanish and come back (more when the moon is fuller); after every entry the whole sky twinkles for a few seconds
+  var nrm = function () { try { return matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches; } catch (e) { return false; } }, nbT = 0;
+  setInterval(function () {
+    if (document.hidden || nrm() || !nt.classList.contains('on')) return;
+    var lit = 0.1 + 0.9 * Math.pow(curF, 1.3), n = 1 + Math.round(lit * 6), on = NS.filter(function (x) { return x.el.classList.contains('on') && !x.el.classList.contains('gone'); });
+    for (var k = 0; k < n && on.length; k++) { var el = on.splice(Math.floor(Math.random() * on.length), 1)[0].el; el.classList.add('gone'); (function (e) { setTimeout(function () { e.classList.remove('gone'); }, 1400 + Math.random() * 2600); })(el); }
+  }, 800);
+  window.__r170Twinkle = function (ms) {
+    if (nrm()) return; nt.classList.add('r170burst'); clearTimeout(nbT); nbT = setTimeout(function () { nt.classList.remove('r170burst'); }, ms || 6000);
+    var on = NS.filter(function (x) { return x.el.classList.contains('on'); }); for (var k = 0; k < 24 && on.length; k++) { var el = on.splice(Math.floor(Math.random() * on.length), 1)[0].el; el.classList.add('gone'); (function (e, d) { setTimeout(function () { e.classList.remove('gone'); }, d); })(el, 500 + Math.random() * 1200); }
+  };
   function light(on) { var r = el.getBoundingClientRect(); lt.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); lt.style.setProperty('--my', (r.top + r.height / 2) + 'px'); lt.style.setProperty('--ml', on ? (0.08 + 0.92 * Math.pow(curF, 1.3)).toFixed(3) : 0); }
   function shift() {
     var d = null; try { var days = readDays(), n0 = new Date(), k = n0.getFullYear() + '-' + pad(n0.getMonth() + 1) + '-' + pad(n0.getDate()); d = days[k]; if (!d) { var ks = Object.keys(days).sort(); d = days[ks[ks.length - 1]]; } } catch (e) {}
