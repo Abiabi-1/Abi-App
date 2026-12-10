@@ -926,3 +926,6 @@ See FEATURES_V184_BREAK_STUCK_FIX.md. calc() in hub/script-39-hr.js (orphanBe), 
 
 ## R185 - Ticket fixes
 See FEATURES_V185_TICKET_FIXES.md. Only fDay/script-31 + style-19. Test r185.
+
+## R186 - Finish at a chosen time, time-only dialog
+See FEATURES_V186_TICKET_FINISH_TIME.md. Only fDay/script-31. Test r186.

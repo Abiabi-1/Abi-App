@@ -138,18 +138,18 @@
   function finish(ms) {
     var t = getT(att); if (!t) return; var now = Date.now();
     if (t.st === 'open') { var s = t.s[t.s.length - 1]; s.e = Math.min(now, Math.max(s.s, ms || now)); }
-    pullInto(t); t.st = 'closed'; t.fin = (t.s[t.s.length - 1] || {}).e || now; put(t); commit([t], true); setAtt(null); clearForm(); strip(); say('Ticket finished · ' + t.name + ' · ' + dur(total(t, now)));
+    pullInto(t); t.st = 'closed'; t.fin = (t.s[t.s.length - 1] || {}).e || now; if (ms && t.fin && ms > t.fin) t.fin = Math.min(now, ms); put(t); commit([t], true); setAtt(null); clearForm(); strip(); say('Ticket finished · ' + t.name + ' · ' + dur(total(t, now)));
   }
   function reopen(t) { if (!t || t.st !== 'closed') return; t.st = 'paused'; delete t.fin; put(t); commit([t], false); fillFrom(t); strip(); reveal(); say('Ticket reopened – it is paused now, press Continue'); }
 
   // ---------- time dialog (same look as the clock) ----------
   function ask(title, ms, cb) {
     var o = doc.createElement('div'); o.className = 'clk-ov'; var d = new Date(ms || Date.now());
-    o.innerHTML = '<div class="clk-dl"><b>' + esc(title) + '</b><input type="datetime-local" step="1" value="' + d.getFullYear() + '-' + P(d.getMonth() + 1) + '-' + P(d.getDate()) + 'T' + P(d.getHours()) + ':' + P(d.getMinutes()) + ':' + P(d.getSeconds()) + '"><div class="clk-ft"><button type="button" data-x>Cancel</button><button type="button" class="p" data-ok>Save</button></div></div>';
+    o.innerHTML = '<div class="clk-dl"><b>' + esc(title) + '</b><input type="time" step="1" value="' + P(d.getHours()) + ':' + P(d.getMinutes()) + ':' + P(d.getSeconds()) + '"><div class="clk-ft"><button type="button" data-x>Cancel</button><button type="button" class="p" data-ok>Save</button></div></div>';
     doc.body.appendChild(o); var inp = o.querySelector('input'); setTimeout(function () { inp.focus(); }, 30);
     o.addEventListener('click', function (e) {
       if (e.target === o || e.target.hasAttribute('data-x')) o.remove();
-      else if (e.target.hasAttribute('data-ok')) { var x = new Date(inp.value).getTime(); if (!(x > 0)) return; o.remove(); cb(x); }
+      else if (e.target.hasAttribute('data-ok')) { var q = (inp.value || '').split(':'); if (q.length < 2) return; o.remove(); cb(new Date(d.getFullYear(), d.getMonth(), d.getDate(), +q[0], +q[1], +(q[2] || 0), 0).getTime()); }
     });
   }
   function editChip(which) {
@@ -162,7 +162,7 @@
     else if (which === 'pause') {
       if (t.st === 'open') ask('Pause at', now, function (x) { if (x < last.s || x > now) { say('Pick a time between the start and now'); return; } pause(x); });
       else ask('Adjust pause time', last.e, function (x) { if (x < last.s || x > now) { say('Pick a time between the start and now'); return; } last.e = x; put(t); commit([t], true); strip(); });
-    } else if (which === 'finish') { if (t.st === 'open') ask('Finish at', now, function (x) { if (x < last.s || x > now) { say('Pick a time between the start and now'); return; } finish(x); }); else finish(); }
+    } else if (which === 'finish') { if (t.st === 'open') ask('Finish at', now, function (x) { if (x < last.s || x > now) { say('Pick a time between the start and now'); return; } finish(x); }); else ask('Finish at', last.e || now, function (x) { if (x < (last.e || last.s) || x > now) { say('Pick a time between the pause time and now'); return; } finish(x); }); }
   }
 
   // ---------- finding tickets by name ----------
@@ -187,7 +187,7 @@
         '<div class="clk-ts">' + chip('Start', last.s, 'start', 'Tap to adjust') + chip('Pause', run ? 0 : last.e, 'pause', run ? 'Tap to pause at a time' : 'Tap to adjust') + chip('Finish', 0, 'finish', 'Tap to finish at a time') + '</div>';
     } else {
       var pz = nm && findBy(nm, 'paused'), cl = nm && !pz && findBy(nm, 'closed');
-      if (pz) { html = '<div class="tt-top"><span class="tt-name">' + esc(pz.name) + '</span><span class="tt-tot">⏱ ' + dur(total(pz, now)) + ' so far</span><span class="tt-st paused">paused</span></div><div class="clk-b">' + btn('cont', 'Continue', 'p') + btn('start', 'Start new') + '</div>'; }
+      if (pz) { html = '<div class="tt-top"><span class="tt-name">' + esc(pz.name) + '</span><span class="tt-tot">⏱ ' + dur(total(pz, now)) + ' so far</span><span class="tt-st paused">paused</span></div><div class="clk-b">' + btn('cont', 'Continue', 'p') + btn('start', 'Start new') + '</div><div class="clk-ts"><span class="clk-t none" data-ttc="pzfin" title="Tap to finish this ticket at a time"><small>Finish</small><b>—</b></span></div>'; }
       else html = '<div class="clk-b">' + btn('start', 'Start', 'p') + (cl ? btn('reopen', 'Reopen') : '') + '</div><div class="clk-ts"><span class="clk-t' + (form.__ttAt ? '' : ' none') + '" data-ttc="pre" title="Tap to start at another time"><small>Start at</small><b>' + (form.__ttAt ? esc(tm(form.__ttAt)) : 'now') + '</b></span></div>' + (cl ? '<div class="tt-top"><span class="tt-name">' + esc(cl.name) + '</span><span class="tt-tot">closed · ' + dur(total(cl, now)) + '</span></div>' : '');
     }
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
@@ -288,7 +288,7 @@
       else if (a === 'reopen') reopen(findBy(nameOf((g('type') || {}).value, (g('deal') || {}).value), 'closed'));
       return;
     }
-    var c = e.target.closest && e.target.closest('[data-ttc]'); if (c) { if (c.getAttribute('data-ttc') === 'pre') ask('Start the ticket at', form.__ttAt || Date.now(), function (x) { if (x > Date.now()) { say('That time is in the future'); return; } form.__ttAt = x; var el = form.querySelector('.tt-strip'); if (el) el.__h = ''; strip(); }); else editChip(c.getAttribute('data-ttc')); }
+    var c = e.target.closest && e.target.closest('[data-ttc]'); if (c) { if (c.getAttribute('data-ttc') === 'pzfin') { var pzt = findBy(nameOf((g('type') || {}).value, (g('deal') || {}).value), 'paused'); if (pzt) { var le = (pzt.s[pzt.s.length - 1] || {}).e || Date.now(); ask('Finish at', le, function (x) { if (x < le || x > Date.now()) { say('Pick a time between the pause time and now'); return; } if (filled !== pzt.id) fillFrom(pzt); setAtt(pzt.id); finish(x); }); } } else if (c.getAttribute('data-ttc') === 'pre') ask('Start the ticket at', form.__ttAt || Date.now(), function (x) { if (x > Date.now()) { say('That time is in the future'); return; } form.__ttAt = x; var el = form.querySelector('.tt-strip'); if (el) el.__h = ''; strip(); }); else editChip(c.getAttribute('data-ttc')); }
   });
   // a timed ticket is not added with the normal Add button / Enter (it is already in the hours)
   function guard(e) {

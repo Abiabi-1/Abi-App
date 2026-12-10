@@ -18,28 +18,27 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   const pad = n => String(n).padStart(2, '0'); const dstr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   // pre-start time 2 hours ago
   await fe(() => document.querySelector('#qaForm [data-ttc="pre"]').click()); await p.waitForTimeout(300);
-  ck('dialog is date + time', await fe(() => document.querySelector('.clk-ov input').type === 'datetime-local'), 'type');
-  await dlg(`${dstr}T${pad(h - 2)}:15:00`); await p.waitForTimeout(300);
+  ck('dialog is time only', await fe(() => document.querySelector('.clk-ov input').type === 'time'), 'type');
+  await dlg(`${pad(h - 2)}:15:00`); await p.waitForTimeout(300);
   ck('chip shows chosen time', /Start at/.test(await fe(() => document.querySelector('#qaForm .tt-strip').textContent)) && !/now/.test(await fe(() => document.querySelector('#qaForm [data-ttc="pre"] b').textContent)), 'chip');
   await fe(() => document.querySelector('#qaForm [data-tta="start"]').click()); await p.waitForTimeout(500);
   let H1 = await hrs(); ck('entries from start hour to now, first has the exact time', H1.length === 3 && H1[0] === `${dstr} ${pad(h - 2)} at`, H1);
   // move start one hour earlier -> new first hour
   await fe(() => document.querySelector('#qaForm [data-ttc="start"]').click()); await p.waitForTimeout(300);
-  await dlg(`${dstr}T${pad(h - 3)}:40:00`); await p.waitForTimeout(400);
+  await dlg(`${pad(h - 3)}:40:00`); await p.waitForTimeout(400);
   H1 = await hrs(); ck('start moved: 4 hours, exact time on the new first hour only', H1.length === 4 && H1[0] === `${dstr} ${pad(h - 3)} at` && H1.filter(x => /at/.test(x)).length === 1, H1);
   // move start later -> early hours disappear
   await fe(() => document.querySelector('#qaForm [data-ttc="start"]').click()); await p.waitForTimeout(300);
-  await dlg(`${dstr}T${pad(h - 1)}:05:00`); await p.waitForTimeout(400);
+  await dlg(`${pad(h - 1)}:05:00`); await p.waitForTimeout(400);
   H1 = await hrs(); ck('start moved later: only 2 hours left', H1.length === 2 && H1[0] === `${dstr} ${pad(h - 1)} at`, H1);
   // pause at a chosen time
   await fe(() => document.querySelector('#qaForm [data-ttc="pause"]').click()); await p.waitForTimeout(300);
-  await dlg(`${dstr}T${pad(h - 1)}:45:00`); await p.waitForTimeout(400);
+  await dlg(`${pad(h - 1)}:45:00`); await p.waitForTimeout(400);
   H1 = await hrs(); ck('paused at chosen time: single hour', H1.length === 1, H1);
   // future start refused
-  await fe(() => document.querySelector('#qaForm [data-tta="finish"]').click()); await p.waitForTimeout(300);
   await set('deal', 'Other One');
   await fe(() => document.querySelector('#qaForm [data-ttc="pre"]').click()); await p.waitForTimeout(300);
-  await dlg(`${dstr}T23:59:00`); await p.waitForTimeout(300);
+  await dlg(`23:59:00`); await p.waitForTimeout(300);
   ck('future time refused (chip stays "now")', /now/.test(await fe(() => document.querySelector('#qaForm [data-ttc="pre"] b').textContent)) || h >= 23, 'chip');
   ck('no page errors', errs.length === 0, errs.join('|'));
   await b.close(); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

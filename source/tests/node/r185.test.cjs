@@ -18,7 +18,7 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   // make a ticket started 2 h ago, with the full name typed in the deal box (the case from the owner)
   await set('type', '[Online Demo]'); await set('deal', 'Abi One'); await set('desc', 'first note');
   await fe(() => document.querySelector('#qaForm [data-ttc="pre"]').click()); const n0 = new Date(); const pad = n => String(n).padStart(2, '0');
-  await fe((v) => { const i = document.querySelector('.clk-ov input'); i.value = v; document.querySelector('.clk-ov [data-ok]').click(); }, `${n0.getFullYear()}-${pad(n0.getMonth() + 1)}-${pad(n0.getDate())}T${pad(h - 2)}:10:00`);
+  await fe((v) => { const i = document.querySelector('.clk-ov input'); i.value = v; document.querySelector('.clk-ov [data-ok]').click(); }, `${pad(h - 2)}:10:00`);
   await act('start'); await p.waitForTimeout(400);
   ck('3 hour entries after start', (await ents()).length === 3, await ents());
   // pause: form cleared
