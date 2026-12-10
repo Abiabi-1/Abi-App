@@ -8669,7 +8669,7 @@ function cpIco(l) {
   }
   function inR(k, r) { return (!r.from || k >= r.from) && (!r.to || k <= r.to); }
   function sumR(m, r) { var s = 0; Object.keys(m).forEach(function (k) { if (inR(k, r)) s += m[k]; }); return s; }
-  function winsR(from, to) { try { return window.hubLib.wonDeals(from || '', to || '').length; } catch (e) { return 0; } }
+  function winsR(from, to) { try { return wdM(from || '', to || '').length; } catch (e) { return 0; } }
   function funnel(p) {
     var rg = typeof p === 'object' ? p : rngOf(p), all = rg.all;
     var L = deals().filter(function (d) { if (impWon(d)) return false; if (d.imp && !all) return false; var t = d.first || d.ts || 0; return t >= rg.fromMs && t <= rg.toMs; }), reached = [0, 0, 0, 0, 0], days = [];
@@ -8679,6 +8679,10 @@ function cpIco(l) {
     reached[4] = wn;
     return { n: L.length, reached: reached, med: med, avg: avg, won: wn };
   }
+  // Round 182: wonDeals takes ~90 ms on a large account and Analytics asked for it 3-4 times per redraw (every 4 s): same answer reused while the saved data is unchanged (max 20 s)
+  var wdC = {}, wdS = '';
+  function wdSig() { try { return ['dayEndReport_v6', 'deals_v1', 'tickets_v1'].map(function (k) { var v = localStorage.getItem(k); return v ? v.length : 0; }).join('.'); } catch (e) { return Math.random(); } }
+  function wdM(a, b) { var k = a + '|' + b, n = Date.now(), g = wdSig(); if (g !== wdS) { wdC = {}; wdS = g; } var c = wdC[k]; if (c && n - c.t < 20000) return c.v; var v = window.hubLib.wonDeals(a, b); wdC[k] = { t: n, v: v }; return v; }
   function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
   function bars(rows, mx, cls) { return rows.map(function (r) { return '<div class="in-b"><span>' + esc(r[0]) + '</span><div class="in-t"><i class="' + (cls || '') + '" style="width:' + Math.round((r[1] / (mx || 1)) * 100) + '%"></i></div><em>' + esc(r[2] != null ? r[2] : r[1]) + '</em></div>'; }).join(''); }
   function entriesByDay() {   // Round 163: the same count as the Dashboard (tasks + calls + WhatsApp + other, tickets once per day), not only entries that carry a deal name
@@ -8691,7 +8695,7 @@ function cpIco(l) {
   }
   function streak(m, g) { var n = 0, free = 0, real = 0, d = new Date(), off = function (x) { try { return window.hubOff && window.hubOff.isOff(x); } catch (e) { return false; } }; if ((m[ymd(d)] || 0) < g && !off(d)) d.setDate(d.getDate() - 1); var c = 0; while (c++ < 4000) { if ((m[ymd(d)] || 0) >= g) { real++; n += 1 + free; free = 0; } else if (off(d)) free++; else break; d.setDate(d.getDate() - 1); } return real ? n : 0; }   // Round 101: days off do not break it
   function monthSum(m, off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), s = 0; Object.keys(m).forEach(function (k) { if (k.indexOf(pre) === 0) s += m[k]; }); return s; }
-  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; try { return window.hubLib.wonDeals(pre + '-01', pre + '-31').length; } catch (e) {} /* Round 164: wins dated in that month, same list as the Dashboard */ deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
+  function closesIn(off) { var d = new Date(); d.setMonth(d.getMonth() + off, 1); var pre = d.getFullYear() + '-' + pad(d.getMonth() + 1), n = 0; try { return wdM(pre + '-01', pre + '-31').length; } catch (e) {} /* Round 164: wins dated in that month, same list as the Dashboard */ deals().forEach(function (x) { var hit = false; (x.entries || []).forEach(function (e) { if (idx(e.stage) === 4 && String(e.day).indexOf(pre) === 0) hit = true; }); if (hit) n++; }); return n; }
   function noAns(t) { return /no answer|did not pick|didn't pick|not pick|no response|unreachable|left message|voicemail/i.test(String(t || '')); }
   function section() {
     var per = ls('hub_ins_per', '90'), rg = rngOf(per), F = funnel(rg), g = goals(), m = entriesByDay(), t = ymd(new Date()), L = deals();
@@ -8712,7 +8716,7 @@ function cpIco(l) {
     var topH = hrKeys.slice().sort(function (a, b) { var x = useAns ? hrs[b].a - hrs[a].a : hrs[b].n - hrs[a].n; return x || a - b; })[0];
     var bhChips = BT.map(function (x) { return '<button type="button" class="' + (bh.t === x[0] ? 'on' : '') + '" data-in="bht" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<span class="in-sp"></span>' + [['all', 'All entries'], ['ans', 'Answered']].map(function (x) { return '<button type="button" class="' + ((bh.m === 'all' ? 'all' : 'ans') === x[0] ? 'on' : '') + '" data-in="bhm" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     var typeRows = [['Tasks', byType.tasks], ['Calls', byType.calls], ['WhatsApp', byType.whatsapp], ['Support', byType.tickets]].filter(function (x) { return x[1]; });
-    var wkd = [0, 0, 0, 0, 0, 0, 0], WN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], wrows = []; try { window.hubLib.wonDeals(rg.from || '', rg.to || '').forEach(function (w) { if (!w.day) return; var dd = new Date(w.day + 'T00:00:00'); if (!isNaN(dd)) wkd[dd.getDay()]++; }); wrows = [1, 2, 3, 4, 5, 6, 0].map(function (i) { return [WN[i], wkd[i]]; }); } catch (e) {}
+    var wkd = [0, 0, 0, 0, 0, 0, 0], WN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], wrows = []; try { wdM(rg.from || '', rg.to || '').forEach(function (w) { if (!w.day) return; var dd = new Date(w.day + 'T00:00:00'); if (!isNaN(dd)) wkd[dd.getDay()]++; }); wrows = [1, 2, 3, 4, 5, 6, 0].map(function (i) { return [WN[i], wkd[i]]; }); } catch (e) {}
     var wonP = winsR(rg.from, rg.to), wonPrev = rg.prev ? winsR(rg.prev.from, rg.prev.to) : null, entP = sumR(m, rg), entPrev = rg.prev ? sumR(m, rg.prev) : null;
     var lostP = 0; try { var LE2 = window.hubLost.entries(), l2 = (LE2.list || []).filter(function (e) { return e.kind === 'lost'; }); try { l2 = window.hubLib.lostDeals(l2) || l2; } catch (e) {} l2.forEach(function (e) { var dk = String(e.day || e.date || '').slice(0, 10); if (rg.all || (dk && inR(dk, rg))) lostP++; }); } catch (e) {}
     var dlt = function (c, pv) { if (pv == null) return ''; if (!pv) return c ? '▲ new vs previous period' : ''; var q = Math.round(100 * (c - pv) / pv); return (q >= 0 ? '▲ ' : '▼ ') + Math.abs(q) + '% vs previous period'; };
@@ -8735,9 +8739,19 @@ function cpIco(l) {
       '<div class="an-c"><div class="an-ch"><b>Win rate</b></div><div class="an-ks in-wr">' + kp('Won', wonP, rg.label) + kp('Lost', lostP, rg.all ? 'all time' : 'with a date') + kp('Win rate', (wonP + lostP ? pct(wonP, wonP + lostP) + '%' : '—'), 'won ÷ (won + lost)') + '</div></div>' +
       '<div class="an-c"><div class="an-ch"><b>Closed plans</b></div>' + (pm.length ? '<div class="in-fn">' + bars(pm, Math.max.apply(null, pm.map(function (x) { return x[1]; }))) + '</div>' : '<p class="in-note">No closed deals with a plan yet.</p>') + '</div>' +
       '<div class="an-c"><div class="an-ch"><b>Why deals are lost</b></div>' + (lr.length ? '<div class="in-fn">' + bars(lr, Math.max.apply(null, lr.map(function (x) { return x[1]; }))) + '</div>' : '<p class="in-note">No lost deals recorded.</p>') + '</div>' +
+      ttCard(rg) +
       '<div class="an-c in-wide"><div class="an-ch"><b>Missing info</b></div>' + (missing.length ? missing.map(function (d) { var w = []; if (!d.plan) w.push('plan'); if (!d.stage) w.push('stage'); return '<div class="in-r" data-key="' + esc(d.key) + '"><span>' + esc(d.name || (d.numbers || [])[0] || 'Deal') + '<i>missing ' + w.join(', ') + '</i></span><button type="button" data-in="open">Open</button></div>'; }).join('') : '<p class="in-note">Every deal has a plan and stage.</p>') + '</div>' +
       '</div><div class="in-act"><button type="button" data-in="month">Copy month-end report</button><button type="button" data-in="csv">Export deals CSV</button><button type="button" data-in="queue">Call-back queue</button></div></section>';
     return h;
+  }
+  // Round 182: ticket time (R181 timer) for the chosen period
+  function ttCard(rg) {
+    var T; try { T = window.hubTT && window.hubTT.summary(rg.from || '', rg.to || ''); } catch (e) {} if (!T) return '';
+    var f = window.hubTT.fmt, kp2 = function (l, v, s) { return '<div class="an-k"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<i>' + s + '</i>' : '') + '</div>'; };
+    if (!T.n) return '<div class="an-c"><div class="an-ch"><b>Ticket time</b></div><p class="in-note">No timed tickets in this period.</p></div>\n';
+    var rows = T.types.slice(0, 6).map(function (x) { return [x[0], x[1], f(x[1]) + '  ·  ' + x[2] + ' ticket' + (x[2] === 1 ? '' : 's')]; });
+    return '<div class="an-c"><div class="an-ch"><b>Ticket time</b></div><div class="an-ks in-wr">' + kp2('Total time', f(T.ms), rg.label) + kp2('Tickets timed', T.n, T.done + ' finished') + kp2('Average', f(T.avg), 'per ticket') + kp2('Longest', f(T.longest), '') + '</div>' +
+      '<div class="in-fn">' + bars(rows, Math.max.apply(null, rows.map(function (x) { return x[1]; }))) + '</div><p class="in-note">' + T.open + ' running, ' + T.paused + ' paused. Time is counted on the day it was worked.</p></div>\n';
   }
   // Round 106: how many wins are still needed and in how many working days (days off not counted)
   function paceLine(n, goal) {

@@ -27,3 +27,13 @@
 .tt-cat.open>.tt-row .tt-ar{transform:rotate(90deg)}
 .tt-subs{display:none;padding:0 0 4px 18px}.tt-cat.open>.tt-subs{display:block}
 .tt-row.sub{font-weight:500;padding:8px 10px}
+
+/* Round 182: same pop-down look as the other pickers (r92): dark glass, soft glow, hover glow, palette colours */
+@keyframes r182Fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tt-pop{background:rgba(8,8,10,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;color:#f2f2f4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72);animation:r182Fade .2s ease-out}
+.tt-row{color:#e9e9ee}
+.tt-row:hover{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%);color:#fff;text-shadow:none;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)}
+.tt-row.on{color:rgb(var(--t2-rgb,254,89,104));text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.8)}
+.tt-row.on .tt-ck{background:rgb(var(--t2-rgb,254,89,104));box-shadow:0 0 10px rgb(var(--t1-rgb,225,42,57))}
+.tt-row em{color:rgb(var(--t2-rgb,254,89,104))}
+@media (prefers-reduced-motion:reduce){.tt-pop{animation:none}}

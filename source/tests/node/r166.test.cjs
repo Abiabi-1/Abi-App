@@ -25,7 +25,7 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   await p.evaluate(() => window.hubShow('reports')); await p.waitForTimeout(1200);
   const R = (o) => p.evaluate(o => { const r = window.hubR165.set(o); return { cols: r.cols, rows: r.rows, total: r.total, kpi: r.kpi }; }, o);
   const types = await p.evaluate(() => window.hubR165.types());
-  check('13 reports incl. detail, deal, perf', ['detail', 'deal', 'perf'].every(t => types.includes(t)) && types.length === 13, types.join());
+  check('13 reports incl. detail, deal, perf', ['detail', 'deal', 'perf'].every(t => types.includes(t)) && types.length === 14, types.join());
   // 1 detailed
   const dt = await R({ type: 'detail', per: 'today' });
   check('Detailed lists every entry (3 tasks + 2 calls + 1 WhatsApp + 1 ticket + 1 other = 8)', dt.rows.length === 8, dt.rows.length);

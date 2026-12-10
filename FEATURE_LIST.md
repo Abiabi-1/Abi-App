@@ -914,3 +914,6 @@ See FEATURES_V180_REVERT_WORDINGS_ICON_COLOUR.md. Test r175.
 
 ## R181 - ticket timer + ticket type picker
 See FEATURES_V181_TICKET_TIMER.md. Test r181.
+
+## R182 - Ticket time in Analytics, Reports, Achievements; Analytics lag fix
+See FEATURES_V182_TICKET_TIME_ANALYTICS.md. `hub/script-109-r182-tickettime.js` (`window.hubTT`), Analytics card (`ttCard`), report type `tt`, 24 achievements (group Ticket time), ticket pop-down restyled like r92, `wdM` cache in script-53. Test r182.

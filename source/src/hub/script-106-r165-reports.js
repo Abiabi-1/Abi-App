@@ -115,6 +115,14 @@
         var rows = L.map(function (x) { by[x.stage || 'No stage'] = (by[x.stage || 'No stage'] || 0) + 1; return [x.day || '', x.name || '', x.stage || '', x.reason || '', x.priority || '']; });
         return { cols: ['Opened', 'Ticket', 'Stage', 'Category', 'Priority'], rows: rows, total: null, num: 0, kpi: [['Tickets', rows.length]].concat(Object.keys(by).slice(0, 3).map(function (k) { return [k, by[k]]; })) };
       } },
+    { id: 'tt', name: 'Ticket time', ds: 'Time spent on each ticket, per day, from the ticket timer in Day End.',
+      run: function (r) {
+        var L = []; try { L = window.hubTT.list(); } catch (e) {} var rows = [], ms = 0, ids = {}, by = {};
+        L.forEach(function (t) { Object.keys(t.perDay).sort().reverse().forEach(function (k) { if (!inR(k, r)) return; var v = t.perDay[k]; ms += v; ids[t.id] = 1; by[t.tag] = (by[t.tag] || 0) + v; rows.push([k, t.name || t.deal || '', t.tag, t.st === 'closed' ? 'Finished' : (t.st === 'paused' ? 'Paused' : 'Running'), Math.round(v / 60000), window.hubTT.fmt(v)]); }); });
+        rows.sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+        var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; })[0], n = Object.keys(ids).length;
+        return { cols: ['Date', 'Ticket', 'Type', 'Status', 'Minutes', 'Time'], rows: rows, total: null, num: 0, kpi: [['Total time', window.hubTT.fmt(ms)], ['Tickets', n], ['Average', n ? window.hubTT.fmt(ms / n) : '–'], ['Top type', top || '–']] };
+      } },
     { id: 'follow', name: 'Follow-ups', ds: 'Deals with a follow-up date in the period.',
       run: function (r) {
         var t0 = ymd(new Date()), L = []; try { window.hubDeals.deals().list.forEach(function (d) { var f = d.meta && d.meta.follow; if (f && inR(f, r)) L.push([f, d.name || '', d.stage || '', f < t0 ? 'Overdue' : (f === t0 ? 'Today' : 'Upcoming')]); }); } catch (e) {}
@@ -180,7 +188,7 @@
         var best = rows3.slice().sort(function (a, b) { return b[3] - a[3]; })[0];
         return { cols: ['Weekday', 'Days worked', 'Entries', 'Average a day', 'Calls', 'WhatsApp', 'Answered', 'Won'], rows: rows3, total: [t[0], t[1], t[0] ? Math.round(t[1] * 10 / t[0]) / 10 : 0, t[2], t[3], pct(an, nn), t[4]], num: 1, kpi: [['Entries', t[1]], ['Days worked', t[0]], ['Best weekday', best ? best[0] : '–'], ['Won', t[4]]] };
       } });
-  var TOPICS = ['Day End', 'Sales', 'Deals', 'Support'], TOP = { daily: 'Day End', hourly: 'Day End', calls: 'Day End', tickets: 'Support', sales: 'Sales', plans: 'Sales', weekly: 'Sales', pipeline: 'Deals', lost: 'Deals', follow: 'Deals' };
+  var TOPICS = ['Day End', 'Sales', 'Deals', 'Support'], TOP = { daily: 'Day End', hourly: 'Day End', calls: 'Day End', tickets: 'Support', tt: 'Support', sales: 'Sales', plans: 'Sales', weekly: 'Sales', pipeline: 'Deals', lost: 'Deals', follow: 'Deals' };
   TYPES.forEach(function (t) { t.topic = t.topic || TOP[t.id] || 'Day End'; });
   function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0] || TYPES[0]; }
   function saved() { var s = ls(SK, []); return Array.isArray(s) ? s : []; }
