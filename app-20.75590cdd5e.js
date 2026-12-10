@@ -966,7 +966,7 @@
   // ---------- state ----------
   function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
   function mark() {
-    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); secTick(); H.classList.toggle('r191', a); if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
+    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); secTick(); H.classList.toggle('r191', a); if (w && !a) { try { var q = D.createElement('div'); q.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(q); H.style.setProperty('--r191-safe', q.getBoundingClientRect().height + 'px'); q.remove(); } catch (e) {} } if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
     try { var f = $('fDay'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.classList.toggle('r191d', a); } catch (e) {}
   }
   window.addEventListener('resize', function () { clearTimeout(mark.t); mark.t = setTimeout(mark, 120); });
@@ -979,4 +979,28 @@
   var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);
   setTimeout(function () { mark(); redraw(true); }, 2500); setTimeout(function () { redraw(true); }, 6000);
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { pillTick(); redraw(false); } });
+
+  // R197: error log for the phone. Five quick taps on the section title show the last errors + a few measurements; "Copy" puts them on the clipboard (no deal names, no contact data).
+  (function () {
+    var E = []; function add(m) { try { E.push(new Date().toISOString().slice(11, 19) + ' ' + String(m).slice(0, 220)); if (E.length > 25) E.shift(); } catch (e) {} }
+    window.addEventListener('error', function (e) { add((e.message || 'error') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); });
+    window.addEventListener('unhandledrejection', function (e) { add('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')); });
+    function report() {
+      var L = [], g = function (id) { var x = D.getElementById(id); if (!x) return id + ': none'; var r = x.getBoundingClientRect(), c = getComputedStyle(x); return id + ': ' + Math.round(r.x) + ',' + Math.round(r.y) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' d=' + c.display + ' v=' + c.visibility + ' o=' + c.opacity + ' text=' + (x.innerText || '').length; };
+      L.push('Report ' + new Date().toISOString()); L.push('UA ' + navigator.userAgent); L.push('screen ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio);
+      L.push('html class: ' + H.className); L.push('safe: ' + H.style.getPropertyValue('--r191-safe') + ' current: ' + window.current);
+      ['frames', 'analyticsView', 'anIns', 'tasksView', 'dealsView', 'r191Sec', 'r191Sky', 'r191Moon', 'cloudLogin'].forEach(function (i) { L.push(g(i)); });
+      try { L.push('deals: ' + window.hubDeals.deals().list.length); } catch (e) { L.push('deals: error ' + e.message); }
+      L.push('errors (' + E.length + '):'); E.forEach(function (x) { L.push(x); }); return L.join('\n');
+    }
+    function show() {
+      var o = D.createElement('div'); o.id = 'r197Rep'; o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;color:#ddd;padding:16px;overflow:auto;font:12px/1.4 monospace;white-space:pre-wrap';
+      var t = report(), b = D.createElement('button'), c = D.createElement('button'); b.textContent = 'Copy'; c.textContent = 'Close';
+      [b, c].forEach(function (x) { x.style.cssText = 'margin:0 8px 12px 0;padding:10px 18px;font:600 14px sans-serif;background:#222;color:#fff;border:0;border-radius:10px'; });
+      b.onclick = function () { try { navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select the text and copy'; }); } catch (e) { b.textContent = 'Select the text and copy'; } };
+      c.onclick = function () { o.remove(); }; o.appendChild(b); o.appendChild(c); o.appendChild(D.createTextNode('\n' + t)); D.body.appendChild(o);
+    }
+    var n = 0, tm = 0; D.addEventListener('click', function (e) { var s = e.target && e.target.closest && e.target.closest('#r191Sec'); if (!s) return; n++; clearTimeout(tm); tm = setTimeout(function () { n = 0; }, 1500); if (n >= 5) { n = 0; show(); } }, true);
+    window.hubR197 = { report: report, show: show };
+  })();
 })();

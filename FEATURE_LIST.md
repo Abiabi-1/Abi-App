@@ -959,3 +959,6 @@ Moon behind pages, dots removed, Undo/Redo hidden, copy hold-to-clear works on t
 
 ## R196 - Idle load
 Moon redraw skipped when the moon is hidden (hub + Day End). Pool verified. See FEATURES_V196_IDLE_LOAD.md.
+
+## R197 - Analytics blank on iPhone
+Risky R194 rules removed, safe-area var in all phone sections, 5-tap error log on the section title. See FEATURES_V197_ANALYTICS_BLANK_AND_LOG.md.
