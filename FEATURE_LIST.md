@@ -953,3 +953,6 @@ Undo/Redo small above Add, Recent deals hidden, no bottom bar in any phone secti
 
 ## R194 - Phone fixes
 Moon behind pages, dots removed, Undo/Redo hidden, copy hold-to-clear works on touch + iPhone haptic, Day End hour list look on all hour selects, phone skin for other sections (title row, glass), stage autofill after clearing / new deal, native iPhone picker blocked while touching our pickers. Test r194.test. Not tested on a real iPhone.
+
+## R195 - HubSpot Waiting on Contact import
+98 missing deals added to the Deals board (stage Waiting on Contact, HubSpot link). Data only, no code. See FEATURES_V195_HUBSPOT_WAITING_ON_CONTACT.md.
