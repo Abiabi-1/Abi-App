@@ -1615,7 +1615,7 @@ function applyImport(items, shifts, dup, skipped, noDay) {
   Object.keys(days).forEach(k => Object.keys(days[k].hours).forEach(hk => SECTION_KEYS.forEach(sk => (days[k].hours[hk][sk] || []).forEach(e => { existing[entrySig(k, hk, sk, e)] = 1; }))));
   const fresh = {};
   items.forEach(it => { if (!(it.day in fresh)) fresh[it.day] = !(days[it.day] && entryCount(days[it.day]) > 0); });
-  let added = 0;
+  let added = 0; const impAdded = [];
   items.forEach(it => {
     const d = getDay(it.day);
     if (fresh[it.day] && shifts[it.day] && !d._shiftSet) { d.shiftStart = shifts[it.day].a; d.shiftEnd = shifts[it.day].b; d._shiftSet = true; }
@@ -1625,6 +1625,7 @@ function applyImport(items, shifts, dup, skipped, noDay) {
     existing[sig] = 1;
     ensureInShift(d, hk);
     ensureHourSlot(hk, d)[it.sk].push(it.entry);
+    if (it.entry && typeof it.entry === 'object') impAdded.push(it.entry);
     added++;
   });
   Object.keys(days).forEach(k => { delete days[k]._shiftSet; });
@@ -1637,7 +1638,50 @@ function applyImport(items, shifts, dup, skipped, noDay) {
   if (noDay) msg += '. ' + noDay + ' had no day, so added to ' + fmtDay(selDay);
   { const st = window.__impStat; window.__impStat = null; if (st && (st.linked || st.none)) msg += '. Linked ' + st.linked + ' to a HubSpot deal' + (st.none ? ', ' + st.none + ' deal' + (st.none === 1 ? '' : 's') + ' not found' : ''); }
   toast(msg);
+  if (impAdded.length) { try { poolSyncAsk(impAdded); } catch (e) {} }
 }
+
+// ---- R170: sync HubSpot link + latest deal stage from the shared pool / own deals onto Day End entries ----
+function poolSyncRun(scope, list, done) {
+  const ix = oldIndex(); if (!ix.L.length) { done({ linked: 0, staged: 0, seen: 0, empty: 1 }); return; }
+  const memo = {}, res = { linked: 0, staged: 0, seen: 0 };
+  const work = [];
+  if (scope === 'list') list.forEach(e => work.push(e));
+  else Object.keys(days).forEach(k => Object.keys(days[k].hours || {}).forEach(hk => SECTION_KEYS.forEach(sk => (days[k].hours[hk][sk] || []).forEach(e => { if (e && typeof e === 'object') work.push(e); }))));
+  let i = 0;
+  (function slice() {
+    const t0 = Date.now();
+    while (i < work.length && Date.now() - t0 < 8) {
+      const e = work[i++]; if (!e || typeof e !== 'object' || !e.deal) continue;
+      const k = oldNk(e.deal); if (!(k in memo)) memo[k] = oldFind(ix, e.deal);
+      const hit = memo[k]; res.seen++; if (!hit) continue;
+      let ch = false;
+      const lk = (hit.links || [])[0];
+      if (lk && !/^https?:\/\//i.test(String(e.number || '').trim())) { e.number = lk; res.linked++; ch = true; }
+      if (hit.stage && e.stage !== hit.stage) { e.stage = hit.stage; if (hit.stage === WON && e.aw == null) e.aw = 1; res.staged++; ch = true; }
+    }
+    if (i < work.length) { setTimeout(slice, 20); return; }
+    if (res.linked || res.staged) { try { saveState(); renderBlocks(); renderReport(); } catch (x) {} }
+    done(res);
+  })();
+}
+function poolSyncAsk(added) {
+  let n = 0; try { n = window.parent.hubPool.entries().length + (window.parent.hubDeals.deals().list || []).length; } catch (e) {}
+  if (!n) return;
+  const old = document.getElementById('r170Sync'); if (old) old.remove();
+  const box = document.createElement('div'); box.id = 'r170Sync'; box.className = 'r118-box';
+  box.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;max-width:min(360px,calc(100vw - 32px));background:#000;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:14px system-ui,sans-serif';
+  const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'background:transparent;color:inherit;border:0;border-radius:10px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;font:inherit;background:rgba(255,255,255,.08)'; b.onclick = f; return b; };
+  const tt = document.createElement('div'); tt.style.cssText = 'font-weight:600;margin-bottom:4px'; tt.textContent = 'Sync HubSpot link and deal stage?';
+  const sub = document.createElement('div'); sub.style.cssText = 'opacity:.7;margin-bottom:6px'; sub.textContent = 'Uses the shared pool and your deals. Only links and stages change, nothing is removed.';
+  const row = document.createElement('div');
+  function go(scope) { row.textContent = 'Syncing…'; poolSyncRun(scope, added, r => { row.textContent = ''; sub.textContent = r.empty ? 'No pool data yet.' : 'Checked ' + r.seen + ' entries: ' + r.linked + ' link' + (r.linked === 1 ? '' : 's') + ' added, ' + r.staged + ' stage' + (r.staged === 1 ? '' : 's') + ' updated.'; row.appendChild(mk('Done', () => box.remove())); setTimeout(() => { if (box.parentNode) box.remove(); }, 12000); }); }
+  row.appendChild(mk('Sync this import (' + added.length + ')', () => go('list')));
+  row.appendChild(mk('Sync all previous entries', () => go('all')));
+  row.appendChild(mk('Not now', () => box.remove()));
+  box.appendChild(tt); box.appendChild(sub); box.appendChild(row); document.body.appendChild(box);
+}
+window.__r170Sync = function (scope) { return new Promise(res => poolSyncRun(scope || 'all', [], res)); };
 
 // ---- Import from downloaded report files (.html from Download Report, .txt from Monthly & Yearly) ----
 function parseTaskLine(s) {
@@ -1664,9 +1708,12 @@ function dayFromText(s) {
 // ---- Round 155: OLD-format report lines (number first, [TAG] before the deal, "[[TYPE] DEAL] text" tickets) -> Deal name + HubSpot link + latest stage ----
 function oldNk(s) { return String(s == null ? '' : s).toLowerCase().replace(/^\s*(\[[^\]]*\]\s*)+/, '').replace(/[^a-z0-9]/g, ''); }
 function oldIndex() {
-  var L = [], seen = {};
-  try { (window.parent.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) { L.push(d); seen[oldNk(d.name)] = 1; } }); } catch (e) {}
-  try { var P = window.parent.hubPool; if (P) P.entries().forEach(function (e) { var k = oldNk(e.name); if (k && !seen[k]) { seen[k] = 1; L.push({ name: e.name, links: e.links || [], stage: '' }); } }); } catch (e) {}
+  var L = [], seen = {}, pool = {};
+  try { var P = window.parent.hubPool; if (P) P.entries().forEach(function (e) { var k = oldNk(e.name); if (k && !pool[k]) pool[k] = { name: e.name, links: e.links || [], stage: e.stage || '' }; }); } catch (e) {}
+  try { (window.parent.hubDeals.deals().list || []).forEach(function (d) { if (!d || !d.name) return; var k = oldNk(d.name), pe = pool[k];
+    if (pe && !(d.links || []).length) d = { name: d.name, links: pe.links, stage: pe.stage || d.stage || '' };   // R170: own deal has no link yet (pasted entries): the pool knows link + latest stage
+    L.push(d); seen[k] = 1; }); } catch (e) {}
+  Object.keys(pool).forEach(function (k) { if (!seen[k]) { seen[k] = 1; L.push(pool[k]); } });
   var by = {}; L.forEach(function (d) { var k = oldNk(d.name); if (k && !by[k]) by[k] = d; });
   return { L: L, by: by, stat: { linked: 0, none: 0 } };
 }

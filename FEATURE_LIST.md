@@ -875,3 +875,6 @@ See FEATURES_V168_QUICKADD_MOON_LAG.md. Quick Add keeps its side panel + tab whe
 
 ## R169 - palettes, pool admin
 See FEATURES_V169_PALETTES_POOL_ADMIN.md. All 8 palettes checked (PC + phone); Day End moon card red leftovers fixed; shared pool admin: people list, add/remove without a code, automatic sign-up switch (SQL part 2 in schema_pool.sql).
+
+## R170 - pool sync pop-up after paste import
+See FEATURES_V170_POOL_SYNC_POPUP.md. Test r170.test.
