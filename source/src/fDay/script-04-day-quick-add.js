@@ -113,6 +113,7 @@
     if (missing.length) { toast('Missing: ' + missing.join(', ')); return; }
     if (isTL(selType) && values.price && isNaN(parsePrice(values.price))) { toast('Price should be a number'); return; }
     if (isTL(selType) && values.mvr && isNaN(parsePrice(values.mvr))) { toast('MVR price should be a number'); return; }
+    try { if (window.__r181Values) window.__r181Values(selType, values); } catch (e) {}   // Round 181: ticket name = picked type + deal name
     var entry = def.make ? def.make(values) : def.join(values);
     if (!entry) return;
     try { if (window.__r134Tk) window.__r134Tk(form, selType, entry); } catch (e) {}   // Round 134: WhatsApp / Email sent ticks

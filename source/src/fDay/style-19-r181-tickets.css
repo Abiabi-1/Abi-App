@@ -1,0 +1,29 @@
+/* Round 181 — ticket timer strip + ticket type picker (Day End Quick Add). Same look as the clock strip. */
+.tt-strip{margin-top:10px!important;gap:6px 10px!important}
+.tt-strip:empty{display:none}
+.tt-top{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.tt-name{font:600 .8rem/1.2 inherit;color:var(--text,#eee);min-width:0;overflow-wrap:anywhere}
+.tt-tot{font:600 .66rem/1 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--text2,#bbb);white-space:nowrap}
+.tt-st{margin-left:auto;font:700 .56rem/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffb020;text-shadow:0 0 8px rgba(255,176,32,.5)}
+.tt-st.open,.tt-st.running{color:#3ddc84;text-shadow:0 0 8px rgba(61,220,132,.55)}
+.tt-strip .clk-b{flex-wrap:wrap}
+.tt-strip .clk-ts{margin-left:auto}
+.tt-strip .clk-t{cursor:pointer}
+.tt-badge{white-space:nowrap}
+.qa-inline.tt-inline{display:flex;align-items:center;gap:6px}.qa-inline.tt-inline>input{flex:1 1 auto;min-width:0}
+.tt-pk{flex:0 0 auto}
+/* pop-down */
+.tt-pop{position:fixed;z-index:2147483200;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:#050505;border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.75),0 0 26px rgba(var(--accent-rgb,225,42,57),.16)}
+.tt-cat{display:block}
+.tt-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--text2,#bbb);font:600 .8rem/1.2 inherit;user-select:none;-webkit-tap-highlight-color:transparent}
+.tt-row:hover{color:var(--text,#fff);text-shadow:0 0 10px rgba(var(--accent-rgb,225,42,57),.6)}
+.tt-row.on{color:var(--text,#fff);text-shadow:0 0 10px rgba(var(--accent-rgb,225,42,57),.7)}
+.tt-row>span{flex:1 1 auto;min-width:0}
+.tt-row em{font:700 .62rem/1 'JetBrains Mono',monospace;color:var(--accent,#e12a39);font-style:normal}
+.tt-ck{flex:0 0 16px;width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.08);position:relative}
+.tt-row.on .tt-ck{background:var(--accent,#e12a39);box-shadow:0 0 10px rgba(var(--accent-rgb,225,42,57),.7)}
+.tt-row.on .tt-ck::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tt-ar{flex:0 0 auto;width:30px;height:28px;margin:-4px -4px -4px 0;border:0;border-radius:8px;background:transparent;color:inherit;font-size:1.15rem;line-height:1;cursor:pointer;transition:transform .18s}
+.tt-cat.open>.tt-row .tt-ar{transform:rotate(90deg)}
+.tt-subs{display:none;padding:0 0 4px 18px}.tt-cat.open>.tt-subs{display:block}
+.tt-row.sub{font-weight:500;padding:8px 10px}

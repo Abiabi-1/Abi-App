@@ -444,7 +444,7 @@ function buildSection(hourKey, def) {
       '<span class="entry-num">' + String(i+1).padStart(2,'0') + '</span>' +
       entryHtml(def.key, e, atGet(slot, def.key, i, e)) +
       (def.key === 'tasks' ? markBtns(hourKey, i, e) : '') +
-      (def.key === 'tickets' ? tkBadge(hourKey, i, e) + '<button class="entry-fu" data-tkc data-hk="' + hourKey + '" data-i="' + i + '" title="Same ticket again in the current hour (counts once)">Continue</button>' : '') +
+      (def.key === 'tickets' ? tkBadge(hourKey, i, e) + (typeof ttBadge === 'function' ? ttBadge(e) : '') + '<button class="entry-fu" data-tkc data-hk="' + hourKey + '" data-i="' + i + '" title="Same ticket again in the current hour (counts once)">Continue</button>' : '') +
       '<button class="entry-fu" data-fu data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Add a follow-up task">Follow-up</button>' +
       '<button class="entry-edit" data-edit data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Edit">Edit</button>' +
       '<button class="entry-del" data-del data-hk="' + hourKey + '" data-sk="' + def.key + '" data-i="' + i + '" title="Delete">✕</button>' +
@@ -793,6 +793,7 @@ function renderReport() {
   if (sl.length) { lines.push(''); sl.forEach(l => lines.push(l)); }
   const al = activityLines(actStats([selDay]));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
+  { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines([selDay]) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
   document.getElementById('reportPreview').textContent = lines.join('\n');
   renderExtras();
 }
@@ -1432,6 +1433,7 @@ function periodReportText() {
   if (sl.length) { lines.push(''); sl.forEach(l => lines.push(l)); }
   const al = activityLines(actStats(dk));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
+  { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines(dk) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
   return lines.join('\n');
 }
 function renderPeriod() {
