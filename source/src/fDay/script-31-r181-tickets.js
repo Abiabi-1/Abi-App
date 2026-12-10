@@ -48,6 +48,7 @@
         var p = k.split('-'), nd = new Date(+p[0], +p[1] - 1, +p[2] + 1); k = dKey(nd.getTime());
       }
     });
+    (t.xh || []).forEach(function (x) { var q = String(x).split('|'); if (W[q[0]] && W[q[0]][q[1]]) delete W[q[0]][q[1]]; });   // R185: hours the owner deleted by hand
     return W;
   }
   function build(t) {
@@ -94,7 +95,7 @@
   function fillFrom(t) {
     busy = true;
     try {
-      setVal('deal', t.deal || '', 'input'); setVal('number', t.link || '', 'input'); setVal('type', t.tag || '', 'input');
+      setVal('deal', baseOf(t.deal || ''), 'input'); setVal('number', t.link || '', 'input'); setVal('type', t.tag || '', 'input');
       var n = g('desc'); if (n && (!n.value.trim() || filled !== t.id)) { n.value = t.note || ''; try { n.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
       STAGEKEYS.forEach(function (k) { var i = g(k); if (i && (t.v || {})[k] != null && i.value !== t.v[k]) { i.value = t.v[k]; } });
       var st = g('stage'); if (st) { try { st.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
@@ -125,7 +126,7 @@
   }
   function pause(ms) {
     var t = getT(att); if (!t || t.st !== 'open') return; var s = t.s[t.s.length - 1]; var e = Math.min(Date.now(), Math.max(s.s, ms || Date.now())); s.e = e; t.st = 'paused';
-    pullInto(t); put(t); commit([t], true); strip(); reveal(); say('Ticket paused');
+    pullInto(t); put(t); commit([t], true); setAtt(null); clearForm(); strip(); say('Ticket paused · ' + t.name + ' · ' + dur(total(t, Date.now())));
   }
   function pullInto(t) { var f = readForm(); t.deal = f.deal; t.link = f.link; t.tag = tagFrom(f.type) || t.tag; t.note = f.note; t.v = f.v; t.name = nameOf(f.type, f.deal) || t.name; }
   function cont(t) {
@@ -250,6 +251,7 @@
     if (ty && !ty.closest('.tt-inline')) {
       var w = doc.createElement('div'); w.className = 'qa-inline tt-inline'; ty.parentNode.insertBefore(w, ty); w.appendChild(ty);
       var b = doc.createElement('button'); b.type = 'button'; b.className = 'plus-btn tt-pk'; b.title = 'Pick the ticket type'; b.setAttribute('aria-label', 'Pick the ticket type'); b.innerHTML = '▾'; w.appendChild(b); changed = true;
+      var b2 = doc.createElement('button'); b2.type = 'button'; b2.className = 'plus-btn tt-pk tt-pz'; b2.title = 'Pick a paused ticket'; b2.setAttribute('aria-label', 'Pick a paused ticket'); b2.innerHTML = '▾'; w.appendChild(b2);
     }
     if (!form.querySelector('.tt-strip')) {
       var s = doc.createElement('div'); s.className = 'clk-strip tt-strip'; var sr = form.querySelector('.stage-row'); if (sr && sr.parentNode) sr.parentNode.insertBefore(s, sr.nextSibling); else form.appendChild(s); changed = true;
@@ -278,7 +280,7 @@
   form.addEventListener('input', function (e) { var t = e.target; if (!t || !t.matches || busy || !t.matches('[data-f]')) return; if (t.matches('[data-f="deal"],[data-f="type"],[data-f="number"]')) { var nm = nameOf((g('type') || {}).value, (g('deal') || {}).value), pz = !att && nm && findBy(nm, 'paused'); if (pz && filled !== pz.id) fillFrom(pz); } schedulePull(); tickSoon(); }, true);
   function schedulePull() { if (!att) return; clearTimeout(pullT); pullT = setTimeout(pull, 400); }
   form.addEventListener('click', function (e) {
-    var pk = e.target.closest && e.target.closest('.tt-pk'); if (pk) { e.preventDefault(); openPop(pk); return; }
+    var pk = e.target.closest && e.target.closest('.tt-pk'); if (pk) { e.preventDefault(); if (pk.classList.contains('tt-pz')) openPz(pk); else openPop(pk); return; }
     var b = e.target.closest && e.target.closest('[data-tta]'); if (b) {
       e.preventDefault(); var a = b.getAttribute('data-tta');
       if (a === 'start') start(); else if (a === 'pause') pause(); else if (a === 'finish') finish(); else if (a === 'later') later();
@@ -297,10 +299,58 @@
   doc.addEventListener('click', guard, true); form.addEventListener('keydown', guard, true);
 
   // ---------- badge in the hour entries + clock tick ----------
+
+  // ---------- R185: delete dialog / hold to delete all, paused picker ----------
+  function entryOf(btn) { try { var sl = state.hours[btn.dataset.hk]; var e = sl && sl[btn.dataset.sk] && sl[btn.dataset.sk][parseInt(btn.dataset.i, 10)]; return e && typeof e === 'object' && e.tid ? e : null; } catch (x) { return null; } }
+  function delAll(tid) {
+    var t = getT(tid), n = 0;
+    Object.keys(days).forEach(function (k) { var d = days[k]; if (!d || !d.hours) return; Object.keys(d.hours).forEach(function (hk) { var arr = (d.hours[hk] || {}).tickets; if (!arr) return; for (var i = arr.length - 1; i >= 0; i--) { var x = arr[i]; if (x && typeof x === 'object' && x.tid === tid) { try { if (typeof atDel === 'function') atDel(d.hours[hk], 'tickets', i); } catch (e) {} arr.splice(i, 1); n++; } } }); });
+    if (t) { var od = days[t.home]; if (od && od.tt) delete od.tt[tid]; }
+    if (att === tid) { setAtt(null); clearForm(); }
+    try { saveState(); renderBlocks(); renderReport(); } catch (e) {} strip(); say('Deleted all entries of the ticket (' + n + ')');
+  }
+  function delOne(btn, e) {
+    var t = getT(e.tid), hk = btn.dataset.hk; if (t) { t.xh = t.xh || []; var k = state.date; if (t.xh.indexOf(k + '|' + hk) < 0) t.xh.push(k + '|' + hk); put(t); }
+    try { if (typeof atDel === 'function') atDel(state.hours[hk], btn.dataset.sk, parseInt(btn.dataset.i, 10)); } catch (x) {}
+    state.hours[hk][btn.dataset.sk].splice(parseInt(btn.dataset.i, 10), 1);
+    try { saveState(); renderBlocks(); renderReport(); } catch (x) {} say('Entry deleted');
+  }
+  function delDialog(btn, e) {
+    var o = doc.createElement('div'); o.className = 'clk-ov'; o.innerHTML = '<div class="clk-dl"><b>Delete ticket entry</b><div class="tt-dl-t">' + esc(e.deal || '') + '</div><div class="clk-ft tt-dl-f"><button type="button" data-x>Cancel</button><button type="button" data-one>Delete this entry</button><button type="button" class="p" data-all>Delete all entries</button></div></div>';
+    doc.body.appendChild(o);
+    o.addEventListener('click', function (ev) {
+      if (ev.target === o || ev.target.hasAttribute('data-x')) o.remove();
+      else if (ev.target.hasAttribute('data-one')) { o.remove(); delOne(btn, e); }
+      else if (ev.target.hasAttribute('data-all')) { o.remove(); delAll(e.tid); }
+    });
+  }
+  var holdT = null, held = false;
+  doc.addEventListener('pointerdown', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-del]'); if (!b) return; var e = entryOf(b); if (!e) return; held = false; clearTimeout(holdT);
+    holdT = setTimeout(function () { held = true; delAll(e.tid); }, 650);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach(function (n) { doc.addEventListener(n, function (ev) { if (n === 'pointermove' && !(ev.target.closest && ev.target.closest('[data-del]'))) clearTimeout(holdT); else if (n !== 'pointermove') clearTimeout(holdT); }, true); });
+  doc.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-del]'); if (!b) return; var e = entryOf(b); if (!e) { held = false; return; }
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    if (held) { held = false; return; }
+    delDialog(b, e);
+  }, true);
+  // paused tickets picker (second arrow)
+  function openPz(btnEl) {
+    if (pop) { closePop(); return; }
+    var P0 = Object.values(all()).filter(function (t) { return t.st === 'paused'; }).sort(function (a, b) { return ((b.s[b.s.length - 1] || {}).s || 0) - ((a.s[a.s.length - 1] || {}).s || 0); });
+    pop = doc.createElement('div'); pop.className = 'tt-pop'; pop.setAttribute('role', 'listbox');
+    pop.innerHTML = P0.length ? P0.map(function (t) { return '<div class="tt-row" data-pz="' + esc(t.id) + '" role="option"><span>' + esc(t.name) + '</span><em>' + dur(total(t, Date.now())) + '</em></div>'; }).join('') : '<div class="tt-row tt-none"><span>No paused tickets</span></div>';
+    pop.addEventListener('click', function (ev) { var r = ev.target.closest('[data-pz]'); if (!r) return; var t = getT(r.getAttribute('data-pz')); closePop(); if (t && t.st === 'paused') { if (att) return say('Pause or finish the running ticket first'); fillFrom(t); form.__ttSel = null; form.__ttTxt = ''; strip(); reveal(); } });
+    doc.body.appendChild(pop); place(btnEl); setTimeout(function () { doc.addEventListener('mousedown', outside, true); }, 0);
+  }
+
   window.ttBadge = function (e) {
     try {
       if (!e || typeof e !== 'object' || !e.tt) return ''; var t = getT(e.tid); if (!t) return '';
-      return '<span class="chip amber tt-badge" title="' + esc(t.name) + '">⏱ ' + dur(total(t, Date.now())) + (t.st === 'open' ? ' · running' : t.st === 'paused' ? ' · paused' : ' · closed') + '</span>';
+      var parts = (t.s || []).map(function (x) { return tm(x.s) + ' – ' + (x.e == null ? 'now' : tm(x.e)); }).join(', ');
+      return '<span class="chip amber tt-badge" title="' + esc(t.name + ' · ' + parts) + '">⏱ ' + dur(total(t, Date.now())) + (t.st === 'open' ? ' · running' : t.st === 'paused' ? ' · paused' : ' · closed') + '</span>';
     } catch (x) { return ''; }
   };
   function tick() {

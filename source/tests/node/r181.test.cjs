@@ -78,10 +78,10 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   ck('note typed in Quick Add is on every hour entry', tk.length >= 3 && tk.every(x => x.e.text === 'Showed the stock module'), tk.map(x => x.e.text));
   // 8. pause
   await act('pause'); await wait(400); r = await reg(); const nBefore = (await tks()).length;
-  ck('Pause: ticket paused; buttons Continue, Continue later, Finish', r[0].st === 'paused' && (await btns()).join() === 'cont,later,finish', { st: r[0].st, b: await btns() });
-  ck('Pause chip shows the pause time', await fe(() => [...document.querySelectorAll('#qaForm .tt-strip .clk-t')].map(x => x.querySelector('small').textContent + ':' + (x.classList.contains('none') ? '-' : 'v')).join()) === 'Start:v,Pause:v,Finish:-');
+  ck('Pause (R185): ticket paused and the form is cleared like Finish', r[0].st === 'paused' && (await btns()).join() === 'start', { st: r[0].st, b: await btns() });
+  // R185: the Pause chip check was removed: after Pause the form is cleared, there is no attached ticket strip any more
   // 9. continue later clears the form
-  await act('later'); await wait(400);
+  /* R185: Pause already clears the form */ await wait(400);
   const cl = await fe(() => ({ v: [...document.querySelectorAll('#qaForm [data-f]')].map(i => i.value).filter(Boolean), att: localStorage.getItem('hub_r181_att') }));
   ck('Continue later: form cleared like Add, ticket stays paused, entries stay', cl.v.length === 0 && !cl.att && (await reg())[0].st === 'paused' && (await tks()).length === nBefore, cl);
   ck('empty form shows Start only', (await btns()).join() === 'start');
