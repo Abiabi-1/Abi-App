@@ -938,3 +938,6 @@ See FEATURES_V188_POOL_FOR_ALL_USERS.md. Test r188.
 
 ## R189 - New sign-ups start with the owner settings
 See FEATURES_V189_DEFAULT_SETTINGS.md. Test r189.
+
+## R190 - New app icon
+Compass-dial artwork from the owner = source/cloud/logo.png; build.py regenerates all icons from it (icon links now ?v=3). Needs reinstall / re-add to home screen to refresh the installed icon.
