@@ -65,3 +65,6 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]
 .r92-hours .r92-opt.hot{background:rgba(255,255,255,.08);box-shadow:none}
 .r92-hours .r92-opt.on{background:rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.2);color:#fff;box-shadow:0 0 16px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.5);text-shadow:0 0 10px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.9)}
 .r92-hours .r92-gh{grid-column:1/-1}
+
+/* R198: phone mode - the real date / time / month box can never be touched, so the iPhone's own picker cannot open beside the app's */
+html.r92-np input[type=date],html.r92-np input[type=time],html.r92-np input[type=month]{pointer-events:none!important}

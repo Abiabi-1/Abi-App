@@ -962,3 +962,6 @@ Moon redraw skipped when the moon is hidden (hub + Day End). Pool verified. See 
 
 ## R197 - Analytics blank on iPhone
 Risky R194 rules removed, safe-area var in all phone sections, 5-tap error log on the section title. See FEATURES_V197_ANALYTICS_BLANK_AND_LOG.md.
+
+## R198 - No double pickers on iPhone
+App picker no longer focuses date/time/month boxes on phone, focus() is a no-op for them in phone mode, native boxes untouchable (pointer-events none), tap found by position. Test r198.test. See FEATURES_V198_NO_DOUBLE_PICKERS.md.
