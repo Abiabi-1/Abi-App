@@ -57,6 +57,7 @@
     e.tid = t.id; e.tt = 1; return e;
   }
   function same(a, b) { try { return JSON.stringify(a) === JSON.stringify(b); } catch (x) { return false; } }
+  function rehome(t) { var h = dKey((t.s[0] || {}).s || Date.now()); if (h === t.home) return; var od = days[t.home]; if (od && od.tt) delete od.tt[t.id]; t.home = h; put(t); }
   function sync(t, prune) {
     var now = Date.now(), W = wanted(t, now), ch = false, fd = 0, first = (t.s && t.s[0] && t.s[0].s) || now;
     Object.keys(W).forEach(function (k) {
@@ -68,6 +69,8 @@
         else { var old = slot.tickets[idx], keep = {}; if (old.id) keep.id = old.id; if (old.at) keep.at = old.at; ['wa', 'em', 'tk'].forEach(function (f) { if (old[f] != null) keep[f] = old[f]; }); var nw = Object.assign(ent, keep); if (!same(old, nw)) { slot.tickets[idx] = nw; ch = true; } }
       });
     });
+    // the exact start time belongs to the first hour only (also after the start was moved)
+    Object.keys(W).forEach(function (k) { var d = getDay(k); Object.keys(W[k]).forEach(function (hk) { var arr = (d.hours[hk] || {}).tickets || []; arr.forEach(function (x) { if (x && x.tid === t.id) { var isF = k === dKey(first) && new Date(first).getHours() === parseInt(String(hk).slice(0, 2), 10); if (isF && x.at !== first) { x.at = first; ch = true; } else if (!isF && x.at) { delete x.at; ch = true; } } }); }); });
     if (prune) Object.keys(days).forEach(function (k) {
       var d = days[k]; if (!d || !d.hours) return;
       Object.keys(d.hours).forEach(function (hk) {
@@ -101,7 +104,7 @@
   }
   function clearForm() {
     busy = true;
-    try { form.querySelectorAll('[data-f]').forEach(function (i) { if (i.value !== '') { i.value = ''; } }); try { syncStageRow(form); } catch (e) {} form.__ttSel = null; form.__ttTxt = ''; } finally { busy = false; }
+    try { form.querySelectorAll('[data-f]').forEach(function (i) { if (i.value !== '') { i.value = ''; } }); try { syncStageRow(form); } catch (e) {} form.__ttSel = null; form.__ttTxt = ''; form.__ttAt = 0; } finally { busy = false; }
     filled = '';
   }
   function pull() {     // form edits while attached -> every hour entry
@@ -112,13 +115,13 @@
   function setAtt(id) { att = id || null; try { if (att) localStorage.setItem(ATT, att); else localStorage.removeItem(ATT); } catch (e) {} }
 
   // ---------- actions ----------
-  function mk(f) {
-    var now = Date.now(), t = { id: 'tk' + now.toString(36) + Math.random().toString(36).slice(2, 6), home: dKey(now), deal: f.deal, link: f.link, tag: tagFrom(f.type), note: f.note, v: f.v, name: nameOf(f.type, f.deal), st: 'open', s: [{ s: now, e: null }] };
+  function mk(f, at) {
+    var now = Date.now(), t0 = at && at <= now ? at : now, t = { id: 'tk' + now.toString(36) + Math.random().toString(36).slice(2, 6), home: dKey(t0), deal: f.deal, link: f.link, tag: tagFrom(f.type), note: f.note, v: f.v, name: nameOf(f.type, f.deal), st: 'open', s: [{ s: t0, e: null }] };
     return t;
   }
   function start() {
     var f = readForm(), nm = nameOf(f.type, f.deal); if (!nm) { say('Enter the deal name and ticket type first'); return; }
-    var t = mk(f); put(t); setAtt(t.id); filled = t.id; commit([t], false); strip(); reveal(); say('Ticket started · ' + t.name);
+    var at = form.__ttAt; form.__ttAt = 0; var t = mk(f, at); put(t); setAtt(t.id); filled = t.id; commit([t], false); strip(); reveal(); say('Ticket started · ' + t.name);
   }
   function pause(ms) {
     var t = getT(att); if (!t || t.st !== 'open') return; var s = t.s[t.s.length - 1]; var e = Math.min(Date.now(), Math.max(s.s, ms || Date.now())); s.e = e; t.st = 'paused';
@@ -141,11 +144,11 @@
   // ---------- time dialog (same look as the clock) ----------
   function ask(title, ms, cb) {
     var o = doc.createElement('div'); o.className = 'clk-ov'; var d = new Date(ms || Date.now());
-    o.innerHTML = '<div class="clk-dl"><b>' + esc(title) + '</b><input type="time" step="1" value="' + P(d.getHours()) + ':' + P(d.getMinutes()) + ':' + P(d.getSeconds()) + '"><div class="clk-ft"><button type="button" data-x>Cancel</button><button type="button" class="p" data-ok>Save</button></div></div>';
+    o.innerHTML = '<div class="clk-dl"><b>' + esc(title) + '</b><input type="datetime-local" step="1" value="' + d.getFullYear() + '-' + P(d.getMonth() + 1) + '-' + P(d.getDate()) + 'T' + P(d.getHours()) + ':' + P(d.getMinutes()) + ':' + P(d.getSeconds()) + '"><div class="clk-ft"><button type="button" data-x>Cancel</button><button type="button" class="p" data-ok>Save</button></div></div>';
     doc.body.appendChild(o); var inp = o.querySelector('input'); setTimeout(function () { inp.focus(); }, 30);
     o.addEventListener('click', function (e) {
       if (e.target === o || e.target.hasAttribute('data-x')) o.remove();
-      else if (e.target.hasAttribute('data-ok')) { var p = (inp.value || '').split(':'); if (p.length < 2) return; o.remove(); var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1], +(p[2] || 0), 0).getTime(); cb(x); }
+      else if (e.target.hasAttribute('data-ok')) { var x = new Date(inp.value).getTime(); if (!(x > 0)) return; o.remove(); cb(x); }
     });
   }
   function editChip(which) {
@@ -153,7 +156,7 @@
     if (which === 'start') ask('Adjust start time', last.s, function (x) {
       var lo = t.s.length > 1 ? (t.s[t.s.length - 2].e || 0) : 0, hi = last.e != null ? last.e : now;
       if (x > now) { say('That time is in the future'); return; } if (x < lo) { say('That is before the previous part of this ticket'); return; } if (x > hi) { say('Start must be before the pause time'); return; }
-      last.s = x; put(t); commit([t], true); strip();
+      last.s = x; if (t.s.length === 1) rehome(t); put(t); commit([t], true); strip(); say('Start moved to ' + tm(x));
     });
     else if (which === 'pause') {
       if (t.st === 'open') ask('Pause at', now, function (x) { if (x < last.s || x > now) { say('Pick a time between the start and now'); return; } pause(x); });
@@ -184,7 +187,7 @@
     } else {
       var pz = nm && findBy(nm, 'paused'), cl = nm && !pz && findBy(nm, 'closed');
       if (pz) { html = '<div class="tt-top"><span class="tt-name">' + esc(pz.name) + '</span><span class="tt-tot">⏱ ' + dur(total(pz, now)) + ' so far</span><span class="tt-st paused">paused</span></div><div class="clk-b">' + btn('cont', 'Continue', 'p') + btn('start', 'Start new') + '</div>'; }
-      else html = '<div class="clk-b">' + btn('start', 'Start', 'p') + (cl ? btn('reopen', 'Reopen') : '') + '</div>' + (cl ? '<div class="tt-top"><span class="tt-name">' + esc(cl.name) + '</span><span class="tt-tot">closed · ' + dur(total(cl, now)) + '</span></div>' : '');
+      else html = '<div class="clk-b">' + btn('start', 'Start', 'p') + (cl ? btn('reopen', 'Reopen') : '') + '</div><div class="clk-ts"><span class="clk-t' + (form.__ttAt ? '' : ' none') + '" data-ttc="pre" title="Tap to start at another time"><small>Start at</small><b>' + (form.__ttAt ? esc(tm(form.__ttAt)) : 'now') + '</b></span></div>' + (cl ? '<div class="tt-top"><span class="tt-name">' + esc(cl.name) + '</span><span class="tt-tot">closed · ' + dur(total(cl, now)) + '</span></div>' : '');
     }
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
   }
@@ -283,7 +286,7 @@
       else if (a === 'reopen') reopen(findBy(nameOf((g('type') || {}).value, (g('deal') || {}).value), 'closed'));
       return;
     }
-    var c = e.target.closest && e.target.closest('[data-ttc]'); if (c) editChip(c.getAttribute('data-ttc'));
+    var c = e.target.closest && e.target.closest('[data-ttc]'); if (c) { if (c.getAttribute('data-ttc') === 'pre') ask('Start the ticket at', form.__ttAt || Date.now(), function (x) { if (x > Date.now()) { say('That time is in the future'); return; } form.__ttAt = x; var el = form.querySelector('.tt-strip'); if (el) el.__h = ''; strip(); }); else editChip(c.getAttribute('data-ttc')); }
   });
   // a timed ticket is not added with the normal Add button / Enter (it is already in the hours)
   function guard(e) {
