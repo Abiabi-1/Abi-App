@@ -151,7 +151,7 @@
     var st = status(), lb = $('hbClockLb'), now = Date.now(), txt, cls;
     if (st.state === 'out') { txt = 'Clock in'; cls = ''; }
     else { var c = st.c, brkNow = 0; if (st.state === 'break') { var b = c.ses[c.ses.length - 1].br; b = b[b.length - 1]; brkNow = now - b.s; txt = '☕ ' + Time.clock(brkNow); } else txt = '● ' + Time.clock(c.worked); cls = st.state; }
-    if (lb) lb.textContent = txt; if (chip) { chip.setAttribute('data-clk', cls); }
+    if (lb) lb.textContent = txt; if (chip && chip.getAttribute('data-clk') !== cls) { chip.setAttribute('data-clk', cls); }
     window.__hrChip = { text: txt, state: st.state };
     var tl = $('hrTrkLive'); if (tl && S.timer) tl.textContent = Time.clock(Date.now() - S.timer.start);
     var el = $('hrSheetTimer'); if (el) { el.textContent = st.state === 'out' ? '--:--:--' : st.state === 'break' ? Time.clock(brkNow) : Time.clock(st.c.worked); }

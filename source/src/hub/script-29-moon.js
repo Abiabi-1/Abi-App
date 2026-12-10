@@ -106,7 +106,7 @@
     var ck = window.__hrChip || {}, cs = ck.state === 'work' || ck.state === 'break' ? ck.state : '';   // clocked in / on break: the moon shows the live HR clock
     var sm = ''; if (cs) { try { var lb = window.hubHR.lastBy(window.hubHR.today()); sm = cs === 'break' ? 'on break' + (lb.bs ? ' · ' + hm(lb.bs.at) : '') : 'in · ' + (lb.in ? hm(lb.in.at) : ''); } catch (e) { sm = cs === 'break' ? 'on break' : 'clocked in'; } }
     ss.textContent = sm;   // big number = time left in the shift; the small line says clocked in (with the time) / on break
-    if (cs) el.setAttribute('data-clk', cs); else el.removeAttribute('data-clk');
+    if (cs) { if (el.getAttribute('data-clk') !== cs) el.setAttribute('data-clk', cs); } else if (el.hasAttribute('data-clk')) el.removeAttribute('data-clk');
     el.classList.toggle('over', over); el.title = moonPhaseName(f) + ' · ' + Math.round(f * 100) + '% of shift';
     moonDraw(cv, f, over, true); curF = f; light(true); night(Date.now() - still >= 5000 && !el.classList.contains('drag') && (!window.matchMedia || !matchMedia('(prefers-reduced-motion:reduce)').matches || matchMedia('(pointer:coarse)').matches));
   }

@@ -13,7 +13,7 @@
     right.insertBefore(b, right.firstChild);
     var c = (hr() && hr().chip && hr().chip()) || null; if (c) window.__hubHRTick(c.text, c.state);
   }
-  window.__hubHRTick = function (txt, st) { var t = doc.getElementById('clkTxt'), b = doc.getElementById('clkChip'); if (t) t.textContent = txt; if (b) b.setAttribute('data-clk', st); };
+  window.__hubHRTick = function (txt, st) { var t = doc.getElementById('clkTxt'), b = doc.getElementById('clkChip'); if (t) t.textContent = txt; if (b && b.getAttribute('data-clk') !== String(st)) b.setAttribute('data-clk', st); };
   window.__hubHRChanged = function () { try { if (typeof renderReport === 'function') renderReport(); } catch (e) {} };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })();

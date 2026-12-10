@@ -937,7 +937,7 @@
         var dirty = L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L) || !!ST.recreate[k]);
         if (dirty && !ST.needApply[k] && (force || !ST.pushFail[k] || Date.now() >= ST.pushFail[k].next) && (force || !stormHold(k)) && (force || Date.now() - (ST.lastChange[k] || 0) >= DEBOUNCE)) pend.push(k);
       }
-      ST.pendN = pend.length; try { var pl0 = $('cloudPill'), t0 = pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'; if (pl0 && pl0.getAttribute('title') !== t0) pl0.setAttribute('title', t0); } catch (e) {}
+      ST.pendN = pend.length; try { var pl0 = $('cloudPill'), t0 = pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'; if (pl0 && pend.length && pl0.getAttribute('title') !== t0) pl0.setAttribute('title', t0); } catch (e) {}
       if (pend.length) setStatus('syncing');
       for (i = 0; i < pend.length; i++) { try { await pushKey(pend[i]); } catch (e) { if (e.offline || e.status === 401 || !S) throw e; pushFailed(pend[i], String(e.message || e).slice(0, 80)); } }
       if (force || pend.length || Date.now() - ST.lastPull >= PULL) await pullAll();

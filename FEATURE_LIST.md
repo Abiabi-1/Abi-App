@@ -884,3 +884,6 @@ See FEATURES_V170B_DEFAULTS.md. Test r170b.test.
 
 ## R171 - star twinkle
 See FEATURES_V171_STAR_TWINKLE.md. Test r171.test.
+
+## R172 - side menu top button, themed HR list, hover without pill, twitch fix
+See FEATURES_V172_SIDE_MENU_TOP_BUTTON.md. Tests r172, r167, r168.
