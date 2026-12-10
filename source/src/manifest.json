@@ -300,6 +300,8 @@
         "plain",
         "plain",
         "plain",
+        "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -469,6 +471,14 @@
         },
         {
           "path": "fDay/script-31-r181-tickets.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-20-r191-day.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-32-r191-day.js",
           "mode": "plain"
         }
       ]

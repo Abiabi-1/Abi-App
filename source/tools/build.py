@@ -18,7 +18,13 @@ INC = re.compile(r'@@INCLUDE:([^@]+)@@')
 
 def read(rel):
     with open(os.path.join(SRC, rel), encoding='utf8', newline='') as f:
-        return f.read()
+        t = f.read()
+    if '@@MOONSRC@@' in t:   # R191: the phone moon uses the same artwork as the Day End moon
+        import re as _re
+        src = open(os.path.join(SRC, 'fDay', 'script-12-moon.js'), encoding='utf-8').read()
+        mm = _re.search(r"'(data:image/jpeg;base64,[A-Za-z0-9+/=]+)'", src)
+        t = t.replace('@@MOONSRC@@', mm.group(1) if mm else '')
+    return t
 
 
 def esc(t, mode):

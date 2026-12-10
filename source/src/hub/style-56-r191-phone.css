@@ -1,0 +1,79 @@
+/* Round 191: phone remake shell – night sky, moon header, faint menu button, seamless bottom bar, clock pop-up (all under html.r191, phone only) */
+#r191Sky,#r191Moon,#r191Menu,#r191Clk{display:none}
+@media (max-width:820px){
+  html.r191{--r191-top:100px;color-scheme:dark}
+  html.r191 body{background:#000}
+  /* sky */
+  html.r191 #r191Sky{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(120% 60% at 50% 0%,rgba(var(--accent-rgb),.10),transparent 60%),#000}
+  #r191Sky i{position:absolute;border-radius:50%;background:#fff;opacity:.35;animation:r191tw 5s ease-in-out infinite;will-change:opacity;box-shadow:0 0 4px rgba(255,255,255,.55)}
+  #r191Sky i.a{background:rgb(var(--accent-rgb));box-shadow:0 0 6px rgba(var(--accent-rgb),.9)}
+  #r191Sky i.b{box-shadow:0 0 9px 1px rgba(var(--accent-rgb),.8)}
+  @keyframes r191tw{0%,100%{opacity:.18}50%{opacity:.95}}
+  @keyframes r191bu{0%{opacity:.25;transform:scale(1)}50%{opacity:1;transform:scale(1.9)}100%{opacity:.35;transform:scale(1)}}
+  html.r191.r191-burst #r191Sky i{animation:r191bu .7s ease-in-out 3}
+  html.r191.r191-burst #r191MoonCv{animation:r191mp 1.2s ease-in-out 2}
+  @keyframes r191mp{50%{filter:brightness(1.35) saturate(1.2)}}
+  /* frames sit under the moon and above the bar; transparent so the sky shows */
+  html.r191:not(#a1):not(#a2) body:not(#a3):not(#a4) #frames{top:var(--r191-top)!important;background:transparent!important;z-index:1}
+  html.r191 #fDay{background:transparent!important;color-scheme:dark}
+  /* moon */
+  html.r191 #r191Moon{display:block;position:fixed;top:0;left:0;width:100%;height:calc(var(--r191-top) + 24px);padding:0;margin:0;border:0;background:transparent;z-index:40;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:none}
+  html.r191 #r191Moon canvas{position:absolute;top:0;left:0;pointer-events:none}
+  html.r191 #r191Moon .r191-pill{pointer-events:auto;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;color:#fff;font:700 .8rem/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px rgba(var(--accent-rgb),.35)}
+  html.r191 #r191Moon .r191-pill i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+  html.r191 #r191Moon[data-clk=work] .r191-pill i{background:#46e08a;box-shadow:0 0 8px #46e08a}
+  html.r191 #r191Moon[data-clk=break] .r191-pill i{background:#ffb454;box-shadow:0 0 8px #ffb454}
+  html.r191 #r191Moon[data-clk=out] .r191-pill i{background:rgba(var(--accent-rgb),.9);box-shadow:0 0 8px rgba(var(--accent-rgb),.9)}
+  /* a tap anywhere on the moon area opens the clock */
+  html.r191 #r191Moon::after{content:"";position:absolute;left:12%;right:12%;top:0;bottom:0;pointer-events:auto}
+  html.r191 #r191Moon .r191-pill{z-index:1}
+  /* menu button: faint, borderless, glow */
+  html.r191 #r191Menu{display:flex;position:fixed;top:calc(var(--r191-safe,0px) + 10px);left:10px;width:42px;height:42px;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.62);z-index:41;cursor:pointer;filter:drop-shadow(0 0 7px rgba(var(--accent-rgb),.65));-webkit-tap-highlight-color:transparent}
+  html.r191 #r191Menu:active{color:#fff;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),1))}
+  /* Quick Add opened from another section: a sheet that starts under the moon, on the sky */
+  html.r191:not(#a1):not(#a2) body:not(#a3) #fDay.qa-sheet{top:var(--r191-top)!important;height:calc(100% - var(--r191-top) - var(--r99dock,0px))!important;background:transparent!important}
+  /* the floating mini moon of the old phone look is replaced by the moon header */
+  html.r191 #hbMoon,html.r191 #hbMoonTab{display:none!important}
+  /* the old top bar stays out of the way */
+  html.r191 #bar{display:none!important}
+  /* side menu: borderless frosted sheet (same menu as desktop) */
+  html.r191 #navDrawer{background:rgba(6,6,8,.72)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:0!important;box-shadow:0 0 60px rgba(var(--accent-rgb),.18)}
+  /* bottom bar: no box, no line – the sky is the bar */
+  html.r191 #dock49{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html.r191 #dock49::before,html.r191 #dock49::after{display:none!important}
+  html.r191 #dock49 .dk-sc,html.r191 #dock49 .dk-i{background:transparent!important;border:0!important;box-shadow:none!important}
+  html.r191 #dock49 .dk-i{color:rgba(255,255,255,.55)}
+  html.r191 #dock49 .dk-lb{font-size:.64rem!important;letter-spacing:0}
+  html.r191 #dock49 .dk-s{padding-left:0!important;padding-right:0!important}
+  html.r191 #dock49 .dk-i.on{color:#fff}
+  html.r191 #dock49 .dk-i.on .dk-ic{filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),1))}
+  html.r191 #dock49 .dk-i.on .dk-lb{text-shadow:0 0 12px rgba(var(--accent-rgb),.95),0 0 3px rgba(var(--accent-rgb),.8)}
+  html.r191 #dock49 .r85-pill{background:radial-gradient(60% 90% at 50% 50%,rgba(var(--accent-rgb),.22),transparent 72%)!important;border:0!important;box-shadow:none!important}
+  /* clock pop-up */
+  html.r191 #r191Clk{display:flex;position:fixed;inset:0;z-index:2147481000;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .2s}
+  html.r191 #r191Clk.in{background:rgba(0,0,0,.55)}
+  .r191-sheet{width:100%;max-height:88vh;overflow:auto;box-sizing:border-box;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(14,14,18,.46);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -10px 50px rgba(var(--accent-rgb),.22);color:#fff;transform:translateY(40px);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  #r191Clk.in .r191-sheet{transform:none;opacity:1}
+  .r191-grip{display:block;width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);margin:2px auto 12px}
+  .r191-sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .r191-sh-h small{display:block;font-size:.74rem;opacity:.65;letter-spacing:.04em}
+  .r191-sh-h b{font:800 1.9rem/1.1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--accent-rgb),.7)}
+  .r191-x{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:1rem;cursor:pointer}
+  .r191-acts{display:flex;gap:8px;margin-bottom:6px}
+  .r191-b{flex:1;min-height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;font:700 .88rem inherit;font-family:inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent}
+  .r191-b.main{background:rgba(var(--accent-rgb),.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 24px rgba(var(--accent-rgb),.45)}
+  .r191-b:active{transform:scale(.98)}
+  .r191-lb{margin:16px 2px 8px;font-size:.74rem;opacity:.6}
+  .r191-times{display:flex;flex-direction:column;gap:8px}
+  .r191-t{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .r191-t span{flex:1;font-weight:600;font-size:.9rem}
+  .r191-t input,.r191-add input,.r191-add select{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:16px;padding:0 10px;font-family:inherit;color-scheme:dark}
+  .r191-d{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.5);cursor:pointer}
+  .r191-d.arm{background:rgba(255,80,80,.3);color:#fff}
+  .r191-none{padding:12px 4px;opacity:.55;font-size:.85rem}
+  .r191-kinds{display:flex;gap:6px;margin-bottom:8px}.r191-kinds button{flex:1;min-height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);font:700 .72rem inherit;font-family:inherit;padding:0 4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.r191-kinds button.on{color:#fff;background:rgba(var(--accent-rgb),.24);box-shadow:0 0 16px rgba(var(--accent-rgb),.5);text-shadow:0 0 10px rgba(var(--accent-rgb),1)}
+  .r191-add{display:flex;gap:8px}.r191-add input{flex:0 0 130px;min-width:0}.r191-add .r191-b{flex:1}
+  .r191-msg{min-height:1.2em;margin-top:10px;font-size:.78rem;opacity:.7}
+}
+@media (min-width:821px){#r191Sky,#r191Moon,#r191Menu,#r191Clk{display:none!important}}
+@media (prefers-reduced-motion:reduce){#r191Sky i{animation:none;opacity:.5}.r191-sheet{transition:none}}

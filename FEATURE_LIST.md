@@ -941,3 +941,6 @@ See FEATURES_V189_DEFAULT_SETTINGS.md. Test r189.
 
 ## R190 - New app icon
 Compass-dial artwork from the owner = source/cloud/logo.png; build.py regenerates all icons from it (icon links now ?v=3). Needs reinstall / re-add to home screen to refresh the installed icon.
+
+## R191 - Phone remake (moon top, night-sky bottom, glass Day End pager)
+See FEATURES_V191_PHONE_REMAKE.md. Phone only. Hub: script-111-r191-phone.js + style-56; Day End: fDay script-32 + style-20. Test r191.
