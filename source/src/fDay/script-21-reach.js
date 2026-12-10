@@ -115,7 +115,7 @@
   // Round 134: the icons light up from what is written in the note (same words the entry list uses); the tick = already sent, saved with the entry
   function autoMk(form) {
     var nt = form.querySelector('[data-f="notes"]'); if (!nt || typeof mkAuto !== 'function') return; var tx = nt.value || '';
-    form.querySelectorAll('.cx-pr').forEach(function (pr) { var pi = pr.querySelector('.cx-pi'), m = pi ? mkAuto(tx, pr.getAttribute('data-ch')) : ''; if (pi && (pi.getAttribute('data-m') || '') !== m) pi.setAttribute('data-m', m); });
+    form.querySelectorAll('.cx-pr').forEach(function (pr) { var ch0 = pr.getAttribute('data-ch'), IC = form.__cxIc = form.__cxIc || {}; var pi = pr.querySelector('.cx-pi'), m = pi ? (IC[ch0] ? (IC[ch0] === 'x' ? '' : IC[ch0]) : mkAuto(tx, ch0)) : ''; if (pi && (pi.getAttribute('data-m') || '') !== m) pi.setAttribute('data-m', m); });
     // Round 176: only the WhatsApp / Email icons switch themselves on from the note; the confirmation ticks are set by hand only
   }
   document.addEventListener('input', function (e) { var f = e.target && e.target.closest && formOf(e.target); if (f) autoMk(f); }, true);
@@ -123,7 +123,7 @@
     try {
       var h = form && form.querySelector('[data-f="rcp"]'); if (key !== 'tasks' || !h || !entry || typeof entry !== 'object') return; var set = String(h.value || '').split(','), tk = {};
       [['wa', 'wa'], ['em', 'em']].forEach(function (c) { if (set.indexOf(c[0]) >= 0) tk[c[1]] = 'y'; else if (set.indexOf('n' + c[0]) >= 0) tk[c[1]] = 'n'; });
-      if (tk.wa || tk.em) entry.tk = Object.assign(entry.tk || {}, tk);
+      if (tk.wa || tk.em) entry.tk = Object.assign(entry.tk || {}, tk); var IC2 = form.__cxIc || {}; ['wa', 'em'].forEach(function (c) { if (IC2[c]) entry[c] = IC2[c]; }); form.__cxIc = {}; form.__cxMan = {};
     } catch (x) {}
   };
   function setPhrase(nt, ph, on) {
@@ -132,7 +132,7 @@
     nt.dispatchEvent(new Event('input', { bubbles: true }));
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.cx-c,.cx-tk,.cx-pi'); if (!b) return; e.preventDefault(); if (b.classList.contains('cx-pi')) return; var form = formOf(b); if (!form) return;
+    var b = e.target.closest && e.target.closest('.cx-c,.cx-tk,.cx-pi'); if (!b) return; e.preventDefault();  var form = formOf(b); if (!form) return; if (b.classList.contains('cx-pi')) { var ch1 = (b.closest('.cx-pr') || b).getAttribute('data-ch'), tx1 = (form.querySelector('[data-f="notes"]') || {}).value || '', IC1 = form.__cxIc = form.__cxIc || {}, cur1 = IC1[ch1] ? (IC1[ch1] === 'x' ? '' : IC1[ch1]) : mkAuto(tx1, ch1), nx = cur1 === '' ? 'g' : cur1 === 'g' ? 'r' : ''; IC1[ch1] = nx || (mkAuto(tx1, ch1) ? 'x' : ''); autoMk(form); return; }
     var h = form.querySelector('[data-f="rcp"]'), nt = form.querySelector('[data-f="notes"]'); if (!h) return; var isT = !b.classList.contains('cx-c'), ch = isT ? ((b.closest('.cx-pr') || b).getAttribute('data-ch')) : '';
     var set = String(h.value || '').split(',').filter(Boolean), k, was;
     if (isT) { (form.__cxMan = form.__cxMan || {})[ch] = 1; var cur = set.indexOf(ch) >= 0 ? 'y' : set.indexOf('n' + ch) >= 0 ? 'n' : ''; k = cur === '' ? ch : cur === 'y' ? 'n' + ch : ''; was = false; }

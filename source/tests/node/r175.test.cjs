@@ -28,6 +28,9 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
     await set('sent a message'); o.wa3 = ic('wa');
     await set(''); o.cleared = ic('wa') + '|' + ic('em');
     await set('sent whatsapp'); f.querySelector('.cx-tk[data-ch="wa"]').click(); await new Promise(r => setTimeout(r, 200)); o.manual = st('wa'); o.manualIcon = ic('wa');
+    await set(''); const pi = ch => f.querySelector('.cx-pr[data-ch="' + ch + '"] .cx-pi'), ck1 = async el => { el.click(); await new Promise(r => setTimeout(r, 200)); };
+    await ck1(pi('em')); o.i1 = ic('em'); await ck1(pi('em')); o.i2 = ic('em'); await ck1(pi('em')); o.i3 = ic('em'); o.tkAfter = st('em');
+    await set('sent whatsapp'); o.a1 = ic('wa'); await ck1(pi('wa')); o.a2 = ic('wa'); await ck1(pi('wa')); o.a3 = ic('wa'); await ck1(pi('wa')); o.a4 = ic('wa');
     const aw = f.querySelector('.aw-btn'); o.awText = aw && aw.textContent.trim(); return o;
   });
   ck('WhatsApp icon lights from "sent whatsapp", Email does not', r2.wa1 === 'g' && r2.em1 === '', r2);
@@ -36,6 +39,10 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   ck('clearing the note switches the icons off', r2.cleared === '|', r2);
   ck('ticks stay empty by themselves (R176)', r2.tk1 === '' && r2.tk2 === '', r2);
   ck('a tick can be set by hand', r2.manual === 'y', r2);
+  ck('icon cycles by hand: off -> green -> red -> off, tick untouched', r2.i1 === 'g' && r2.i2 === 'r' && r2.i3 === '' && r2.tkAfter === '', r2);
+  ck('auto green icon can be tapped to red, then off, then green again', r2.a1 === 'g' && r2.a2 === 'r' && r2.a3 === '' && r2.a4 === 'g', r2);
+  const r4 = await p.evaluate(async () => { const d = document.getElementById('fDay').contentDocument, f = d.getElementById('qaForm'), w = d.defaultView, nt = f.querySelector('[data-f="notes"]'); nt.value = ''; nt.dispatchEvent(new Event('input', { bubbles: true })); f.__cxIc = {}; f.querySelector('.cx-pr[data-ch="em"] .cx-pi').click(); const en = { deal: 'x' }; w.__r134Tk(f, 'tasks', en); return { en, after: JSON.stringify(f.__cxIc) }; });
+  ck('manual icon state is written to the entry and then reset', r4.en.em === 'g' && r4.after === '{}', r4);
   ck('"Already in Closed Won All" is written on the button', r2.awText === 'Already in Closed Won All', r2);
   const r3 = await p.evaluate(async () => {
     const hd = window.hubDeals; hd.create({ name: 'Zeta Test Deal', stage: 'Closed Won All', link: 'https://app-na2.hubspot.com/contacts/1/record/0-3/9876543210' });

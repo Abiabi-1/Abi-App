@@ -902,3 +902,6 @@ See FEATURES_V176_CLOSE_TAB_BACK_GREY_BAR.md. Tests r174, r175.
 
 ## R177 - icons auto, ticks by hand
 See FEATURES_V177_ICONS_AUTO_TICKS_MANUAL.md. Test r175.
+
+## R178 - four separate buttons
+See FEATURES_V178_FOUR_BUTTONS.md. Test r175.
