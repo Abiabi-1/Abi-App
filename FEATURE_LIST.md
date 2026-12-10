@@ -929,3 +929,6 @@ See FEATURES_V185_TICKET_FIXES.md. Only fDay/script-31 + style-19. Test r185.
 
 ## R186 - Finish at a chosen time, time-only dialog
 See FEATURES_V186_TICKET_FINISH_TIME.md. Only fDay/script-31. Test r186.
+
+## R187 - Paste import: peer Day end report template
+See FEATURES_V187_PEER_TEMPLATE_IMPORT.md. Template parsed into hours/sections, phone numbers dropped, deal name fuzzy-matched to HubSpot link + latest stage. Test r187.

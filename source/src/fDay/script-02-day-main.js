@@ -1773,7 +1773,72 @@ function oldFmt(sk, t, ix) {
   if (stage === WON) e.aw = 1;
   return e;
 }
+
+// ---- R187: peer template ("Day end report 9/12/26", "11:00 – 12:00 PM", Support Calls / Completed Tasks / WhatsApp Inquiries / Meetings Attended) ----
+function tplLooks(text) {
+  const L = String(text).replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); });
+  return L.some(function (l) { return /^\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2}\s*(AM|PM)$/i.test(l); }) && L.some(function (l) { return /^[•\-–]?\s*(Support Calls|Completed Tasks|WhatsApp Inquiries|Meetings Attended)\s*:\s*\d+\s*$/i.test(l); });
+}
+function tplNoPhone(s) { return String(s || '').replace(/\+?\d[\d\s-]{5,}\d/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
+function tplToks(s) { const stop = { pvt: 1, ltd: 1, private: 1, limited: 1, co: 1, the: 1, mv: 1 }; return String(s || '').toLowerCase().replace(/^\s*(\[[^\]]*\]\s*)+/, '').split(/[^a-z0-9]+/).filter(function (w) { return w && !stop[w]; }).join(''); }
+function tplLev(a, b, mx) {
+  if (Math.abs(a.length - b.length) > mx) return mx + 1;
+  let p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+  for (let i = 1; i <= a.length; i++) { let c = [i], best = i; for (let j = 1; j <= b.length; j++) { const v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); c[j] = v; if (v < best) best = v; } if (best > mx) return mx + 1; p = c; }
+  return p[b.length];
+}
+function tplFind(ix, name) {
+  const h0 = oldFind(ix, name); if (h0) return h0;
+  const k = tplToks(name); if (k.length < 3) return null;
+  if (!ix.tk) { ix.tk = ix.L.map(function (d) { return { d: d, k: tplToks(d.name) }; }).filter(function (x) { return x.k; }); }
+  const ex = ix.tk.filter(function (x) { return x.k === k; }); if (ex.length) return ex[0].d;
+  if (k.length >= 5) { const c = ix.tk.filter(function (x) { return x.k.length >= 5 && (x.k.indexOf(k) >= 0 || k.indexOf(x.k) >= 0); }); if (c.length === 1) return c[0].d; }
+  if (k.length >= 6) {
+    const mx = k.length >= 8 ? 2 : 1; let best = null, bd = 9, ties = 0;
+    ix.tk.forEach(function (x) { if (x.k.length < 6) return; const d = tplLev(k, x.k, mx); if (d > mx) return; if (d < bd) { bd = d; best = x.d; ties = 1; } else if (d === bd && x.d !== best) ties++; });
+    if (best && ties === 1) return best;
+  }
+  return null;
+}
+function importTemplateText(text) {
+  const lines = String(text).replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); });
+  const SEC = { 'support calls': 'calls', 'completed tasks': 'tasks', 'whatsapp inquiries': 'whatsapp', 'meetings attended': 'other' };
+  const items = []; let day = '', hk = '', sk = '', noDay = 0; const ix = oldIndex();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]; if (!line || /^⸻+$/.test(line)) continue;
+    let m;
+    if ((m = line.match(/^Day end report\s*[:\-–—]?\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i))) { let y = +m[3]; if (y < 100) y += 2000; day = y + '-' + pad(+m[2]) + '-' + pad(+m[1]); hk = ''; sk = ''; continue; }
+    if ((m = line.match(/^(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)(?:\s*[•\-–]\s*(.*))?$/i))) {
+      if (m[6] && /break/i.test(m[6])) { hk = ''; sk = ''; continue; }
+      const sh = +m[1], eh = +m[3], pm = /pm/i.test(m[5]); let h24;
+      if (pm) h24 = sh === 12 ? 12 : (sh > eh || (sh < 12 && eh === 12)) ? sh : sh + 12; else h24 = sh % 12;
+      hk = pad(h24) + ':00'; sk = ''; continue;
+    }
+    const body = line.replace(/^[•\-–]\s*/, '').trim();
+    if ((m = body.match(/^(Support Calls|Completed Tasks|WhatsApp Inquiries|Meetings Attended)\s*:\s*\d+\s*$/i))) { sk = SEC[m[1].toLowerCase()]; continue; }
+    if (!hk || !sk || !body) continue;
+    if (/^\[.*\]/.test(body) && /Client Name|Task Description|Meeting Type|Issue\]|Inquiry\]/i.test(body)) continue;
+    if (/^break$/i.test(body)) continue;
+    let d = day; if (!d) { d = selDay; if (!noDay) noDay = 1; }
+    let en = null;
+    if (sk === 'tasks') {
+      const sp = body.match(/^(.*?)\s+[-–—]\s+(.*)$/); let deal = sp ? sp[1].trim() : body, notes = sp ? sp[2].trim() : '';
+      deal = tplNoPhone(deal); notes = tplNoPhone(notes); if (!deal && !notes) continue;
+      const hit = deal ? tplFind(ix, deal) : null; ix.stat[hit ? 'linked' : 'none']++;
+      const st = hit && hit.stage || '';
+      en = { number: hit && (hit.links || [])[0] || '', deal: hit ? hit.name : deal, notes: notes, stage: st, plan: '', billing: '', price: '' };
+      if (st === WON) en.aw = 1;
+    } else {
+      const ph = body.match(/^\+?[\d][\d\s]*\s*[-–—:]\s*(.*)$/); en = tplNoPhone(ph ? ph[1] : body); if (!en) continue;
+    }
+    items.push({ day: d, hk: hk, sk: sk, entry: en });
+  }
+  if (!items.length) { toast('No entries found in that report'); return; }
+  window.__impStat = ix.stat;
+  applyImport(items, {}, 0, 0, noDay);
+}
 function importReportText(text) {
+  if (tplLooks(text)) { importTemplateText(text); return; }   // R187
   const SEC = { 'Tasks Completed': 'tasks', 'Support Calls': 'calls', 'Whatsapp Inquiries': 'whatsapp', 'Tickets Attended': 'tickets', 'Other': 'other' };
   const items = [], shifts = {};
   let day = '', hk = '', sk = '', noDay = 0, sawHeader = false, noDayCounted = false, ix = null;
@@ -2006,7 +2071,7 @@ function openPasteImport() {
   go.addEventListener('click', function () {
     var t = pasteReportClean(ta.value);
     if (!t.trim()) { toast('Paste a report first'); return; }
-    var ok = t.split('\n').some(function (l) { return /^Day End Report\s+—\s+/.test(l) || /^▸\s+/.test(l); });
+    var ok = t.split('\n').some(function (l) { return /^Day End Report\s+—\s+/.test(l) || /^▸\s+/.test(l); }) || tplLooks(t);
     if (!ok) { toast('That doesn’t look like a report from this page'); return; }
     closePasteImport();
     importReportText(t);
