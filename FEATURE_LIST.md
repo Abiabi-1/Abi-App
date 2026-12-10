@@ -944,3 +944,6 @@ Compass-dial artwork from the owner = source/cloud/logo.png; build.py regenerate
 
 ## R191 - Phone remake (moon top, night-sky bottom, glass Day End pager)
 See FEATURES_V191_PHONE_REMAKE.md. Phone only. Hub: script-111-r191-phone.js + style-56; Day End: fDay script-32 + style-20. Test r191.
+
+## R192 - Phone Day End full screen
+Phone, Day End only: no bottom bar, search icon, bigger moon + more stars, time left on the moon, shift start/end in the moon pop-up, page titles in section colours, 7-page swipe cycle incl. Log, no Quick Add pop-ups, dark borderless boxes, fits without scrolling. Other sections keep the normal phone UI. Test r192.test. Not tested on a real iPhone.

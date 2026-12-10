@@ -12,12 +12,12 @@
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
   function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
-  var SRC = '@@MOONSRC@@', HM = 100, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null;
+  var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null;
   // ---------- sky: ~48 stars, opacity-only animation (cheap) ----------
   function buildSky() {
     if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true');
     var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, h = '';
-    for (var i = 0; i < 52; i++) {
+    for (var i = 0; i < 120; i++) {
       var big = rnd() < 0.14, s = big ? 2.4 + rnd() * 1.4 : 1 + rnd() * 1.3, acc = rnd() < 0.42;
       h += '<i class="' + (big ? 'b ' : '') + (acc ? 'a' : '') + '" style="left:' + (rnd() * 100).toFixed(2) + '%;top:' + (rnd() * 100).toFixed(2) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;animation-duration:' + (3 + rnd() * 6).toFixed(1) + 's;animation-delay:-' + (rnd() * 8).toFixed(1) + 's"></i>';
     }
@@ -31,7 +31,7 @@
     if (img && imgSrc === want) { if (imgOk) cb(img); else img.__q.push(cb); return; }
     var im = img = new Image(); imgSrc = want; imgOk = false; im.__q = [cb]; im.onload = function () { if (img !== im) return; imgOk = true; im.__q.splice(0).forEach(function (f) { f(im); }); }; im.src = want;
   }
-  function geo() { var W = H.clientWidth || 390, R = Math.round(W * 0.62), top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; return { W: W, R: R, hm: HM + top }; }
+  function geo() { var W = H.clientWidth || 390, R = Math.round(W * 0.74), top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; return { W: W, R: R, hm: HM + top }; }
   function draw(f) {
     if (!cv) return; var g = geo(), dpr = Math.min(2.5, window.devicePixelRatio || 1), ch = g.hm + 56;
     cv.style.width = g.W + 'px'; cv.style.height = ch + 'px'; var w = Math.round(g.W * dpr), h = Math.round(ch * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -69,18 +69,29 @@
   function pillTick() {
     if (!pill) return; var c = null; try { c = window.hubHR && window.hubHR.chip(); } catch (e) {} c = c || { text: 'Clock in', state: 'out' };
     var t = c.text || 'Clock in', st = c.state || 'out'; if (t !== lastTxt) { lastTxt = t; pill.querySelector('b').textContent = t; } if (st !== lastSt) { lastSt = st; moonBtn.setAttribute('data-clk', st); }
+    leftTick();
+  }
+  // ---------- time left (read from the Day End moon text) ----------
+  var lfT = '', lfL = '';
+  function leftTick() {
+    if (!lf) return; var t = '--:--:--', l = 'standby';
+    try { var d = $('fDay').contentDocument, a = d.getElementById('countdownTime'), b = d.getElementById('countdownLabel'); if (a) t = a.textContent.trim() || t; if (b) l = b.textContent.trim() || l; } catch (e) {}
+    if (t !== lfT) { lfT = t; lf.firstChild.textContent = t; } if (l !== lfL) { lfL = l; lf.lastChild.textContent = l; }
   }
   // ---------- build the shell ----------
   function build() {
     if (built) return; built = true; buildSky();
     moonBtn = el('button', 'r191-moon'); moonBtn.id = 'r191Moon'; moonBtn.type = 'button'; moonBtn.setAttribute('aria-label', 'Time clock');
-    cv = el('canvas'); cv.id = 'r191MoonCv'; pill = el('span', 'r191-pill', '<i></i><b>Clock in</b>'); moonBtn.appendChild(cv); moonBtn.appendChild(pill);
+    cv = el('canvas'); cv.id = 'r191MoonCv'; pill = el('span', 'r191-pill', '<i></i><b>Clock in</b>'); lf = el('span', 'r191-left', '<b>--:--:--</b><small>standby</small>'); moonBtn.appendChild(cv); moonBtn.appendChild(lf); moonBtn.appendChild(pill);
     moonBtn.addEventListener('click', function () { hap(8); openClock(); });
     D.body.appendChild(moonBtn);
     menuBtn = el('button', 'r191-menu', '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'); menuBtn.id = 'r191Menu'; menuBtn.type = 'button'; menuBtn.setAttribute('aria-label', 'Open menu');
     menuBtn.addEventListener('click', function () { hap(6); try { window.hubNav.open(); } catch (e) { var b = $('navBtn'); if (b) b.click(); } });
     D.body.appendChild(menuBtn);
-    redraw(true); pillTick();
+    srBtn = el('button', 'r191-search', '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'); srBtn.id = 'r191Search'; srBtn.type = 'button'; srBtn.setAttribute('aria-label', 'Search');
+    srBtn.addEventListener('click', function () { hap(6); try { window.hubSearch.open(); } catch (e) {} });
+    D.body.appendChild(srBtn);
+    redraw(true); pillTick(); leftTick();
   }
   // ---------- clock pop-up (glass): clock in / break / back / clock out + the day's times, all editable ----------
   var ov = null, addKind = 'in', LB = { in: 'Clock in', bs: 'Break start', be: 'Break end', out: 'Clock out' };
@@ -89,6 +100,8 @@
   function hhmm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function msOf(key, t) { var p = String(t || '').split(':'), d = new Date(key + 'T00:00:00'); d.setHours(+p[0] || 0, +p[1] || 0, 0, 0); return d.getTime(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function shiftNow() { try { var d = $('fDay').contentDocument; return [d.getElementById('shiftStart').value || '09:00', d.getElementById('shiftEnd').value || '17:00']; } catch (e) { return ['09:00', '17:00']; } }
+  function setShift(w, v) { if (!/^\d\d:\d\d$/.test(v)) return; try { var d = $('fDay').contentDocument, i = d.getElementById(w); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} setTimeout(function () { leftTick(); redraw(true); }, 150); }
   function sheetHtml() {
     var Hh = hr(); if (!Hh) return '<div class="r191-sh-t">Clock is not ready yet</div>';
     var st = Hh.status(), k = st.key, S = Hh.state(), ps = (S.punches[k] || []).slice().sort(function (a, b) { return a.at - b.at; }), c = Hh.chip();
@@ -97,7 +110,7 @@
     if (st.state === 'out') h += '<button type="button" class="r191-b main" data-r="in">Clock in</button>';
     else if (st.state === 'work') h += '<button type="button" class="r191-b" data-r="bs" data-bt="meal">Meal break</button><button type="button" class="r191-b" data-r="bs" data-bt="prayer">Prayer break</button><button type="button" class="r191-b main" data-r="out">Clock out</button>';
     else h += '<button type="button" class="r191-b main" data-r="be">End break</button><button type="button" class="r191-b" data-r="out">Clock out</button>';
-    h += '</div><div class="r191-lb">Times for ' + esc(k) + ' · tap a time to change it</div><div class="r191-times">';
+    var sh = shiftNow(); h += '</div><div class="r191-lb">Shift for the day</div><div class="r191-shift"><label>Start<input type="time" data-r="shift" data-w="shiftStart" value="' + esc(sh[0]) + '" aria-label="Shift start"></label><label>End<input type="time" data-r="shift" data-w="shiftEnd" value="' + esc(sh[1]) + '" aria-label="Shift end"></label></div><div class="r191-lb">Times for ' + esc(k) + ' · tap a time to change it</div><div class="r191-times">';
     if (!ps.length) h += '<div class="r191-none">No times yet</div>';
     ps.forEach(function (p) { h += '<div class="r191-t" data-id="' + esc(p.id) + '"><span>' + (LB[p.k] || p.k) + (p.bt ? ' · ' + esc(p.bt) : '') + '</span><input type="time" value="' + hhmm(p.at) + '" data-r="edit" data-id="' + esc(p.id) + '" aria-label="' + (LB[p.k] || p.k) + ' time"><button type="button" class="r191-d" data-r="del" data-id="' + esc(p.id) + '" aria-label="Delete (tap twice)">✕</button></div>'; });
     h += '</div><div class="r191-lb">Add a time</div><div class="r191-kinds">' + ['in', 'bs', 'be', 'out'].map(function (k) { return '<button type="button" data-r="kind" data-k="' + k + '" class="' + (k === addKind ? 'on' : '') + '">' + LB[k] + '</button>'; }).join('') + '</div><div class="r191-add"><input type="time" data-r="addt" value="' + hhmm(Date.now()) + '" aria-label="Time"><button type="button" class="r191-b main" data-r="add">Add ' + LB[addKind].toLowerCase() + '</button></div>';
@@ -117,7 +130,7 @@
       if (r === 'kind') { addKind = b.getAttribute('data-k'); ov.firstChild.innerHTML = sheetHtml(); return; }
       if (r === 'add') { var k = addKind, t = ov.querySelector('[data-r=addt]').value, key = Hh.status().key, ms = msOf(key === Hh.today() || Hh.status().state !== 'out' ? key : Hh.today(), t); var p = Hh.actAt(k, ms, { why: 'Added on phone' }); if (p) { hap(10); ov.firstChild.innerHTML = sheetHtml(); pillTick(); } return; }
     });
-    ov.addEventListener('change', function (e) { var i = e.target; if (i.getAttribute && i.getAttribute('data-r') === 'edit') { var Hh = hr(), k = Hh.status().key, ok = Hh.adjust(k, i.getAttribute('data-id'), msOf(k, i.value), 'Edited on phone'); setTimeout(function () { if (ov) ov.firstChild.innerHTML = sheetHtml(); pillTick(); }, 60); hap(ok ? 10 : 12); } });
+    ov.addEventListener('change', function (e) { var i = e.target; if (i.getAttribute && i.getAttribute('data-r') === 'shift') { setShift(i.getAttribute('data-w'), i.value); return; } if (i.getAttribute && i.getAttribute('data-r') === 'edit') { var Hh = hr(), k = Hh.status().key, ok = Hh.adjust(k, i.getAttribute('data-id'), msOf(k, i.value), 'Edited on phone'); setTimeout(function () { if (ov) ov.firstChild.innerHTML = sheetHtml(); pillTick(); }, 60); hap(ok ? 10 : 12); } });
     var y0 = 0; ov.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true }); ov.addEventListener('touchend', function (e) { var s = ov && ov.firstChild; if (!s) return; var dy = e.changedTouches[0].clientY - y0, r = s.getBoundingClientRect(); if (dy > 90 && y0 - r.top < 70) closeClock(); }, { passive: true });
   }
   try { if (window.hubHR && window.hubHR.on) window.hubHR.on(function () { if (ov) drawSheet(); pillTick(); }); else setTimeout(function () { try { window.hubHR.on(function () { if (ov) drawSheet(); pillTick(); }); } catch (e) {} }, 3000); } catch (e) {}
@@ -127,11 +140,15 @@
     if (!on() || still()) return; H.classList.add('r191-burst'); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
   }
   // ---------- state ----------
+  function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
   function mark() {
-    var a = on(); H.classList.toggle('r191', a); if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
+    var a = on() && inDay(); H.classList.toggle('r191', a); if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
     try { var f = $('fDay'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.classList.toggle('r191d', a); } catch (e) {}
   }
   window.addEventListener('resize', function () { clearTimeout(mark.t); mark.t = setTimeout(mark, 120); });
+  try { var fdE = $('fDay'); if (fdE) new MutationObserver(function () { clearTimeout(mark.t2); mark.t2 = setTimeout(mark, 30); }).observe(fdE, { attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
+  // no old-style pop-up: Quick Add always means the Day End Tasks page on the phone
+  (function () { var tries = 0, t = setInterval(function () { if (++tries > 40) clearInterval(t); var o = window.hubOpenDayQA; if (!o || o.__r191) return; clearInterval(t); var w = function () { if (!on() || window.innerWidth > 820) return o.apply(this, arguments); try { window.hubShow('day'); } catch (e) {} mark(); setTimeout(function () { try { $('fDay').contentWindow.__r191go.add(); } catch (e) {} }, 60); }; w.__r191 = 1; window.hubOpenDayQA = w; }, 250); })();
   window.hubR191 = { on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)

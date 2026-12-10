@@ -11,9 +11,9 @@ const sleep = (p, t) => p.waitForTimeout(t);
   const day = expr => p.evaluate(`(function(){var d=document.getElementById('fDay').contentDocument,w=document.getElementById('fDay').contentWindow;return (${expr})})()`);
   // ---- shell
   const sh = await F(() => { const v = i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 5; }; const d = document.getElementById('dock49'); const c = getComputedStyle(d); return { html: document.documentElement.classList.contains('r191'), sky: document.querySelectorAll('#r191Sky i').length, moon: v('r191Moon'), menu: v('r191Menu'), dockBg: c.backgroundColor + '|' + c.backgroundImage, dockBorder: c.borderTopWidth, top: getComputedStyle(document.getElementById('frames')).top, frameBg: getComputedStyle(document.getElementById('fDay')).backgroundColor }; });
-  ck('phone: new look on, 52 stars, moon + menu button shown', sh.html && sh.sky === 52 && sh.moon && sh.menu, sh);
-  ck('bottom bar has no box / line (transparent, no border)', /rgba\(0, 0, 0, 0\)/.test(sh.dockBg) && /none/.test(sh.dockBg) && sh.dockBorder === '0px', sh.dockBg);
-  ck('frames start under the moon (top = moon height), Day End frame is transparent', parseFloat(sh.top) >= 96 && /rgba\(0, 0, 0, 0\)/.test(sh.frameBg), sh);
+  ck('phone: new look on, 120 stars, moon + menu button shown', sh.html && sh.sky === 120 && sh.moon && sh.menu, sh);
+  ck('R192: no bottom bar in Day End', await F(() => getComputedStyle(document.getElementById('dock49')).display === 'none'));
+  ck('frames start under the moon (top = moon height), Day End frame is transparent', parseFloat(sh.top) >= 140 && /rgba\(0, 0, 0, 0\)/.test(sh.frameBg), sh);
   // ---- moon phase brightens
   const lit = async ph => F(() => 0) && p.evaluate(ph => { window.__r191Phase = ph; hubR191.redraw(); return new Promise(r => setTimeout(() => { const c = document.getElementById('r191MoonCv'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4 * 7) s += d[i] + d[i + 1] + d[i + 2]; r(s); }, 400)); }, ph);
   const l0 = await lit(0), l5 = await lit(0.5), l1 = await lit(1);
@@ -58,8 +58,8 @@ const sleep = (p, t) => p.waitForTimeout(t);
   ck('menu button opens the side menu', await F(() => { const d = document.getElementById('navDrawer'); return d.classList.contains('open') || d.getBoundingClientRect().left > -10; }));
   await F(() => { try { hubNav.close(); } catch (e) {} }); await sleep(p, 400);
   // ---- pager
-  const pg0 = await day("({names:[...d.querySelectorAll('#r191Bar .r191-names button')].map(b=>b.textContent),pages:w.__r191go.pages,mode:w.__r191go.mode(),panel:getComputedStyle(d.getElementById('qaPanel')).display,wrap:getComputedStyle(d.querySelector('.wrap')).display,type:d.querySelector('#qaTypes .active').dataset.type})");
-  ck('pager pages in order Tasks, Calls, WhatsApp, Tickets, Other, Breakdown', pg0.names.join() === 'Tasks,Calls,WhatsApp,Tickets,Other,Breakdown', pg0);
+  const pg0 = await day("({names:[...d.querySelectorAll('#r191Bar .r191-dots button')].map(b=>b.getAttribute('aria-label')),pages:w.__r191go.pages,mode:w.__r191go.mode(),panel:getComputedStyle(d.getElementById('qaPanel')).display,wrap:getComputedStyle(d.querySelector('.wrap')).display,type:d.querySelector('#qaTypes .active').dataset.type})");
+  ck('pager pages in order Tasks, Calls, WhatsApp, Tickets, Other, Deal breakdown, Log', pg0.names.join() === 'Tasks,Calls,WhatsApp,Tickets,Other,Deal breakdown,Log', pg0);
   ck('Day End starts on the Tasks page showing the Quick Add boxes (old page hidden)', pg0.type === 'tasks' && pg0.panel === 'flex' && pg0.wrap === 'none' && pg0.mode === 'add', pg0);
   const swipe = (dx) => p.evaluate(`(function(){var d=document.getElementById('fDay').contentDocument,w=document.getElementById('fDay').contentWindow,t=d.querySelector('#qaForm'),mk=(x,y)=>new w.Touch({identifier:1,target:t,clientX:x,clientY:y}),x0=${dx < 0 ? 300 : 90},y0=420;t.dispatchEvent(new w.TouchEvent('touchstart',{bubbles:true,touches:[mk(x0,y0)],changedTouches:[mk(x0,y0)]}));t.dispatchEvent(new w.TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[mk(x0+${dx},y0+6)]}));})()`);
   const typ = () => day("d.querySelector('#qaTypes .active').dataset.type + '|' + w.__r191go.mode()");
@@ -71,8 +71,11 @@ const sleep = (p, t) => p.waitForTimeout(t);
   await swipe(-200); await sleep(p, 600);
   const bd = await day("({m:w.__r191go.mode(),panel:getComputedStyle(d.getElementById('qaPanel')).display,stats:getComputedStyle(d.getElementById('statsCard')).display,tiles:d.querySelectorAll('#statGrid .stat-tile').length,over:d.documentElement.scrollWidth-innerWidth})");
   ck('last page = Breakdown (deal stage tiles), Quick Add hidden, no overflow', bd.m === 'bd' && bd.panel === 'none' && bd.stats !== 'none' && bd.tiles >= 8 && bd.over <= 1, bd);
-  await swipe(-200); await sleep(p, 300); ck('no page after Breakdown', (await day("w.__r191go.mode()")) === 'bd');
-  await swipe(200); await sleep(p, 500); ck('swipe left-to-right goes back to Other', (await typ()) === 'other|add', await typ());
+  await swipe(-200); await sleep(p, 600); ck('R192: after Breakdown comes Log', (await day("w.__r191go.mode()")) === 'log');
+  await swipe(-200); await sleep(p, 600); ck('R192: after Log it cycles to Tasks', (await typ()) === 'tasks|add', await typ());
+  await swipe(200); await sleep(p, 600); ck('R192: swipe back from Tasks goes to Log', (await day("w.__r191go.mode()")) === 'log');
+  await swipe(200); await sleep(p, 600); ck('swipe left-to-right goes back to Breakdown', (await day("w.__r191go.mode()")) === 'bd');
+  await swipe(200); await sleep(p, 500); ck('... and Other', (await typ()) === 'other|add', await typ());
   await day("d.querySelector('#r191Bar [data-pg=\"0\"]').click()"); await sleep(p, 400); ck('tap a page name jumps to it (Tasks)', (await typ()) === 'tasks|add');
   // ---- controls
   const c0 = await day("[d.getElementById('qaPick').value,d.getElementById('r191DateLb').textContent,d.getElementById('r191HourLb').textContent].join('|')");
@@ -93,18 +96,19 @@ const sleep = (p, t) => p.waitForTimeout(t);
   await day("d.getElementById('qaAdd').click()"); await sleep(p, 900);
   const ad = await F(() => ({ burst: document.documentElement.classList.contains('r191-burst'), fx: document.getElementById('fDay').contentDocument.getElementById('qaAdd').classList.contains('r191-fx'), data: (localStorage.getItem('dayEndReport_v6') || '').indexOf('R191 Pager Deal') >= 0 }));
   ck('Add saves the entry; stars burst + Add button glow pulse', ad.burst && ad.fx && ad.data, ad);
-  // ---- Log view and back
-  await day("d.getElementById('r191Log').click()"); await sleep(p, 600);
-  const lg = await day("({m:w.__r191go.mode(),wrap:getComputedStyle(d.querySelector('.wrap')).display,back:getComputedStyle(d.getElementById('r191Back')).display,entry:d.body.innerText.indexOf('R191 Pager Deal')>=0,panel:getComputedStyle(d.getElementById('qaPanel')).display})");
-  ck('Log opens the old Day End page (hour blocks with the new entry), + Add shown', lg.m === 'log' && lg.wrap === 'block' && lg.back !== 'none' && lg.entry && lg.panel === 'none', lg);
-  await day("d.getElementById('r191Back').click()"); await sleep(p, 500); ck('+ Add brings the pager back', (await day("w.__r191go.mode()+'|'+getComputedStyle(d.getElementById('qaPanel')).display")) === 'add|flex');
-  // ---- + from another section still opens Quick Add as a sheet and can be closed
-  await F(() => window.hubShow('dashboard')); await sleep(p, 1200); await F(() => window.hubOpenDayQA()); await sleep(p, 1800);
-  const sheet = await F(() => { const f = document.getElementById('fDay'), d = f.contentDocument; return { vis: getComputedStyle(f).display !== 'none', panel: getComputedStyle(d.getElementById('qaPanel')).display, close: getComputedStyle(d.getElementById('qaClose')).display }; });
-  ck('from Dashboard the Quick Add opens as a sheet with a close button', sheet.vis && sheet.panel === 'flex' && sheet.close !== 'none', sheet);
-  await F(() => document.getElementById('fDay').contentDocument.getElementById('qaClose').click()); await sleep(p, 1200);
-  await F(() => window.hubShow('day')); await sleep(p, 1200);
-  ck('back on Day End the pager is still there', (await day("getComputedStyle(d.getElementById('qaPanel')).display")) === 'flex');
+  // ---- Log page (last page) shows the old Day End page with the new entry
+  await day("w.__r191go.log()"); await sleep(p, 600);
+  const lg = await day("({m:w.__r191go.mode(),wrap:getComputedStyle(d.querySelector('.wrap')).display,back:!!d.getElementById('r191Back'),logbtn:!!d.getElementById('r191Log'),entry:d.body.innerText.indexOf('R191 Pager Deal')>=0,panel:getComputedStyle(d.getElementById('qaPanel')).display})");
+  ck('Log page = old Day End page with the new entry, no Log / + Add buttons', lg.m === 'log' && lg.wrap === 'block' && !lg.back && !lg.logbtn && lg.entry && lg.panel === 'none', lg);
+  await day("w.__r191go.add()"); await sleep(p, 500);
+  // ---- R192: other sections have no moon / sky / phone shell; Quick Add never pops up
+  await F(() => window.hubShow('dashboard')); await sleep(p, 1500);
+  const ot = await F(() => { const g = i => { const e = document.getElementById(i); return e ? getComputedStyle(e).display : 'none'; }; return { html: document.documentElement.classList.contains('r191'), moon: g('r191Moon'), sky: g('r191Sky'), menu: g('r191Menu'), search: g('r191Search'), dock: g('dock49'), hb: document.querySelectorAll('.r191-moon').length }; });
+  ck('R192: Dashboard has no moon / sky / search icon, normal dock back', !ot.html && ot.moon === 'none' && ot.sky === 'none' && ot.menu === 'none' && ot.search === 'none' && ot.dock !== 'none', ot);
+  await F(() => window.hubOpenDayQA()); await sleep(p, 1800);
+  const sheet = await F(() => { const f = document.getElementById('fDay'), d = f.contentDocument; return { vis: getComputedStyle(f).display !== 'none', sheetCls: f.classList.contains('qa-sheet'), html: document.documentElement.classList.contains('r191'), mode: f.contentWindow.__r191go.mode() }; });
+  ck('R192: hubOpenDayQA goes to Day End Tasks page (no pop-up sheet)', sheet.vis && !sheet.sheetCls && sheet.html && sheet.mode === 'add', sheet);
+  await F(() => window.hubShow('day')); await sleep(p, 800);
   // ---- lag: long tasks while swiping through the pages and opening the clock
   await F(() => { window.__lt = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push(e.duration))).observe({ entryTypes: ['longtask'] }); } catch (e) {} });
   const t0 = Date.now(); for (let i = 0; i < 12; i++) { await swipe(i % 6 < 5 ? -200 : 200); await sleep(p, 220); } await F(() => document.getElementById('r191Moon').click()); await sleep(p, 500); await F(() => document.getElementById('r191Clk') && document.querySelector('#r191Clk .r191-x').click()); await sleep(p, 500);
