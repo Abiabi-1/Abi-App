@@ -5343,7 +5343,7 @@ function installScrollNav(win, doc, getScroller) {
     btn.style.left = Math.max(2, x) + 'px'; btn.style.top = Math.max(2, y) + 'px';
   }
   function show(el) { clearTimeout(hideT); if (cur !== el) { btn.classList.remove('ok'); btn.innerHTML = ICON; } cur = el; place(); }
-  function schedHide() { clearTimeout(hideT); hideT = setTimeout(function () { if (!(touchOnly && cur && document.activeElement === cur)) hide(); }, 160); }
+  function schedHide() { clearTimeout(hideT); hideT = setTimeout(function () { if (pressing || held) return; if (!(touchOnly && cur && document.activeElement === cur)) hide(); }, 160); }
   function say(m) { try { if (typeof toast === 'function') { toast(m); return; } } catch (e) {} }
   function fallback(t) {
     var prev = document.activeElement, ok = false;
@@ -5372,7 +5372,7 @@ function installScrollNav(win, doc, getScroller) {
   }
   // Round 29: hold the copy button → it turns into ✕ and, on release, clears the box (Ctrl+Z / undo brings it back)
   var XICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  var holdT = 0, held = false, heldEl = null;
+  var holdT = 0, held = false, heldEl = null, pressing = false;
   function clearField() {
     var el = heldEl || cur; if (!el) return;
     try { el.focus(); } catch (e) {}
@@ -5383,9 +5383,12 @@ function installScrollNav(win, doc, getScroller) {
     say('Cleared'); place();
   }
   function endHold() { clearTimeout(holdT); btn.classList.remove('hold'); }
-  btn.addEventListener('pointerdown', function (e) { if (e.button) return; held = false; heldEl = cur; clearTimeout(holdT); btn.classList.add('hold'); holdT = setTimeout(function () { held = true; btn.classList.remove('hold'); btn.classList.add('clr'); btn.innerHTML = XICO; btn.title = 'Release to clear'; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 220); });
-  btn.addEventListener('pointerup', function () { endHold(); });
-  btn.addEventListener('pointercancel', function () { endHold(); held = false; btn.classList.remove('clr'); btn.innerHTML = ICON; btn.title = 'Copy (hold to clear)'; });
+  btn.addEventListener('pointerdown', function (e) { if (e.button || e.pointerType === 'touch') return; held = false; heldEl = cur; clearTimeout(holdT); btn.classList.add('hold'); holdT = setTimeout(function () { held = true; btn.classList.remove('hold'); btn.classList.add('clr'); btn.innerHTML = XICO; btn.title = 'Release to clear'; try { var hp = window.hubHaptic || (window.parent && window.parent.hubHaptic); if (hp) hp(12); else if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} }, 220); });
+  btn.addEventListener('touchstart', function (e) { pressing = true; e.preventDefault(); if (!btn.__t) { btn.__t = 1; } held = false; heldEl = cur; clearTimeout(holdT); btn.classList.add('hold'); holdT = setTimeout(function () { held = true; btn.classList.remove('hold'); btn.classList.add('clr'); btn.innerHTML = XICO; btn.title = 'Release to clear'; try { var hp = window.hubHaptic || (window.parent && window.parent.hubHaptic); if (hp) hp(12); else if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} }, 220); }, { passive: false });
+  btn.addEventListener('touchend', function (e) { e.preventDefault(); pressing = false; endHold(); if (held) { held = false; btn.classList.remove('clr'); btn.title = 'Copy (hold to clear)'; btn.innerHTML = ICON; clearField(); } else doCopy(); }, { passive: false });
+  btn.addEventListener('touchcancel', function () { pressing = false; endHold(); held = false; btn.classList.remove('clr'); btn.innerHTML = ICON; });
+  btn.addEventListener('pointerup', function (e) { if (e && e.pointerType === 'touch') return; endHold(); });
+  btn.addEventListener('pointercancel', function (e) { if (e && e.pointerType === 'touch') return; endHold(); held = false; btn.classList.remove('clr'); btn.innerHTML = ICON; btn.title = 'Copy (hold to clear)'; });
   btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
   btn.addEventListener('click', function (e) {

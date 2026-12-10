@@ -1,7 +1,7 @@
 /* Round 191/192: Day End phone pager – full screen, dark transparent boxes on the night sky (html.r191d only; phone only) */
 #r191Bar,#r191Ctl,#r191Pop{display:none}
 @media (max-width:820px){
-  html.r191d,html.r191d body{background:transparent!important;color-scheme:dark;--r191-ptop:94px}
+  html.r191d,html.r191d body{background:transparent!important;color-scheme:dark;--r191-ptop:100px}
   html.r191d body{min-height:0;overflow-x:hidden}
   html.r191d .wrap{display:none}
   html.r191d.r191-log .wrap,html.r191d.r191-bd .wrap,html.r191d.r191-rep .wrap{display:block;padding:calc(var(--r191-ptop) - 8px) 12px 20px!important}
@@ -21,13 +21,13 @@
   html.r191d.r191-bd #r191Ctl,html.r191d.r191-rep #r191Ctl{display:none!important}
   html.r191d.r191-log #qaPanel,html.r191d.r191-bd #qaPanel,html.r191d.r191-rep #qaPanel,html.r191d .qa-tab{display:none!important}
   /* page name under the moon, in the section colour */
-  html.r191d #r191Bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:40px;flex-direction:column;align-items:center;justify-content:center;gap:5px;--cc:var(--accent-rgb);pointer-events:none}
+  html.r191d #r191Bar{display:flex;position:fixed;top:10px;left:0;right:0;z-index:30;height:30px;flex-direction:column;align-items:center;justify-content:center;gap:5px;--cc:var(--accent-rgb);pointer-events:none}
   html.r191d #r191Bar[data-pg=tasks]{--cc:var(--r89-green)}html.r191d #r191Bar[data-pg=calls]{--cc:var(--r89-blue)}html.r191d #r191Bar[data-pg=whatsapp]{--cc:var(--r89-amber)}html.r191d #r191Bar[data-pg=tickets]{--cc:var(--r89-purple)}html.r191d #r191Bar[data-pg=other]{--cc:var(--r89-pink)}
   #r191T{font:800 1.02rem/1 inherit;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;color:rgb(var(--cc));text-shadow:0 0 14px rgba(var(--cc),.95),0 0 3px rgba(var(--cc),.7)}
   #r191Bar .r191-dots{display:flex;gap:6px;pointer-events:auto}
   #r191Bar .r191-dots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);transition:all .2s;cursor:pointer}
   #r191Bar .r191-dots button.on{width:16px;border-radius:4px;background:rgb(var(--cc));box-shadow:0 0 10px rgba(var(--cc),.9)}
-  html.r191d #r191Ctl{display:flex;position:fixed;top:40px;left:0;right:0;z-index:29;gap:6px;align-items:center;padding:2px 12px}
+  html.r191d #r191Ctl{display:flex;position:fixed;top:46px;left:0;right:0;z-index:29;gap:6px;align-items:center;padding:2px 12px}
   #r191Ctl>button,#r191Ctl .r191-dw{min-height:44px;border:0;border-radius:15px;color:#fff;font:700 .82rem/1 inherit;font-family:inherit;background:rgba(0,0,0,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 20px rgba(var(--accent-rgb),.10);cursor:pointer;-webkit-tap-highlight-color:transparent}
   #r191Prev,#r191Next{flex:0 0 40px;font-size:1.3rem!important;padding:0}
   #r191Ctl .r191-dw{flex:1 1 auto;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px;white-space:nowrap}
@@ -75,7 +75,7 @@
   /* undo / redo: two tiny words above the Add button; recent deals not shown on the phone */
   html.r191d #qaPanel .qa-foot{flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;gap:2px!important}
   html.r191d #qaPanel .r128-recent{display:none!important}
-  html.r191d #qaPanel .r128-ur{order:1;display:flex;justify-content:center;gap:4px;width:auto;margin:0;flex:0 0 auto}
+  html.r191d #qaPanel .r128-ur{display:none!important;order:1;display:flex;justify-content:center;gap:4px;width:auto;margin:0;flex:0 0 auto}
   html.r191d #qaPanel #qaAdd{order:2}
   html.r191d #qaPanel .r128-ur button{min-height:22px;padding:0 12px;border:0;border-radius:0;background:transparent!important;box-shadow:none;color:rgba(255,255,255,.5);font:600 .66rem inherit;font-family:inherit}
   html.r191d #qaPanel .r128-ur button:active{color:#fff;text-shadow:0 0 10px rgba(var(--accent-rgb),1)}

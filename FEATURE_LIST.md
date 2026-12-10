@@ -950,3 +950,6 @@ Phone, Day End only: no bottom bar, search icon, bigger moon + more stars, time 
 
 ## R193 - Phone Day End clean-up
 Undo/Redo small above Add, Recent deals hidden, no bottom bar in any phone section (menu + search icons instead), plain clock text on the moon, moon glow line removed, Log page = day/hour selectors + that hour's entries, new Reports page, single Deal breakdown title. Test r192.test / r191.test. Not tested on a real iPhone.
+
+## R194 - Phone fixes
+Moon behind pages, dots removed, Undo/Redo hidden, copy hold-to-clear works on touch + iPhone haptic, Day End hour list look on all hour selects, phone skin for other sections (title row, glass), stage autofill after clearing / new deal, native iPhone picker blocked while touching our pickers. Test r194.test. Not tested on a real iPhone.

@@ -58,7 +58,7 @@ const sleep = (p, t) => p.waitForTimeout(t);
   ck('menu button opens the side menu', await F(() => { const d = document.getElementById('navDrawer'); return d.classList.contains('open') || d.getBoundingClientRect().left > -10; }));
   await F(() => { try { hubNav.close(); } catch (e) {} }); await sleep(p, 400);
   // ---- pager
-  const pg0 = await day("({names:[...d.querySelectorAll('#r191Bar .r191-dots button')].map(b=>b.getAttribute('aria-label')),pages:w.__r191go.pages,mode:w.__r191go.mode(),panel:getComputedStyle(d.getElementById('qaPanel')).display,wrap:getComputedStyle(d.querySelector('.wrap')).display,type:d.querySelector('#qaTypes .active').dataset.type})");
+  const pg0 = await day("({names:w.__r191go.pages.map(k=>({tasks:'Tasks',calls:'Calls',whatsapp:'WhatsApp',tickets:'Tickets',other:'Other',bd:'Deal breakdown',rep:'Reports',log:'Log'}[k])),pages:w.__r191go.pages,mode:w.__r191go.mode(),panel:getComputedStyle(d.getElementById('qaPanel')).display,wrap:getComputedStyle(d.querySelector('.wrap')).display,type:d.querySelector('#qaTypes .active').dataset.type})");
   ck('pager pages in order Tasks, Calls, WhatsApp, Tickets, Other, Deal breakdown, Reports, Log', pg0.names.join() === 'Tasks,Calls,WhatsApp,Tickets,Other,Deal breakdown,Reports,Log', pg0);
   ck('Day End starts on the Tasks page showing the Quick Add boxes (old page hidden)', pg0.type === 'tasks' && pg0.panel === 'flex' && pg0.wrap === 'none' && pg0.mode === 'add', pg0);
   const swipe = (dx) => p.evaluate(`(function(){var d=document.getElementById('fDay').contentDocument,w=document.getElementById('fDay').contentWindow,t=d.querySelector('#qaForm'),mk=(x,y)=>new w.Touch({identifier:1,target:t,clientX:x,clientY:y}),x0=${dx < 0 ? 300 : 90},y0=420;t.dispatchEvent(new w.TouchEvent('touchstart',{bubbles:true,touches:[mk(x0,y0)],changedTouches:[mk(x0,y0)]}));t.dispatchEvent(new w.TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[mk(x0+${dx},y0+6)]}));})()`);
@@ -78,7 +78,7 @@ const sleep = (p, t) => p.waitForTimeout(t);
   await swipe(200); await sleep(p, 600); ck('swipe back from Log -> Reports', (await day("w.__r191go.mode()")) === 'rep');
   await swipe(200); await sleep(p, 600); ck('swipe left-to-right goes back to Breakdown', (await day("w.__r191go.mode()")) === 'bd');
   await swipe(200); await sleep(p, 500); ck('... and Other', (await typ()) === 'other|add', await typ());
-  await day("d.querySelector('#r191Bar [data-pg=\"0\"]').click()"); await sleep(p, 400); ck('tap a page name jumps to it (Tasks)', (await typ()) === 'tasks|add');
+  await day("w.__r191go.page(0)"); await sleep(p, 400); ck('tap a page name jumps to it (Tasks)', (await typ()) === 'tasks|add');
   // ---- controls
   const c0 = await day("[d.getElementById('qaPick').value,d.getElementById('r191DateLb').textContent,d.getElementById('r191HourLb').textContent].join('|')");
   await day("d.getElementById('r191Prev').click()"); await sleep(p, 400);

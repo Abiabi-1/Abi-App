@@ -16,7 +16,7 @@
   // ---------- build ----------
   function build() {
     if (built) return; built = true;
-    var bar = el('div', '', '<b id="r191T">Tasks</b><span class="r191-dots">' + PG.map(function (p, i) { return '<button type="button" data-pg="' + i + '" aria-label="' + p[1] + '"></button>'; }).join('') + '</span>'); bar.id = 'r191Bar'; D.body.appendChild(bar);
+    var bar = el('div', '', '<b id="r191T">Tasks</b>'); bar.id = 'r191Bar'; D.body.appendChild(bar);
     var ctl = el('div', '', '<button type="button" id="r191Prev" aria-label="Previous day">‹</button><span class="r191-dw"><span id="r191DateLb">Today</span></span><button type="button" id="r191Next" aria-label="Next day">›</button><button type="button" id="r191Today">Today</button><button type="button" id="r191Hour" aria-haspopup="listbox"><span id="r191HourLb">9am</span><i>▾</i></button>'); ctl.id = 'r191Ctl'; D.body.appendChild(ctl);
     var pop = el('div'); pop.id = 'r191Pop'; pop.setAttribute('role', 'listbox'); D.body.appendChild(pop);
     ui = { bar: bar, ctl: ctl, pop: pop, title: $('r191T'), dw: ctl.querySelector('.r191-dw'), dl: $('r191DateLb'), hl: $('r191HourLb'), hb: $('r191Hour') };

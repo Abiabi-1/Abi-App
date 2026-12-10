@@ -56,3 +56,12 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]
 /* 14. scroll-to-top button glows like the nav bar */
 #r85Sticky [data-r85s=top],[data-r85s=top],.m41-top,#hubTop{border:0!important;background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.4),rgba(var(--t1-rgb,225,42,57),.1) 80%)!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.r92-flash,.r92-pop,.r92-bd{animation:none!important}}
+
+/* R194: the Day End hour list look = every hour / time-slot list on the phone (short labels, 8+ options) */
+.r92-pop.r92-hours{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:22px;box-shadow:0 0 40px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.22),0 14px 40px rgba(0,0,0,.7)}
+.r92-hours .r92-lst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.r92-hours .r92-opt{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 4px;border:0;border-radius:13px;background:rgba(255,255,255,.04);text-align:center;font-weight:700;font-size:.84rem;box-shadow:none}
+.r92-hours .r92-opt::after{display:none!important}
+.r92-hours .r92-opt.hot{background:rgba(255,255,255,.08);box-shadow:none}
+.r92-hours .r92-opt.on{background:rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.2);color:#fff;box-shadow:0 0 16px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.5);text-shadow:0 0 10px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.9)}
+.r92-hours .r92-gh{grid-column:1/-1}

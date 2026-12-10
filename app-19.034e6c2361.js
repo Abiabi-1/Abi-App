@@ -24,7 +24,9 @@
   function set(v) { ls(LK, v ? 'dark' : ''); if (cfg().follow) setCfg('follow', false); apply(); try { haptic(8); } catch (e) {} }
   function toggle() { set(!on()); }
   // ---------- haptics helper (9): respects Quiet mode and the rocket's vibration switch ----------
-  function haptic(p) { try { if (cfg().quiet) return; var r = {}; try { r = JSON.parse(lg('hub_r126_cfg') || '{}') || {}; } catch (e) {} if (r.vib === false) return; if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function haptic(p) { try { if (cfg().quiet) return; var r = {}; try { r = JSON.parse(lg('hub_r126_cfg') || '{}') || {}; } catch (e) {} if (r.vib === false) return; if (navigator.vibrate) navigator.vibrate(p); else tick(); } catch (e) {} }
+  var tk = null;
+  function tick() { try { if (!tk) { tk = D.createElement('label'); tk.setAttribute('aria-hidden', 'true'); tk.style.cssText = 'position:fixed;left:-60px;top:-60px;width:1px;height:1px;opacity:0;pointer-events:none'; tk.innerHTML = '<input type="checkbox" switch>'; D.body.appendChild(tk); } tk.click(); } catch (e) {} }
   var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg>';
   function mountTop() {
     var right = D.getElementById('barRight'), pal = D.getElementById('hbPal'); if (!right || D.getElementById('hbDark')) return !!D.getElementById('hbDark'); if (!pal) return false;

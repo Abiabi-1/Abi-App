@@ -12,7 +12,7 @@
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
   function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
-  var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null;
+  var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null, secT = null, secN = '';
   // ---------- sky: ~48 stars, opacity-only animation (cheap) ----------
   function buildSky() {
     if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true');
@@ -78,6 +78,11 @@
     try { var d = $('fDay').contentDocument, a = d.getElementById('countdownTime'), b = d.getElementById('countdownLabel'); if (a) t = a.textContent.trim() || t; if (b) l = b.textContent.trim() || l; } catch (e) {}
     if (t !== lfT) { lfT = t; lf.firstChild.textContent = t; } if (l !== lfL) { lfL = l; lf.lastChild.textContent = l; }
   }
+  function secTick() {
+    if (!secT) return; var t = null; try { t = D.querySelector('#tabScroll .tab.active, #bar .tab.active'); } catch (e) {} var n = '';
+    if (t) { var k = t.getAttribute('data-t'); n = k === 'dealboard' ? 'Deals' : (t.textContent || '').replace(/\s*\d+\s*$/, '').trim(); }
+    if (n !== secN) { secN = n; secT.textContent = n; }
+  }
   // ---------- build the shell ----------
   function build() {
     if (built) return; built = true; buildSky();
@@ -91,6 +96,7 @@
     srBtn = el('button', 'r191-search', '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'); srBtn.id = 'r191Search'; srBtn.type = 'button'; srBtn.setAttribute('aria-label', 'Search');
     srBtn.addEventListener('click', function () { hap(6); try { window.hubSearch.open(); } catch (e) {} });
     D.body.appendChild(srBtn);
+    secT = el('div', 'r191-sec'); secT.id = 'r191Sec'; secT.setAttribute('aria-hidden', 'true'); D.body.appendChild(secT);
     redraw(true); pillTick(); leftTick();
   }
   // ---------- clock pop-up (glass): clock in / break / back / clock out + the day's times, all editable ----------
@@ -142,7 +148,7 @@
   // ---------- state ----------
   function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
   function mark() {
-    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); H.classList.toggle('r191', a); if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
+    var w = on(), a = w && inDay(); H.classList.toggle('r191w', w); if (w) build(); secTick(); H.classList.toggle('r191', a); if (a) { build(); var sa = 0; try { var p = D.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; D.body.appendChild(p); sa = p.getBoundingClientRect().height; p.remove(); } catch (e) {} H.style.setProperty('--r191-safe', sa + 'px'); H.style.setProperty('--r191-top', (HM + sa) + 'px'); redraw(true); }
     try { var f = $('fDay'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.classList.toggle('r191d', a); } catch (e) {}
   }
   window.addEventListener('resize', function () { clearTimeout(mark.t); mark.t = setTimeout(mark, 120); });
@@ -152,7 +158,7 @@
   window.hubR191 = { on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)
-  var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); if (++tk % 2 === 0) redraw(false); }, 1000);
+  var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);
   setTimeout(function () { mark(); redraw(true); }, 2500); setTimeout(function () { redraw(true); }, 6000);
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { pillTick(); redraw(false); } });
 })();

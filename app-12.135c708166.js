@@ -52,6 +52,7 @@
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { clearTimeout(bt); buf += e.key.toLowerCase(); bt = setTimeout(function () { buf = ''; }, 700); for (var k = 0; k < rows.length; k++) if (rows[k].o && !rows[k].o.disabled && rows[k].o.textContent.trim().toLowerCase().indexOf(buf) === 0) { mark(k); break; } return true; }
       return false;
     });
+    try { var nOpt = rows.filter(function (r) { return r.o; }).length; if (small(doc) && nOpt >= 8 && rows.every(function (r) { return r.g != null || String(r.o.textContent || '').trim().length <= 8; })) p.el.classList.add('r92-hours'); } catch (e) {}
     p.el.addEventListener('click', function (e) { var o = e.target.closest('.r92-opt'); if (o) pick(+o.getAttribute('data-k')); });
     p.el.addEventListener('pointermove', function (e) { var o = e.target.closest && e.target.closest('.r92-opt'); if (o && !o.classList.contains('hot')) mark(+o.getAttribute('data-k')); });
     mark(hot); var on = p.el.querySelector('.r92-opt.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
@@ -125,7 +126,11 @@
     doc.addEventListener('mousedown', function (e) { if (e.button) return; var el = target(e); if (!el) return; e.preventDefault(); swallow = el; try { el.focus({ preventScroll: true }); } catch (x) {} openFor(doc, el); }, true);
     // touch (iPhone): stop the native picker – open only the app one on a clean tap
     var tp = null;
-    doc.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tp = t && target(e) ? { x: t.clientX, y: t.clientY, el: target(e) } : null; }, { capture: true, passive: true });
+    // R194: while a finger is on a drop-down / date / time box the native control cannot be hit, so the iPhone's own picker can never open beside ours
+    var npe = null; function pe(el, on) { try { if (on) { if (!npe) { npe = { el: el, v: el.style.getPropertyValue('pointer-events'), p: el.style.getPropertyPriority('pointer-events') }; el.style.setProperty('pointer-events', 'none', 'important'); } } else if (npe) { var o = npe; npe = null; if (o.v) o.el.style.setProperty('pointer-events', o.v, o.p); else o.el.style.removeProperty('pointer-events'); } } catch (x) {} }
+    doc.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tp = t && target(e) ? { x: t.clientX, y: t.clientY, el: target(e) } : null; pe(null, false); if (tp) pe(tp.el, true); }, { capture: true, passive: true });
+    doc.addEventListener('touchcancel', function () { pe(null, false); }, true);
+    doc.addEventListener('touchend', function () { setTimeout(function () { pe(null, false); }, 450); }, { capture: true, passive: true });
     doc.addEventListener('touchend', function (e) { if (!tp) return; var t = e.changedTouches && e.changedTouches[0], el = tp.el, mv = t ? Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) : 99; tp = null; if (mv > 10 || !el.isConnected) return; e.preventDefault(); swallow = el; try { el.focus({ preventScroll: true }); } catch (x) {} if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, { capture: true, passive: false });
     doc.addEventListener('click', function (e) { var el = target(e); if (!el) return; e.preventDefault(); if (swallow === el) { swallow = null; return; } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, true);   // touch browsers that skip mousedown
     doc.addEventListener('keydown', function (e) { var t = e.target; if (!t || !t.tagName || doc.__r92p) return; var isSel = t.tagName === 'SELECT' && !t.multiple && usable(t), isIn = t.tagName === 'INPUT' && PK[t.type] && usable(t); if (!isSel && !isIn) return; if ((isSel && (e.key === ' ')) || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) { e.preventDefault(); openFor(doc, t); } }, true);

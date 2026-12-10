@@ -17,7 +17,7 @@
   html.r191:not(#a1):not(#a2) body:not(#a3):not(#a4) #frames{top:var(--r191-top)!important;bottom:0!important;background:transparent!important;z-index:1}
   html.r191 #fDay{background:transparent!important;color-scheme:dark}
   /* moon */
-  html.r191 #r191Moon{display:block;position:fixed;top:0;left:0;width:100%;height:var(--r191-top);padding:0;margin:0;border:0;background:transparent;z-index:40;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:none}
+  html.r191 #r191Moon{display:block;position:fixed;top:0;left:0;width:100%;height:var(--r191-top);padding:0;margin:0;border:0;background:transparent;z-index:0;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:none}
   html.r191 #r191Moon canvas{position:absolute;top:0;left:0;pointer-events:none}
   html.r191 #r191Moon .r191-pill{pointer-events:auto;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;color:#fff;font:700 .8rem/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);}
   html.r191 #r191Moon .r191-pill i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}

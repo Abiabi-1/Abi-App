@@ -176,6 +176,10 @@ function cpIco(l) {
       return best ? { stage: best.d.stage, by: best.s >= 3 ? 'HubSpot link' : 'deal name' } : null;
     } catch (e) { return null; }
   }
+  // R194: a stage picked by hand is kept only for the deal / link it was picked for; another deal (or cleared boxes) lets the automatic stage take over again
+  var NS = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  function sig(form) { var g = function (f) { var e = form && form.querySelector('[data-f="' + f + '"]'); return e ? e.value : ''; }; return NS(g('deal')) + '|' + String(g('number') || '').trim().toLowerCase(); }
+  window.__stageProt = function (st, form) { if (!st || !st.value) return false; if (st.getAttribute('data-auto') === '1') return false; var h = st.getAttribute('data-hand'); return h != null && (h === sig(form) || h === '|'); };
   var T = null;
   function run(form) {
     if (!form) return;
@@ -183,21 +187,23 @@ function cpIco(l) {
     var num = (form.querySelector('[data-f="number"]') || {}).value, deal = (form.querySelector('[data-f="deal"]') || {}).value, em = (form.querySelector('[data-f="email"]') || {}).value;
     var hint = form.querySelector('.as-hint');
     // a stage the user picked by hand is never touched
-    if (st.value && st.getAttribute('data-auto') !== '1') { if (hint) hint.remove(); return; }
+    if (st.value && st.getAttribute('data-auto') !== '1' && window.__stageProt(st, form)) { if (hint) hint.remove(); return; }
     var r = lookup(num, deal, em);
     if (r && Array.prototype.some.call(st.options, function (o) { return o.value === r.stage; })) {
-      if (st.value !== r.stage) { st.value = r.stage; st.dispatchEvent(new Event('change', { bubbles: true })); }
-      st.setAttribute('data-auto', '1');
+      if (st.value !== r.stage) { st.value = r.stage; window.__asSet = 1; try { st.dispatchEvent(new Event('change', { bubbles: true })); } finally { window.__asSet = 0; } }
+      st.removeAttribute('data-hand'); st.setAttribute('data-auto', '1');
       if (!hint) { hint = document.createElement('div'); hint.className = 'as-hint'; st.insertAdjacentElement('afterend', hint); }
       hint.textContent = 'Stage picked automatically from the ' + r.by + ' (' + r.stage + ') – change it if it is wrong';
-    } else if (st.getAttribute('data-auto') === '1') { st.value = ''; st.removeAttribute('data-auto'); st.dispatchEvent(new Event('change', { bubbles: true })); if (hint) hint.remove(); }
+    } else if (st.value && (st.getAttribute('data-auto') === '1' || !window.__stageProt(st, form)) && (st.getAttribute('data-auto') === '1' || sig(form) === '|')) { st.value = ''; st.removeAttribute('data-auto'); st.removeAttribute('data-hand'); window.__asSet = 1; try { st.dispatchEvent(new Event('change', { bubbles: true })); } finally { window.__asSet = 0; } if (hint) hint.remove(); }
   }
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-f="number"],[data-f="deal"],[data-f="email"]')) return;
     var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); clearTimeout(T); T = setTimeout(function () { run(form); }, 250);
   }, true);
   document.addEventListener('change', function (e) {
-    var el = e.target; if (!el || !el.matches || !el.matches('[data-f="stage"]') || !e.isTrusted) return;
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-f="stage"]')) return;
+    if (!window.__asSet && !window.__dpFilling) { var fm = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); el.setAttribute('data-hand', sig(fm)); el.removeAttribute('data-auto'); }
+    if (!e.isTrusted) return;
     el.removeAttribute('data-auto'); var h = el.parentNode && el.parentNode.querySelector('.as-hint'); if (h) h.remove();
   }, true);
   var st = document.createElement('style'); st.textContent = '.as-hint{font-size:.7rem;color:var(--text3,#888);margin:3px 2px 0}'; document.head.appendChild(st);
@@ -221,7 +227,7 @@ function cpIco(l) {
       var db0 = form.querySelector('[data-f="deal"]'), cl = function (box, other) { return box && box.getAttribute('data-clr') != null && box.getAttribute('data-clr') === String(other && other.value || '').trim().toLowerCase(); };   // Round 129: a box you cleared by hand is not filled in again (the "Use last details" button does that)
       if (lk0 && nb && !nb.value && !cl(nb, db0)) { nb.value = lk0; nb.dispatchEvent(new Event('input', { bubbles: true })); }
       if (hit.name && db0 && !db0.value && !cl(db0, nb)) { db0.value = hit.name; db0.dispatchEvent(new Event('input', { bubbles: true })); }   // Round 111: link -> deal name too
-      if (hit.stage && sb && !sb.value) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.setAttribute('data-auto', '1'); sb.dispatchEvent(new Event('change', { bubbles: true })); } }
+      if (hit.stage && sb && (!sb.value || !(window.__stageProt && window.__stageProt(sb, form)))) { sb.value = hit.stage; if (sb.value === hit.stage) { sb.removeAttribute('data-hand'); sb.setAttribute('data-auto', '1'); window.__asSet = 1; try { sb.dispatchEvent(new Event('change', { bubbles: true })); } finally { window.__asSet = 0; } } }
     } catch (x) {} finally { window.__dpFilling = 0; }
     if (!h) { h = document.createElement('div'); h.className = 'dp-hint'; host.insertAdjacentElement('afterend', h); }
     h.textContent = (hit.pool ? 'Shared deal: ' : 'Already in Deals: ') + hit.name + (hit.stage ? ' (' + hit.stage + ')' : '') + ' '; h.setAttribute('data-k', hit.key); var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'dp-use'; ub.textContent = 'Use last details'; h.appendChild(ub);
