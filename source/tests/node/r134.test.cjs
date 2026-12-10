@@ -32,7 +32,7 @@ const seed = () => { const k = ymd(new Date()); const h = {}; ['09:00', '10:00',
     check(name + ': tick toggles to ✓', T === 'y', T);
     await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument; d.getElementById('qaAdd').click(); }); await p.waitForTimeout(700);
     const S = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('dayEndReport_v6'))));
-    check(name + ': the entry keeps the email tick', /"tk":\{"em":"y"/.test(S), S.match(/"tk":\{[^}]*\}/g));
+    check(name + ': the entry keeps the email tick', /"tk":\{[^}]*"em":"y"/.test(S), S.match(/"tk":\{[^}]*\}/g));
     check(name + ': no page errors', p.__e.length === 0, p.__e.join(' | '));
     await ctx.close();
   }

@@ -23,7 +23,7 @@ const won = () => JSON.stringify([0, 1, 2, 3, 4].map(i => ({ day: ymd(new Date(D
     check(name + ': "not possible" glows red, no border', red && /248, 113, 113/.test(red.fl) && parseFloat(red.bw) === 0, JSON.stringify(red));
     // the Closed Won All tile is a tick too
     const aw = await p.evaluate(() => { const d = document.getElementById('fDay').contentDocument, b = d.querySelector('.hour-block.is-now') || d.querySelector('.hour-block'); b.classList.add('open'); const s = b.querySelector('.section[data-section="calls"]'); const stg = s.querySelector('[data-f=stage]'); stg.value = 'Closed Won All'; stg.dispatchEvent(new Event('change', { bubbles: true })); const a = s.querySelector('[data-aw]'); const off = getComputedStyle(a); const o = { bwOff: off.borderTopWidth, flOff: off.filter }; a.click(); const on = getComputedStyle(a); o.bwOn = on.borderTopWidth; o.flOn = on.filter; return o; });
-    check(name + ': the Closed Won All tile is borderless; glows when on only', parseFloat(aw.bwOff) === 0 && !/drop-shadow/.test(aw.flOff) && parseFloat(aw.bwOn) === 0 && /drop-shadow/.test(aw.flOn), JSON.stringify(aw));
+    check(name + ': the Closed Won All button is borderless (R175: written out, glows by its writing)', parseFloat(aw.bwOff) === 0 && parseFloat(aw.bwOn) === 0, JSON.stringify(aw));
     // hub side: deals card ticks
     await p.evaluate(() => window.hubShow('dealboard')); await p.waitForTimeout(2200);
     const rx = await p.evaluate(() => { const e = document.querySelector('#dealsView .rx-t'); if (!e) return { none: true }; const cs = getComputedStyle(e); return { bw: cs.borderTopWidth, bg: cs.backgroundColor, sh: cs.boxShadow }; });

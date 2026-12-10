@@ -10,3 +10,6 @@ html:root:not(#r91a):not(#r91b) body :is(.r173-box,.cm-col,.rp-card,.an-c) :is(.
 @media(max-width:820px){html body #fDay.qa-sheet{top:0!important;height:calc(100% - var(--r99dock,0px))!important;bottom:var(--r99dock,0px)!important;background:#000!important}}
 /* R174: the phone notice dot must not sit on the Quick Add close button */
 html body.qa-sheet-on #r128NoticeDot{display:none!important}
+
+/* R175: no long Close bar next to an open Quick Add (Deals, Tickets, Lost Deals): the panel's own ✕ closes it, like Day End */
+html body .ld-qa.open .ld-qatab:not(#r175a):not(#r175b){display:none!important}

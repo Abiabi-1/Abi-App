@@ -893,3 +893,6 @@ See FEATURES_V173_BASE_BOX_DESIGN.md. Test r173.
 
 ## R174 - Quick Add same at every width, borderless; Won Deals boxes; pulse lag
 See FEATURES_V174_QUICK_ADD_SMALL.md. Test r174.
+
+## R175 - no long Close bar, Already in Closed Won All written out, auto ticks
+See FEATURES_V175_CLOSE_BAR_AWTEXT_AUTOTICKS.md. Test r175.

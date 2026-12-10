@@ -335,7 +335,7 @@ let editing = null;   // { hk, sk, i } while an entry is being edited
 
 // WhatsApp / Email marks on tasks: click cycles green -> red -> off. Tasks whose text says they were messaged / emailed start green.
 const MK_RX = {
-  wa: /\b(?:sending|sent|send|messaged|messaging|texted|texting)\b[^.;\n]{0,60}?\bwhats\s?app\b|\bwhats\s?apped\b|\bwhats\s?app\s+(?:sent|done)\b/i,
+  wa: /\b(?:sending|sent|send|messaged|messaging|texted|texting)\b[^.;\n]{0,60}?\bwhats\s?app\b|\b(?:sending|sent|send)\b[^.;\n]{0,30}?\b(?:message|msg|text)\b|\bwhats\s?apped\b|\bwhats\s?app\s+(?:sent|done)\b/i,
   em: /\be-?mailed\b|\b(?:sending|sent|send)\b[^.;\n]{0,40}?\be-?mail\b|\be-?mail\s+(?:sent|done)\b/i
 };
 const MK_RED = {
@@ -1122,7 +1122,7 @@ function stageRowHtml() {
     '<select data-f="pricing" class="hide"><option value="">Standard price</option><option value="custom">Custom price</option></select>' +
     '<input type="text" inputmode="decimal" data-f="price" class="hide" placeholder="Price (USD)">' +
     '<input type="text" inputmode="decimal" data-f="mvr" class="hide" placeholder="Price (MVR)">' +
-    '<div class="aw-wrap hide" data-aw-wrap><button type="button" class="aw-btn entry-tk" data-aw data-s="" aria-pressed="false" title="Already in Closed Won All" aria-label="Already in Closed Won All"></button><input type="hidden" data-f="aw" value=""></div>' +
+    '<div class="aw-wrap hide" data-aw-wrap><button type="button" class="aw-btn entry-tk" data-aw data-s="" aria-pressed="false" title="Already in Closed Won All" aria-label="Already in Closed Won All"><span class="aw-t">Already in Closed Won All</span></button><input type="hidden" data-f="aw" value=""></div>' +
     '<div class="regs hide" data-regs><button type="button" data-reg="-1" aria-label="Fewer registers">▼</button><b data-regs-val>0</b><button type="button" data-reg="1" aria-label="More registers">▲</button><small>Professional only · extra registers $20 / 300 MVR per month each (×6 biannual, ×12 annual)</small></div><input type="hidden" data-f="regs" value="">' +
     '</div>';
 }
@@ -1159,7 +1159,16 @@ $('blocks').addEventListener('input', e => {
 });
 document.addEventListener('click', e => {   // Round 111: the "already in Closed Won All" button (Day End blocks and Quick Add)
   const b = e.target.closest && e.target.closest('[data-aw]'); if (!b) return;
-  const sec = b.closest('.section') || b.closest('#qaForm'); if (!sec) return; const h = sec.querySelector('[data-f="aw"]'); h.value = h.value ? '' : '1'; syncStageRow(sec);
+  const sec = b.closest('.section') || b.closest('#qaForm'); if (!sec) return; const h = sec.querySelector('[data-f="aw"]'); h.value = h.value ? '' : '1'; if (h.value) h.removeAttribute('data-aw-off'); else h.setAttribute('data-aw-off', '1'); syncStageRow(sec);
+}, true);
+// Round 175: a known deal that is already in Closed Won All fills that stage by itself -> "Already in Closed Won All" switches on too (a tap by hand still turns it off)
+document.addEventListener('change', e => {
+  const st = e.target; if (!st || !st.matches || !st.matches('[data-f="stage"]')) return;
+  setTimeout(() => { try {
+    if (st.getAttribute('data-auto') !== '1' || st.value !== WON) return;
+    const sec = st.closest('.section') || st.closest('#qaForm'); const h = sec && sec.querySelector('[data-f="aw"]'); if (!h || h.value || h.getAttribute('data-aw-off')) return;
+    h.value = '1'; syncStageRow(sec);
+  } catch (x) {} }, 0);
 }, true);
 $('blocks').addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-reg],[data-addphone],[data-rmphone]'); if (!t) return;
