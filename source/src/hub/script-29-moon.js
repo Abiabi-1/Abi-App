@@ -99,6 +99,7 @@
     var cur = window.current || 'day', hid = lsg(KH) === true, show = cur !== 'day' || document.documentElement.classList.contains('hr-lock') || document.body.classList.contains('wf-open');   // full screens opened over Day End still get the moon + night sky
     el.classList.toggle('show', show && !hid); tab.classList.toggle('show', show && hid);
     if (!show || hid) { light(false); night(false); return; }
+    if (!el.getClientRects().length) return;   // R196: hidden (phone shell hides this moon): no canvas redraw / text writes every second
     var sh = shift(), now = new Date(), sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds(), s0 = sh[0] * 60, s1 = sh[1] * 60, f, over = false;
     if (sec < s0) { f = 0; tt.textContent = dur(s0 - sec); ll.textContent = 'to start'; }
     else if (sec < s1) { f = (sec - s0) / (s1 - s0); tt.textContent = dur(s1 - sec); ll.textContent = 'left'; }

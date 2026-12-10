@@ -956,3 +956,6 @@ Moon behind pages, dots removed, Undo/Redo hidden, copy hold-to-clear works on t
 
 ## R195 - HubSpot Waiting on Contact import
 98 missing deals added to the Deals board (stage Waiting on Contact, HubSpot link). Data only, no code. See FEATURES_V195_HUBSPOT_WAITING_ON_CONTACT.md.
+
+## R196 - Idle load
+Moon redraw skipped when the moon is hidden (hub + Day End). Pool verified. See FEATURES_V196_IDLE_LOAD.md.

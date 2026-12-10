@@ -78,7 +78,7 @@
     card.style.setProperty('--moon-x', (b.left + b.width / 2 - a.left).toFixed(0) + 'px'); card.style.setProperty('--moon-y', (b.top + b.height / 2 - a.top).toFixed(0) + 'px');
     STARS.forEach(function (s) { s.el.classList.toggle('on', s.t <= f + 0.0001); });
   }
-  function tick() { var r = frac(); moonDraw(cv, r.f, r.o, true); sync(r.f); document.documentElement.style.setProperty('--moon-lit', (0.1 + 0.9 * Math.pow(r.f, 1.3)).toFixed(3)); wrap.classList.toggle('moon-over', r.o); wrap.title = moonPhaseName(r.f) + ' · ' + Math.round(r.f * 100) + '% of shift'; }
+  function tick() { if (!cv.getClientRects().length) return; var r = frac(); moonDraw(cv, r.f, r.o, true); sync(r.f); document.documentElement.style.setProperty('--moon-lit', (0.1 + 0.9 * Math.pow(r.f, 1.3)).toFixed(3)); wrap.classList.toggle('moon-over', r.o); wrap.title = moonPhaseName(r.f) + ' · ' + Math.round(r.f * 100) + '% of shift'; }
   tick(); setInterval(tick, 1000); window.addEventListener('resize', tick);
   // R170: stars vanish and come back (more of them the fuller the moon is) and the whole sky twinkles for a few seconds after every entry
   if (sky) {
