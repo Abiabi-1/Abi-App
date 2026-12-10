@@ -932,3 +932,6 @@ See FEATURES_V186_TICKET_FINISH_TIME.md. Only fDay/script-31. Test r186.
 
 ## R187 - Paste import: peer Day end report template
 See FEATURES_V187_PEER_TEMPLATE_IMPORT.md. Template parsed into hours/sections, phone numbers dropped, deal name fuzzy-matched to HubSpot link + latest stage. Test r187.
+
+## R188 - Shared pool for added accounts
+See FEATURES_V188_POOL_FOR_ALL_USERS.md. Test r188.

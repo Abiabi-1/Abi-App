@@ -170,8 +170,24 @@
     if (row) { var a = await hc().http('/rest/v1/pool_kv?pool_id=eq.' + pid + '&key=eq.' + key + '&version=eq.' + row.version, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: { value: val } }); return !!(a && a[0]); }
     try { await hc().http('/rest/v1/pool_kv', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { pool_id: pid, key: key, value: val } }); return true; } catch (e) { if (e.status === 409) return false; throw e; }
   }
+  // R188: an account the admin added (or that signed up while "automatic" is on) never pressed Create / Join, so it did not know its pool: look it up (own membership row only), also notice a removal
+  async function discover() {
+    if (!ready()) return false;
+    try {
+      var a = await hc().http('/rest/v1/pool_members?select=pool_id,created_at&order=created_at.asc&limit=1');
+      if (!Array.isArray(a)) return false;
+      var c = load(), pid = a[0] && a[0].pool_id ? String(a[0].pool_id) : '';
+      c.dAt = Date.now();
+      if (pid && pid !== c.pid) { c.pid = pid; c.names = []; c.phrases = []; c.last = 0; c.err = ''; c.code = ''; save(c); paint(); return true; }
+      if (!pid && c.pid) { c = { names: [], phrases: [], dAt: Date.now() }; save(c); paint(); return false; }
+      save(c);
+    } catch (e) {}
+    return false;
+  }
   async function sync(manual) {
-    var c = load(); if (!c.pid || busy || !ready()) return false; busy = true;
+    var c = load(); if (busy || !ready()) return false;
+    if (!c.pid || Date.now() - (c.dAt || 0) > 600000) { await discover(); c = load(); }
+    if (!c.pid) return false; busy = true;
     try {
       for (var tries = 0; tries < 3; tries++) {
         var R = await rows(c.pid), ok = true;
@@ -247,7 +263,7 @@
   setInterval(function () { if (!D.hidden) sync(false); }, 300000);
   // used by Day End / Quick Add autofill: shared names that are not already deals
   function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }
-  window.hubPool = { admin: function () { return adm; }, people: function () { return ppl; }, touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
+  window.hubPool = { discover: discover, admin: function () { return adm; }, people: function () { return ppl; }, touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
 })();
 
 ;

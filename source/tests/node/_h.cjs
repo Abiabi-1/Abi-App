@@ -47,11 +47,13 @@ function fakeSupabase() {
         if (fn === 'pool_admin_remove') { const u = S.pool.users.find(x => x.user_id === body().u); if (u) { u.in_pool = false; u.role = null; } return json(true); }
         if (fn === 'pool_admin_auto') { S.pool.auto = !!body().on_; return json(S.pool.auto); }
       }
-      if (fn === 'pool_ensure') return json('p1');
+      if (fn === 'pool_ensure') { S.pool.memberOf = true; return json('p1'); }
+      if (fn === 'pool_leave') { S.pool.memberOf = false; return json(null, 204); }
       if (fn === 'pool_invite') { S.pool.codes.add('ABCDE12345'); return json('ABCDE12345'); }
-      if (fn === 'pool_join') { let c = ''; try { c = JSON.parse(req.postData() || '{}').c; } catch (e) {} if (!S.pool.codes.has(String(c).toUpperCase())) return json({ message: 'invalid or used code' }, 400); S.pool.codes.delete(String(c).toUpperCase()); return json('p1'); }
+      if (fn === 'pool_join') { let c = ''; try { c = JSON.parse(req.postData() || '{}').c; } catch (e) {} if (!S.pool.codes.has(String(c).toUpperCase())) return json({ message: 'invalid or used code' }, 400); S.pool.codes.delete(String(c).toUpperCase()); S.pool.memberOf = true; return json('p1'); }
       return json(null, 200);
     }
+    if (u.pathname === '/rest/v1/pool_members') { S.pool = S.pool || { rows: new Map(), codes: new Set(), calls: [] }; return json(S.pool.memberOf === false ? [] : [{ pool_id: 'p1', created_at: '2026-12-01T00:00:00Z' }]); }   // R188
     if (u.pathname === '/rest/v1/pool_kv') {
       S.pool = S.pool || { rows: new Map(), codes: new Set(), calls: [] }; const p = filt(url);
       if (m === 'GET') return json([...S.pool.rows.values()]);

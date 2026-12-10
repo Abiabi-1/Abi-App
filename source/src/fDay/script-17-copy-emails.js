@@ -208,7 +208,7 @@ function cpIco(l) {
   'use strict';
   if (window.__hubDupPaste) return; window.__hubDupPaste = true;
   var dg = function (x) { return String(x || '').replace(/\D/g, '').slice(-7); };
-  function list() { try { var L = window.parent.hubDeals.deals().list || [], P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L; var N = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, nm = {}, es = {}; E.forEach(function (e) { if (e.stage) es[N(e.name)] = e.stage; }); L = L.map(function (x) { return !x.stage && es[N(x.name)] ? Object.assign({}, x, { stage: es[N(x.name)] }) : x; }); L.forEach(function (x) { nm[N(x.name)] = 1; }); return L.concat(E.filter(function (e) { return !nm[N(e.name)]; })); } catch (e) { return []; } }   // Round 154/157: shared pool names + stages too
+  function list() { try { var L = window.parent.hubDeals.deals().list || [], P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L; var N = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, nm = {}, es = {}; E.forEach(function (e) { if (e.stage) es[N(e.name)] = e.stage; }); var pl = {}; E.forEach(function (e) { if ((e.links || []).length) pl[N(e.name)] = e.links; }); L = L.map(function (x) { var q = N(x.name), p2 = {}; if (!x.stage && es[q]) p2.stage = es[q]; if (!(x.links || []).length && pl[q]) p2.links = pl[q]; return (p2.stage || p2.links) ? Object.assign({}, x, p2) : x; });   /* R188: an own deal without a link takes the shared link */ L.forEach(function (x) { nm[N(x.name)] = 1; }); return L.concat(E.filter(function (e) { return !nm[N(e.name)]; })); } catch (e) { return []; } }   // Round 154/157: shared pool names + stages too
   var T = null;
   function dup(el) {
     var form = el.closest('[data-section="tasks"],[data-section="calls"],[data-section="whatsapp"],[data-section="tickets"]') || el.closest('#qaForm'); if (!form) return;
@@ -285,7 +285,8 @@ function cpIco(l) {
   document.addEventListener('click', function (e) {
     var u = e.target.closest && e.target.closest('.dp-use'); if (u) {
       var h = u.parentNode, form = formOf(h), k = h.getAttribute('data-k'), L = []; try { L = window.parent.hubDeals.deals().list || []; } catch (x) {}
-      var d = L.filter(function (z) { return z.key === k; })[0]; if (!d || !form) return;
+      var d = L.filter(function (z) { return z.key === k; })[0]; if (!d) { try { d = window.parent.hubPool.entries().filter(function (z) { return z.key === k; })[0]; } catch (x) {} }   /* R188: shared deals too */ if (!d || !form) return;
+      if (d && !(d.links || []).length) { try { var pq = window.parent.hubPool.entries().filter(function (z) { return (z.links || []).length && String(z.name).toLowerCase().replace(/[^a-z0-9]/g, '') === String(d.name).toLowerCase().replace(/[^a-z0-9]/g, ''); })[0]; if (pq) d = Object.assign({}, d, { links: pq.links }); } catch (x) {} }
       var g = function (f) { return (form.querySelector('[data-f="' + f + '"]') || {}).value; };
       if (!g('deal') && d.name) setv(form, 'deal', d.name); if (!g('stage') && d.stage) setv(form, 'stage', d.stage);
       if (!g('number') && (d.links || [])[0]) setv(form, 'number', d.links[0]);   // Round 129: the button also puts the HubSpot link back
@@ -347,7 +348,7 @@ function cpIco(l) {
     try {
       var P = window.parent.hubPool; if (!P) return L; var E = P.entries(); if (!E.length) return L;
       var nm = {}, ln = {}; L.forEach(function (d) { nm[String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')] = 1; (d.links || []).forEach(function (x) { ln[String(x).toLowerCase()] = 1; }); });
-      var es = {}; E.forEach(function (e) { if (e.stage) es[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] = e.stage; }); L = L.map(function (d) { var q = String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return !d.stage && es[q] ? Object.assign({}, d, { stage: es[q] }) : d; });
+      var es = {}; E.forEach(function (e) { if (e.stage) es[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] = e.stage; }); var pl = {}; E.forEach(function (e) { if ((e.links || []).length) pl[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] = e.links; }); L = L.map(function (d) { var q = String(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, ''), p2 = {}; if (!d.stage && es[q]) p2.stage = es[q]; if (!(d.links || []).length && pl[q]) p2.links = pl[q]; return (p2.stage || p2.links) ? Object.assign({}, d, p2) : d; });   // R188
       return L.concat(E.filter(function (e) { return !nm[String(e.name).toLowerCase().replace(/[^a-z0-9]/g, '')] && !(e.links || []).some(function (x) { return ln[String(x).toLowerCase()]; }); }));
     } catch (e) { return L; }
   }
