@@ -920,3 +920,6 @@ See FEATURES_V182_TICKET_TIME_ANALYTICS.md. `hub/script-109-r182-tickettime.js` 
 
 ## R183 - Ticket start time and free time editing
 See FEATURES_V183_TICKET_START_TIME.md. Test r183.
+
+## R184 - Break stuck fix
+See FEATURES_V184_BREAK_STUCK_FIX.md. calc() in hub/script-39-hr.js (orphanBe), adjust() order check. Test r184.

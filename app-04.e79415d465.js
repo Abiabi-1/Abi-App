@@ -6890,11 +6890,11 @@ function installScrollNav(win, doc, getScroller) {
   function today() { return keyOf(new Date()); }
   function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0 && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
   function calc(key, nowMs) {
-    var ps = (S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, now = nowMs || Date.now(), past = key < today();
+    var ps = (S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, orphanBe = false, now = nowMs || Date.now(), past = key < today();
     ps.forEach(function (p) {
       if (p.k === 'in') { if (!cur) { cur = { s: p.at, e: null, br: [], id: p.id }; ses.push(cur); } }
-      else if (p.k === 'bs') { if (cur && !br) { br = { s: p.at, e: null, t: p.bt || 'other', n: p.n || '', id: p.id }; cur.br.push(br); } }
-      else if (p.k === 'be') { if (br) { br.e = p.at; br = null; } }
+      else if (p.k === 'bs') { if (cur && !br) { br = { s: p.at, e: null, t: p.bt || 'other', n: p.n || '', id: p.id }; cur.br.push(br); if (orphanBe && p.ed) { br.e = p.at; br = null; } orphanBe = false; } }   // R184: a break start hand-edited to AFTER its Back time is a zero-length break, not an open one
+      else if (p.k === 'be') { if (br) { br.e = p.at; br = null; } else if (cur) orphanBe = true; }
       else if (p.k === 'out') { if (cur) { if (br) { br.e = p.at; br = null; } cur.e = p.at; cur = null; } }
     });
     var auto = false; if (cur && S.set.autoOutH > 0 && now - cur.s > S.set.autoOutH * HR) { cur.e = cur.s + S.set.autoOutH * HR; if (br) { br.e = cur.e; br = null; } cur = null; auto = true; }
@@ -7613,7 +7613,13 @@ function installScrollNav(win, doc, getScroller) {
   function lastBy(key) { var o = {}; (S.punches[key] || []).slice().sort(function (x, y) { return x.at - y.at; }).forEach(function (p) { o[p.k] = p; }); return o; }
   function adjust(key, id, ms, why) {
     if (lockedWeek(key)) { toast('This week is locked'); return false; }
-    var a = S.punches[key] || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) { audit('Adjusted ' + a[i].k + ' ' + key + ': ' + Time.t(a[i].at) + ' → ' + Time.t(ms), why || 'Adjusted in Day End'); a[i].at = ms; a[i].ed = 1; save(); changed(); toast('Time adjusted to ' + Time.t(ms)); return true; }
+    var a = S.punches[key] || [];
+    // R184: a time that would put the punches out of order (e.g. Break after Back) is refused with a clear message
+    var seq = function (arr) { return arr.slice().sort(function (x, y) { return x.at - y.at || 0; }).map(function (x) { return x.id; }).join(); };
+    var cp = a.map(function (x) { return x.id === id ? { id: x.id, at: ms } : { id: x.id, at: x.at }; });
+    var tgt = a.filter(function (x) { return x.id === id; })[0];
+    if (tgt && seq(cp) !== seq(a.map(function (x) { return { id: x.id, at: x.at }; }))) { var nm = { in: 'Clock in', bs: 'Break', be: 'Back', out: 'Clock out' }; toast(nm[tgt.k] + ' at ' + Time.t(ms) + ' would be out of order with the other times of the day. Check AM / PM.'); return false; }
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) { audit('Adjusted ' + a[i].k + ' ' + key + ': ' + Time.t(a[i].at) + ' → ' + Time.t(ms), why || 'Adjusted in Day End'); a[i].at = ms; a[i].ed = 1; save(); changed(); toast('Time adjusted to ' + Time.t(ms)); return true; }
     return false;
   }
   function icsDate(k) { return k.replace(/-/g, ''); }
