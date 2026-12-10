@@ -130,6 +130,8 @@
 (function () {
   'use strict';
   var D = document, KEY = 'hub_r154_pool', MAXN = 20000, MAXP = 1500, busy = false, msg = '';
+  // R169: admin (the owner of a pool) sees who signed up. The list lives ONLY in memory (e-mails are never written to storage).
+  var adm = null, admAt = 0, admBusy = false, ppl = null, pplOpen = false, pplQ = '', pplBusy = false;
   function $(i) { return D.getElementById(i); }
   function load() { var c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} c.names = Array.isArray(c.names) ? c.names : []; c.phrases = Array.isArray(c.phrases) ? c.phrases : []; return c; }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
@@ -191,8 +193,36 @@
       else if (a === 'join') { var code2 = String(val || '').trim(); if (!code2) { msg = 'Paste the code first.'; paint(); return; } var jid = await rpc('pool_join', { c: code2 }); c.pid = String(jid).replace(/"/g, ''); c.names = []; c.phrases = []; save(c); msg = 'Joined.'; await sync(true); }
       else if (a === 'leave') { await rpc('pool_leave'); c = { names: [], phrases: [] }; save(c); msg = 'You left the pool.'; }
       else if (a === 'sync') { await sync(true); }
+      else if (a === 'people') { pplOpen = !pplOpen; if (pplOpen) await loadPeople(); }
+      else if (a === 'padd' || a === 'prem') { var r = await rpc(a === 'padd' ? 'pool_admin_add' : 'pool_admin_remove', { u: val }); if (ppl) ppl.forEach(function (x) { if (x.user_id === val) x.in_pool = a === 'padd'; }); msg = a === 'padd' ? 'Added to the pool.' : 'Removed from the pool.'; adm = null; admState(true); }
+      else if (a === 'pauto') { var on = !(adm && adm.auto); await rpc('pool_admin_auto', { on_: on }); if (adm) adm.auto = on; msg = on ? 'New sign-ups now join the pool automatically.' : 'New sign-ups no longer join automatically.'; }
     } catch (e) { msg = e && e.status === 404 ? 'Run schema_pool.sql in Supabase first.' : e && e.offline ? 'Offline.' : String((e && e.message) || e).slice(0, 100); }
     paint();
+  }
+  async function admState(force) {
+    if (!ready() || admBusy) return adm; if (!force && adm && Date.now() - admAt < 60000) return adm;
+    admBusy = true; try { var r = await rpc('pool_admin_state'); adm = (r && typeof r === 'object') ? r : { admin: false }; } catch (e) { adm = { admin: false }; } admBusy = false; admAt = Date.now(); paint(); return adm;
+  }
+  async function loadPeople() {
+    pplBusy = true; paint();
+    try { var a = await rpc('pool_admin_users'); ppl = Array.isArray(a) ? a : []; msg = ''; } catch (e) { ppl = []; msg = e && e.status === 404 ? 'Run schema_pool.sql again in Supabase first (the admin part is new).' : String((e && e.message) || e).slice(0, 100); }
+    pplBusy = false; paint();
+  }
+  function ago(t) { if (!t) return 'never'; var d = Math.round((Date.now() - new Date(t).getTime()) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+  function peopleHtml() {
+    if (!adm || !adm.admin) return '';
+    var h = '<div class="st6-d" style="margin:12px 0 4px">You are the admin. ' + (adm.members || 0) + ' in the pool · ' + (adm.users || 0) + ' accounts signed up</div>' +
+      '<div class="r101-days"><button type="button" data-r154="pauto" class="' + (adm.auto ? 'on' : '') + '">Add new sign-ups automatically: ' + (adm.auto ? 'on' : 'off') + '</button><button type="button" data-r154="people" class="' + (pplOpen ? 'on' : '') + '">' + (pplOpen ? 'Hide people' : 'Manage people') + '</button></div>';
+    if (!pplOpen) return h;
+    if (pplBusy && !ppl) return h + '<p class="st6-d">Loading…</p>';
+    var q = pplQ.toLowerCase(), L = (ppl || []).filter(function (x) { return !q || String(x.email || '').toLowerCase().indexOf(q) >= 0; });
+    h += '<input id="r169Q" type="text" autocomplete="off" spellcheck="false" placeholder="Search people" value="' + esc(pplQ) + '" style="width:100%;box-sizing:border-box;margin:8px 0 6px;background:transparent;color:inherit;border:0;padding:8px 10px;border-radius:10px;font:inherit">';
+    h += '<div class="r169-ppl" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto">' + (L.length ? L.map(function (x) {
+      var me = x.role === 'owner';
+      return '<div class="r169-p" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 4px"><div style="flex:1 1 150px;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.email || '(no e-mail)') + '</b><small class="st6-d">signed up ' + esc(ago(x.created_at)) + ' · seen ' + esc(ago(x.last_sign_in_at)) + (x.in_pool ? ' · in the pool' : '') + '</small></div>' +
+        (me ? '<span class="st6-d">admin</span>' : x.in_pool ? '<button type="button" data-r154="prem" data-u="' + esc(x.user_id) + '">Remove</button>' : '<button type="button" data-r154="padd" data-u="' + esc(x.user_id) + '">Add to pool</button>') + '</div>';
+    }).join('') : '<p class="st6-d">Nobody found.</p>') + '</div>';
+    return h;
   }
   function cardHtml() {
     var c = load(), si = ready(), h = '<h5>Shared pool</h5><p class="st6-d">Deal names, HubSpot links and deal stages shared with accounts you invite. Your Smart text, your Day End and everything else stays private. No phone numbers or e-mails are ever shared.</p>';
@@ -200,23 +230,24 @@
     if (!c.pid) h += '<div class="r101-days" style="margin-top:8px"><button type="button" data-r154="create">Create shared pool</button></div><div class="st6-d" style="margin:10px 0 4px">Or join with a code</div>';
     else h += '<p class="st6-d">Shared: <b>' + c.names.length + '</b> deal names' + (c.last ? ' · synced ' + esc(new Date(c.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '') + (c.err ? ' · ' + esc(c.err) : '') + '</p><div class="r101-days" style="margin-top:8px"><button type="button" data-r154="sync">Sync now</button><button type="button" data-r154="invite">New invite code</button><button type="button" data-r154="leave">Leave pool</button></div>' + (c.code ? '<p class="st6-d" style="margin-top:8px">Invite code: <b id="r154Code" style="letter-spacing:.12em;user-select:all">' + esc(c.code) + '</b> <button type="button" data-r154="copy">Copy</button></p>' : '') + '<div class="st6-d" style="margin:10px 0 4px">Join another pool with a code</div>';
     h += '<div class="r101-days"><input id="r154In" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" style="min-width:0;flex:1 1 120px;background:transparent;color:inherit;border:0;padding:8px 10px;border-radius:10px;font:inherit"><button type="button" data-r154="join">Join</button></div>';
-    return h + (msg ? '<p class="st6-d" style="margin-top:8px">' + esc(msg) + '</p>' : '');
+    return h + (c.pid ? peopleHtml() : '') + (msg ? '<p class="st6-d" style="margin-top:8px">' + esc(msg) + '</p>' : '');
   }
-  function paint() { var c = $('r154Card'); if (!c) return; var inp = $('r154In'), keep = inp ? inp.value : '', foc = inp && D.activeElement === inp; c.innerHTML = cardHtml(); inp = $('r154In'); if (inp) { inp.value = keep; if (foc) inp.focus(); } }
+  function paint() { var c = $('r154Card'); if (!c) return; var inp = $('r154In'), keep = inp ? inp.value : '', foc = inp && D.activeElement === inp, q0 = $('r169Q'), qf = q0 && D.activeElement === q0, qs = q0 ? q0.selectionStart : 0; c.innerHTML = cardHtml(); inp = $('r154In'); if (inp) { inp.value = keep; if (foc) inp.focus(); } q0 = $('r169Q'); if (q0 && qf) { q0.focus(); try { q0.setSelectionRange(qs, qs); } catch (e) {} } }
   function place() { var cards = D.querySelector('.st6-main .r86-cards'); if (!cards) return; var c = $('r154Card'); if (c && c.isConnected) return; c = D.createElement('section'); c.id = 'r154Card'; c.className = 'r86-card r88-card'; c.innerHTML = cardHtml(); cards.appendChild(c); }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r154]'); if (!b) return; var a = b.getAttribute('data-r154'); e.preventDefault();
     if (a === 'copy') { var t = (load().code || ''); try { navigator.clipboard.writeText(t); msg = 'Copied.'; } catch (x) { msg = 'Select the code and copy it.'; } paint(); return; }
-    act(a, a === 'join' ? ($('r154In') || {}).value : '');
+    act(a, a === 'join' ? ($('r154In') || {}).value : b.getAttribute('data-u') || '');
   }, true);
-  setInterval(function () { if (!D.hidden) place(); }, 1200);
+  D.addEventListener('input', function (e) { if (e.target && e.target.id === 'r169Q') { pplQ = e.target.value; paint(); } }, true);
+  setInterval(function () { if (!D.hidden) { place(); if ($('r154Card') && load().pid && ready() && (!adm || Date.now() - admAt > 60000)) admState(); } }, 1200);
   setTimeout(function () { sync(false); }, 8000);   // R157: pulls the shared names even if this account has typed nothing yet
   setInterval(function () { var c = load(); if (c.pid && !D.hidden && Date.now() - (c.last || 0) > 120000) sync(false); }, 30000);
   function touch() { var c = load(); if (c.pid && Date.now() - (c.last || 0) > 60000) sync(false); }
   setInterval(function () { if (!D.hidden) sync(false); }, 300000);
   // used by Day End / Quick Add autofill: shared names that are not already deals
   function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }
-  window.hubPool = { touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
+  window.hubPool = { admin: function () { return adm; }, people: function () { return ppl; }, touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
 })();
 
 ;

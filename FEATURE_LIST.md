@@ -872,3 +872,6 @@ Edit history + restore, swipe actions, one-hand dock, focus mode, greetings + re
 
 ## R168 - Quick Add at half screen, moon everywhere, loading sky, lag
 See FEATURES_V168_QUICKADD_MOON_LAG.md. Quick Add keeps its side panel + tab when the page is narrow only because the menu is docked; menu folds while Quick Add is open; moon back in all sections; loading screen stars; livelier Day End sky; hubBus watcher throttle; Tasks timer no forced layout.
+
+## R169 - palettes, pool admin
+See FEATURES_V169_PALETTES_POOL_ADMIN.md. All 8 palettes checked (PC + phone); Day End moon card red leftovers fixed; shared pool admin: people list, add/remove without a code, automatic sign-up switch (SQL part 2 in schema_pool.sql).

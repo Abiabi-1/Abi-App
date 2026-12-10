@@ -37,6 +37,16 @@ function fakeSupabase() {
     if (u.pathname.startsWith('/rest/v1/rpc/pool_')) {   // Round 154: shared pool
       const fn = u.pathname.split('/').pop(); S.pool = S.pool || { rows: new Map(), joined: false, codes: new Set(), calls: [] }; S.pool.calls.push(fn);
       if (S.pool.sqlMissing) return json({ message: 'function not found' }, 404);
+      const body = () => { try { return JSON.parse(req.postData() || '{}'); } catch (e) { return {}; } };
+      if (fn.startsWith('pool_admin_')) {   // Round 169: admin functions (fake)
+        S.pool.users = S.pool.users || [{ user_id: 'u-admin', email: 'admin@example.test', created_at: '2026-11-01T00:00:00Z', last_sign_in_at: new Date().toISOString(), in_pool: true, role: 'owner' }, { user_id: 'u-1', email: 'new1@example.test', created_at: new Date().toISOString(), last_sign_in_at: null, in_pool: false, role: null }, { user_id: 'u-2', email: 'new2@example.test', created_at: '2026-11-20T00:00:00Z', last_sign_in_at: '2026-12-01T00:00:00Z', in_pool: false, role: null }];
+        if (S.pool.notAdmin) { if (fn === 'pool_admin_state') return json({ admin: false }); return json({ message: 'admin only' }, 400); }
+        if (fn === 'pool_admin_state') return json({ admin: true, pool: 'p1', auto: !!S.pool.auto, members: S.pool.users.filter(x => x.in_pool).length, users: S.pool.users.length });
+        if (fn === 'pool_admin_users') return json(S.pool.users);
+        if (fn === 'pool_admin_add') { const u = S.pool.users.find(x => x.user_id === body().u); if (u) { u.in_pool = true; u.role = 'member'; } return json(true); }
+        if (fn === 'pool_admin_remove') { const u = S.pool.users.find(x => x.user_id === body().u); if (u) { u.in_pool = false; u.role = null; } return json(true); }
+        if (fn === 'pool_admin_auto') { S.pool.auto = !!body().on_; return json(S.pool.auto); }
+      }
       if (fn === 'pool_ensure') return json('p1');
       if (fn === 'pool_invite') { S.pool.codes.add('ABCDE12345'); return json('ABCDE12345'); }
       if (fn === 'pool_join') { let c = ''; try { c = JSON.parse(req.postData() || '{}').c; } catch (e) {} if (!S.pool.codes.has(String(c).toUpperCase())) return json({ message: 'invalid or used code' }, 400); S.pool.codes.delete(String(c).toUpperCase()); return json('p1'); }

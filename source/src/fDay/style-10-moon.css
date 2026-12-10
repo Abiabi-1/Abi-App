@@ -21,12 +21,12 @@
 html:not([data-theme="light"]) .shift-card{position:relative;overflow:hidden;background:#000;
  background-image:
   radial-gradient(2.6px 2.6px at 12% 22%,rgba(var(--t4-rgb),.95),transparent 60%),radial-gradient(2px 2px at 27% 68%,rgba(var(--t2-rgb),.8),transparent 60%),
-  radial-gradient(2.8px 2.8px at 41% 30%,rgba(255,150,150,.9),transparent 60%),radial-gradient(2px 2px at 58% 78%,rgba(var(--t2-rgb),.8),transparent 60%),
+  radial-gradient(2.8px 2.8px at 41% 30%,rgba(var(--t4-rgb),.9),transparent 60%),radial-gradient(2px 2px at 58% 78%,rgba(var(--t2-rgb),.8),transparent 60%),
   radial-gradient(2.4px 2.4px at 71% 18%,rgba(var(--t4-rgb),.9),transparent 60%),radial-gradient(2px 2px at 84% 55%,rgba(var(--t2-rgb),.8),transparent 60%),
   radial-gradient(2.6px 2.6px at 93% 82%,rgba(var(--t4-rgb),.9),transparent 60%),radial-gradient(2px 2px at 6% 80%,rgba(var(--t2-rgb),.7),transparent 60%),
   radial-gradient(2px 2px at 49% 8%,rgba(var(--t2-rgb),.8),transparent 60%),radial-gradient(2px 2px at 66% 46%,rgba(var(--t2-rgb),.6),transparent 60%),
   radial-gradient(circle at var(--moon-x,120px) var(--moon-y,50%),rgba(var(--t1-rgb),calc(.12 + .55*var(--moon-lit,.1))) 0,rgba(var(--t3-rgb),calc(.06 + .30*var(--moon-lit,.1))) 14%,rgba(var(--t0-rgb),calc(.03 + .14*var(--moon-lit,.1))) 36%,transparent 68%),
-  radial-gradient(ellipse 60% 80% at 0% 0%,rgba(70,0,12,.35),transparent 70%)}
+  radial-gradient(ellipse 60% 80% at 0% 0%,rgba(var(--t0-rgb),.35),transparent 70%)}
 html:not([data-theme="light"]) .shift-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
  background-image:radial-gradient(2px 2px at 20% 40%,var(--t4),transparent 60%),radial-gradient(2px 2px at 52% 62%,var(--t2),transparent 60%),radial-gradient(2.4px 2.4px at 78% 30%,var(--t4),transparent 60%),radial-gradient(2px 2px at 35% 88%,var(--t2),transparent 60%);animation:nsTw 3.6s ease-in-out infinite alternate}
 @keyframes nsTw{from{opacity:.15}to{opacity:1}}
