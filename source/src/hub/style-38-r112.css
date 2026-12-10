@@ -21,3 +21,17 @@ html body .day-card:not(#r173a){border:0!important;box-shadow:none!important}
 html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(input,select,textarea,.qa-foot,.qa-sheet){border:0!important;box-shadow:none!important}
 html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(input,select,textarea):is(:hover,:focus,:focus-visible){box-shadow:none!important}
 html body #qaPanel:not(#r173a) .qa-foot{border-top:0!important}
+
+/* R174: Quick Add fully borderless: no red lines (head / sections / foot / panel edge), no outlined buttons */
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e),html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(.qa-head,.qa-top,.qa-foot,.qa-bot,button,.plus-btn,.qa-chip,.qn-chip,.qa-x){border:0!important;border-color:transparent!important}
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(.qa-head,.qa-top,.qa-foot,.qa-bot){box-shadow:none!important}
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e)::before,html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e)::after{border:0!important;box-shadow:none!important}
+html body #qaPanel:not(#r173a):not(#r173b):not(#r173c):not(#r173d):not(#r173e) :is(.qa-chip,.qn-chip,.qa-x):not(.active):not(.on){box-shadow:none!important}
+/* R174: the Quick Add side tab (Close / Quick Add) has no red bar: plain writing with a soft text glow */
+html body .qa-tab:not(#r173a):not(#r173b):not(#r173c):not(#r173d){background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;text-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.8)}
+html body .qa-tab:not(#r173a):not(#r173b):not(#r173c):not(#r173d)::before,html body .qa-tab:not(#r173a):not(#r173b):not(#r173c):not(#r173d)::after{display:none!important}
+
+/* R174: Won Deals page = Dashboard box design (scoped to the page that has .deals-card; Day End untouched) */
+html:has(.deals-card) body :is(.deals-card,.report-card,.r86-chart):not(#r173a):not(#r173b){background:var(--texbg)!important;border:0!important;border-radius:22px!important;box-shadow:0 0 18px rgba(var(--t1-rgb,225,42,57),.16),inset 0 0 22px rgba(var(--t1-rgb,225,42,57),.05)!important}
+html:has(.deals-card) body :is(.stat-tile,.form,.deal-row,.dl-row):not(#r173a):not(#r173b){background:var(--texbg2)!important;border:0!important;border-radius:16px!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.04)!important}
+html:has(.deals-card) body .day-card:not(#r173a){border:0!important;box-shadow:none!important}

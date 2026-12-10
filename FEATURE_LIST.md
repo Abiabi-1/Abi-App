@@ -890,3 +890,6 @@ See FEATURES_V172_SIDE_MENU_TOP_BUTTON.md. Tests r172, r167, r168.
 
 ## R173 - quiet top button, per-area scroll bars, Dashboard box design as base
 See FEATURES_V173_BASE_BOX_DESIGN.md. Test r173.
+
+## R174 - Quick Add same at every width, borderless; Won Deals boxes; pulse lag
+See FEATURES_V174_QUICK_ADD_SMALL.md. Test r174.

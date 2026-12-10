@@ -36,6 +36,16 @@
   }
   function bindAll() { bindSb(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { bindSb(f.contentDocument); } catch (e) {} }); } catch (e) {} }
   bindAll(); setInterval(bindAll, 2500);
+  // R174: glow pulses that repaint box-shadows forever (they cost the most frames): let them pulse a few times, then rest
+  var PUL = { r152pu: 1, r91Pulse: 1, r100Pulse: 1, badgePulse: 1, pulseDot: 1 };
+  function calmPulses() {
+    if (D.hidden) return;
+    [D].concat([].map.call(D.querySelectorAll('iframe'), function (f) { try { return f.contentDocument; } catch (e) { return null; } })).forEach(function (d) {
+      if (!d || !d.getAnimations) return;
+      try { d.getAnimations({ subtree: true }).forEach(function (a) { if (PUL[a.animationName] && a.effect && a.effect.getTiming().iterations === Infinity) a.effect.updateTiming({ iterations: 4 }); }); } catch (e) {}
+    });
+  }
+  setInterval(calmPulses, 6000); setTimeout(calmPulses, 3000);
   mk(); window.addEventListener('load', function () { setTimeout(mk, 400); });
   window.addEventListener('resize', function () { setTimeout(upd, 60); });
   setInterval(function () { if (D.body && D.body.classList.contains('r167-dock') && !D.hidden) upd(); }, 1000);

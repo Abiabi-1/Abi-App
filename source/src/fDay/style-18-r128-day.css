@@ -20,7 +20,8 @@
 @media (min-width:821px){.r128-sheet-ov{align-items:center}.r128-sheet{border-radius:22px}}
 @media (prefers-reduced-motion:reduce){.r128-sheet{animation:none}}
 @media (max-width:820px){
-  #qaHours,#qaTypes,.qa-top .qa-lbl:has(+ .qa-hours),.qa-top .qa-lbl:has(+ #r128QaSel){display:none!important}
+  /* R174: the normal Quick Add (hour grid + type row) stays at every width; the pop-down pair is not used */
+  #r128QaSel,.r128-qasel{display:none!important}
   .r128-qasel{display:flex;gap:8px;margin:6px 0 4px}.r128-qasel select{flex:1;min-width:0;min-height:46px;font-size:16px;border-radius:12px}
   /* compact Today card: moon + one fold for the shift details */
   .r128-ph .shift-card:not(.r128-open)>:not(.countdown-wrap):not(#r128ShiftToggle){display:none!important}

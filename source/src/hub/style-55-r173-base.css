@@ -5,3 +5,8 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r173-box,#analyt
 html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :is(.r173-tile,#analyticsView .an-k,#reportsView .an-k,#lostView .ld-tile,#crmView .cm-stat,.cm-pc,.tc-card,#tasksView .tk-item,.dl-li,.hr-card,#reportsView .rp-dr):not(#r173a){background:var(--texbg2)!important;border:0!important;border-radius:16px!important;box-shadow:0 0 12px rgba(var(--t1-rgb,225,42,57),.12),inset 0 0 14px rgba(var(--t1-rgb,225,42,57),.04)!important}
 /* tiles that sit inside a box keep the glow lighter than the box */
 html:root:not(#r91a):not(#r91b) body :is(.r173-box,.cm-col,.rp-card,.an-c) :is(.r173-tile,.cm-pc,.an-k):not(#r173a){box-shadow:0 0 10px rgba(var(--t1-rgb,225,42,57),.10),inset 0 0 12px rgba(var(--t1-rgb,225,42,57),.04)!important}
+
+/* R174: the Quick Add sheet opened from the moon is the full normal Quick Add at every width (was a 58vh half sheet that cut the details off) */
+@media(max-width:820px){html body #fDay.qa-sheet{top:0!important;height:calc(100% - var(--r99dock,0px))!important;bottom:var(--r99dock,0px)!important;background:#000!important}}
+/* R174: the phone notice dot must not sit on the Quick Add close button */
+html body.qa-sheet-on #r128NoticeDot{display:none!important}
