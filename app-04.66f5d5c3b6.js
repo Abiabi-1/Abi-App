@@ -4655,7 +4655,8 @@ function installScrollNav(win, doc, getScroller) {
   function runAll(o) { var n = 0; S.rules.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).forEach(function (r) { if (r.on && (o && o.force || inWindow(r))) n += run(r, o); }); return n; }
   function tick() {
     reload(); var now = Date.now();
-    S.rules.forEach(function (r) { if (!r.on || !inWindow(r)) return; var h = S.history[r.id]; if (h && h.last && now - h.last < (+r.every || 15) * 6e4) return; run(r, { silent: true }); });
+    var due = S.rules.filter(function (r) { if (!r.on || !inWindow(r)) return false; var h = S.history[r.id]; return !(h && h.last && now - h.last < (+r.every || 15) * 6e4); });
+    (function nx() { var r = due.shift(); if (!r) return; try { run(r, { silent: true }); } catch (e) {} setTimeout(nx, 40); })();   // R169: one rule per slice, was ~1.3 s in one block
   }
 
   // ---------- folders ----------
@@ -4715,7 +4716,7 @@ function installScrollNav(win, doc, getScroller) {
     return out.sort(function (a, b) { return a.due < b.due ? -1 : 1; });
   }
   window.hubRenew = { all: renewals, forName: function (name) { var n = String(name || '').trim().toLowerCase(); if (!n) return ''; var r = renewals().filter(function (x) { return String(x.name).trim().toLowerCase() === n; })[0]; return r ? r.due : ''; } };
-  setInterval(tick, 60000); setTimeout(function () { try { tick(); } catch (e) {} }, 5000);
+  setInterval(tick, 60000); setTimeout(function () { try { tick(); } catch (e) {} }, 25000);
 })();
 
 ;

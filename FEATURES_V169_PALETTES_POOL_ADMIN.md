@@ -21,3 +21,9 @@ NOT done / not verified:
 - The new SQL (second half of `schema_pool.sql`) has not been run against the real Supabase: the owner must run the whole file again in the SQL Editor. Until then the card says so. Not tested against the real cloud.
 - Not tested on a real iPhone. Only the red leftovers I could detect by computed colours were checked; looks were checked by screenshots of purple (Day End) and pink (Deals) only.
 - Lag: see the section below.
+
+## Lag round (live account, after reload + sync)
+- Measured with the long-frame observer on the live tab: one 16.3 s block 20 s after opening = Smart text re-learning all notes in one go (`backfill` in `hub/script-04-smart-text.js`); one 1.3 s block = automation rules tick at 5 s.
+- Fixed: the background Smart text run now reads first and learns in 8 ms slices, and skips when the data size is unchanged; the rules tick runs one rule per slice and starts at 25 s. The manual "Learn from existing data" button is unchanged.
+- Tests: r169, r154 pass; r152 has one fade-timing check that fails the same on the build before this change.
+- NOT yet re-measured on the live account after this fix (needs one more reload of the live tab).

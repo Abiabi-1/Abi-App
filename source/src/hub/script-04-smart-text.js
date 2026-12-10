@@ -519,13 +519,16 @@
     if (typeof orig === 'function') window.hubSaveApp = function () { closePanel(); return orig.apply(this, arguments); };
     // learn from what is already saved in the app (Day End notes, deals, tasks, tickets, contacts, lost deals ...): on first run, then again whenever data changes (only text not seen before)
     var NOTEK = /^(notes?|text|desc(ription)?|reason|subject|title|message|inquiry|remark|comment|body|detail|details|deal|name_?deal|dealname|summary|outcome|feedback|note_?text)$/i;
-    function backfill() {
+    var bfQ = null, bfSig = '', bfBusy = false;   // R169: background run reads first, learns in small slices (one run was 16 s in one block)
+    function backfill(asyncMode) {
       var n0 = store.items.length; store.seen = store.seen || {};
       var info = function (key, stage, deal) { return { key: key, fam: famOf(key), sub: stage || '', sib: deal || '' }; };
       var rd = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
       var take = function (t, key, stage, deal) {
         if (typeof t !== 'string' || t.trim().length < 3 || t.length > 1500) return; var sh = hid(t) + ':' + key.charAt(0);
-        if (store.seen[sh]) return; store.seen[sh] = 1; try { learnField(t, info(key, stage, deal)); } catch (e) {}
+        if (store.seen[sh]) return; store.seen[sh] = 1;
+        if (bfQ) { bfQ.push([t, info(key, stage, deal)]); return; }
+        try { learnField(t, info(key, stage, deal)); } catch (e) {}
       };
       var walk = function (o, depth, ctx) {
         if (depth > 6 || !o) return;
@@ -538,6 +541,10 @@
           else if (v && typeof v === 'object') walk(v, depth + 1, ctx);
         });
       };
+      if (asyncMode) {
+        var sig = ['dayEndReport_v6', 'dealsTracker_v1', 'followTasks_v1', 'tickets_v1', 'crm_v1', 'hub_lost_v1', 'hub_notestage'].map(function (k) { try { var x = localStorage.getItem(k); return x ? x.length : 0; } catch (e) { return 0; } }).join(',');
+        if (sig === bfSig) return 0; bfSig = sig; bfQ = [];
+      }
       var dd = rd('dayEndReport_v6'), days = dd && dd.days ? dd.days : {};
       Object.keys(days).forEach(function (k) {
         var hs = (days[k] && days[k].hours) || {};
@@ -548,11 +555,21 @@
         });
       });
       ['dealsTracker_v1', 'followTasks_v1', 'tickets_v1', 'crm_v1', 'hub_lost_v1', 'hub_notestage'].forEach(function (k) { walk(rd(k), 0); });
+      if (bfQ) {
+        var q = bfQ; bfQ = null; bfBusy = true; var qi = 0;
+        (function slice() {
+          var t0 = Date.now();
+          while (qi < q.length && Date.now() - t0 < 8) { try { learnField(q[qi][0], q[qi][1]); } catch (e) {} qi++; }
+          if (qi < q.length) { setTimeout(slice, 30); return; }
+          bfBusy = false; store.bf = true; try { prune(); reindex(); save(true); } catch (e) {} if (panelOpen) renderPanel();
+        })();
+        return 0;
+      }
       var ks = Object.keys(store.seen); if (ks.length > 12000) { store.seen = {}; ks.slice(-8000).forEach(function (x) { store.seen[x] = 1; }); }
       store.bf = true; prune(); reindex(); save(true); if (panelOpen) renderPanel();
       return store.items.length - n0;
     }
-    var bfT = 0; function bfSoon(ms) { clearTimeout(bfT); bfT = setTimeout(function () { if (store.learn && !window.__cloudApplying) { try { backfill(); } catch (e) {} } }, ms || 4000); }
+    var bfT = 0; function bfSoon(ms) { clearTimeout(bfT); bfT = setTimeout(function () { if (store.learn && !window.__cloudApplying && !bfBusy) { try { backfill(true); } catch (e) { bfQ = null; } } }, ms || 4000); }
     if (store.learn) bfSoon(20000); // R152: was 2.5 s, it blocked the page while it opened
     window.addEventListener('storage', function (e) { if (e.key && /dayEndReport_v6|dealsTracker_v1|followTasks_v1|tickets_v1|crm_v1/.test(e.key)) bfSoon(6000); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) bfSoon(3000); });
