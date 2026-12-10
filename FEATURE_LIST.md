@@ -947,3 +947,6 @@ See FEATURES_V191_PHONE_REMAKE.md. Phone only. Hub: script-111-r191-phone.js + s
 
 ## R192 - Phone Day End full screen
 Phone, Day End only: no bottom bar, search icon, bigger moon + more stars, time left on the moon, shift start/end in the moon pop-up, page titles in section colours, 7-page swipe cycle incl. Log, no Quick Add pop-ups, dark borderless boxes, fits without scrolling. Other sections keep the normal phone UI. Test r192.test. Not tested on a real iPhone.
+
+## R193 - Phone Day End clean-up
+Undo/Redo small above Add, Recent deals hidden, no bottom bar in any phone section (menu + search icons instead), plain clock text on the moon, moon glow line removed, Log page = day/hour selectors + that hour's entries, new Reports page, single Deal breakdown title. Test r192.test / r191.test. Not tested on a real iPhone.
