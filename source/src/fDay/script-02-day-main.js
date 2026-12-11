@@ -308,6 +308,7 @@ const SECTION_DEFS = [
     color: 'purple',
     fields: [
       { name: 'number', placeholder: 'HubSpot deal link' },
+      { name: 'tlink', placeholder: 'Ticket HubSpot link' },
       { name: 'deal', placeholder: 'Deal name' },
       { name: 'type', placeholder: 'Type (e.g. SUPPORT)' },
       { name: 'desc', placeholder: 'Description' },
@@ -390,7 +391,7 @@ function privClean(sk, values) {   // cleans the typed values in place; returns 
   const p = PV(); if (!p || !privBlock()) return false; let removed = false;
   Object.keys(values).forEach(k => {
     const v = values[k]; if (typeof v !== 'string' || !v) return;
-    if (k === 'number' && isTL(sk)) { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
+    if ((k === 'number' || k === 'tlink') && isTL(sk)) { const u = p.cleanLink(v); if (u !== v) removed = true; values[k] = u; return; }
     if (/^(price|mvr|regs|stage|plan|billing|pricing|aw)$/.test(k)) return;
     const r = p.stripText(v); if (r.n) { removed = true; values[k] = r.s; }
   });
@@ -656,7 +657,7 @@ function editFields(sk, e) {
   }
   if (typeof e === 'object' && e && e.f) {   // Round 109: entry with a deal name / link
     const x = { number: e.number || '', deal: e.deal || '', stage: normStage(e.stage) || e.stage || '', plan: e.plan || '', billing: e.billing || '', price: e.price || '', mvr: e.mvr || '', regs: regsOf(e) ? String(regsOf(e)) : '', pricing: e.pricing || '', aw: e.aw ? '1' : '' };
-    if (sk === 'calls') { x.reason = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; }
+    if (sk === 'calls') { x.reason = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'whatsapp') { x.inquiry = e.f.b; if (!x.deal) x.deal = e.f.a || ''; } else if (sk === 'tickets') { x.type = e.f.a; x.desc = e.f.b; x.tlink = e.tlink || ''; }
     return x;
   }
   const t = entryText(sk, e);
@@ -1071,9 +1072,10 @@ function stageFields(v, e) {   // stage, plan, price ... and the "already in Clo
 }
 function makeSupport(sk, v, a, b) {
   const def = SECTION_DEFS.find(d => d.key === sk), text = def.join(sk === 'calls' ? { number: a, reason: b } : sk === 'whatsapp' ? { sender: a, inquiry: b } : { type: a, desc: b });
-  const deal = (v.deal || '').trim(), link = (v.number || '').trim(), stage = (v.stage || '').trim();
-  if (!deal && !link && !stage) return text;
+  const deal = (v.deal || '').trim(), link = (v.number || '').trim(), stage = (v.stage || '').trim(), tlink = (v.tlink || '').trim();
+  if (!deal && !link && !stage && !tlink) return text;
   const e = { deal: deal, number: link, notes: text, text: text, f: { a: a || '', b: b || '' } };
+  if (tlink) e.tlink = tlink;   // R206: ticket HubSpot link (tickets only)
   if (sk === 'calls') e.reason = b || '';
   if (stage) stageFields(v, e);
   return e;

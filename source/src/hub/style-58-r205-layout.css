@@ -45,3 +45,14 @@ html body #ticketsView .dl-mv{display:none}
 }
 
 html body :is(#dealsView,#ticketsView) .pg-bar{display:none!important}
+
+/* R206: phone - HR page respects the top safe area; Deals / Tickets always scroll */
+@media(max-width:820px){
+  html.r191w #hrOv{padding-top:var(--r191-safe,0px)}
+  html body :is(#dealsView,#ticketsView){overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
+
+/* R206: Deals list - the Reach column was too narrow, its buttons ran into the HubSpot column */
+html body #dealsView .dl-tr{grid-template-columns:34px minmax(170px,2fr) 214px 1.2fr 1.2fr 1fr .7fr 1fr .9fr .9fr!important;min-width:1150px!important}
+html body #dealsView .dl-tr>span:nth-child(3){display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+html body #dealsView .dl-tr>span{min-width:0}

@@ -986,3 +986,6 @@ See FEATURES_V204_MOON_STARS_COPY.md. Chromium only; paste glitch not reproduced
 
 ## R205 Deals/Tickets layout, separate sections, HR swipe
 See FEATURES_V205_DEALS_TICKETS_LAYOUT.md.
+
+## R206 Ticket link box, scroll fixes, HR top, Deals list overlap
+See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
