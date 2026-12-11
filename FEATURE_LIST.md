@@ -995,3 +995,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R208 - HR & Time redesign (see FEATURES_V208_HR_REDESIGN.md)
 - Grouped HR navigation, new header, Calendar page (week / 2 weeks / month), new Dashboard, shared HR stylesheet; sky/moon pause while HR is open.
+
+## R209 - Work sections restyle (Tasks, Deals, Tickets, Won Deals, Lost Deals, Reports)
+- Shared toolbar pill row, two-line deal names, Lost tiles grid, Reports chips scroll, Tasks phone header, Won Deals compact header + phone jump chips. See FEATURES_V209_WORK_SECTIONS.md.

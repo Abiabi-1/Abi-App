@@ -512,6 +512,8 @@
         "plain",
         "plain",
         "plain",
+        "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -613,6 +615,14 @@
         },
         {
           "path": "fDeals/style-14-theme47.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/style-15-r209.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDeals/script-22-r209.js",
           "mode": "plain"
         }
       ]

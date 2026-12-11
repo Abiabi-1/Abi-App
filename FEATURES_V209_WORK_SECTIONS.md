@@ -1,0 +1,32 @@
+# R209 – Work sections redesign (Tasks, Deals, Tickets, Won Deals, Lost Deals, Reports)
+
+Owner request (12 Dec 2026): research HubSpot, LobbyMind, Vercel and the reference POS in the owner's Chrome, then improve Tasks, Deals, Tickets, Won Deals, Lost Deals and Reports in the Analytics look, phone and PC. Nothing else may change. Then check lags.
+
+## Research (read-only, owner's Chrome)
+- HubSpot: saved-view tabs, one search + Filter + Sort row, stage totals in column header, sticky list header, pager with total count.
+- LobbyMind: filter chip row, sortable headers, quiet toolbars.
+- Vercel: monochrome, thin lines, search + view toggle on one row, cards with one summary line.
+- Reference POS: title + one sentence subtitle, primary button + "More", search + Filter on one row, two-line cells, pager "1–20 of N".
+
+## Problems found in the current app
+1. Tasks / Deals / Lost: "Saved views / Owner" bar sits as a loose row above the title and overlaps on phone.
+2. Tasks phone header: buttons, counter and day label float at random positions.
+3. Deal cards: names cut / cards tall with empty space.
+4. Lost Deals: tiles and tools stack loosely; Select button floats.
+5. Won Deals page: separate header look (sync pill, date pill, two theme buttons) and one long scroll on phone.
+6. Reports: type chips wrap into many rows on phone.
+
+## What gets built (additions only, one new style file + one small script)
+- `hub/style-60-r209-work.css`, everything scoped to `#tasksView, #dealsView, #ticketsView, #lostView, #reportsView` (hub) and the Won Deals frame body class `r209w`. No rule touches another section.
+- Shared toolbar: Saved views + Owner = one quiet pill row, no overlap, scrolls sideways on phone.
+- Tasks phone header: tidy grid (title/count left, buttons right, day chips scroll row).
+- Deal cards: names wrap to two lines, tighter padding.
+- Lost Deals: tiles 4 across on PC / 2 on phone, Select and Add in one row.
+- Won Deals page (frame): compact header row, phone jump chips (Add · Chart · Breakdown · Reports) that scroll to each card.
+- Reports: chip rows scroll sideways on phone, cards use Analytics box look.
+- All colours from the existing palette variables; dark only.
+
+## Status
+Done and built: `hub/style-60-r209-work.css` (shared Saved views/Owner pill row, two-line deal names, Lost tiles 4/2 across, Reports chip rows scroll on phone, Tasks phone header wrap), `fDeals/style-15-r209.css` + `fDeals/script-22-r209.js` (compact Won Deals header, phone jump chips Add / Chart / Revenue / Breakdown / Reports).
+Tested: build OK; r191, r194, r172, r184, r165 FAILS 0; r173 has 1 failure (`.cm-col none`) that is identical on the build before this round. Screenshots on 390 px and 1366 px checked for Tasks, Deals, Won Deals.
+NOT done / honest limits: this is a modest restyle, not a full rebuild. The Deals and Tickets phone headers still stack several rows (old layout rules kept); no list pager "1-N of M", no sortable headers, no saved-view tabs like All / Due today / Overdue (not built). Tickets and Lost Deals phone were not re-inspected after the change. Lag check: idle profile with 3,200 deals at 4x slowdown shows no new long tasks from this round (CSS only), but I did not re-measure open times per section. Not tested on a real iPhone or the real cloud.
