@@ -998,3 +998,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R209 - Work sections restyle (Tasks, Deals, Tickets, Won Deals, Lost Deals, Reports)
 - Shared toolbar pill row, two-line deal names, Lost tiles grid, Reports chips scroll, Tasks phone header, Won Deals compact header + phone jump chips. See FEATURES_V209_WORK_SECTIONS.md.
+
+## R209 part 2 - moon photo, clock sheet, no Won reason pop-up, card design
+- See FEATURES_V209_WORK_SECTIONS.md Part 2.

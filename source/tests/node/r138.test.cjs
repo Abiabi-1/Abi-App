@@ -54,8 +54,8 @@ const seed = p => p.evaluate(() => {
   // 3. won reason
   await p.evaluate(() => { window.hubR138.askWon('k3', 'Gamma Shop'); });
   await p.waitForTimeout(300);
-  check('3. a won deal offers the reason chips', await p.evaluate(() => !!document.getElementById('r138Won')));
-  await p.evaluate(() => document.querySelector('[data-r138won="Referral"]').click()); await p.waitForTimeout(300);
+  check('3. (R209) a won deal shows NO reason pop-up', await p.evaluate(() => !document.getElementById('r138Won')));
+  await p.evaluate(() => window.hubR138.setWon('k3', 'Referral')); await p.waitForTimeout(300);
   check('3b. picking one stores it', await p.evaluate(() => (window.hubR138.wons().k3 || {}).r === 'Referral'));
   await p.evaluate(() => window.hubR138.askWon('k3', 'Gamma Shop')); await p.waitForTimeout(300);
   check('3c. it is never asked twice for the same deal', await p.evaluate(() => !document.getElementById('r138Won')));

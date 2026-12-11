@@ -30,3 +30,12 @@ Owner request (12 Dec 2026): research HubSpot, LobbyMind, Vercel and the referen
 Done and built: `hub/style-60-r209-work.css` (shared Saved views/Owner pill row, two-line deal names, Lost tiles 4/2 across, Reports chip rows scroll on phone, Tasks phone header wrap), `fDeals/style-15-r209.css` + `fDeals/script-22-r209.js` (compact Won Deals header, phone jump chips Add / Chart / Revenue / Breakdown / Reports).
 Tested: build OK; r191, r194, r172, r184, r165 FAILS 0; r173 has 1 failure (`.cm-col none`) that is identical on the build before this round. Screenshots on 390 px and 1366 px checked for Tasks, Deals, Won Deals.
 NOT done / honest limits: this is a modest restyle, not a full rebuild. The Deals and Tickets phone headers still stack several rows (old layout rules kept); no list pager "1-N of M", no sortable headers, no saved-view tabs like All / Due today / Overdue (not built). Tickets and Lost Deals phone were not re-inspected after the change. Lag check: idle profile with 3,200 deals at 4x slowdown shows no new long tasks from this round (CSS only), but I did not re-measure open times per section. Not tested on a real iPhone or the real cloud.
+
+
+## Part 2 (owner follow-up, 12 Dec 2026)
+- Phone moon: the owner's moon photo (grey, cropped, embedded in `hub/script-111-r191-phone.js`) is tinted with the palette; position, size and glow unchanged; the generated surface is the fallback until the photo loads.
+- Closed Won All "why?" pop-up: no longer shown (`askWon` in `hub/script-102-r138.js` returns at once; the Settings switch still exists but has no effect). Test r138 updated.
+- Phone clock-in sheet (tap the moon): new look in `hub/style-56-r191-phone.css` + two markup hooks in `sheetHtml` (status chip, timeline dots); actions unchanged. Phone only; nothing else in Day End and nothing on desktop changed.
+- Sections: phone Deals cards = compact tile (two-line name, age + menu top, links + status bottom); Lost Deals tiles/tabs/tools; Tasks bar and day chips; Tickets untouched apart from the shared Saved views row; desktop = softer borderless tiles.
+- Tested: r191, r194, r172, r184, r165, r138 pass; lag profile shows no long tasks at idle and Deals open 107 ms max (no throttle). Screenshots checked on 390 px and 1366 px.
+- Not done: no pager / view tabs / sortable headers; not tested on a real iPhone.

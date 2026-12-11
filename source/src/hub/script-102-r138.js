@@ -130,6 +130,7 @@
 
   // ---------- 2. Closed Won reason ----------
   function askWon(key, name) {
+    return; // R209: owner does not want the Closed Won All reason pop-up
     if (!cfg().askWon || wons()[key] || D.getElementById('r138Won')) return;
     var bar = D.createElement('div'); bar.className = 'r136-out'; bar.id = 'r138Won';
     bar.innerHTML = '<span>Won ' + esc(name) + ' — why?</span>' + WON_REASONS.map(function (r) { return '<button type="button" data-r138won="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');

@@ -108,3 +108,36 @@ html.r191 #r191Sky .r191-cl{position:absolute;inset:0;pointer-events:none;opacit
 /* R201: darker, more natural night sky: faint milky-way band */
 html.r191 #r191Sky{background:#000}
 html.r191 #r191Sky::before{content:"";position:absolute;inset:-10%;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(190,205,255,.05) 44%,rgba(255,235,220,.07) 50%,rgba(190,205,255,.04) 58%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse 60% 70% at 55% 55%,#000,transparent 85%);mask-image:radial-gradient(ellipse 60% 70% at 55% 55%,#000,transparent 85%)}
+
+/* R209 clock sheet redesign (phone only; the moon tap sheet) */
+@media (max-width:820px){
+  #r191Clk .r191-sheet{padding:10px 16px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(var(--accent-rgb),.10),rgba(0,0,0,.92) 140px),#050507;border-radius:28px 28px 0 0}
+  #r191Clk .r191-sh-h{align-items:flex-start;margin-bottom:12px}
+  #r191Clk .r191-st{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:1;background:rgba(var(--accent-rgb),.14);margin-bottom:6px}
+  #r191Clk .r191-st i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+  #r191Clk .r191-st.s-work i{background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+  #r191Clk .r191-st.s-break i{background:#ffb74d;box-shadow:0 0 10px #ffb74d}
+  #r191Clk .r191-sh-h b{display:block;font-size:2.3rem;letter-spacing:.01em}
+  #r191Clk .r191-x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#fff}
+  #r191Clk .r191-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+  #r191Clk .r191-acts .r191-b{min-height:52px;border:0;border-radius:18px;font-weight:700;font-size:.95rem;background:rgba(255,255,255,.07);color:#fff}
+  #r191Clk .r191-acts .r191-b.main{grid-column:1/-1;order:-1;min-height:58px;font-size:1.05rem;background:linear-gradient(180deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.28));box-shadow:0 0 28px rgba(var(--accent-rgb),.35)}
+  #r191Clk .r191-lb{margin:18px 2px 8px;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;opacity:.55}
+  #r191Clk .r191-shift{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #r191Clk .r191-shift label{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);font-size:.7rem;opacity:1;letter-spacing:.06em;text-transform:uppercase}
+  #r191Clk .r191-shift input{width:100%;min-height:34px;padding:0;background:transparent;font-size:1.25rem;font-weight:700;letter-spacing:0;text-transform:none}
+  #r191Clk .r191-times{position:relative;display:flex;flex-direction:column;gap:6px}
+  #r191Clk .r191-t{padding:4px 8px 4px 12px;border-radius:16px;background:rgba(255,255,255,.045)}
+  #r191Clk .r191-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:rgba(255,255,255,.35)}
+  #r191Clk .r191-dot.k-in,#r191Clk .r191-dot.k-be{background:#3ddc84}
+  #r191Clk .r191-dot.k-bs{background:#ffb74d}
+  #r191Clk .r191-dot.k-out{background:rgba(var(--accent-rgb),1)}
+  #r191Clk .r191-t input{min-height:38px;width:112px;text-align:right;font-weight:700;background:transparent}
+  #r191Clk .r191-none{padding:14px;text-align:center;border-radius:16px;background:rgba(255,255,255,.03);opacity:.6;font-size:.85rem}
+  #r191Clk .r191-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  #r191Clk .r191-kinds button{min-height:38px;border-radius:999px}
+  #r191Clk .r191-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:stretch}
+  #r191Clk .r191-add input{min-width:0;width:100%;min-height:48px;text-align:center;font-weight:700;font-size:1.1rem;border-radius:16px}
+  #r191Clk .r191-add .r191-b{min-height:48px;border:0;border-radius:16px;font-weight:700;background:rgba(var(--accent-rgb),.35);color:#fff}
+  #r191Clk .r191-msg{text-align:center}
+}
