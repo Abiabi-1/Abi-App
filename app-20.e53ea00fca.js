@@ -855,6 +855,7 @@
   }
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
+    if (hrOpen()) { setTimeout(skyGo, 600); return; }   // R208: the HR page covers the sky: no drawing while it is open
     var calm = still(); if (!calm && now - skyLast < 95) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
     var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
@@ -959,7 +960,9 @@
     var n = new Date(), m = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; lastOver = m >= b; if (m < a) return 0; if (m >= b) return 1; return (m - a) / (b - a);
   }
   var lastT = 0, lastURL = '';
+  function hrOpen() { var o = D.getElementById('hrOv'); return !!(o && o.classList.contains('open')); }
   function redraw(force) {
+    if (!force && hrOpen()) return;   // R208
     var pal = getComputedStyle(H).getPropertyValue('--accent-rgb'), url = window.__moonURL || '', w = H.clientWidth, now = Date.now(), pc = pal !== lastPal || url !== lastURL || w !== lastW;
     if (!force && !pc && now - lastT < 15000) return;   // palette / width change = at once, the shift phase = every 15 s
     var f = phase(); if (!force && !pc && Math.abs(f - lastF) < 0.003) { lastT = now; return; }

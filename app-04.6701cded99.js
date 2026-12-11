@@ -7319,7 +7319,7 @@ function installScrollNav(win, doc, getScroller) {
 
   // ---------- overlay ----------
   var ov, tab = 'dash', cal = today().slice(0, 7), wk = today(), payMonth = today().slice(0, 7);
-  var TABS = [['dash', 'Dashboard'], ['att', 'Attendance'], ['ts', 'Timesheets'], ['trk', 'Time tracker'], ['leave', 'Leave'], ['hol', 'Holidays'], ['shifts', 'Shifts'], ['sched', 'Weekly schedule'], ['rota', 'Rota & swaps'], ['pay', 'Pay & payslip'], ['slips', 'Salary slips'], ['ot', 'Overtime & comp-off'], ['exp', 'Expenses'], ['goals', 'Goals'], ['rev', 'Reviews & 1:1'], ['cyc', 'Review cycles'], ['learn', 'Learning'], ['docs', 'Documents'], ['ben', 'Benefits & assets'], ['dir', 'People'], ['onb', 'On/offboarding'], ['ann', 'Announcements'], ['req', 'Requests'], ['pulse', 'Mood & pulse'], ['sur', 'Surveys'], ['pol', 'Policies'], ['hire', 'Hiring'], ['an', 'Analytics'], ['audit', 'Audit log'], ['set', 'Settings']];
+  var TABS = [['dash', 'Dashboard'], ['att', 'Attendance'], ['cald', 'Calendar'], ['ts', 'Timesheets'], ['trk', 'Time tracker'], ['leave', 'Leave'], ['hol', 'Holidays'], ['shifts', 'Shifts'], ['sched', 'Weekly schedule'], ['rota', 'Rota & swaps'], ['pay', 'Pay & payslip'], ['slips', 'Salary slips'], ['ot', 'Overtime & comp-off'], ['exp', 'Expenses'], ['goals', 'Goals'], ['rev', 'Reviews & 1:1'], ['cyc', 'Review cycles'], ['learn', 'Learning'], ['docs', 'Documents'], ['ben', 'Benefits & assets'], ['dir', 'People'], ['onb', 'On/offboarding'], ['ann', 'Announcements'], ['req', 'Requests'], ['pulse', 'Mood & pulse'], ['sur', 'Surveys'], ['pol', 'Policies'], ['hire', 'Hiring'], ['an', 'Analytics'], ['audit', 'Audit log'], ['set', 'Settings']];
   var STACK = { rota: ['rota', 'swaps', 'openshifts'], ot: ['otreq', 'compoff'], cyc: ['reviewtpl', 'cycles', 'feedback360', 'competencies'], ben: ['benefits', 'assets'], sur: ['surveys'] };
   var COLMAP = { leave: 'leave', hol: 'holidays', shifts: 'shifts', exp: 'expenses', goals: 'goals', rev: 'reviews', learn: 'learning', docs: 'docs', dir: 'directory', onb: 'onboarding', ann: 'announce', req: 'requests', pulse: 'pulse', pol: 'policies', hire: 'hiring' };
   // ---------- Round 34: weekly schedule (shift per weekday, off days) + per-date shift / off day ----------
@@ -7336,7 +7336,8 @@ function installScrollNav(win, doc, getScroller) {
     return h;
   }
   function schedChange(e) {
-    var t = e.target; if (!t || !t.getAttribute || t.getAttribute('data-sd') == null) return; var n = +t.getAttribute('data-sd'), f = t.getAttribute('data-sf'); var sc = S.set.sched = S.set.sched || {}; var r = sc[n] = sc[n] || {}; r[f] = t.value; if (r.s && !r.e) r.e = S.set.shiftEnd; if (r.e && !r.s) r.s = S.set.shiftStart; save(); changed(); toast('Schedule saved');
+    var t = e.target; if (t && t.getAttribute && t.getAttribute('data-a') === 'cjump') { if (t.value) { ca = t.value; render(); } return; }
+    if (!t || !t.getAttribute || t.getAttribute('data-sd') == null) return; var n = +t.getAttribute('data-sd'), f = t.getAttribute('data-sf'); var sc = S.set.sched = S.set.sched || {}; var r = sc[n] = sc[n] || {}; r[f] = t.value; if (r.s && !r.e) r.e = S.set.shiftEnd; if (r.e && !r.s) r.s = S.set.shiftStart; save(); changed(); toast('Schedule saved');
   }
   function schedClick(b) {
     var a = b.getAttribute('data-a'), sc = S.set.sched = S.set.sched || {};
@@ -7406,15 +7407,64 @@ function installScrollNav(win, doc, getScroller) {
     if (!document.getElementById('hrSwCss')) { var st = document.createElement('style'); st.id = 'hrSwCss'; st.textContent = '@keyframes hrSwL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes hrSwR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}'; document.head.appendChild(st); }
   })(); ov.addEventListener('click', function (e) { var q = e.target.closest && e.target.closest('[data-pdq]'); if (q) toast('Double-click the ✕ to delete this entry'); }); ov.addEventListener('dblclick', function (e) { var q = e.target.closest && e.target.closest('[data-pdq]'); if (q) { e.preventDefault(); delPunchQuick(q.getAttribute('data-k'), q.getAttribute('data-id')); } }); ov.addEventListener('input', function (e) { var q = e.target.getAttribute && e.target.getAttribute('data-col'); if (q) { colQ[q] = e.target.value; var pos = e.target.selectionStart; render(); var n = ov.querySelector('.hr-q[data-col="' + q + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } } }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && ov.classList.contains('open') && !document.querySelector('.hr-fm')) closeHR(); }); } ov.classList.add('open'); document.documentElement.classList.add('hr-lock'); render(); }
   function closeHR() { if (ov) ov.classList.remove('open'); document.documentElement.classList.remove('hr-lock'); }
+  // ---------- R208: grouped navigation, Calendar page, Dashboard ----------
+  var GRP = [['today', 'Today', ['dash', 'trk']], ['time', 'Time', ['att', 'cald', 'ts', 'shifts', 'sched', 'rota']], ['leave', 'Leave', ['leave', 'hol', 'req', 'ot']], ['pay', 'Pay', ['pay', 'slips', 'exp', 'ben']], ['people', 'People', ['dir', 'goals', 'rev', 'cyc', 'learn', 'docs', 'onb', 'ann', 'pulse', 'sur', 'pol', 'hire']], ['admin', 'Admin', ['an', 'audit', 'set']]], GL = {};
+  function tname(id) { var r = ''; TABS.forEach(function (t) { if (t[0] === id) r = t[1]; }); return r || id; }
+  function grpOf(id) { var r = 0; GRP.forEach(function (g, n) { if (g[2].indexOf(id) >= 0) r = n; }); return r; }
+  var cv = 'w', ca = today(), legOn = false;
+  function shortD(k) { return dateOf(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function calRange() {
+    if (cv === 'm') { var y = +ca.slice(0, 4), m = +ca.slice(5, 7) - 1, f = keyOf(new Date(y, m, 1)), l = keyOf(new Date(y, m + 1, 0)); return { s: weekStart(f), e: addDays(weekStart(l), 6), mo: ca.slice(0, 7) }; }
+    var s = weekStart(ca); return { s: s, e: addDays(s, cv === 'w' ? 6 : 13), mo: '' };
+  }
+  function dayInfo(k, t) {
+    var c = calc(k), lv = leaveOn(k), hn = holiday(k), wk = isWork(k), o = { cls: '', lab: '', pct: 0, io: '', sh: '', c: c, wk: wk }, lim = S.set.dayH * HR;
+    if (c.n) { o.cls = 'pr'; o.lab = Time.dur(c.worked, true); if (lateMin(k, c)) o.cls = 'lt'; if (c.missed) o.cls = 'ms'; o.pct = lim ? Math.min(100, Math.round(c.worked / lim * 100)) : 0; o.io = Time.t(c.first) + ' – ' + (c.last && !c.open ? Time.t(c.last) : (c.open ? 'now' : '?')); }
+    else if (lv) { o.cls = 'lv'; o.lab = lv.type || 'Leave'; } else if (hn) { o.cls = 'hd'; o.lab = hn; } else if (!wk) { o.cls = 'wk'; o.lab = 'Day off'; } else if (k < t) { o.cls = 'ab'; o.lab = 'No record'; } else { o.cls = 'fu'; o.lab = ''; }
+    if (wk && !hn && !lv) { var sf = setFor(k); if (sf && sf.s) o.sh = sf.s + '–' + (sf.e || ''); }
+    return o;
+  }
+  function cdHtml(k, t, dim) {
+    var i = dayInfo(k, t), d = dateOf(k);
+    return '<button type="button" class="hr-cd ' + i.cls + (k === t ? ' td' : '') + (dim ? ' dim' : '') + '" data-a="day" data-k="' + k + '" title="' + esc(fmtDay(k) + (i.lab ? ' · ' + i.lab : '')) + '"><span class="hr-cdh"><i>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</i><b>' + d.getDate() + '</b>' + (i.c.n ? '<em>' + i.pct + '%</em>' : '') + '</span><span class="hr-cdbar"><u style="width:' + i.pct + '%"></u></span><span class="hr-cdl">' + esc(i.lab) + '</span>' + (i.io ? '<span class="hr-cdt">' + esc(i.io) + '</span>' : '') + (i.sh ? '<span class="hr-cds">Shift ' + esc(i.sh) + '</span>' : '') + '</button>';
+  }
+  function calTab() {
+    var t = today(), R = calRange(), keys = [], k = R.s, g = 0; while (k <= R.e && g++ < 60) { keys.push(k); k = addDays(k, 1); }
+    var st = { w: 0, tg: 0, lv: 0, lt: 0, ms: 0, p: 0 };
+    keys.forEach(function (x) { if (R.mo && x.slice(0, 7) !== R.mo) return; var i = dayInfo(x, t); if (i.c.n) { st.w += i.c.worked; st.p++; if (i.cls === 'lt') st.lt++; if (i.cls === 'ms') st.ms++; } if (i.cls === 'lv') st.lv++; if (i.wk && !holiday(x) && !leaveOn(x) && x <= t) st.tg += S.set.dayH * HR; });
+    var lab = cv === 'm' ? dateOf(R.mo + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : shortD(R.s) + ' – ' + shortD(R.e) + ' ' + R.e.slice(0, 4);
+    var h = '<div class="hr-cbar"><div class="hr-cnav"><button type="button" class="hr-b" data-a="cnav" data-d="-1" aria-label="Previous">‹</button><button type="button" class="hr-b" data-a="ctoday">Today</button><button type="button" class="hr-b" data-a="cnav" data-d="1" aria-label="Next">›</button></div>' +
+      '<label class="hr-crange"><span>' + esc(lab) + '</span><input type="date" data-a="cjump" value="' + ca + '" aria-label="Jump to a date"></label>' +
+      '<div class="hr-seg" role="tablist">' + [['w', 'Week'], ['2w', '2 weeks'], ['m', 'Month']].map(function (v) { return '<button type="button" class="' + (cv === v[0] ? 'on' : '') + '" data-a="cview" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="hr-b" data-a="cleg">Legend</button></div>';
+    if (legOn) h += '<div class="hr-legend hr-cleg"><span class="pr">Present</span><span class="lt">Late</span><span class="ms">Missing clock-out</span><span class="lv">Leave</span><span class="hd">Holiday</span><span class="wk">Day off</span><span class="ab">No record</span></div>';
+    h += '<div class="hr-kpis">' + kpi('Worked', Time.dur(st.w, true), st.p + ' day' + (st.p === 1 ? '' : 's') + ' with time') + kpi('Target so far', Time.dur(st.tg, true), st.tg ? Math.round(st.w / st.tg * 100) + '% reached' : '') + kpi('Leave days', String(st.lv), 'in this range') + kpi('Late / missing', st.lt + ' / ' + st.ms, 'days to check') + '</div>';
+    var names = keys.slice(0, 7).map(function (x) { return '<i>' + dateOf(x).toLocaleDateString('en-GB', { weekday: 'short' }) + '</i>'; }).join('');
+    h += '<div class="hr-cwh ' + cv + '">' + names + '</div><div class="hr-cgrid ' + cv + '">' + keys.map(function (x) { return cdHtml(x, t, !!R.mo && x.slice(0, 7) !== R.mo); }).join('') + '</div>';
+    h += '<div class="tp-hint">Tap a day to see or add its times.</div>';
+    return h;
+  }
+  function kpi(l, v, s, cls) { return '<div class="hr-kpi' + (cls ? ' ' + cls : '') + '"><small>' + l + '</small><b>' + v + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</div>'; }
+  function r208Click(b, a) {
+    if (a === 'grp') { var gid = b.getAttribute('data-g'), gg = null; GRP.forEach(function (x) { if (x[0] === gid) gg = x; }); if (gg) { tab = GL[gid] && gg[2].indexOf(GL[gid]) >= 0 ? GL[gid] : gg[2][0]; render(); } return true; }
+    if (a === 'cview') { cv = b.getAttribute('data-v'); render(); return true; }
+    if (a === 'ctoday') { ca = today(); render(); return true; }
+    if (a === 'cleg') { legOn = !legOn; render(); return true; }
+    if (a === 'cnav') { var d = +b.getAttribute('data-d'); if (cv === 'm') { var x = new Date(+ca.slice(0, 4), +ca.slice(5, 7) - 1 + d, 1); ca = keyOf(x); } else ca = addDays(ca, d * (cv === 'w' ? 7 : 14)); render(); return true; }
+    return false;
+  }
   function render() {
     if (!ov || !ov.classList.contains('open')) return; var keep = ov.querySelector('.hr-main'), sc = keep ? keep.scrollTop : 0, tsc = ov.querySelector('.hr-tabs'), ts0 = tsc ? tsc.scrollLeft : 0;
-    var h = '<div class="hr-top"><button class="hr-b hr-menu" data-a="menu" title="Side menu" aria-label="Open side menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>HR &amp; Time</b><span class="hr-chipb" data-a="clk" id="hrTopChip">' + esc((window.__hrChip || {}).text || 'Clock in') + '</span><button class="hr-b" data-a="pal" id="hrPalBtn" title="Colour palette">🎨 Colours</button><button class="hr-b" data-a="thm" title="Light / dark">◐ Theme</button><button class="hr-b" data-a="close">Close ✕</button></div><div class="hr-tabw"><div class="hr-tabs">' + TABS.map(function (t) { return '<button class="' + (t[0] === tab ? 'on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><button type="button" class="hr-more" data-a="tabs" title="All sections" aria-label="Show all sections">☰ All</button></div><div class="hr-main">';
+    var gi = grpOf(tab); GL[GRP[gi][0]] = tab;
+    var h = '<div class="hr-top"><button class="hr-b hr-menu" data-a="menu" title="Side menu" aria-label="Open side menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="hr-ttl"><b>HR &amp; Time</b><small>' + esc(new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + '</small></div><span class="hr-chipb" data-a="clk" id="hrTopChip">' + esc((window.__hrChip || {}).text || 'Clock in') + '</span><button class="hr-b" data-a="pal" id="hrPalBtn" title="Colour palette">🎨 Colours</button><button class="hr-b" data-a="thm" title="Light / dark">◐ Theme</button><button class="hr-b" data-a="close">Close ✕</button></div>';
+    h += '<div class="hr-grps" role="tablist">' + GRP.map(function (g, n) { return '<button type="button" role="tab" class="' + (n === gi ? 'on' : '') + '" data-a="grp" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="hr-tabw"><div class="hr-tabs">' + GRP[gi][2].map(function (id) { return '<button class="' + (id === tab ? 'on' : '') + '" data-a="tab" data-t="' + id + '">' + tname(id) + '</button>'; }).join('') + '</div><button type="button" class="hr-more" data-a="tabs" title="All sections" aria-label="Show all sections">☰ All</button></div><div class="hr-main">';
     try { h += body(); } catch (e) { h += '<div class="tp-none">Could not draw this tab: ' + esc(e.message) + '</div>'; }
     ov.innerHTML = h + '</div>'; var m = ov.querySelector('.hr-main'); if (m) m.scrollTop = sc; var t2 = ov.querySelector('.hr-tabs'); if (t2) { t2.scrollLeft = ts0; var on = t2.querySelector('.on'); if (on && !ts0) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   }
   function card(t, v, s) { return '<div class="hr-card"><small>' + t + '</small><b>' + v + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</div>'; }
   function body() {
-    if (STACK[tab]) return stackHtml(tab); if (tab === 'slips') return slipsTab(); if (tab === 'sched') return schedTab(); if (tab === 'trk') return tracker(); if (tab === 'dash') return dash(); if (tab === 'att') return att(); if (tab === 'ts') return tsheet(); if (tab === 'pay') return pay(); if (tab === 'an') return analytics(); if (tab === 'audit') return auditTab(); if (tab === 'set') return settings();
+    if (STACK[tab]) return stackHtml(tab); if (tab === 'slips') return slipsTab(); if (tab === 'sched') return schedTab(); if (tab === 'trk') return tracker(); if (tab === 'cald') return calTab(); if (tab === 'dash') return dash(); if (tab === 'att') return att(); if (tab === 'ts') return tsheet(); if (tab === 'pay') return pay(); if (tab === 'an') return analytics(); if (tab === 'audit') return auditTab(); if (tab === 'set') return settings();
     if (COLMAP[tab]) { var id = COLMAP[tab], h = ''; if (tab === 'dir') h += orgChart(); if (tab === 'leave') h += '<div class="hr-bar"><button class="hr-b" data-a="ly" data-d="-1">‹</button><b class="hr-mo">Leave year ' + lyear + '</b><button class="hr-b" data-a="ly" data-d="1">›</button><button class="hr-b" data-a="ics">Export calendar (.ics)</button></div><div class="hr-cards">' + balances(lyear).map(function (b) { return card(esc(b.t.name), b.left + ' left', b.used + ' used of ' + b.ent + (b.carry ? ' + ' + b.carry + ' carried' : '') + (b.pend ? ' · ' + b.pend + ' pending' : '')); }).join('') + '</div><div class="tp-hint">Entitlements are editable defaults — please check them against your contract (Settings).</div>'; if (tab === 'hol') h += '<div class="tp-hint">Built-in fixed-date holidays: ' + HOL.map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ') + '. Islamic holidays move every year — add them below.</div>'; if (tab === 'shifts') h += '<div class="tp-hint">Default shift ' + esc(S.set.shiftStart + '–' + S.set.shiftEnd) + ' on ' + weekNames() + '. Add per-day shifts below.</div>'; if (tab === 'onb') h += '<div class="tp-hint">' + onbProg() + '</div>'; return h + colHtml(id); }
     return '';
   }
@@ -7436,11 +7486,20 @@ function installScrollNav(win, doc, getScroller) {
   function onbProg() { var a = S.col.onboarding || [], d = a.filter(function (x) { return x.done; }).length; return a.length ? d + ' of ' + a.length + ' checklist items done' : 'Add checklist items for onboarding or offboarding.'; }
 
   function dash() {
-    var st = status(), t = today(), c = calc(t), wkc = weekTotals(t), h = '', bal = balances()[0];
-    h += '<div class="hr-cards">' + card('Status', st.state === 'out' ? 'Clocked out' : st.state === 'break' ? 'On break' : 'Working', c.first ? 'In ' + Time.t(c.first) : 'Not clocked in today') + card('Today', Time.dur(c.worked), 'Breaks ' + Time.dur(c.brk)) + card('This week', Time.dur(wkc.worked, true), 'of ' + S.set.weekH + 'h · OT ' + Time.dur(wkc.ot, true)) + (bal ? card(esc(bal.t.name), bal.left + ' days', 'left this year') : '') + '</div>';
-    h += gapHtml(today());   // Round 106
-    h += '<div class="hr-acts"><button class="hr-b p" data-a="clk">Open time clock</button><button class="hr-b" data-a="tab" data-t="ts">Timesheet</button><button class="hr-b" data-a="cadd" data-c="leave">Request leave</button><button class="hr-b" data-a="cadd" data-c="pulse">Mood check-in</button></div>';
-    var up = upcoming(); h += '<div class="tp-hint">Coming up</div>' + (up.length ? up.map(function (x) { return '<div class="hr-row"><span>' + esc(x.t) + '</span><b>' + esc(x.d) + '</b></div>'; }).join('') : '<div class="tp-none">Nothing in the next 30 days</div>');
+    var st = status(), t = today(), c = calc(t), wkc = weekTotals(t), g = weekGap(t), bal = balances()[0], h = '', hr = new Date().getHours(), nm = String(S.set.name || '').trim().split(' ')[0];
+    var state = st.state === 'out' ? 'Clocked out' : st.state === 'break' ? 'On break' : 'Working';
+    h += '<div class="hr-hero"><div><b>' + (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + esc(nm) : '') + '</b><small>' + (c.first ? 'In at ' + Time.t(c.first) : 'Not clocked in today') + ' · ' + esc(g.target ? Time.dur(g.worked, true) + ' of ' + S.set.weekH + 'h this week' : 'No weekly target set') + '</small></div><div class="hr-heroa"><button class="hr-b p" data-a="clk">Open time clock</button><button class="hr-b" data-a="tab" data-t="cald">Calendar</button></div></div>';
+    h += '<div class="hr-kpis">' + kpi('Status', state, c.first ? 'In ' + Time.t(c.first) : 'Not clocked in today') + kpi('Today', Time.dur(c.worked), 'Breaks ' + Time.dur(c.brk)) + kpi('This week', Time.dur(wkc.worked, true), 'of ' + S.set.weekH + 'h · OT ' + Time.dur(wkc.ot, true)) + (bal ? kpi(esc(bal.t.name), bal.left + ' days', 'left this year') : '') + '</div>';
+    // week bars: hours per day against the day target
+    var wk = weekKeys(t), lim = S.set.dayH * HR;
+    h += '<div class="hr-box"><div class="hr-bh"><b>This week</b><span>' + (g.short ? 'Still to do ' + Time.dur(g.short, true) + (g.daysLeft ? ' · about ' + Time.dur(g.short / g.daysLeft, true) + ' a day' : '') : (g.target ? 'Target reached ✓' : '')) + '</span></div><div class="hr-wbars">' + wk.map(function (k) {
+      var cc = calc(k), pc = lim ? Math.min(100, Math.round(cc.worked / lim * 100)) : 0, lv = leaveOn(k), hn = holiday(k), off = !isWork(k);
+      return '<button type="button" class="hr-wb' + (k === t ? ' td' : '') + (off ? ' off' : '') + (lv ? ' lv' : '') + (hn ? ' hd' : '') + '" data-a="day" data-k="' + k + '"><u><s style="height:' + pc + '%"></s></u><i>' + dateOf(k).toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 3) + '</i><em>' + (cc.n ? Time.dur(cc.worked, true) : lv ? 'Leave' : hn ? 'Holiday' : off ? 'Off' : '–') + '</em></button>';
+    }).join('') + '</div>' + (g.target ? '<div class="hr-prog"><u style="width:' + Math.min(100, Math.round(g.worked / g.target * 100)) + '%"></u></div>' : '') +
+      (g.early.length ? '<div class="hr-note">Left early on ' + g.early.length + ' day' + (g.early.length > 1 ? 's' : '') + ' this week</div>' : '') + '</div>';
+    var up = upcoming();
+    h += '<div class="hr-two"><div class="hr-box"><div class="hr-bh"><b>Coming up</b><span>next 30 days</span></div>' + (up.length ? up.map(function (x) { return '<div class="hr-row"><span>' + esc(x.t) + '</span><b>' + esc(x.d) + '</b></div>'; }).join('') : '<div class="tp-none">Nothing in the next 30 days</div>') + '</div>' +
+      '<div class="hr-box"><div class="hr-bh"><b>Quick actions</b></div><div class="hr-acts"><button class="hr-b" data-a="tab" data-t="ts">Timesheet</button><button class="hr-b" data-a="cadd" data-c="leave">Request leave</button><button class="hr-b" data-a="cadd" data-c="pulse">Mood check-in</button><button class="hr-b" data-a="tab" data-t="att">Attendance</button></div></div></div>';
     var mk = missedKeys(); if (mk.length) h += '<div class="hr-warn">⚠ Missing clock-out on ' + mk.map(fmtDay).join(', ') + '. <a href="#" data-a="fix" data-k="' + mk[0] + '">Fix</a></div>';
     return h;
   }
@@ -7704,6 +7763,7 @@ function installScrollNav(win, doc, getScroller) {
   function onClick(e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), id = b.getAttribute('data-c'), rid = b.getAttribute('data-id');
     if ((a === 'sdoff' || a === 'sall' || a === 'sdrm') && schedClick(b)) return;
+    if (r208Click(b, a)) return;
     if (/^slip/.test(a) && slipClick(b)) return;
     if (a === 'close') closeHR(); else if (a === 'menu') { try { window.hubNav.open(); } catch (x) {} } else if (a === 'pal') { try { window.hubPalette.toggle(b, e); } catch (x) {} } else if (a === 'thm') { try { var tt = document.getElementById('fDay').contentDocument.getElementById('themeToggle'); tt.click(); } catch (x) { var r0 = document.documentElement; r0.setAttribute('data-theme', r0.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); } }
     else if (a === 'tabs') { var tm0 = ov.querySelector('.hr-tmenu'); if (tm0) tm0.remove(); else { var mm = document.createElement('div'); mm.className = 'hr-tmenu'; mm.innerHTML = TABS.map(function (t) { return '<button type="button" class="' + (t[0] === tab ? 'on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); ov.querySelector('.hr-tabw').appendChild(mm); } }

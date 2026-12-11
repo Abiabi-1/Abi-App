@@ -992,3 +992,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R207 - Lag and freeze fixes (see FEATURES_V207_LAG_FIXES.md)
 - Phone label scan checks each element once; Deals read paths use the cached copy; "days ago" and going-cold cached; card name index lazy; star sky slower frame gap.
+
+## R208 - HR & Time redesign (see FEATURES_V208_HR_REDESIGN.md)
+- Grouped HR navigation, new header, Calendar page (week / 2 weeks / month), new Dashboard, shared HR stylesheet; sky/moon pause while HR is open.
