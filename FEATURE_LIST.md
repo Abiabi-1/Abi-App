@@ -971,3 +971,6 @@ See FEATURES_V199_PHONE_MOON_STARS_PALETTE.md. Idle-load reduction only partly d
 
 ## R200 - big phone moon, palette popup, glowing Add
 See FEATURES_V200_BIG_MOON_PALETTE_BUTTON.md.
+
+## R201 - borderless moon, darker sky, borderless Add
+See FEATURES_V201_MOON_SKY_ADD.md.

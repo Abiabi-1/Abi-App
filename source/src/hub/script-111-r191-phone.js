@@ -17,14 +17,14 @@
   var SK = [], skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
   function sprite(tint) {
     if (SPR[tint]) return SPR[tint]; var c = D.createElement('canvas'); c.width = c.height = 48; var x = c.getContext('2d'), col = tint === 0 ? '255,250,246' : tint === 1 ? '255,226,190' : (getComputedStyle(H).getPropertyValue('--accent-rgb') || '236,52,64').trim() || '236,52,64';
-    var g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(' + col + ',0.95)'); g.addColorStop(0.35, 'rgba(' + col + ',0.28)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return (SPR[tint] = c);
+    if (tint === 3) col = '196,214,255'; var g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(' + col + ',0.95)'); g.addColorStop(0.35, 'rgba(' + col + ',0.28)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return (SPR[tint] = c);
   }
   function buildSky() {
     if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true'); skyCv = el('canvas'); sky.insertBefore(el('div', 'r191-cl'), null); sky.appendChild(skyCv); skyX = skyCv.getContext('2d');
-    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 260;
+    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 430;
     for (var i = 0; i < N; i++) {
-      var q = rnd(), size = q < 0.68 ? 0.5 + rnd() * 0.5 : q < 0.93 ? 1 + rnd() * 0.7 : 1.9 + rnd() * 0.9, tr = rnd(), tint = tr < 0.62 ? 0 : tr < 0.82 ? 1 : 2;
-      SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.3 + rnd() * 0.55, f1: 0.5 + rnd() * 1.6, f2: 2 + rnd() * 3, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
+      var q = rnd(), size = q < 0.8 ? 0.4 + rnd() * 0.45 : q < 0.965 ? 0.95 + rnd() * 0.6 : 1.7 + rnd() * 0.8, tr = rnd(), tint = tr < 0.55 ? 0 : tr < 0.8 ? 3 : tr < 0.94 ? 1 : 2;
+      SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.16 + rnd() * 0.5, f1: 0.5 + rnd() * 1.6, f2: 2 + rnd() * 3, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
     }
     D.body.insertBefore(sky, D.body.firstChild);
   }
@@ -38,7 +38,7 @@
       var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * sp * tt + s.p2));
       var fl = Math.floor(tt * 2) * 7 + i * 13; if (((fl * 2654435761) >>> 0) % 997 < 7) a *= 0.15;   // the odd quick flicker
       if (calm) a = s.base * 0.7; if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; if (a < 0.02) continue;
-      var d = s.r * (s.big ? 2.6 : 3.8) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
+      var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
       if (s.big && a > 0.35) { x.globalAlpha = a * 0.32; var L = d * 1.6; x.fillStyle = '#fff'; x.fillRect(px - L, py - 0.4, 2 * L, 0.8); x.fillRect(px - 0.4, py - L, 0.8, 2 * L); }
     }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (!calm) skyRaf = requestAnimationFrame(skyFrame);
@@ -53,6 +53,20 @@
     if (img && imgSrc === want) { if (imgOk) cb(img); else img.__q.push(cb); return; }
     var im = img = new Image(); imgSrc = want; imgOk = false; im.__q = [cb]; im.onload = function () { if (img !== im) return; imgOk = true; im.__q.splice(0).forEach(function (f) { f(im); }); }; im.src = want;
   }
+  // R201: fine real-moon detail (regolith grain + craters) drawn once per size, blended over the artwork
+  var DET = null, DETN = 0;
+  function detail(n) {
+    if (DET && DETN === n) return DET; var c = D.createElement('canvas'); c.width = c.height = n; var x = c.getContext('2d'), seed = 20111, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    x.fillStyle = '#808080'; x.fillRect(0, 0, n, n); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    var t = D.createElement('canvas'); t.width = t.height = 128; var tx = t.getContext('2d'), id = tx.createImageData(128, 128); for (var i = 0; i < id.data.length; i += 4) { var v = 90 + rnd() * 80; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } tx.putImageData(id, 0, 0);
+    x.globalCompositeOperation = 'overlay'; [[n / 128 * 1, 0.5], [n / 128 * 2.6, 0.42], [n / 128 * 7, 0.34]].forEach(function (q) { x.globalAlpha = q[1]; x.drawImage(t, 0, 0, 128 * q[0], 128 * q[0]); if (q[0] < n / 128 * 3) { x.drawImage(t, 128 * q[0], 0, 128 * q[0], 128 * q[0]); x.drawImage(t, 0, 128 * q[0], 128 * q[0], 128 * q[0]); x.drawImage(t, 128 * q[0], 128 * q[0], 128 * q[0], 128 * q[0]); } });
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    // craters: bowl shadow on the sun side, bright rim on the far side, many small and few large
+    for (var k = 0; k < 520; k++) { var u = rnd(), rr = n * (0.004 + 0.05 * Math.pow(u, 3.2)), px = rnd() * n, py = rnd() * n, a = 0.5 + 0.5 * rnd();
+      var g = x.createRadialGradient(px - rr * 0.18, py - rr * 0.18, rr * 0.1, px, py, rr); g.addColorStop(0, 'rgba(0,0,0,' + (0.34 * a).toFixed(3) + ')'); g.addColorStop(0.75, 'rgba(0,0,0,' + (0.16 * a).toFixed(3) + ')'); g.addColorStop(0.92, 'rgba(255,255,255,' + (0.34 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 6.2832); x.fill(); }
+    DET = c; DETN = n; return c;
+  }
   var MR = 250, MB = 144;   // R200: big orb, its lower half shows at the top; MB = lowest point of the orb below the status bar
   function geo() { var W = H.clientWidth || 390, top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; var R = Math.min(MR, Math.max(190, W * 0.64)); return { W: W, R: R, cy: top + MB - R, hm: HM + top, top: top }; }
   function draw(f) {
@@ -64,21 +78,23 @@
       // same soft, ringless corona as the desktop moon: wide haze + tight bloom, both grow with the phase, exactly zero at the outer edge
       var cH = pcol(3, 1, 0.45, '176,16,36'), cB = pcol(1, 2, 0.38, '236,52,64'), gh = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, Ro), gb = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, Ro), ex = over ? 0.06 : 0;
       for (var k = 0; k <= 16; k++) { var t = k / 16, d = (r * 0.8 + t * (Ro - r * 0.8) - r) / r, u = Math.max(0, d), edge = Math.pow(1 - t, 2);
-        gh.addColorStop(t, 'rgba(' + cH + ',' + ((0.05 + 0.24 * sh + ex) * Math.exp(-0.4 * u * u) * edge).toFixed(4) + ')');
-        gb.addColorStop(t, 'rgba(' + cB + ',' + ((0.09 + 0.34 * sh + ex) * Math.exp(-4 * u * u) * edge).toFixed(4) + ')'); }
+        gh.addColorStop(t, 'rgba(' + cH + ',' + ((0.025 + 0.12 * sh + ex) * Math.exp(-0.5 * u * u) * edge).toFixed(4) + ')');
+        gb.addColorStop(t, 'rgba(' + cB + ',' + ((0.06 + 0.26 * sh + ex) * Math.exp(-4 * u * u) * edge).toFixed(4) + ')'); }
       x.fillStyle = gh; x.fillRect(0, 0, w, h); x.fillStyle = gb; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
-      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip(); x.drawImage(im, cx - r, cy - r, 2 * r, 2 * r);
-      var lb = x.createRadialGradient(cx - r * 0.12, cy - r * 0.1, r * 0.35, cx, cy, r * 1.02); lb.addColorStop(0, 'rgba(0,0,0,0)'); lb.addColorStop(0.8, 'rgba(10,0,2,0.06)'); lb.addColorStop(1, 'rgba(8,0,2,0.42)'); x.fillStyle = lb; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-      var ty = (g.top + 82) * dpr, sc = x.createRadialGradient(cx, ty, 0, cx, ty, 120 * dpr); sc.addColorStop(0, 'rgba(0,0,0,0.5)'); sc.addColorStop(0.6, 'rgba(0,0,0,0.24)'); sc.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sc; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-      if (f < 0.995) { var a0 = r * Math.abs(1 - 2 * f), N = 7, fe = r * 0.07; for (var i = 0; i < N; i++) { var a = Math.max(0.01, a0 + (i - (N - 1) / 2) * fe / (N / 2)); x.beginPath(); x.moveTo(cx, cy - r); x.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, true); x.ellipse(cx, cy, a, r, 0, Math.PI / 2, -Math.PI / 2, f >= 0.5 ? false : true); x.closePath(); x.fillStyle = 'rgba(2,0,1,' + (0.93 / N * 1.9) + ')'; x.fill(); } }
-      x.restore();
-      // thin lit rim along the lower edge, like the reference
-      x.globalCompositeOperation = 'lighter'; var rm = 0.35 + 0.65 * sh; x.lineCap = 'round';
-      x.strokeStyle = 'rgba(' + cB + ',' + (0.55 * rm).toFixed(3) + ')'; x.lineWidth = 1.6 * dpr; x.beginPath(); x.arc(cx, cy, r - 0.8 * dpr, 0, Math.PI); x.stroke();
-      x.strokeStyle = 'rgba(' + cB + ',' + (0.16 * rm).toFixed(3) + ')'; x.lineWidth = 7 * dpr; x.beginPath(); x.arc(cx, cy, r - 3 * dpr, 0, Math.PI); x.stroke(); x.globalCompositeOperation = 'source-over';
+      // the orb is painted on its own canvas first so its edge can be feathered (no outline), then laid over the glow
+      var oc = OC || (OC = D.createElement('canvas')); if (oc.width !== w || oc.height !== h) { oc.width = w; oc.height = h; } var o = oc.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.globalCompositeOperation = 'source-over';
+      o.save(); o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.clip(); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high'; o.drawImage(im, cx - r, cy - r, 2 * r, 2 * r);
+      o.globalCompositeOperation = 'overlay'; o.drawImage(detail(Math.min(1400, Math.round(2 * r))), cx - r, cy - r, 2 * r, 2 * r); o.globalCompositeOperation = 'source-over';
+      var lb = o.createRadialGradient(cx - r * 0.12, cy - r * 0.1, r * 0.35, cx, cy, r * 1.02); lb.addColorStop(0, 'rgba(0,0,0,0)'); lb.addColorStop(0.8, 'rgba(10,0,2,0.06)'); lb.addColorStop(1, 'rgba(8,0,2,0.5)'); o.fillStyle = lb; o.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      var ty = (g.top + 82) * dpr, sc = o.createRadialGradient(cx, ty, 0, cx, ty, 120 * dpr); sc.addColorStop(0, 'rgba(0,0,0,0.5)'); sc.addColorStop(0.6, 'rgba(0,0,0,0.24)'); sc.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = sc; o.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      if (f < 0.995) { var a0 = r * Math.abs(1 - 2 * f), N = 7, fe = r * 0.07; for (var i = 0; i < N; i++) { var a = Math.max(0.01, a0 + (i - (N - 1) / 2) * fe / (N / 2)); o.beginPath(); o.moveTo(cx, cy - r); o.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, true); o.ellipse(cx, cy, a, r, 0, Math.PI / 2, -Math.PI / 2, f >= 0.5 ? false : true); o.closePath(); o.fillStyle = 'rgba(2,0,1,' + (0.93 / N * 1.9) + ')'; o.fill(); } }
+      o.restore();
+      // feather the rim: the last ~2.5% of the radius fades out, so there is no hard line
+      o.globalCompositeOperation = 'destination-out'; var fg = o.createRadialGradient(cx, cy, r * 0.972, cx, cy, r * 1.002); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)'); o.fillStyle = fg; o.fillRect(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4); o.globalCompositeOperation = 'source-over';
+      x.drawImage(oc, 0, 0);
     });
   }
-  var lastOver = false;
+  var OC = null, lastOver = false;
   // how full the moon is: today's shift in Day End (start → end), like the desktop moon
   function shift() {
     try { var fw = $('fDay').contentWindow, s = fw.eval('[state.shiftStart,state.shiftEnd,state.date,todayKey()]'); return s; } catch (e) { return null; }
