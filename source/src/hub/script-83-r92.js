@@ -126,13 +126,13 @@
     // R198: on a phone the date / time / month boxes cannot be touched (pointer-events none), so the tap lands on what is behind them: find the box by position
     function hit(e) {
       if (!small(doc)) return null; var x = e.clientX, y = e.clientY, tt = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]); if (tt) { x = tt.clientX; y = tt.clientY; }
-      if (x == null || (!x && !y)) return null; var L = doc.querySelectorAll('input');
-      for (var i = 0; i < L.length; i++) { var n = L[i]; if (!PK[n.type] || !usable(n)) continue; var r = n.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      if (x == null || (!x && !y)) return null; var L = doc.querySelectorAll('input,select');
+      for (var i = 0; i < L.length; i++) { var n = L[i]; if (n.tagName === 'SELECT' ? (n.multiple || n.size > 1 || !usable(n)) : (!PK[n.type] || !usable(n))) continue; var r = n.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
         var top = null; try { n.style.setProperty('pointer-events', 'auto', 'important'); top = doc.elementFromPoint(x, y); } catch (er) {} finally { n.style.removeProperty('pointer-events'); }   // is this box the topmost thing at that point (nothing laid over it)?
         var lb = n.labels && n.labels.length ? n.labels[0] : null; if (top === n || (lb && top && (lb === top || lb.contains(top)))) return n; }
       return null;
     }
-    doc.addEventListener('mousedown', function (e) { if (e.button) return; var el = target(e); if (!el) return; e.preventDefault(); swallow = el; if (!(PK[el.type] && small(doc))) { try { el.focus({ preventScroll: true }); } catch (x) {} } openFor(doc, el); }, true);
+    doc.addEventListener('mousedown', function (e) { if (e.button) return; var el = target(e); if (!el) return; e.preventDefault(); swallow = el; if (!small(doc)) { try { el.focus({ preventScroll: true }); } catch (x) {} } openFor(doc, el); }, true);
     // touch (iPhone): stop the native picker – open only the app one on a clean tap
     var tp = null;
     // R194: while a finger is on a drop-down / date / time box the native control cannot be hit, so the iPhone's own picker can never open beside ours
@@ -140,7 +140,7 @@
     doc.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tp = t && target(e) ? { x: t.clientX, y: t.clientY, el: target(e) } : null; pe(null, false); if (tp) pe(tp.el, true); }, { capture: true, passive: true });
     doc.addEventListener('touchcancel', function () { pe(null, false); }, true);
     doc.addEventListener('touchend', function () { setTimeout(function () { pe(null, false); }, 450); }, { capture: true, passive: true });
-    doc.addEventListener('touchend', function (e) { if (!tp) return; var t = e.changedTouches && e.changedTouches[0], el = tp.el, mv = t ? Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) : 99; tp = null; if (mv > 10 || !el.isConnected) return; e.preventDefault(); swallow = el; if (!PK[el.type]) { try { el.focus({ preventScroll: true }); } catch (x) {} } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, { capture: true, passive: false });
+    doc.addEventListener('touchend', function (e) { if (!tp) return; var t = e.changedTouches && e.changedTouches[0], el = tp.el, mv = t ? Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) : 99; tp = null; if (mv > 10 || !el.isConnected) return; e.preventDefault(); swallow = el; if (!PK[el.type] && !small(doc)) { try { el.focus({ preventScroll: true }); } catch (x) {} } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, { capture: true, passive: false });
     doc.addEventListener('click', function (e) { var el = target(e); if (!el) return; e.preventDefault(); if (swallow === el) { swallow = null; return; } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, true);   // touch browsers that skip mousedown
     doc.addEventListener('keydown', function (e) { var t = e.target; if (!t || !t.tagName || doc.__r92p) return; var isSel = t.tagName === 'SELECT' && !t.multiple && usable(t), isIn = t.tagName === 'INPUT' && PK[t.type] && usable(t); if (!isSel && !isIn) return; if ((isSel && (e.key === ' ')) || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) { e.preventDefault(); openFor(doc, t); } }, true);
     function np() { try { doc.documentElement.classList.toggle('r92-np', small(doc)); } catch (x) {} } np(); w.addEventListener('resize', np);

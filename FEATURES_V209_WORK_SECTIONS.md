@@ -39,3 +39,8 @@ NOT done / honest limits: this is a modest restyle, not a full rebuild. The Deal
 - Sections: phone Deals cards = compact tile (two-line name, age + menu top, links + status bottom); Lost Deals tiles/tabs/tools; Tasks bar and day chips; Tickets untouched apart from the shared Saved views row; desktop = softer borderless tiles.
 - Tested: r191, r194, r172, r184, r165, r138 pass; lag profile shows no long tasks at idle and Deals open 107 ms max (no throttle). Screenshots checked on 390 px and 1366 px.
 - Not done: no pager / view tabs / sortable headers; not tested on a real iPhone.
+
+## Part 3 - double picker on iPhone (clock sheet + drop-downs)
+Cause found: (1) the app's own time boxes in the clock sheet sat inside `<label>` tags, so a tap on the label still asked the iPhone for its native picker; (2) after a tap the app called `focus()` on drop-downs, which can open the iPhone list beside the app list.
+Fix: `hub/script-83-r92.js` no longer focuses any picker control on a phone and also finds drop-downs by position (`hit`); the clock sheet shift tiles are plain boxes with the time box filling the whole tile (`sheetHtml` in script-111 + style-56). A first try that made drop-downs untouchable (`pointer-events:none`) was reverted: it broke drop-downs that sit over the page frames.
+Tested (touch emulation, `source/tests/node/r209pick.test.cjs`): shift start / end / add time / caption tap / Owner drop-down / Day End deal stage drop-down: app picker opens, the real control is never focused; r92, r198, r194, r191 pass. NOT tested on a real iPhone: the iPhone's own picker cannot be seen in this test environment, so please try it and tell me if it still shows.
