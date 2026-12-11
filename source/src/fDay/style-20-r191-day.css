@@ -117,5 +117,8 @@
   @keyframes r200add{0%{filter:none}35%{filter:brightness(1.7) drop-shadow(0 0 18px rgba(var(--accent-rgb),.95))}100%{filter:none}}
   html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd::after,html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd::before{content:none!important;display:none!important;box-shadow:none!important;border:0!important}
   html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd{outline:0!important;background:radial-gradient(ellipse 50% 70% at 50% 50%,rgba(var(--accent-rgb),.36),rgba(var(--accent-rgb),.12) 60%,rgba(var(--accent-rgb),0) 100%)!important}
+  html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #hubCopyFloat{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;display:none;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;line-height:0!important}
+  html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #hubCopyFloat[style*="display: flex"]{display:flex!important}
+  html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #hubCopyFloat svg{width:13px!important;height:13px!important;flex:none}
 @media (min-width:821px){#r191Bar,#r191Ctl,#r191Pop{display:none!important}}
 @media (prefers-reduced-motion:reduce){.r191-sl-l,.r191-sl-r,html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd.r191-fx{animation:none}}

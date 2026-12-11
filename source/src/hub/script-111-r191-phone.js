@@ -24,7 +24,7 @@
     var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 760;
     for (var i = 0; i < N; i++) {
       var q = rnd(), size = q < 0.8 ? 0.4 + rnd() * 0.45 : q < 0.965 ? 0.95 + rnd() * 0.6 : 1.7 + rnd() * 0.8, tr = rnd(), tint = tr < 0.55 ? 0 : tr < 0.8 ? 3 : tr < 0.94 ? 1 : 2;
-      SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.16 + rnd() * 0.5, f1: 0.5 + rnd() * 1.6, f2: 2 + rnd() * 3, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
+      SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.16 + rnd() * 0.5, f1: 0.14 + rnd() * 0.4, f2: 0.5 + rnd() * 0.9, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
     }
     D.body.insertBefore(sky, D.body.firstChild);
   }
@@ -43,7 +43,6 @@
     for (var i = 0; i < SK.length; i++) {
       var s = SK[i], target = s.t <= lit ? 1 : 0; s.vis += (target - s.vis) * 0.04; if (s.vis < 0.02) continue;
       var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * sp * tt + s.p2));
-      var fl = Math.floor(tt * 2) * 7 + i * 13; if (((fl * 2654435761) >>> 0) % 997 < 7) a *= 0.15;   // the odd quick flicker
       if (calm) a = s.base * 0.7; if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; if (a < 0.02) continue;
       var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
       if (s.big && a > 0.35) { x.globalAlpha = a * 0.32; var L = d * 1.6; x.fillStyle = '#fff'; x.fillRect(px - L, py - 0.4, 2 * L, 0.8); x.fillRect(px - 0.4, py - L, 0.8, 2 * L); }
@@ -80,6 +79,30 @@
       x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 6.2832); x.fill(); }
     DET = c; DETN = n; return c;
   }
+  // R203: smooth, photo-like moon surface made in code (soft seas, bright highlands, a few soft craters, fine grain; no lines or cracks)
+  var SURF = null, SURFK = '';
+  function surface(n, col) {
+    var key = n + '|' + col; if (SURF && SURFK === key) return SURF; var N = 300, c = D.createElement('canvas'); c.width = c.height = N; var x = c.getContext('2d'), id = x.createImageData(N, N), d = id.data, rgb = col.split(',').map(Number);
+    function h(i, j) { var t = (i * 374761393 + j * 668265263) | 0; t = (t ^ (t >>> 13)) * 1274126177 | 0; return ((t ^ (t >>> 16)) >>> 0) / 4294967296; }
+    function vn(px, py) { var i = Math.floor(px), j = Math.floor(py), fx = px - i, fy = py - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }
+    function fbm(px, py, o) { var a = 0.5, f = 1, t = 0, nrm = 0; for (var k = 0; k < o; k++) { t += a * vn(px * f + k * 17.3, py * f + k * 9.1); nrm += a; a *= 0.5; f *= 2.05; } return t / nrm; }
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var fx = i / N, fy = j / N, low = fbm(fx * 3.1, fy * 3.1, 4), mid = fbm(fx * 9 + 5, fy * 9 + 2, 3), fine = fbm(fx * 38, fy * 38, 2);
+      var m = Math.max(0, Math.min(1, (low - 0.47) / 0.12)); m = m * m * (3 - 2 * m);
+      var b = 0.78 - 0.5 * m + (mid - 0.5) * 0.34 + (fine - 0.5) * 0.16, q = (j * N + i) * 4;
+      b = Math.max(0.06, Math.min(1.05, b)); var wh = Math.max(0, b - 0.78) * 1.6;
+      d[q] = Math.min(255, rgb[0] * b + 255 * wh * 0.5); d[q + 1] = Math.min(255, rgb[1] * b * 0.9 + 255 * wh * 0.4); d[q + 2] = Math.min(255, rgb[2] * b * 0.9 + 255 * wh * 0.4); d[q + 3] = 255;
+    }
+    x.putImageData(id, 0, 0);
+    var seed = 4242, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (var k = 0; k < 46; k++) { var cx2 = rnd() * N, cy2 = rnd() * N, r2 = N * (0.012 + 0.04 * Math.pow(rnd(), 2)), g = x.createRadialGradient(cx2 + r2 * 0.12, cy2 + r2 * 0.12, 0, cx2, cy2, r2); g.addColorStop(0, 'rgba(0,0,0,0.22)'); g.addColorStop(0.7, 'rgba(0,0,0,0.1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx2, cy2, r2, 0, 6.2832); x.fill(); }
+    for (k = 0; k < 7; k++) { var bx = rnd() * N, by = rnd() * N, br = N * (0.012 + 0.02 * rnd()), bg = x.createRadialGradient(bx, by, 0, bx, by, br); bg.addColorStop(0, 'rgba(255,215,210,0.36)'); bg.addColorStop(1, 'rgba(255,215,210,0)'); x.fillStyle = bg; x.beginPath(); x.arc(bx, by, br, 0, 6.2832); x.fill(); }
+    var big = D.createElement('canvas'); big.width = big.height = n; var bx2 = big.getContext('2d'); bx2.imageSmoothingEnabled = true; bx2.imageSmoothingQuality = 'high'; bx2.drawImage(c, 0, 0, n, n);
+    // very fine grain on top (soft, no pattern)
+    var gr = D.createElement('canvas'); gr.width = gr.height = 96; var gx = gr.getContext('2d'), gi = gx.createImageData(96, 96); for (var z = 0; z < gi.data.length; z += 4) { var vv = 112 + rnd() * 48; gi.data[z] = gi.data[z + 1] = gi.data[z + 2] = vv; gi.data[z + 3] = 255; } gx.putImageData(gi, 0, 0);
+    bx2.globalCompositeOperation = 'overlay'; bx2.globalAlpha = 0.28; bx2.drawImage(gr, 0, 0, n, n); bx2.globalAlpha = 1; bx2.globalCompositeOperation = 'source-over';
+    SURF = big; SURFK = key; return big;
+  }
   var MR = 250, MB = 144;   // R200: big orb, its lower half shows at the top; MB = lowest point of the orb below the status bar
   function geo() { var W = H.clientWidth || 390, top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; var R = Math.min(MR, Math.max(190, W * 0.64)); return { W: W, R: R, cy: top + MB - R, hm: HM + top, top: top }; }
   function draw(f) {
@@ -96,8 +119,7 @@
       x.fillStyle = gh; x.fillRect(0, 0, w, h); x.fillStyle = gb; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
       // the orb is painted on its own canvas first so its edge can be feathered (no outline), then laid over the glow
       var oc = OC || (OC = D.createElement('canvas')); if (oc.width !== w || oc.height !== h) { oc.width = w; oc.height = h; } var o = oc.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.globalCompositeOperation = 'source-over';
-      o.save(); o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.clip(); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high'; o.drawImage(im, cx - r, cy - r, 2 * r, 2 * r);
-      o.globalCompositeOperation = 'overlay'; o.drawImage(detail(Math.min(1400, Math.round(2 * r))), cx - r, cy - r, 2 * r, 2 * r); o.globalCompositeOperation = 'source-over';
+      o.save(); o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.clip(); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high'; o.drawImage(surface(Math.min(1100, Math.round(2 * r)), cB), cx - r, cy - r, 2 * r, 2 * r);
       var lb = o.createRadialGradient(cx - r * 0.12, cy - r * 0.1, r * 0.35, cx, cy, r * 1.02); lb.addColorStop(0, 'rgba(0,0,0,0)'); lb.addColorStop(0.8, 'rgba(10,0,2,0.06)'); lb.addColorStop(1, 'rgba(8,0,2,0.5)'); o.fillStyle = lb; o.fillRect(cx - r, cy - r, 2 * r, 2 * r);
       var ty = (g.top + 82) * dpr, sc = o.createRadialGradient(cx, ty, 0, cx, ty, 120 * dpr); sc.addColorStop(0, 'rgba(0,0,0,0.5)'); sc.addColorStop(0.6, 'rgba(0,0,0,0.24)'); sc.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = sc; o.fillRect(cx - r, cy - r, 2 * r, 2 * r);
       if (f < 0.995) { var a0 = r * Math.abs(1 - 2 * f), N = 7, fe = r * 0.07; for (var i = 0; i < N; i++) { var a = Math.max(0.01, a0 + (i - (N - 1) / 2) * fe / (N / 2)); o.beginPath(); o.moveTo(cx, cy - r); o.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, true); o.ellipse(cx, cy, a, r, 0, Math.PI / 2, -Math.PI / 2, f >= 0.5 ? false : true); o.closePath(); o.fillStyle = 'rgba(2,0,1,' + (0.93 / N * 1.9) + ')'; o.fill(); } }

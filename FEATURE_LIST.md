@@ -980,3 +980,6 @@ See FEATURES_V202_MOON_SKY_QUALITY.md.
 
 ## R203 - Deals stage pages
 See FEATURES_V203_DEALS_PAGES.md.
+
+## R204 Smooth moon, slow stars, copy button size
+See FEATURES_V204_MOON_STARS_COPY.md. Chromium only; paste glitch not reproduced.
