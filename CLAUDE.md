@@ -29,6 +29,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 
 ## State (2 Dec 2026, Rounds 66–132)
 - R198: double pickers: script-83 `hit()` finds date/time/month boxes by position, no `.focus()` on them in phone mode (`html.r92-np`, `HTMLInputElement.prototype.focus` patched), `pointer-events:none` on them (style-27). Test `r198.test`. Not tested on a real iPhone.
+- R203: Deals = stage pages (`render` in hub/script-13: chips `dstage`, 40 per page desktop `pg`, phone swipe `dl-sw` + `more` 25, List 25/50/100 `lpg`/`dlPs` key `hub_r203_ps`); no pipeline selector in Deals or Tickets; board columns removed from Deals.
 - R202: `detail()` in hub/script-111 now has maria + 1,100 craters + ray craters; sky 760 stars + `dust()` canvas (3,200 faint points, drawn once per size).
 - R201: phone moon orb painted on own canvas `OC` and feathered (no rim), `detail()` = generated craters/grain blended 'overlay' over the artwork; sky 430 stars + milky-way `::before` (style-56); Add button `::before/::after` killed in fDay/style-20.
 - R200: phone moon = big orb (R<=250, bottom at safe+144, `MR/MB` in `hub/script-111`, canvas height = glow radius), clouds `.r191-cl` in `#r191Sky` (style-56), nav Colour = `palRow` button + `palPop` popup (`#nvPalPop`, style-57), Add button `#qaAdd` borderless glow (fDay/style-20 R200 block). Not tested on a real iPhone.

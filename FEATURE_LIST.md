@@ -977,3 +977,6 @@ See FEATURES_V201_MOON_SKY_ADD.md.
 
 ## R202 - moon surface + sky quality
 See FEATURES_V202_MOON_SKY_QUALITY.md.
+
+## R203 - Deals stage pages
+See FEATURES_V203_DEALS_PAGES.md.
