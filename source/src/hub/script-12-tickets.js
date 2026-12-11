@@ -5,7 +5,7 @@
   'use strict';
   var KEY = 'tickets_v1', $ = function (i) { return document.getElementById(i); };
   var DEF_CATS = ['Billing', 'Setup', 'Training', 'Bug', 'Hardware', 'Feature request', 'Other'], DEF_PRI = ['Low', 'Medium', 'High', 'Urgent'], SRC = ['Call', 'WhatsApp', 'Email', 'Walk-in', 'Day End', 'Other'];
-  var V = { pid: null, mode: 'board', q: '', pri: '', cat: '', od: false, drag: null, type: '', sub: '' };
+  var V = { n: {}, pg: 0, lp: 0, pid: null, mode: 'board', q: '', pri: '', cat: '', od: false, drag: null, type: '', sub: '' };
   // ---- Round 49: ticket types (Demo, Support, Product List, Setup, Hardware Delivery, Printer Setup, Training) with sub-types (Online / Physical / AnyDesk).
   // A ticket can sit under several types at once (e.g. "demo/support"). Phrases on each type file new tickets automatically. All of it is editable.
   var DEF_TYPES = [['Demo', 'demo'], ['Support', 'support'], ['Product List', 'product list, product-list, items list, menu upload'], ['Setup', 'setup, set up, set-up, install'], ['Hardware Delivery', 'delivery, deliver, hardware'], ['Printer Setup', 'printer setup, printer set up, printer'], ['Training', 'training, train']], DEF_SUBS = ['Online', 'Physical', 'AnyDesk'];
@@ -103,7 +103,7 @@
   function cardH(t) {
     var last = (t.notes || []).slice(-1)[0], nt = last ? last.text : (t.desc || ''), ph = '';
     return '<div class="cm-pc tc-card" draggable="true" data-id="' + t.id + '" data-a="open"' + dueAttr(t) + '><b>' + esc(t.subject) + '</b>' + (t.deal ? '<div class="cm-sub">' + esc(t.deal) + '</div>' : '') + (ph ? '<div class="cm-sub">' + esc(ph) + '</div>' : '') +
-      '<div class="cm-pcm">' + pill(t) + ttPills(t) + (t.category ? '<span class="cm-pill">' + esc(t.category) + '</span>' : '') + (t.due ? '<span class="cm-pill' + (overdue(t) ? ' r' : '') + '">Due ' + esc(t.due) + '</span>' : '') + '</div>' +
+      '<div class="cm-pcm">' + (function () { var sg = stageOf(pipe(t.pipeline), t.stage); return sg ? '<span class="cm-pill" data-tstage="1">' + esc(sg.name) + '</span>' : ''; })() + pill(t) + ttPills(t) + (t.category ? '<span class="cm-pill">' + esc(t.category) + '</span>' : '') + (t.due ? '<span class="cm-pill' + (overdue(t) ? ' r' : '') + '">Due ' + esc(t.due) + '</span>' : '') + '</div>' +
       '<div class="cm-sub">Updated ' + esc(fmt(t.updated)) + '</div>' + (nt ? '<div class="cm-sub cm-nl">Note: ' + esc(String(nt).slice(0, 70)) + (String(nt).length > 70 ? '…' : '') + '</div>' : '') +
       '<select class="dl-mv" data-a="mvt" data-id="' + t.id + '" aria-label="Move to stage"><option value="">Move to…</option>' + pipe(t.pipeline).stages.filter(function (x) { return x.id !== t.stage; }).map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('') + '</select></div>';
   }
@@ -125,16 +125,53 @@
     });
     if (ch) save(); return ch;
   }
+
+  // R205: tickets as type pages (like Deals stage pages) + paged list (25 / 50 / 100)
+  function PH() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+  function PS() { var n = 25; try { n = +localStorage.getItem('hub_r203_ps') || 25; } catch (e) {} return n === 50 || n === 100 ? n : 25; }
+  function pagerT(total, size, pg, act, withSel) {
+    if (!total) return ''; var pages = Math.ceil(total / size), from = pg * size + 1, to = Math.min(total, pg * size + size), nums = [], i;
+    for (i = 0; i < pages; i++) { if (i === 0 || i === pages - 1 || Math.abs(i - pg) <= 1) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1); }
+    var sel = withSel ? '<label class="dl-ps">Per page<select id="tkPs">' + [25, 50, 100].map(function (n) { return '<option' + (n === PS() ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' : '';
+    return '<div class="dl-pager"><span class="dl-pc">' + from + '–' + to + ' of ' + total + '</span>' + sel + '<div class="dl-pn"><button type="button" data-a="' + act + '" data-id="' + (pg - 1) + '"' + (pg <= 0 ? ' disabled' : '') + '>‹ Prev</button>' +
+      nums.map(function (n) { return n < 0 ? '<i>…</i>' : '<button type="button" class="' + (n === pg ? 'on' : '') + '" data-a="' + act + '" data-id="' + n + '">' + (n + 1) + '</button>'; }).join('') +
+      '<button type="button" data-a="' + act + '" data-id="' + (pg + 1) + '"' + (pg >= pages - 1 ? ' disabled' : '') + '>Next ›</button></div></div>';
+  }
+  function forType(id, sub) { var t0 = V.type, s0 = V.sub, r; V.type = id; V.sub = sub || ''; try { r = D.tickets.filter(function (t) { return t.pipeline === V.pid && match(t); }); } finally { V.type = t0; V.sub = s0; } return r.sort(function (a, b) { return dueRank(a) - dueRank(b) || b.updated - a.updated; }); }
+  function cardsT(items, id) {
+    var n = V.n[id] || 25, vis = items.slice(0, n);
+    return '<div class="cm-cards dl-pgcards">' + (vis.length ? vis.map(cardH).join('') : '<div class="cm-sub cm-empty">Nothing here</div>') + '</div>' + (items.length > n ? '<button type="button" class="dl-more" data-a="tmore" data-id="' + esc(id) + '">Show ' + Math.min(25, items.length - n) + ' more</button>' : items.length > 25 ? '<div class="dl-end">All ' + items.length + ' shown</div>' : '');
+  }
+  function typePages(p, all) {
+    if (!PH()) {
+      var pgs = Math.max(1, Math.ceil(all.length / 40)); V.pg = Math.max(0, Math.min(V.pg || 0, pgs - 1));
+      var items = all.slice().sort(function (a, b) { return dueRank(a) - dueRank(b) || b.updated - a.updated; });
+      var ty = typeOf(V.type), nm = ty ? ty.name + (V.sub ? ' · ' + V.sub : '') : 'All types';
+      return '<div class="dl-pgh"><b>' + esc(nm) + '</b><span class="cm-sub">' + all.length + ' tickets</span></div><div class="cm-cards dl-pgcards">' + (items.length ? items.slice(V.pg * 40, V.pg * 40 + 40).map(cardH).join('') : '<div class="cm-sub cm-empty">Nothing here</div>') + '</div>' + (pgs > 1 ? pagerT(all.length, 40, V.pg, 'tpg') : '');
+    }
+    var ids = [''].concat(D.types.map(function (t) { return t.id; })), ci = Math.max(0, ids.indexOf(V.type));
+    return '<div class="dl-sw" id="tkSw">' + ids.map(function (id, i) { var ty = typeOf(id), items = forType(id, ''); window.__tkPages = window.__tkPages || {}; window.__tkPages[id] = items;
+      return '<div class="dl-swp" data-i="' + i + '" data-id="' + esc(id) + '" data-f="' + (i === ci ? 1 : 0) + '"><div class="dl-swh"><b>' + esc(ty ? ty.name : 'All types') + '</b><span class="cm-sub">' + items.length + ' tickets</span></div>' + (i === ci ? cardsT(items, id) : '') + '</div>'; }).join('') + '</div>';
+  }
+  function wireT() {
+    var sw = $('tkSw'); if (!sw || sw.__w) return; sw.__w = 1; var ids = [''].concat(D.types.map(function (t) { return t.id; })), ci = Math.max(0, ids.indexOf(V.type));
+    sw.scrollLeft = sw.clientWidth * ci; var tm = 0;
+    sw.addEventListener('scroll', function () { clearTimeout(tm); tm = setTimeout(function () {
+      var i = Math.round(sw.scrollLeft / Math.max(1, sw.clientWidth)); if (i < 0 || i >= ids.length || ids[i] === V.type) return; V.type = ids[i]; V.sub = '';
+      var pg = sw.querySelector('.dl-swp[data-i="' + i + '"]'); if (pg && pg.getAttribute('data-f') !== '1') { pg.setAttribute('data-f', '1'); pg.insertAdjacentHTML('beforeend', cardsT((window.__tkPages || {})[ids[i]] || [], ids[i])); }
+      var chips = document.querySelectorAll('#ticketsView .tt-bar > .tt-row:first-child .tt-chip'); chips.forEach(function (c, k) { c.classList.toggle('on', k === i); if (k === i && c.scrollIntoView) { try { c.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} } });
+      var sub = document.querySelector('#ticketsView .tt-sub'); if (sub) sub.remove();
+    }, 90); }, { passive: true });
+  }
   function render() {
     var v = $('ticketsView'); if (!v) return; reloadD(); try { syncDayEnd(); } catch (e) {} try { linkByName(); } catch (e) {}
     var p = pipe(V.pid); V.pid = p.id;
     var all = D.tickets.filter(function (t) { return t.pipeline === p.id && match(t); }), body;
     if (V.mode === 'board') {
-      var cols = [{ id: '__today', name: 'Today', smart: 1, items: all.filter(isToday) }].concat(p.stages.map(function (s) { return { id: s.id, name: s.name, items: all.filter(function (t) { return t.stage === s.id; }) }; })).concat([{ id: '__cm', name: 'Closed this month', smart: 1, items: all.filter(closedThisMonth) }]);
-      body = '<div class="cm-board">' + cols.map(function (c) { return '<div class="cm-col tc-col' + (c.items.length ? '' : ' cm-ec') + (c.smart ? ' smart' : '') + '" data-col="' + c.id + '"><div class="cm-colh"><b>' + esc(c.name) + '</b><span class="cm-sub">' + c.items.length + (c.smart ? ' · auto' : '') + '</span></div><div class="cm-cards">' + (c.items.length ? c.items.sort(function (a, b) { return dueRank(a) - dueRank(b) || b.updated - a.updated; }).map(cardH).join('') : '<div class="cm-sub cm-empty">Nothing here</div>') + '</div></div>'; }).join('') + '</div>';
-    } else {
+      body = typePages(p, all);
+        } else {
       body = '<div class="tc-tbl"><div class="tc-tr tc-th"><span>#</span><span>Subject</span><span>Deal</span><span>Stage</span><span>Priority</span><span>Type</span><span>Due</span><span>Updated</span></div>' +
-        all.sort(function (a, b) { return b.updated - a.updated; }).map(function (t, ix) { var s = stageOf(p, t.stage); return '<div class="tc-tr" data-a="open" data-id="' + t.id + '"><span>' + (ix + 1) + '</span><span>' + esc(t.subject) + '</span><span>' + esc(t.deal || '') + '</span><span>' + esc(s ? s.name : '') + '</span><span>' + pill(t) + '</span><span class="tt-cell">' + (ttOf(t).map(function (x) { return '<i class="tt-tag">' + esc(ttLabel(x)) + '</i>'; }).join('') || esc(t.category)) + '</span><span class="' + (overdue(t) ? 'od' : '') + '">' + esc(t.due) + '</span><span>' + esc(fmt(t.updated)) + '</span></div>'; }).join('') + (all.length ? '' : '<div class="tc-empty">No tickets match.</div>') + '</div>';
+        (function () { var srt = all.sort(function (a, b) { return b.updated - a.updated; }); V.lp = Math.max(0, Math.min(V.lp || 0, Math.ceil(srt.length / PS()) - 1)); V.__sl = srt.slice(V.lp * PS(), V.lp * PS() + PS()); V.__tot = srt.length; return V.__sl; })().map(function (t, ix) { ix += V.lp * PS(); var s = stageOf(p, t.stage); return '<div class="tc-tr" data-a="open" data-id="' + t.id + '"><span>' + (ix + 1) + '</span><span>' + esc(t.subject) + '</span><span>' + esc(t.deal || '') + '</span><span>' + esc(s ? s.name : '') + '</span><span>' + pill(t) + '</span><span class="tt-cell">' + (ttOf(t).map(function (x) { return '<i class="tt-tag">' + esc(ttLabel(x)) + '</i>'; }).join('') || esc(t.category)) + '</span><span class="' + (overdue(t) ? 'od' : '') + '">' + esc(t.due) + '</span><span>' + esc(fmt(t.updated)) + '</span></div>'; }).join('') + (all.length ? '' : '<div class="tc-empty">No tickets match.</div>') + '</div>' + pagerT(V.__tot, PS(), V.lp || 0, 'tlp', true);
     }
     v.innerHTML = '<div class="tc-wrap"><div class="tc-head"><h1>Tickets</h1><div class="tc-sub2">' + openTickets().length + ' open · ' + D.tickets.length + ' total</div></div>' +
       '<div class="tc-bar">'+
@@ -142,7 +179,7 @@
       typeBar(p) +
       '<div class="tc-bar"><input type="search" id="tcQ" placeholder="Search subject, deal, note" value="' + esc(V.q) + '" autocomplete="off"><div class="tc-fsel"><select id="tcPri"><option value="">Any priority</option>' + D.pris.map(function (x) { return '<option' + (V.pri === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select><select id="tcCat"><option value="">Any category</option>' + D.cats.map(function (x) { return '<option' + (V.cat === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' + (window.hubXF ? window.hubXF.ui('tc', ['act', 'created', 'tstatus', 'wa', 'note', 'fu']) : '') + '<label class="tc-chk"><input type="checkbox" id="tcOd"' + (V.od ? ' checked' : '') + '> Overdue only</label></div>' +
       '<div class="tc-tools"><button type="button" class="tc-p" data-a="new">+ New ticket</button><div class="tc-more"><button type="button" data-a="stages">Edit stages</button><button type="button" data-a="types">Types &amp; automations</button><button type="button" data-a="lists">Categories &amp; priorities</button><button type="button" data-a="xlsx">Export Excel</button><button type="button" data-a="html">Download Report</button><button type="button" data-a="copy">Copy</button><button type="button" data-a="impf" title="Import an Excel export, a Download Report .html, or a .txt/.csv file">Import file</button><button type="button" data-a="impp">Paste report</button></div></div></div>' + body + '</div>';
-    v.classList.toggle('dl-board', V.mode === 'board');
+    v.classList.toggle('dl-board', V.mode === 'board'); try { wireT(); } catch (e) {}
     var q = $('tcQ'); if (q && V._focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); V._focus = false; }
     updateBadge();
   }
@@ -343,7 +380,10 @@
     else if (a === 'new') openTicket(null);
     else if (a === 'pipe') { V.pid = id; render(); }
     else if (a === 'mode') { V.mode = b.getAttribute('data-v'); render(); }
-    else if (a === 'ttype') { V.type = id || ''; V.sub = ''; render(); }
+    else if (a === 'ttype') { V.type = id || ''; V.sub = ''; V.pg = 0; render(); }
+    else if (a === 'tpg') { V.pg = Math.max(0, +id || 0); render(); var vv = $('ticketsView'); if (vv) vv.scrollTop = 0; }
+    else if (a === 'tlp') { V.lp = Math.max(0, +id || 0); render(); var vw = $('ticketsView'); if (vw) vw.scrollTop = 0; }
+    else if (a === 'tmore') { V.n[id] = (V.n[id] || 25) + 25; var pgE = document.querySelector('#ticketsView .dl-swp[data-id="' + id + '"]'); if (pgE) { var hd = pgE.querySelector('.dl-swh'); pgE.innerHTML = hd.outerHTML + cardsT((window.__tkPages || {})[id] || [], id); } }
     else if (a === 'tsub') { V.sub = id || ''; render(); }
     else if (a === 'types') editTypes();
     else if (a === 'stages') editPipeline();
@@ -371,8 +411,8 @@
     var v = $('ticketsView'); if (!v) return;
     if (!$('tcStyle')) { var s = document.createElement('style'); s.id = 'tcStyle'; s.textContent = CSS; document.head.appendChild(s); }
     v.addEventListener('click', onClick);
-    v.addEventListener('input', function (e) { if (e.target.id === 'tcQ') { V.q = e.target.value; V._focus = true; render(); } });
-    v.addEventListener('change', function (e) { var mv = e.target.closest && e.target.closest('select[data-a="mvt"]'); if (mv) { if (mv.value) moveTo(mv.getAttribute('data-id'), mv.value); return; } var i = e.target.id; if (i === 'tcPri') V.pri = e.target.value; else if (i === 'tcCat') V.cat = e.target.value; else if (i === 'tcOd') V.od = e.target.checked; else return; render(); });
+    v.addEventListener('input', function (e) { if (e.target.id === 'tcQ') { V.q = e.target.value; V.pg = 0; V.lp = 0; V._focus = true; render(); } });
+    v.addEventListener('change', function (e) { var mv = e.target.closest && e.target.closest('select[data-a="mvt"]'); if (mv) { if (mv.value) moveTo(mv.getAttribute('data-id'), mv.value); return; } var i = e.target.id; if (i === 'tkPs') { try { localStorage.setItem('hub_r203_ps', e.target.value); } catch (x) {} V.lp = 0; render(); return; } if (i === 'tcPri') V.pri = e.target.value; else if (i === 'tcCat') V.cat = e.target.value; else if (i === 'tcOd') V.od = e.target.checked; else return; render(); });
     v.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('select[data-a="mvt"]')) e.stopPropagation(); }, true);
     v.addEventListener('dragstart', function (e) { var c = e.target.closest && e.target.closest('.tc-card'); if (c) { V.drag = c.getAttribute('data-id'); try { e.dataTransfer.setData('text/plain', V.drag); e.dataTransfer.effectAllowed = 'move'; } catch (er) {} } });
     v.addEventListener('dragover', function (e) { if (V.drag && e.target.closest('.tc-col')) e.preventDefault(); });

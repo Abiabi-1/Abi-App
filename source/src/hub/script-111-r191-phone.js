@@ -164,6 +164,7 @@
   function secTick() {
     if (!secT) return; var t = null; try { t = D.querySelector('#tabScroll .tab.active, #bar .tab.active'); } catch (e) {} var n = '';
     if (t) { var k = t.getAttribute('data-t'); n = k === 'dealboard' ? 'Deals' : (t.textContent || '').replace(/\s*\d+\s*$/, '').trim(); }
+    if (window.current === 'tickets') n = 'Tickets';   // R205: Tickets is its own section
     if (n !== secN) { secN = n; secT.textContent = n; }
   }
   // ---------- build the shell ----------

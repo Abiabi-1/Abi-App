@@ -983,3 +983,6 @@ See FEATURES_V203_DEALS_PAGES.md.
 
 ## R204 Smooth moon, slow stars, copy button size
 See FEATURES_V204_MOON_STARS_COPY.md. Chromium only; paste glitch not reproduced.
+
+## R205 Deals/Tickets layout, separate sections, HR swipe
+See FEATURES_V205_DEALS_TICKETS_LAYOUT.md.

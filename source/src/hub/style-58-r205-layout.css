@@ -1,0 +1,47 @@
+/* R205: Deals + Tickets layout. Separate sections (no Deals|Tickets pill), blocks always full width, content never centred upwards. */
+html body :is(#dealsView,#ticketsView){align-items:flex-start!important;align-content:flex-start!important}
+html body :is(#dealsView,#ticketsView) .tc-wrap{width:100%;min-width:0}
+html body :is(#dealsView,#ticketsView) .tc-wrap>:is(.dl-sw,.dl-pgh,.dl-pgcards,.dl-pager,.dl-lbar,.dl-bulk,.tc-tbl,.dl-chips,.tt-bar,.cm-board){flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0}
+html body :is(#dealsView,#ticketsView) .tc-wrap>.dl-pgh,html body :is(#dealsView,#ticketsView) .tc-wrap>.dl-pgcards,html body :is(#dealsView,#ticketsView) .tc-wrap>.dl-pager,html body #ticketsView .tc-wrap>.dl-sw,html body #ticketsView .tc-wrap>.tc-tbl{order:9!important}
+html body :is(#dealsView,#ticketsView) :is(.hl-sub){display:none!important}
+html body #ticketsView .tt-bar{order:4}
+html body #ticketsView .tt-bar>.tt-row:first-child{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html body #ticketsView .tt-bar>.tt-row:first-child::-webkit-scrollbar{display:none}
+html body #ticketsView .tt-chip{flex:0 0 auto}
+html body #ticketsView .tc-tbl{overflow-x:auto}
+html body #ticketsView .dl-pgcards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;overflow:visible!important;max-height:none!important;height:auto!important}
+html body #ticketsView .dl-pgcards>.cm-pc{margin:0}
+html body #ticketsView .dl-mv{display:none}
+@media(max-width:820px){
+  html body :is(#dealsView,#ticketsView){padding:8px 12px 96px!important;gap:0}
+  html body :is(#dealsView,#ticketsView)>:is(.tc-wrap,#dlMain){flex:0 0 100%!important;width:100%}
+  html body :is(#dealsView,#ticketsView)>.vw-bar,html body :is(#dealsView,#ticketsView)>.r138-bar{flex:0 0 auto;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 0 6px!important;width:auto;max-width:100%}
+  html body :is(#dealsView,#ticketsView)>:is(.vw-bar,.r138-bar)::-webkit-scrollbar{display:none}
+  html body :is(#dealsView,#ticketsView)>.vw-bar>*,html body :is(#dealsView,#ticketsView)>.r138-bar>*{flex:0 0 auto}
+  html body :is(#dealsView,#ticketsView)>.hl-rec{display:none!important}
+  html body :is(#dealsView,#ticketsView) .tc-wrap{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px;align-items:center}
+  html body :is(#dealsView,#ticketsView) .tc-head{order:1!important;flex:0 0 100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+  html body :is(#dealsView,#ticketsView) .tc-head h1{font-size:1.35rem}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-seg{order:2!important;flex:1 1 auto}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>:is(#dlQ,#tcQ){order:3!important;flex:0 0 100%;width:100%;min-height:44px}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.fk-row{order:2!important;flex:0 0 auto}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-tools{order:2!important;flex:0 0 auto;margin:0;display:flex;gap:8px}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-fsel{order:4!important;flex:0 0 100%;display:flex;gap:8px}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.tc-fsel select{flex:1;min-width:0}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.tt-bar{order:5!important}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>.dl-chips,html body :is(#dealsView,#ticketsView) .tc-wrap>.tt-bar{margin:0}
+  html body :is(#dealsView,#ticketsView) .tc-wrap>:is(.dl-sw,.dl-pgh,.dl-pgcards,.dl-pager,.tc-tbl){order:9!important}
+  html body :is(#dealsView,#ticketsView) .dl-swp .dl-pgcards{grid-template-columns:1fr}
+  html body :is(#dealsView,#ticketsView) .dl-sw{margin:0 -12px;width:calc(100% + 24px)!important;max-width:none!important;flex:0 0 auto!important}
+  html body :is(#dealsView,#ticketsView) .dl-swp{min-height:0}
+  html body :is(#dealsView,#ticketsView)>.vw-bar{justify-content:flex-start!important}
+  html body :is(#dealsView,#ticketsView)>:is(.vw-bar,.r138-bar) :is(select,button,.hb-btn){height:36px!important;min-height:0!important;padding:0 12px!important;font-size:.85rem!important;line-height:1!important;width:auto!important;max-width:200px}
+  html body :is(#dealsView,#ticketsView)>.r138-bar{padding:0!important;border:0!important;min-height:0!important;height:auto!important}
+  html body :is(#dealsView,#ticketsView) .tc-head{justify-content:flex-start!important;text-align:left}
+  html body :is(#dealsView,#ticketsView)>:is(.vw-bar,.r138-bar){height:40px!important;min-height:0!important;max-height:40px;align-items:center}
+  html body :is(#dealsView,#ticketsView)>.vw-bar{order:0}
+  html body :is(#dealsView,#ticketsView) .tc-head .r117-rings{margin:0!important;gap:14px!important;order:0!important}
+  html body :is(#dealsView,#ticketsView) .tc-head :is(h1,.tc-sub2){display:none!important}
+}
+
+html body :is(#dealsView,#ticketsView) .pg-bar{display:none!important}
