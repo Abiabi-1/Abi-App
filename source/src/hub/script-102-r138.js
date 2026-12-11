@@ -37,11 +37,14 @@
   function today() { return keyOf(new Date()); }
   function isOff(d) { try { return !!(window.hubOff && window.hubOff.isOff(d)); } catch (e) { return false; } }
   function addWorking(n) { var d = new Date(), g = 0; if (n <= 0) { while (isOff(d) && g++ < 8) d.setDate(d.getDate() + 1); return keyOf(d); } while (n > 0 && g++ < 200) { d.setDate(d.getDate() + 1); if (!isOff(d)) n--; } return keyOf(d); }
+  var WS = { m: {}, t: 0 };
   function workingSince(ts) {                      // working days between then and now, days off not counted
     if (!ts) return null;
-    var d = new Date(ts); d.setHours(0, 0, 0, 0); var end = new Date(); end.setHours(0, 0, 0, 0); var n = 0, g = 0;
+    var d = new Date(ts); d.setHours(0, 0, 0, 0); var end = new Date(); end.setHours(0, 0, 0, 0);
+    var ck = d.getTime() + '|' + end.getTime(); if (Date.now() - WS.t >= 60000) { WS.m = {}; WS.t = Date.now(); } if (WS.m[ck] != null) return WS.m[ck];
+    var n = 0, g = 0;
     while (d < end && g++ < 400) { d.setDate(d.getDate() + 1); if (!isOff(d)) n++; }
-    return n;
+    WS.m[ck] = n; return n;
   }
   function ago(ts) { var n = workingSince(ts); return n == null ? '' : n === 0 ? 'today' : n === 1 ? '1 day ago' : n + ' days ago'; }
 
@@ -73,7 +76,8 @@
     var age = workingSince(born), limit = cfg().neverDays;
     return age != null && age > limit;
   }
-  function coldList() { return deals().filter(isCold); }
+  var CL = { l: null, k: '', t: 0, v: [] };
+  function coldList() { var L = deals(), k = ''; try { var cf = cfg(); k = JSON.stringify(cf.cold) + '|' + cf.neverDays; } catch (e) {} if (CL.l === L && CL.k === k && Date.now() - CL.t < 30000) return CL.v; CL = { l: L, k: k, t: Date.now(), v: L.filter(isCold) }; return CL.v; }
 
   // ---------- 4. cadences ----------
   function cadence(id) { var L = cfg().cadences; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
@@ -172,11 +176,13 @@
 
   // ---------- 1b + 5: chips on deal cards, and the Going cold filter ----------
   var COLDF = false;
+  var BN = { l: null, m: null };
   function paintCards() {
     var box = D.getElementById('dealsView'); if (!box || !box.offsetParent) return;
-    var byName = {}; deals().forEach(function (d) { byName[String(d.name || '').toLowerCase()] = d; });
+    var DL = deals(), byName = BN.l === DL ? BN.m : null;
     Array.prototype.forEach.call(box.querySelectorAll('.cm-pc,.cm-card,.tc-card'), function (c) {
       if (c.querySelector('.r138-chip')) return;
+      if (!byName) { byName = {}; DL.forEach(function (d) { byName[String(d.name || '').toLowerCase()] = d; }); BN = { l: DL, m: byName }; }
       var t = c.querySelector('b,.cm-n,.cm-t,strong'); if (!t) return;
       var d = byName[String(t.textContent || '').trim().toLowerCase()]; if (!d) return;
       var cc = contactOf(d), n = cc.last ? workingSince(cc.last) : null;

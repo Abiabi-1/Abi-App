@@ -989,3 +989,6 @@ See FEATURES_V205_DEALS_TICKETS_LAYOUT.md.
 
 ## R206 Ticket link box, scroll fixes, HR top, Deals list overlap
 See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
+
+## R207 - Lag and freeze fixes (see FEATURES_V207_LAG_FIXES.md)
+- Phone label scan checks each element once; Deals read paths use the cached copy; "days ago" and going-cold cached; card name index lazy; star sky slower frame gap.

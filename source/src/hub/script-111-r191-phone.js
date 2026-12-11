@@ -11,7 +11,7 @@
   var $ = function (i) { return D.getElementById(i); };
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
-  function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
+  var stillAt = 0, stillV = false; function still() { var n = Date.now(); if (n - stillAt < 2000) return stillV; stillAt = n; try { stillV = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { stillV = false; } return stillV; }
   var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null, secT = null, secN = '';
   // ---------- sky: one canvas (one layer), ~260 stars with their own twinkle, tint and size; more of them the fuller the moon is ----------
   var SK = [], dustCv = null, skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
@@ -37,7 +37,7 @@
   }
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
-    var calm = still(); if (!calm && now - skyLast < 62) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
+    var calm = still(); if (!calm && now - skyLast < 95) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
     var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
     for (var i = 0; i < SK.length; i++) {

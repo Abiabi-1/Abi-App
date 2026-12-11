@@ -33,7 +33,7 @@
   // ---------- readable labels (21): small upper-case mono labels become normal text on the phone ----------
   function labels() {
     if (!phone()) return; var n = 0; D.querySelectorAll('#dashView *,#analyticsView *,#tasksView *,#dealsView *,#ticketsView *,#lostView *,.st6-main *').forEach(function (e) {
-      if (n > 400 || e.children.length > 2 || !e.textContent.trim() || e.classList.contains('r128-rl')) return; var c = getComputedStyle(e); if (c.textTransform === 'uppercase' && parseFloat(c.fontSize) < 13.5) { e.classList.add('r128-rl'); n++; }
+      if (n > 400 || e.__r207 || e.children.length > 2 || e.classList.contains('r128-rl')) return; if (!e.textContent.trim()) return; e.__r207 = 1; var c = getComputedStyle(e); if (c.textTransform === 'uppercase' && parseFloat(c.fontSize) < 13.5) { e.classList.add('r128-rl'); n++; }
     });
   }
   // ---------- card pagers (14, 33, 34): a row of tiles / KPIs becomes one-at-a-time swipe cards with a peek and dots ----------
