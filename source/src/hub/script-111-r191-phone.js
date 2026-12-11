@@ -14,24 +14,31 @@
   function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
   var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null, secT = null, secN = '';
   // ---------- sky: one canvas (one layer), ~260 stars with their own twinkle, tint and size; more of them the fuller the moon is ----------
-  var SK = [], skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
+  var SK = [], dustCv = null, skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
   function sprite(tint) {
     if (SPR[tint]) return SPR[tint]; var c = D.createElement('canvas'); c.width = c.height = 48; var x = c.getContext('2d'), col = tint === 0 ? '255,250,246' : tint === 1 ? '255,226,190' : (getComputedStyle(H).getPropertyValue('--accent-rgb') || '236,52,64').trim() || '236,52,64';
     if (tint === 3) col = '196,214,255'; var g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(' + col + ',0.95)'); g.addColorStop(0.35, 'rgba(' + col + ',0.28)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return (SPR[tint] = c);
   }
   function buildSky() {
-    if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true'); skyCv = el('canvas'); sky.insertBefore(el('div', 'r191-cl'), null); sky.appendChild(skyCv); skyX = skyCv.getContext('2d');
-    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 430;
+    if (sky) return; sky = el('div'); sky.id = 'r191Sky'; sky.setAttribute('aria-hidden', 'true'); skyCv = el('canvas'); sky.insertBefore(el('div', 'r191-cl'), null); dustCv = el('canvas'); sky.appendChild(dustCv); sky.appendChild(skyCv); skyX = skyCv.getContext('2d');
+    var seed = 191191, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, N = 760;
     for (var i = 0; i < N; i++) {
       var q = rnd(), size = q < 0.8 ? 0.4 + rnd() * 0.45 : q < 0.965 ? 0.95 + rnd() * 0.6 : 1.7 + rnd() * 0.8, tr = rnd(), tint = tr < 0.55 ? 0 : tr < 0.8 ? 3 : tr < 0.94 ? 1 : 2;
       SK.push({ x: rnd(), y: rnd(), r: size, big: size > 1.8, tint: tint, base: 0.16 + rnd() * 0.5, f1: 0.5 + rnd() * 1.6, f2: 2 + rnd() * 3, p1: rnd() * 6.28, p2: rnd() * 6.28, t: i / N, vis: 0, seedf: rnd() });
     }
     D.body.insertBefore(sky, D.body.firstChild);
   }
+  // R202: faint star dust (thousands of tiny points, drawn once per size) under the twinkling stars
+  function dust(W, Hh, dpr) {
+    if (!dustCv) return; dustCv.width = Math.round(W * dpr); dustCv.height = Math.round(Hh * dpr); dustCv.style.width = W + 'px'; dustCv.style.height = Hh + 'px';
+    var x = dustCv.getContext('2d'), seed = 77123, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh);
+    for (var i = 0; i < 3200; i++) { var px = rnd() * W, py = rnd() * Hh, band = Math.exp(-Math.pow(((px / W) * 0.9 + (py / Hh) * 0.55 - 0.78) * 3.2, 2)), keep = 0.55 + 0.9 * band; if (rnd() > keep * 0.7) continue; var q = rnd(), a = (0.08 + rnd() * 0.34) * (0.7 + band), r = 0.25 + rnd() * 0.45, t = rnd();
+      x.fillStyle = 'rgba(' + (t < 0.6 ? '225,232,255' : t < 0.85 ? '255,238,222' : '200,215,255') + ',' + a.toFixed(3) + ')'; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill(); }
+  }
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
     var calm = still(); if (!calm && now - skyLast < 62) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
-    var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; }
+    var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
     for (var i = 0; i < SK.length; i++) {
       var s = SK[i], target = s.t <= lit ? 1 : 0; s.vis += (target - s.vis) * 0.04; if (s.vis < 0.02) continue;
@@ -61,9 +68,15 @@
     var t = D.createElement('canvas'); t.width = t.height = 128; var tx = t.getContext('2d'), id = tx.createImageData(128, 128); for (var i = 0; i < id.data.length; i += 4) { var v = 90 + rnd() * 80; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } tx.putImageData(id, 0, 0);
     x.globalCompositeOperation = 'overlay'; [[n / 128 * 1, 0.5], [n / 128 * 2.6, 0.42], [n / 128 * 7, 0.34]].forEach(function (q) { x.globalAlpha = q[1]; x.drawImage(t, 0, 0, 128 * q[0], 128 * q[0]); if (q[0] < n / 128 * 3) { x.drawImage(t, 128 * q[0], 0, 128 * q[0], 128 * q[0]); x.drawImage(t, 0, 128 * q[0], 128 * q[0], 128 * q[0]); x.drawImage(t, 128 * q[0], 128 * q[0], 128 * q[0], 128 * q[0]); } });
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    // maria: large dark, irregular seas (several overlapping soft blobs each)
+    for (var m = 0; m < 9; m++) { var mx = (0.12 + 0.76 * rnd()) * n, my = (0.12 + 0.76 * rnd()) * n, mr = n * (0.07 + 0.11 * rnd());
+      for (var j = 0; j < 7; j++) { var bx = mx + (rnd() - 0.5) * mr * 1.3, by = my + (rnd() - 0.5) * mr * 1.0, br = mr * (0.35 + 0.5 * rnd()), mg = x.createRadialGradient(bx, by, 0, bx, by, br); mg.addColorStop(0, 'rgba(36,36,36,0.34)'); mg.addColorStop(0.7, 'rgba(36,36,36,0.2)'); mg.addColorStop(1, 'rgba(36,36,36,0)'); x.fillStyle = mg; x.beginPath(); x.arc(bx, by, br, 0, 6.2832); x.fill(); } }
+    // bright ray craters
+    for (var q = 0; q < 6; q++) { var qx = rnd() * n, qy = rnd() * n, ql = n * (0.05 + 0.08 * rnd()); x.strokeStyle = 'rgba(255,255,255,0.10)'; x.lineWidth = Math.max(1, n / 700); for (var ra = 0; ra < 26; ra++) { var an = rnd() * 6.2832, L = ql * (0.4 + rnd()); x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + Math.cos(an) * L, qy + Math.sin(an) * L); x.stroke(); }
+      var qg = x.createRadialGradient(qx, qy, 0, qx, qy, ql * 0.2); qg.addColorStop(0, 'rgba(255,255,255,0.55)'); qg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = qg; x.beginPath(); x.arc(qx, qy, ql * 0.2, 0, 6.2832); x.fill(); }
     // craters: bowl shadow on the sun side, bright rim on the far side, many small and few large
-    for (var k = 0; k < 520; k++) { var u = rnd(), rr = n * (0.004 + 0.05 * Math.pow(u, 3.2)), px = rnd() * n, py = rnd() * n, a = 0.5 + 0.5 * rnd();
-      var g = x.createRadialGradient(px - rr * 0.18, py - rr * 0.18, rr * 0.1, px, py, rr); g.addColorStop(0, 'rgba(0,0,0,' + (0.34 * a).toFixed(3) + ')'); g.addColorStop(0.75, 'rgba(0,0,0,' + (0.16 * a).toFixed(3) + ')'); g.addColorStop(0.92, 'rgba(255,255,255,' + (0.34 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    for (var k = 0; k < 1100; k++) { var u = rnd(), rr = n * (0.0022 + 0.05 * Math.pow(u, 3.6)), px = rnd() * n, py = rnd() * n, a = 0.5 + 0.5 * rnd();
+      var g = x.createRadialGradient(px - rr * 0.2, py - rr * 0.2, rr * 0.1, px, py, rr); g.addColorStop(0, 'rgba(0,0,0,' + (0.3 * a).toFixed(3) + ')'); g.addColorStop(0.6, 'rgba(0,0,0,' + (0.12 * a).toFixed(3) + ')'); g.addColorStop(0.84, 'rgba(255,255,255,' + (0.17 * a * (0.4 + rr / (n * 0.05))).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
       x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 6.2832); x.fill(); }
     DET = c; DETN = n; return c;
   }

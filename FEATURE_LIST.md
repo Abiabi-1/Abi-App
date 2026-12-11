@@ -974,3 +974,6 @@ See FEATURES_V200_BIG_MOON_PALETTE_BUTTON.md.
 
 ## R201 - borderless moon, darker sky, borderless Add
 See FEATURES_V201_MOON_SKY_ADD.md.
+
+## R202 - moon surface + sky quality
+See FEATURES_V202_MOON_SKY_QUALITY.md.

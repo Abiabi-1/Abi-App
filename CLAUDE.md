@@ -29,6 +29,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 
 ## State (2 Dec 2026, Rounds 66–132)
 - R198: double pickers: script-83 `hit()` finds date/time/month boxes by position, no `.focus()` on them in phone mode (`html.r92-np`, `HTMLInputElement.prototype.focus` patched), `pointer-events:none` on them (style-27). Test `r198.test`. Not tested on a real iPhone.
+- R202: `detail()` in hub/script-111 now has maria + 1,100 craters + ray craters; sky 760 stars + `dust()` canvas (3,200 faint points, drawn once per size).
 - R201: phone moon orb painted on own canvas `OC` and feathered (no rim), `detail()` = generated craters/grain blended 'overlay' over the artwork; sky 430 stars + milky-way `::before` (style-56); Add button `::before/::after` killed in fDay/style-20.
 - R200: phone moon = big orb (R<=250, bottom at safe+144, `MR/MB` in `hub/script-111`, canvas height = glow radius), clouds `.r191-cl` in `#r191Sky` (style-56), nav Colour = `palRow` button + `palPop` popup (`#nvPalPop`, style-57), Add button `#qaAdd` borderless glow (fDay/style-20 R200 block). Not tested on a real iPhone.
 - R199: phone moon = full desktop orb + glow (`draw` in `hub/script-111`), stars = one canvas sky `skyFrame` (no `#r191Sky i` dots), palette swatches in the side menu (`palRow` in `script-24-nav.js`, class `cur`), compact Log entries (`fDay/style-20`, copy chips only under `.cp-open`). Idle long tasks with 3,200 deals NOT fixed. Test r191 star check changed to canvas.
