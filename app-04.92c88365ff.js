@@ -5556,8 +5556,17 @@ function installScrollNav(win, doc, getScroller) {
   }
   // R199: colour palettes in the side menu (same switch as Settings > Look)
   function palRow() {
-    try { var P = window.hubPalette; if (!P) return ''; var cur = P.current();
-      return '<div class="nv-pal"><div class="nv-g">Colour</div><div class="nv-pg">' + P.list().map(function (p) { var T = P.tokens(p.id); return '<button type="button" class="nv-ps' + (p.id === cur ? ' cur' : '') + '" data-nvp="' + esc(p.id) + '" aria-label="' + esc(p.name) + '" title="' + esc(p.name) + '" style="background:radial-gradient(circle at 35% 30%,rgb(' + T[2].join(',') + '),rgb(' + T[1].join(',') + ') 55%,rgb(' + T[3].join(',') + '))"></button>'; }).join('') + '</div></div>'; } catch (e) { return ''; }
+    try { var P = window.hubPalette; if (!P) return ''; var cur = P.current(), T = P.tokens(cur), nm = ''; P.list().forEach(function (p) { if (p.id === cur) nm = p.name; });
+      return '<div class="nv-pal"><button type="button" class="nv-palbtn" data-nvpo="1" aria-haspopup="dialog"><span class="nv-ps cur" style="background:' + palBg(T) + '"></span><span class="nv-pl">Colour<small>' + esc(nm) + '</small></span><i>›</i></button></div>'; } catch (e) { return ''; }
+  }
+  function palBg(T) { return 'radial-gradient(circle at 35% 30%,rgb(' + T[2].join(',') + '),rgb(' + T[1].join(',') + ') 55%,rgb(' + T[3].join(',') + '))'; }
+  function palPop() {
+    var P = window.hubPalette; if (!P) return; var old = document.getElementById('nvPalPop'); if (old) { old.remove(); return; }
+    var cur = P.current(), o = document.createElement('div'); o.id = 'nvPalPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Choose colour');
+    o.innerHTML = '<div class="nvp-card"><b>Colour</b><div class="nvp-grid">' + P.list().map(function (p) { var T = P.tokens(p.id); return '<button type="button" class="nvp-i' + (p.id === cur ? ' cur' : '') + '" data-nvp="' + esc(p.id) + '"><span class="nv-ps" style="background:' + palBg(T) + '"></span><small>' + esc(p.name) + '</small></button>'; }).join('') + '</div></div>';
+    function shut() { o.remove(); document.removeEventListener('keydown', kd, true); } function kd(e) { if (e.key === 'Escape') shut(); }
+    o.addEventListener('click', function (e) { var pb = e.target.closest('[data-nvp]'); if (pb) { try { P.apply(pb.getAttribute('data-nvp')); } catch (x) {} shut(); if (dr) dr.innerHTML = html(); try { window.hubR191 && window.hubR191.redraw(); } catch (x) {} return; } if (!e.target.closest('.nvp-card')) shut(); });
+    document.addEventListener('keydown', kd, true); document.body.appendChild(o);
   }
   function syBtn() { var cp = $('cloudPill'); if (!cp) return ''; var t = (cp.textContent || '').replace(/\s+/g, ' ').trim() || 'Sync'; return '<button type="button" class="nv-sy" data-nv="sync">☁ ' + esc(t.slice(0, 22)) + '</button>'; }
   var dr, bk, btn, lab;
@@ -5571,7 +5580,7 @@ function installScrollNav(win, doc, getScroller) {
     bk = document.createElement('div'); bk.id = 'navBk'; dr = document.createElement('nav'); dr.id = 'navDrawer'; dr.setAttribute('aria-label', 'Sections'); document.body.appendChild(bk); document.body.appendChild(dr);
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (dr.classList.contains('open')) close(); else open(); }); bk.addEventListener('click', close);
     dr.addEventListener('click', function (e) {
-      var pb = e.target.closest('[data-nvp]'); if (pb) { try { window.hubPalette.apply(pb.getAttribute('data-nvp')); } catch (x) {} dr.innerHTML = html(); try { window.hubR191 && window.hubR191.redraw(); } catch (x) {} return; }
+      if (e.target.closest('[data-nvpo]')) { palPop(); return; }
       var tg = e.target.closest('[data-nvt]'); if (tg) { var pp = tg.closest('.nv-p'); var o = !pp.classList.contains('open'); pp.classList.toggle('open', o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); setExp(o); return; }
       var b = e.target.closest('[data-nv]'); if (!b) return; var k = b.getAttribute('data-nv');
       if (k === 'close') return close();

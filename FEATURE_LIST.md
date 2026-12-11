@@ -968,3 +968,6 @@ App picker no longer focuses date/time/month boxes on phone, focus() is a no-op 
 
 ## R199 - phone moon, stars, palettes, Log layout
 See FEATURES_V199_PHONE_MOON_STARS_PALETTE.md. Idle-load reduction only partly done.
+
+## R200 - big phone moon, palette popup, glowing Add
+See FEATURES_V200_BIG_MOON_PALETTE_BUTTON.md.

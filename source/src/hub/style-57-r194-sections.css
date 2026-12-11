@@ -21,3 +21,20 @@
 #navDrawer .nv-pg{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px 4px}
 #navDrawer .nv-ps{width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:50%;border:0!important;cursor:pointer;box-shadow:0 0 0 1.5px rgba(255,255,255,.12)!important;transition:transform .15s,box-shadow .15s}
 #navDrawer .nv-ps.cur{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 12px rgba(var(--accent-rgb),.8)!important;transform:scale(1.08)}
+
+/* R200: colour = one button + popup */
+#navDrawer .nv-palbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 10px;border:0!important;background:transparent!important;color:#fff;font:700 .9rem/1.1 inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}
+#navDrawer .nv-palbtn .nv-ps{flex:0 0 28px;pointer-events:none}
+#navDrawer .nv-palbtn .nv-pl{flex:1;display:flex;flex-direction:column;gap:2px}
+#navDrawer .nv-palbtn small{font-weight:600;font-size:.68rem;opacity:.65}
+#navDrawer .nv-palbtn i{font-style:normal;opacity:.6;font-size:1.2rem}
+#navDrawer .nv-palbtn:active{text-shadow:0 0 12px rgba(var(--accent-rgb),1)}
+#nvPalPop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#nvPalPop .nvp-card{width:min(320px,calc(100vw - 40px));padding:18px 16px 16px;border-radius:24px;background:rgba(8,2,4,.92);color:#fff;box-shadow:0 0 60px rgba(var(--accent-rgb),.28),inset 0 0 40px rgba(var(--accent-rgb),.06)}
+#nvPalPop .nvp-card>b{display:block;font-size:1rem;margin:0 4px 12px;text-shadow:0 0 14px rgba(var(--accent-rgb),.8)}
+#nvPalPop .nvp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#nvPalPop .nvp-i{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border:0;border-radius:16px;background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nvPalPop .nvp-i small{font-size:.62rem;opacity:.7;line-height:1.1;text-align:center}
+#nvPalPop .nv-ps{display:block;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.12)}
+#nvPalPop .nvp-i.cur .nv-ps{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 14px rgba(var(--accent-rgb),.8)}
+#nvPalPop .nvp-i.cur small{opacity:1}

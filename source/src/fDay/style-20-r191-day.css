@@ -111,5 +111,9 @@
   html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) body #blocks .entry.cp-open .entry-cp{position:static!important;flex:0 0 100%!important;display:flex!important;opacity:1!important;pointer-events:auto!important;justify-content:flex-start!important;gap:6px!important;margin:0!important;width:auto!important;height:auto!important;transform:none!important;inset:auto!important}
   html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) body #blocks .entry .entry-cp .cp-chip{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;margin:0!important}
 }
+  /* R200: Add button = borderless, glowing, not a pill */
+  html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd{border-radius:0!important;background:radial-gradient(ellipse 62% 78% at 50% 50%,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.12) 55%,rgba(var(--accent-rgb),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 0 14px rgba(var(--accent-rgb),1),0 0 28px rgba(var(--accent-rgb),.7)!important;letter-spacing:.04em}
+  html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd.r191-fx{animation:r200add 1.3s ease-out}
+  @keyframes r200add{0%{filter:none}35%{filter:brightness(1.7) drop-shadow(0 0 18px rgba(var(--accent-rgb),.95))}100%{filter:none}}
 @media (min-width:821px){#r191Bar,#r191Ctl,#r191Pop{display:none!important}}
 @media (prefers-reduced-motion:reduce){.r191-sl-l,.r191-sl-r,html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd.r191-fx{animation:none}}
