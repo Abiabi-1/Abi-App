@@ -143,6 +143,28 @@
     doc.addEventListener('touchend', function (e) { if (!tp) return; var t = e.changedTouches && e.changedTouches[0], el = tp.el, mv = t ? Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) : 99; tp = null; if (mv > 10 || !el.isConnected) return; e.preventDefault(); swallow = el; if (!PK[el.type] && !small(doc)) { try { el.focus({ preventScroll: true }); } catch (x) {} } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, { capture: true, passive: false });
     doc.addEventListener('click', function (e) { var el = target(e); if (!el) return; e.preventDefault(); if (swallow === el) { swallow = null; return; } if (!(doc.__r92p && doc.__r92p.anchor === el)) openFor(doc, el); }, true);   // touch browsers that skip mousedown
     doc.addEventListener('keydown', function (e) { var t = e.target; if (!t || !t.tagName || doc.__r92p) return; var isSel = t.tagName === 'SELECT' && !t.multiple && usable(t), isIn = t.tagName === 'INPUT' && PK[t.type] && usable(t); if (!isSel && !isIn) return; if ((isSel && (e.key === ' ')) || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) { e.preventDefault(); openFor(doc, t); } }, true);
+    // R209: on a phone the browser's own suggestion list (<input list>) is replaced by the app's list, so the iPhone never draws its own beside it
+    var dlp = null;
+    function dlClose() { if (dlp) { try { dlp.remove(); } catch (x) {} dlp = null; } }
+    function dlConv(t) { if (t && t.tagName === 'INPUT' && t.hasAttribute('list') && small(doc)) { t.setAttribute('data-dl', t.getAttribute('list')); t.removeAttribute('list'); } }
+    function dlShow(t) {
+      dlClose(); if (!small(doc) || !t.getAttribute('data-dl')) return; var q = String(t.value || '').trim().toLowerCase(); if (!q) return;
+      var l = doc.getElementById(t.getAttribute('data-dl')); if (!l) return; var all = [], seen = {}, i, v;
+      for (i = 0; i < l.options.length && all.length < 400; i++) { v = l.options[i].value; if (v && !seen[v] && v.toLowerCase().indexOf(q) >= 0 && v.toLowerCase() !== q) { seen[v] = 1; all.push(v); } }
+      all.sort(function (a, b) { return (a.toLowerCase().indexOf(q) === 0 ? 0 : 1) - (b.toLowerCase().indexOf(q) === 0 ? 0 : 1); }); all = all.slice(0, 8); if (!all.length) return;
+      var r = t.getBoundingClientRect(), vh = (w.visualViewport && w.visualViewport.height) || w.innerHeight, el = doc.createElement('div'); el.className = 'r92-dl';
+      el.innerHTML = all.map(function (x) { return '<button type="button" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
+      el.style.left = Math.max(6, r.left) + 'px'; el.style.width = Math.min(r.width, w.innerWidth - 12) + 'px';
+      if (r.bottom + 260 > vh && r.top > 200) el.style.bottom = (w.innerHeight - r.top + 4) + 'px'; else el.style.top = (r.bottom + 4) + 'px';
+      el.addEventListener('mousedown', function (e) { e.preventDefault(); }); el.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+      el.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; e.preventDefault(); e.stopPropagation(); t.value = b.getAttribute('data-v'); t.__dpOk = 1; fire(doc, t); t.__dpOk = 0; dlClose(); });
+      (doc.body || doc.documentElement).appendChild(el); dlp = el;
+    }
+    doc.addEventListener('touchstart', function (e) { dlConv(e.target); }, { capture: true, passive: true });
+    doc.addEventListener('focusin', function (e) { dlConv(e.target); }, true);
+    doc.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT') { dlConv(t); if (t.getAttribute('data-dl')) dlShow(t); } }, true);
+    doc.addEventListener('focusout', function () { setTimeout(dlClose, 150); }, true);
+    doc.addEventListener('scroll', dlClose, true);
     function np() { try { doc.documentElement.classList.toggle('r92-np', small(doc)); } catch (x) {} } np(); w.addEventListener('resize', np);
     try { var P0 = w.HTMLInputElement.prototype, of = P0.focus; if (of && !P0.__r198f) { P0.__r198f = 1; P0.focus = function () { if (PK[this.type] && this.ownerDocument.documentElement.classList.contains('r92-np')) return; return of.apply(this, arguments); }; } } catch (e) {}
     try { var P = w.HTMLInputElement.prototype, orig = P.showPicker; if (orig && !P.__r92) { P.__r92 = 1; P.showPicker = function () { if (PK[this.type] && usable(this)) { openFor(doc, this); return; } return orig.apply(this, arguments); }; } } catch (e) {}

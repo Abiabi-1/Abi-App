@@ -418,7 +418,7 @@
   var SK = 'hub_r165_saved', CK = 'hub_r165_cur';
   var PER = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', '7 days'], ['30', '30 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year'], ['all', 'All time'], ['custom', 'Custom']];
   var GRP = [['day', 'By day'], ['week', 'By week'], ['month', 'By month']];
-  var V = Object.assign({ type: 'daily', per: '7', from: '', to: '', g: 'day', pg: 'weekday', inc: 'tcwko', tt: 1, dk: '', dq: '', rq: '' }, ls(CK, {}));
+  var V = Object.assign({ rv: 'home', rs: 'reports', type: 'daily', per: '7', from: '', to: '', g: 'day', pg: 'weekday', inc: 'tcwko', tt: 1, dk: '', dq: '', rq: '' }, ls(CK, {}));
   var sid = '', last = null, T = {};
 
   function dAdd(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
@@ -612,6 +612,7 @@
     if (q) { var L = []; try { L = window.hubDeals.deals().list || []; } catch (e) {} var n = 0, seen = {}; for (var i = 0; i < L.length && n < 8; i++) { var d = L[i], nm = String(d.name || ''); if (!d.entries.length || nm.toLowerCase().indexOf(q) < 0 || seen[nm]) continue; seen[nm] = 1; n++; hit += '<button type="button" data-rp="pickdeal" data-v="' + esc(nm) + '">' + esc(nm) + ' · ' + d.entries.length + '</button>'; } if (!hit) hit = '<span class="rp-note">No deal with Day End entries matches.</span>'; }
     return '<input class="rp-nm" data-rp="dq" placeholder="Search a deal for its history" maxlength="60" value="' + esc(V.dq || '') + '">' + (hit ? '<div class="rp-hits">' + hit + '</div>' : '');
   }
+  var lastRv = '';
   function render() {
     var v = $('reportsView'); if (!v) return; var res = last = build(), ty = res.type, sv = saved(), rq = String(V.rq || '').toLowerCase().trim();
     var spills = sv.length ? '<div class="rp-saved"><span class="rp-sl">Saved</span>' + sv.map(function (s) { return '<span class="rp-sp' + (sid === s.id ? ' on' : '') + '"><button type="button" data-rp="open" data-v="' + esc(s.id) + '">★ ' + esc(s.name) + '</button><button type="button" class="rp-x" data-rp="del" data-v="' + esc(s.id) + '" aria-label="Delete saved report">✕</button></span>'; }).join('') + '</div>' : '';
@@ -632,12 +633,32 @@
     var dl = DL.map(function (x) { return '<div class="rp-dr"><span class="rp-bd">' + x[1] + '</span><span class="rp-dn">' + esc(x[2]) + '<small>' + esc(x[3]) + '</small></span><button type="button" data-rp="' + x[0] + '">Download</button></div>'; }).join('').replace(/>Download<\/button><\/div>(?=[^]*TEXT)/g, function (m) { return m; });
     dl = dl.replace(/(data-rp="(?:copy|print)">)Download/g, function (m, a2) { return a2 + (/copy/.test(a2) ? 'Copy' : 'Print'); });
     var sy = v.scrollTop, act = document.activeElement, ak = act && act.getAttribute ? act.getAttribute('data-rp') : '', keep = ['nm', 'dq', 'rq'].indexOf(ak) >= 0;
-    v.innerHTML = '<div class="rp-wrap"><div class="rp-head"><h1>Reports</h1><div class="rp-sub">Pick a report, say what to include, then save it or download it.</div></div>' + spills +
-      '<input class="rp-q" data-rp="rq" type="search" placeholder="Search reports" maxlength="40" value="' + esc(V.rq || '') + '">' + groups +
-      '<div class="rp-card"><h3>What to include</h3><div class="rp-bar"><div class="rp-per">' + per + '</div>' + cust + grp + '</div>' + opts + '</div>' +
-      '<div class="rp-title"><b>' + esc(res.title) + '</b><span>' + esc(res.label) + '</span><em>' + esc(ty.ds) + '</em></div><div class="an-ks rp-ks">' + kp + '</div>' +
-      '<div class="rp-card"><h3>Save and download</h3><div class="rp-act"><input class="rp-nm" data-rp="nm" placeholder="Name this report" maxlength="40" value="' + esc(T.nm || '') + '"><button type="button" data-rp="save">★ Save report</button></div><div class="rp-dls">' + dl + '</div></div>' +
-      '<div class="rp-tw">' + tb + '</div>' + (nr > CAP ? '<div class="rp-note">Showing ' + CAP + ' of ' + nr + ' rows. Downloads have all of them.</div>' : '') + (res.note ? '<div class="rp-note">' + esc(res.note) + '</div>' : '') + '</div>';
+    var CH = '<svg class="rp-chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+    var DI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+    var IC = { pdf: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>', csv: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 11h16M4 15h16M10 5v14"/></svg>' };
+    function xrow(a, kind, t1, t2) { return '<div class="rp-xr" data-rp="' + a + '" role="button" tabindex="0"><span class="rp-xi ' + kind + '">' + IC[kind] + '</span><span class="rp-xt"><b>' + esc(t1) + '</b><small>' + esc(t2) + '</small></span><button type="button" class="rp-xd" data-rp="' + a + '" aria-label="' + esc(t1) + '">' + DI + '</button></div>'; }
+    var home, detail = V.rv === 'detail';
+    if (!detail) {
+      var seg = '<div class="rp-seg"><button type="button" class="' + (V.rs !== 'saved' ? 'on' : '') + '" data-rp="seg" data-v="reports">Reports</button><button type="button" class="' + (V.rs === 'saved' ? 'on' : '') + '" data-rp="seg" data-v="saved">Saved' + (sv.length ? ' · ' + sv.length : '') + '</button></div>';
+      var body;
+      if (V.rs === 'saved') body = sv.length ? '<div class="rp-gh">Saved reports</div>' + sv.map(function (x) { return '<div class="rp-c r173-tile"><button type="button" class="rp-cb" data-rp="open" data-v="' + esc(x.id) + '"><span class="rp-ct"><b>★ ' + esc(x.name) + '</b><small>' + esc((TYPES.filter(function (t) { return t.id === x.type; })[0] || {}).name || '') + '</small></span>' + CH + '</button><button type="button" class="rp-x" data-rp="del" data-v="' + esc(x.id) + '" aria-label="Delete saved report">✕</button></div>'; }).join('') : '<div class="rp-note">Nothing saved yet. Open a report, set it up, then press Save report.</div>';
+      else body = '<input class="rp-q" data-rp="rq" type="search" placeholder="Search reports" maxlength="40" value="' + esc(V.rq || '') + '">' + (TOPICS.map(function (tp) { var l = TYPES.filter(function (t) { return t.topic === tp && (!rq || (t.name + ' ' + tp).toLowerCase().indexOf(rq) >= 0); }); return l.length ? '<div class="rp-gh">' + esc(tp) + '</div><div class="rp-list">' + l.map(function (t) { return '<button type="button" class="rp-c r173-tile" data-rp="type" data-v="' + t.id + '"><span class="rp-ct"><b>' + esc(t.name) + '</b><small>' + esc(t.ds) + '</small></span>' + CH + '</button>'; }).join('') + '</div>' : ''; }).join('') || '<div class="rp-note">No report matches “' + esc(V.rq) + '”.</div>');
+      v.innerHTML = '<div class="rp-wrap rp-home"><div class="rp-head"><h1>Reports</h1><div class="rp-sub">Pick a report, choose what to include, then export it.</div></div>' + seg + body + '</div>';
+    } else {
+      var xp = xrow('pdf', 'pdf', 'PDF', 'Printable report') + xrow('print', 'pdf', 'Print', 'Opens the print dialog');
+      var xc = xrow('csv', 'csv', 'CSV', 'All ' + nr + ' rows · open in Excel or Sheets') + xrow('xlsx', 'csv', 'Excel (XLSX)', 'All ' + nr + ' rows') + ((!ty.inc && ty.topic === 'Day End') ? xrow('dcsv', 'csv', 'Detailed entries (CSV)', 'Every entry in this period') : '') + xrow('copy', 'csv', 'Copy as text', 'Paste into a message or sheet');
+      v.innerHTML = '<div class="rp-wrap rp-detail"><div class="rp-top"><button type="button" class="rp-back r173-tile" data-rp="home" aria-label="Back to reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><span>Report</span></div>' +
+        '<div class="rp-head"><h2 class="rp-h2">' + esc(ty.name) + '</h2><div class="rp-sub">' + esc(ty.ds) + '</div></div>' +
+        '<div class="rp-gh">Period</div><div class="rp-card r173-box"><div class="rp-bar"><div class="rp-per">' + per + '</div>' + cust + '</div></div>' +
+        (grp ? '<div class="rp-gh">Group</div><div class="rp-card r173-box">' + grp + '</div>' : '') +
+        (opts ? '<div class="rp-gh">Options</div><div class="rp-card r173-box">' + opts + '</div>' : '') +
+        '<div class="rp-gh">PDF exports</div><div class="rp-card r173-box rp-xs">' + xp + '</div>' +
+        '<div class="rp-gh">CSV exports</div><div class="rp-card r173-box rp-xs">' + xc + '</div>' +
+        '<div class="rp-gh">Save</div><div class="rp-card r173-box"><div class="rp-act"><input class="rp-nm" data-rp="nm" placeholder="Name this report" maxlength="40" value="' + esc(T.nm || '') + '"><button type="button" data-rp="save">★ Save report</button></div></div>' +
+        '<div class="rp-gh">Preview</div><div class="rp-title"><b>' + esc(res.title) + '</b><span>' + esc(res.label) + '</span></div><div class="an-ks rp-ks">' + kp + '</div>' +
+        '<div class="rp-tw">' + tb + '</div>' + (nr > CAP ? '<div class="rp-note">Showing ' + CAP + ' of ' + nr + ' rows. Exports have all of them.</div>' : '') + (res.note ? '<div class="rp-note">' + esc(res.note) + '</div>' : '') + '</div>';
+    }
+    if (lastRv !== V.rv + V.rs) { lastRv = V.rv + V.rs; sy = 0; }
     v.scrollTop = sy; if (keep) { var i = v.querySelector('[data-rp=' + ak + ']'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
   }
   // ---- Export ----
@@ -665,10 +686,10 @@
     var s = saved(), ex = s.filter(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })[0], o = { id: ex ? ex.id : 'rp' + Date.now().toString(36), name: nm, type: V.type, per: V.per, from: V.from, to: V.to, g: V.g, pg: V.pg, inc: V.inc, tt: V.tt, dk: V.dk };
     if (ex) s[s.indexOf(ex)] = o; else s.push(o); lw(SK, s); sid = o.id; T.nm = ''; toast('Report saved'); render();
   }
-  function openSaved(id) { var o = saved().filter(function (x) { return x.id === id; })[0]; if (!o) return; V = Object.assign(V, { type: o.type, per: o.per, from: o.from || '', to: o.to || '', g: o.g || 'day', pg: o.pg || 'weekday', inc: o.inc || 'tcwko', tt: o.tt === 0 ? 0 : 1, dk: o.dk || '', dq: '' }); sid = id; lw(CK, V); render(); }
+  function openSaved(id) { var o = saved().filter(function (x) { return x.id === id; })[0]; if (!o) return; V = Object.assign(V, { type: o.type, per: o.per, from: o.from || '', to: o.to || '', g: o.g || 'day', pg: o.pg || 'weekday', inc: o.inc || 'tcwko', tt: o.tt === 0 ? 0 : 1, dk: o.dk || '', dq: '', rv: 'detail' }); sid = id; lw(CK, V); render(); }
   function click(e) {
     var b = e.target.closest && e.target.closest('[data-rp]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return; var a = b.getAttribute('data-rp'), v = b.getAttribute('data-v');
-    if (a === 'type') { V.type = v; sid = ''; } else if (a === 'per') { V.per = v; sid = ''; if (v === 'custom' && !V.from && !V.to) { V.from = V.to = ymd(new Date()); } }
+    if (a === 'home') { V.rv = 'home'; } else if (a === 'seg') { V.rs = v; } else if (a === 'type') { V.type = v; V.rv = 'detail'; sid = ''; } else if (a === 'per') { V.per = v; sid = ''; if (v === 'custom' && !V.from && !V.to) { V.from = V.to = ymd(new Date()); } }
     else if (a === 'save') { save(); return; } else if (a === 'open') { openSaved(v); return; }
     else if (a === 'del') { lw(SK, saved().filter(function (x) { return x.id !== v; })); if (sid === v) sid = ''; render(); return; }
     else if (a === 'pickdeal') { V.dk = v; V.dq = ''; sid = ''; } else if (a === 'cleardeal') { V.dk = ''; sid = ''; }
@@ -712,7 +733,7 @@
       }
       v.style.display = 'none'; return prev.apply(this, arguments);
     };
-    window.hubR165 = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, mask: mask, set: function (o) { V = Object.assign(V, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
+    window.hubR165 = { render: render, types: function () { return TYPES.map(function (t) { return t.id; }); }, mask: mask, set: function (o) { V = Object.assign(V, { rv: 'detail' }, o); sid = ''; render(); return last; }, build: build, matrix: function () { return matrix(last || build()); }, save: function (nm) { T.nm = nm; save(); }, saved: saved, exportAs: exportAs, last: function () { return last; } };
   }
   setTimeout(init, 80);
 })();

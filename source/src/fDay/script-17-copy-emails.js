@@ -386,7 +386,7 @@ function cpIco(l) {
     try {
       lists();
       var lm = sugMode() === 'list';
-      document.querySelectorAll('[data-section="tasks"] [data-f="deal"], [data-section="calls"] [data-f="deal"], [data-section="whatsapp"] [data-f="deal"], [data-section="tickets"] [data-f="deal"], #qaForm [data-f="deal"]').forEach(function (d) { if (lm) { if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
+      document.querySelectorAll('[data-section="tasks"] [data-f="deal"], [data-section="calls"] [data-f="deal"], [data-section="whatsapp"] [data-f="deal"], [data-section="tickets"] [data-f="deal"], #qaForm [data-f="deal"]').forEach(function (d) { if (lm) { if (window.matchMedia && matchMedia('(max-width:820px)').matches) { if (d.hasAttribute('list')) d.removeAttribute('list'); if (d.getAttribute('data-dl') !== 'dpNames') d.setAttribute('data-dl', 'dpNames'); } else if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section="tasks"] [data-f="number"], [data-section="calls"] [data-f="number"], [data-section="whatsapp"] [data-f="number"], [data-section="tickets"] [data-f="number"], #qaForm [data-f="number"]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section="tasks"] .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc), #qaForm .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc)').forEach(function (row) {
         if (row.getAttribute('data-r34')) return; row.setAttribute('data-r34', '1');

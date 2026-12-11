@@ -6996,8 +6996,8 @@ function installScrollNav(win, doc, getScroller) {
   // ---------- punches and calculation ----------
   function today() { return keyOf(new Date()); }
   function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0 && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
-  function calc(key, nowMs) {
-    var ps = (S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, orphanBe = false, now = nowMs || Date.now(), past = key < today();
+  function calc(key, nowMs, vps) {
+    var ps = (vps || S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, orphanBe = false, now = nowMs || Date.now(), past = key < today();
     ps.forEach(function (p) {
       if (p.k === 'in') { if (!cur) { cur = { s: p.at, e: null, br: [], id: p.id }; ses.push(cur); } }
       else if (p.k === 'bs') { if (cur && !br) { br = { s: p.at, e: null, t: p.bt || 'other', n: p.n || '', id: p.id }; cur.br.push(br); if (orphanBe && p.ed) { br.e = p.at; br = null; } orphanBe = false; } }   // R184: a break start hand-edited to AFTER its Back time is a zero-length break, not an open one
@@ -7417,8 +7417,28 @@ function installScrollNav(win, doc, getScroller) {
     if (cv === 'm') { var y = +ca.slice(0, 4), m = +ca.slice(5, 7) - 1, f = keyOf(new Date(y, m, 1)), l = keyOf(new Date(y, m + 1, 0)); return { s: weekStart(f), e: addDays(weekStart(l), 6), mo: ca.slice(0, 7) }; }
     var s = weekStart(ca); return { s: s, e: addDays(s, cv === 'w' ? 6 : 13), mo: '' };
   }
+  // R209: attendance for the calendar from Day End entry times (first entry hour start - last entry hour end) on days with no real punches. Shown only; saved by "Save as attendance".
+  var DEM = null, DEMAt = 0, DEMSrc = null;
+  function deMap() {
+    var days = {}; try { days = (typeof readDays === 'function' ? readDays() : {}) || {}; } catch (e) {}
+    if (DEM && DEMSrc === days && Date.now() - DEMAt < 4000) return DEM;
+    var out = {}, hm = function (x) { var q = String(x || '').split(':'); return q.length > 1 ? (+q[0]) * 60 + (+q[1] || 0) : null; };
+    Object.keys(days).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var hs = (days[k] || {}).hours || {}, lo = null, hi = null;
+      Object.keys(hs).forEach(function (h) { var sl = hs[h] || {}, n = 0, m = hm(h); if (m == null) return; ['tasks', 'calls', 'whatsapp', 'tickets', 'other'].forEach(function (sk) { n += (sl[sk] || []).length; }); if (!n) return; if (lo == null || m < lo) lo = m; if (hi == null || m + 60 > hi) hi = m + 60; });
+      if (lo != null) out[k] = [lo, hi];
+    });
+    DEM = out; DEMAt = Date.now(); DEMSrc = days; return out;
+  }
+  function deVirt(k) {
+    if ((S.punches[k] || []).length || holiday(k) || leaveOn(k) || lockedWeek(k) || (S.set.dayoff || {})[k] === 1) return null;
+    var r = deMap()[k]; if (!r) return null; var t = today(); if (k > t) return null;
+    var a = msAt(k, r[0]), b = msAt(k, r[1]); if (k === t) { b = Math.min(b, Date.now()); if (b <= a) return null; }
+    return [{ id: 'de' + k + 'i', k: 'in', at: a, src: 'dayend' }, { id: 'de' + k + 'o', k: 'out', at: b, src: 'dayend' }];
+  }
   function dayInfo(k, t) {
-    var c = calc(k), lv = leaveOn(k), hn = holiday(k), wk = isWork(k), o = { cls: '', lab: '', pct: 0, io: '', sh: '', c: c, wk: wk }, lim = S.set.dayH * HR;
+    var c = calc(k), lv = leaveOn(k), hn = holiday(k), wk = isWork(k), o = { cls: '', lab: '', pct: 0, io: '', sh: '', c: c, wk: wk }, lim = S.set.dayH * HR, vp = null;
+    if (!c.n && (vp = deVirt(k))) { c = calc(k, null, vp); o.c = c; o.de = 1; }
     if (c.n) { o.cls = 'pr'; o.lab = Time.dur(c.worked, true); if (lateMin(k, c)) o.cls = 'lt'; if (c.missed) o.cls = 'ms'; o.pct = lim ? Math.min(100, Math.round(c.worked / lim * 100)) : 0; o.io = Time.t(c.first) + ' – ' + (c.last && !c.open ? Time.t(c.last) : (c.open ? 'now' : '?')); }
     else if (lv) { o.cls = 'lv'; o.lab = lv.type || 'Leave'; } else if (hn) { o.cls = 'hd'; o.lab = hn; } else if (!wk) { o.cls = 'wk'; o.lab = 'Day off'; } else if (k < t) { o.cls = 'ab'; o.lab = 'No record'; } else { o.cls = 'fu'; o.lab = ''; }
     if (wk && !hn && !lv) { var sf = setFor(k); if (sf && sf.s) o.sh = sf.s + '–' + (sf.e || ''); }
@@ -7426,17 +7446,17 @@ function installScrollNav(win, doc, getScroller) {
   }
   function cdHtml(k, t, dim) {
     var i = dayInfo(k, t), d = dateOf(k);
-    return '<button type="button" class="hr-cd ' + i.cls + (k === t ? ' td' : '') + (dim ? ' dim' : '') + '" data-a="day" data-k="' + k + '" title="' + esc(fmtDay(k) + (i.lab ? ' · ' + i.lab : '')) + '"><span class="hr-cdh"><i>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</i><b>' + d.getDate() + '</b>' + (i.c.n ? '<em>' + i.pct + '%</em>' : '') + '</span><span class="hr-cdbar"><u style="width:' + i.pct + '%"></u></span><span class="hr-cdl">' + esc(i.lab) + '</span>' + (i.io ? '<span class="hr-cdt">' + esc(i.io) + '</span>' : '') + (i.sh ? '<span class="hr-cds">Shift ' + esc(i.sh) + '</span>' : '') + '</button>';
+    return '<button type="button" class="hr-cd ' + i.cls + (k === t ? ' td' : '') + (dim ? ' dim' : '') + '" data-a="day" data-k="' + k + '" title="' + esc(fmtDay(k) + (i.lab ? ' · ' + i.lab : '')) + '"><span class="hr-cdh"><i>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</i><b>' + d.getDate() + '</b>' + (i.c.n ? '<em>' + i.pct + '%</em>' : '') + '</span><span class="hr-cdbar"><u style="width:' + i.pct + '%"></u></span><span class="hr-cdl">' + esc(i.lab) + (i.de ? ' · Day End' : '') + '</span>' + (i.io ? '<span class="hr-cdt">' + esc(i.io) + '</span>' : '') + (i.sh ? '<span class="hr-cds">Shift ' + esc(i.sh) + '</span>' : '') + '</button>';
   }
   function calTab() {
     var t = today(), R = calRange(), keys = [], k = R.s, g = 0; while (k <= R.e && g++ < 60) { keys.push(k); k = addDays(k, 1); }
     var st = { w: 0, tg: 0, lv: 0, lt: 0, ms: 0, p: 0 };
-    keys.forEach(function (x) { if (R.mo && x.slice(0, 7) !== R.mo) return; var i = dayInfo(x, t); if (i.c.n) { st.w += i.c.worked; st.p++; if (i.cls === 'lt') st.lt++; if (i.cls === 'ms') st.ms++; } if (i.cls === 'lv') st.lv++; if (i.wk && !holiday(x) && !leaveOn(x) && x <= t) st.tg += S.set.dayH * HR; });
+    keys.forEach(function (x) { if (R.mo && x.slice(0, 7) !== R.mo) return; var i = dayInfo(x, t); if (i.de) st.de = (st.de || 0) + 1; if (i.c.n) { st.w += i.c.worked; st.p++; if (i.cls === 'lt') st.lt++; if (i.cls === 'ms') st.ms++; } if (i.cls === 'lv') st.lv++; if (i.wk && !holiday(x) && !leaveOn(x) && x <= t) st.tg += S.set.dayH * HR; });
     var lab = cv === 'm' ? dateOf(R.mo + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : shortD(R.s) + ' – ' + shortD(R.e) + ' ' + R.e.slice(0, 4);
     var h = '<div class="hr-cbar"><div class="hr-cnav"><button type="button" class="hr-b" data-a="cnav" data-d="-1" aria-label="Previous">‹</button><button type="button" class="hr-b" data-a="ctoday">Today</button><button type="button" class="hr-b" data-a="cnav" data-d="1" aria-label="Next">›</button></div>' +
       '<label class="hr-crange"><span>' + esc(lab) + '</span><input type="date" data-a="cjump" value="' + ca + '" aria-label="Jump to a date"></label>' +
       '<div class="hr-seg" role="tablist">' + [['w', 'Week'], ['2w', '2 weeks'], ['m', 'Month']].map(function (v) { return '<button type="button" class="' + (cv === v[0] ? 'on' : '') + '" data-a="cview" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="hr-b" data-a="cleg">Legend</button></div>';
+      '<button type="button" class="hr-b" data-a="cleg">Legend</button>' + (st.de ? '<button type="button" class="hr-b p" data-a="fillde" title="Days marked Day End are not saved yet">Save ' + st.de + ' day' + (st.de === 1 ? '' : 's') + ' as attendance</button>' : '') + '</div>';
     if (legOn) h += '<div class="hr-legend hr-cleg"><span class="pr">Present</span><span class="lt">Late</span><span class="ms">Missing clock-out</span><span class="lv">Leave</span><span class="hd">Holiday</span><span class="wk">Day off</span><span class="ab">No record</span></div>';
     h += '<div class="hr-kpis">' + kpi('Worked', Time.dur(st.w, true), st.p + ' day' + (st.p === 1 ? '' : 's') + ' with time') + kpi('Target so far', Time.dur(st.tg, true), st.tg ? Math.round(st.w / st.tg * 100) + '% reached' : '') + kpi('Leave days', String(st.lv), 'in this range') + kpi('Late / missing', st.lt + ' / ' + st.ms, 'days to check') + '</div>';
     var names = keys.slice(0, 7).map(function (x) { return '<i>' + dateOf(x).toLocaleDateString('en-GB', { weekday: 'short' }) + '</i>'; }).join('');

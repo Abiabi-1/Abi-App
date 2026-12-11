@@ -1001,3 +1001,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R209 part 2 - moon photo, clock sheet, no Won reason pop-up, card design
 - See FEATURES_V209_WORK_SECTIONS.md Part 2.
+
+## R210 - Reports in reference-app style, Day End attendance in HR Calendar, phone suggestion list
+- See FEATURES_V209_WORK_SECTIONS.md Part 4.

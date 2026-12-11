@@ -66,22 +66,24 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   check('Performance by hour: 10 am has the entries, cells match columns', hr.rows.length === 1 && hr.rows[0][0] === '10 am' && hr.rows[0][1] >= 7 && hr.rows.every(r => r.length === hr.cols.length) && hr.total.length === hr.cols.length - 1, JSON.stringify(hr.rows));
   // 4 search + groups
   await p.evaluate(() => window.hubR165.set({ type: 'daily', per: '7', rq: '' }));
+  await p.evaluate(() => { const b = document.querySelector('#reportsView [data-rp=home]'); if (b) b.click(); }); await p.waitForTimeout(400);
   const gh = await p.evaluate(() => [...document.querySelectorAll('#reportsView .rp-gh')].map(x => x.textContent).join());
   check('Report list has topic headings', gh === 'Day End,Sales,Deals,Support', gh);
   await p.evaluate(() => { const i = document.querySelector('#reportsView [data-rp=rq]'); i.focus(); i.value = 'lost'; i.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(500);
-  const sr = await p.evaluate(() => ({ pills: [...document.querySelectorAll('#reportsView .rp-types button')].map(x => x.textContent), focus: document.activeElement && document.activeElement.getAttribute('data-rp') }));
+  const sr = await p.evaluate(() => ({ pills: [...document.querySelectorAll('#reportsView .rp-c')].map(x => x.textContent), focus: document.activeElement && document.activeElement.getAttribute('data-rp') }));
   check('Search “lost” shows only Lost & churn and keeps typing focus', sr.pills.length === 1 && /Lost/.test(sr.pills[0]) && sr.focus === 'rq', JSON.stringify(sr));
   await p.evaluate(() => { const i = document.querySelector('#reportsView [data-rp=rq]'); i.value = 'zzzzqq'; i.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(500);
   check('Search with no match says so', await p.evaluate(() => /No report matches/.test(document.getElementById('reportsView').textContent)));
   await p.evaluate(() => window.hubR165.set({ rq: '' }));
   // 5 download panel
-  const pn = await p.evaluate(() => ({ inc: /What to include/.test(document.getElementById('reportsView').textContent), dl: [...document.querySelectorAll('#reportsView .rp-dr')].map(x => x.querySelector('.rp-bd').textContent) }));
-  check('What to include card and a Download list (XLSX, CSV, PDF, detailed CSV, TEXT, PAPER)', pn.inc && pn.dl.join() === 'XLSX,CSV,PDF,CSV,TEXT,PAPER', pn.dl.join());
+  await p.evaluate(() => window.hubR165.set({ type: 'daily', per: 'all' }));
+  const pn = await p.evaluate(() => ({ inc: /Options/.test(document.getElementById('reportsView').textContent), dl: [...document.querySelectorAll('#reportsView .rp-xr')].map(x => x.getAttribute('data-rp')) }));
+  check('Options card and export rows (PDF, Print, CSV, XLSX, detailed CSV, Copy)', pn.inc && pn.dl.join() === 'pdf,print,csv,xlsx,dcsv,copy', pn.dl.join());
   const dlTry = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(s => document.querySelector(s).click(), sel)]); return d ? d.suggestedFilename() : null; };
   await p.evaluate(() => window.hubR165.set({ type: 'daily', per: 'all' }));
-  const f1 = await dlTry('#reportsView .rp-dr [data-rp=xlsx]'), f2 = await dlTry('#reportsView .rp-dr [data-rp=dcsv]');
+  const f1 = await dlTry('#reportsView .rp-xd[data-rp=xlsx]'), f2 = await dlTry('#reportsView .rp-xd[data-rp=dcsv]');
   check('Download row gives Excel', /^Day End summary .*\.xlsx$/.test(f1 || ''), f1);
   check('Detailed CSV download', /^Day End detailed .*\.csv$/.test(f2 || ''), f2);
   await p.evaluate(() => window.hubR165.set({ type: 'daily', per: 'all', tt: 1 }));
@@ -94,6 +96,8 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   await p.evaluate(() => { window.hubR165.set({ type: 'perf', per: '30', pg: 'hour' }); window.hubR165.save('Hours 30'); });
   await p.waitForTimeout(300);
   await p.evaluate(() => window.hubR165.set({ type: 'daily', per: 'all' }));
+  await p.evaluate(() => { const h = document.querySelector('#reportsView [data-rp=home]'); if (h) h.click(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { const g = document.querySelector('#reportsView [data-rp=seg][data-v=saved]'); if (g) g.click(); }); await p.waitForTimeout(200);
   await p.evaluate(() => [...document.querySelectorAll('#reportsView [data-rp=open]')].filter(b => /Hours 30/.test(b.textContent))[0].click());
   const sp = await p.evaluate(() => ({ t: document.querySelector('#reportsView .rp-title b').textContent, h: window.hubR165.last().cols[0] }));
   check('Saved Performance by hour reopens with its option', sp.t === 'Performance' && sp.h === 'Hour', JSON.stringify(sp));

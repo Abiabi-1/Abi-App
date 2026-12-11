@@ -28,7 +28,7 @@ const sleep = (p, t) => p.waitForTimeout(t);
   });
   ck('hold the copy button on touch: stays, turns into clear, vibrates, clears the box', hc.still && hc.clr && hc.vib >= 1 && hc.val === '', hc);
   // hour list look on a phone select with many short options
-  const hr = await F(() => { const s = document.createElement('select'); s.id = 'tHr'; for (let i = 9; i < 21; i++) { const o = document.createElement('option'); o.value = i; o.textContent = (i > 12 ? i - 12 : i) + (i >= 12 ? 'pm' : 'am'); s.appendChild(o); } s.style.cssText = 'position:fixed;top:300px;left:20px;width:120px;height:40px;z-index:99999'; document.body.appendChild(s); return true; });
+  const hr = await F(() => { const s = document.createElement('select'); s.id = 'tHr'; for (let i = 9; i < 21; i++) { const o = document.createElement('option'); o.value = i; o.textContent = (i > 12 ? i - 12 : i) + (i >= 12 ? 'pm' : 'am'); s.appendChild(o); } var bk = document.createElement('div'); bk.style.cssText = 'position:fixed;top:290px;left:10px;width:200px;height:60px;z-index:99998;background:#000'; document.body.appendChild(bk); s.style.cssText = 'position:fixed;top:300px;left:20px;width:120px;height:40px;z-index:99999'; document.body.appendChild(s); return true; });
   await p.mouse.click(60, 320); await sleep(p, 600);
   const hl = await F(() => { const e = document.querySelector('.r92-pop'); return e ? { cls: e.className, cols: getComputedStyle(e.querySelector('.r92-lst')).gridTemplateColumns.split(' ').length } : null; });
   ck('hour select opens the Day End style list (4 across, class r92-hours)', hl && /r92-hours/.test(hl.cls) && hl.cols === 4, hl);

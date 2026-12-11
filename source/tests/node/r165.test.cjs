@@ -46,6 +46,8 @@ const days = { v: 6, days: { [today]: { shiftStart: '10:00', shiftEnd: '14:00', 
   check('Saved report stored with type and relative period', sv.length === 1 && sv[0].name === 'Wins last 30' && sv[0].type === 'sales' && sv[0].per === '30', JSON.stringify(sv));
   await p.reload(); await p.waitForTimeout(7000);
   await p.evaluate(() => window.hubShow('reports')); await p.waitForTimeout(1200);
+  await p.evaluate(() => { const h = document.querySelector('#reportsView [data-rp=home]'); if (h) h.click(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const g = document.querySelector('#reportsView [data-rp=seg][data-v=saved]'); if (g) g.click(); }); await p.waitForTimeout(300);
   const pill = await p.evaluate(() => { const b = [...document.querySelectorAll('#reportsView [data-rp=open]')][0]; if (!b) return null; b.click(); return true; });
   await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ title: document.querySelector('#reportsView .rp-title b').textContent, per: document.querySelector('#reportsView .rp-per .on').textContent }));
