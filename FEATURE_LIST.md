@@ -1013,3 +1013,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R213 - shared pool shares every link, new items shared by themselves
 - See FEATURES_V209_WORK_SECTIONS.md Part 8.
+
+## R214 - copied text pastes in the default font
+- See FEATURES_V209_WORK_SECTIONS.md Part 9.

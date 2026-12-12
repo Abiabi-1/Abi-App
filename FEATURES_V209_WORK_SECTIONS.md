@@ -75,3 +75,9 @@ Tested (touch emulation, `source/tests/node/r209pick.test.cjs`): shift start / e
 - Left out on purpose (privacy rules): names with an e-mail sign, 7+ digit runs, or under 2 characters (e.g. "a", "1", one "[SIGNUP] ...@..." name) are never shared.
 - Test `r213.test.cjs` (two links per name, stage kept, B sees both, old rows, new deal reaches pool by itself); r154, r157, r188, r212 still pass.
 - Not done / not tested: real cloud; an account on the old build rewrites rows without the extra links until it updates, then the next sync restores them; existing pool rows get their extra links only when each account syncs once.
+
+## Part 9 - R214: copied text pastes in the default font
+- Cause: when text was copied by selecting it on the page (mouse / long-press, Ctrl+C), the browser put the app's styled HTML on the clipboard, so pasting elsewhere brought the app's odd font, size and colours. The Copy buttons already used plain text.
+- Fix: `hub/script-112-r214-plaincopy.js`, loaded in the hub, Day End and Won Deals pages: a `copy` listener puts only the selected text (`text/plain`) on the clipboard. Typing boxes (input / textarea) are untouched; Copy buttons unchanged.
+- Test `r214.test.cjs` (hub + Day End: only plain text, no HTML; Won Deals: script installed, frame hidden in the test). r123, r194 still pass.
+- Not tested: pasting into a real WhatsApp / HubSpot / Notes on a real iPhone. If a paste still looks odd, tell me where you paste it.

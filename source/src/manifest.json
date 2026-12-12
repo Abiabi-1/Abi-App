@@ -302,6 +302,7 @@
         "plain",
         "plain",
         "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -480,6 +481,10 @@
         {
           "path": "fDay/script-32-r191-day.js",
           "mode": "plain"
+        },
+        {
+          "path": "hub/script-112-r214-plaincopy.js",
+          "mode": "plain"
         }
       ]
     },
@@ -487,6 +492,7 @@
       "name": "fDeals",
       "skeleton": "fDeals/index.template.html",
       "gap_modes": [
+        "plain",
         "plain",
         "plain",
         "plain",
@@ -623,6 +629,10 @@
         },
         {
           "path": "fDeals/script-22-r209.js",
+          "mode": "plain"
+        },
+        {
+          "path": "hub/script-112-r214-plaincopy.js",
           "mode": "plain"
         }
       ]
