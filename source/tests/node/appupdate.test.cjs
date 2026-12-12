@@ -12,7 +12,10 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
   const f = path.join(dir, 'index.html'); let h = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, h.replace(/name="app-build" content="[a-f0-9]+"/, 'name="app-build" content="aaaaaaaaaaaa"'));
   await p.waitForTimeout(125000); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(2500);
   check('a newer version online: the update bar appears', !!(await p.$('#appUpdBar')));
-  await p.evaluate(() => document.querySelector('#appUpdBar button').click()); await p.waitForTimeout(4000);
+  await p.evaluate(() => document.querySelector('#appUpdBar button').click());
+  const st = await p.evaluate(() => { const b = document.querySelector('#appUpdBar .upd-btn'); return b ? { t: b.textContent, d: b.disabled, c: b.className, bg: getComputedStyle(b).backgroundColor, bd: getComputedStyle(b).borderTopWidth } : null; });   // R224
+  check('the button answers the tap at once (Updating…, disabled, no border)', !!st && /Updating/.test(st.t) && st.d && /upd-busy/.test(st.c) && st.bd === '0px' && st.bg !== 'rgba(0, 0, 0, 0)', JSON.stringify(st));
+  await p.waitForTimeout(4000);
   check('Update now reloads onto the new version', await p.evaluate(() => document.querySelector('meta[name=app-build]').content) === 'aaaaaaaaaaaa');
   await b.close(); console.log('FAILS ' + fails); process.exit(fails ? 1 : 0);
 })();

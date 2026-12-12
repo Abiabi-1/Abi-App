@@ -1037,3 +1037,6 @@ Stage + time merged into deal name and notes on pasted support lines are split b
 
 ## R223 – one name list + all-days backups
 Browser list removed (only the app list, black + glow, shared names included); Quick Add permanently Compact; every backup is an All days report. See FEATURES_V223_NAME_LIST_AND_BACKUPS.md.
+
+## R224 – Update now button
+Add-button look, instant Updating... / Updated feedback. See FEATURES_V224_UPDATE_BUTTON.md.
