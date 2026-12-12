@@ -1712,6 +1712,65 @@ function parseTaskLine(s) {
   const pz = inferPricing(e); if (pz) e.pricing = pz;
   return e;
 }
+// ---- R222: a Calls / WhatsApp / Tickets line "Deal – notes | Stage: X | Already in Closed Won All  [3:41:51 PM]" kept as ONE plain line (pasted report) -> Deal name + notes + stage (+ HubSpot link of the known deal) + exact time ----
+function atFromText(day, time) {
+  const m = /(\d{1,2}):(\d\d)(?::(\d\d))?\s?(AM|PM)?/i.exec(time || ''), d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(day || '');
+  if (!m || !d) return 0;
+  let h = +m[1]; const ap = (m[4] || '').toUpperCase();
+  if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+  return new Date(+d[1], +d[2] - 1, +d[3], h, +m[2], +(m[3] || 0)).getTime() || 0;
+}
+function parseSupportLine(sk, s, ix) {
+  s = String(s == null ? '' : s);
+  const tm = /\s*\[(\d{1,2}:\d\d(?::\d\d)?\s?(?:AM|PM)?)\]\s*$/i.exec(s), time = tm ? tm[1] : '', body = tm ? s.slice(0, tm.index) : s;
+  const i = body.indexOf(' | ');
+  if (i < 1 || !/^Stage: /.test(body.slice(i + 3))) return null;
+  const head = body.slice(0, i).trim(), tags = {}; let aw = false, link = '';
+  body.slice(i + 3).split(' | ').forEach(p => { const m = p.match(/^(Stage|Plan|Price|Registers|Link): (.*)$/); if (m) tags[m[1]] = m[2]; else if (/^Already in Closed Won All$/i.test(p.trim())) aw = true; });
+  if (/^https?:\/\//i.test(tags.Link || '')) link = tags.Link.trim();
+  let deal = '', notes = '';
+  const j = head.indexOf(' – ');
+  if (j > 0) { deal = head.slice(0, j).trim(); notes = head.slice(j + 3).trim(); }
+  else if (/^\[[^\]]*\]/.test(head)) deal = head; else notes = head;
+  if (!link && deal && ix) { try { const hit = oldFind(ix, deal); if (hit && (hit.links || [])[0]) link = hit.links[0]; } catch (x) {} }
+  const e = { deal: deal, number: link, notes: notes, text: notes, f: { a: '', b: notes } };
+  if (sk === 'calls') e.reason = notes;
+  e.stage = normStage(tags.Stage);
+  if (e.stage === WON && aw) e.aw = 1;
+  else if (e.stage === WON) {
+    e.plan = ''; e.price = tags.Price || '';
+    if (tags.Plan) { const m = tags.Plan.match(/^(.*?)(?: \((Monthly|Biannual|Annual)\))?$/); e.plan = normPlan(m[1]); if (m[2]) e.billing = m[2]; }
+    if (tags.Price) { const sp = splitPriceText(tags.Price); e.price = sp.price; if (sp.mvr) e.mvr = sp.mvr; }
+    if (tags.Registers) { const n = (tags.Registers.match(/\d+/) || [''])[0]; if (n) e.regs = n; }
+  }
+  return { e: e, time: time };
+}
+function repairSupportLines(daysObj, ix) {
+  let n = 0;
+  Object.keys(daysObj || {}).forEach(day => {
+    const hs = (daysObj[day] && daysObj[day].hours) || {};
+    Object.keys(hs).forEach(hk => ['calls', 'whatsapp', 'tickets'].forEach(sk => {
+      const arr = hs[hk] && hs[hk][sk]; if (!Array.isArray(arr)) return;
+      arr.forEach((e, i) => {
+        if (typeof e !== 'string') return;
+        const r = parseSupportLine(sk, e, ix); if (!r) return;
+        if (r.time && !atGet(hs[hk], sk, i, null)) { const ms = atFromText(day, r.time); if (ms) r.e.at = ms; }
+        arr[i] = r.e; n++;
+      });
+    }));
+  });
+  return n;
+}
+let r222Tries = 0;
+function r222Run() {
+  try {
+    const ix = oldIndex();
+    if (!ix.L.length && r222Tries++ < 6) { setTimeout(r222Run, 4000); return; }
+    const n = repairSupportLines(days, ix);
+    if (n) { saveState(); try { renderBlocks(); } catch (x) {} toast(n + ' merged call / WhatsApp / ticket lines split into deal, notes and stage'); }
+  } catch (x) {}
+}
+setTimeout(r222Run, 5000);
 function dayFromText(s) {
   const m = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
   if (!m) return '';
@@ -1865,6 +1924,7 @@ function importReportText(text) {
       let d = day;
       if (!d) { d = selDay; if (!noDayCounted) { noDay++; noDayCounted = true; } }
       let en = sk === 'tasks' ? parseTaskLine(t) : t;
+      if (sk !== 'tasks' && sk !== 'other') { if (!ix) ix = oldIndex(); let r = null; try { r = parseSupportLine(sk, t, ix); } catch (x) {} if (r) { en = r.e; if (r.time) { const ms = atFromText(d, r.time); if (ms) en.at = ms; } } }   // R222
       if (!/ \| (Stage|Plan|Price|Registers): /.test(t)) { if (!ix) ix = oldIndex(); let o = null; try { o = oldFmt(sk, t, ix); } catch (x) {} if (o != null) en = o; }
       items.push({ day: d, hk, sk, entry: en });
     }

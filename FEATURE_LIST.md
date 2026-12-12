@@ -1031,3 +1031,6 @@ See FEATURES_V217_POOL_AUTOJOIN.md. Test r217. Owner must re-run schema_pool.sql
 ## R219 Shared pool autofill for new accounts (Compact + Recent off now keeps the list; Matches row includes shared names). Test r219.
 
 ## R220/R221 Account switch never uploads the other account data; Quick Add settings + deal list permanent for all accounts. Tests r220, r219.
+
+## R222 – merged Calls / WhatsApp / Tickets lines
+Stage + time merged into deal name and notes on pasted support lines are split back (stored data + paste import). See FEATURES_V222_MERGED_SUPPORT_LINES.md.
