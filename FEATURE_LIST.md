@@ -1016,3 +1016,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R214 - copied text pastes in the default font
 - See FEATURES_V209_WORK_SECTIONS.md Part 9.
+
+## R215 - Day End desktop: Needs you, hour chart, layout
+- See FEATURES_V215_DAY_END_DESKTOP.md.

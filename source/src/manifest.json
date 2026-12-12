@@ -303,6 +303,8 @@
         "plain",
         "plain",
         "plain",
+        "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -484,6 +486,14 @@
         },
         {
           "path": "hub/script-112-r214-plaincopy.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-21-r215-desktop.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-33-r215-desktop.js",
           "mode": "plain"
         }
       ]
