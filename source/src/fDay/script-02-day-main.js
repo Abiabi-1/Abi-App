@@ -1907,12 +1907,16 @@ function importReportText(text) {
   const items = [], shifts = {};
   let day = '', hk = '', sk = '', noDay = 0, sawHeader = false, noDayCounted = false, ix = null;
   const lines = String(text).replace(/\r/g, '').split('\n');
+  // R229: parts copied from a chat app: a part before the first date header belongs to that first date; the totals footer of one part no longer stops the next part
+  let firstDay = '', inFooter = false;
+  for (let i = 0; i < lines.length && !firstDay; i++) { const m0 = lines[i].match(/^Day End Report\s+—\s+(.*)$/) || lines[i].match(/^▸\s+(.*)$/); if (m0) firstDay = dayFromText(m0[1]) || ''; }
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (/^─{5,}/.test(line)) break;
+    if (/^─{5,}/.test(line)) { inFooter = true; hk = ''; sk = ''; continue; }
     let m;
-    if ((m = line.match(/^Day End Report\s+—\s+(.*)$/))) { sawHeader = true; day = dayFromText(m[1]); hk = ''; sk = ''; continue; }
-    if ((m = line.match(/^▸\s+(.*)$/))) { sawHeader = true; day = dayFromText(m[1]); hk = ''; sk = ''; continue; }
+    if ((m = line.match(/^Day End Report\s+—\s+(.*)$/))) { sawHeader = true; inFooter = false; day = dayFromText(m[1]); hk = ''; sk = ''; continue; }
+    if ((m = line.match(/^▸\s+(.*)$/))) { sawHeader = true; inFooter = false; day = dayFromText(m[1]); hk = ''; sk = ''; continue; }
+    if (inFooter) continue;
     if ((m = line.match(/^Shift:\s+(\S+)\s+[–-]\s+(\S+)/))) {
       const a = normHour(m[1]), b = normHour(m[2]);
       if (a && b) shifts[day || selDay] = { a, b };
@@ -1924,7 +1928,7 @@ function importReportText(text) {
     if ((m = line.match(/^\s*•\s?(.*)$/)) && hk && sk) {
       const t = m[1].trim();
       if (!t || t === '—') continue;
-      let d = day;
+      let d = day || firstDay;
       if (!d) { d = selDay; if (!noDayCounted) { noDay++; noDayCounted = true; } }
       let en = sk === 'tasks' ? parseTaskLine(t) : t;
       if (sk !== 'tasks' && sk !== 'other') { if (!ix) ix = oldIndex(); let r = null; try { r = parseSupportLine(sk, t, ix); } catch (x) {} if (r) { en = r.e; if (r.time) { const ms = atFromText(d, r.time); if (ms) en.at = ms; } } }   // R222

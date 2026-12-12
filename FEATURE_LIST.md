@@ -1052,3 +1052,6 @@ HR setting `fixed` {on, s, e} (default off). When on, overtime = every second wo
 
 ## R228 – Time clock pop-up
 Punch times in the Time clock pop-up are editable (pencil); the ring is a mini moon (`hubMoonDraw`). Test `r228`. See FEATURES_V228_TIME_CLOCK_POPUP.md.
+
+## R229 – chat-app paste
+Totals footer of one pasted part no longer stops the import; hours before the first date header take that date. Test `r229`. See FEATURES_V229_CHAT_PASTE.md.
