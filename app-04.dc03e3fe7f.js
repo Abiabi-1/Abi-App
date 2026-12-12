@@ -5925,6 +5925,7 @@ function installScrollNav(win, doc, getScroller) {
       x.restore();
     });
   }
+  window.hubMoonDraw = moonDraw;   // R227b: the Time clock pop-up draws the same moon
   function moonPhaseName(f) { return f < 0.04 ? 'New moon' : f < 0.46 ? 'Crescent' : f < 0.54 ? 'Half moon' : f < 0.96 ? 'Gibbous' : 'Full moon'; }
 
   var KP = 'hub_moon_pos', KH = 'hub_moon_hide';
@@ -7151,7 +7152,7 @@ function installScrollNav(win, doc, getScroller) {
     h = h.replace(/<button class="hr-b([^"]*)" data-a="(in|bs|be|out)"/g, '<button class="hr-b$1" title="Tap to clock now · long-press or right-click to pick the time" data-a="$2"');
     var today0 = calc(today());
     h += '<div class="hr-grid"><div><small>Clock in</small><b>' + (today0.first ? Time.t(today0.first) : '—') + '</b></div><div><small>Clock out</small><b>' + (today0.last ? Time.t(today0.last) : '—') + '</b></div><div><small>Worked</small><b>' + Time.dur(today0.worked) + '</b></div><div><small>Breaks</small><b>' + Time.dur(today0.brk) + '</b></div><div><small>Overtime</small><b>' + (otMs(today(), today0) ? Time.dur(otMs(today(), today0)) : '—') + '</b></div><div><small>Shift</small><b>' + esc(setFor(today()).s + '–' + setFor(today()).e) + '</b></div></div>';
-    h += '<div class="tp-hint">Today’s punches</div><div class="hr-pl">' + (today0.punches.length ? today0.punches.map(function (p) { return '<div><span>' + ({ in: 'Clock in', bs: 'Break start' + (p.bt ? ' · ' + p.bt : ''), be: 'Break end', out: 'Clock out' })[p.k] + '</span><b>' + Time.t(p.at) + '</b><button type="button" class="hr-pdq" data-pdq data-k="' + today() + '" data-id="' + p.id + '" title="Double-click to delete" aria-label="Delete this entry (double-click)">✕</button></div>'; }).join('') : '<div class="tp-none">No punches yet today</div>') + '</div>';
+    h += '<div class="tp-hint">Today’s punches</div><div class="hr-pl">' + (today0.punches.length ? today0.punches.map(function (p) { return '<div><span>' + ({ in: 'Clock in', bs: 'Break start' + (p.bt ? ' · ' + p.bt : ''), be: 'Break end', out: 'Clock out' })[p.k] + '</span><button type="button" class="r227-pe" data-pe data-k="' + today() + '" data-id="' + p.id + '" title="Tap to change this time" aria-label="Change this time">' + Time.t(p.at) + ' <i aria-hidden="true">✎</i></button><button type="button" class="hr-pdq" data-pdq data-k="' + today() + '" data-id="' + p.id + '" title="Double-click to delete" aria-label="Delete this entry (double-click)">✕</button></div>'; }).join('') : '<div class="tp-none">No punches yet today</div>') + '</div>';
     h += '<div class="tp-ft"><button class="hr-b" data-a="open">Open HR &amp; timesheets</button><button class="hr-b" data-a="cx">Close</button></div>';
     sh.innerHTML = h; tick(true);
     sh.ondblclick = function (e) { var q = e.target.closest('[data-pdq]'); if (q) { e.preventDefault(); delPunchQuick(q.getAttribute('data-k'), q.getAttribute('data-id')); } };
@@ -7163,11 +7164,22 @@ function installScrollNav(win, doc, getScroller) {
     sh.onclick = function (e) {
       if (lpd) { lpd = false; e.preventDefault(); return; }
       if (e.target.closest('[data-pdq]')) { toast('Double-click the ✕ to delete this entry'); return; }
+      var pe = e.target.closest('[data-pe]'); if (pe) { e.preventDefault(); editPunch(pe.getAttribute('data-k'), pe.getAttribute('data-id')); return; }
       var pk = e.target.closest('[data-pick]'); if (pk) { e.preventDefault(); pickTime(pk.getAttribute('data-pick'), { bt: pk.getAttribute('data-bt') || undefined }); return; }
       var b = e.target.closest('[data-a]'); if (!b) return; e.preventDefault(); var a = b.getAttribute('data-a');
       if (a === 'cx') closeClock(); else if (a === 'open') { closeClock(); openHR('dash'); } else if (a === 'fix') fixMissed(b.getAttribute('data-k'));
       else if (a === 'bs') act('bs', { bt: b.getAttribute('data-bt') }); else act(a);
     };
+  }
+  // R227b: change the time of one of today's punches from the Time clock pop-up (same rules as the HR day page: order check, locked weeks, audit log)
+  function editPunch(k, id) {
+    var a = S.punches[k] || [], p = null; a.forEach(function (x) { if (x.id === id) p = x; }); if (!p) return;
+    var lb = { in: 'Clock in', bs: 'Break start', be: 'Break end', out: 'Clock out' }[p.k] || 'Time', d0 = new Date(p.at);
+    form('Change time · ' + lb, [{ k: 'time', label: 'Time', type: 'time', value: pad(d0.getHours()) + ':' + pad(d0.getMinutes()) }, { k: 'why', label: 'Reason (optional)', ph: 'e.g. forgot to clock in' }], function (v) {
+      if (!v.time) return toast('Pick a valid time'); var q = v.time.split(':'), d = dateOf(keyOf(p.at)); d.setHours(+q[0], +q[1], 0, 0); var ms = d.getTime();
+      if (isNaN(ms)) return toast('Pick a valid time'); if (ms > Date.now() + 60000) return toast('That time is still in the future');
+      adjust(k, id, ms, v.why || 'Changed in the Time clock');
+    });
   }
   function fmtDay(k) { return dateOf(k).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
   function fixMissed(k) {

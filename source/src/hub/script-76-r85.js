@@ -79,9 +79,11 @@
   function hrRing() {
     var big = D.querySelector('.hr-sh .hr-big'); if (!big || !window.hubHR) return;
     var S = window.hubHR.state(), dayH = (S && S.set && +S.set.dayH) || 8, c = window.hubHR.calc(window.hubHR.today()), hrs = (c.worked || 0) / 36e5;
-    var html = ring(hrs / dayH, hrs.toFixed(1) + 'h', 'of ' + dayH + 'h today'), box = big.parentNode.querySelector('.r85-hring');
+    var html = '<div class="r227-moon" role="img" aria-label="' + hrs.toFixed(1) + ' hours of ' + dayH + ' hours today"><canvas></canvas><div class="r227-t"><b>' + hrs.toFixed(1) + 'h</b><small>of ' + dayH + 'h today</small></div></div>', box = big.parentNode.querySelector('.r85-hring');
     if (!box) { box = D.createElement('div'); box.className = 'r85-hring'; big.parentNode.insertBefore(box, big.nextSibling); }
-    if (box.__h !== html) { box.innerHTML = html; box.__h = html; }
+    if (box.__h !== html) { box.innerHTML = html; box.__h = html; }   // R227b: a mini moon (same artwork and phase look as the Day End moon) replaces the ring; phase = hours worked / day hours
+    var cv = box.querySelector('canvas'), ph = Math.max(0, Math.min(1, hrs / dayH)), key = ph.toFixed(3);
+    if (cv && window.hubMoonDraw && cv.__ph !== key) { cv.__ph = key; try { window.hubMoonDraw(cv, ph, hrs > dayH, true); } catch (e) {} }
   }
   setInterval(hrRing, 30000);
 

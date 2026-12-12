@@ -1049,3 +1049,6 @@ All `.r92-pop` pop-downs pure black; deal-name list = Deal stage selector design
 
 ## R227 – fixed shift overtime
 HR setting `fixed` {on, s, e} (default off). When on, overtime = every second worked after the fixed end (breaks after it taken off) in HR, Day End exports (hour headers `· Overtime`), Reports Day End summary column and the moon countdown. Test `r227`. See FEATURES_V227_FIXED_SHIFT_OVERTIME.md.
+
+## R228 – Time clock pop-up
+Punch times in the Time clock pop-up are editable (pencil); the ring is a mini moon (`hubMoonDraw`). Test `r228`. See FEATURES_V228_TIME_CLOCK_POPUP.md.

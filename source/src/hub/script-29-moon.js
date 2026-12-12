@@ -55,6 +55,7 @@
       x.restore();
     });
   }
+  window.hubMoonDraw = moonDraw;   // R227b: the Time clock pop-up draws the same moon
   function moonPhaseName(f) { return f < 0.04 ? 'New moon' : f < 0.46 ? 'Crescent' : f < 0.54 ? 'Half moon' : f < 0.96 ? 'Gibbous' : 'Full moon'; }
 
   var KP = 'hub_moon_pos', KH = 'hub_moon_hide';
