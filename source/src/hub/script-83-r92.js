@@ -8,7 +8,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function small(doc) { var w = doc.defaultView; return w.innerWidth <= 820 || (w.matchMedia && w.matchMedia('(pointer: coarse)').matches); }
+  function small(doc) { var w = doc.defaultView; if (w.innerWidth <= 820) return true; var q = w.__r92mq; if (q === undefined) { try { q = w.__r92mq = w.matchMedia ? w.matchMedia('(pointer: coarse)') : null; } catch (e) { q = w.__r92mq = null; } } return !!(q && q.matches); }
   function fire(doc, el) { var w = doc.defaultView; try { el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); } catch (e) {} }
 
   // ---------------------------------------------------------------- pop-up shell
@@ -165,7 +165,7 @@
     doc.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT') { dlConv(t); if (t.getAttribute('data-dl')) dlShow(t); } }, true);
     doc.addEventListener('focusout', function () { setTimeout(dlClose, 150); }, true);
     doc.addEventListener('scroll', dlClose, true);
-    function np() { try { doc.documentElement.classList.toggle('r92-np', small(doc)); } catch (x) {} } np(); w.addEventListener('resize', np);
+    var npw = -1; function np() { try { if (npw === w.innerWidth) return; npw = w.innerWidth; doc.documentElement.classList.toggle('r92-np', small(doc)); } catch (x) {} } np(); w.addEventListener('resize', np);
     try { var P0 = w.HTMLInputElement.prototype, of = P0.focus; if (of && !P0.__r198f) { P0.__r198f = 1; P0.focus = function () { if (PK[this.type] && this.ownerDocument.documentElement.classList.contains('r92-np')) return; return of.apply(this, arguments); }; } } catch (e) {}
     try { var P = w.HTMLInputElement.prototype, orig = P.showPicker; if (orig && !P.__r92) { P.__r92 = 1; P.showPicker = function () { if (PK[this.type] && usable(this)) { openFor(doc, this); return; } return orig.apply(this, arguments); }; } } catch (e) {}
     // save flash: a short glow on the card you last touched when a "saved" style notice appears
