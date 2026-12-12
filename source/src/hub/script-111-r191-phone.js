@@ -4,7 +4,8 @@
   'use strict';
   if (window.hubR191) return;
   var D = document, H = D.documentElement, KEY = 'hub_r191_on';
-  function mq() { try { return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+  function __phoneDev() { try { var f = localStorage.getItem('hub_phone_force'); if (f === '1') return true; if (f === '0') return false; } catch (e) {} try { return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || ''); } catch (e) { return false; } } // R211: the phone shell is for phones only; a narrow desktop window keeps the desktop layout
+  function mq() { try { return matchMedia('(max-width:820px)').matches && __phoneDev(); } catch (e) { return false; } }
   try { var qs = /[?&]r191=([01])/.exec(location.search); if (qs) localStorage.setItem(KEY, qs[1]); } catch (e) {}
   function wanted() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function on() { return mq() && wanted(); }

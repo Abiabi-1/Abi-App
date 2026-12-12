@@ -1004,3 +1004,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R210 - Reports in reference-app style, Day End attendance in HR Calendar, phone suggestion list
 - See FEATURES_V209_WORK_SECTIONS.md Part 4.
+
+## R211 - phone layout only on phones
+- See FEATURES_V209_WORK_SECTIONS.md Part 6.

@@ -1,10 +1,11 @@
 // ===== Round 128 (stage C): phone app – simple layouts, swipe between sections, card pagers, deals pages, settings list, notices as dots, share target =====
 (function () {
   'use strict';
+  function __devPh() { try { var f = localStorage.getItem('hub_phone_force'); if (f === '1') return true; if (f === '0') return false; return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || ''); } catch (e) { return false; } }
   function main() {
   if (window.__r128ph) return; window.__r128ph = 1;
   var D = document, H = D.documentElement;
-  var phone = function () { try { return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } };
+  var phone = function () { try { if (!(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') || localStorage.getItem('hub_phone_force') === '1') || localStorage.getItem('hub_phone_force') === '0') return false; return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } };
   var $ = function (i) { return D.getElementById(i); };
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
@@ -121,7 +122,7 @@
   }
   // nothing of this runs on a computer-sized window (its observers and timers would only add work); it starts if the window becomes phone-sized
   var pm = null; try { pm = matchMedia('(max-width:820px)'); } catch (e) {}
-  if (pm && pm.matches) main(); else window.addEventListener('resize', function once() { if (pm && pm.matches) { window.removeEventListener('resize', once); main(); } });
+  if (pm && pm.matches && __devPh()) main(); else window.addEventListener('resize', function once() { if (pm && pm.matches && __devPh()) { window.removeEventListener('resize', once); main(); } });
 })();
 
 ;
@@ -843,7 +844,8 @@
   'use strict';
   if (window.hubR191) return;
   var D = document, H = D.documentElement, KEY = 'hub_r191_on';
-  function mq() { try { return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+  function __phoneDev() { try { var f = localStorage.getItem('hub_phone_force'); if (f === '1') return true; if (f === '0') return false; } catch (e) {} try { return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || ''); } catch (e) { return false; } } // R211: the phone shell is for phones only; a narrow desktop window keeps the desktop layout
+  function mq() { try { return matchMedia('(max-width:820px)').matches && __phoneDev(); } catch (e) { return false; } }
   try { var qs = /[?&]r191=([01])/.exec(location.search); if (qs) localStorage.setItem(KEY, qs[1]); } catch (e) {}
   function wanted() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function on() { return mq() && wanted(); }

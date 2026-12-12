@@ -4,7 +4,7 @@
   if (window.__r128day) return; window.__r128day = 1;
   var D = document, P = null; try { P = window.parent !== window ? window.parent : null; } catch (e) {}
   var $ = function (id) { return D.getElementById(id); };
-  var phone = function () { try { return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } };
+  var phone = function () { try { var f = localStorage.getItem('hub_phone_force'); if (f === '0' || (f !== '1' && !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '')))) return false; return matchMedia('(max-width:820px)').matches; } catch (e) { return false; } };
   function el(tag, cls, html) { var n = D.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function deals() { try { return (P && P.hubDeals && P.hubDeals.deals().list) || []; } catch (e) { return []; } }
