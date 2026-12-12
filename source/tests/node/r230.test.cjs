@@ -25,7 +25,7 @@ async function run(arg) {
   check('Friday (day off) still all overtime', !A.r[FRI].work && A.r[FRI].ot === 7.5, JSON.stringify(A.r[FRI]));
   check('Sunday normal, no overtime', A.r[SUN].ot === 0, JSON.stringify(A.r[SUN]));
   const B = await run({ entries: ['2026-12-05'], punch: ['2026-12-05'] });
-  check('only one Saturday with entries: not enough evidence, stays a day off (all overtime)', B.r['2026-12-05'].ot === 7.5, JSON.stringify(B.r['2026-12-05']));
+  check('Saturday is a work day by default (Sat-Thu), no overtime for 7.5 h', B.r['2026-12-05'].ot === 0, JSON.stringify(B.r['2026-12-05']));
   const C = await run({ entries: SAT, punch: ['2026-12-05'], set: { week: [0, 1, 2, 3, 4], weekSet: true } });
   check('work week saved in HR Settings without Saturday: respected (all overtime)', C.r['2026-12-05'].ot === 7.5, JSON.stringify(C.r['2026-12-05']));
   check('no page errors', !A.errs.length && !B.errs.length && !C.errs.length, A.errs.concat(B.errs, C.errs).join('|'));

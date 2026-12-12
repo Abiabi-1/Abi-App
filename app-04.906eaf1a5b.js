@@ -6973,7 +6973,7 @@ function installScrollNav(win, doc, getScroller) {
   function toast(m) { try { window.hubLib.toast(m); } catch (e) {} }
 
   // ---------- state ----------
-  var DEF = { sec: true, shiftStart: '09:00', shiftEnd: '17:00', grace: 10, round: 0, punchRound: 0, autoBreakMin: 0, autoBreakAfterH: 5, autoOutH: 0, accrue: false, pensionEmp: 0, pensionEr: 0, taxPct: 0, geo: false, otApproval: false, dayH: 8, weekH: 48, mealAfterH: 5, mealMin: 30, otNormal: 1.25, otRest: 1.5, week: [0, 1, 2, 3, 4], rate: 0, rateType: 'hour', cur: 'MVR', name: '', joined: '', remind: true,
+  var DEF = { sec: true, shiftStart: '09:00', shiftEnd: '17:00', grace: 10, round: 0, punchRound: 0, autoBreakMin: 0, autoBreakAfterH: 5, autoOutH: 0, accrue: false, pensionEmp: 0, pensionEr: 0, taxPct: 0, geo: false, otApproval: false, dayH: 8, weekH: 48, mealAfterH: 5, mealMin: 30, otNormal: 1.25, otRest: 1.5, week: [0, 1, 2, 3, 4, 6], rate: 0, rateType: 'hour', cur: 'MVR', name: '', joined: '', remind: true,
     leaveTypes: [{ id: 'annual', name: 'Annual leave', days: 30 }, { id: 'sick', name: 'Sick leave', days: 30 }, { id: 'other', name: 'Other / unpaid', days: 0 }] };
   var S;
   function load() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.set = Object.assign({}, DEF, o.set || {}); o.punches = o.punches || {}; o.audit = o.audit || []; o.col = o.col || {}; o.ts = o.ts || {}; o.notes = o.notes || {}; return o; }
@@ -6996,7 +6996,7 @@ function installScrollNav(win, doc, getScroller) {
 
   // ---------- punches and calculation ----------
   function today() { return keyOf(new Date()); }
-  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; var wd0 = dateOf(k).getDay(); return (S.set.week.indexOf(wd0) >= 0 || (!S.set.weekSet && usualDays()[wd0])) && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
+  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; var wd0 = dateOf(k).getDay(); return (S.set.week.indexOf(wd0) >= 0 || (!S.set.weekSet && (wd0 === 6 || usualDays()[wd0]))) && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
   // R230: a weekday on which the Day End shows entries on 3+ different dates in the last 10 weeks is a normal work day for this person, unless the work week was saved in HR Settings. Before, such a day (e.g. every Saturday of an account whose week was still Sun–Thu) counted as a day off and ALL its hours were overtime.
   var UD = { at: 0, v: {} };
   function usualDays() {
@@ -7817,7 +7817,7 @@ function installScrollNav(win, doc, getScroller) {
   function saveSettings() {
     var f = ov.querySelector('#hrSetF'); if (!f) return; var g = function (n) { return f.elements[n]; }, s = S.set, num = function (n, d) { var v = parseFloat(g(n).value); return isNaN(v) ? d : v; };
     s.name = g('name').value.trim(); s.joined = g('joined').value; s.shiftStart = g('shiftStart').value || s.shiftStart; s.shiftEnd = g('shiftEnd').value || s.shiftEnd; s.grace = num('grace', s.grace); s.round = num('round', 0); s.punchRound = num('punchRound', 0); s.autoBreakMin = num('autoBreakMin', 0); s.autoBreakAfterH = num('autoBreakAfterH', 5); s.autoOutH = num('autoOutH', 0); s.pensionEmp = num('pensionEmp', 0); s.pensionEr = num('pensionEr', 0); s.taxPct = num('taxPct', 0); s.dayH = num('dayH', s.dayH); s.weekH = num('weekH', s.weekH); s.mealAfterH = num('mealAfterH', s.mealAfterH); s.mealMin = num('mealMin', s.mealMin); s.otNormal = num('otNormal', s.otNormal); s.otRest = num('otRest', s.otRest); s.rate = num('rate', 0); s.cur = g('cur').value.trim() || 'MVR'; s.rateType = g('rateType').value;
-    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4]; s.weekSet = true; s.sec = g('sec').checked; s.fixed = { on: g('fxOn').checked, s: g('fxS').value || '09:00', e: g('fxE').value || '17:00' }; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
+    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4, 6]; s.weekSet = true; s.sec = g('sec').checked; s.fixed = { on: g('fxOn').checked, s: g('fxS').value || '09:00', e: g('fxE').value || '17:00' }; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
     s.leaveTypes = s.leaveTypes.map(function (t, i) { var n = g('lt' + i + 'n'), d = g('lt' + i + 'd'); var cc = g('lt' + i + 'c'); return n ? { id: t.id, name: n.value.trim() || t.name, days: parseFloat(d.value) || 0, carry: cc ? parseFloat(cc.value) || 0 : (t.carry || 0) } : t; });
     audit('Settings changed', ''); save(); changed(); toast('Settings saved');
   }

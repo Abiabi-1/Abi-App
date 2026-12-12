@@ -17,3 +17,6 @@ A day counted ALL its hours as overtime when HR thought it was not a work day. T
 - Done and tested: `tests/node/r230.test.cjs` (FAILS 0): Saturday with entries on 4 dates not overtime, Friday still all overtime, one Saturday only stays off, saved week respected, copy clocks out and report holds the time, no double punches. r227, r184, r210cal, r229 pass; r228 passed on rerun.
 - Not done: a day with a forgotten clock-out in the past (e.g. 15 h worked) is not corrected; edit its punches in HR.
 - Not tested on a real iPhone or against the real cloud. `r86` has a time-dependent failure from before.
+
+## Update: default work week Saturday–Thursday
+Only Friday is off. Default week is now Sat–Sun–Mon–Tue–Wed–Thu (`DEF.week` and the empty-save fallback in `hub/script-39-hr.js`); accounts that never saved their work week treat Saturday as a work day too. A week saved in HR Settings is still respected. Tested: r230 (Saturday default), r227, r184.
