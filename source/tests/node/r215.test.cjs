@@ -15,9 +15,7 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
     saveState(); renderBlocks(); window.__r215.tick();
   }, LK);
   await f.waitForTimeout(500);
-  const needs = await f.evaluate(() => [...document.querySelectorAll('#r215Needs .r215-row')].map(x => x.textContent));
-  check('needs: no link line', needs.some(t => /1 deal has no HubSpot link/.test(t)), JSON.stringify(needs));
-  check('needs: no stage line', needs.some(t => /1 deal has no stage/.test(t)), JSON.stringify(needs));
+  check('Needs you card is gone', !(await f.evaluate(() => !!document.getElementById('r215Needs'))));
   const bars = await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-bar')].map(x => x.title));
   check('chart has bars with counts', bars.length >= 2 && /- 4$/.test(bars[0]) && /- 2$/.test(bars[1]), JSON.stringify(bars.slice(0, 3)));
   await f.evaluate(() => { document.querySelectorAll('#blocks .hour-block.open').forEach(b => b.classList.remove('open')); });

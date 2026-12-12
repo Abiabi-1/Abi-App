@@ -53,7 +53,7 @@
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function drawChart(r) {
-    var el = mk('r215Chart', 'r215-chart', '#r215Needs'); if (!el) return;
+    var el = mk('r215Chart', 'r215-chart', '.shift-card'); if (!el) return;
     var tm = false; try { tm = localStorage.getItem(MODE) === 'tk'; } catch (e) {}
     var src = tm ? r.tper : r.per, mx = 1; r.hs.forEach(function (hk) { if ((src[hk] || 0) > mx) mx = src[hk]; });
     var cur = new Date().getHours(), tot = 0, h = '<div class="r215-h">Entries by hour<span class="r215-seg"><button type="button" data-m="all"' + (tm ? '' : ' class="on"') + '>Count</button><button type="button" data-m="tk"' + (tm ? ' class="on"' : '') + '>Tickets</button></span></div><div class="r215-bars">';
@@ -64,7 +64,7 @@
   function todayStr() { var n = new Date(), p = function (x) { return x < 10 ? '0' + x : '' + x; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); }
 
   // ---------- layout ----------
-  var PANELS = [['day', '.day-card', 'Day and date'], ['shift', '.shift-card', 'Shift'], ['needs', '#r215Needs', 'Needs you'], ['chart', '#r215Chart', 'Hour chart'], ['hours', '#blocks', 'Hours'], ['stats', '#statsCard', 'Deal Stage Breakdown'], ['final', '#r215Final', 'Final Report'], ['period', '#periodCard', 'Period report']];
+  var PANELS = [['day', '.day-card', 'Day and date'], ['shift', '.shift-card', 'Shift'], ['chart', '#r215Chart', 'Hour chart'], ['hours', '#blocks', 'Hours'], ['stats', '#statsCard', 'Deal Stage Breakdown'], ['final', '#r215Final', 'Final Report'], ['period', '#periodCard', 'Period report']];
   function lay() { try { var o = JSON.parse(localStorage.getItem(LAY) || 'null'); if (o && Array.isArray(o.order)) return o; } catch (e) {} return null; }
   function saveLay(o) { try { if (o) localStorage.setItem(LAY, JSON.stringify(o)); else localStorage.removeItem(LAY); } catch (e) {} }
   function tagFinal() { var p = document.getElementById('reportPreview'); var c = p && p.closest('.report-card'); if (c && !c.id) c.id = 'r215Final'; }
@@ -109,7 +109,7 @@
     var s = sel() + '|' + JSON.stringify(d.hours || {}).length + '|' + d.shiftStart + d.shiftEnd + '|' + Math.floor(Date.now() / 60000) + '|' + document.querySelectorAll('#blocks .hour-block').length;
     try { var all = window.__r181 && window.__r181.all ? window.__r181.all() : {}; s += '|' + Object.keys(all).map(function (k) { return k + all[k].st; }).join(','); } catch (e) {}
     try { s += '|' + localStorage.getItem(MODE) + '|' + localStorage.getItem(LAY); } catch (e) {}
-    if (s === sig && !force) return; sig = s; var r = scan(); drawNeeds(r); drawChart(r); btn(); applyLay();
+    if (s === sig && !force) return; sig = s; var r = scan(); var nd = document.getElementById('r215Needs'); if (nd && nd.parentNode) nd.parentNode.removeChild(nd); drawChart(r); btn(); applyLay();
     var a2 = document.getElementById('r215Needs'), c2 = document.getElementById('r215Chart'); if (a2) a2.style.display = ''; if (c2) c2.style.display = '';
   }
   document.addEventListener('click', function (e) {
