@@ -28,8 +28,8 @@ async function device(b, sb, tasks) {
   check('nothing opens on an empty box', (await vis()) === '');
   await B.p.keyboard.type('sh', { delay: 80 }); await B.p.waitForTimeout(700);
   check('after two letters the app list shows the shared name with its stage', /Shared Cafe/.test(await vis()) && /Demo Completed/.test(await vis()), await vis());
-  const css = await f.evaluate(() => { const s = document.getElementById('r128Sug'), c = getComputedStyle(s); return { bg: c.backgroundColor, sh: c.boxShadow }; });
-  check('list is pitch black with a glow', css.bg === 'rgb(0, 0, 0)' && /rgba\(225, 42, 57|rgba\(\d/.test(css.sh), JSON.stringify(css));
+  const css = await f.evaluate(() => { const s = document.getElementById('r128Sug'), c = getComputedStyle(s); return { bg: c.backgroundColor, sh: c.boxShadow, br: c.borderRadius }; });
+  check('list = Deal stage selector design in pure black', css.bg === 'rgb(0, 0, 0)' && /0px 0px 28px/.test(css.sh) && css.br === '14px', JSON.stringify(css));
   await B.p.evaluate(() => hubQaCfg.set({ sugg: 'chips', rows: { recent: true } })); await B.p.waitForTimeout(800);
   check('a saved change is ignored (permanent)', (await B.p.evaluate(() => hubQaCfg.get().sugg)) === 'chips');
   check('no page errors', !A.p.__errs.length && !B.p.__errs.length, A.p.__errs.concat(B.p.__errs).join(' | '));

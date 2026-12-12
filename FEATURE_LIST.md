@@ -1040,3 +1040,6 @@ Browser list removed (only the app list, black + glow, shared names included); Q
 
 ## R224 – Update now button
 Add-button look, instant Updating... / Updated feedback. See FEATURES_V224_UPDATE_BUTTON.md.
+
+## R225 – black pop-downs
+All `.r92-pop` pop-downs pure black; deal-name list = Deal stage selector design. See FEATURES_V225_DROPDOWN_BLACK.md.

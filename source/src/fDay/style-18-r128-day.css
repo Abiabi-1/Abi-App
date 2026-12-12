@@ -59,8 +59,8 @@ html body .ns-sky i.on.gone:nth-child(n){animation:none!important;opacity:0!impo
 .ns-sky i{transition:opacity 1.4s ease}
 .ns-sky i.on:nth-child(5n+2){box-shadow:0 0 10px rgba(var(--t2-rgb),1),0 0 20px rgba(var(--t1-rgb),.6)}
 @media (prefers-reduced-motion:reduce) and (pointer:fine){html body .ns-sky i.on:nth-child(n){animation:none!important}}
-/* R223: the name pop-down is pitch black with the glow of the chosen colour (never grey) */
-html body .r128-sug{background:#000!important;border:0!important;border-radius:16px!important;box-shadow:0 0 0 1px rgba(var(--t1-rgb,var(--accent-rgb,225,42,57)),.28),0 0 26px rgba(var(--t1-rgb,var(--accent-rgb,225,42,57)),.38),0 16px 40px rgba(0,0,0,.8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html body .r128-sug button{background:transparent!important;color:var(--text,#fff)!important}
-html body .r128-sug button:hover,html body .r128-sug button:focus-visible{background:rgba(var(--t1-rgb,var(--accent-rgb,225,42,57)),.14)!important;text-shadow:0 0 10px rgba(var(--t1-rgb,var(--accent-rgb,225,42,57)),.7)}
-html body .r128-sug small{color:rgba(var(--t1-rgb,var(--accent-rgb,225,42,57)),.9)!important;opacity:.9}
+/* R225: the deal-name pop-down is the Deal stage selector's design (borderless, glow, same rows and font), only the colour is pure black */
+html body .r128-sug{background:#000!important;border:0!important;border-radius:14px!important;padding:6px!important;color:#f2f2f4!important;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif!important;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;max-height:260px}
+html body .r128-sug button{display:flex!important;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:0!important;padding:10px 14px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#e9e9ee!important;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:left;cursor:pointer;text-shadow:none}
+html body .r128-sug button:hover,html body .r128-sug button:focus-visible{background:radial-gradient(ellipse 80% 120% at 50% 50%,rgba(var(--t1-rgb,225,42,57),.38),rgba(var(--t1-rgb,225,42,57),.06) 80%)!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--t1-rgb,225,42,57),.3)}
+html body .r128-sug small{color:rgba(255,255,255,.45)!important;font-size:.72rem;font-weight:600;white-space:nowrap}

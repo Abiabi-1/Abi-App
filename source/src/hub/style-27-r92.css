@@ -1,7 +1,7 @@
 /* ===== Round 92: our own pickers (black glass, glow) + more glow. Dark only. Shared by the hub and, injected, by both pages. ===== */
 @keyframes r92Flash{0%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}30%{box-shadow:0 0 34px rgba(var(--t1-rgb,225,42,57),.9),inset 0 0 24px rgba(var(--t1-rgb,225,42,57),.25)}100%{box-shadow:0 0 0 rgba(var(--t1-rgb,225,42,57),0)}}
 @keyframes r92Spin{to{transform:rotate(360deg)}}
-.r92-pop{position:fixed;z-index:2147483500;box-sizing:border-box;background:rgba(8,8,10,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;border-radius:14px;color:#f2f2f4;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72);animation:r91Fade .2s ease-out;overflow:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.r92-pop{position:fixed;z-index:2147483500;box-sizing:border-box;background:#000;border:0;border-radius:14px;color:#f2f2f4;font:600 .88rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 28px rgba(var(--t1-rgb,225,42,57),.35),0 16px 44px rgba(0,0,0,.72);animation:r91Fade .2s ease-out;overflow:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .r92-bd{position:fixed;inset:0;z-index:2147483490;background:rgba(0,0,0,.55);animation:r91Fade .2s ease-out}
 .r92-sheet{left:0!important;right:0;top:auto!important;bottom:0;max-height:72vh!important;min-width:0!important;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
 .r92-lst{padding:6px}
@@ -58,7 +58,7 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body :has(>.cl-lb)[data-s]
 @media (prefers-reduced-motion:reduce){.r92-flash,.r92-pop,.r92-bd{animation:none!important}}
 
 /* R194: the Day End hour list look = every hour / time-slot list on the phone (short labels, 8+ options) */
-.r92-pop.r92-hours{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:22px;box-shadow:0 0 40px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.22),0 14px 40px rgba(0,0,0,.7)}
+.r92-pop.r92-hours{background:#000!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px;box-shadow:0 0 40px rgba(var(--accent-rgb,var(--t1-rgb,225,42,57)),.22),0 14px 40px rgba(0,0,0,.7)}
 .r92-hours .r92-lst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
 .r92-hours .r92-opt{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 4px;border:0;border-radius:13px;background:rgba(255,255,255,.04);text-align:center;font-weight:700;font-size:.84rem;box-shadow:none}
 .r92-hours .r92-opt::after{display:none!important}
