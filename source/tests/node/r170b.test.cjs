@@ -18,7 +18,7 @@ async function run(seed) {
   check('call-outcome tile off by default, others on', fresh.calltile === false && fresh.msgtick === true);
   check('tab order = owner order', fresh.order.split(',').slice(0, 8).join(',') === own.order.split(',').slice(0, 8).join(','), fresh.order + ' vs ' + own.order);
   const saved = await run({ hub_qa_cfg_v1: '{"rows":{"recent":true,"outcome":true,"contact":true,"notes":true,"tpl":true},"compact":false,"maxOut":0}', hub_feat_v1: '{"calltile":true}' });
-  check('saved settings still win (Recent/Outcome/Contact on, compact off)', /"recent":true,"notes":true,"tpl":(true|false),"outcome":true,"contact":true/.test(saved.c) && /"compact":false/.test(saved.c) && /"maxOut":0/.test(saved.c) && saved.calltile === true, saved.c.slice(0, 200));
+  check('Quick Add settings are permanent (R221): saved values are ignored', /"recent":false,"notes":true,"tpl":false,"outcome":false,"contact":false/.test(saved.c) && /"compact":true/.test(saved.c), saved.c.slice(0, 200));
   check('no page errors', !fresh.errs.length && !own.errs.length && !saved.errs.length, fresh.errs.concat(own.errs, saved.errs).join(' | '));
   console.log('FAILS ' + fails); process.exit(fails ? 1 : 0);
 })();

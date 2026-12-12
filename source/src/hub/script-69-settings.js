@@ -38,7 +38,7 @@
   var ROWS = [['recent', 'Recent', 'Your latest deals (tap to fill the boxes)'], ['notes', 'Quick notes', 'No answer, Left message … (go into Notes)'], ['tpl', 'Templates', 'Entry templates: note + stage presets (Demo booked, Paid …). Not your WhatsApp / email message templates.'], ['outcome', 'Call outcome', 'Logs how a call went'], ['contact', 'Contact', 'WhatsApp / Email buttons that feed the automatic message tasks']];
   var QDEF = { rows: { recent: false, notes: true, tpl: false, outcome: false, contact: false } };   // R170
   function qaGet() {
-    var s = {}, rows = {}, outs = [], cons = [], i;   // R221: Quick Add settings are the same for every account and cannot be changed (saved values are ignored)
+    var s = {}, rows = {}, outs = [], cons = [], i;   // R221/R223: Quick Add settings are the same for every account and cannot be changed (saved values are ignored); Compact + the app's own name list (no browser list)
     ROWS.forEach(function (r) { var sv = s.rows && s.rows[r[0]]; rows[r[0]] = typeof sv === 'boolean' ? sv : QDEF.rows[r[0]]; });   // R170: defaults = the owner's own set-up (Recent, Call outcome, Contact off)
     var so = Array.isArray(s.outcomes) ? s.outcomes : [];
     so.forEach(function (o) { if (o && OUT_DEF.indexOf(o.v) >= 0 && !outs.some(function (x) { return x.v === o.v; })) outs.push({ v: o.v, l: String(o.l || o.v).slice(0, 24), on: o.on === true }); });
@@ -46,7 +46,7 @@
     var sc = Array.isArray(s.contacts) ? s.contacts : [];
     sc.forEach(function (o) { if (o && CON_DEF.some(function (d) { return d[0] === o.k; }) && !cons.some(function (x) { return x.k === o.k; })) cons.push({ k: o.k, l: String(o.l || '').slice(0, 24) || labelOfCon(o.k), on: o.on !== false }); });
     CON_DEF.forEach(function (d) { if (!cons.some(function (x) { return x.k === d[0]; })) cons.push({ k: d[0], l: d[1], on: true }); });
-    return { rows: rows, outcomes: outs, contacts: cons, compact: s.compact !== false, cstyle: ['icons', 'text', 'both'].indexOf(s.cstyle) >= 0 ? s.cstyle : 'icons', labels: s.labels !== false, maxOut: Math.max(0, Math.min(6, s.maxOut == null ? 2 : (parseInt(s.maxOut, 10) || 0))), sugg: 'list', last: ['rows', 'under', 'float'].indexOf(s.last) >= 0 ? s.last : 'rows', typing: ['near', 'dock'].indexOf(s.typing) >= 0 ? s.typing : 'near' };
+    return { rows: rows, outcomes: outs, contacts: cons, compact: s.compact !== false, cstyle: ['icons', 'text', 'both'].indexOf(s.cstyle) >= 0 ? s.cstyle : 'icons', labels: s.labels !== false, maxOut: Math.max(0, Math.min(6, s.maxOut == null ? 2 : (parseInt(s.maxOut, 10) || 0))), sugg: 'chips', last: ['rows', 'under', 'float'].indexOf(s.last) >= 0 ? s.last : 'rows', typing: ['near', 'dock'].indexOf(s.typing) >= 0 ? s.typing : 'near' };
   }
   function labelOfCon(k) { for (var i = 0; i < CON_DEF.length; i++) if (CON_DEF[i][0] === k) return CON_DEF[i][1]; return k; }
   function qaSave(c) { jset(QK, c); poke(QK); styles(); }

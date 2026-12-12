@@ -30,6 +30,8 @@
     if (!s) { toast('This browser is blocking storage, so there is nothing to back up.'); return false; }
     var n = Object.keys(s.keys).length;
     if (!n) { toast('Nothing saved yet, so there is nothing to back up.'); return false; }
+    // R223: every backup is the All days report; the data needed to restore is inside the same file (falls back to the old .json file if the report cannot be built)
+    try { var CB = window.hubBackupPage; if (CB && CB.page) { var html = CB.page(s); if (html && html.length > 200) { var blob = new Blob([html], { type: 'text/html' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'day-end-all-days-' + (prefix ? prefix + '-' : 'backup-') + stamp() + '.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); return n; } } } catch (e) {}
     download(s, (prefix || 'backup') + '-' + stamp() + '.json');
     return n;
   }
@@ -37,7 +39,7 @@
     var r = new FileReader();
     r.onerror = function () { toast('Could not read that file.'); };
     r.onload = function () {
-      var o; try { o = JSON.parse(String(r.result)); } catch (e) { o = null; }
+      var o, txt = String(r.result); try { var hm = /<script type="application\/json" id="hubBackupData">([\s\S]*?)<\/script>/.exec(txt); o = JSON.parse(hm ? hm[1] : txt); } catch (e) { o = null; }   // R223: .html backups carry the data inside
       if (!o || o.format !== FORMAT || !o.keys || typeof o.keys !== 'object') { toast('That is not a backup file made by this app.'); return; }
       var ks = Object.keys(o.keys).filter(mine).filter(function (k) { return typeof o.keys[k] === 'string'; });
       if (!ks.length) { toast('That backup has no app data in it.'); return; }
@@ -61,7 +63,7 @@
     }
     var b1 = mk('bkBackup', '⬇', 'Backup', 'Download a backup of all your data (days, deals, contacts, tasks, notes)');
     var b2 = mk('bkRestore', '⬆', 'Restore', 'Restore your data from a backup file');
-    var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.id = 'bkFile'; f.style.display = 'none';
+    var f = document.createElement('input'); f.type = 'file'; f.accept = '.html,.json,text/html,application/json'; f.id = 'bkFile'; f.style.display = 'none';
     b1.addEventListener('click', function () { var n = backup(); if (n) toast('Backup downloaded (' + n + ' saved items).'); });
     b2.addEventListener('click', function () { f.click(); });
     f.addEventListener('change', function () { var x = f.files && f.files[0]; f.value = ''; if (x) restore(x); });

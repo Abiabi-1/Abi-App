@@ -80,7 +80,8 @@
   function bl(n) { return String(n || '').replace(/^\s*(\[[^\]]*\]\s*)+/, '').trim().toLowerCase(); }
   function showSug(inp) {
     var q = inp.value.trim().toLowerCase(); if (q.length < 2) return hideSug();
-    var L = deals().filter(function (d) { return d.name && (d.name.toLowerCase().indexOf(q) >= 0 || bl(d.name).indexOf(q) >= 0) && d.name.toLowerCase() !== q; }).slice(0, 6); if (!L.length) return hideSug();
+    var A = deals(); try { var nk = function (n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, ''); }, have = {}; A.forEach(function (x) { if (x.name) have[nk(x.name)] = 1; }); A = A.concat((P && P.hubPool ? P.hubPool.entries() : []).filter(function (e) { return e.name && !have[nk(e.name)]; })); } catch (x) {}   // R223: shared pool names too (every account sees them)
+    var L = A.filter(function (d) { return d.name && (d.name.toLowerCase().indexOf(q) >= 0 || bl(d.name).indexOf(q) >= 0) && d.name.toLowerCase() !== q; }).slice(0, 8); if (!L.length) return hideSug();
     if (!sug) { sug = el('div', 'r128-sug'); sug.id = 'r128Sug'; D.body.appendChild(sug); }
     var r = inp.getBoundingClientRect(); sug.style.cssText = 'left:' + r.left + 'px;top:' + (r.bottom + 4) + 'px;width:' + Math.max(180, r.width) + 'px';
     sug.__inp = inp; sug.__L = L; sug.innerHTML = L.map(function (d, i) { return '<button type="button" data-i="' + i + '">' + esc(d.name) + (d.stage ? '<small>' + esc(d.stage) + '</small>' : '') + '</button>'; }).join(''); sug.style.display = 'block';

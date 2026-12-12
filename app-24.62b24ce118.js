@@ -142,6 +142,8 @@
     if (!s) { toast('This browser is blocking storage, so there is nothing to back up.'); return false; }
     var n = Object.keys(s.keys).length;
     if (!n) { toast('Nothing saved yet, so there is nothing to back up.'); return false; }
+    // R223: every backup is the All days report; the data needed to restore is inside the same file (falls back to the old .json file if the report cannot be built)
+    try { var CB = window.hubBackupPage; if (CB && CB.page) { var html = CB.page(s); if (html && html.length > 200) { var blob = new Blob([html], { type: 'text/html' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'day-end-all-days-' + (prefix ? prefix + '-' : 'backup-') + stamp() + '.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); return n; } } } catch (e) {}
     download(s, (prefix || 'backup') + '-' + stamp() + '.json');
     return n;
   }
@@ -149,7 +151,7 @@
     var r = new FileReader();
     r.onerror = function () { toast('Could not read that file.'); };
     r.onload = function () {
-      var o; try { o = JSON.parse(String(r.result)); } catch (e) { o = null; }
+      var o, txt = String(r.result); try { var hm = /<script type="application\/json" id="hubBackupData">([\s\S]*?)<\/script>/.exec(txt); o = JSON.parse(hm ? hm[1] : txt); } catch (e) { o = null; }   // R223: .html backups carry the data inside
       if (!o || o.format !== FORMAT || !o.keys || typeof o.keys !== 'object') { toast('That is not a backup file made by this app.'); return; }
       var ks = Object.keys(o.keys).filter(mine).filter(function (k) { return typeof o.keys[k] === 'string'; });
       if (!ks.length) { toast('That backup has no app data in it.'); return; }
@@ -173,7 +175,7 @@
     }
     var b1 = mk('bkBackup', '⬇', 'Backup', 'Download a backup of all your data (days, deals, contacts, tasks, notes)');
     var b2 = mk('bkRestore', '⬆', 'Restore', 'Restore your data from a backup file');
-    var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.id = 'bkFile'; f.style.display = 'none';
+    var f = document.createElement('input'); f.type = 'file'; f.accept = '.html,.json,text/html,application/json'; f.id = 'bkFile'; f.style.display = 'none';
     b1.addEventListener('click', function () { var n = backup(); if (n) toast('Backup downloaded (' + n + ' saved items).'); });
     b2.addEventListener('click', function () { f.click(); });
     f.addEventListener('change', function () { var x = f.files && f.files[0]; f.value = ''; if (x) restore(x); });
@@ -741,11 +743,12 @@
     } catch (e) { return null; } finally { hbBusy = false; }
   }
   // Round 114: the All days report as one HTML page, always the same file name; optional "write this file every hour" (computer browsers that can overwrite a chosen file)
-  function hbHtml(b) {
+  function hbHtml(b, snap) {
     var e = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }, when = '';
     try { when = new Date(b.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (x) {}
-    return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day End Report – all days</title><style>body{background:#000;color:#eee;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0;padding:18px}main{max-width:920px;margin:0 auto}h1{font-size:1.15rem;margin:0 0 4px}.meta{color:#999;margin:0 0 16px}pre{white-space:pre-wrap;word-wrap:break-word;margin:0}</style></head><body><main><h1>Day End Report – all days</h1><p class="meta">Saved ' + e(when) + ' · ' + e(b.days) + ' days · ' + e(b.entries) + ' entries</p><pre>' + e(b.text || 'No report yet.') + '</pre></main></body></html>';
+    return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day End Report – all days</title><style>body{background:#000;color:#eee;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0;padding:18px}main{max-width:920px;margin:0 auto}h1{font-size:1.15rem;margin:0 0 4px}.meta{color:#999;margin:0 0 16px}pre{white-space:pre-wrap;word-wrap:break-word;margin:0}</style></head><body><main><h1>Day End Report – all days</h1><p class="meta">Saved ' + e(when) + ' · ' + e(b.days) + ' days · ' + e(b.entries) + ' entries</p><pre>' + e(b.text || 'No report yet.') + '</pre></main>' + (snap ? '<script type="application/json" id="hubBackupData">' + JSON.stringify(snap).replace(/</g, '\\u003c') + '</' + 'script>' : '') + '</body></html>';   // R223: a backup file = the All days report, with the restorable data tucked inside
   }
+  window.hubBackupPage = { page: function (snap) { return hbHtml(hbMake(), snap); }, report: hbReportText, html: hbHtml };   // R223: also there before the cloud is set up (used by the Backup button and the automatic daily copy)
   var HF_IDB = 'hubHbFile', hfMem = null;
   function hfOpen(cb) { try { var rq = indexedDB.open(HF_IDB, 1); rq.onupgradeneeded = function () { rq.result.createObjectStore('h'); }; rq.onsuccess = function () { cb(rq.result); }; rq.onerror = function () { cb(null); }; } catch (e) { cb(null); } }
   function hfGet() { return new Promise(function (res) { if (hfMem) return res(hfMem); hfOpen(function (db) { if (!db) return res(null); try { var r = db.transaction('h').objectStore('h').get('file'); r.onsuccess = function () { hfMem = r.result || null; res(hfMem); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
@@ -1098,7 +1101,7 @@
   }
   function init() {
     pill();
-    window.hubCloudBackup = { get: async function (key) { if (!S || !ST.ws) return null; var r = await fetchRow(ST.ws, key); try { return r ? JSON.parse(r.value) : null; } catch (e) { return null; } }, run: hbRun, info: hbInfo, download: hbDownload, html: hbHtml, filePick: hfPick, fileWrite: function () { var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} return hfWrite(b || hbMake(), true); }, fileInfo: hfInfo, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
+    window.hubCloudBackup = { get: async function (key) { if (!S || !ST.ws) return null; var r = await fetchRow(ST.ws, key); try { return r ? JSON.parse(r.value) : null; } catch (e) { return null; } }, run: hbRun, info: hbInfo, download: hbDownload, html: hbHtml, report: hbReportText, page: function (snap) { return hbHtml(hbMake(), snap); }, filePick: hfPick, fileWrite: function () { var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} return hfWrite(b || hbMake(), true); }, fileInfo: hfInfo, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
     hbStart();
     window.hubCloud = { http: function (path, o) { return http(path, o); }, devices: { id: devId, info: devInfo, list: dvList, remove: dvRemove, removeOthers: dvRemoveOthers, rename: dvRename, supported: function () { return DV.ok !== false; }, beat: dvBeat }, setAuto: function (on) { if (on) ldel('hub_cloud_auto'); else lset('hub_cloud_auto', '0'); }, autoOn: function () { return !autoOff(); }, signedIn: function () { return !!S; }, email: function () { return S && S.user ? S.user.email : ''; }, applyNow: function () { ST.forced = true; ST.holdUntil = 0; ST.applyLog = []; return cycle(true); }, live: function () { return RT.on; }, syncNow: function () { return cycle(true); }, check: syncCheck, fixNow: fixNow, status: function () { return ST.status; }, pending: function () { return ST.pendN || 0; }, signOut: signOut, mergeStr: mergeStr, debug: function () { return { busy: ST.busy, busyFor: ST.busy ? Date.now() - (ST.busyAt || 0) : 0, needApply: Object.keys(ST.needApply), status: ST.status, loops: ST.loops, hist: ST.hist || [] }; } };
     // password-reset link from the email (Supabase puts the tokens in the address after #)

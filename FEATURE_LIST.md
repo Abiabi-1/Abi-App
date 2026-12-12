@@ -1034,3 +1034,6 @@ See FEATURES_V217_POOL_AUTOJOIN.md. Test r217. Owner must re-run schema_pool.sql
 
 ## R222 – merged Calls / WhatsApp / Tickets lines
 Stage + time merged into deal name and notes on pasted support lines are split back (stored data + paste import). See FEATURES_V222_MERGED_SUPPORT_LINES.md.
+
+## R223 – one name list + all-days backups
+Browser list removed (only the app list, black + glow, shared names included); Quick Add permanently Compact; every backup is an All days report. See FEATURES_V223_NAME_LIST_AND_BACKUPS.md.
