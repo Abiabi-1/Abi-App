@@ -378,6 +378,7 @@ function cpIco(l) {
     if (d) { var other = isName ? 'number' : 'deal', cur = (form.querySelector('[data-f="' + other + '"]') || {}).value; if (!cur) { window.__dpFilling = 1; try { fillFrom(form, d); } finally { window.__dpFilling = 0; } } }
   }, true);
   // ---- recents strip + templates ----
+  function recentOn() { try { var r = window.parent.hubQaCfg.get().rows; return !!(r && r.recent); } catch (e) { return true; } }
   function sugMode() { try { return window.parent.hubQaCfg ? window.parent.hubQaCfg.get().sugg : 'chips'; } catch (e) { return 'chips'; } }
   function etpl() { try { var a = JSON.parse(localStorage.getItem('hub_etpl_v1') || 'null'); if (Array.isArray(a)) return a; } catch (e) {} return [{ n: 'Demo booked', notes: 'Demo booked', stage: 'Demo Completed' }, { n: 'Going live', notes: 'Going live – setup in progress', stage: 'Going Live' }, { n: 'Follow up tomorrow', notes: 'Follow up tomorrow' }, { n: 'Paid', notes: 'Paid', stage: 'Closed Won All' }]; }
   var busy = false;
@@ -385,7 +386,7 @@ function cpIco(l) {
     if (busy) return; busy = true;
     try {
       lists();
-      var lm = sugMode() === 'list';
+      var lm = sugMode() === 'list' || (sugMode() === 'chips' && !recentOn());   // R219: Compact with the Recent row switched off shows nothing at all (the default of a new account), so the browser list stays attached then
       document.querySelectorAll('[data-section="tasks"] [data-f="deal"], [data-section="calls"] [data-f="deal"], [data-section="whatsapp"] [data-f="deal"], [data-section="tickets"] [data-f="deal"], #qaForm [data-f="deal"]').forEach(function (d) { if (lm) { if (window.matchMedia && matchMedia('(max-width:820px)').matches) { if (d.hasAttribute('list')) d.removeAttribute('list'); if (d.getAttribute('data-dl') !== 'dpNames') d.setAttribute('data-dl', 'dpNames'); } else if (d.getAttribute('list') !== 'dpNames') d.setAttribute('list', 'dpNames'); } else if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section="tasks"] [data-f="number"], [data-section="calls"] [data-f="number"], [data-section="whatsapp"] [data-f="number"], [data-section="tickets"] [data-f="number"], #qaForm [data-f="number"]').forEach(function (d) { if (d.hasAttribute('list')) d.removeAttribute('list'); });
       document.querySelectorAll('[data-section="tasks"] .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc), #qaForm .qn-row:not(.qn-tpl):not(.rc-row):not(.hc-oc)').forEach(function (row) {

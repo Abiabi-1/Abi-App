@@ -1027,3 +1027,5 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 See FEATURES_V217_POOL_AUTOJOIN.md. Test r217. Owner must re-run schema_pool.sql.
 
 ## R218 Day End: Needs you card removed (owner request). Test r215.
+
+## R219 Shared pool autofill for new accounts (Compact + Recent off now keeps the list; Matches row includes shared names). Test r219.

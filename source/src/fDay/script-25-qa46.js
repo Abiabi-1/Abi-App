@@ -8,8 +8,18 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, ''); }
   function dg(x) { return String(x || '').replace(/\D/g, ''); }
   function formOf(el) { return el.closest('[data-section="tasks"]') || el.closest('#qaForm'); }
+  var __px = null, __pxAt = 0;
+  function poolExtra(own) {
+    try {
+      var now = Date.now(); if (!__px || now - __pxAt > 3000) { __px = PAR.hubPool ? PAR.hubPool.entries() : []; __pxAt = now; }
+      if (!__px.length) return [];
+      var nk = function (n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, ''); }, have = {}; own.forEach(function (x) { if (x.name) have[nk(x.name)] = 1; });
+      return __px.filter(function (e) { return !have[nk(e.name)]; });
+    } catch (e) { return []; }
+  }
   function recents(form) {
     var n = (form.querySelector('[data-f="number"]') || {}).value || '', d = (form.querySelector('[data-f="deal"]') || {}).value || '', q = String(d).trim().toLowerCase(), qd = dg(n), mode = cfg().sugg, L = deals().filter(function (x) { return x.name || (x.numbers || [])[0]; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }), match = false;
+    if (mode !== 'off' && q.length >= 2) { L = L.concat(poolExtra(L)); }   // R219: names shared through the pool are matched too (they were only reachable with the old drop-down, so accounts on the default Compact mode never saw them)
     if (mode !== 'off' && (q.length >= 2 || qd.length >= 3)) {
       var f = L.filter(function (x) { return (q.length >= 2 && String(x.name || '').toLowerCase().indexOf(q) >= 0) || (qd.length >= 3 && (x.numbers || []).some(function (m) { return dg(m).indexOf(qd) >= 0; })); });
       if (q.length >= 2 && qd.length >= 3) f = f.filter(function (x) { return String(x.name || '').toLowerCase().indexOf(q) >= 0 || (x.numbers || []).some(function (m) { return dg(m).indexOf(qd) >= 0; }); });
