@@ -214,9 +214,12 @@ function fmtDur(totalSec) {
   return (neg ? '+' : '') + pad(h) + ':' + pad(m) + ':' + pad(sec);
 }
 
+// R227: fixed shift (HR settings): the overtime point is the fixed end, whatever shift is set here
+function r227Fix() { try { const h = window.parent && window.parent.hubHR; const f = h && h.fixed && h.fixed(); return f && f.on ? f : null; } catch (e) { return null; } }
+function r227End(m) { const f = r227Fix(); return f ? timeToMin(f.e) : m; }
 function updateCountdown() {
   const start = timeToMin(state.shiftStart);
-  let end = timeToMin(state.shiftEnd);
+  let end = r227End(timeToMin(state.shiftEnd));
   if (end <= start) end = start + 60;
   const now = new Date();
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
@@ -749,7 +752,7 @@ function dayBodyLines(d, acc) {
     if (!slotTotal) return;
     logged++;
     const endMin = timeToMin(hk) + 60;
-    lines.push(fmt12(hk) + ' - ' + fmt12(minToTime(endMin)));
+    lines.push(fmt12(hk) + ' - ' + fmt12(minToTime(endMin)) + (r227Fix() && timeToMin(hk) >= timeToMin(r227Fix().e) ? ' \u00b7 Overtime' : ''));
     const block = (label, sk) => {
       const tk = sk === 'tickets';
       lines.push(label + ': ' + (tk ? tkN : slot[sk].length) + (tk && slot.tickets.length > tkN ? ' (+' + (slot.tickets.length - tkN) + ' continued)' : ''));
@@ -1915,7 +1918,7 @@ function importReportText(text) {
       if (a && b) shifts[day || selDay] = { a, b };
       continue;
     }
-    if ((m = line.match(/^(\d{1,2}(?::\d{2})?(?:am|pm))\s+-\s+(\d{1,2}(?::\d{2})?(?:am|pm))$/))) { hk = normHour(m[1]); sk = ''; continue; }
+    if ((m = line.match(/^(\d{1,2}(?::\d{2})?(?:am|pm))\s+-\s+(\d{1,2}(?::\d{2})?(?:am|pm))(?:\s+\u00b7\s+Overtime)?$/))) { hk = normHour(m[1]); sk = ''; continue; }
     if ((m = line.match(/^(Tasks Completed|Support Calls|Whatsapp Inquiries|Tickets Attended|Other): \d+$/))) { sk = SEC[m[1]]; continue; }
     if (/^Day total:/.test(line)) { hk = ''; sk = ''; continue; }
     if ((m = line.match(/^\s*•\s?(.*)$/)) && hk && sk) {

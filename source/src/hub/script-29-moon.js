@@ -93,7 +93,7 @@
   function light(on) { var r = el.getBoundingClientRect(); lt.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); lt.style.setProperty('--my', (r.top + r.height / 2) + 'px'); lt.style.setProperty('--ml', on ? (0.08 + 0.92 * Math.pow(curF, 1.3)).toFixed(3) : 0); }
   function shift() {
     var d = null; try { var days = readDays(), n0 = new Date(), k = n0.getFullYear() + '-' + pad(n0.getMonth() + 1) + '-' + pad(n0.getDate()); d = days[k]; if (!d) { var ks = Object.keys(days).sort(); d = days[ks[ks.length - 1]]; } } catch (e) {}
-    var a = tm(d && d.shiftStart), b = tm(d && d.shiftEnd); if (a == null) a = 540; if (b == null) b = 1020; if (b <= a) b = a + 60; return [a, b];
+    var a = tm(d && d.shiftStart), b = tm(d && d.shiftEnd); if (a == null) a = 540; if (b == null) b = 1020; try { var fx = window.hubHR && window.hubHR.fixed && window.hubHR.fixed(); if (fx && fx.on) b = tm(fx.e); } catch (e) {} if (b <= a) b = a + 60; return [a, b];
   }
   function tick() {
     var cur = window.current || 'day', hid = lsg(KH) === true, show = cur !== 'day' || document.documentElement.classList.contains('hr-lock') || document.body.classList.contains('wf-open');   // full screens opened over Day End still get the moon + night sky

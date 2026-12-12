@@ -5963,7 +5963,7 @@ function installScrollNav(win, doc, getScroller) {
   function light(on) { var r = el.getBoundingClientRect(); lt.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); lt.style.setProperty('--my', (r.top + r.height / 2) + 'px'); lt.style.setProperty('--ml', on ? (0.08 + 0.92 * Math.pow(curF, 1.3)).toFixed(3) : 0); }
   function shift() {
     var d = null; try { var days = readDays(), n0 = new Date(), k = n0.getFullYear() + '-' + pad(n0.getMonth() + 1) + '-' + pad(n0.getDate()); d = days[k]; if (!d) { var ks = Object.keys(days).sort(); d = days[ks[ks.length - 1]]; } } catch (e) {}
-    var a = tm(d && d.shiftStart), b = tm(d && d.shiftEnd); if (a == null) a = 540; if (b == null) b = 1020; if (b <= a) b = a + 60; return [a, b];
+    var a = tm(d && d.shiftStart), b = tm(d && d.shiftEnd); if (a == null) a = 540; if (b == null) b = 1020; try { var fx = window.hubHR && window.hubHR.fixed && window.hubHR.fixed(); if (fx && fx.on) b = tm(fx.e); } catch (e) {} if (b <= a) b = a + 60; return [a, b];
   }
   function tick() {
     var cur = window.current || 'day', hid = lsg(KH) === true, show = cur !== 'day' || document.documentElement.classList.contains('hr-lock') || document.body.classList.contains('wf-open');   // full screens opened over Day End still get the moon + night sky
@@ -7018,11 +7018,23 @@ function installScrollNav(win, doc, getScroller) {
   }
   function keyActive() { var t = today(), y = addDays(t, -1), c = calc(y); if (c.open) return y; return t; }
   function status() { var k = keyActive(), c = calc(k); return { key: k, c: c, state: c.onBreak ? 'break' : c.open ? 'work' : 'out' }; }
-  function setFor(key) { var o = { s: S.set.shiftStart, e: S.set.shiftEnd }; var sc0 = (S.set.sched || {})[dateOf(key).getDay()]; if (sc0 && sc0.s) { o.s = sc0.s; o.e = sc0.e || o.e; } var wdn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateOf(key).getDay()]; (S.col.rota || []).forEach(function (x) { if (x.weekday === wdn && x.start) { o.s = x.start; o.e = x.end || o.e; } }); (S.col.shifts || []).forEach(function (x) { if (x.date === key && x.start) { o.s = x.start; o.e = x.end || o.e; } }); var ds0 = (S.set.dayshift || {})[key]; if (ds0 && ds0.s) { o.s = ds0.s; o.e = ds0.e || o.e; } try { var d = JSON.parse(localStorage.getItem('dayEndReport_v6')).days[key]; if (d && d.shiftStart) { o.s = d.shiftStart; o.e = d.shiftEnd || o.e; } } catch (e) {} return o; }
+  function setFor(key) { var o = { s: S.set.shiftStart, e: S.set.shiftEnd }; var sc0 = (S.set.sched || {})[dateOf(key).getDay()]; if (sc0 && sc0.s) { o.s = sc0.s; o.e = sc0.e || o.e; } var wdn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateOf(key).getDay()]; (S.col.rota || []).forEach(function (x) { if (x.weekday === wdn && x.start) { o.s = x.start; o.e = x.end || o.e; } }); (S.col.shifts || []).forEach(function (x) { if (x.date === key && x.start) { o.s = x.start; o.e = x.end || o.e; } }); var ds0 = (S.set.dayshift || {})[key]; if (ds0 && ds0.s) { o.s = ds0.s; o.e = ds0.e || o.e; } try { var d = JSON.parse(localStorage.getItem('dayEndReport_v6')).days[key]; if (d && d.shiftStart) { o.s = d.shiftStart; o.e = d.shiftEnd || o.e; } } catch (e) {} var fx0 = fx(); if (fx0.on) { o.s = fx0.s; o.e = fx0.e; } return o; }
   function minOf(t) { var p = String(t || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
   function lateMin(key, c) { if (!c.first) return 0; var sh = setFor(key), d = new Date(c.first), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; return Math.max(0, Math.round(m - minOf(sh.s) - S.set.grace)); }
   function earlyMin(key, c) { if (!c.last || c.open) return 0; var sh = setFor(key), d = new Date(c.last), m = d.getHours() * 60 + d.getMinutes(); return Math.max(0, Math.round(minOf(sh.e) - S.set.grace - m)); }
-  function otMs(key, c) { var lim = S.set.dayH * HR; if (!isWork(key) || holiday(key)) return c.worked; return Math.max(0, c.worked - lim); }
+  // R227: fixed shift (owner: 9-5). Overtime = every second worked after the fixed end; breaks after the end are taken off. Off unless switched on.
+  function fx() { var f = S.set.fixed || {}; return { on: !!f.on, s: f.s || '09:00', e: f.e || '17:00' }; }
+  function otFixed(key, c) {
+    var f = fx(), lim = dateOf(key).getTime() + minOf(f.e) * 6e4, now = Date.now(), past = key < today(), tot = 0;
+    (c.ses || []).forEach(function (s) {
+      var end = s.e || ((past && now - s.s > 16 * HR) ? s.s : now), cur = s.s;
+      var seg = function (a, b) { if (b > a) tot += Math.max(0, b - Math.max(a, lim)); };
+      s.br.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (b) { seg(cur, Math.min(b.s, end)); cur = Math.max(cur, b.e || end); });
+      seg(cur, end);
+    });
+    return Math.min(tot, c.worked);
+  }
+  function otMs(key, c) { if (!isWork(key) || holiday(key)) return c.worked; if (fx().on) return otFixed(key, c); var lim = S.set.dayH * HR; return Math.max(0, c.worked - lim); }
   function weekStart(k) { var w = S.set.week, first = w.filter(function (d) { return w.indexOf((d + 6) % 7) < 0; })[0]; if (first == null) first = 0; return addDays(k, -((dateOf(k).getDay() - first + 7) % 7)); }
   function weekKeys(k) { var s = weekStart(k), a = []; for (var i = 0; i < 7; i++) a.push(addDays(s, i)); return a; }
 
@@ -7118,7 +7130,7 @@ function installScrollNav(win, doc, getScroller) {
     if (S.set.remind && st.state === 'work' && !force) {
       var k = st.key + st.c.first;
       if (!st.c.mealTaken && st.c.worked >= S.set.mealAfterH * HR && !flags['m' + k]) { flags['m' + k] = 1; toast('You have worked ' + S.set.mealAfterH + 'h without a meal break — take your ' + S.set.mealMin + ' min break'); }
-      if (st.c.worked >= S.set.dayH * HR && !flags['o' + k]) { flags['o' + k] = 1; toast('Overtime started — ' + S.set.dayH + 'h reached'); }
+      if (fx().on ? (st.key === today() && isWork(st.key) && otFixed(st.key, st.c) > 0) : st.c.worked >= S.set.dayH * HR) { if (!flags['o' + k]) { flags['o' + k] = 1; toast(fx().on ? 'Overtime started' : 'Overtime started — ' + S.set.dayH + 'h reached'); } }
     }
   }
   function startTick() { if (!tickT) tickT = setInterval(function () { tick(false); }, 1000); }
@@ -7766,16 +7778,25 @@ function installScrollNav(win, doc, getScroller) {
     h += '<form id="hrSetF" class="hr-sf">';
     function f(l, n, v, t, ex) { return '<label class="hr-l"><span>' + l + '</span><input name="' + n + '" type="' + (t || 'text') + '" value="' + esc(v) + '"' + (t === 'number' ? ' step="any" inputmode="decimal"' : '') + (ex || '') + '></label>'; }
     h += f('Your name', 'name', s.name) + f('Joined (work anniversary)', 'joined', s.joined, 'date') + f('Default shift start', 'shiftStart', s.shiftStart, 'time') + f('Default shift end', 'shiftEnd', s.shiftEnd, 'time') + f('Late grace (minutes)', 'grace', s.grace, 'number') + f('Round paid time to nearest (min, 0 = exact)', 'round', s.round, 'number') + f('Round clock in/out to nearest (min, 0 = exact)', 'punchRound', s.punchRound, 'number') + f('Auto-deduct meal break (min, 0 = off)', 'autoBreakMin', s.autoBreakMin, 'number') + f('…if worked more than (hours) with no meal break', 'autoBreakAfterH', s.autoBreakAfterH, 'number') + f('Auto clock-out after (hours, 0 = off)', 'autoOutH', s.autoOutH, 'number') + f('Pension — your share %', 'pensionEmp', s.pensionEmp, 'number') + f('Pension — employer share %', 'pensionEr', s.pensionEr, 'number') + f('Income tax % (flat, your own number)', 'taxPct', s.taxPct, 'number') + f('Hours per day', 'dayH', s.dayH, 'number') + f('Hours per week', 'weekH', s.weekH, 'number') + f('Meal break reminder after (hours)', 'mealAfterH', s.mealAfterH, 'number') + f('Meal break length (min)', 'mealMin', s.mealMin, 'number') + f('Overtime ×  normal day', 'otNormal', s.otNormal, 'number') + f('Overtime ×  rest day / holiday', 'otRest', s.otRest, 'number') + f('Pay rate', 'rate', s.rate, 'number') + f('Currency', 'cur', s.cur);
+    var fxv = fx(); h += '<div class="tp-hint">Fixed shift: when ticked, every second worked after the end time is overtime, whatever shift is set in Day End. ' + fxDetect() + '</div>';
+    h += '<label class="hr-l hr-inl"><span>Fixed shift</span><input type="checkbox" name="fxOn"' + (fxv.on ? ' checked' : '') + '></label>' + f('Fixed shift start', 'fxS', fxv.s, 'time') + f('Fixed shift end (overtime starts)', 'fxE', fxv.e, 'time');
     h += '<label class="hr-l"><span>Rate is</span><select name="rateType"><option value="hour"' + (s.rateType === 'hour' ? ' selected' : '') + '>per hour</option><option value="month"' + (s.rateType === 'month' ? ' selected' : '') + '>per month</option></select></label>';
     h += '<div class="hr-l"><span>Work week</span><div class="hr-wk">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d, i) { return '<label><input type="checkbox" name="wd' + i + '"' + (s.week.indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('') + '</div></div>';
     h += '<label class="hr-l hr-inl"><span>Show seconds in times</span><input type="checkbox" name="sec"' + (s.sec ? ' checked' : '') + '></label><label class="hr-l hr-inl"><span>Meal-break &amp; overtime reminders</span><input type="checkbox" name="remind"' + (s.remind ? ' checked' : '') + '></label><label class="hr-l hr-inl"><span>Monthly leave accrual (days/12 per month)</span><input type="checkbox" name="accrue"' + (s.accrue ? ' checked' : '') + '></label><label class="hr-l hr-inl"><span>Stamp location on clock punches (asks permission)</span><input type="checkbox" name="geo"' + (s.geo ? ' checked' : '') + '></label><label class="hr-l hr-inl"><span>Overtime counts in pay only when approved</span><input type="checkbox" name="otApproval"' + (s.otApproval ? ' checked' : '') + '></label><div class="hr-acts"><button type="button" class="hr-b" data-a="notif">Enable browser reminders</button></div>';
     h += '<div class="tp-hint">Leave types: name · days per year · max days carried over</div>' + s.leaveTypes.map(function (t, i) { return '<div class="hr-lt"><input name="lt' + i + 'n" value="' + esc(t.name) + '"><input name="lt' + i + 'd" type="number" step="any" value="' + t.days + '" title="Days per year"><input name="lt' + i + 'c" type="number" step="any" value="' + (t.carry || 0) + '" title="Max days carried over to next year" placeholder="carry"><button type="button" class="hr-b" data-a="ltdel" data-i="' + i + '">✕</button></div>'; }).join('') + '<button type="button" class="hr-b" data-a="ltadd">+ Leave type</button>';
     h += '<div class="tp-ft"><button class="hr-b p" type="submit">Save settings</button></div></form>'; return h;
   }
+  function fxDetect() {
+    try { var D = JSON.parse(localStorage.getItem('dayEndReport_v6')).days, n = {}, best = '', bn = 0, tot = 0;
+      Object.keys(D).forEach(function (k) { var d = D[k]; if (!d || !d.shiftStart) return; var x = d.shiftStart + '-' + (d.shiftEnd || ''); n[x] = (n[x] || 0) + 1; tot++; });
+      Object.keys(n).forEach(function (x) { if (n[x] > bn) { bn = n[x]; best = x; } });
+      if (!best) return ''; var p = best.split('-'); return 'Your Day End days mostly use ' + h12(new Date(2000, 0, 1, +p[0].slice(0, 2), +p[0].slice(3, 5)), false) + ' – ' + h12(new Date(2000, 0, 1, +p[1].slice(0, 2), +p[1].slice(3, 5)), false) + ' (' + bn + ' of ' + tot + ' days).';
+    } catch (e) { return ''; }
+  }
   function saveSettings() {
     var f = ov.querySelector('#hrSetF'); if (!f) return; var g = function (n) { return f.elements[n]; }, s = S.set, num = function (n, d) { var v = parseFloat(g(n).value); return isNaN(v) ? d : v; };
     s.name = g('name').value.trim(); s.joined = g('joined').value; s.shiftStart = g('shiftStart').value || s.shiftStart; s.shiftEnd = g('shiftEnd').value || s.shiftEnd; s.grace = num('grace', s.grace); s.round = num('round', 0); s.punchRound = num('punchRound', 0); s.autoBreakMin = num('autoBreakMin', 0); s.autoBreakAfterH = num('autoBreakAfterH', 5); s.autoOutH = num('autoOutH', 0); s.pensionEmp = num('pensionEmp', 0); s.pensionEr = num('pensionEr', 0); s.taxPct = num('taxPct', 0); s.dayH = num('dayH', s.dayH); s.weekH = num('weekH', s.weekH); s.mealAfterH = num('mealAfterH', s.mealAfterH); s.mealMin = num('mealMin', s.mealMin); s.otNormal = num('otNormal', s.otNormal); s.otRest = num('otRest', s.otRest); s.rate = num('rate', 0); s.cur = g('cur').value.trim() || 'MVR'; s.rateType = g('rateType').value;
-    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4]; s.sec = g('sec').checked; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
+    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4]; s.sec = g('sec').checked; s.fixed = { on: g('fxOn').checked, s: g('fxS').value || '09:00', e: g('fxE').value || '17:00' }; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
     s.leaveTypes = s.leaveTypes.map(function (t, i) { var n = g('lt' + i + 'n'), d = g('lt' + i + 'd'); var cc = g('lt' + i + 'c'); return n ? { id: t.id, name: n.value.trim() || t.name, days: parseFloat(d.value) || 0, carry: cc ? parseFloat(cc.value) || 0 : (t.carry || 0) } : t; });
     audit('Settings changed', ''); save(); changed(); toast('Settings saved');
   }
@@ -7848,6 +7869,7 @@ function installScrollNav(win, doc, getScroller) {
     fillShift: function (keys, onlyIn) { var n = 0, ms = function (k, t) { var q = String(t || '').split(':'); if (q.length < 2) return 0; var d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
       (keys || []).forEach(function (k) { if (lockedWeek(k) || (S.punches[k] || []).length) return; var sf = setFor(k), a = ms(k, sf.s), b = ms(k, sf.e); if (!a) return; var arr = S.punches[k] = []; arr.push({ id: uid(), k: 'in', at: a, ed: 1, n: 'Filled with the shift time' }); if (b && !onlyIn && b > a) arr.push({ id: uid(), k: 'out', at: b, ed: 1, n: 'Filled with the shift time' }); audit('Filled ' + k + ' with the shift times', 'Suggested by the app, accepted by you'); n++; });
       if (n) { save(); changed(); } return n; },
+    fixed: fx, overtime: function (k) { try { var c = calc(k); return c.n ? otMs(k, c) : 0; } catch (e) { return 0; } },
     state: function () { return S; }, today: today, chip: function () { return window.__hrChip || { text: 'Clock in', state: 'out' }; }
   };
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'HR & Time', icon: '👥', fn: function () { openHR(); } });

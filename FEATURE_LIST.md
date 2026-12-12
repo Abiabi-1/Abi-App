@@ -1046,3 +1046,6 @@ All `.r92-pop` pop-downs pure black; deal-name list = Deal stage selector design
 
 ## R226 – old template import match
 `tplFind` (fDay/script-02) fuzzy match also covers deal names of 5 characters ("univia" finds "univa"). Ambiguous or unknown names stay unlinked. Test `r226`. See FEATURES_V226_TEMPLATE_IMPORT_MATCH.md.
+
+## R227 – fixed shift overtime
+HR setting `fixed` {on, s, e} (default off). When on, overtime = every second worked after the fixed end (breaks after it taken off) in HR, Day End exports (hour headers `· Overtime`), Reports Day End summary column and the moon countdown. Test `r227`. See FEATURES_V227_FIXED_SHIFT_OVERTIME.md.

@@ -62,9 +62,11 @@
         var D = dayData(r), W = countByDay('won', r), L = countByDay('lost', r), A = {};
         var keys = {}; Object.keys(D).concat(Object.keys(W), Object.keys(L)).forEach(function (k) { if (inR(k, r)) keys[k] = 1; });
         Object.keys(keys).forEach(function (k) { var x = gk(k, g), o = A[x] = A[x] || { e: 0, t: 0, c: 0, w: 0, tk: 0, ot: 0, won: 0, lost: 0, h: 0, d: 0 }, d = D[k]; if (d) { o.e += d.all; o.t += d.tasks; o.c += d.calls; o.w += d.whatsapp; o.tk += d.tickets; o.ot += d.other; o.h += d.hrs; o.d++; } o.won += W[k] || 0; o.lost += L[k] || 0; });
-        var rows = Object.keys(A).sort().reverse().map(function (k) { var o = A[k]; return [glab(k, g), o.e, o.t, o.c, o.w, o.tk, o.ot, o.won, o.lost, o.h]; });
-        var tot = sumCols(rows, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        return { cols: ['Date', 'Entries', 'Tasks', 'Calls', 'WhatsApp', 'Tickets', 'Other', 'Won', 'Lost', 'Hours with entries'], rows: rows, total: tot, num: 1, kpi: [['Entries', tot[0]], ['Days with entries', Object.keys(D).length], ['Average a day', Object.keys(D).length ? Math.round(tot[0] / Object.keys(D).length) : 0], ['Won', tot[6]]] };
+        var fxo = null; try { fxo = window.hubHR && window.hubHR.fixed().on ? window.hubHR : null; } catch (e) {}   // R227: Overtime column only while the fixed shift is on
+        Object.keys(keys).forEach(function (k) { var x = gk(k, g); if (A[x]) A[x].ovt = (A[x].ovt || 0) + (fxo ? fxo.overtime(k) : 0); });
+        var rows = Object.keys(A).sort().reverse().map(function (k) { var o = A[k], r1 = [glab(k, g), o.e, o.t, o.c, o.w, o.tk, o.ot, o.won, o.lost, o.h]; if (fxo) r1.push(Math.round((o.ovt || 0) / 36e5 * 100) / 100); return r1; });
+        var tot = sumCols(rows, fxo ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        return { cols: ['Date', 'Entries', 'Tasks', 'Calls', 'WhatsApp', 'Tickets', 'Other', 'Won', 'Lost', 'Hours with entries'].concat(fxo ? ['Overtime (h)'] : []), rows: rows, total: tot, num: 1, kpi: [['Entries', tot[0]], ['Days with entries', Object.keys(D).length], ['Average a day', Object.keys(D).length ? Math.round(tot[0] / Object.keys(D).length) : 0], ['Won', tot[6]]] };
       } },
     { id: 'hourly', name: 'Hourly activity', ds: 'Which hours you work the most, and how many were answered.',
       run: function (r) {

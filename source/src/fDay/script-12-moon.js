@@ -61,7 +61,7 @@
   var cv = document.createElement('canvas'); cv.id = 'moonCv'; cv.setAttribute('aria-hidden', 'true'); wrap.insertBefore(cv, wrap.firstChild);
   function frac() {
     try {
-      var start = timeToMin(state.shiftStart), end = timeToMin(state.shiftEnd); if (end <= start) end = start + 60;
+      var start = timeToMin(state.shiftStart), end = r227End(timeToMin(state.shiftEnd)); if (end <= start) end = start + 60;
       if (state.date !== todayKey()) return { f: 0, o: false };
       var n = new Date(), m = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
       if (m < start) return { f: 0, o: false }; if (m >= end) return { f: 1, o: true }; return { f: (m - start) / (end - start), o: false };

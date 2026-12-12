@@ -145,7 +145,7 @@
   var OC = null, lastOver = false;
   // how full the moon is: today's shift in Day End (start → end), like the desktop moon
   function shift() {
-    try { var fw = $('fDay').contentWindow, s = fw.eval('[state.shiftStart,state.shiftEnd,state.date,todayKey()]'); return s; } catch (e) { return null; }
+    try { var fw = $('fDay').contentWindow, s = fw.eval('[state.shiftStart,state.shiftEnd,state.date,todayKey()]'); try { var fx = window.hubHR && window.hubHR.fixed && window.hubHR.fixed(); if (fx && fx.on) s[1] = fx.e; } catch (e) {} return s; } catch (e) { return null; }
   }
   function mins(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : 0; }
   function phase() {
