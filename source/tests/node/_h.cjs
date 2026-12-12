@@ -47,6 +47,7 @@ function fakeSupabase() {
         if (fn === 'pool_admin_remove') { const u = S.pool.users.find(x => x.user_id === body().u); if (u) { u.in_pool = false; u.role = null; } return json(true); }
         if (fn === 'pool_admin_auto') { S.pool.auto = !!body().on_; return json(S.pool.auto); }
       }
+      if (fn === 'pool_auto_join') { if (S.pool.memberOf !== false) return json('p1'); if (S.pool.auto) { S.pool.memberOf = true; return json('p1'); } return json(null); }
       if (fn === 'pool_ensure') { S.pool.memberOf = true; return json('p1'); }
       if (fn === 'pool_leave') { S.pool.memberOf = false; return json(null, 204); }
       if (fn === 'pool_invite') { S.pool.codes.add('ABCDE12345'); return json('ABCDE12345'); }

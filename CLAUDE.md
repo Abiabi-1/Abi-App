@@ -28,6 +28,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (2 Dec 2026, Rounds 66–132)
+- R217: accounts not in the pool join by themselves while the admin's auto switch is on (`pool_auto_join()` in `schema_pool.sql`, owner must re-run it; `discover()` in hub/script-100); reason shown when not in a pool; 60 s retry. Test `r217`.
 - R216: plain-text copy hardened: capture phase on window, `cut`, drag-out (`hub/script-112-r214-plaincopy.js`). Test `r216`. Not tested on a real iPhone.
 - R215: Day End desktop cards `#r215Needs` / `#r215Chart` + Layout menu (`fDay/script-33-r215-desktop.js`, `style-21-r215-desktop.css`; key `hub_r215_layout` local; panels via flex `order` only when a layout is saved; hidden in the phone shell). Test `r215`.
 - R214: selected-text copy is plain text only (`hub/script-112-r214-plaincopy.js`, in hub + fDay + fDeals; frames list it in `manifest.json` blocks + gap_modes). Test `r214`.

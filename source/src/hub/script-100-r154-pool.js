@@ -52,6 +52,9 @@
     try {
       var a = await hc().http('/rest/v1/pool_members?select=pool_id,created_at&order=created_at.asc&limit=1');
       if (!Array.isArray(a)) return false;
+      if (!a.length) {   // R217: not in the pool (signed up before "automatic" was on, or the sign-up trigger did not run): ask the cloud to add this account while "automatic" is on. Needs the new function in schema_pool.sql; without it nothing changes.
+        try { var j = await rpc('pool_auto_join'); var jp = j && typeof j === 'object' ? (j.pool_id || '') : String(j || '').replace(/"/g, ''); if (jp && jp !== 'null') a = [{ pool_id: jp }]; } catch (e2) { var c9 = load(); c9.auto404 = !!(e2 && e2.status === 404); save(c9); }
+      }
       var c = load(), pid = a[0] && a[0].pool_id ? String(a[0].pool_id) : '';
       c.dAt = Date.now();
       if (pid && pid !== c.pid) { c.pid = pid; c.names = []; c.phrases = []; c.last = 0; c.err = ''; c.code = ''; save(c); paint(); return true; }
@@ -63,7 +66,7 @@
   async function sync(manual) {
     var c = load(); if (busy || !ready()) return false;
     if (!c.pid || Date.now() - (c.dAt || 0) > 600000) { await discover(); c = load(); }
-    if (!c.pid) return false; busy = true;
+    if (!c.pid) { var c8 = load(); c8.err = 'Not in the shared pool yet. Ask the admin to add this account.'; save(c8); paint(); return false; } busy = true;
     try {
       for (var tries = 0; tries < 3; tries++) {
         var R = await rows(c.pid), ok = true;
@@ -119,6 +122,7 @@
   function cardHtml() {
     var c = load(), si = ready(), h = '<h5>Shared pool</h5><p class="st6-d">Deal names, HubSpot links and deal stages shared with accounts you invite. Your Smart text, your Day End and everything else stays private. No phone numbers or e-mails are ever shared.</p>';
     if (!si) return h + '<p class="st6-d">Sign in to the cloud first.</p>';
+    if (!c.pid && c.err && si) h += '<p class="st6-d" style="margin-top:8px">' + esc(c.err) + '</p>';
     if (!c.pid) h += '<div class="r101-days" style="margin-top:8px"><button type="button" data-r154="create">Create shared pool</button></div><div class="st6-d" style="margin:10px 0 4px">Or join with a code</div>';
     else h += '<p class="st6-d">Shared: <b>' + c.names.length + '</b> deal names' + (c.last ? ' · synced ' + esc(new Date(c.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '') + (c.err ? ' · ' + esc(c.err) : '') + '</p><div class="r101-days" style="margin-top:8px"><button type="button" data-r154="sync">Sync now</button><button type="button" data-r154="invite">New invite code</button><button type="button" data-r154="leave">Leave pool</button></div>' + (c.code ? '<p class="st6-d" style="margin-top:8px">Invite code: <b id="r154Code" style="letter-spacing:.12em;user-select:all">' + esc(c.code) + '</b> <button type="button" data-r154="copy">Copy</button></p>' : '') + '<div class="st6-d" style="margin:10px 0 4px">Join another pool with a code</div>';
     h += '<div class="r101-days"><input id="r154In" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" style="min-width:0;flex:1 1 120px;background:transparent;color:inherit;border:0;padding:8px 10px;border-radius:10px;font:inherit"><button type="button" data-r154="join">Join</button></div>';
@@ -133,7 +137,9 @@
   }, true);
   D.addEventListener('input', function (e) { if (e.target && e.target.id === 'r169Q') { pplQ = e.target.value; paint(); } }, true);
   setInterval(function () { if (!D.hidden) { place(); if ($('r154Card') && load().pid && ready() && (!adm || Date.now() - admAt > 60000)) admState(); } }, 1200);
-  setTimeout(function () { sync(false); }, 8000);   // R157: pulls the shared names even if this account has typed nothing yet
+  setTimeout(function () { sync(false); }, 8000);
+  // R217: an account that is not in a pool yet looks again every minute (the admin may add it while the app is open)
+  setInterval(function () { var c = load(); if (!c.pid && !D.hidden && ready() && !busy) sync(false); }, 60000);   // R157: pulls the shared names even if this account has typed nothing yet
   setInterval(function () { var c = load(); if (c.pid && !D.hidden && Date.now() - (c.last || 0) > 120000) sync(false); }, 30000);
   // R212: a NEW sign-up has no pool id yet (it is found by discover() inside sync) and the cloud may not be signed in 8 s after opening: keep trying every 4 s (max 4 min) until the first sync worked, and let a focus in the deal / link box try again
   var firstOk = false, tries0 = 0;

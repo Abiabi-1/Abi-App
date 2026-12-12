@@ -1022,3 +1022,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R216 - copied text in the default font, second pass
 - See FEATURES_V216_PLAIN_COPY.md.
+
+## R217 Shared pool auto-join
+See FEATURES_V217_POOL_AUTOJOIN.md. Test r217. Owner must re-run schema_pool.sql.
