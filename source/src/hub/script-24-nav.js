@@ -45,16 +45,17 @@
   }
   // R199: colour palettes in the side menu (same switch as Settings > Look)
   function palRow() {
-    try { var P = window.hubPalette; if (!P) return ''; if (!window.matchMedia('(max-width:820px)').matches) return '';   // R205: desktop has the Colours button in the top bar var cur = P.current(), T = P.tokens(cur), nm = ''; P.list().forEach(function (p) { if (p.id === cur) nm = p.name; });
+    try { var P = window.hubPalette; if (!P) return ''; if (!window.matchMedia('(max-width:820px)').matches) return '';   // R205: desktop has the Colours button in the top bar
+      var cur = P.current(), T = P.tokens(cur), nm = ''; P.list().forEach(function (p) { if (p.id === cur) nm = p.name; });
       return '<div class="nv-pal"><button type="button" class="nv-palbtn" data-nvpo="1" aria-haspopup="dialog"><span class="nv-ps cur" style="background:' + palBg(T) + '"></span><span class="nv-pl">Colour<small>' + esc(nm) + '</small></span><i>›</i></button></div>'; } catch (e) { return ''; }
   }
   function palBg(T) { return 'radial-gradient(circle at 35% 30%,rgb(' + T[2].join(',') + '),rgb(' + T[1].join(',') + ') 55%,rgb(' + T[3].join(',') + '))'; }
   function palPop() {
     var P = window.hubPalette; if (!P) return; var old = document.getElementById('nvPalPop'); if (old) { old.remove(); return; }
     var cur = P.current(), o = document.createElement('div'); o.id = 'nvPalPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Choose colour');
-    o.innerHTML = '<div class="nvp-card"><b>Colour</b><div class="nvp-grid">' + P.list().map(function (p) { var T = P.tokens(p.id); return '<button type="button" class="nvp-i' + (p.id === cur ? ' cur' : '') + '" data-nvp="' + esc(p.id) + '"><span class="nv-ps" style="background:' + palBg(T) + '"></span><small>' + esc(p.name) + '</small></button>'; }).join('') + '</div></div>';
+    o.innerHTML = '<div class="nvp-card"><b>Colour</b><div class="nvp-grid">' + P.list().map(function (p) { var T = P.tokens(p.id); return '<button type="button" class="nvp-i' + (p.id === cur ? ' cur' : '') + '" data-nvp="' + esc(p.id) + '"><span class="nv-ps" style="background:' + palBg(T) + '"></span><small>' + esc(p.name) + '</small></button>'; }).join('') + '<button type="button" class="nvp-i' + (cur === 'custom' ? ' cur' : '') + '" data-nvp="custom"><span class="nv-ps" style="background:' + (cur === 'custom' ? palBg(P.tokens('custom')) : 'conic-gradient(#f43f5e,#f59e0b,#84cc16,#10b981,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#f43f5e)') + '"></span><small>Custom…</small></button></div></div>';
     function shut() { o.remove(); document.removeEventListener('keydown', kd, true); } function kd(e) { if (e.key === 'Escape') shut(); }
-    o.addEventListener('click', function (e) { var pb = e.target.closest('[data-nvp]'); if (pb) { try { P.apply(pb.getAttribute('data-nvp')); } catch (x) {} shut(); if (dr) dr.innerHTML = html(); try { window.hubR191 && window.hubR191.redraw(); } catch (x) {} return; } if (!e.target.closest('.nvp-card')) shut(); });
+    o.addEventListener('click', function (e) { var pb = e.target.closest('[data-nvp]'); if (pb) { if (pb.getAttribute('data-nvp') === 'custom') { shut(); try { P.openPicker(); } catch (x) {} return; } try { P.apply(pb.getAttribute('data-nvp')); } catch (x) {} shut(); if (dr) dr.innerHTML = html(); try { window.hubR191 && window.hubR191.redraw(); } catch (x) {} return; } if (!e.target.closest('.nvp-card')) shut(); });
     document.addEventListener('keydown', kd, true); document.body.appendChild(o);
   }
   function syBtn() { var cp = $('cloudPill'); if (!cp) return ''; var t = (cp.textContent || '').replace(/\s+/g, ' ').trim() || 'Sync'; return '<button type="button" class="nv-sy" data-nv="sync">☁ ' + esc(t.slice(0, 22)) + '</button>'; }

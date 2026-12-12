@@ -1058,3 +1058,6 @@ Totals footer of one pasted part no longer stops the import; hours before the fi
 
 ## R230 – Clock out on Copy + overtime fix
 See FEATURES_V230_AUTO_CLOCKOUT_OVERTIME.md. Worked weekdays outside the saved work week no longer count as all overtime; copying today's report clocks you out.
+
+## R231 – Custom colour picker
+See FEATURES_V231_CUSTOM_COLOUR.md. A Custom option (any colour, shade, optional second colour for a gradient) next to the 8 palettes; tested across all sections on PC and phone with lag budget.

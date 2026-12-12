@@ -21,11 +21,11 @@
   function mapC(c, P) { if (P.hue == null) return c.slice(); var a = rgb2hsl(c[0], c[1], c[2]); return hsl2rgb(P.hue, Math.min(1, a[1] * P.sm), Math.max(0, Math.min(1, a[2] * (1 + P.ls * 1.3) + (a[2] > 0.3 ? P.ls * 0.3 : 0)))); }
   function hex(c) { return '#' + c.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   var MONO = [[0, 0, 0], [12, 12, 14], [22, 22, 25], [34, 34, 38], [6, 6, 7]];   // two very dark blacks (t0/t4 near #000, t1/t2 a touch lighter) + edge greys
-  function toks(P) { var o = {}; for (var i = 0; i < 5; i++) o[i] = P.mono ? MONO[i].slice() : mapC(DEF[i], P); return o; }
+  function toks(P) { if (P.tk) return P.tk.map(function (c) { return c.slice(); }); var o = {}; for (var i = 0; i < 5; i++) o[i] = P.mono ? MONO[i].slice() : mapC(DEF[i], P); return o; }
   var cache = {};
   function tint(src, P, cb) {
     if (P.hue == null) return cb(src);
-    var key = src.length + P.id + src.slice(40, 60); if (cache[key]) return cb(cache[key]);
+    var key = src.length + (P.cid || P.id) + src.slice(40, 60); if (cache[key]) return cb(cache[key]);
     var im = new Image(); im.onload = function () {
       var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
       var d = x.getImageData(0, 0, c.width, c.height), a = d.data;
@@ -41,7 +41,25 @@
     }; im.onerror = function () { cb(src); }; im.src = src;
   }
   var cur = ls_(KP) || 'red', last = {}, SEQ = 0;
-  function pal(id) { return PALS.filter(function (p) { return p.id === id; })[0] || PALS[0]; }
+  function pal(id) { if (id === 'custom') return customP(); return PALS.filter(function (p) { return p.id === id; })[0] || PALS[0]; }
+  function pid(P) { return P.cid || P.id; }
+  // ---- R231: custom colour (any colour / shade / gradient) ----
+  var KU = 'hub_palette_custom', CU = loadCU(), CP = null, CPK = '';
+  function loadCU() { var o = null; try { o = JSON.parse(ls_(KU) || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; return { c: okHex(o.c) || '#2f6bff', c2: okHex(o.c2) || '', rec: Array.isArray(o.rec) ? o.rec.map(okHex).filter(Boolean).slice(0, 8) : [] }; }
+  function okHex(h) { h = String(h || '').trim().replace(/^#/, '').toLowerCase(); if (/^[0-9a-f]{3}$/.test(h)) h = h.replace(/./g, '$&$&'); return /^[0-9a-f]{6}$/.test(h) ? '#' + h : ''; }
+  function hex2rgb(h) { h = okHex(h); return h ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] : null; }
+  function lum(c) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+  function lift(c) { var a = rgb2hsl(c[0], c[1], c[2]), n = 0; while (lum(hsl2rgb(a[0], a[1], a[2])) < 0.1 && n++ < 60) a[2] = Math.min(0.92, a[2] + 0.015); return [a[0], a[1], a[2]]; }   // too dark for the black base: raise brightness only
+  function customP() {
+    var key = CU.c + '|' + CU.c2; if (CP && CPK === key) return CP;
+    var A = lift(hex2rgb(CU.c) || [47, 107, 255]), h = A[0], s = A[1], l = A[2], B = CU.c2 ? lift(hex2rgb(CU.c2)) : null, cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    var t1 = hsl2rgb(h, s, l), t2 = hsl2rgb(h, s, cl(l + 0.13, 0, 0.97)), t4 = hsl2rgb(h, s * 0.92, cl(l + 0.24, 0, 0.98)), t0, t3;
+    if (B) { t3 = hsl2rgb(B[0], B[1], B[2]); t0 = hsl2rgb(B[0], B[1], cl(B[2] * 0.35, 0.03, 0.9)); } else { t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9)); }
+    var sm = cl(s / 0.85, 0, 1.6), ls = cl((l - 0.54) * 0.6, -0.3, 0.2);
+    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], cid: 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
+    return CP;
+  }
+  function saveCU() { ss_(KU, JSON.stringify(CU)); }
   function roots() {
     var r = [document.documentElement];
     ['fDay', 'fDeals'].forEach(function (i) { try { var f = document.getElementById(i), d = f && f.contentDocument; if (d && d.documentElement) r.push(d.documentElement); } catch (e) {} });
@@ -61,16 +79,35 @@
       if (urls) { st.setProperty('--fil', 'url("' + urls.fil + '")'); st.setProperty('--gly', 'url("' + urls.gly + '")'); }
     }
     var w = root.ownerDocument.defaultView; if (w) {
-      w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== P.id) w.__moonURL = (last && last.pid === P.id) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = P.id;
+      w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);
       try { w.dispatchEvent(new w.Event('hubpal')); } catch (e) {}
     }
   }
   function apply(id, quiet) {
-    var P = pal(id); cur = P.id; ss_(KP, cur); var T = toks(P), n = 3, urls = { fil: ORIG.fil, gly: ORIG.gly, moon: ORIG.moon, pid: P.id }, seq = ++SEQ;
+    var P = pal(id); cur = P.id; ss_(KP, cur); var T = toks(P), n = 3, urls = { fil: ORIG.fil, gly: ORIG.gly, moon: ORIG.moon, pid: pid(P) }, seq = ++SEQ;
     function done() { if (--n) return; if (seq !== SEQ) return; last = urls; roots().forEach(function (r) { paint(r, P, T, urls); }); sync(); }
     tint(ORIG.fil, P, function (u) { urls.fil = u; done(); }); tint(ORIG.gly, P, function (u) { urls.gly = u; done(); }); tint(ORIG.moon, P, function (u) { urls.moon = u; done(); });
     roots().forEach(function (r) { paint(r, P, T, null); }); // instant colours; artwork follows a moment later
   }
+  // R231: live colour changes while dragging = CSS colours only (one update per frame); artwork re-tint 350 ms after the last change
+  var LV = { raf: 0, w: 0, t: 0, last: 0, cost: 150, busy: 0, dirty: 0 }, now = function () { return (window.performance || Date).now(); };
+  // adaptive: repainting the whole app costs ~150 ms (more on slow phones), so the next live repaint waits 3x the measured cost – the picker itself never waits
+  function lvSchedule() {
+    if (LV.raf || LV.w || (LV.busy && now() - LV.bt < 2500)) return; var wait = Math.max(0, LV.last + Math.max(200, LV.cost * 3) - now());
+    LV.w = setTimeout(function () { LV.w = 0; LV.raf = requestAnimationFrame(lvPaint); }, wait);
+  }
+  function lvPaint() {
+    LV.raf = 0; LV.dirty = 0; LV.busy = 1; var t0 = LV.bt = now(), P = customP(), T = toks(P); roots().forEach(function (r) { paint(r, P, T, null); }); sync();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { LV.cost = Math.min(4000, now() - t0); LV.last = now(); LV.busy = 0; if (LV.dirty) lvSchedule(); }); });
+  }
+  function cLive(c, c2) {
+    var a = okHex(c); if (!a) return; CU.c = a; CU.c2 = c2 === undefined ? CU.c2 : (okHex(c2) || ''); cur = 'custom'; LV.dirty = 1; lvSchedule();
+    clearTimeout(LV.t); LV.t = setTimeout(cCommit, Math.max(350, LV.cost * 2));
+  }
+  function cCommit() {
+    clearTimeout(LV.t); LV.t = 0; clearTimeout(LV.w); LV.w = 0; if (LV.raf) { cancelAnimationFrame(LV.raf); LV.raf = 0; } LV.dirty = 0; var r = CU.rec, add = function (h) { if (!h) return; var i = r.indexOf(h); if (i >= 0) r.splice(i, 1); r.unshift(h); }; add(CU.c2); add(CU.c); CU.rec = r.slice(0, 8); saveCU(); apply('custom');
+  }
+  function cReset() { clearTimeout(LV.t); LV.t = 0; CU.c = '#2f6bff'; CU.c2 = ''; saveCU(); apply('red'); }
   // ---- calm mode (no stars / moon light / animations) ----
   function calm(on) { ss_(KC, on ? '1' : '0'); roots().forEach(function (r) { r.toggleAttribute('data-calm', !!on); }); sync(); }
   function isCalm() { var v = ls_(KC); return v === '1'; }
@@ -80,10 +117,10 @@
   function sw(P) { var T = toks(P); return 'background:radial-gradient(circle at 35% 30%,' + hex(T[2]) + ',' + hex(T[1]) + ' 55%,' + hex(T[3]) + ')'; }
   function build() {
     if (pop) return pop; pop = document.createElement('div'); pop.id = 'hbPalPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Colour palette');
-    document.body.appendChild(pop); pop.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-pal]'); if (b) { apply(b.getAttribute('data-pal')); render(); } var c = e.target.closest('[data-calm]'); if (c) { calm(!isCalm()); render(); } }); return pop;
+    document.body.appendChild(pop); pop.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-pal]'); if (b) { apply(b.getAttribute('data-pal')); render(); } var cp = e.target.closest('[data-cpick]'); if (cp) { pop.classList.remove('open'); try { window.hubPalette.openPicker(); } catch (x) {} } var c = e.target.closest('[data-calm]'); if (c) { calm(!isCalm()); render(); } }); return pop;
   }
   function render() {
-    build(); pop.innerHTML = '<div class="pl-h">Colour palette</div><div class="pl-g">' + PALS.map(function (P) { return '<button type="button" class="pl-s' + (P.id === cur ? ' on' : '') + '" data-pal="' + P.id + '"><i style="' + sw(P) + '"></i><span>' + P.name + '</span></button>'; }).join('') + '</div><button type="button" class="pl-c' + (isCalm() ? ' on' : '') + '" data-calm="1"><b></b><span>Calm mode<small>No stars, moon light or animations</small></span></button>';
+    build(); pop.innerHTML = '<div class="pl-h">Colour palette</div><div class="pl-g">' + PALS.map(function (P) { return '<button type="button" class="pl-s' + (P.id === cur ? ' on' : '') + '" data-pal="' + P.id + '"><i style="' + sw(P) + '"></i><span>' + P.name + '</span></button>'; }).join('') + '<button type="button" class="pl-s' + (cur === 'custom' ? ' on' : '') + '" data-cpick="1"><i style="' + (CU && cur === 'custom' ? sw(pal('custom')) : 'background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#10b981,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#f43f5e)') + '"></i><span>Custom…</span></button></div><button type="button" class="pl-c' + (isCalm() ? ' on' : '') + '" data-calm="1"><b></b><span>Calm mode<small>No stars, moon light or animations</small></span></button>';
   }
   function place(btn) { var r = btn.getBoundingClientRect(); if (!r.width && !r.height) { btn = document.getElementById('hbTools') || btn; r = btn.getBoundingClientRect(); } var fr = btn.ownerDocument !== document ? btn.ownerDocument.defaultView.frameElement : null, ox = 0, oy = 0; if (fr) { var q = fr.getBoundingClientRect(); ox = q.left; oy = q.top; } var w = 250; pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, ox + r.right - w)) + 'px'; pop.style.top = (oy + r.bottom + 8) + 'px'; }
   function toggle(btn, e) { if (e) e.stopPropagation(); build(); if (pop.classList.contains('open')) { pop.classList.remove('open'); return; } render(); place(btn); pop.classList.add('open'); }
@@ -112,5 +149,5 @@
   }
   ['fDay', 'fDeals'].forEach(function (i) { var f = document.getElementById(i); if (f) f.addEventListener('load', function () { setTimeout(boot, 50); }); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 120); }); else setTimeout(boot, 120);
-  window.hubPalette = { toggle: toggle, apply: apply, list: function () { return PALS.map(function (p) { return { id: p.id, name: p.name }; }); }, current: function () { return cur; }, calm: calm, isCalm: isCalm, tokens: function (id) { return toks(pal(id || cur)); } };
+  window.hubPalette = { toggle: toggle, apply: apply, list: function () { return PALS.map(function (p) { return { id: p.id, name: p.name }; }); }, current: function () { return cur; }, calm: calm, isCalm: isCalm, tokens: function (id) { return toks(pal(id || cur)); }, listAll: function () { return PALS.map(function (p) { return { id: p.id, name: p.name }; }).concat([{ id: 'custom', name: 'Custom' }]); }, custom: { get: function () { return { c: CU.c, c2: CU.c2, rec: CU.rec.slice(), used: toks(customP()).slice(1, 2)[0], used3: toks(customP())[3] }; }, live: cLive, commit: cCommit, reset: cReset, hex: okHex, rgb: hex2rgb, clear2: function () { CU.c2 = ''; cLive(CU.c, ''); } } };
 })();
