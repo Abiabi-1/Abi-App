@@ -1856,7 +1856,7 @@ function tplFind(ix, name) {
   if (k.length >= 5) { const c = ix.tk.filter(function (x) { return x.k.length >= 5 && (x.k.indexOf(k) >= 0 || k.indexOf(x.k) >= 0); }); if (c.length === 1) return c[0].d; }
   if (k.length >= 6) {
     const mx = k.length >= 8 ? 2 : 1; let best = null, bd = 9, ties = 0;
-    ix.tk.forEach(function (x) { if (x.k.length < 6) return; const d = tplLev(k, x.k, mx); if (d > mx) return; if (d < bd) { bd = d; best = x.d; ties = 1; } else if (d === bd && x.d !== best) ties++; });
+    ix.tk.forEach(function (x) { if (x.k.length < 5) return; const d = tplLev(k, x.k, mx); if (d > mx) return; if (d < bd) { bd = d; best = x.d; ties = 1; } else if (d === bd && x.d !== best) ties++; });
     if (best && ties === 1) return best;
   }
   return null;

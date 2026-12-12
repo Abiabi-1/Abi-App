@@ -1043,3 +1043,6 @@ Add-button look, instant Updating... / Updated feedback. See FEATURES_V224_UPDAT
 
 ## R225 – black pop-downs
 All `.r92-pop` pop-downs pure black; deal-name list = Deal stage selector design. See FEATURES_V225_DROPDOWN_BLACK.md.
+
+## R226 – old template import match
+`tplFind` (fDay/script-02) fuzzy match also covers deal names of 5 characters ("univia" finds "univa"). Ambiguous or unknown names stay unlinked. Test `r226`. See FEATURES_V226_TEMPLATE_IMPORT_MATCH.md.
