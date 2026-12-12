@@ -68,3 +68,10 @@ Tested (touch emulation, `source/tests/node/r209pick.test.cjs`): shift start / e
 - Also (`hub/script-100`): a new account has no pool id until it looks for it, and that only happened once 8 s after opening; if the cloud was not signed in yet it waited up to 5 minutes. It now retries every 4 s (up to 4 minutes) until the first sync works, and clicking into the deal / link box tries again.
 - Test `r212.test.cjs` (new account, 2,600 shared names: list holds all, a late name fills link + stage); fails on the build before the fix, passes now. r154 / r157 / r188 / r210dl / r123 pass.
 - Not checked: a real new sign-up against the real cloud. A new account also needs to be in the pool (Settings > Shared pool > People: add it, or turn on "Add new sign-ups automatically").
+
+## Part 8 - R213: shared pool shares everything, new items shared by themselves
+- Gap found: the pool kept ONE HubSpot link per name, so 15 same-name deals with different HubSpot ids lost links; and a new deal waited for the 5 minute round.
+- Fix (`hub/script-100-r154-pool.js`): a pool item can carry a 5th entry with up to 6 more links (`[name, link, stage, ts, [more links]]`); `mergeNames` unions links, `localNames` sends all links of a deal, `entries()` returns all of them to autofill. Old 4-item rows still read. A change to Day End / deals data now starts a share about 25 s later (`storage` event), on top of the old timers.
+- Left out on purpose (privacy rules): names with an e-mail sign, 7+ digit runs, or under 2 characters (e.g. "a", "1", one "[SIGNUP] ...@..." name) are never shared.
+- Test `r213.test.cjs` (two links per name, stage kept, B sees both, old rows, new deal reaches pool by itself); r154, r157, r188, r212 still pass.
+- Not done / not tested: real cloud; an account on the old build rewrites rows without the extra links until it updates, then the next sync restores them; existing pool rows get their extra links only when each account syncs once.

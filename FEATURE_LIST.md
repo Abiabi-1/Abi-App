@@ -1010,3 +1010,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R212 - new sign-ups see all shared deal names in autofill
 - See FEATURES_V209_WORK_SECTIONS.md Part 7.
+
+## R213 - shared pool shares every link, new items shared by themselves
+- See FEATURES_V209_WORK_SECTIONS.md Part 8.

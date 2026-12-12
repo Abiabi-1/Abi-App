@@ -149,16 +149,19 @@
     var m = {}, out = [];
     [a, b].forEach(function (L) { (L || []).forEach(function (x) {
       var n = cleanName(x && x[0]); if (!n) return; var k = nk(n); if (!k) return; var l = cleanLink(x[1]), st = cleanStage(x[2]), ts = Number(x[3]) || 0; var cur = m[k];
-      if (!cur) { cur = m[k] = [n, l, st, ts]; out.push(cur); return; }
-      if (!cur[1] && l) cur[1] = l;
-      if (st && (!cur[2] || ts > cur[3])) { cur[2] = st; cur[3] = ts; }   // R157: the most recent stage wins
+      var xl = (Array.isArray(x[4]) ? x[4] : []).map(cleanLink).filter(Boolean);   // R213: more than one HubSpot deal can carry the same name: the others travel as a 5th item
+      if (!cur) { cur = m[k] = [n, l, st, ts]; out.push(cur); }
+      else { if (!cur[1] && l) cur[1] = l; if (st && (!cur[2] || ts > cur[3])) { cur[2] = st; cur[3] = ts; } }
+      var have = {}; if (cur[1]) have[lk(cur[1])] = 1; (cur[4] || []).forEach(function (q) { have[lk(q)] = 1; });
+      (cur[1] === l ? xl : [l].concat(xl)).forEach(function (q) { if (!q || have[lk(q)]) return; if (!cur[4]) cur[4] = []; if (cur[4].length >= 6) return; have[lk(q)] = 1; cur[4].push(q); });
+      // R157: the most recent stage wins (see above)
     }); });
-    return out.map(function (x) { return x[2] ? x : (x[1] ? [x[0], x[1]] : [x[0], '']); });
+    return out.map(function (x) { var e = x[4] && x[4].length ? x[4] : null; if (e) return [x[0], x[1], x[2] || '', x[3] || 0, e]; return x[2] ? x : (x[1] ? [x[0], x[1]] : [x[0], '']); });
   }
   function mergePhrases(a, b) { var seen = {}, out = []; [a, b].forEach(function (L) { (L || []).forEach(function (t) { var p = cleanPhrase(t); if (!p) return; var k = p.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(p); }); }); return out; }
   function localNames() {
     var out = [];
-    try { (window.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) out.push([d.name, (d.links || [])[0] || '', d.stage || '', Number(d.ts) || 0]); }); } catch (e) {}
+    try { (window.hubDeals.deals().list || []).forEach(function (d) { if (d && d.name) out.push([d.name, (d.links || [])[0] || '', d.stage || '', Number(d.ts) || 0, (d.links || []).slice(1)]); }); } catch (e) {}
     return out;
   }
   function localPhrases() { try { return window.SmartText ? window.SmartText.phrases() : []; } catch (e) { return []; } }
@@ -263,10 +266,13 @@
   // R212: a NEW sign-up has no pool id yet (it is found by discover() inside sync) and the cloud may not be signed in 8 s after opening: keep trying every 4 s (max 4 min) until the first sync worked, and let a focus in the deal / link box try again
   var firstOk = false, tries0 = 0;
   var fT = setInterval(function () { if (firstOk || ++tries0 > 60) { clearInterval(fT); return; } if (D.hidden || busy || !ready()) return; var c0 = load(); if (c0.pid && c0.last) { firstOk = true; return; } sync(false).then(function (ok) { var c1 = load(); if (ok || c1.last) firstOk = true; else if (!c1.pid && !c1.err) firstOk = false; }); }, 4000);
+  // R213: anything new (a deal, a link, a stage) is shared within about half a minute instead of waiting for the 5 minute round
+  var chT = 0;
+  window.addEventListener('storage', function (e) { if (!e.key || !/^(dayEndReport_v6|deals_v1|dealsTracker_v1)$/.test(e.key)) return; clearTimeout(chT); chT = setTimeout(function () { var c = load(); if (c.pid && ready() && !D.hidden) sync(false); }, 25000); });
   function touch() { var c = load(); if (!c.pid) { if (ready() && !busy && Date.now() - (touch.at || 0) > 15000) { touch.at = Date.now(); sync(false); } return; } if (Date.now() - (c.last || 0) > 60000) sync(false); }
   setInterval(function () { if (!D.hidden) sync(false); }, 300000);
   // used by Day End / Quick Add autofill: shared names that are not already deals
-  function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }
+  function entries() { return load().names.map(function (x) { return { name: x[0], links: (x[1] ? [x[1]] : []).concat(Array.isArray(x[4]) ? x[4] : []), key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }
   window.hubPool = { discover: discover, admin: function () { return adm; }, people: function () { return ppl; }, touch: touch, entries: entries, sync: sync, act: act, cfg: load, clean: { name: cleanName, phrase: cleanPhrase, link: cleanLink }, mergeNames: mergeNames };
 })();
 
