@@ -33,7 +33,7 @@ function fakeSupabase() {
     }
     if (u.pathname.startsWith('/auth/v1/token')) return json({ access_token: 'tok' + S.clock, refresh_token: 'ref', expires_in: 3600, user: S.users.u1 });
     if (u.pathname === '/auth/v1/logout') return json({});
-    if (u.pathname === '/rest/v1/rpc/ensure_workspace') return json('ws1');
+    if (u.pathname === '/rest/v1/rpc/ensure_workspace') return json(S.wsName || 'ws1');
     if (u.pathname.startsWith('/rest/v1/rpc/pool_')) {   // Round 154: shared pool
       const fn = u.pathname.split('/').pop(); S.pool = S.pool || { rows: new Map(), joined: false, codes: new Set(), calls: [] }; S.pool.calls.push(fn);
       if (S.pool.sqlMissing) return json({ message: 'function not found' }, 404);

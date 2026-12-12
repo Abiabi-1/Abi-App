@@ -651,7 +651,8 @@
   async function connect() {
     setStatus('syncing');
     ST.ws = await ensureWs();
-    var w = await bget('__ws'); if (!w || w.ws !== ST.ws) { await bclear(!w ? ST.ws : null); await bput({ key: '__ws', ws: ST.ws }); }   // Round 66: a lost local database of the same account keeps the safety record
+    var w = await bget('__ws'), foreign = !!(w && w.ws && w.ws !== ST.ws);   // R220: this browser held ANOTHER account's data (signed in before as someone else): that data must never be copied into this account
+    if (!w || w.ws !== ST.ws) { await bclear(!w ? ST.ws : null); await bput({ key: '__ws', ws: ST.ws }); }   // Round 66: a lost local database of the same account keeps the safety record
     var rows = await fetchRows(ST.ws), remote = {}; rows.forEach(function (r) { remote[r.key] = r; });
     var fresh = [], k, i, L, R, B, choice = 'cloud';
     var MM = metaAll();
@@ -670,11 +671,13 @@
         return ks.every(function (x) { return seed[x] && cnt(d[x]) <= cnt(seed[x]); });
       } catch (e) { return false; }
     }
-    var differ = fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value && !starterOnly(k, lget(k)); });
+    if (foreign) { backupLocal(); try { var pcf = JSON.parse(lget('hub_preconnect_v1') || '{}'); fresh.forEach(function (k) { var v0 = lget(k); if (v0 != null && !pcf[k]) pcf[k] = v0; }); lset('hub_preconnect_v1', JSON.stringify(pcf)); } catch (e) {} ldel('hub_r154_pool'); }   // a copy of the other account's data stays in this browser (hub_preconnect_v1 + the normal backup), nothing is lost
+    var differ = !foreign && fresh.some(function (k) { return remote[k] && lget(k) != null && lget(k) !== remote[k].value && !starterOnly(k, lget(k)); });
     if (differ) { choice = await askChoice(); if (choice === 'cancel') { await signOut(); return; } backupLocal(); }
     var reload = false;
     for (i = 0; i < fresh.length; i++) {
       k = fresh[i]; L = lget(k); R = remote[k];
+      if (foreign) { if (R) { if (L !== R.value) { lset(k, R.value); reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); } else if (L != null) { ldel(k); reload = true; } continue; }   // R220: another account's data is replaced by this account's cloud copy (or by nothing), never uploaded
       if (!R && L == null) continue;
       if (!R) { var row = await insertRow(ST.ws, k, L); if (row) await bput({ key: k, ws: ST.ws, version: row.version, value: L }); continue; }
       if (L == null || L === R.value || starterOnly(k, L)) { if (L !== R.value) { lset(k, R.value); reload = true; } await bput({ key: k, ws: ST.ws, version: R.version, value: R.value }); continue; }

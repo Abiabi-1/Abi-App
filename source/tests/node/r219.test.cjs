@@ -16,18 +16,15 @@ async function device(b, sb, tasks) {
   const B = await device(b, sb, []);
   await B.p.evaluate(() => window.hubPool.sync(true)); await B.p.waitForTimeout(1500);
   const mode = await B.p.evaluate(() => window.hubQaCfg.get().sugg);
-  check('B (nothing saved) is on Compact with Recent off', mode === 'chips' && !(await B.p.evaluate(() => hubQaCfg.get().rows.recent)), mode);
+  check('Quick Add settings are permanent: drop-down list, Recent off', mode === 'list' && !(await B.p.evaluate(() => hubQaCfg.get().rows.recent)), mode);
   const f = B.p.frames().find(x => x !== B.p.mainFrame() && x.name() === 'fDay') || B.p.frames()[1];
   await f.evaluate(() => { const i = document.querySelector('#qaForm [data-f="deal"]'); i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
   await B.p.waitForTimeout(1500);
   const o = await f.evaluate(() => { const i = document.querySelector('#qaForm [data-f="deal"]'), dl = document.getElementById('dpNames'); return { list: i.getAttribute('list'), has: !!dl && [...dl.options].some(x => x.value === 'Shared Cafe') }; });
   check('deal box is attached to the list', o.list === 'dpNames', JSON.stringify(o));
   check('the list holds the shared name', o.has, JSON.stringify(o));
-  // Recent row switched ON: Compact keeps its own matches row, no browser list
-  await B.p.evaluate(() => { const c = hubQaCfg.get(); hubQaCfg.set({ rows: Object.assign({}, c.rows, { recent: true }) }); });
-  await B.p.waitForTimeout(1500);
-  const l2 = await f.evaluate(() => document.querySelector('#qaForm [data-f="deal"]').getAttribute('list'));
-  check('Recent row on: no browser list (Compact as before)', !l2, l2);
+  await B.p.evaluate(() => hubQaCfg.set({ sugg: 'chips', rows: { recent: true } })); await B.p.waitForTimeout(800);
+  check('a saved change is ignored (permanent)', (await B.p.evaluate(() => hubQaCfg.get().sugg)) === 'list');
   check('no page errors', !A.p.__errs.length && !B.p.__errs.length, A.p.__errs.concat(B.p.__errs).join(' | '));
   await b.close(); console.log('FAILS ' + fails); process.exit(fails ? 1 : 0);
 })();
