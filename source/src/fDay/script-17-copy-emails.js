@@ -364,9 +364,9 @@ function cpIco(l) {
   function fillFrom(form, d) { if (!d) return; var n = (d.links || [])[0]; if (n) setv(form, 'number', n); setv(form, 'deal', d.name); if (d.stage) { setv(form, 'stage', d.stage); var sx = form.querySelector('[data-f="stage"]'); if (sx && sx.value === d.stage) sx.setAttribute('data-auto', '1'); } if (d.email) { var ei = form.querySelector('[data-f="email"]'); if (!ei) { var eb = form.querySelector('.mail-btn'); if (eb) eb.click(); } setv(form, 'email', d.email); } }
   // ---- auto-complete (datalists) ----
   function lists() {
-    var L = deals().slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 1500), dn = document.getElementById('dpNames'), dnum = document.getElementById('dpNums');
+    var AL = deals().slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }), own = AL.filter(function (d) { return !d.pool; }).slice(0, 1500), shr = AL.filter(function (d) { return d.pool; }).slice(0, 6000), L = own.concat(shr) /* R212: shared names (ts 0) were cut off after 1,500 for a new account */, dn = document.getElementById('dpNames'), dnum = document.getElementById('dpNums');
     if (!dn) { dn = document.createElement('datalist'); dn.id = 'dpNames'; document.body.appendChild(dn); dnum = document.createElement('datalist'); dnum.id = 'dpNums'; document.body.appendChild(dnum); }
-    var sig = L.length + ':' + (L[0] && L[0].ts); if (dn.getAttribute('data-s') === sig) return; dn.setAttribute('data-s', sig);
+    var sig = L.length + ':' + (L[0] && L[0].ts) + ':' + (L.length ? String(L[L.length - 1].name).length + String(L[L.length - 1].name).charAt(0) : ''); if (dn.getAttribute('data-s') === sig) return; dn.setAttribute('data-s', sig);
     dn.innerHTML = L.filter(function (d) { return d.name; }).map(function (d) { return '<option value="' + String(d.name).replace(/"/g, '&quot;') + '"></option>'; }).join('');
     dnum.innerHTML = '';
   }

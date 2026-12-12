@@ -260,7 +260,10 @@
   setInterval(function () { if (!D.hidden) { place(); if ($('r154Card') && load().pid && ready() && (!adm || Date.now() - admAt > 60000)) admState(); } }, 1200);
   setTimeout(function () { sync(false); }, 8000);   // R157: pulls the shared names even if this account has typed nothing yet
   setInterval(function () { var c = load(); if (c.pid && !D.hidden && Date.now() - (c.last || 0) > 120000) sync(false); }, 30000);
-  function touch() { var c = load(); if (c.pid && Date.now() - (c.last || 0) > 60000) sync(false); }
+  // R212: a NEW sign-up has no pool id yet (it is found by discover() inside sync) and the cloud may not be signed in 8 s after opening: keep trying every 4 s (max 4 min) until the first sync worked, and let a focus in the deal / link box try again
+  var firstOk = false, tries0 = 0;
+  var fT = setInterval(function () { if (firstOk || ++tries0 > 60) { clearInterval(fT); return; } if (D.hidden || busy || !ready()) return; var c0 = load(); if (c0.pid && c0.last) { firstOk = true; return; } sync(false).then(function (ok) { var c1 = load(); if (ok || c1.last) firstOk = true; else if (!c1.pid && !c1.err) firstOk = false; }); }, 4000);
+  function touch() { var c = load(); if (!c.pid) { if (ready() && !busy && Date.now() - (touch.at || 0) > 15000) { touch.at = Date.now(); sync(false); } return; } if (Date.now() - (c.last || 0) > 60000) sync(false); }
   setInterval(function () { if (!D.hidden) sync(false); }, 300000);
   // used by Day End / Quick Add autofill: shared names that are not already deals
   function entries() { return load().names.map(function (x) { return { name: x[0], links: x[1] ? [x[1]] : [], key: 'pool:' + nk(x[0]), ts: 0, pool: 1, stage: x[2] || '' }; }); }

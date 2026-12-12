@@ -1007,3 +1007,6 @@ See FEATURES_V206_TICKET_LINK_SCROLL_FIXES.md.
 
 ## R211 - phone layout only on phones
 - See FEATURES_V209_WORK_SECTIONS.md Part 6.
+
+## R212 - new sign-ups see all shared deal names in autofill
+- See FEATURES_V209_WORK_SECTIONS.md Part 7.
