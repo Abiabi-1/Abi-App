@@ -6996,7 +6996,16 @@ function installScrollNav(win, doc, getScroller) {
 
   // ---------- punches and calculation ----------
   function today() { return keyOf(new Date()); }
-  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; return S.set.week.indexOf(dateOf(k).getDay()) >= 0 && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
+  function isWork(k) { var dd = (S.set.dayoff || {})[k]; if (dd === 1) return false; if (dd === 0) return true; var sc = (S.set.sched || {})[dateOf(k).getDay()]; if (sc && sc.off === true) return false; if (sc && sc.off === false) return true; var wd0 = dateOf(k).getDay(); return (S.set.week.indexOf(wd0) >= 0 || (!S.set.weekSet && usualDays()[wd0])) && !(window.hubOff && window.hubOff.isOff(dateOf(k))); }
+  // R230: a weekday on which the Day End shows entries on 3+ different dates in the last 10 weeks is a normal work day for this person, unless the work week was saved in HR Settings. Before, such a day (e.g. every Saturday of an account whose week was still Sun–Thu) counted as a day off and ALL its hours were overtime.
+  var UD = { at: 0, v: {} };
+  function usualDays() {
+    var n = Date.now(); if (n - UD.at < 60000) return UD.v; UD.at = n; var v = {};
+    try { var D = JSON.parse(localStorage.getItem('dayEndReport_v6')).days, lo = keyOf(new Date(n - 70 * DAY)), c = {};
+      Object.keys(D).forEach(function (k) { if (k < lo || k > today()) return; var hs = (D[k] && D[k].hours) || {}, e = 0; Object.keys(hs).forEach(function (h) { var x = hs[h] || {}; e += (x.tasks || []).length + (x.calls || []).length + (x.whatsapp || []).length + (x.tickets || []).length + (x.other || []).length; }); if (e) { var w = dateOf(k).getDay(); c[w] = (c[w] || 0) + 1; } });
+      Object.keys(c).forEach(function (w) { if (c[w] >= 3) v[w] = true; }); } catch (e) {}
+    return (UD.v = v);
+  }
   function calc(key, nowMs, vps) {
     var ps = (vps || S.punches[key] || []).slice().sort(function (a, b) { return a.at - b.at; }), ses = [], cur = null, br = null, orphanBe = false, now = nowMs || Date.now(), past = key < today();
     ps.forEach(function (p) {
@@ -7808,7 +7817,7 @@ function installScrollNav(win, doc, getScroller) {
   function saveSettings() {
     var f = ov.querySelector('#hrSetF'); if (!f) return; var g = function (n) { return f.elements[n]; }, s = S.set, num = function (n, d) { var v = parseFloat(g(n).value); return isNaN(v) ? d : v; };
     s.name = g('name').value.trim(); s.joined = g('joined').value; s.shiftStart = g('shiftStart').value || s.shiftStart; s.shiftEnd = g('shiftEnd').value || s.shiftEnd; s.grace = num('grace', s.grace); s.round = num('round', 0); s.punchRound = num('punchRound', 0); s.autoBreakMin = num('autoBreakMin', 0); s.autoBreakAfterH = num('autoBreakAfterH', 5); s.autoOutH = num('autoOutH', 0); s.pensionEmp = num('pensionEmp', 0); s.pensionEr = num('pensionEr', 0); s.taxPct = num('taxPct', 0); s.dayH = num('dayH', s.dayH); s.weekH = num('weekH', s.weekH); s.mealAfterH = num('mealAfterH', s.mealAfterH); s.mealMin = num('mealMin', s.mealMin); s.otNormal = num('otNormal', s.otNormal); s.otRest = num('otRest', s.otRest); s.rate = num('rate', 0); s.cur = g('cur').value.trim() || 'MVR'; s.rateType = g('rateType').value;
-    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4]; s.sec = g('sec').checked; s.fixed = { on: g('fxOn').checked, s: g('fxS').value || '09:00', e: g('fxE').value || '17:00' }; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
+    s.week = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return g('wd' + i).checked; }); if (!s.week.length) s.week = [0, 1, 2, 3, 4]; s.weekSet = true; s.sec = g('sec').checked; s.fixed = { on: g('fxOn').checked, s: g('fxS').value || '09:00', e: g('fxE').value || '17:00' }; s.remind = g('remind').checked; s.accrue = g('accrue').checked; s.geo = g('geo').checked; s.otApproval = g('otApproval').checked;
     s.leaveTypes = s.leaveTypes.map(function (t, i) { var n = g('lt' + i + 'n'), d = g('lt' + i + 'd'); var cc = g('lt' + i + 'c'); return n ? { id: t.id, name: n.value.trim() || t.name, days: parseFloat(d.value) || 0, carry: cc ? parseFloat(cc.value) || 0 : (t.carry || 0) } : t; });
     audit('Settings changed', ''); save(); changed(); toast('Settings saved');
   }
@@ -7881,7 +7890,7 @@ function installScrollNav(win, doc, getScroller) {
     fillShift: function (keys, onlyIn) { var n = 0, ms = function (k, t) { var q = String(t || '').split(':'); if (q.length < 2) return 0; var d = dateOf(k); d.setHours(+q[0], +q[1], 0, 0); return d.getTime(); };
       (keys || []).forEach(function (k) { if (lockedWeek(k) || (S.punches[k] || []).length) return; var sf = setFor(k), a = ms(k, sf.s), b = ms(k, sf.e); if (!a) return; var arr = S.punches[k] = []; arr.push({ id: uid(), k: 'in', at: a, ed: 1, n: 'Filled with the shift time' }); if (b && !onlyIn && b > a) arr.push({ id: uid(), k: 'out', at: b, ed: 1, n: 'Filled with the shift time' }); audit('Filled ' + k + ' with the shift times', 'Suggested by the app, accepted by you'); n++; });
       if (n) { save(); changed(); } return n; },
-    fixed: fx, overtime: function (k) { try { var c = calc(k); return c.n ? otMs(k, c) : 0; } catch (e) { return 0; } },
+    usualDays: usualDays, fixed: fx, overtime: function (k) { try { var c = calc(k); return c.n ? otMs(k, c) : 0; } catch (e) { return 0; } },
     state: function () { return S; }, today: today, chip: function () { return window.__hrChip || { text: 'Clock in', state: 'out' }; }
   };
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'HR & Time', icon: '👥', fn: function () { openHR(); } });

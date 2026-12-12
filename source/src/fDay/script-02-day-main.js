@@ -2190,10 +2190,22 @@ document.getElementById('shiftEnd').addEventListener('change', (e) => {
   saveState(); updateShiftStatus(); updateCountdown(); renderBlocks(); renderReport();
 });
 
+// R230: copying today's report while still clocked in clocks you out at that moment, and the time goes into the report
+function r230AutoOut() {
+  try {
+    const h = window.parent && window.parent.hubHR; if (!h || !h.status) return '';
+    const st = h.status(); if (st.state === 'out' || st.key !== selDay || selDay !== todayKey()) return '';
+    h.act('out', { n: 'Clocked out when the report was copied' });
+    const after = h.status(); if (after.state !== 'out') return '';
+    renderReport();
+    const c = h.calc(selDay); return c.last ? new Date(c.last).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }) : 'now';
+  } catch (e) { return ''; }
+}
 document.getElementById('copyBtn').addEventListener('click', async () => {
+  const outAt = r230AutoOut();
   try {
     await navigator.clipboard.writeText(document.getElementById('reportPreview').textContent);
-    toast('Copied to clipboard');
+    toast(outAt ? 'Copied · clocked out at ' + outAt : 'Copied to clipboard');
   } catch(e) { toast('Copy failed'); }
 });
 

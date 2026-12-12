@@ -624,7 +624,8 @@
   function missingHtml(w, mi) { return '<b>⚠ ' + mi.length + ' entr' + (mi.length > 1 ? 'ies are' : 'y is') + ' missing details</b>' + mi.slice(0, 12).map(function (x, n) { return '<div class="r105-mr">' + esc(x.txt) + (x.kind === 'stage' ? ' <select data-r106fix="' + n + '"><option value="">Set stage…</option>' + STG.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select>' : ' <button type="button" data-r106go="' + n + '">Go to entry</button>') + '</div>'; }).join('') + (mi.length > 12 ? '<div>…and ' + (mi.length - 12) + ' more</div>' : ''); }
   function goEntry(d, w, x) { try { w.eval('(function(){var b=document.querySelector(\'.hour-block[data-hk="' + x.hk + '"]\');if(b){b.classList.add("open");b.scrollIntoView({behavior:"smooth",block:"center"})}})()'); } catch (e) {} }
   function copyNow(d, w, text) {
-    var done = function () { try { w.toast('Copied to clipboard'); } catch (e) {} markSent(dayKey(w), true); sentUi(d, w); buzz(12); };
+    var outAt = ''; try { outAt = w.eval('r230AutoOut()') || ''; if (outAt) text = (d.getElementById('reportPreview') || {}).textContent || text; } catch (e) {}   // R230: copying today's report while clocked in clocks out and puts the time in the report
+    var done = function () { try { w.toast(outAt ? 'Copied · clocked out at ' + outAt : 'Copied to clipboard'); } catch (e) {} markSent(dayKey(w), true); sentUi(d, w); buzz(12); };
     var fallback = function () { var ok = false; try { var ta = d.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; d.body.appendChild(ta); ta.select(); ok = d.execCommand('copy'); ta.remove(); } catch (e) {} if (ok) done(); else { try { w.toast('Copy failed'); } catch (e) {} } };
     try { w.navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
   }

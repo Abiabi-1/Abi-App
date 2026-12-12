@@ -1055,3 +1055,6 @@ Punch times in the Time clock pop-up are editable (pencil); the ring is a mini m
 
 ## R229 – chat-app paste
 Totals footer of one pasted part no longer stops the import; hours before the first date header take that date. Test `r229`. See FEATURES_V229_CHAT_PASTE.md.
+
+## R230 – Clock out on Copy + overtime fix
+See FEATURES_V230_AUTO_CLOCKOUT_OVERTIME.md. Worked weekdays outside the saved work week no longer count as all overtime; copying today's report clocks you out.
