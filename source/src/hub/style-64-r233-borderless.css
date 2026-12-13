@@ -7,7 +7,7 @@ html:root body :is(.cl-banner .cb.p,#cloudApplyNow){background:#000!important;bo
 /* R245: the date pill is borderless with a glow */
 html body .date-pill,html body .header-right .date-pill{border:0!important;border-color:transparent!important;box-shadow:0 0 20px rgba(var(--accent-rgb,225,42,57),.34),0 0 6px rgba(var(--accent-rgb,225,42,57),.22)!important}
 
-/* R247: the Day End moon pulses through its own pixels (both colours and their gradient), not through a one-colour drop-shadow */
-@keyframes r247Moon{0%,100%{filter:brightness(1) saturate(1);transform:scale(1)}50%{filter:brightness(1.7) saturate(1.35);transform:scale(1.07)}}
+/* R248: the Day End moon itself does not pulse. Behind it a glow of both colours (first colour left, second colour right, with their gradient) pulses; the old one-colour drop-shadow pulse (r93Moon) is off */
+@keyframes r248Glow{0%,100%{opacity:.3;transform:scale(.94)}50%{opacity:.95;transform:scale(1.12)}}
 html body .shift-card:has(.shift-phase.live) .countdown-wrap{animation:none!important}
-html body .shift-card:has(.shift-phase.live) #moonCv{animation:r247Moon 4.2s ease-in-out infinite;transform-origin:50% 50%}
+html body .shift-card:has(.shift-phase.live) .countdown-wrap::before{content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;background:linear-gradient(100deg,rgba(var(--t1-rgb,225,42,57),.95) 0%,rgba(var(--t1-rgb,225,42,57),.95) 30%,rgba(var(--g2-rgb,var(--t1-rgb,225,42,57)),.95) 70%,rgba(var(--g2-rgb,var(--t1-rgb,225,42,57)),.95) 100%);filter:blur(15px);animation:r248Glow 4.2s ease-in-out infinite}

@@ -1095,3 +1095,6 @@ See FEATURES_V246_MOON_ABOVE_COLOUR_LAYER.md.
 
 ## R247 - Day End moon pulse carries both colours
 See FEATURES_V247_MOON_PULSE.md.
+
+## R248 - Second colour as bright as first; moon still, glow pulses
+See FEATURES_V248_SECOND_COLOUR_BRIGHT_GLOW.md.

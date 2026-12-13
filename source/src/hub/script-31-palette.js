@@ -86,9 +86,16 @@
       if (a1 || a2) { if (!sv) { sv = d.createElement('div'); sv.id = 'r232Sat'; sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:saturation;'; d.body.appendChild(sv); }
         var gs = a1 ? 'rgba(128,128,128,1) 0%,rgba(128,128,128,1) 24%,rgba(128,128,128,0) 76%' : 'rgba(128,128,128,0) 24%,rgba(128,128,128,1) 76%,rgba(128,128,128,1) 100%'; sv.style.background = 'linear-gradient(100deg,' + gs + ')'; }
       else if (sv) sv.remove();
+      // R248: 'hue' keeps brightness, so a hue with less luminance (blue next to red) looks dull. A colour-dodge layer on the second side lifts only that hue's channels (black stays black).
+      var yl = function (h) { var a = h / 360, f = function (n) { var k = (n + a * 12) % 12; return 0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return 0.3 * f(0) + 0.59 * f(8) + 0.11 * f(4); };
+      var bo = d.getElementById('r232Bst'), bf = (a1 || a2) ? 1 : Math.min(2.6, Math.max(1, 0.42 / Math.max(0.1, yl(h2))));
+      if (bf > 1.05) { var L = Math.round((1 - 1 / bf) * 50), cc = 'hsl(' + Math.round(h2) + ',100%,' + L + '%)', bgb = 'linear-gradient(100deg,transparent 0%,transparent 30%,' + cc + ' 76%,' + cc + ' 100%)';
+        if (!bo) { bo = d.createElement('div'); bo.id = 'r232Bst'; bo.setAttribute('aria-hidden', 'true'); bo.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:color-dodge;'; d.body.appendChild(bo); }
+        if (bo.__bg !== bgb) { bo.__bg = bgb; bo.style.background = bgb; } }
+      else if (bo) bo.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { if (d === document) { setGrad(null); clearTimeout(OWS); ownStop(); } var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; if (d === document) mirror(); } catch (x) {} }
+  function ovOff(d) { try { if (d === document) { setGrad(null); clearTimeout(OWS); ownStop(); } var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); var bo0 = d.getElementById('r232Bst'); if (bo0) bo0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; if (d === document) mirror(); } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
@@ -223,7 +230,7 @@
       [[2, 0.35], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
-    [ov, sv].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });
+    [ov, sv, document.getElementById('r232Bst')].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });
   }
   function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); addEventListener('transitionend', exSoon, true); addEventListener('wheel', exSoon, { passive: true, capture: true }); addEventListener('touchmove', exSoon, { passive: true, capture: true }); } mnTick(); exTick(); }
   var MXF = ['b', 'l', 'd'];
