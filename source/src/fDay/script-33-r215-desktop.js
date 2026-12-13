@@ -73,14 +73,14 @@
     ks.forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < ck || dayTot(days[k]) === 0) return; var w = wd(k); cnt[w] = (cnt[w] || 0) + 1; r.hs.forEach(function (hk) { sum[w + '|' + hk] = (sum[w + '|' + hk] || 0) + per(days[k], hk).t; }); });
     var AV = {}; [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0; AV[w + '|' + hk] = a; if (a > mx) { mx = a; best = [w, hk, a]; } }); });
     var tw = new Date().getDay(), td = dayObj(todayStr());
-    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns('wk') + '</span></div><div class="r215-wk" style="grid-template-columns:38px repeat(' + r.hs.length + ',1fr)"><span></span>';
+    var h = '<div class="r215-h">Entries by hour<span class="r215-info" data-def="Hover a cell for details"></span><span class="r215-seg">' + segBtns('wk') + '</span></div><div class="r215-wk" style="grid-template-columns:38px repeat(' + r.hs.length + ',1fr)"><span></span>';
     r.hs.forEach(function (hk, i) { h += '<em>' + (i % 3 === 0 ? esc(lab(hk).replace(/m$/, '')) : '') + '</em>'; });
     [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
       h += '<b' + (w === tw ? ' class="tr"' : '') + '>' + dn(w) + '</b>';
-      r.hs.forEach(function (hk) { var a = AV[w + '|' + hk], q = mx ? a / mx : 0, lv = !a ? 0 : q < .34 ? 1 : q < .67 ? 2 : 3, f = Math.round(a * 10) / 10, isB = best && best[0] === w && best[1] === hk, tn = w === tw && td ? per(td, hk).t : 0;
+      r.hs.forEach(function (hk) { var a = AV[w + '|' + hk], q = mx ? a / mx : 0, lv = !a ? 0 : q < .34 ? 1 : q < .67 ? 2 : 3, f = Math.round(a * 10) / 10, isB = best && best[0] === w && best[1] === hk, tn = Math.round(a * 10) / 10;
         h += '<i class="r215-hc l' + lv + (isB ? ' bst' : '') + '" data-tt="' + esc('<b>' + dn(w) + ' ' + lab(hk) + '</b><br>Average ' + f + (cnt[w] ? ' (' + cnt[w] + (cnt[w] === 1 ? ' day' : ' days') + ')' : ' (no days)') + (w === tw && td ? '<br>Today ' + per(td, hk).t : '')) + '">' + (tn ? tn : '') + '</i>'; });
     });
-    h += '</div><div class="r215-ft"><span class="r215-mut">' + (best ? 'Best: ' + dn(best[0]) + ' ' + esc(lab(best[1])) + ' (average ' + (Math.round(best[2] * 10) / 10) + ')' : 'No data yet') + '</span><span class="r215-mut">Last 8 weeks · numbers in today\'s row = today</span></div><div class="r215-tip" hidden></div>';
+    h += '</div><div class="r215-ft"><span class="r215-mut">' + (best ? 'Best: ' + dn(best[0]) + ' ' + esc(lab(best[1])) + ' (average ' + (Math.round(best[2] * 10) / 10) + ')' : 'No data yet') + '</span><span class="r215-mut">Last 8 weeks · numbers = average entries</span></div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function segBtns(m) { return [['all', 'Count'], ['tk', 'Tickets'], ['wk', 'Week']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); }
@@ -90,7 +90,7 @@
     if (m === 'wk') { drawWeek(el, r); return; }
     var tm = m === 'tk', d = st() || {}, goal = getGoal(), um = usualMap(r.hs, tm), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff();
     var P = {}; r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? P[hk].tickets : P[hk].t; if (n > mx) mx = n; if (um[hk] != null && um[hk] > mx) mx = um[hk]; });
-    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns(m) + '</span></div><div class="r215-bars">', met = 0, sh = 0, tot = 0;
+    var h = '<div class="r215-h">Entries by hour<span class="r215-info" data-def="@@DEF@@"></span><span class="r215-seg">' + segBtns(m) + '</span></div><div class="r215-bars">', met = 0, sh = 0, tot = 0;
     r.hs.forEach(function (hk) {
       var o = P[hk], n = tm ? o.tickets : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = goal > 0 && n >= goal;
       tot += n; if (ins) { sh++; if (hit) met++; }
@@ -99,10 +99,11 @@
       var seg = ''; (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) seg += '<u class="r215-sg" style="flex:' + o[k] + ' 1 0;--c:' + COL[k] + '"></u>'; });
       var tt = '<b>' + esc(lab(hk)) + '</b> · ' + n + (n === 1 ? ' entry' : ' entries'); (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) tt += '<br><span class="r215-d" style="background:rgb(' + COL[k] + ')"></span>' + NM[k] + ' ' + o[k]; });
       if (u != null) { var df = Math.round((n - u) * 10) / 10; tt += '<br>Usual ' + (Math.round(u * 10) / 10) + ' · today ' + n + ' (' + (df > 0 ? '+' : '') + df + ')'; } if (goal > 0) tt += '<br>Goal ' + goal + (hit ? ' – met' : ''); if (!ins) tt += '<br>Outside shift'; else if (miss) tt += '<br>No entry this hour'; else if (isToday && hr > cur && !n) tt += '<br>Not reached yet';
-      h += '<button type="button" class="r215-bar' + (n ? '' : ' z') + (hr === cur && isToday ? ' now' : '') + (ins ? '' : ' out') + (ins && isToday && hr > cur && !n ? ' fut' : '') + (miss ? ' miss' : '') + (hit && ins ? ' hit' : '') + '" data-hk="' + hk + '" data-tt="' + esc(tt) + '"><span class="r215-v">' + (n || '') + '</span><span class="r215-pl">' + gl + uh + '<span class="r215-stk" style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%">' + seg + '</span></span><em>' + esc(lab(hk).replace(/m$/, '')) + '</em></button>';
+      h += '<button type="button" class="r215-bar' + (n ? '' : ' z') + (hr === cur && isToday ? ' now' : '') + (ins ? '' : ' out') + (ins && isToday && hr > cur && !n ? ' fut' : '') + (miss ? ' miss' : '') + (hit && ins ? ' hit' : '') + '" style="background:transparent" data-hk="' + hk + '" data-tt="' + esc(tt) + '"><span class="r215-v">' + (n || '') + '</span><span class="r215-pl">' + gl + uh + '<span class="r215-stk" style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%">' + seg + '</span></span><em>' + esc(lab(hk).replace(/m$/, '')) + '</em></button>';
     });
+    h = h.replace('@@DEF@@', esc(tot + (tot === 1 ? ' entry' : ' entries') + (isToday ? ' today' : ' on this day') + ' · hover a bar for details'));
     var su = false; try { su = localStorage.getItem(USL) === '1'; } catch (e) {} el.classList.toggle('r215-showu', su);
-    h += '</div><div class="r215-ft"><span class="r215-gb">Goal <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button>' + (goal > 0 && sh ? '<span class="r215-mut">met in ' + met + ' of ' + sh + '</span>' : '') + '</span><button type="button" class="r215-ub' + (su ? ' on' : '') + '" data-u="1">Show usual' + (um.__n ? ' (' + um.__n + 'd)' : '') + '</button></div><div class="r215-tip" hidden></div>';
+    h += '</div><div class="r215-ft"><span class="r215-gb">Goal <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button>' + (goal > 0 && sh ? '<span class="r215-mut">met in ' + met + ' of ' + sh + '</span>' : '') + '</span><button type="button" class="r215-ub' + (su ? ' on' : '') + '" data-u="1">Show usual' + (um.__n ? ' (' + um.__n + 'd)' : '') + '</button></div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function todayStr() { var n = new Date(), p = function (x) { return x < 10 ? '0' + x : '' + x; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); }
@@ -166,12 +167,12 @@
   });
   // hover / touch card (R251): follows the pointer inside the chart card
   function tipOn(e) {
-    var t = e.target.closest && e.target.closest('#r215Chart [data-tt]'), c = document.getElementById('r215Chart'); if (!c) return; var tip = c.querySelector('.r215-tip'); if (!tip) return;
-    if (!t) { tip.hidden = true; return; }
-    var h = t.getAttribute('data-tt'); if (tip.__h !== h) { tip.innerHTML = h; tip.__h = h; } tip.hidden = false;
-    var cr = c.getBoundingClientRect(), x = e.clientX - cr.left + 14, y = e.clientY - cr.top - tip.offsetHeight - 10; if (y < 4) y = e.clientY - cr.top + 18; if (x + tip.offsetWidth > cr.width - 4) x = e.clientX - cr.left - tip.offsetWidth - 14; tip.style.left = Math.max(4, x) + 'px'; tip.style.top = y + 'px';
+    var c = document.getElementById('r215Chart'); if (!c) return; var inf = c.querySelector('.r215-info'); if (!inf) return;
+    var t = e.target.closest && e.target.closest('#r215Chart [data-tt]');
+    var h = t ? t.getAttribute('data-tt').replace(/<br>/g, '<i class="r215-sp"></i>') : esc(inf.getAttribute('data-def') || '');
+    if (inf.__h !== h) { inf.innerHTML = h; inf.__h = h; inf.classList.toggle('on', !!t); }
   }
-  document.addEventListener('mousemove', tipOn); document.addEventListener('mouseover', tipOn); document.addEventListener('mouseleave', function () { var t = document.querySelector('#r215Chart .r215-tip'); if (t) t.hidden = true; }, true);
+  document.addEventListener('mousemove', tipOn); document.addEventListener('mouseover', tipOn); document.addEventListener('mouseleave', function () { tipOn({ target: document.body }); }, true);
   function boot() { tick(true); setInterval(tick, 1500); window.addEventListener('resize', function () { tick(true); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); }); else setTimeout(boot, 400);
   window.__r215 = { tick: function () { tick(true); }, scan: scan, layout: lay };

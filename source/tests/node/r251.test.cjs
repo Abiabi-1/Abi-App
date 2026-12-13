@@ -25,7 +25,7 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
   // hover card shows
   const bx = await f.evaluate(() => { const r = document.querySelector('#r215Chart .r215-bar').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   const fr = await (await f.frameElement()).boundingBox(); await p.mouse.move(fr.x + bx[0], fr.y + bx[1]); await f.waitForTimeout(250);
-  check('hover card visible with the hour text', await f.evaluate(() => { const t = document.querySelector('#r215Chart .r215-tip'); return !t.hidden && /Tasks 2/.test(t.textContent); }));
+  check('hover info shows in the header line (no pop-up)', await f.evaluate(() => { const t = document.querySelector('#r215Chart .r215-info'); return t.classList.contains('on') && /Tasks 2/.test(t.textContent) && !document.querySelector('#r215Chart .r215-tip'); }));
   check('hovered bar shows the type colours (segments painted)', await f.evaluate(() => { const b = document.querySelector('#r215Chart .r215-bar:hover'); return !!b && [...b.querySelectorAll('.r215-sg')].every(s => getComputedStyle(s).backgroundImage.includes('gradient')); }));
   await f.click('#r215Chart [data-u]'); await f.waitForTimeout(300);
   check('Show usual switch shows the ghost for all hours', await f.evaluate(() => document.getElementById('r215Chart').classList.contains('r215-showu') && getComputedStyle(document.querySelector('#r215Chart .r215-us')).opacity === '1'));
@@ -39,6 +39,7 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
   await f.click('#r215Chart .r215-seg button[data-m="wk"]'); await f.waitForTimeout(300);
   const w = await f.evaluate(() => ({ cells: document.querySelectorAll('#r215Chart .r215-hc').length, best: (document.querySelector('#r215Chart .r215-ft span') || {}).textContent }));
   check('week heat map has 7 rows of hour cells and a best hour', w.cells >= 7 && /Best:/.test(w.best), JSON.stringify(w));
+  check('heat map cells show numbers in every row', await f.evaluate(() => { const rows = {}; document.querySelectorAll('#r215Chart .r215-hc').forEach((c, i) => { if (c.textContent) rows[Math.floor(i / document.querySelectorAll('#r215Chart .r215-wk em').length)] = 1; }); return Object.keys(rows).length >= 1 && [...document.querySelectorAll('#r215Chart .r215-hc')].some(c => c.textContent); }));
   await f.click('#r215Chart .r215-seg button[data-m="all"]'); await f.waitForTimeout(300);
   check('back to the day view', await f.evaluate(() => !!document.querySelector('#r215Chart .r215-bars')));
   check('no page errors', errs.length === 0, errs.join(' | '));

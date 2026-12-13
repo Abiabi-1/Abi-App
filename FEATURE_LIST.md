@@ -1110,3 +1110,6 @@ Stacked by type, usual tick, shift/miss shading, goal line, week heat map. See F
 
 ## R252 - Hour chart calmer look
 One-colour bars with hover type colours, ghost usual + Show usual, faint goal line, simpler week map. See FEATURES_V252_HOUR_CHART_LOOK.md.
+
+## R253 - Hour chart info line + glow
+Hover details on the header line, round blended glow, goal glow line, numbers on the whole week map. See FEATURES_V253_HOUR_CHART_INFO.md.

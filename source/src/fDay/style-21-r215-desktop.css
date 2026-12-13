@@ -100,3 +100,30 @@ html.r191d .r215-card, html.r128-ph .r215-card, html.r191d #r215LayBtn, html.r12
 .r215-hc.l2 { background: rgba(var(--accent-rgb), .4); }
 .r215-hc.l3 { background: rgba(var(--accent-rgb), .72); }
 .r215-hc.bst { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), 0 0 12px rgba(var(--accent-rgb), .5); }
+
+/* R253: info line instead of pop-up, blended glow, goal glow line, numbers on the week map */
+.r215-info { flex: 1 1 auto; min-width: 0; margin-left: 14px; font-size: 12px; font-weight: 400; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
+.r215-info.on { opacity: 1; color: var(--text); }
+.r215-info b { font-weight: 700; }
+.r215-sp { display: inline-block; width: 12px; }
+.r215-info .r215-d { margin-right: 5px; vertical-align: 0; }
+.r215-bar .r215-pl::before { content: ""; position: absolute; left: 50%; bottom: -14px; width: 190%; height: 130%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 70%, rgba(var(--accent-rgb), .34) 0%, rgba(var(--accent-rgb), .12) 45%, transparent 72%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.r215-bar:hover .r215-pl::before { opacity: 1; }
+.r215-bar.z .r215-pl::before { display: none; }
+.r215-bar:hover .r215-stk { box-shadow: none; }
+.r215-bar:hover .r215-sg { box-shadow: none; }
+.r215-bar.hit .r215-pl::before { opacity: .95; background: radial-gradient(ellipse at 50% 70%, rgba(var(--accent-rgb), .55) 0%, rgba(var(--accent-rgb), .2) 45%, transparent 74%); }
+.r215-bar.hit .r215-stk { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 18px -2px rgba(var(--accent-rgb), .7); }
+.r215-bar.hit:hover .r215-stk { box-shadow: none; }
+.r215-gl { left: -5px; right: -5px; opacity: .55; border-top: 1px solid rgba(var(--accent-rgb), .75); box-shadow: 0 0 7px rgba(var(--accent-rgb), .75), 0 -1px 10px rgba(var(--accent-rgb), .35); }
+.r215-chart:hover .r215-gl, .r215-chart:has(.r215-gb:hover) .r215-gl { opacity: .8; }
+.r215-hc { font-size: 9px; }
+
+/* R253 tuning: tighter, softer glow; fainter goal line */
+.r215-bar .r215-pl::before { width: 135%; height: 82%; bottom: -4px; background: radial-gradient(ellipse at 50% 80%, rgba(var(--accent-rgb), .3) 0%, rgba(var(--accent-rgb), .1) 50%, transparent 76%); }
+.r215-bar.hit .r215-pl::before { opacity: 1; background: radial-gradient(ellipse at 50% 80%, rgba(var(--accent-rgb), .42) 0%, rgba(var(--accent-rgb), .14) 52%, transparent 78%); }
+.r215-gl { opacity: .4; border-top-color: rgba(var(--accent-rgb), .6); box-shadow: 0 0 6px rgba(var(--accent-rgb), .55), 0 -1px 8px rgba(var(--accent-rgb), .25); }
+.r215-chart:hover .r215-gl, .r215-chart:has(.r215-gb:hover) .r215-gl { opacity: .65; }
+/* R253: the global hover spotlight painted a rectangle behind each bar; bars use their own soft glow instead */
+html body #r215Chart .r215-bar, html body #r215Chart .r215-bar:hover, html body #r215Chart .r215-bar:active { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+html body #r215Chart .r215-bar::before, html body #r215Chart .r215-bar::after { display: none !important; }
