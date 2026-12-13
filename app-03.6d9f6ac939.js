@@ -302,7 +302,7 @@ function hubShow(which) {
 }
 function updateBadge() {
   var n = 0;
-  try { n = current === 'day' ? deriveDeals(readDays()).length : readDeals().length; } catch (e) {}
+  try { n = window.hubLib && hubLib.won ? hubLib.won().length : (current === 'day' ? deriveDeals(readDays()).length : readDeals().length); } catch (e) { try { n = readDeals().length; } catch (e2) {} }   // R234: the Won Deals page list, same number whichever section is open
   var b = document.getElementById('dealBadge'); if (b) b.textContent = String(n);
 }
 function mirrorTheme() {

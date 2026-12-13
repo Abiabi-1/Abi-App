@@ -1064,3 +1064,6 @@ See FEATURES_V231_CUSTOM_COLOUR.md. A Custom option (any colour, shade, optional
 
 ## R232 – second colour as gradient with the first
 See FEATURES_V232_SECOND_COLOUR_GRADIENT.md. Second colour never alone; override sheet `#r232g` built from the page CSS by hub/script-114. Test r232.
+
+## R234 – Won Deals menu number
+See FEATURES_V234_WON_BADGE.md. updateBadge uses hubLib.won(). Test r234.
