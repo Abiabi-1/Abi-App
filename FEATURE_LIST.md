@@ -1098,3 +1098,6 @@ See FEATURES_V247_MOON_PULSE.md.
 
 ## R248 - Second colour as bright as first; moon still, glow pulses
 See FEATURES_V248_SECOND_COLOUR_BRIGHT_GLOW.md.
+
+## R249 - Second colour toned down
+See FEATURES_V249_SECOND_COLOUR_TONED_DOWN.md.

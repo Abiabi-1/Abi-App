@@ -88,7 +88,7 @@
       else if (sv) sv.remove();
       // R248: 'hue' keeps brightness, so a hue with less luminance (blue next to red) looks dull. A colour-dodge layer on the second side lifts only that hue's channels (black stays black).
       var yl = function (h) { var a = h / 360, f = function (n) { var k = (n + a * 12) % 12; return 0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return 0.3 * f(0) + 0.59 * f(8) + 0.11 * f(4); };
-      var bo = d.getElementById('r232Bst'), bf = (a1 || a2) ? 1 : Math.min(2.6, Math.max(1, 0.42 / Math.max(0.1, yl(h2))));
+      var bo = d.getElementById('r232Bst'), bf = (a1 || a2) ? 1 : Math.min(1.2, Math.max(1, 0.42 / Math.max(0.1, yl(h2))));
       if (bf > 1.05) { var L = Math.round((1 - 1 / bf) * 50), cc = 'hsl(' + Math.round(h2) + ',100%,' + L + '%)', bgb = 'linear-gradient(100deg,transparent 0%,transparent 30%,' + cc + ' 76%,' + cc + ' 100%)';
         if (!bo) { bo = d.createElement('div'); bo.id = 'r232Bst'; bo.setAttribute('aria-hidden', 'true'); bo.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:color-dodge;'; d.body.appendChild(bo); }
         if (bo.__bg !== bgb) { bo.__bg = bgb; bo.style.background = bgb; } }
