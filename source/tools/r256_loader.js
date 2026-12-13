@@ -30,16 +30,52 @@
     var acc = [239, 51, 64], lig = [255, 120, 132], drk = [150, 14, 30];
     if (ach) { acc = [200, 200, 206]; lig = [255, 255, 255]; drk = [90, 90, 96]; }
     else if (hue !== null) { acc = hsl(hue, 82, 52); lig = hsl(hue, 92, 72); drk = hsl(hue, 80, 30); }
+    function tint(hu, ac) { return ac ? { a: [200, 200, 206], l: [255, 255, 255], d: [90, 90, 96], bl: [255, 255, 255], bm: [214, 214, 220], e: [112, 112, 120] } : { a: hsl(hu, 82, 52), l: hsl(hu, 92, 72), d: hsl(hu, 80, 30), bl: hsl(hu, 70, 94), bm: hsl(hu, 42, 80), e: hsl(hu, 34, 42) }; }
+    var c1s = ach ? tint(0, true) : tint(hue === null ? 352 : hue, false);
+    if (hue === null && !ach) { c1s.a = acc; c1s.l = lig; c1s.d = drk; }
+    var c2s = GD && GD.s2 ? tint(GD.s2.h, GD.s2.a) : c1s;
+    ['a', 'l', 'd', 'bl', 'bm', 'e'].forEach(function (k) { d.style.setProperty('--r256' + k + 'p', c1s[k].join(',')); d.style.setProperty('--r256' + k + 'q', c2s[k].join(',')); });
+    d.style.setProperty('--r256st', (ach ? [255, 255, 255] : c1s.l).join(','));
     d.style.setProperty('--r256a', acc.join(',')); d.style.setProperty('--r256l', lig.join(',')); d.style.setProperty('--r256d', drk.join(','));
-    d.style.setProperty('--r256h', ach ? 'saturate(0)' : (hue === null ? 'none' : 'hue-rotate(' + Math.round(hue - 352) + 'deg)'));
+    d.style.setProperty('--r256h', GD ? 'none' : ach ? 'saturate(0)' : (hue === null ? 'none' : 'hue-rotate(' + Math.round(hue - 352) + 'deg)'));
+    // ---- R258: custom colour with a second colour = the app's hue gradient (first colour top left -> second bottom right), laid over the moon only ----
+    var GD = null;
+    try {
+      if (pid === 'custom') {
+        var cu2 = JSON.parse(rd('hub_palette_custom') || '{}'), m1 = /^#?([0-9a-f]{6})$/i.exec(cu2.c || ''), m2 = /^#?([0-9a-f]{6})$/i.exec(cu2.c2 || '');
+        if (m1 && m2) {
+          var hh_ = function (m) { var n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn, h = 0; if (df) { h = (mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4) * 60; if (h < 0) h += 360; } return { h: h, a: df < 18 || mx < 30 }; };
+          var q1 = hh_(m1), q2 = hh_(m2), h1 = q1.h, h2 = q2.h;
+          if (!(q1.a && q2.a)) {
+            if (q1.a) h1 = h2; if (q2.a) h2 = h1;
+            var dh = ((h2 - h1 + 540) % 360) - 180, st = [['hsl(' + Math.round(h1) + ',100%,50%)', 0]], P0 = 20.6, PK = 0.588, pc = function (v) { return (P0 + v * PK).toFixed(1) + '%'; };
+            for (var gi = 0; gi <= 8; gi++) st.push(['hsl(' + Math.round((h1 + dh * gi / 8 + 360) % 360) + ',100%,50%)', 24 + Math.round(52 * gi / 8)]);
+            st.push(['hsl(' + Math.round(h2) + ',100%,50%)', 100]);
+            // the overlay is bigger than the moon (to cover its glow); the gradient is squeezed so it spans the moon itself, ends padded
+            GD = { f: q1.a ? 'saturate(0)' : 'hue-rotate(' + Math.round(q1.h - 352) + 'deg)', bg: 'linear-gradient(100deg,' + st[0][0] + ' 0%,' + st.map(function (x) { return x[0] + ' ' + pc(x[1]); }).join(',') + ',' + st[st.length - 1][0] + ' 100%)', sat: '' };
+            if (q1.a || q2.a) GD.sat = 'linear-gradient(100deg,' + (q1.a ? 'rgba(128,128,128,1) 0%,rgba(128,128,128,1) ' + pc(24) + ',rgba(128,128,128,0) ' + pc(76) : 'rgba(128,128,128,0) ' + pc(24) + ',rgba(128,128,128,1) ' + pc(76) + ',rgba(128,128,128,1) 100%') + ')';
+            ach = q1.a; hue = q1.a ? null : q1.h; GD.s2 = { h: q2.h, a: q2.a };
+          }
+        }
+      }
+    } catch (e) { GD = null; }
+    function gOv(par, ref) {
+      var g = document.createElement('div'), css = 'position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none;mix-blend-mode:';
+      if (par === d) css = 'position:fixed;left:50%;top:46%;width:' + (S * 1.7) + 'px;height:' + (S * 1.7) + 'px;margin:' + (-S * 0.85) + 'px 0 0 ' + (-S * 0.85) + 'px;z-index:2147483647;pointer-events:none;mix-blend-mode:';
+      g.id = 'r256g'; g.setAttribute('aria-hidden', 'true'); g.style.cssText = css + 'hue;background:' + GD.bg;
+      if (GD.sat) { var g2 = document.createElement('div'); g2.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:saturation;background:' + GD.sat; g.appendChild(g2); }
+      if (ref) par.insertBefore(g, ref); else par.appendChild(g);
+      return g;
+    }
     var seed = 256, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     var sm = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     // ---- star layers: far + mid (box-shadow dots, each with 2 warp ghosts), big soft stars, shooting stars ----
     var sk = document.createElement('div'); sk.id = 'r256s'; sk.setAttribute('aria-hidden', 'true');
     var Rmax = Math.sqrt(Math.pow(vw / 2, 2) + Math.pow(Math.max(vh * 0.46, vh * 0.54), 2)) + 30, area = Math.PI * Rmax * Rmax;
+    var STC = (ach ? [255, 255, 255] : c1s.l).join(',');
     function layer(n, sz, al) {
       var u = document.createElement('div'), s = []; u.className = 'ly';
-      for (var i = 0; i < n; i++) { var a = rnd() * 6.2832, q = Rmax * Math.sqrt(rnd()); s.push(Math.round(Math.cos(a) * q) + 'px ' + Math.round(Math.sin(a) * q) + 'px 0 0 rgba(' + (rnd() < 0.3 ? '255,170,180' : '255,255,255') + ',' + (al * (0.55 + rnd() * 0.45)).toFixed(2) + ')'); }
+      for (var i = 0; i < n; i++) { var a = rnd() * 6.2832, q = Rmax * Math.sqrt(rnd()); s.push(Math.round(Math.cos(a) * q) + 'px ' + Math.round(Math.sin(a) * q) + 'px 0 0 rgba(' + (rnd() < 0.3 ? STC : '255,255,255') + ',' + (al * (0.55 + rnd() * 0.45)).toFixed(2) + ')'); }
       u.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;margin:' + (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px;box-shadow:' + s.join(',');
       return u;
     }
@@ -54,22 +90,22 @@
     if (nr) d.insertBefore(sk, nr); else d.appendChild(sk);
     // ---- rocket actors (one under the moon, one over it, each clipped to one half of the screen) ----
     function SVGf(q) { return ('<svg viewBox="-10 0 66 84" width="100%" height="100%"><defs>' +
-      '<linearGradient id="r256b" x1="0" x2="1"><stop offset="0" stop-color="#7d838f"/><stop offset=".38" stop-color="#fff"/><stop offset=".7" stop-color="#d4d7de"/><stop offset="1" stop-color="#6a707c"/></linearGradient>' +
-      '<linearGradient id="r256n" x1="0" x2="1"><stop offset="0" style="stop-color:rgb(var(--r256d,150,14,30))"/><stop offset=".4" style="stop-color:rgb(var(--r256l,255,120,132))"/><stop offset="1" style="stop-color:rgb(var(--r256d,150,14,30))"/></linearGradient>' +
+      '<linearGradient id="r256b" x1="0" x2="1"><stop offset="0" style="stop-color:rgb(var(--r256ep))"/><stop offset=".38" style="stop-color:rgb(var(--r256blp))"/><stop offset=".7" style="stop-color:rgb(var(--r256bmq))"/><stop offset="1" style="stop-color:rgb(var(--r256eq))"/></linearGradient>' +
+      '<linearGradient id="r256n" x1="0" x2="1"><stop offset="0" style="stop-color:rgb(var(--r256dp))"/><stop offset=".4" style="stop-color:rgb(var(--r256lp))"/><stop offset="1" style="stop-color:rgb(var(--r256dq))"/></linearGradient>' +
       '<radialGradient id="r256w" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:rgb(var(--r256l,255,120,132))"/><stop offset="1" style="stop-color:rgb(var(--r256d,150,14,30))"/></radialGradient></defs>' +
       '<path d="M9 52Q-4 62-8 84L9 72Z" fill="url(#r256n)"/><path d="M37 52Q50 62 54 84L37 72Z" fill="url(#r256n)"/>' +
       '<path d="M14 72h18l-3 9H17z" fill="#3b3f48"/>' +
       '<path d="M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z" fill="url(#r256b)"/>' +
       '<path d="M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z" fill="url(#r256n)"/>' +
-      '<rect x="8" y="60" width="30" height="4" style="fill:rgb(var(--r256a,239,51,64))"/>' +
-      '<circle cx="23" cy="42" r="8" fill="#1c0006"/><circle class="w" cx="23" cy="42" r="6" fill="url(#r256w)"/></svg>').replace(/r256([bnw])\b/g, 'r256$1' + q); }
+      '<rect x="8" y="60" width="30" height="4" style="fill:rgb(var(--r256ap))"/>' +
+      '<circle cx="23" cy="42" r="8" fill="#08080b"/><circle class="w" cx="23" cy="42" r="6" fill="url(#r256w)"/></svg>').replace(/r256([bnw])\b/g, 'r256$1' + q); }
     function mkActor(root, q) {
       var lay = document.createElement('div'); lay.className = 'lay';
       var ac = document.createElement('div'); ac.className = 'ac';
       var h = ''; for (var i = 0; i < NS; i++) h += '<b class="sp"></b>';
-      ac.innerHTML = h + '<div class="r">' + SVGf(q) + '<div class="f"><i></i></div><u class="an"><s></s></u></div>';
+      ac.innerHTML = h + '<div class="r">' + SVGf(q) + '<div class="f"><i></i></div></div>';
       lay.appendChild(ac); root.appendChild(lay);
-      return { lay: lay, ac: ac, r: ac.querySelector('.r'), f: ac.querySelector('.f'), an: ac.querySelector('.an'), at: ac.querySelector('.an s'), sp: [].slice.call(ac.querySelectorAll('.sp')) };
+      return { lay: lay, ac: ac, r: ac.querySelector('.r'), f: ac.querySelector('.f'), sp: [].slice.call(ac.querySelectorAll('.sp')) };
     }
     var rb = document.createElement('div'); rb.id = 'r256b'; rb.setAttribute('aria-hidden', 'true');
     var rf = document.createElement('div'); rf.id = 'r256'; rf.setAttribute('aria-hidden', 'true');
@@ -77,7 +113,7 @@
     var lt = document.createElement('div'); lt.id = 'r256l'; lt.innerHTML = '<i></i>'; rf.appendChild(lt);
     var AF = mkActor(rf, 'y');
     var wv = document.createElement('div'); wv.id = 'r256w'; rf.appendChild(wv);
-    d.appendChild(rb); d.appendChild(rf);
+    d.appendChild(rb); d.appendChild(rf); var gEl = null; if (GD) gEl = gOv(d, rf);
     d.classList.add('r256-on');
     var AS = [AB, AF], light = lt.firstChild;
     // ---- path maths (positions relative to the moon centre) ----
@@ -149,11 +185,16 @@
       var tg = null; try { tg = target(); } catch (e) {}
       if (!tg) { cb(); return; }
       var mn = document.createElement('div'); mn.id = 'r256mn'; mn.setAttribute('aria-hidden', 'true');
-      mn.style.cssText = '--r152p:1;animation:none;filter:' + (getComputedStyle(d, '::after').filter || 'none');
-      d.insertBefore(mn, rf); d.classList.add('r256-ho');
+      mn.style.cssText = '--r152p:1;animation:none;filter:' + (GD ? GD.f + ' brightness(1.12)' : (getComputedStyle(d, '::after').filter || 'none'));
+      d.insertBefore(mn, gEl || rf); d.classList.add('r256-ho');
       var to = 'translate(' + (tg.x - vw / 2).toFixed(1) + 'px,' + (tg.y - vh * 0.46).toFixed(1) + 'px) scale(' + (tg.s / S).toFixed(4) + ')';
       var kf = [{ transform: 'none', opacity: 1 }, { transform: to, opacity: 1, offset: 0.86 }, { transform: to, opacity: 0 }], op = { duration: 1300, easing: 'cubic-bezier(.5,0,.25,1)', fill: 'forwards' };
-      mn.animate(kf, op); rf.style.transformOrigin = '50% 46%'; rf.animate(kf, op);
+      mn.animate(kf, op);
+      if (GD && gEl) {   // the hue layer follows the moon, cut to the opaque moon disc so it can never paint a box on the page behind
+        var rr = (S / 2).toFixed(1), mk = 'radial-gradient(circle at 50% 50%,#000 ' + (rr - 1) + 'px,transparent ' + rr + 'px)';
+        gEl.style.webkitMaskImage = mk; gEl.style.maskImage = mk; gEl.animate(kf, op);
+      }
+      rf.style.transformOrigin = '50% 46%'; rf.animate(kf, op);
       cb();
     }
     // ---- clean-up after the app is shown ----
@@ -162,7 +203,7 @@
         if (!d.classList.contains('r128-ready')) return;
         mo.disconnect();
         setTimeout(function () {
-          try { [nr, sk, rb, rf, document.getElementById('r256mn')].forEach(function (e) { if (e) { (e.getAnimations ? e.getAnimations({ subtree: true }) : []).forEach(function (a) { a.cancel(); }); e.remove(); } }); d.classList.remove('r256-ho'); } catch (e) {}
+          try { [nr, sk, rb, rf, gEl, document.getElementById('r256mn')].forEach(function (e) { if (e) { (e.getAnimations ? e.getAnimations({ subtree: true }) : []).forEach(function (a) { a.cancel(); }); e.remove(); } }); d.classList.remove('r256-ho'); } catch (e) {}
         }, d.classList.contains('r256-ho') ? 1700 : 700);
       });
       mo.observe(d, { attributes: true, attributeFilter: ['class'] });
@@ -206,8 +247,6 @@
         var sc = function (v, x, yy) { return 'translate(0px,' + (-v).toFixed(1) + 'px) rotate(0deg) scale(' + x + ',' + yy + ')'; };
         AF.r.animate([{ transform: sc(dL, 1, 1), offset: 0, easing: 'ease-out' }, { transform: sc(dL - H * 0.04, 1.07, 0.9), offset: 0.22, easing: 'ease-out' }, { transform: sc(dL + H * 0.12, 0.98, 1.04), offset: 0.52, easing: 'ease-in' }, { transform: sc(dL, 1.04, 0.95), offset: 0.78, easing: 'ease-out' }, { transform: sc(dL, 1, 1), offset: 1 }], { duration: 560, fill: 'forwards' });
         AF.f.animate([{ transform: 'scaleY(1.5)', opacity: 1 }, { transform: 'scaleY(0)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-        AF.an.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.2)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 480, delay: 380, easing: 'ease-out', fill: 'both' });
-        AF.at.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 1500, delay: 700, fill: 'both' });
         wv.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(1.75)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
         rf.classList.add('lit'); d.classList.add('r256-td');
         try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}

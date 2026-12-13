@@ -93,7 +93,7 @@ def _r152_css():
     sky = ('html:not(.r128-ready)::before{background-color:#000;background-image:' + bg + ';background-size:' + size + ';background-repeat:no-repeat,' + ','.join(['no-repeat'] * (nF - 1)) + ',' + ','.join(['repeat'] * 13) + '}'
       '#r170ld{position:fixed;inset:0;z-index:2147483646;pointer-events:none;overflow:hidden}html.r128-ready #r170ld{display:none}'
       '#r170ld i{position:absolute;border-radius:50%;background:#fff;opacity:clamp(0,calc((var(--r152s,0.04) - var(--k,0))*30),1);transition:opacity 1s}'
-      '#r170ld b{display:block;width:100%;height:100%;border-radius:50%;background:inherit;box-shadow:0 0 6px rgba(255,200,208,.9);opacity:0;animation:r170ld var(--d,4s) ease-in-out infinite;animation-delay:var(--l,0s)}'
+      '#r170ld b{display:block;width:100%;height:100%;border-radius:50%;background:inherit;box-shadow:0 0 6px rgba(var(--r256st,255,200,208),.9);opacity:0;animation:r170ld var(--d,4s) ease-in-out infinite;animation-delay:var(--l,0s)}'
       '@keyframes r170ld{0%,100%{opacity:0}35%,60%{opacity:1}}'
       '@media (prefers-reduced-motion:reduce){#r170ld b{animation:none;opacity:.7}}')
     r256 = ''.join(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r256_loader.css'), encoding='utf-8').read().splitlines())

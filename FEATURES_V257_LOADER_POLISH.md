@@ -27,7 +27,7 @@ Done and tested (Chrome, headless, fake cloud only):
 - 1 Rocket flies under Reduce Motion too (test: animations running with reducedMotion on). Moon pulse stays off under Reduce Motion.
 - 4 Tilted elliptical orbit: rocket passes behind the moon (clipped copy) and in front.
 - 5 Exhaust sparks (10 lagging dots per rocket copy).
-- 6 Landing: spiral, hover, descent, squash/hop, antenna with blinking tip.
+- 6 Landing: spiral, hover, descent, squash/hop, (antenna removed again on request).
 - 7 Moon brighter while loading; pulse + flash on landing.
 - 8 Moon-clipped rocket light on the lower face; shockwave ring on touchdown.
 - 9 Rocket, flame, sparks and moon follow the chosen palette (checked red and blue).
@@ -45,3 +45,11 @@ Not verified:
 - Only still frames were viewed, not the motion in real time.
 - Hand-off target size uses an estimated 0.62 factor of the moon canvas; may look slightly off.
 - Not tested against the real cloud.
+
+## Round 2 (same day): palettes, gradients, rocket theme
+- Rocket body, nose, fins, stripe and flame are tinted by the palette; with a second colour the rocket goes from the first colour (left) to the second (right). Black/grey palettes give a silver rocket. Antenna removed.
+- Custom colour with a second colour: the loader moon gets the app's own hue gradient (first colour top left, second bottom right, spread across the moon itself, grey side for black/white picks). At hand-off the layer is cut to the moon disc and flies with the moon, so it cannot paint a box over the app (a first version did; fixed).
+- Star tint and loading-screen star glow no longer hard-code pink (they follow the palette).
+- Checked in Chrome: all 8 palettes + 5 custom/gradient picks. Loader moon, hand-off moon and app moon hue agree within about 5-10 degrees; off-palette colour pixels on the landed frame are under 1 percent (rim/window specks). Nothing of the loader is left in the page after hand-off.
+- Lag (4x CPU throttle, 6 s): plain 1.9 s style / 2.8 s task, gradient 1.6 s / 2.4 s, old loader 3.3 s / 4.5 s. Fewer main-thread animation frames than the old loader because the new animations run on the compositor.
+- Not verified: real iPhone / Safari (blend modes and masks may differ), motion in real time (only stills), real cloud.
