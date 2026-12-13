@@ -36,7 +36,7 @@
         for (var j2 = 0, q = 0; j2 < a.length; j2 += 4, q++) { var nv = Math.min(1, lus[q] / mx), v = isMoon ? Math.round(255 * Math.pow(nv, 0.75)) : isFil ? Math.round(255 * nv * 0.2) : Math.round(215 + 40 * nv); a[j2] = a[j2 + 1] = a[j2 + 2] = v; }
         x.putImageData(d, 0, 0); cache[key] = c.toDataURL('image/jpeg', 0.9); return cb(cache[key]);
       }
-      for (var i = 0; i < a.length; i += 4) { var h = rgb2hsl(a[i], a[i + 1], a[i + 2]); var o = hsl2rgb(P.hue, Math.min(1, h[1] * P.sm), Math.max(0, Math.min(1, h[2] * (1 + P.ls * 1.2)))); a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2]; }
+      for (var i = 0; i < a.length; i += 4) { var h = rgb2hsl(a[i], a[i + 1], a[i + 2]); var ss = Math.min(1, h[1] * P.sm), ll = Math.max(0, Math.min(1, h[2] * (1 + P.ls * 1.2))), o = hsl2rgb(P.hue, ss, ll); if (P.hue2 != null) { var o2 = hsl2rgb(P.hue2, ss, ll), tt = Math.max(0, Math.min(1, (((i >> 2) % c.width) / c.width) * 0.55 + (Math.floor((i >> 2) / c.width) / c.height) * 0.45)); o = [o[0] + (o2[0] - o[0]) * tt, o[1] + (o2[1] - o[1]) * tt, o[2] + (o2[2] - o[2]) * tt]; } a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2]; }
       x.putImageData(d, 0, 0); cache[key] = c.toDataURL('image/jpeg', 0.88); cb(cache[key]);
     }; im.onerror = function () { cb(src); }; im.src = src;
   }
@@ -57,7 +57,7 @@
     t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9));   // R232: the second colour never replaces a token; it only joins the first colour as a gradient (P.g)
     var g = B ? [hsl2rgb(B[0], B[1], B[2]), hsl2rgb(B[0], B[1], cl(B[2] + 0.13, 0, 0.97)), hsl2rgb(B[0], B[1], B[2] * 0.54)] : null;
     var sm = cl(s / 0.85, 0, 1.6), ls = cl((l - 0.54) * 0.6, -0.3, 0.2);
-    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, cid: 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
+    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, hue2: B ? B[0] : null, cid: (B ? 'g' + Math.round(B[0] / 2) + '_' : '') + 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
     return CP;
   }
   function saveCU() { ss_(KU, JSON.stringify(CU)); }
@@ -91,6 +91,7 @@
     } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
     var w = root.ownerDocument.defaultView; if (w) {
       w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);
+      w.__palG2 = P.g && P.hue != null ? P.g[0].join(',') : null;
       try { w.dispatchEvent(new w.Event('hubpal')); } catch (e) {}
     }
   }

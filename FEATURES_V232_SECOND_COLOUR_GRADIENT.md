@@ -15,3 +15,10 @@ The second colour (custom colour picker, R231) must appear only where the first 
 - Lag at 4x CPU: longest task 656 ms with a second colour vs 543 ms with one colour (30 live drags); override sheet is built once, not per drag.
 - Not done: tiny decorative stars (`i.on`), a few pills (`#cloudPill`, `.hb-a.on`, `button.active`, `.day-chip.active`), solid text colours, borders, SVG strokes, canvases (moon/sky) and inline/JS-painted elements stay first-colour only.
 - Not tested on a real iPhone or against the real cloud.
+
+## R232b – fix after owner feedback (13 Dec)
+Problem: the first R232 build showed bordered pills / lobes in the second colour. Cause: split glows used up to 10 px offsets with full strength each, so they added up to a brighter rim.
+- Split glows: offset at most 4 px, each half 55 % strength (together as strong as the old single glow) – no rim, no border.
+- Moon: the tinted moon artwork (`tint()` in script-31) is now painted first colour (top left) to second colour (bottom right); the phone moon photo (`photoSurface`, script-111) the same, via `window.__palG2`.
+- Tested: `r232`, `r231`, `r169pal`, `r191` FAILS 0; screenshots on phone width checked. Lag at 4x CPU: longest task 645 ms (second colour) vs 479 ms (one colour), caused by the one-time style recalculation of the override sheet.
+- Not done: the moon's outer corona glow (drawn live from the palette) and chips painted by inline/JS styles stay first-colour only. Not tested on a real iPhone.

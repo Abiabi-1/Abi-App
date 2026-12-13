@@ -29,6 +29,8 @@
   var PLAIN = /^\s*(?:var\(\s*--(?:t[0-4]|accent2?|btn[12])\s*(?:,[^)]*)?\)|rgba?\(\s*var\(\s*--t[0-4]-rgb(?:\s*,[^)]*)?\)\s*(?:,\s*[\d.]+\s*)?\))\s*$/;
   function solidGrad(v) { var a = v.trim(), m, f; TOK.lastIndex = 0; m = TOK.exec(a); if (!m) return ''; f = FAM[m[1] || m[2]]; if (!f) return ''; var c0 = a.replace(TOK, function (x, p1, p2) { return p1 ? 'var(--mx' + f + '0-rgb)' : 'rgb(var(--mx' + f + '0-rgb))'; }), c1 = a.replace(TOK, function (x, p1, p2) { return p1 ? 'var(--mx' + f + '4-rgb)' : 'rgb(var(--mx' + f + '4-rgb))'; }); return 'linear-gradient(135deg,' + c0 + ',' + c1 + ')'; }
   // box-shadow list: 2+ first-colour shadows run first -> second; one plain glow (x offset 0) is split into a first-colour half (left) and a second-colour half (right)
+  // each half of a split glow carries about half the strength, so the two together are as strong as the one glow was (no brighter rim)
+  function half(c) { return c.replace(/,\s*(\d*\.?\d+)\s*\)\s*$/, function (x, a) { return ',' + (+(parseFloat(a) * 0.55).toFixed(3)) + ')'; }); }
   function shadows(sh) {
     var items = splitTop(sh, ','), n = 0; items.forEach(function (it) { TOK.lastIndex = 0; if (TOK.test(it)) n++; }); TOK.lastIndex = 0;
     if (n >= 2) return mixList(sh);
@@ -37,9 +39,9 @@
       TOK.lastIndex = 0; if (!TOK.test(it)) { out.push(it); return; } TOK.lastIndex = 0;
       var m = it.trim().match(/^(inset\s+)?(-?[\d.]+)(px)?\s+(-?[\d.]+)(px)?\s+([\d.]+px)(?:\s+(-?[\d.]+px))?\s+(.+)$/);
       if (!m || parseFloat(m[2]) !== 0) { out.push(it); return; }
-      var blur = parseFloat(m[6]), k = Math.max(2, Math.min(10, Math.round(blur / 3))), rest = (m[7] ? ' ' + m[7] : ''), col = m[8], ins = m[1] || '';
+      var blur = parseFloat(m[6]), k = Math.max(1, Math.min(4, Math.round(blur / 8))), rest = (m[7] ? ' ' + m[7] : ''), col = m[8], ins = m[1] || '';
       var c0 = col.replace(TOK, function (x, a, b) { var f = FAM[a || b]; return a ? 'var(--mx' + f + '0-rgb)' : 'rgb(var(--mx' + f + '0-rgb))'; }), c4 = col.replace(TOK, function (x, a, b) { var f = FAM[a || b]; return a ? 'var(--mx' + f + '4-rgb)' : 'rgb(var(--mx' + f + '4-rgb))'; });
-      out.push(ins + (-k) + 'px ' + m[4] + 'px ' + m[6] + rest + ' ' + c0, ins + k + 'px ' + m[4] + 'px ' + m[6] + rest + ' ' + c4); hit = 1;
+      out.push(ins + (-k) + 'px ' + m[4] + 'px ' + m[6] + rest + ' ' + half(c0), ins + k + 'px ' + m[4] + 'px ' + m[6] + rest + ' ' + half(c4)); hit = 1;
     });
     return hit ? out.join(',') : '';
   }
