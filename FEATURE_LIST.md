@@ -1080,3 +1080,6 @@ See FEATURES_V232_SECOND_COLOUR_GRADIENT.md (R235). Test r235.
 
 ## R242 - No boxes round buttons and the moon
 Tight soft holes (3 px) for own-colour items; moon edge blends into the page gradient. See FEATURES_V242_NO_BOXES.md.
+
+## R243 - Soft elliptical holes, text-only holes, moon not an own-colour box
+See FEATURES_V243_SOFT_HOLES.md.

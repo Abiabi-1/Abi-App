@@ -204,7 +204,7 @@
       if (lay.length > 330) return;
       if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
       // R243: soft elliptical hole (opaque over the item, smooth fade outside): the item's own light fades into the gradient, no rectangle edge
-      var hw = r[2] / 2, hh = r[3] / 2, F = 9, A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
+      var hw = r[2] / 2, hh = r[3] / 2, F = Math.max(4, Math.min(9, hh * 0.6)), A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
       lay.push('radial-gradient(ellipse closest-side,#000 0%,#000 ' + K + '%,rgba(0,0,0,.84) ' + Math.round(K + sp * .25) + '%,rgba(0,0,0,.5) ' + Math.round(K + sp * .5) + '%,rgba(0,0,0,.16) ' + Math.round(K + sp * .75) + '%,transparent 100%) ' + Math.round(cx - A) + 'px ' + Math.round(cy - B) + 'px/' + Math.round(2 * A) + 'px ' + Math.round(2 * B) + 'px no-repeat'); cm.push('add'); wm.push('source-over');
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
