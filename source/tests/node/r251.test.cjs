@@ -30,6 +30,8 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
   await f.click('#r215Chart [data-u]'); await f.waitForTimeout(300);
   check('Show usual switch shows the ghost for all hours', await f.evaluate(() => document.getElementById('r215Chart').classList.contains('r215-showu') && getComputedStyle(document.querySelector('#r215Chart .r215-us')).opacity === '1'));
   await f.click('#r215Chart [data-u]'); await f.waitForTimeout(200);
+  check('no surrounding glow layer on bars', await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-pl')].every(x => getComputedStyle(x, '::before').display === 'none')));
+  check('a bar that reached the goal glows itself', await f.evaluate(() => { const s = document.querySelector('#r215Chart .r215-bar.hit .r215-stk'); return !!s && /rgba?\(/.test(getComputedStyle(s).boxShadow) && getComputedStyle(s).boxShadow !== 'none'; }));
   // goal stepper
   await f.click('#r215Chart [data-g="1"]'); await f.waitForTimeout(300);
   check('goal + raises it to 2', await f.evaluate(() => document.querySelector('#r215Chart .r215-gb b').textContent === '2'));

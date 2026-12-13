@@ -1113,3 +1113,6 @@ One-colour bars with hover type colours, ghost usual + Show usual, faint goal li
 
 ## R253 - Hour chart info line + glow
 Hover details on the header line, round blended glow, goal glow line, numbers on the whole week map. See FEATURES_V253_HOUR_CHART_INFO.md.
+
+## R254 - Hour chart glow only on the bar
+No surrounding glow; goal bars glow themselves. See FEATURES_V254_HOUR_CHART_GLOW.md.
