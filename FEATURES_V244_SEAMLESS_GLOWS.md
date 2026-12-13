@@ -10,5 +10,6 @@ Blue ovals round the Synced pill, the clock pill and the Today / hour chips; wit
 
 ## Status
 - Done: built, r239 / r232 / r231 / r191 pass; PC screenshots of 5 colour pairs (red-blue, blue-red, green-purple, orange-blue, purple-yellow): glow shows both colours, no boxes; Quick Add Today / hour chips follow the gradient. Deployed to main; checked on the live site (see reply).
+- Also: a glow alone (shadow / gradient) no longer cuts an oval; the item's own text, dot or icon keeps its colour through its own tight hole.
 - Left by design: green / amber / red status items (On Shift, arrows, Task / WhatsApp colours) keep their own colour with a tight hole.
 - Not tested: real iPhone, every colour pair on every page.
