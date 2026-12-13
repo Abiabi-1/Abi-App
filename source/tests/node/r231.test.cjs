@@ -25,7 +25,7 @@ const setHex = async (p, h) => { await p.fill('#r231Pick .r231-hex', h); await p
   check('hex ff8800 sets --t1-rgb 255,136,0', (await t1(p)) === '255,136,0', await t1(p));
   check('data-pal=custom on page and both frames', await p.evaluate(() => document.documentElement.dataset.pal === 'custom' && ['fDay', 'fDeals'].every(i => document.getElementById(i).contentDocument.documentElement.dataset.pal === 'custom')));
   await p.click('#r231Pick [data-r231t="c2"]'); await setHex(p, '00ffcc'); await p.waitForTimeout(200);
-  check('gradient: second colour sets --t3-rgb 0,255,204', (await t3(p)) === '0,255,204', await t3(p));
+  check('gradient (R232): second colour no longer sets --t3-rgb alone', (await t3(p)) !== '0,255,204', await t3(p));
   // drag on the colour field and the hue bar
   const sv = await p.locator('#r231Pick .r231-sv').boundingBox(), hb = await p.locator('#r231Pick .r231-hue').boundingBox();
   await p.click('#r231Pick [data-r231t="c"]');

@@ -1,0 +1,17 @@
+# R232 – second colour only as a gradient with the first
+
+## Request
+The second colour (custom colour picker, R231) must appear only where the first colour appears, always as a gradient of both. Nothing else changes.
+
+## Design
+- With a custom palette, tokens `--t0..--t4` come from the FIRST colour only. The second colour never stands alone.
+- `paint()` (hub/script-31-palette.js) sets `--g2` (+ lighter/darker variants) and 15 mix variables `--mx{b,l,d}{0..4}-rgb` (first to second at 0, 25, 50, 75, 100 %).
+- `hub/script-114-r232-gradient.js` reads the page's own `<style>` text and writes an `<style id="r232g">` sheet of `!important` overrides for every rule that paints first-colour tokens in `background`, `background-image`, `background-color` or `box-shadow`: gradient lists blend first to second layer by layer; solid fills become a 135 deg first-to-second gradient; single glows split left (first) / right (second). Text-clip titles use `background-image` only, so `background-clip:text` stays.
+- Built once per document (re-built if `<style>` count changes), removed when no second colour is set. The 8 palettes and the single-colour mode are untouched (no `data-grad`, no sheet).
+
+## Status
+- Done: PC and phone, hub + Day End + Deals frames; picker unchanged.
+- Tested: `r232` (FAILS 0), `r231` (assertion updated: the second colour no longer sets `--t3`), `r231scan`, `r169pal`, `r230` all FAILS 0. Scan with green + pink: second colour standing alone = 0 elements.
+- Lag at 4x CPU: longest task 656 ms with a second colour vs 543 ms with one colour (30 live drags); override sheet is built once, not per drag.
+- Not done: tiny decorative stars (`i.on`), a few pills (`#cloudPill`, `.hb-a.on`, `button.active`, `.day-chip.active`), solid text colours, borders, SVG strokes, canvases (moon/sky) and inline/JS-painted elements stay first-colour only.
+- Not tested on a real iPhone or against the real cloud.

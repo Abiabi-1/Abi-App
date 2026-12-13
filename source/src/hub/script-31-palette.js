@@ -54,9 +54,10 @@
     var key = CU.c + '|' + CU.c2; if (CP && CPK === key) return CP;
     var A = lift(hex2rgb(CU.c) || [47, 107, 255]), h = A[0], s = A[1], l = A[2], B = CU.c2 ? lift(hex2rgb(CU.c2)) : null, cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
     var t1 = hsl2rgb(h, s, l), t2 = hsl2rgb(h, s, cl(l + 0.13, 0, 0.97)), t4 = hsl2rgb(h, s * 0.92, cl(l + 0.24, 0, 0.98)), t0, t3;
-    if (B) { t3 = hsl2rgb(B[0], B[1], B[2]); t0 = hsl2rgb(B[0], B[1], cl(B[2] * 0.35, 0.03, 0.9)); } else { t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9)); }
+    t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9));   // R232: the second colour never replaces a token; it only joins the first colour as a gradient (P.g)
+    var g = B ? [hsl2rgb(B[0], B[1], B[2]), hsl2rgb(B[0], B[1], cl(B[2] + 0.13, 0, 0.97)), hsl2rgb(B[0], B[1], B[2] * 0.54)] : null;
     var sm = cl(s / 0.85, 0, 1.6), ls = cl((l - 0.54) * 0.6, -0.3, 0.2);
-    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], cid: 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
+    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, cid: 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
     return CP;
   }
   function saveCU() { ss_(KU, JSON.stringify(CU)); }
@@ -65,7 +66,12 @@
     ['fDay', 'fDeals'].forEach(function (i) { try { var f = document.getElementById(i), d = f && f.contentDocument; if (d && d.documentElement) r.push(d.documentElement); } catch (e) {} });
     return r;
   }
-  var VARS = ['--accent', '--accent-rgb', '--accent2', '--accent2-rgb', '--btn1', '--btn2', '--glow1', '--glow2', '--on-t', '--fil', '--gly', '--t0', '--t0-rgb', '--t1', '--t1-rgb', '--t2', '--t2-rgb', '--t3', '--t3-rgb', '--t4', '--t4-rgb'];
+  var VARS = ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb', '--accent', '--accent-rgb', '--accent2', '--accent2-rgb', '--btn1', '--btn2', '--glow1', '--glow2', '--on-t', '--fil', '--gly', '--t0', '--t0-rgb', '--t1', '--t1-rgb', '--t2', '--t2-rgb', '--t3', '--t3-rgb', '--t4', '--t4-rgb'];
+  // R232: gradient overrides are built from the page's own style sheets (hub/script-114-r232-gradient.js) the first time a gradient is on, and again when new style sheets appear
+  function gradCss(d) { try { var n = d.querySelectorAll('style').length, e = d.getElementById('r232g'); if (e && d.__r232n === n) return; if (!e) { e = d.createElement('style'); e.id = 'r232g'; (d.head || d.documentElement).appendChild(e); } else { e.textContent = ''; } var css = window.__r232Css ? window.__r232Css(d) : ''; e.textContent = css; d.__r232n = d.querySelectorAll('style').length; } catch (x) {} }
+  function gradOff(d) { try { var e = d.getElementById('r232g'); if (e) e.remove(); d.__r232n = 0; } catch (x) {} }
+  var MXF = ['b', 'l', 'd'];
+  function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {
     var st = root.style;
     if (P.hue == null) { VARS.forEach(function (v) { st.removeProperty(v); }); root.removeAttribute('data-pal'); }
@@ -78,6 +84,11 @@
       st.setProperty('--glow1', 'rgba(' + T[3].join(',') + ',.34)'); st.setProperty('--glow2', 'rgba(' + T[1].join(',') + ',.5)'); st.setProperty('--on-t', P.on);
       if (urls) { st.setProperty('--fil', 'url("' + urls.fil + '")'); st.setProperty('--gly', 'url("' + urls.gly + '")'); }
     }
+    if (P.g) {   // R232: second colour = gradient partner of the first colour (CSS in GCSS, only under html[data-grad])
+      [['--g2', '--g2-rgb', P.g[0]], ['--g2l', '--g2l-rgb', P.g[1]], ['--g2d', '--g2d-rgb', P.g[2]]].forEach(function (a) { st.setProperty(a[0], hex(a[2])); st.setProperty(a[1], a[2].join(',')); });
+      var base = [T[1], T[2], T[3]], par = [P.g[0], P.g[1], P.g[2]]; MXF.forEach(function (f, fi) { for (var q = 0; q < 5; q++) st.setProperty('--mx' + f + q + '-rgb', mixc(base[fi], par[fi], q / 4).join(',')); });
+      root.setAttribute('data-grad', '1'); gradCss(root.ownerDocument);
+    } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
     var w = root.ownerDocument.defaultView; if (w) {
       w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);
       try { w.dispatchEvent(new w.Event('hubpal')); } catch (e) {}

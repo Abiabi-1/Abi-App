@@ -1061,3 +1061,6 @@ See FEATURES_V230_AUTO_CLOCKOUT_OVERTIME.md. Worked weekdays outside the saved w
 
 ## R231 – Custom colour picker
 See FEATURES_V231_CUSTOM_COLOUR.md. A Custom option (any colour, shade, optional second colour for a gradient) next to the 8 palettes; tested across all sections on PC and phone with lag budget.
+
+## R232 – second colour as gradient with the first
+See FEATURES_V232_SECOND_COLOUR_GRADIENT.md. Second colour never alone; override sheet `#r232g` built from the page CSS by hub/script-114. Test r232.
