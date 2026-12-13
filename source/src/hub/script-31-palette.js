@@ -92,7 +92,7 @@
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
-    var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width * 0.8; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
+    var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
     ['hbMoon'].forEach(function (id) { var e = document.getElementById(id); if (e) q(e.tagName === 'CANVAS' ? e : (e.querySelector('canvas') || e), 0, 0); });
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth && fr.style.display !== 'none') { var fb = fr.getBoundingClientRect(), mc = fr.contentDocument.getElementById('moonCv'); if (mc) q(mc, fb.left, fb.top); } } catch (x) {}
     return o;
@@ -102,7 +102,7 @@
     var R = mnRects(), sig = R.map(function (r) { return r.map(Math.round).join(','); }).join('|') + MG; if (d.__r232sig === sig) return; d.__r232sig = sig;
     var L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= R.length; k--) L[k].remove();
     R.forEach(function (r, i) { var e = L[i]; if (!e) { e = d.createElement('div'); e.className = 'r232m'; e.setAttribute('aria-hidden', 'true'); d.body.appendChild(e); }
-      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';border-radius:50%'; });
+      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 42%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 42%,rgba(0,0,0,.55) 70%,transparent 100%)'; });
   }
   // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
   var EXS = ['#r191Sec', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
