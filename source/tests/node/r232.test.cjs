@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     ok(!/255, ?0, ?170/.test(r.t1) && !/ff00aa/i.test(r.t1), name + ': first-colour tokens do not hold the second colour');
     ok(/rgba?\(/.test(r.hubMix || ''), name + ': hub box has a computed gradient/shadow');
     await p.evaluate(() => { hubPalette.custom.live('#000000', '#000000'); hubPalette.custom.commit(); }); await p.waitForTimeout(3500);
-    const bk = await p.evaluate(() => ({ ov: !!document.getElementById('r232Ov'), sat: !!document.getElementById('r232Sat'), mn: !!document.getElementById('r232Mn') && document.getElementById('r232Mn').children.length > 0, t1: getComputedStyle(document.documentElement).getPropertyValue('--t1-rgb').trim() }));
+    const bk = await p.evaluate(() => ({ ov: !!document.getElementById('r232Ov'), sat: !!document.getElementById('r232Sat'), mn: !!document.querySelectorAll('.r232m').length > 0, t1: getComputedStyle(document.documentElement).getPropertyValue('--t1-rgb').trim() }));
     ok(!bk.ov && !bk.sat && !bk.mn, name + ': both black = no colour layer at all');
     const g = bk.t1.split(',').map(Number); ok(Math.max(...g) - Math.min(...g) < 6, name + ': both black = grey tokens ' + bk.t1);
     await p.evaluate(() => { hubPalette.custom.live('#000000', '#ffd400'); hubPalette.custom.commit(); }); await p.waitForTimeout(3500);

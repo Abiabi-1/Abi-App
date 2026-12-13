@@ -38,3 +38,9 @@ The per-rule override sheet missed places and made rims. Now `ovOn()` (hub/scrip
 ## R236 – black / grey picks
 Black, white and greys have no hue (the layer used hue 0 = red). `isAch()` flags them: both colours black/grey = no colour layer at all; one black/grey + one colour = hue layer in the colour's hue plus a `saturation` layer (`#r232Sat`) that keeps the black/grey side colourless. Test `r232` (both black, black + colour).
 Not done: a few hard-coded reddish labels and the moon tint stay slightly warm with both colours black (about 80 px on a PC screen). Lag at 4x CPU is 540-1050 ms longest task across runs, one-colour runs show the same spread (machine noise).
+
+## R237 – moon as before, own colours untouched
+- Moon: the extra moon art changes are removed; the moon keeps its normal one-colour look (craters, shading, glow). Only the hue follows the gradient. The per-moon layers were being flattened by a wrapper element; they are now separate layers (`.r232m`) over the Day End and PC hub moons, slightly larger than the disc.
+- Own colours stay as they were: the colour layers have holes (`exTick`, mask) over Tasks green / WhatsApp amber / Tickets purple / Other pink icons and tabs (`.section-icon`, `.qa-type.active`), the phone section title (`#r191T`, `#r191Sec`) and the Won / Lost / Churn / Overdue deal stages. Calls (the app colour) follows the gradient as before. Holes follow scrolling.
+- Not done: other one-off own-coloured spots that are not in the list (status dots, badges) may still take the gradient hue; add their selector to `EXS` / `EXF` in hub/script-31-palette.js.
+- Tests r232, r231, r235, r191, r169pal FAILS 0; lag at 4x CPU longest task 648 ms.

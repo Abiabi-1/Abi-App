@@ -58,7 +58,7 @@
     t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9));   // R232: the second colour never replaces a token; it only joins the first colour as a gradient (P.g)
     var g = B ? [hsl2rgb(B[0], B[1], B[2]), hsl2rgb(B[0], B[1], cl(B[2] + 0.13, 0, 0.97)), hsl2rgb(B[0], B[1], B[2] * 0.54)] : null;
     var sm = cl(s / 0.85, 0, 1.6), ls = cl((l - 0.54) * 0.6, -0.3, 0.2);
-    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, hue2: B ? B[0] : null, ach1: isAch(hex2rgb(CU.c) || [47, 107, 255]), ach2: CU.c2 ? isAch(hex2rgb(CU.c2)) : false, cid: (B ? 'g' + Math.round(B[0] / 2) + '_' : '') + 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
+    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, hue2: null, ach1: isAch(hex2rgb(CU.c) || [47, 107, 255]), ach2: CU.c2 ? isAch(hex2rgb(CU.c2)) : false, cid: (B ? 'g' + Math.round(B[0] / 2) + '_' : '') + 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
     return CP;
   }
   function saveCU() { ss_(KU, JSON.stringify(CU)); }
@@ -80,7 +80,7 @@
       var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = [];
       st.push('hsl(' + Math.round(h1) + ',100%,50%) 0%'); for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + (24 + Math.round(52 * i / 8)) + '%'); st.push('hsl(' + Math.round(h2) + ',100%,50%) 100%');   // each colour keeps its own side, the blend sits in the middle
       var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
-      var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; }
+      var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; } e.__ex = '';
       MG = 'linear-gradient(100deg,' + st.join(',') + ')'; mnStart();
       var sv = d.getElementById('r232Sat');   // one end is black / grey: that side is drawn without colour
       if (a1 || a2) { if (!sv) { sv = d.createElement('div'); sv.id = 'r232Sat'; sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:saturation;'; d.body.appendChild(sv); }
@@ -88,24 +88,41 @@
       else if (sv) sv.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var m = d.getElementById('r232Mn'); if (m) m.remove(); } catch (x) {} }
+  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
-    var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width * 0.62; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
+    var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width * 0.8; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
     ['hbMoon'].forEach(function (id) { var e = document.getElementById(id); if (e) q(e.tagName === 'CANVAS' ? e : (e.querySelector('canvas') || e), 0, 0); });
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth && fr.style.display !== 'none') { var fb = fr.getBoundingClientRect(), mc = fr.contentDocument.getElementById('moonCv'); if (mc) q(mc, fb.left, fb.top); } } catch (x) {}
     return o;
   }
   function mnTick() {
-    if (!MG) return; var d = document; if (d.hidden) return;
-    var m = d.getElementById('r232Mn'); if (!m) { m = d.createElement('div'); m.id = 'r232Mn'; m.setAttribute('aria-hidden', 'true'); m.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483401;pointer-events:none;'; d.body.appendChild(m); }
-    var R = mnRects(), sig = R.map(function (r) { return r.map(Math.round).join(','); }).join('|') + MG; if (m.__sig === sig) return; m.__sig = sig;
-    while (m.children.length > R.length) m.lastChild.remove();
-    R.forEach(function (r, i) { var e = m.children[i]; if (!e) { e = d.createElement('div'); m.appendChild(e); }
-      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';border-radius:50%'; });
+    if (!MG) return; var d = document; if (d.hidden) return;   // each moon layer is its own child of body: inside a wrapper with z-index the blend would have nothing to blend with
+    var R = mnRects(), sig = R.map(function (r) { return r.map(Math.round).join(','); }).join('|') + MG; if (d.__r232sig === sig) return; d.__r232sig = sig;
+    var L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= R.length; k--) L[k].remove();
+    R.forEach(function (r, i) { var e = L[i]; if (!e) { e = d.createElement('div'); e.className = 'r232m'; e.setAttribute('aria-hidden', 'true'); d.body.appendChild(e); }
+      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';border-radius:50%'; });
   }
-  function mnStart() { if (!MT) MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); }, 400); mnTick(); }
+  // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
+  var EXS = ['#r191Sec', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
+    EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
+  function exRects() {
+    var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 12, y = r.top + dy - 12; if (x > W || y > H || x + r.width + 24 < 0 || y + r.height + 24 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 24), Math.round(r.height + 24)]); } };
+    try { add(document.querySelectorAll(EXS.join(',')), 0, 0); } catch (e) {}
+    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); } } } catch (e) {}
+    return o;
+  }
+  function exSoon() { if (!EXW) EXW = requestAnimationFrame(function () { EXW = 0; exTick(); }); }
+  function exTick() {
+    var ov = document.getElementById('r232Ov'); if (!ov) return;
+    var R = exRects(), sig = R.join('|'); if (ov.__ex === sig) return; ov.__ex = sig;
+    var m = 'linear-gradient(#000,#000)', c = '';
+    R.forEach(function (r) { m += ',linear-gradient(#000,#000) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'; });
+    var sv = document.getElementById('r232Sat');
+    [ov, sv].forEach(function (e) { if (!e) return; if (!R.length) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', 'xor'); e.style.setProperty('mask-composite', 'exclude'); });
+  }
+  function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); } mnTick(); exTick(); }
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {
@@ -127,7 +144,7 @@
     } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); ovOff(root.ownerDocument); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
     var w = root.ownerDocument.defaultView; if (w) {
       w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);
-      w.__palG2 = P.g && P.hue != null ? P.g[0].join(',') : null;
+      w.__palG2 = null;   // R237: the moon keeps its normal one-colour art; the gradient comes from the colour layers
       try { w.dispatchEvent(new w.Event('hubpal')); } catch (e) {}
     }
   }
