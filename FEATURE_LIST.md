@@ -1067,3 +1067,6 @@ See FEATURES_V232_SECOND_COLOUR_GRADIENT.md. Second colour never alone; override
 
 ## R234 – Won Deals menu number
 See FEATURES_V234_WON_BADGE.md. updateBadge uses hubLib.won(). Test r234.
+
+## R235 – gradient colours, moons, sign-in
+See FEATURES_V232_SECOND_COLOUR_GRADIENT.md (R235). Test r235.

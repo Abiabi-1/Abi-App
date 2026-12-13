@@ -1,0 +1,11 @@
+process.env.LEGACY_DIST = process.argv[2]; const H = require('./_h.cjs'); let f = 0;
+const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) f++; };
+(async () => { const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 390, height: 800 }, supabase: H.fakeSupabase() }); const p = await ctx.newPage();
+await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3000); try { await p.click('text=Use this device only for now', { timeout: 1500 }); } catch (e) {} await p.waitForTimeout(4000);
+const sess = JSON.stringify({ access: 'a.b.c', refresh: 'r1', exp: Date.now() + 3600000, user: { id: 'u1', email: 'x@example.test' } });
+await p.evaluate(v => new Promise(res => { const q = indexedDB.open('hubSess', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => { const t = q.result.transaction('s', 'readwrite'); t.objectStore('s').put(v, 'v'); t.oncomplete = () => res(); }; }), sess);
+await p.evaluate(() => localStorage.removeItem('cloud_session_v1'));
+await p.reload(); await p.waitForTimeout(5000);
+const got = await p.evaluate(() => localStorage.getItem('cloud_session_v1'));
+ok(!!got && JSON.parse(got).refresh === 'r1', 'sign-in comes back from the second copy when normal storage lost it');
+console.log('FAILS ' + f); await b.close(); process.exit(f ? 1 : 0); })();

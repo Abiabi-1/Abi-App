@@ -76,12 +76,30 @@
     try {
       if (d !== document) return;
       var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0], dh = ((h2 - h1 + 540) % 360) - 180, st = [];
-      for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + Math.round(i * 12.5) + '%');
-      var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147480500;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
-      var bg = 'linear-gradient(135deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; }
+      st.push('hsl(' + Math.round(h1) + ',100%,50%) 0%'); for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + (24 + Math.round(52 * i / 8)) + '%'); st.push('hsl(' + Math.round(h2) + ',100%,50%) 100%');   // each colour keeps its own side, the blend sits in the middle
+      var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
+      var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; }
+      MG = 'linear-gradient(100deg,' + st.join(',') + ')'; mnStart();
     } catch (x) {}
   }
-  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); } catch (x) {} }
+  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); MG = ''; var m = d.getElementById('r232Mn'); if (m) m.remove(); } catch (x) {} }
+  // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
+  var MG = '', MT = 0;
+  function mnRects() {
+    var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width * 0.62; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
+    ['hbMoon'].forEach(function (id) { var e = document.getElementById(id); if (e) q(e.tagName === 'CANVAS' ? e : (e.querySelector('canvas') || e), 0, 0); });
+    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth && fr.style.display !== 'none') { var fb = fr.getBoundingClientRect(), mc = fr.contentDocument.getElementById('moonCv'); if (mc) q(mc, fb.left, fb.top); } } catch (x) {}
+    return o;
+  }
+  function mnTick() {
+    if (!MG) return; var d = document; if (d.hidden) return;
+    var m = d.getElementById('r232Mn'); if (!m) { m = d.createElement('div'); m.id = 'r232Mn'; m.setAttribute('aria-hidden', 'true'); m.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483401;pointer-events:none;'; d.body.appendChild(m); }
+    var R = mnRects(), sig = R.map(function (r) { return r.map(Math.round).join(','); }).join('|') + MG; if (m.__sig === sig) return; m.__sig = sig;
+    while (m.children.length > R.length) m.lastChild.remove();
+    R.forEach(function (r, i) { var e = m.children[i]; if (!e) { e = d.createElement('div'); m.appendChild(e); }
+      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';border-radius:50%'; });
+  }
+  function mnStart() { if (!MT) MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); }, 400); mnTick(); }
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {

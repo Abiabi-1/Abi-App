@@ -28,3 +28,9 @@ The per-rule override sheet missed places and made rims. Now `ovOn()` (hub/scrip
 - Also: buttons `.plus-btn.open-link`, `.sn-btn`, `.mn-x`, update banner + "Apply now" borderless with glow (`style-64-r233-borderless.css`, both pages). The "update from your other device" notice waits 3 min on phone (20 s on PC) before showing.
 - Side effect: section colours (green/blue/amber headings and glows) also take the gradient hue while a second colour is on.
 - Tested: r232, r231, r169pal, r191 FAILS 0; lag at 4x CPU 562 ms vs 587 ms one colour. Not tested on a real iPhone (blend over iframes is the main thing to check).
+
+## R235 – gradient shows both colours, moons, buttons, sign-in
+- Gradient layer: first colour holds its own side, second colour the other side, blend in the middle, angle 100 deg (left to right). Layer now sits above every pop-up/button except the colour picker (z 2147483400), so buttons follow it too.
+- Moons: the Day End moon and the desktop hub moon get their own copy of the gradient across the disc (`#r232Mn`); the phone moon spans the screen so the main layer already shows both colours.
+- Sign-in: a second copy of the session is kept in IndexedDB (`hubSess`) and restored at start if the browser cleared normal storage; the token is no longer refreshed while the app is in the background (a refresh cut off by locking the phone loses the single-use token and forced a sign-in). Test `r235`.
+- Not tested: real iPhone (lock/unlock behaviour), real cloud. If sign-in is still asked, the cause is the server side (token lifetime in Supabase settings).

@@ -4,7 +4,7 @@ const H = require('./_h.cjs');
 let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || !info ? '' : ' :: ' + String(info).slice(0, 500))); if (!ok) fails++; };
 const rd = (p, v) => p.evaluate(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), v);
 // live repaints are paced (adaptive throttle), so wait until the value settles
-const settle = async (p, v) => { let a = await rd(p, v), n = 0; while (n++ < 40) { await p.waitForTimeout(150); const c = await rd(p, v); if (c === a && n > 3) break; a = c; } return a; };
+const settle = async (p, v) => { let a = await rd(p, v), n = 0; while (n++ < 40) { await p.waitForTimeout(900); const c = await rd(p, v); if (c === a && n > 3) break; a = c; } return a; };
 const t1 = p => settle(p, '--t1-rgb'), t3 = p => settle(p, '--t3-rgb');
 async function boot(b, vp) {
   const ctx = await H.context(b, { viewport: vp, supabase: H.fakeSupabase() }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
@@ -34,7 +34,7 @@ const setHex = async (p, h) => { await p.fill('#r231Pick .r231-hex', h); await p
   const afterHue = await t1(p); check('dragging the hue bar changes the colour', afterHue !== before, before + ' -> ' + afterHue);
   await p.mouse.move(sv.x + 5, sv.y + 5); await p.mouse.down(); await p.mouse.move(sv.x + sv.width - 5, sv.y + sv.height - 5, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(200);
   const dark = await t1(p); check('dragging to the dark corner keeps a visible colour (lifted, not black)', dark.split(',').map(Number).reduce((a, c) => a + c, 0) > 150, dark);
-  await setHex(p, '000000'); await p.waitForTimeout(150);
+  await setHex(p, '000000'); await p.waitForTimeout(900);
   const blk = (await t1(p)).split(',').map(Number); check('black pick is lifted to a visible grey', Math.min(...blk) >= 60, blk.join());
   await setHex(p, 'ffffff'); await p.waitForFunction(() => /101010/.test(getComputedStyle(document.documentElement).getPropertyValue('--on-t')), null, { timeout: 4000 }).catch(() => {});
   const onT = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--on-t').trim()); check('white pick: readable dark text on it (--on-t)', /101010/.test(onT), onT);

@@ -194,9 +194,18 @@
   // session, uses a newer one if there is one, and only signs out when the saved session itself is refused.
   function storedSess() { try { var o = JSON.parse(lget(LS_SESSION) || 'null'); return o && o.refresh && o.access ? o : null; } catch (e) { return null; } }
   function adoptNewer() { var o = storedSess(); if (o && S && (o.refresh !== S.refresh || o.exp > S.exp)) { S = o; try { rtToken(); } catch (x) {} return true; } return false; }
-  function saveSession() { if (S) lset(LS_SESSION, JSON.stringify(S)); else { var st = storedSess(); if (!st || !signingOutFrom || st.refresh === signingOutFrom) ldel(LS_SESSION); } }
+  // R235: a second copy of the sign-in lives in IndexedDB; if the browser clears normal storage (it does so for home-screen apps and idle pages) the sign-in comes back from it
+  function sessDb(op, val) {
+    return new Promise(function (res) {
+      try {
+        var q = indexedDB.open('hubSess', 1); q.onupgradeneeded = function () { q.result.createObjectStore('s'); }; q.onerror = function () { res(null); };
+        q.onsuccess = function () { var db = q.result, t = db.transaction('s', op === 'get' ? 'readonly' : 'readwrite'), o = t.objectStore('s'), r = op === 'get' ? o.get('v') : op === 'put' ? o.put(val, 'v') : o.delete('v'); t.oncomplete = function () { db.close(); res(op === 'get' ? r.result || null : true); }; t.onerror = t.onabort = function () { try { db.close(); } catch (e) {} res(null); }; };
+      } catch (e) { res(null); }
+    });
+  }
+  function saveSession() { if (S) { lset(LS_SESSION, JSON.stringify(S)); sessDb('put', JSON.stringify(S)); } else { var st = storedSess(); if (!st || !signingOutFrom || st.refresh === signingOutFrom) { ldel(LS_SESSION); sessDb('del'); } } }
   var signingOutFrom = '';
-  async function ensureToken() { if (S && S.exp - Date.now() < 60000) await refresh(); }
+  async function ensureToken() { if (S && S.exp - Date.now() < 60000) { if (document.hidden && S.exp > Date.now()) return; await refresh(); } }   // R235: a refresh that is cut off when the phone locks loses the single-use token, so it waits for the app to be in front
   function refresh() {
     if (!S) return Promise.resolve();
     if (refreshing) return refreshing;
@@ -908,10 +917,14 @@
     var b = document.createElement('button'); b.type = 'button'; b.id = 'cloudPill'; b.className = 'st-open cl-pill';
     b.innerHTML = '<span class="cl-dot"></span><span class="cl-lb">Cloud</span>'; b.setAttribute('aria-label', 'Cloud sync');
     b.addEventListener('click', openMenu);
-    bar.insertBefore(b, $('bkBackup') || null);
-    if (!$('bkBackup')) bar.appendChild(b);
+    var bkb = $('bkBackup'); if (bkb && bkb.parentNode === bar) bar.insertBefore(b, bkb); else bar.appendChild(b);
   }
   function init() {
+    var has = false; try { has = !!storedSess(); } catch (e) {}
+    if (has || !window.indexedDB || String(location.hash || '').indexOf('type=recovery') >= 0) return init0();
+    sessDb('get').then(function (v) { try { if (v && JSON.parse(v).refresh) lset(LS_SESSION, v); } catch (e) {} init0(); }, function () { init0(); });
+  }
+  function init0() {
     pill();
     window.hubCloudBackup = { get: async function (key) { if (!S || !ST.ws) return null; var r = await fetchRow(ST.ws, key); try { return r ? JSON.parse(r.value) : null; } catch (e) { return null; } }, run: hbRun, info: hbInfo, download: hbDownload, html: hbHtml, report: hbReportText, page: function (snap) { return hbHtml(hbMake(), snap); }, filePick: hfPick, fileWrite: function () { var b = null; try { b = JSON.parse(lget(HB_LS) || 'null'); } catch (e) {} return hfWrite(b || hbMake(), true); }, fileInfo: hfInfo, list: hbList, restore: hbRestore, signedIn: function () { return !!(S && ST.ws); } };
     hbStart();
