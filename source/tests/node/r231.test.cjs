@@ -36,7 +36,7 @@ const setHex = async (p, h) => { await p.fill('#r231Pick .r231-hex', h); await p
   const dark = await t1(p); check('dragging to the dark corner keeps a visible colour (lifted, not black)', dark.split(',').map(Number).reduce((a, c) => a + c, 0) > 150, dark);
   await setHex(p, '000000'); await p.waitForTimeout(150);
   const blk = (await t1(p)).split(',').map(Number); check('black pick is lifted to a visible grey', Math.min(...blk) >= 60, blk.join());
-  await setHex(p, 'ffffff'); await p.waitForTimeout(150);
+  await setHex(p, 'ffffff'); await p.waitForFunction(() => /101010/.test(getComputedStyle(document.documentElement).getPropertyValue('--on-t')), null, { timeout: 4000 }).catch(() => {});
   const onT = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--on-t').trim()); check('white pick: readable dark text on it (--on-t)', /101010/.test(onT), onT);
   await setHex(p, '12ab34'); await p.waitForTimeout(100);
   await p.click('#r231Pick [data-r231="x"]'); await p.waitForTimeout(1500);
