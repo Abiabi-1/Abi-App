@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   // palette popup keeps own colours: opened popup is inside a hole of the colour layer
   await p.evaluate(() => { const b = document.getElementById('hbPal') || document.getElementById('hbPalF'); b && b.click(); });
   await p.waitForTimeout(900);
-  const q = await p.evaluate(() => { const pop = document.getElementById('hbPalPop'); const ov = document.getElementById('r232Ov'); const r = pop && pop.getBoundingClientRect(); return { open: !!(pop && r.width > 20), mask: ov ? (ov.style.getPropertyValue('mask') || ov.style.getPropertyValue('-webkit-mask') || '') : '', x: r && Math.round(r.left - 12), y: r && Math.round(r.top - 12) }; });
+  const q = await p.evaluate(() => { const pop = document.getElementById('hbPalPop'); const ov = document.getElementById('r232Ov'); const r = pop && pop.getBoundingClientRect(); return { open: !!(pop && r.width > 20), mask: ov ? (ov.style.getPropertyValue('mask') || ov.style.getPropertyValue('-webkit-mask') || '') : '', x: r && Math.round(r.left - 3), y: r && Math.round(r.top - 3) }; });
   ok(q.open, 'palette popup open');
   ok(q.open && q.mask.indexOf(q.x + 'px ' + q.y + 'px') >= 0, 'palette popup has a hole in the colour layer');
   await p.screenshot({ path: '/tmp/r239_pop.png' });

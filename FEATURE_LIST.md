@@ -1077,3 +1077,6 @@ See FEATURES_V232_SECOND_COLOUR_GRADIENT.md (R235). Test r235.
 ## R240 - moon colours baked into the glow (no lag, no leak). See FEATURES_V239_MOON_FILTER_PALETTE.md.
 
 ## R241 - own-colour auto detection, soft holes, whole-moon gradient, leak detector. See FEATURES_V239_MOON_FILTER_PALETTE.md.
+
+## R242 - No boxes round buttons and the moon
+Tight soft holes (3 px) for own-colour items; moon edge blends into the page gradient. See FEATURES_V242_NO_BOXES.md.

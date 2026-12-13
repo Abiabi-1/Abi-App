@@ -103,14 +103,22 @@
   function bake(x, S) {
     var G = GRC; if (!G || S > 900) return;
     try {
-      var im = x.getImageData(0, 0, S, S), d = im.data, n = S * S, h1 = G.h1, dh = ((G.h2 - G.h1 + 540) % 360) - 180, i, o, px, py, t, u, h, r, g, b, mx, mn, l, s, q, p, hh, f;
+      var cv = x.canvas, rc = cv.getBoundingClientRect(), dx = 0, dy = 0, dw = cv.ownerDocument.defaultView;
+      if (dw && dw !== window && dw.frameElement) { var fb = dw.frameElement.getBoundingClientRect(); dx = fb.left; dy = fb.top; }
+      var VW = innerWidth, VH = innerHeight, LL = VW * 0.985 + VH * 0.174, kx = (rc.width || S) / S, ky = (rc.height || S) / S;   // screen position of every moon pixel: the edge of the glow takes the page's gradient, so no box shows round the moon
+      var im = x.getImageData(0, 0, S, S), d = im.data, n = S * S, h1 = G.h1, dh = ((G.h2 - G.h1 + 540) % 360) - 180, i, o, px, py, t, u, h, hs, us, w, rr, r, g, b, mx, mn, l, s, q, p, sf, c = S / 2;
       var hue = function (pp, qq, tt) { if (tt < 0) tt += 1; if (tt > 1) tt -= 1; return tt < 1 / 6 ? pp + (qq - pp) * 6 * tt : tt < 1 / 2 ? qq : tt < 2 / 3 ? pp + (qq - pp) * (2 / 3 - tt) * 6 : pp; };
       for (i = 0; i < n; i++) {
         o = i * 4; if (!d[o + 3]) continue;
-        px = i % S; py = (i / S) | 0; t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; h = ((h1 + dh * u + 360) % 360) / 360;
+        px = i % S; py = (i / S) | 0;
+        t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; h = h1 + dh * u;
+        rr = Math.sqrt((px - c) * (px - c) + (py - c) * (py - c)) / c; w = rr <= 0.62 ? 0 : rr >= 1 ? 1 : (rr - 0.62) / 0.38; w = w * w * (3 - 2 * w);
+        if (w > 0) { t = ((rc.left + dx - 0 + px * kx - VW / 2) * 0.985 + (rc.top + dy + py * ky - VH / 2) * 0.174) / LL + 0.5; us = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; hs = h1 + dh * us; h = h + (((hs - h + 540) % 360) - 180) * w; } else us = u;
+        sf = G.a1 ? u : G.a2 ? 1 - u : 1; if (w > 0) sf = sf + ((G.a1 ? us : G.a2 ? 1 - us : 1) - sf) * w;
+        h = ((h % 360 + 360) % 360) / 360;
         r = d[o] / 255; g = d[o + 1] / 255; b = d[o + 2] / 255; mx = Math.max(r, g, b); mn = Math.min(r, g, b); l = (mx + mn) / 2;
         s = mx === mn ? 0 : l > 0.5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
-        if (G.a1) s *= u; if (G.a2) s *= (1 - u);
+        s *= sf;
         if (!s) { d[o] = d[o + 1] = d[o + 2] = Math.round(l * 255); continue; }
         q = l < 0.5 ? l * (1 + s) : l + s - l * s; p = 2 * l - q;
         d[o] = Math.round(hue(p, q, h + 1 / 3) * 255); d[o + 1] = Math.round(hue(p, q, h) * 255); d[o + 2] = Math.round(hue(p, q, h - 1 / 3) * 255);
@@ -165,14 +173,14 @@
     for (var i = 0; i < OWN.length; i++) {
       var el = OWN[i]; if (!el.isConnected) continue; var d = el.ownerDocument, dx = 0, dy = 0;
       if (d !== document) { fr = d.defaultView && d.defaultView.frameElement; if (!fr || !fr.offsetWidth) continue; fb = fr.getBoundingClientRect(); dx = fb.left; dy = fb.top; }
-      var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; var pd = OWP.get(el) || 20, x = r.left + dx - pd, y = r.top + dy - pd, w = r.width + 2 * pd, h = r.height + 2 * pd;
+      var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; var pd = 3, x = r.left + dx - pd, y = r.top + dy - pd, w = r.width + 2 * pd, h = r.height + 2 * pd;
       if (x > W || y > H || x + w < 0 || y + h < 0) continue; o.push([x, y, w, h]);
     }
     var ch = true, g = 6; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
     return o.slice(0, 160).map(function (r) { return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])]; });
   }
   function exRects() {
-    var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 12, y = r.top + dy - 12; if (x > W || y > H || x + r.width + 24 < 0 || y + r.height + 24 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 24), Math.round(r.height + 24)]); } };
+    var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 3, y = r.top + dy - 3; if (x > W || y > H || x + r.width + 6 < 0 || y + r.height + 6 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 6), Math.round(r.height + 6)]); } };
     try { add(document.querySelectorAll(EXS.join(',')), 0, 0); } catch (e) {}
     try { mnRects().forEach(function (r) { if (r[0] < W && r[1] < H && r[0] + r[2] > 0 && r[1] + r[3] > 0) o.push([Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3]), 1]); }); } catch (e) {}   // R240: moon = soft hole, its own gradient is in the pixels
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); fr.contentWindow.addEventListener('resize', exSoon); fr.contentWindow.addEventListener('wheel', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('touchmove', exSoon, { passive: true, capture: true }); } } } catch (e) {}
@@ -191,7 +199,7 @@
     R.forEach(function (r) {
       if (lay.length > 330) return;
       if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
-      [[16, 0.22], [8, 0.5], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
+      [[4, 0.25], [2, 0.6], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
     [ov, sv].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });
