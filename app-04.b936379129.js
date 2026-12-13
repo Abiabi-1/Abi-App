@@ -6273,6 +6273,7 @@ function installScrollNav(win, doc, getScroller) {
   function hex2rgb(h) { h = okHex(h); return h ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] : null; }
   function lum(c) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
   function lift(c) { var a = rgb2hsl(c[0], c[1], c[2]), n = 0; while (lum(hsl2rgb(a[0], a[1], a[2])) < 0.1 && n++ < 60) a[2] = Math.min(0.92, a[2] + 0.015); return [a[0], a[1], a[2]]; }   // too dark for the black base: raise brightness only
+  function isAch(c) { var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]); return mx - mn < 18 || mx < 30; }   // black, white and greys have no hue of their own
   function customP() {
     var key = CU.c + '|' + CU.c2; if (CP && CPK === key) return CP;
     var A = lift(hex2rgb(CU.c) || [47, 107, 255]), h = A[0], s = A[1], l = A[2], B = CU.c2 ? lift(hex2rgb(CU.c2)) : null, cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
@@ -6280,7 +6281,7 @@ function installScrollNav(win, doc, getScroller) {
     t3 = hsl2rgb(h, s, l * 0.54); t0 = hsl2rgb(h, s, cl(l * 0.35, 0.03, 0.9));   // R232: the second colour never replaces a token; it only joins the first colour as a gradient (P.g)
     var g = B ? [hsl2rgb(B[0], B[1], B[2]), hsl2rgb(B[0], B[1], cl(B[2] + 0.13, 0, 0.97)), hsl2rgb(B[0], B[1], B[2] * 0.54)] : null;
     var sm = cl(s / 0.85, 0, 1.6), ls = cl((l - 0.54) * 0.6, -0.3, 0.2);
-    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, hue2: B ? B[0] : null, cid: (B ? 'g' + Math.round(B[0] / 2) + '_' : '') + 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
+    CPK = key; CP = { id: 'custom', name: 'Custom', hue: h, sm: sm, ls: ls, on: lum(t1) > 0.4 ? '#101010' : '#fff', tk: [t0, t1, t2, t3, t4], g: g, hue2: B ? B[0] : null, ach1: isAch(hex2rgb(CU.c) || [47, 107, 255]), ach2: CU.c2 ? isAch(hex2rgb(CU.c2)) : false, cid: (B ? 'g' + Math.round(B[0] / 2) + '_' : '') + 'c' + Math.round(h / 2) + '_' + Math.round(sm * 8) + '_' + Math.round(ls * 30) };
     return CP;
   }
   function saveCU() { ss_(KU, JSON.stringify(CU)); }
@@ -6295,17 +6296,22 @@ function installScrollNav(win, doc, getScroller) {
   function gradOff(d) { try { var e = d.getElementById('r232g'); if (e) e.remove(); d.__r232n = 0; } catch (x) {} }
   // R233: the second colour is a hue gradient layer over the app (first colour top left -> second colour bottom right). Blend 'hue' keeps every
   // brightness, glow, shadow and the moon as they are and only moves the hue of what is coloured, so it covers every place the first colour is.
-  function ovOn(d, c1, c2) {
+  function ovOn(d, c1, c2, a1, a2) {
     try {
       if (d !== document) return;
-      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0], dh = ((h2 - h1 + 540) % 360) - 180, st = [];
+      if (a1 && a2) { ovOff(d); return; }   // both black / grey: nothing to colour
+      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = [];
       st.push('hsl(' + Math.round(h1) + ',100%,50%) 0%'); for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + (24 + Math.round(52 * i / 8)) + '%'); st.push('hsl(' + Math.round(h2) + ',100%,50%) 100%');   // each colour keeps its own side, the blend sits in the middle
       var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
       var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; }
       MG = 'linear-gradient(100deg,' + st.join(',') + ')'; mnStart();
+      var sv = d.getElementById('r232Sat');   // one end is black / grey: that side is drawn without colour
+      if (a1 || a2) { if (!sv) { sv = d.createElement('div'); sv.id = 'r232Sat'; sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:saturation;'; d.body.appendChild(sv); }
+        var gs = a1 ? 'rgba(128,128,128,1) 0%,rgba(128,128,128,1) 24%,rgba(128,128,128,0) 76%' : 'rgba(128,128,128,0) 24%,rgba(128,128,128,1) 76%,rgba(128,128,128,1) 100%'; sv.style.background = 'linear-gradient(100deg,' + gs + ')'; }
+      else if (sv) sv.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); MG = ''; var m = d.getElementById('r232Mn'); if (m) m.remove(); } catch (x) {} }
+  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var m = d.getElementById('r232Mn'); if (m) m.remove(); } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
@@ -6340,7 +6346,7 @@ function installScrollNav(win, doc, getScroller) {
     if (P.g) {   // R232: second colour = gradient partner of the first colour (CSS in GCSS, only under html[data-grad])
       [['--g2', '--g2-rgb', P.g[0]], ['--g2l', '--g2l-rgb', P.g[1]], ['--g2d', '--g2d-rgb', P.g[2]]].forEach(function (a) { st.setProperty(a[0], hex(a[2])); st.setProperty(a[1], a[2].join(',')); });
       var base = [T[1], T[2], T[3]], par = [P.g[0], P.g[1], P.g[2]]; MXF.forEach(function (f, fi) { for (var q = 0; q < 5; q++) st.setProperty('--mx' + f + q + '-rgb', mixc(base[fi], par[fi], q / 4).join(',')); });
-      root.setAttribute('data-grad', '1'); ovOn(root.ownerDocument, T[1], P.g[0]);
+      root.setAttribute('data-grad', '1'); ovOn(root.ownerDocument, T[1], P.g[0], P.ach1, P.ach2);
     } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); ovOff(root.ownerDocument); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
     var w = root.ownerDocument.defaultView; if (w) {
       w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);

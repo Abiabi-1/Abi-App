@@ -34,3 +34,7 @@ The per-rule override sheet missed places and made rims. Now `ovOn()` (hub/scrip
 - Moons: the Day End moon and the desktop hub moon get their own copy of the gradient across the disc (`#r232Mn`); the phone moon spans the screen so the main layer already shows both colours.
 - Sign-in: a second copy of the session is kept in IndexedDB (`hubSess`) and restored at start if the browser cleared normal storage; the token is no longer refreshed while the app is in the background (a refresh cut off by locking the phone loses the single-use token and forced a sign-in). Test `r235`.
 - Not tested: real iPhone (lock/unlock behaviour), real cloud. If sign-in is still asked, the cause is the server side (token lifetime in Supabase settings).
+
+## R236 – black / grey picks
+Black, white and greys have no hue (the layer used hue 0 = red). `isAch()` flags them: both colours black/grey = no colour layer at all; one black/grey + one colour = hue layer in the colour's hue plus a `saturation` layer (`#r232Sat`) that keeps the black/grey side colourless. Test `r232` (both black, black + colour).
+Not done: a few hard-coded reddish labels and the moon tint stay slightly warm with both colours black (about 80 px on a PC screen). Lag at 4x CPU is 540-1050 ms longest task across runs, one-colour runs show the same spread (machine noise).
