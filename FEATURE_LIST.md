@@ -1092,3 +1092,6 @@ See FEATURES_V245_NO_OVAL_DATE_PILL.md.
 
 ## R246 - No circle round the hub moon
 See FEATURES_V246_MOON_ABOVE_COLOUR_LAYER.md.
+
+## R247 - Day End moon pulse carries both colours
+See FEATURES_V247_MOON_PULSE.md.

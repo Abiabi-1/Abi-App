@@ -6,3 +6,8 @@ html:root body :is(.cl-banner .cb.p,#cloudApplyNow){background:#000!important;bo
 
 /* R245: the date pill is borderless with a glow */
 html body .date-pill,html body .header-right .date-pill{border:0!important;border-color:transparent!important;box-shadow:0 0 20px rgba(var(--accent-rgb,225,42,57),.34),0 0 6px rgba(var(--accent-rgb,225,42,57),.22)!important}
+
+/* R247: the Day End moon pulses through its own pixels (both colours and their gradient), not through a one-colour drop-shadow */
+@keyframes r247Moon{0%,100%{filter:brightness(1) saturate(1);transform:scale(1)}50%{filter:brightness(1.7) saturate(1.35);transform:scale(1.07)}}
+html body .shift-card:has(.shift-phase.live) .countdown-wrap{animation:none!important}
+html body .shift-card:has(.shift-phase.live) #moonCv{animation:r247Moon 4.2s ease-in-out infinite;transform-origin:50% 50%}
