@@ -1083,3 +1083,6 @@ Tight soft holes (3 px) for own-colour items; moon edge blends into the page gra
 
 ## R243 - Soft elliptical holes, text-only holes, moon not an own-colour box
 See FEATURES_V243_SOFT_HOLES.md.
+
+## R244 - Seamless glows, moon glow with both colours
+Only status colours keep their own colour; blue/cyan/violet/pink glows follow the gradient; moon hole covers the glow. See FEATURES_V244_SEAMLESS_GLOWS.md.

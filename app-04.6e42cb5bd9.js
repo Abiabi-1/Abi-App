@@ -6336,7 +6336,7 @@ function installScrollNav(win, doc, getScroller) {
         o = i * 4; if (!d[o + 3]) continue;
         px = i % S; py = (i / S) | 0;
         t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; h = h1 + dh * u;
-        rr = Math.sqrt((px - c) * (px - c) + (py - c) * (py - c)) / c; w = rr <= 0.62 ? 0 : rr >= 1 ? 1 : (rr - 0.62) / 0.38; w = w * w * (3 - 2 * w);
+        rr = Math.sqrt((px - c) * (px - c) + (py - c) * (py - c)) / c; w = rr <= 0.92 ? 0 : rr >= 1 ? 1 : (rr - 0.92) / 0.08; w = w * w * (3 - 2 * w);
         if (w > 0) { t = ((rc.left + dx - 0 + px * kx - VW / 2) * 0.985 + (rc.top + dy + py * ky - VH / 2) * 0.174) / LL + 0.5; us = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; hs = h1 + dh * us; h = h + (((hs - h + 540) % 360) - 180) * w; } else us = u;
         sf = G.a1 ? u : G.a2 ? 1 - u : 1; if (w > 0) sf = sf + ((G.a1 ? us : G.a2 ? 1 - us : 1) - sf) * w;
         h = ((h % 360 + 360) % 360) / 360;
@@ -6364,7 +6364,7 @@ function installScrollNav(win, doc, getScroller) {
     var ms = str.match(/rgba?\([^)]*\)/g); if (!ms) return false;
     for (var i = 0; i < ms.length && i < 6; i++) {
       var m = ms[i].match(/[\d.]+/g); if (!m || m.length < 3) continue; var al = m.length > 3 ? +m[3] : 1; if (al < 0.22) continue;
-      var h = rgb2hsl(+m[0], +m[1], +m[2]); if (h[1] > 0.35 && h[2] > 0.14 && h[2] < 0.92 && hd(h[0], OWH) > 40) return true;
+      var h = rgb2hsl(+m[0], +m[1], +m[2]); if (h[1] > 0.35 && h[2] > 0.14 && h[2] < 0.92 && hd(h[0], OWH) > 40 && (h[0] >= 335 || h[0] <= 170)) return true;   // R244: only status colours (red / amber / green) keep their own colour; blue, cyan, violet and pink glows take the gradient
     } return false;
   }
   function shPad(cs) { var pd = 16; ['boxShadow', 'textShadow', 'filter'].forEach(function (k) { var v = cs[k]; if (!v || v === 'none') return; var parts = v.split(/\)\s*,|\),\s*(?=rgb)/); (v.match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?(?:\s+([\d.]+)px)?/g) || []).forEach(function (t) { var n = (t.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+/g) || []).map(Number); pd = Math.max(pd, Math.abs(n[0] || 0) + Math.abs(n[1] || 0) + (n[2] || 0) * 1.5 + (n[3] || 0) + 6); }); }); return Math.min(44, Math.round(pd)); }
@@ -6373,9 +6373,9 @@ function installScrollNav(win, doc, getScroller) {
       var r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; if (r.width * r.height > 0.3 * w.innerWidth * w.innerHeight) return false;
       var cs = w.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; if (el.id === 'hbMoon' || (el.querySelector && el.querySelector('canvas'))) return false; OWP.set(el, shPad(cs));
       if (farCol(cs.backgroundColor) || farCol(cs.boxShadow) || farCol(cs.backgroundImage) || (parseFloat(cs.borderTopWidth) > 0 && farCol(cs.borderTopColor))) return true;
-      for (var pi = 0; pi < 2; pi++) { var pc = w.getComputedStyle(el, pi ? '::after' : '::before'), ct = pc.content; if (!ct || ct === 'none' || ct === 'normal') continue; if (farCol(pc.backgroundColor) || farCol(pc.boxShadow) || (ct !== '""' && ct !== "''" && farCol(pc.color))) return true; }
+      for (var pi = 0; pi < 2 && r.width < 30 && r.height < 30; pi++) {   /* R244: a tiny own-colour dot inside a bigger button no longer cuts the whole button out */ var pc = w.getComputedStyle(el, pi ? '::after' : '::before'), ct = pc.content; if (!ct || ct === 'none' || ct === 'normal') continue; if (farCol(pc.backgroundColor) || farCol(pc.boxShadow) || (ct !== '""' && ct !== "''" && farCol(pc.color))) return true; }
       var tn = el.tagName; if (tn === 'svg' || tn === 'SVG') return farCol(cs.color);
-      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { OWK.set(el, 't'); if (/[\u26A1\u2B50\u2705\u274C\u2757\u2753\u{1F300}-\u{1FAFF}]/u.test(n.nodeValue)) return true; return farCol(cs.color); }   // emoji carry their own colours
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { OWK.set(el, 't'); return farCol(cs.color); }   // R244: emoji no longer cut a hole (it showed as a blotch round the line)   // emoji carry their own colours
     } catch (e) {} return false;
   }
   function ownRun() {
@@ -6426,7 +6426,7 @@ function installScrollNav(win, doc, getScroller) {
     var lay = ['linear-gradient(#000,#000)'], cm = ['subtract'], wm = ['source-out'];
     R.forEach(function (r) {
       if (lay.length > 330) return;
-      if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
+      if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 86%,rgba(0,0,0,.5) 93%,rgba(0,0,0,.12) 97%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
       // R243: soft elliptical hole (opaque over the item, smooth fade outside): the item's own light fades into the gradient, no rectangle edge
       var hw = r[2] / 2, hh = r[3] / 2, F = Math.max(4, Math.min(9, hh * 0.6)), A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
       lay.push('radial-gradient(ellipse closest-side,#000 0%,#000 ' + K + '%,rgba(0,0,0,.84) ' + Math.round(K + sp * .25) + '%,rgba(0,0,0,.5) ' + Math.round(K + sp * .5) + '%,rgba(0,0,0,.16) ' + Math.round(K + sp * .75) + '%,transparent 100%) ' + Math.round(cx - A) + 'px ' + Math.round(cy - B) + 'px/' + Math.round(2 * A) + 'px ' + Math.round(2 * B) + 'px no-repeat'); cm.push('add'); wm.push('source-over');
