@@ -1101,3 +1101,6 @@ See FEATURES_V248_SECOND_COLOUR_BRIGHT_GLOW.md.
 
 ## R249 - Second colour toned down
 See FEATURES_V249_SECOND_COLOUR_TONED_DOWN.md.
+
+## R250 - Copy buttons paste in the chat font
+Formatted + plain clipboard on all copy buttons (script-112). See FEATURES_V250_COPY_FONT.md.
