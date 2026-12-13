@@ -52,13 +52,56 @@
     h += L.length ? '<div class="r215-list">' + L.map(function (x) { return '<button type="button" class="r215-row" data-k="' + x[0] + '" data-hk="' + esc(x[1]) + '"><span class="r215-dot"></span><span>' + esc(x[2]) + '</span><span class="r215-go">Go</span></button>'; }).join('') + '</div>' : '<div class="r215-ok">All clear</div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
+  // ---- R251: stacked colours, usual line, shift awareness, goal line, week heat map ----
+  var GOAL = 'hub_r215_goal', COL = { tasks: '74,222,128', calls: 'var(--t1-rgb,239,51,64)', whatsapp: '251,191,36', tickets: '167,139,250', other: '236,72,153' }, NM = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' };
+  function dayObj(k) { try { return days[k]; } catch (e) { return null; } }
+  function per(d, hk) { var h = d && d.hours && d.hours[hk] || {}, o = { t: 0 }; SK.forEach(function (k) { var n = (h[k] || []).length; o[k] = n; o.t += n; }); return o; }
+  function dayTot(d) { var t = 0; if (d && d.hours) Object.keys(d.hours).forEach(function (hk) { t += per(d, hk).t; }); return t; }
+  function wd(k) { return new Date(k + 'T12:00:00').getDay(); }
+  function getGoal() { try { var g = parseInt(localStorage.getItem(GOAL), 10); return isNaN(g) ? 1 : Math.max(0, Math.min(99, g)); } catch (e) { return 1; } }
+  // the usual count for one hour = average of the last 4 earlier days with the same weekday that had entries
+  function usualMap(hs, tm) {
+    var out = {}, sd = sel(), all = []; try { all = Object.keys(days).filter(function (k) { return k < sd && /^\d{4}-\d{2}-\d{2}$/.test(k) && wd(k) === wd(sd) && dayTot(days[k]) > 0; }).sort().slice(-4); } catch (e) {}
+    hs.forEach(function (hk) { if (!all.length) { out[hk] = null; return; } var t = 0; all.forEach(function (k) { var o = per(days[k], hk); t += tm ? o.tickets : o.t; }); out[hk] = t / all.length; });
+    out.__n = all.length; return out;
+  }
+  function inShift(hk, d) { var a = parseInt(String(d && d.shiftStart || '09:00'), 10), b = String(d && d.shiftEnd || '17:00'), e = parseInt(b, 10) + (/:00$/.test(b) ? 0 : 1); if (e <= a) e += 24; var h = parseInt(hk, 10); return (h >= a && h < e) || (h + 24 >= a && h + 24 < e); }
+  function dn(k) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k]; }
+  function drawWeek(el, r) {
+    var cut = new Date(); cut.setDate(cut.getDate() - 56); var ck = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2);
+    var sum = {}, cnt = {}, mx = 0, best = null, ks = []; try { ks = Object.keys(days); } catch (e) {}
+    ks.forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < ck || dayTot(days[k]) === 0) return; var w = wd(k); cnt[w] = (cnt[w] || 0) + 1; r.hs.forEach(function (hk) { sum[w + '|' + hk] = (sum[w + '|' + hk] || 0) + per(days[k], hk).t; }); });
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0; if (a > mx) { mx = a; best = [w, hk, a]; } }); });
+    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns('wk') + '</span></div><div class="r215-wk" style="grid-template-columns:34px repeat(' + r.hs.length + ',1fr)"><span></span>';
+    r.hs.forEach(function (hk) { h += '<em>' + esc(lab(hk).replace(/m$/, '')) + '</em>'; });
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
+      h += '<b>' + dn(w) + '</b>';
+      r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0, al = mx ? (a ? .14 + .8 * a / mx : .05) : .05, f = Math.round(a * 10) / 10;
+        h += '<i class="r215-hc" style="background:rgba(var(--accent-rgb),' + al.toFixed(2) + ')" data-tt="' + esc('<b>' + dn(w) + ' ' + lab(hk) + '</b><br>Average ' + f + (cnt[w] ? ' (' + cnt[w] + (cnt[w] === 1 ? ' day' : ' days') + ')' : ' (no days)')) + '"></i>'; });
+    });
+    h += '</div><div class="r215-ft"><span>' + (best ? 'Best: ' + dn(best[0]) + ' ' + esc(lab(best[1])) + ' (average ' + (Math.round(best[2] * 10) / 10) + ')' : 'No data yet') + '</span><span class="r215-mut">Last 8 weeks, days with entries only</span></div>';
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  }
+  function segBtns(m) { return [['all', 'Count'], ['tk', 'Tickets'], ['wk', 'Week']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); }
   function drawChart(r) {
     var el = mk('r215Chart', 'r215-chart', '.shift-card'); if (!el) return;
-    var tm = false; try { tm = localStorage.getItem(MODE) === 'tk'; } catch (e) {}
-    var src = tm ? r.tper : r.per, mx = 1; r.hs.forEach(function (hk) { if ((src[hk] || 0) > mx) mx = src[hk]; });
-    var cur = new Date().getHours(), tot = 0, h = '<div class="r215-h">Entries by hour<span class="r215-seg"><button type="button" data-m="all"' + (tm ? '' : ' class="on"') + '>Count</button><button type="button" data-m="tk"' + (tm ? ' class="on"' : '') + '>Tickets</button></span></div><div class="r215-bars">';
-    r.hs.forEach(function (hk) { var n = src[hk] || 0; tot += n; h += '<button type="button" class="r215-bar' + (n ? '' : ' z') + (parseInt(hk, 10) === cur && sel() === todayStr() ? ' now' : '') + '" data-hk="' + hk + '" title="' + lab(hk) + ' - ' + n + '"><span class="r215-v">' + (n || '') + '</span><i style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%"></i><em>' + lab(hk).replace(/m$/, '') + '</em></button>'; });
-    h += '</div>';
+    var m = 'all'; try { var sv = localStorage.getItem(MODE); m = sv === 'tk' || sv === 'wk' ? sv : 'all'; } catch (e) {}
+    if (m === 'wk') { drawWeek(el, r); return; }
+    var tm = m === 'tk', d = st() || {}, goal = getGoal(), um = usualMap(r.hs, tm), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff();
+    var P = {}; r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? P[hk].tickets : P[hk].t; if (n > mx) mx = n; if (um[hk] != null && um[hk] > mx) mx = um[hk]; });
+    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns(m) + '</span></div><div class="r215-bars">', met = 0, sh = 0, tot = 0;
+    r.hs.forEach(function (hk) {
+      var o = P[hk], n = tm ? o.tickets : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = goal > 0 && n >= goal;
+      tot += n; if (ins) { sh++; if (hit) met++; }
+      var miss = ins && !n && past && !off && (!isToday || hr < cur);
+      var u = um[hk], uh = u == null ? '' : '<s class="r215-us" style="bottom:' + Math.round(u / mx * 100) + '%"></s>', gl = goal > 0 ? '<s class="r215-gl" style="bottom:' + Math.round(goal / mx * 100) + '%"></s>' : '';
+      var seg = ''; (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) seg += '<u class="r215-sg" style="flex:' + o[k] + ' 1 0;background:rgb(' + COL[k] + ')"></u>'; });
+      var tt = '<b>' + esc(lab(hk)) + '</b> · ' + n + (n === 1 ? ' entry' : ' entries'); (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) tt += '<br><span class="r215-d" style="background:rgb(' + COL[k] + ')"></span>' + NM[k] + ' ' + o[k]; });
+      if (u != null) tt += '<br>Usual ' + (Math.round(u * 10) / 10); if (goal > 0) tt += '<br>Goal ' + goal + (hit ? ' – met' : ''); if (!ins) tt += '<br>Outside shift'; else if (miss) tt += '<br>No entry this hour'; else if (isToday && hr > cur && !n) tt += '<br>Not reached yet';
+      h += '<button type="button" class="r215-bar' + (n ? '' : ' z') + (hr === cur && isToday ? ' now' : '') + (ins ? '' : ' out') + (ins && isToday && hr > cur && !n ? ' fut' : '') + (miss ? ' miss' : '') + (hit && ins ? ' hit' : '') + '" data-hk="' + hk + '" data-tt="' + esc(tt) + '"><span class="r215-v">' + (n || '') + '</span><span class="r215-pl">' + gl + uh + '<span class="r215-stk" style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%">' + seg + '</span></span><em>' + esc(lab(hk).replace(/m$/, '')) + '</em></button>';
+    });
+    h += '</div><div class="r215-ft"><span class="r215-lg">' + (tm ? ['tickets'] : SK).map(function (k) { return '<span><span class="r215-d" style="background:rgb(' + COL[k] + ')"></span>' + NM[k] + '</span>'; }).join('') + '<span><s class="r215-us r215-lgu"></s>Usual' + (um.__n ? ' (' + um.__n + (um.__n === 1 ? ' day' : ' days') + ')' : ' (no earlier days)') + '</span></span>' +
+      '<span class="r215-gb">Goal per hour <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button>' + (goal > 0 && sh ? '<span class="r215-mut">Met in ' + met + ' of ' + sh + ' shift hours</span>' : '') + '</span></div><div class="r215-tip" hidden></div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function todayStr() { var n = new Date(), p = function (x) { return x < 10 ? '0' + x : '' + x; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); }
@@ -108,16 +151,25 @@
     if (document.hidden && !force) return; var d = st(); if (!d) return;
     var s = sel() + '|' + JSON.stringify(d.hours || {}).length + '|' + d.shiftStart + d.shiftEnd + '|' + Math.floor(Date.now() / 60000) + '|' + document.querySelectorAll('#blocks .hour-block').length;
     try { var all = window.__r181 && window.__r181.all ? window.__r181.all() : {}; s += '|' + Object.keys(all).map(function (k) { return k + all[k].st; }).join(','); } catch (e) {}
-    try { s += '|' + localStorage.getItem(MODE) + '|' + localStorage.getItem(LAY); } catch (e) {}
+    try { s += '|' + localStorage.getItem(MODE) + '|' + localStorage.getItem(LAY) + '|' + localStorage.getItem(GOAL); } catch (e) {}
     if (s === sig && !force) return; sig = s; var r = scan(); var nd = document.getElementById('r215Needs'); if (nd && nd.parentNode) nd.parentNode.removeChild(nd); drawChart(r); btn(); applyLay();
     var a2 = document.getElementById('r215Needs'), c2 = document.getElementById('r215Chart'); if (a2) a2.style.display = ''; if (c2) c2.style.display = '';
   }
   document.addEventListener('click', function (e) {
-    var r = e.target.closest && e.target.closest('#r215Needs .r215-row'), b = e.target.closest && e.target.closest('#r215Chart .r215-bar'), m = e.target.closest && e.target.closest('#r215Chart .r215-seg button');
+    var r = e.target.closest && e.target.closest('#r215Needs .r215-row'), b = e.target.closest && e.target.closest('#r215Chart .r215-bar'), m = e.target.closest && e.target.closest('#r215Chart .r215-seg button'), g = e.target.closest && e.target.closest('#r215Chart [data-g]');
+    if (g) { try { localStorage.setItem(GOAL, String(Math.max(0, Math.min(99, getGoal() + parseInt(g.getAttribute('data-g'), 10))))); } catch (x) {} tick(true); return; }
     if (r) { var hk = r.getAttribute('data-hk'); if (hk) openHour(hk); else { var bl = $('#blocks'); if (bl) bl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
     else if (b) openHour(b.getAttribute('data-hk'));
-    else if (m) { try { localStorage.setItem(MODE, m.getAttribute('data-m') === 'tk' ? 'tk' : 'all'); } catch (x) {} tick(true); }
+    else if (m) { try { var mv = m.getAttribute('data-m'); localStorage.setItem(MODE, mv === 'tk' || mv === 'wk' ? mv : 'all'); } catch (x) {} tick(true); }
   });
+  // hover / touch card (R251): follows the pointer inside the chart card
+  function tipOn(e) {
+    var t = e.target.closest && e.target.closest('#r215Chart [data-tt]'), c = document.getElementById('r215Chart'); if (!c) return; var tip = c.querySelector('.r215-tip'); if (!tip) return;
+    if (!t) { tip.hidden = true; return; }
+    var h = t.getAttribute('data-tt'); if (tip.__h !== h) { tip.innerHTML = h; tip.__h = h; } tip.hidden = false;
+    var cr = c.getBoundingClientRect(), x = e.clientX - cr.left + 14, y = e.clientY - cr.top - tip.offsetHeight - 10; if (y < 4) y = e.clientY - cr.top + 18; if (x + tip.offsetWidth > cr.width - 4) x = e.clientX - cr.left - tip.offsetWidth - 14; tip.style.left = Math.max(4, x) + 'px'; tip.style.top = y + 'px';
+  }
+  document.addEventListener('mousemove', tipOn); document.addEventListener('mouseover', tipOn); document.addEventListener('mouseleave', function () { var t = document.querySelector('#r215Chart .r215-tip'); if (t) t.hidden = true; }, true);
   function boot() { tick(true); setInterval(tick, 1500); window.addEventListener('resize', function () { tick(true); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); }); else setTimeout(boot, 400);
   window.__r215 = { tick: function () { tick(true); }, scan: scan, layout: lay };

@@ -16,14 +16,14 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
   }, LK);
   await f.waitForTimeout(500);
   check('Needs you card is gone', !(await f.evaluate(() => !!document.getElementById('r215Needs'))));
-  const bars = await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-bar')].map(x => x.title));
-  check('chart has bars with counts', bars.length >= 2 && /- 4$/.test(bars[0]) && /- 2$/.test(bars[1]), JSON.stringify(bars.slice(0, 3)));
+  const bars = await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-bar')].map(x => x.dataset.tt.replace(/<[^>]*>/g, ' ')));
+  check('chart has bars with counts', bars.length >= 2 && /· 4 entr/.test(bars[0]) && /· 2 entr/.test(bars[1]), JSON.stringify(bars.slice(0, 3)));
   await f.evaluate(() => { document.querySelectorAll('#blocks .hour-block.open').forEach(b => b.classList.remove('open')); });
   await f.click('#r215Chart .r215-bar:nth-child(2)'); await f.waitForTimeout(400);
   check('bar click opens that hour', await f.evaluate(() => document.querySelectorAll('#blocks .hour-block')[1].classList.contains('open')));
   await f.click('#r215Chart .r215-seg button[data-m="tk"]'); await f.waitForTimeout(300);
-  const tb = await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-bar')].map(x => x.title));
-  check('Tickets switch counts ticket entries only', /- 0$/.test(tb[0]) && /- 1$/.test(tb[1]), JSON.stringify(tb.slice(0, 2)));
+  const tb = await f.evaluate(() => [...document.querySelectorAll('#r215Chart .r215-bar')].map(x => x.dataset.tt.replace(/<[^>]*>/g, ' ')));
+  check('Tickets switch counts ticket entries only', /· 0 entr/.test(tb[0]) && /· 1 entr/.test(tb[1]), JSON.stringify(tb.slice(0, 2)));
   // layout
   const same = await f.evaluate(() => !document.querySelector('.wrap').classList.contains('r215-lay'));
   check('page unchanged before Layout is used', same);

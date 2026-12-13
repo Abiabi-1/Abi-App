@@ -35,3 +35,35 @@ html.r191d .r215-card, html.r128-ph .r215-card, html.r191d #r215LayBtn, html.r12
 .r215-mi.off .r215-nm { opacity: .45; text-decoration: line-through; }
 .r215-nm { flex: 1; min-width: 0; }
 .r215-grip { color: var(--text3); cursor: grab; padding: 0 4px; user-select: none; }
+
+/* R251: stacked section colours, usual tick, shift dimming, goal line, week heat map, hover card */
+.r215-chart { position: relative; }
+.r215-bar .r215-pl { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.r215-stk { display: flex; flex-direction: column-reverse; width: 100%; max-width: 38px; border-radius: 6px 6px 2px 2px; overflow: hidden; transition: height .3s var(--ease); }
+.r215-bar.z .r215-stk { background: var(--border); border-radius: 2px; }
+.r215-sg { display: block; min-height: 2px; }
+.r215-bar.now .r215-stk { box-shadow: 0 0 12px var(--glow1); }
+.r215-bar:hover .r215-stk { filter: brightness(1.2); }
+.r215-bar.hit .r215-stk { box-shadow: 0 0 10px rgba(var(--accent-rgb), .55); }
+.r215-bar.out { opacity: .38; }
+.r215-bar.miss .r215-stk { background: rgba(251, 191, 36, .75); }
+.r215-us { position: absolute; left: 14%; right: 14%; height: 0; border-top: 2px solid var(--text); opacity: .75; pointer-events: none; z-index: 2; text-decoration: none; }
+.r215-gl { position: absolute; left: -3px; right: -3px; height: 0; border-top: 1px dashed rgba(var(--accent-rgb), .8); pointer-events: none; z-index: 1; text-decoration: none; }
+.r215-ft { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 12px; color: var(--text2); }
+.r215-lg { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.r215-lg > span { display: inline-flex; align-items: center; gap: 5px; }
+.r215-d { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+.r215-lg .r215-d { margin-right: 0; }
+.r215-lgu { position: static; display: inline-block; width: 14px; margin: 0; }
+.r215-gb { display: inline-flex; align-items: center; gap: 8px; }
+.r215-gb button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; width: 24px; height: 24px; border-radius: 8px; cursor: pointer; }
+.r215-gb button:hover { text-shadow: 0 0 8px rgba(var(--accent-rgb), .8); }
+.r215-gb b { min-width: 22px; text-align: center; color: var(--text); }
+.r215-mut { color: var(--text2); opacity: .8; }
+.r215-tip { position: absolute; z-index: 5; pointer-events: none; padding: 8px 11px; border-radius: 10px; background: #000; color: var(--text); font-size: 12px; line-height: 1.5; white-space: nowrap; box-shadow: 0 0 16px rgba(var(--accent-rgb), .35); }
+.r215-tip[hidden] { display: none; }
+.r215-wk { display: grid; gap: 4px; align-items: center; margin-top: 4px; }
+.r215-wk em { font-style: normal; font-size: 10px; text-align: center; color: var(--text2); white-space: nowrap; }
+.r215-wk b { font-size: 11px; color: var(--text2); font-weight: 600; }
+.r215-hc { display: block; height: 22px; border-radius: 6px; }
+.r215-bar.fut { opacity: .5; }
