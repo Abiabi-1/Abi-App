@@ -174,13 +174,13 @@
       var el = OWN[i]; if (!el.isConnected) continue; var d = el.ownerDocument, dx = 0, dy = 0;
       if (d !== document) { fr = d.defaultView && d.defaultView.frameElement; if (!fr || !fr.offsetWidth) continue; fb = fr.getBoundingClientRect(); dx = fb.left; dy = fb.top; }
       if (OWK.get(el) === 't') {   // R243: text-only own colour: the hole follows the writing (line by line), not the element box
-        var rg = d.createRange(), pushed = 0; for (var cn = el.firstChild; cn; cn = cn.nextSibling) if (cn.nodeType === 3 && cn.nodeValue.trim()) { rg.selectNodeContents(cn); var rl = rg.getClientRects(); for (var ri = 0; ri < rl.length; ri++) { var q = rl[ri]; if (q.width < 2 || q.height < 2) continue; var qx = q.left + dx - 3, qy = q.top + dy - 3; if (qx > W || qy > H || qx + q.width + 6 < 0 || qy + q.height + 6 < 0) continue; o.push([qx, qy, q.width + 6, q.height + 6]); pushed++; } }
+        var rg = d.createRange(), pushed = 0; for (var cn = el.firstChild; cn; cn = cn.nextSibling) if (cn.nodeType === 3 && cn.nodeValue.trim()) { rg.selectNodeContents(cn); var rl = rg.getClientRects(); for (var ri = 0; ri < rl.length; ri++) { var q = rl[ri]; if (q.width < 2 || q.height < 2) continue; var qx = q.left + dx - 1, qy = q.top + dy - 1; if (qx > W || qy > H || qx + q.width + 2 < 0 || qy + q.height + 2 < 0) continue; o.push([qx, qy, q.width + 2, q.height + 2]); pushed++; } }
         if (pushed) continue;
       }
       var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; var pd = 3, x = r.left + dx - pd, y = r.top + dy - pd, w = r.width + 2 * pd, h = r.height + 2 * pd;
       if (x > W || y > H || x + w < 0 || y + h < 0) continue; o.push([x, y, w, h]);
     }
-    var ch = true, g = 2; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
+    var ch = true, g = 0; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
     return o.slice(0, 160).map(function (r) { return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])]; });
   }
   function exRects() {
@@ -204,7 +204,7 @@
       if (lay.length > 330) return;
       if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 86%,rgba(0,0,0,.5) 93%,rgba(0,0,0,.12) 97%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
       // R243: soft elliptical hole (opaque over the item, smooth fade outside): the item's own light fades into the gradient, no rectangle edge
-      var hw = r[2] / 2, hh = r[3] / 2, F = Math.max(4, Math.min(9, hh * 0.6)), A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
+      var hw = r[2] / 2, hh = r[3] / 2, F = hh < 12 ? 2.5 : Math.max(4, Math.min(9, hh * 0.6)), A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
       lay.push('radial-gradient(ellipse closest-side,#000 0%,#000 ' + K + '%,rgba(0,0,0,.84) ' + Math.round(K + sp * .25) + '%,rgba(0,0,0,.5) ' + Math.round(K + sp * .5) + '%,rgba(0,0,0,.16) ' + Math.round(K + sp * .75) + '%,transparent 100%) ' + Math.round(cx - A) + 'px ' + Math.round(cy - B) + 'px/' + Math.round(2 * A) + 'px ' + Math.round(2 * B) + 'px no-repeat'); cm.push('add'); wm.push('source-over');
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
