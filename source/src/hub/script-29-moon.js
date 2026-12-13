@@ -53,7 +53,7 @@
         }
       }
       x.restore();
-      if (window.__r240Bake) window.__r240Bake(x, S);   // R240/R241: second colour baked into the whole moon (disc + glow): moves with the moon, no separate layer
+      if (window.__r240Bake) window.__r240Bake(x, S); try { if (window.__r246Mirror) window.__r246Mirror(); } catch (e) {}   // R240/R241: second colour baked into the whole moon (disc + glow): moves with the moon, no separate layer
     });
   }
   window.hubMoonDraw = moonDraw;   // R227b: the Time clock pop-up draws the same moon

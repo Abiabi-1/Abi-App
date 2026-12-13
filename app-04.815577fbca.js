@@ -5924,7 +5924,7 @@ function installScrollNav(win, doc, getScroller) {
         }
       }
       x.restore();
-      if (window.__r240Bake) window.__r240Bake(x, S);   // R240/R241: second colour baked into the whole moon (disc + glow): moves with the moon, no separate layer
+      if (window.__r240Bake) window.__r240Bake(x, S); try { if (window.__r246Mirror) window.__r246Mirror(); } catch (e) {}   // R240/R241: second colour baked into the whole moon (disc + glow): moves with the moon, no separate layer
     });
   }
   window.hubMoonDraw = moonDraw;   // R227b: the Time clock pop-up draws the same moon
@@ -6312,12 +6312,12 @@ function installScrollNav(win, doc, getScroller) {
       else if (sv) sv.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { if (d === document) { setGrad(null); clearTimeout(OWS); ownStop(); } var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
+  function ovOff(d) { try { if (d === document) { setGrad(null); clearTimeout(OWS); ownStop(); } var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; if (d === document) mirror(); } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
     var o = [], q = function (el, dx, dy) { try { var r = el.getBoundingClientRect(); if (r.width > 20 && Math.abs(r.width - r.height) < 6 && getComputedStyle(el).display !== 'none') { var D = r.width; o.push([r.left + dx + (r.width - D) / 2, r.top + dy + (r.height - D) / 2, D, D]); } } catch (x) {} };
-    ['hbMoon'].forEach(function (id) { var e = document.getElementById(id); if (e) q(e.tagName === 'CANVAS' ? e : (e.querySelector('canvas') || e), 0, 0); });
+    // R246: the hub moon is no hole any more: a copy of its canvas is drawn above the colour layer (mirror), so no ring / circle shows round it wherever it is dragged
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth && fr.style.display !== 'none') { var fb = fr.getBoundingClientRect(), mc = fr.contentDocument.getElementById('moonCv'); if (mc) q(mc, fb.left, fb.top); } } catch (x) {}
     return o;
   }
@@ -6419,8 +6419,24 @@ function installScrollNav(win, doc, getScroller) {
   var EXK = 0;
   function exRaf() { EXW = 0; mnTick(); exTick(); if (EXK-- > 0) EXW = requestAnimationFrame(exRaf); }
   function exSoon() { EXK = 12; if (!EXW) EXW = requestAnimationFrame(exRaf); }
+  // R246: the hub moon sits ABOVE the colour layer while nothing covers it (the layer only recolours what is under it), so no hole, ring or circle shows round it; its glow keeps both colours baked in its own pixels
+  function mirror() {
+    var m = document.getElementById('hbMoon'); if (!m) return;
+    var cl = document.getElementById('r246Mn'); if (cl) cl.remove();
+    var on = false;
+    try {
+      if (document.getElementById('r232Ov') && getComputedStyle(m).display !== 'none') {
+        var was = m.style.zIndex; if (was) m.style.zIndex = '';
+        var r = m.getBoundingClientRect();
+        if (r.width > 20) { var t = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2)), Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2))); on = !!(t && (t === m || m.contains(t))); }
+      }
+    } catch (e) { on = false; }
+    if (on) { if (m.style.zIndex !== '2147483401') m.style.zIndex = '2147483401'; } else if (m.style.zIndex) m.style.zIndex = '';
+  }
+  window.__r246Mirror = mirror;
+  ['pointermove', 'mousemove', 'touchmove'].forEach(function (ev) { addEventListener(ev, function () { if (document.getElementById('hbMoon') && document.getElementById('hbMoon').style.zIndex) mirror(); }, { passive: true, capture: true }); });
   function exTick() {
-    var ov = document.getElementById('r232Ov'); if (!ov) return;
+    mirror(); var ov = document.getElementById('r232Ov'); if (!ov) { var c0 = document.getElementById('r246Mn'); if (c0) c0.remove(); return; }
     var R = exRects(), sig = R.join('|'); if (ov.__ex === sig) return; ov.__ex = sig;
     // R241: holes have soft edges (three nested steps, union by 'add', subtracted from the full layer) so no box shows round an own-colour item
     var lay = ['linear-gradient(#000,#000)'], cm = ['subtract'], wm = ['source-out'];

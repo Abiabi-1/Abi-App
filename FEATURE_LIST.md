@@ -1089,3 +1089,6 @@ Only status colours keep their own colour; blue/cyan/violet/pink glows follow th
 
 ## R245 - No oval behind colour popup, borderless date pill
 See FEATURES_V245_NO_OVAL_DATE_PILL.md.
+
+## R246 - No circle round the hub moon
+See FEATURES_V246_MOON_ABOVE_COLOUR_LAYER.md.
