@@ -6320,23 +6320,29 @@ function installScrollNav(win, doc, getScroller) {
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth && fr.style.display !== 'none') { var fb = fr.getBoundingClientRect(), mc = fr.contentDocument.getElementById('moonCv'); if (mc) q(mc, fb.left, fb.top); } } catch (x) {}
     return o;
   }
+  var MASKM = 'radial-gradient(circle closest-side,#000 0%,#000 38%,rgba(0,0,0,.82) 50%,rgba(0,0,0,.55) 63%,rgba(0,0,0,.28) 77%,rgba(0,0,0,.1) 90%,transparent 100%)';   // R239: closest-side = the fade ends exactly at the canvas edge (before, it ended at the corner and left a square)
   function mnTick() {
     if (!MG) return; var d = document; if (d.hidden) return;   // each moon layer is its own child of body: inside a wrapper with z-index the blend would have nothing to blend with
-    var R = mnRects(), sig = R.map(function (r) { return r.map(Math.round).join(','); }).join('|') + MG; if (d.__r232sig === sig) return; d.__r232sig = sig;
+    var R = mnRects();
     var L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= R.length; k--) L[k].remove();
     R.forEach(function (r, i) { var e = L[i]; if (!e) { e = d.createElement('div'); e.className = 'r232m'; e.setAttribute('aria-hidden', 'true'); d.body.appendChild(e); }
-      e.style.cssText = 'position:fixed;left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;background:' + MG + ';-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 42%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 42%,rgba(0,0,0,.55) 70%,transparent 100%)'; });
+      if (e.__mg !== MG) { e.__mg = MG; e.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;will-change:transform;background:' + MG + ';-webkit-mask-image:' + MASKM + ';mask-image:' + MASKM; e.__p = ''; }
+      var pk = r[0].toFixed(1) + ',' + r[1].toFixed(1) + ',' + Math.round(r[2]);
+      if (e.__p !== pk) { e.__p = pk; e.style.width = e.style.height = Math.round(r[2]) + 'px'; e.style.transform = 'translate3d(' + r[0].toFixed(1) + 'px,' + r[1].toFixed(1) + 'px,0)'; } });
   }
   // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
-  var EXS = ['#r191Sec', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
+  var EXS = ['#r191Sec', '#hbPalPop', '#nvPalPop .nvp-card', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
     EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
   function exRects() {
     var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 12, y = r.top + dy - 12; if (x > W || y > H || x + r.width + 24 < 0 || y + r.height + 24 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 24), Math.round(r.height + 24)]); } };
     try { add(document.querySelectorAll(EXS.join(',')), 0, 0); } catch (e) {}
-    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); } } } catch (e) {}
+    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); fr.contentWindow.addEventListener('resize', exSoon); } } } catch (e) {}
     return o;
   }
-  function exSoon() { if (!EXW) EXW = requestAnimationFrame(function () { EXW = 0; exTick(); }); }
+  // R239: moon layers and holes follow every scroll / move frame by frame (a few frames after the last event), not on a 400 ms timer
+  var EXK = 0;
+  function exRaf() { EXW = 0; mnTick(); exTick(); if (EXK-- > 0) EXW = requestAnimationFrame(exRaf); }
+  function exSoon() { EXK = 6; if (!EXW) EXW = requestAnimationFrame(exRaf); }
   function exTick() {
     var ov = document.getElementById('r232Ov'); if (!ov) return;
     var R = exRects(), sig = R.join('|'); if (ov.__ex === sig) return; ov.__ex = sig;
@@ -6345,7 +6351,7 @@ function installScrollNav(win, doc, getScroller) {
     var sv = document.getElementById('r232Sat');
     [ov, sv].forEach(function (e) { if (!e) return; if (!R.length) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', 'xor'); e.style.setProperty('mask-composite', 'exclude'); });
   }
-  function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); } mnTick(); exTick(); }
+  function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); addEventListener('transitionend', exSoon, true); } mnTick(); exTick(); }
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {

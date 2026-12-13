@@ -196,6 +196,8 @@
   soon();
 
   (function () { var s2 = document.createElement('style'); s2.textContent = '#qaForm .r134-mk{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin:6px 0 2px;min-width:0}#qaForm .r134-mk .cx-pairs{display:inline-flex;flex-direction:row;gap:16px;align-items:center}#qaForm .r134-mk .cx-pr{display:inline-flex;flex-direction:row;align-items:center;gap:6px}.cx-pi[data-m="g"]{color:var(--green,#4ade80)}html body .cx-pr .cx-pi[data-m="g"]{color:#4ade80;filter:drop-shadow(0 0 5px rgba(74,222,128,.65))}html body .cx-pr .cx-pi[data-m="r"]{color:#f87171;filter:drop-shadow(0 0 5px rgba(248,113,113,.65))}.cx-pi[data-m="r"]{color:var(--rose,#fb7185)}'; (document.head || document.documentElement).appendChild(s2); })();
+  // R239: the 'Filter · Today' words only show while the pointer is over the filter block (devices with a pointer); touch screens keep them
+  (function () { var s3 = document.createElement('style'); s3.textContent = '@media (hover:hover){html body .cx-bar .cx-t{opacity:0;transition:opacity .15s ease}html body .cx-bar:hover .cx-t,html body .cx-bar:focus-within .cx-t{opacity:.7}}'; (document.head || document.documentElement).appendChild(s3); })();
   var st = document.createElement('style');
   st.textContent = '.cx-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 10px;min-width:0}.cx-t{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-right:2px}' +
     '.cx-f,.cx-l,.cx-c{font:inherit;font-size:.68rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.45));background:transparent;color:inherit;cursor:pointer;opacity:.85;max-width:100%}' +
