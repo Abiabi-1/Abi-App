@@ -22,3 +22,12 @@ Cause: the moon's second colour was a separate layer laid over the page. A layer
 - The separate moon layers `.r232m` are gone. Where the page-wide colour layer meets the moon canvas there is a soft round hole (`exRects/exTick`) so the two blend without an edge.
 - The glow is redrawn once a second, so a palette change shows on the moon within about a second.
 - Tests: `r239` (updated), `r232`, `r231`, `r191` FAILS 0. Not tested: real iPhone, phone moon (unchanged, full-width), the page-wide layer's holes for own-colour items (Tasks green etc.) still follow scrolling one frame late.
+
+## R241 - all leaks (follow-up, same md)
+Owner: moon is one colour again, leaks remain, "fix all the leaks".
+- Moon: the gradient is baked into the WHOLE moon picture (disc + glow) in `moonDraw` (fDay/script-12, hub/script-29), so the moon looks like before (two colours) and cannot lag.
+- Own-colour items are now FOUND by what they paint (hue far from the palette, plus pseudo-elements, text/box shadows, emoji) in `ownTest/ownRun/ownStart` (hub/script-31-palette.js), instead of only a fixed list: green/amber/blue badges, ticks, numbers, `On Shift`, the Quick Add bolt, dashboard arrows, Tasks title on phone. The old lists (`EXS/EXF`, Won/Lost/Churn/Overdue etc.) stay for same-hue items.
+- Holes have soft edges (3 nested steps, `mask-composite: subtract/add`), size follows the item's own glow, so no box shows round an item.
+- Tracking: holes refresh every frame during wheel / touch / scroll / resize / click.
+- New test tool `tests/node/r241leak.test.cjs`: renders each section with one and with two colours and lists pixels of own colour that changed hue. Result on this build: 0 leaks on PC (Day End, Deals, Tasks, Dashboard, Analytics, Reports, Tickets, Lost) and phone (Day End, Deals, Tasks, Dashboard, Analytics, Reports), made-up data.
+- Not tested: real iPhone / finger scroll (holes are updated per frame, but a compositor scroll can still be one frame ahead), HR, Settings, Won Deals pages, items that appear later than ~1 s after a section opens.

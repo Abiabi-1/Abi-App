@@ -38,7 +38,6 @@
         var g2 = x.createRadialGradient(c, c, r * 0.97, c, c, r * 1.22);
         g2.addColorStop(0, 'rgba(' + k2 + ',' + (0.10 + 0.5 * sh) + ')'); g2.addColorStop(1, 'rgba(' + k2 + ',0)'); x.fillStyle = g2; x.fillRect(0, 0, S, S);
       }
-      if (window.__r240Bake) window.__r240Bake(x, S);   // R240: second colour baked into the glow pixels (moves with the moon, no separate layer)
       // the moon
       x.save(); x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.clip();
       x.drawImage(img, c - r, c - r, 2 * r, 2 * r);
@@ -54,6 +53,7 @@
         }
       }
       x.restore();
+      if (window.__r240Bake) window.__r240Bake(x, S);   // R240/R241: second colour baked into the whole moon (disc + glow): moves with the moon, no separate layer
     });
   }
   window.hubMoonDraw = moonDraw;   // R227b: the Time clock pop-up draws the same moon

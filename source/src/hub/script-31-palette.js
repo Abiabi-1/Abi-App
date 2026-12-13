@@ -77,7 +77,7 @@
     try {
       if (d !== document) return;
       if (a1 && a2) { ovOff(d); return; }   // both black / grey: nothing to colour
-      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = []; setGrad({ h1: h1, h2: h2, a1: !!a1, a2: !!a2 });
+      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = []; clearTimeout(OWS); OWS = setTimeout(function () { ownStart(h1); }, 350); setGrad({ h1: h1, h2: h2, a1: !!a1, a2: !!a2 });
       st.push('hsl(' + Math.round(h1) + ',100%,50%) 0%'); for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + (24 + Math.round(52 * i / 8)) + '%'); st.push('hsl(' + Math.round(h2) + ',100%,50%) 100%');   // each colour keeps its own side, the blend sits in the middle
       var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
       var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; } e.__ex = '';
@@ -88,7 +88,7 @@
       else if (sv) sv.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { if (d === document) setGrad(null); var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
+  function ovOff(d) { try { if (d === document) { setGrad(null); clearTimeout(OWS); ownStop(); } var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
@@ -124,26 +124,79 @@
   // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
   var EXS = ['#r191Sec', '#hbPalPop', '#nvPalPop .nvp-card', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
     EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
+  // R241: own-colour items are found by looking at what is painted (hue far from the palette hue), not only by a fixed list, so no green / amber / blue badge, tick or number is tinted
+  var OWP = new WeakMap(), OWS = 0, OWH = -1, OWN = [], OWM = new WeakMap(), OWQ = [], OWT = 0, OWG = 0;
+  var hd = function (a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  function farCol(str) {
+    if (!str || str === 'none' || str === 'transparent') return false;
+    var ms = str.match(/rgba?\([^)]*\)/g); if (!ms) return false;
+    for (var i = 0; i < ms.length && i < 6; i++) {
+      var m = ms[i].match(/[\d.]+/g); if (!m || m.length < 3) continue; var al = m.length > 3 ? +m[3] : 1; if (al < 0.22) continue;
+      var h = rgb2hsl(+m[0], +m[1], +m[2]); if (h[1] > 0.35 && h[2] > 0.14 && h[2] < 0.92 && hd(h[0], OWH) > 40) return true;
+    } return false;
+  }
+  function shPad(cs) { var pd = 16; ['boxShadow', 'textShadow', 'filter'].forEach(function (k) { var v = cs[k]; if (!v || v === 'none') return; var parts = v.split(/\)\s*,|\),\s*(?=rgb)/); (v.match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?(?:\s+([\d.]+)px)?/g) || []).forEach(function (t) { var n = (t.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+/g) || []).map(Number); pd = Math.max(pd, Math.abs(n[0] || 0) + Math.abs(n[1] || 0) + (n[2] || 0) * 1.5 + (n[3] || 0) + 6); }); }); return Math.min(44, Math.round(pd)); }
+  function ownTest(el, w) {
+    try {
+      var r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; if (r.width * r.height > 0.3 * w.innerWidth * w.innerHeight) return false;
+      var cs = w.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; OWP.set(el, shPad(cs));
+      if (farCol(cs.backgroundColor) || farCol(cs.boxShadow) || farCol(cs.backgroundImage) || (parseFloat(cs.borderTopWidth) > 0 && farCol(cs.borderTopColor))) return true;
+      for (var pi = 0; pi < 2; pi++) { var pc = w.getComputedStyle(el, pi ? '::after' : '::before'), ct = pc.content; if (!ct || ct === 'none' || ct === 'normal') continue; if (farCol(pc.backgroundColor) || farCol(pc.boxShadow) || (ct !== '""' && ct !== "''" && farCol(pc.color))) return true; }
+      var tn = el.tagName; if (tn === 'svg' || tn === 'SVG') return farCol(cs.color);
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { if (/[\u26A1\u2B50\u2705\u274C\u2757\u2753\u{1F300}-\u{1FAFF}]/u.test(n.nodeValue)) return true; return farCol(cs.color); }   // emoji carry their own colours
+    } catch (e) {} return false;
+  }
+  function ownRun() {
+    OWT = 0; var t0 = Date.now(), n = 0;
+    if (OWN.length > 500) OWN = OWN.filter(function (e) { return e.isConnected; });
+    while (OWQ.length && Date.now() - t0 < 12) { var it = OWQ.pop(), el = it[0], w = it[1]; if (!el.isConnected) continue; var f = ownTest(el, w); OWM.set(el, f); if (f && OWN.indexOf(el) < 0 && OWN.length < 700) OWN.push(el); else if (!f) { var k = OWN.indexOf(el); if (k >= 0) OWN.splice(k, 1); } if (++n > 400) break; }
+    if (OWQ.length) OWT = setTimeout(ownRun, 0); else exSoon();
+  }
+  function ownQueue(root, w) { try { var all = root.querySelectorAll ? root.querySelectorAll('*') : []; for (var i = 0; i < all.length; i++) OWQ.push([all[i], w]); if (root.nodeType === 1) OWQ.push([root, w]); if (!OWT) OWT = setTimeout(ownRun, 0); } catch (e) {} }
+  function ownStart(h1) {
+    if (OWH >= 0 && hd(OWH, h1) < 3 && OWG) return; OWH = h1; OWG = 1; OWN = []; OWM = new WeakMap(); OWQ = [];
+    var docs = [[document, window]]; ['fDay', 'fDeals'].forEach(function (i) { try { var f = document.getElementById(i); if (f && f.contentDocument && f.contentDocument.body) docs.push([f.contentDocument, f.contentWindow]); } catch (e) {} });
+    docs.forEach(function (dw) { var d = dw[0]; ownQueue(d.body, dw[1]); if (!d.__r241) { d.__r241 = 1; var pend = [], tm = 0; try { new MutationObserver(function (ml) { ml.forEach(function (m) { var t = m.target; if (m.type === 'childList') { for (var q = 0; q < m.addedNodes.length; q++) if (m.addedNodes[q].nodeType === 1) pend.push(m.addedNodes[q]); } else if (t && t.nodeType === 1) pend.push(t); }); if (!tm && pend.length) tm = setTimeout(function () { tm = 0; var l = pend.splice(0, 160); l.forEach(function (n) { if (n.id === 'r232Ov' || n.id === 'r232Sat' || (n.className && String(n.className).indexOf('r232m') >= 0)) return; if (n.isConnected) { if (n.children && n.children.length < 40) ownQueue(n, dw[1]); else OWQ.push([n, dw[1]]); } }); pend.length = 0; if (OWQ.length && !OWT) OWT = setTimeout(ownRun, 0); }, 50); }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-stage', 'data-m', 'data-s'] }); } catch (e) {} } });
+  }
+  window.__r241dbg = function () { return { own: OWN.length, queue: OWQ.length, hue: OWH, tests: OWN.slice(0, 400).map(function (e) { return e.tagName + '.' + String(e.className).slice(0, 30); }) }; };
+  function ownStop() { OWG = 0; OWH = -1; OWN = []; OWQ = []; }
+  function ownRects() {
+    var o = [], W = innerWidth, H = innerHeight, fb = null, fr = null;
+    for (var i = 0; i < OWN.length; i++) {
+      var el = OWN[i]; if (!el.isConnected) continue; var d = el.ownerDocument, dx = 0, dy = 0;
+      if (d !== document) { fr = d.defaultView && d.defaultView.frameElement; if (!fr || !fr.offsetWidth) continue; fb = fr.getBoundingClientRect(); dx = fb.left; dy = fb.top; }
+      var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; var pd = OWP.get(el) || 20, x = r.left + dx - pd, y = r.top + dy - pd, w = r.width + 2 * pd, h = r.height + 2 * pd;
+      if (x > W || y > H || x + w < 0 || y + h < 0) continue; o.push([x, y, w, h]);
+    }
+    var ch = true, g = 6; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
+    return o.slice(0, 160).map(function (r) { return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])]; });
+  }
   function exRects() {
     var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 12, y = r.top + dy - 12; if (x > W || y > H || x + r.width + 24 < 0 || y + r.height + 24 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 24), Math.round(r.height + 24)]); } };
     try { add(document.querySelectorAll(EXS.join(',')), 0, 0); } catch (e) {}
     try { mnRects().forEach(function (r) { if (r[0] < W && r[1] < H && r[0] + r[2] > 0 && r[1] + r[3] > 0) o.push([Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3]), 1]); }); } catch (e) {}   // R240: moon = soft hole, its own gradient is in the pixels
-    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); fr.contentWindow.addEventListener('resize', exSoon); } } } catch (e) {}
+    try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); fr.contentWindow.addEventListener('resize', exSoon); fr.contentWindow.addEventListener('wheel', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('touchmove', exSoon, { passive: true, capture: true }); } } } catch (e) {}
+    try { ownRects().forEach(function (r) { o.push(r); }); } catch (e) {}
     return o;
   }
   // R239: moon layers and holes follow every scroll / move frame by frame (a few frames after the last event), not on a 400 ms timer
   var EXK = 0;
   function exRaf() { EXW = 0; mnTick(); exTick(); if (EXK-- > 0) EXW = requestAnimationFrame(exRaf); }
-  function exSoon() { EXK = 6; if (!EXW) EXW = requestAnimationFrame(exRaf); }
+  function exSoon() { EXK = 12; if (!EXW) EXW = requestAnimationFrame(exRaf); }
   function exTick() {
     var ov = document.getElementById('r232Ov'); if (!ov) return;
     var R = exRects(), sig = R.join('|'); if (ov.__ex === sig) return; ov.__ex = sig;
-    var m = 'linear-gradient(#000,#000)', c = '';
-    R.forEach(function (r) { m += ',' + (r[4] ? 'radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%)' : 'linear-gradient(#000,#000)') + ' ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'; });
-    var sv = document.getElementById('r232Sat');
-    [ov, sv].forEach(function (e) { if (!e) return; if (!R.length) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', 'xor'); e.style.setProperty('mask-composite', 'exclude'); });
+    // R241: holes have soft edges (three nested steps, union by 'add', subtracted from the full layer) so no box shows round an own-colour item
+    var lay = ['linear-gradient(#000,#000)'], cm = ['subtract'], wm = ['source-out'];
+    R.forEach(function (r) {
+      if (lay.length > 330) return;
+      if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
+      [[16, 0.22], [8, 0.5], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
+    });
+    var m = lay.join(','), sv = document.getElementById('r232Sat');
+    [ov, sv].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });
   }
-  function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); addEventListener('transitionend', exSoon, true); } mnTick(); exTick(); }
+  function mnStart() { if (!MT) { MT = setInterval(function () { if (!MG) { clearInterval(MT); MT = 0; return; } mnTick(); exTick(); }, 400); addEventListener('scroll', exSoon, { passive: true, capture: true }); addEventListener('resize', exSoon); addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); addEventListener('transitionend', exSoon, true); addEventListener('wheel', exSoon, { passive: true, capture: true }); addEventListener('touchmove', exSoon, { passive: true, capture: true }); } mnTick(); exTick(); }
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {
