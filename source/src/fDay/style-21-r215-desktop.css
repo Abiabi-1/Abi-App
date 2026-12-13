@@ -132,3 +132,7 @@ html body #r215Chart .r215-bar::before, html body #r215Chart .r215-bar::after { 
 .r215-bar:hover .r215-stk, .r215-bar:hover .r215-sg { box-shadow: none; }
 .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 9px 0 rgba(var(--accent-rgb), .8); }
 .r215-bar.hit:hover .r215-sg { box-shadow: none; }
+/* R255: a bar that reached the goal pulses softly as a whole (fill + its own glow) */
+@keyframes r255Goal { 0%, 100% { filter: brightness(1) saturate(1); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 5px 0 rgba(var(--accent-rgb), .4); } 50% { filter: brightness(1.28) saturate(1.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 11px 0 rgba(var(--accent-rgb), .7); } }
+.r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: r255Goal 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: none; } }

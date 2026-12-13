@@ -1116,3 +1116,6 @@ Hover details on the header line, round blended glow, goal glow line, numbers on
 
 ## R254 - Hour chart glow only on the bar
 No surrounding glow; goal bars glow themselves. See FEATURES_V254_HOUR_CHART_GLOW.md.
+
+## R255 - Goal bars pulse
+Whole bar pulses softly when the goal is reached. See FEATURES_V255_GOAL_PULSE.md.
