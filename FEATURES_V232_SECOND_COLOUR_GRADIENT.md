@@ -22,3 +22,9 @@ Problem: the first R232 build showed bordered pills / lobes in the second colour
 - Moon: the tinted moon artwork (`tint()` in script-31) is now painted first colour (top left) to second colour (bottom right); the phone moon photo (`photoSurface`, script-111) the same, via `window.__palG2`.
 - Tested: `r232`, `r231`, `r169pal`, `r191` FAILS 0; screenshots on phone width checked. Lag at 4x CPU: longest task 645 ms (second colour) vs 479 ms (one colour), caused by the one-time style recalculation of the override sheet.
 - Not done: the moon's outer corona glow (drawn live from the palette) and chips painted by inline/JS styles stay first-colour only. Not tested on a real iPhone.
+
+## R233 – second colour as a hue gradient layer (replaces the R232 override sheet)
+The per-rule override sheet missed places and made rims. Now `ovOn()` (hub/script-31-palette.js) adds `#r232Ov`: a fixed, click-through layer with `mix-blend-mode:hue`, a gradient from the first colour (top left) to the second (bottom right). It keeps every brightness, glow and shadow and only moves the hue of coloured pixels, so every place the first colour is (buttons, glows, Add bar, moon and its glow, icons, text) follows the gradient. Layer sits under pop-ups/pickers (z 2147480500). The old sheet builder is no longer called.
+- Also: buttons `.plus-btn.open-link`, `.sn-btn`, `.mn-x`, update banner + "Apply now" borderless with glow (`style-64-r233-borderless.css`, both pages). The "update from your other device" notice waits 3 min on phone (20 s on PC) before showing.
+- Side effect: section colours (green/blue/amber headings and glows) also take the gradient hue while a second colour is on.
+- Tested: r232, r231, r169pal, r191 FAILS 0; lag at 4x CPU 562 ms vs 587 ms one colour. Not tested on a real iPhone (blend over iframes is the main thing to check).

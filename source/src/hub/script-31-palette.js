@@ -70,6 +70,18 @@
   // R232: gradient overrides are built from the page's own style sheets (hub/script-114-r232-gradient.js) the first time a gradient is on, and again when new style sheets appear
   function gradCss(d) { try { var n = d.querySelectorAll('style').length, e = d.getElementById('r232g'); if (e && d.__r232n === n) return; if (!e) { e = d.createElement('style'); e.id = 'r232g'; (d.head || d.documentElement).appendChild(e); } else { e.textContent = ''; } var css = window.__r232Css ? window.__r232Css(d) : ''; e.textContent = css; d.__r232n = d.querySelectorAll('style').length; } catch (x) {} }
   function gradOff(d) { try { var e = d.getElementById('r232g'); if (e) e.remove(); d.__r232n = 0; } catch (x) {} }
+  // R233: the second colour is a hue gradient layer over the app (first colour top left -> second colour bottom right). Blend 'hue' keeps every
+  // brightness, glow, shadow and the moon as they are and only moves the hue of what is coloured, so it covers every place the first colour is.
+  function ovOn(d, c1, c2) {
+    try {
+      if (d !== document) return;
+      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0], dh = ((h2 - h1 + 540) % 360) - 180, st = [];
+      for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + Math.round(i * 12.5) + '%');
+      var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147480500;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
+      var bg = 'linear-gradient(135deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; }
+    } catch (x) {}
+  }
+  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); } catch (x) {} }
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {
@@ -87,8 +99,8 @@
     if (P.g) {   // R232: second colour = gradient partner of the first colour (CSS in GCSS, only under html[data-grad])
       [['--g2', '--g2-rgb', P.g[0]], ['--g2l', '--g2l-rgb', P.g[1]], ['--g2d', '--g2d-rgb', P.g[2]]].forEach(function (a) { st.setProperty(a[0], hex(a[2])); st.setProperty(a[1], a[2].join(',')); });
       var base = [T[1], T[2], T[3]], par = [P.g[0], P.g[1], P.g[2]]; MXF.forEach(function (f, fi) { for (var q = 0; q < 5; q++) st.setProperty('--mx' + f + q + '-rgb', mixc(base[fi], par[fi], q / 4).join(',')); });
-      root.setAttribute('data-grad', '1'); gradCss(root.ownerDocument);
-    } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
+      root.setAttribute('data-grad', '1'); ovOn(root.ownerDocument, T[1], P.g[0]);
+    } else { if (root.hasAttribute('data-grad')) gradOff(root.ownerDocument); root.removeAttribute('data-grad'); ovOff(root.ownerDocument); MXF.forEach(function (f) { for (var q = 0; q < 5; q++) st.removeProperty('--mx' + f + q + '-rgb'); }); ['--g2', '--g2-rgb', '--g2l', '--g2l-rgb', '--g2d', '--g2d-rgb'].forEach(function (v) { st.removeProperty(v); }); }
     var w = root.ownerDocument.defaultView; if (w) {
       w.__palRGB = P.hue == null ? null : P.mono ? [[255, 255, 255], [245, 245, 248], [235, 235, 240], [220, 220, 228], [200, 200, 210]] : [0, 1, 2, 3, 4].map(function (i) { return T[i]; }); if (urls) w.__moonURL = urls.moon; else if (P.hue == null) w.__moonURL = ORIG.moon; else if (!w.__moonURL || w.__palId !== pid(P)) w.__moonURL = (last && last.pid === pid(P)) ? last.moon : (w.__moonURL || ORIG.moon); w.__palId = pid(P);
       w.__palG2 = P.g && P.hue != null ? P.g[0].join(',') : null;

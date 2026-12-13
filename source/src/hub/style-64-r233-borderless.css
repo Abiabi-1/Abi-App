@@ -1,0 +1,5 @@
+/* R233: buttons carry no border (the glow alone marks them); colour only, layout untouched */
+html:root body :is(.plus-btn.open-link,#openLinkBtn,.sn-btn,.mn-x,.cl-banner .cb,.cl-card .cb,#cloudApplyNow,.cl-banner){border-color:transparent!important}
+html:root body :is(.cl-banner,#cloudBanner){background:#000!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.32)!important}
+html:root body :is(.cl-banner .cb,.cl-card .cb){background:#000!important;box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.34)!important}
+html:root body :is(.cl-banner .cb.p,#cloudApplyNow){background:#000!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}

@@ -645,7 +645,7 @@
     ST.why = why;
     if (why) {
       if (!ST.waitSince) ST.waitSince = Date.now();
-      if (Date.now() - ST.waitSince > 20000 || autoOff()) { banner(true); setStatus('pending'); try { var cw = $('cloudWhy'); if (cw) cw.textContent = 'Waiting because: ' + why + '.'; } catch (e) {} }
+      if (Date.now() - ST.waitSince > (window.matchMedia && window.matchMedia('(max-width:820px)').matches ? 180000 : 20000) || autoOff()) { banner(true); setStatus('pending'); try { var cw = $('cloudWhy'); if (cw) cw.textContent = 'Waiting because: ' + why + '.'; } catch (e) {} }
       return false;
     }
     var frames = {};
