@@ -19,13 +19,17 @@ let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL '
   const o = await f.evaluate(() => { const bs = [...document.querySelectorAll('#r215Chart .r215-bar')]; return { n: bs.length, segs0: bs[0].querySelectorAll('.r215-sg').length, cols0: [...bs[0].querySelectorAll('.r215-sg')].map(x => x.style.background), out0: bs[0].classList.contains('out') || bs[0].classList.contains('fut'), in1: !bs[1].classList.contains('out'), us0: !!bs[0].querySelector('.r215-us'), gl: !!bs[0].querySelector('.r215-gl'), tt0: bs[0].dataset.tt.replace(/<[^>]*>/g, ' '), hit1: bs[1].classList.contains('hit') }; });
   check('bars are stacked by type (tasks + calls = 2 segments)', o.segs0 === 2, JSON.stringify(o.cols0));
   check('hours with entries are not dimmed', !o.out0 && o.in1);
-  check('usual tick + goal line drawn', o.us0 && o.gl);
-  check('hover text lists counts per type and the usual', /Tasks 2/.test(o.tt0) && /Calls 1/.test(o.tt0) && /Usual \d/.test(o.tt0), o.tt0);
+  check('usual ghost + goal line drawn (hidden until hover)', o.us0 && o.gl);
+  check('hover text lists counts per type and usual vs today', /Tasks 2/.test(o.tt0) && /Calls 1/.test(o.tt0) && /Usual [\d.]+ · today 3/.test(o.tt0), o.tt0);
   check('goal 1 met on an hour with entries', o.hit1);
   // hover card shows
   const bx = await f.evaluate(() => { const r = document.querySelector('#r215Chart .r215-bar').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   const fr = await (await f.frameElement()).boundingBox(); await p.mouse.move(fr.x + bx[0], fr.y + bx[1]); await f.waitForTimeout(250);
   check('hover card visible with the hour text', await f.evaluate(() => { const t = document.querySelector('#r215Chart .r215-tip'); return !t.hidden && /Tasks 2/.test(t.textContent); }));
+  check('hovered bar shows the type colours (segments painted)', await f.evaluate(() => { const b = document.querySelector('#r215Chart .r215-bar:hover'); return !!b && [...b.querySelectorAll('.r215-sg')].every(s => getComputedStyle(s).backgroundImage.includes('gradient')); }));
+  await f.click('#r215Chart [data-u]'); await f.waitForTimeout(300);
+  check('Show usual switch shows the ghost for all hours', await f.evaluate(() => document.getElementById('r215Chart').classList.contains('r215-showu') && getComputedStyle(document.querySelector('#r215Chart .r215-us')).opacity === '1'));
+  await f.click('#r215Chart [data-u]'); await f.waitForTimeout(200);
   // goal stepper
   await f.click('#r215Chart [data-g="1"]'); await f.waitForTimeout(300);
   check('goal + raises it to 2', await f.evaluate(() => document.querySelector('#r215Chart .r215-gb b').textContent === '2'));

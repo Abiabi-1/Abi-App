@@ -53,7 +53,7 @@
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   // ---- R251: stacked colours, usual line, shift awareness, goal line, week heat map ----
-  var GOAL = 'hub_r215_goal', COL = { tasks: '74,222,128', calls: 'var(--t1-rgb,239,51,64)', whatsapp: '251,191,36', tickets: '167,139,250', other: '236,72,153' }, NM = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' };
+  var GOAL = 'hub_r215_goal', USL = 'hub_r215_usual', COL = { tasks: '74,222,128', calls: 'var(--t1-rgb,239,51,64)', whatsapp: '251,191,36', tickets: '167,139,250', other: '236,72,153' }, NM = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' };
   function dayObj(k) { try { return days[k]; } catch (e) { return null; } }
   function per(d, hk) { var h = d && d.hours && d.hours[hk] || {}, o = { t: 0 }; SK.forEach(function (k) { var n = (h[k] || []).length; o[k] = n; o.t += n; }); return o; }
   function dayTot(d) { var t = 0; if (d && d.hours) Object.keys(d.hours).forEach(function (hk) { t += per(d, hk).t; }); return t; }
@@ -71,15 +71,16 @@
     var cut = new Date(); cut.setDate(cut.getDate() - 56); var ck = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2);
     var sum = {}, cnt = {}, mx = 0, best = null, ks = []; try { ks = Object.keys(days); } catch (e) {}
     ks.forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < ck || dayTot(days[k]) === 0) return; var w = wd(k); cnt[w] = (cnt[w] || 0) + 1; r.hs.forEach(function (hk) { sum[w + '|' + hk] = (sum[w + '|' + hk] || 0) + per(days[k], hk).t; }); });
-    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0; if (a > mx) { mx = a; best = [w, hk, a]; } }); });
-    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns('wk') + '</span></div><div class="r215-wk" style="grid-template-columns:34px repeat(' + r.hs.length + ',1fr)"><span></span>';
-    r.hs.forEach(function (hk) { h += '<em>' + esc(lab(hk).replace(/m$/, '')) + '</em>'; });
+    var AV = {}; [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0; AV[w + '|' + hk] = a; if (a > mx) { mx = a; best = [w, hk, a]; } }); });
+    var tw = new Date().getDay(), td = dayObj(todayStr());
+    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns('wk') + '</span></div><div class="r215-wk" style="grid-template-columns:38px repeat(' + r.hs.length + ',1fr)"><span></span>';
+    r.hs.forEach(function (hk, i) { h += '<em>' + (i % 3 === 0 ? esc(lab(hk).replace(/m$/, '')) : '') + '</em>'; });
     [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
-      h += '<b>' + dn(w) + '</b>';
-      r.hs.forEach(function (hk) { var a = cnt[w] ? (sum[w + '|' + hk] || 0) / cnt[w] : 0, al = mx ? (a ? .14 + .8 * a / mx : .05) : .05, f = Math.round(a * 10) / 10;
-        h += '<i class="r215-hc" style="background:rgba(var(--accent-rgb),' + al.toFixed(2) + ')" data-tt="' + esc('<b>' + dn(w) + ' ' + lab(hk) + '</b><br>Average ' + f + (cnt[w] ? ' (' + cnt[w] + (cnt[w] === 1 ? ' day' : ' days') + ')' : ' (no days)')) + '"></i>'; });
+      h += '<b' + (w === tw ? ' class="tr"' : '') + '>' + dn(w) + '</b>';
+      r.hs.forEach(function (hk) { var a = AV[w + '|' + hk], q = mx ? a / mx : 0, lv = !a ? 0 : q < .34 ? 1 : q < .67 ? 2 : 3, f = Math.round(a * 10) / 10, isB = best && best[0] === w && best[1] === hk, tn = w === tw && td ? per(td, hk).t : 0;
+        h += '<i class="r215-hc l' + lv + (isB ? ' bst' : '') + '" data-tt="' + esc('<b>' + dn(w) + ' ' + lab(hk) + '</b><br>Average ' + f + (cnt[w] ? ' (' + cnt[w] + (cnt[w] === 1 ? ' day' : ' days') + ')' : ' (no days)') + (w === tw && td ? '<br>Today ' + per(td, hk).t : '')) + '">' + (tn ? tn : '') + '</i>'; });
     });
-    h += '</div><div class="r215-ft"><span>' + (best ? 'Best: ' + dn(best[0]) + ' ' + esc(lab(best[1])) + ' (average ' + (Math.round(best[2] * 10) / 10) + ')' : 'No data yet') + '</span><span class="r215-mut">Last 8 weeks, days with entries only</span></div>';
+    h += '</div><div class="r215-ft"><span class="r215-mut">' + (best ? 'Best: ' + dn(best[0]) + ' ' + esc(lab(best[1])) + ' (average ' + (Math.round(best[2] * 10) / 10) + ')' : 'No data yet') + '</span><span class="r215-mut">Last 8 weeks · numbers in today\'s row = today</span></div><div class="r215-tip" hidden></div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function segBtns(m) { return [['all', 'Count'], ['tk', 'Tickets'], ['wk', 'Week']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); }
@@ -94,14 +95,14 @@
       var o = P[hk], n = tm ? o.tickets : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = goal > 0 && n >= goal;
       tot += n; if (ins) { sh++; if (hit) met++; }
       var miss = ins && !n && past && !off && (!isToday || hr < cur);
-      var u = um[hk], uh = u == null ? '' : '<s class="r215-us" style="bottom:' + Math.round(u / mx * 100) + '%"></s>', gl = goal > 0 ? '<s class="r215-gl" style="bottom:' + Math.round(goal / mx * 100) + '%"></s>' : '';
-      var seg = ''; (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) seg += '<u class="r215-sg" style="flex:' + o[k] + ' 1 0;background:rgb(' + COL[k] + ')"></u>'; });
+      var u = um[hk], uh = u == null || !u ? '' : '<s class="r215-us" style="height:' + Math.max(3, Math.round(u / mx * 100)) + '%"></s>', gl = goal > 0 ? '<s class="r215-gl" style="bottom:' + Math.round(goal / mx * 100) + '%"></s>' : '';
+      var seg = ''; (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) seg += '<u class="r215-sg" style="flex:' + o[k] + ' 1 0;--c:' + COL[k] + '"></u>'; });
       var tt = '<b>' + esc(lab(hk)) + '</b> · ' + n + (n === 1 ? ' entry' : ' entries'); (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) tt += '<br><span class="r215-d" style="background:rgb(' + COL[k] + ')"></span>' + NM[k] + ' ' + o[k]; });
-      if (u != null) tt += '<br>Usual ' + (Math.round(u * 10) / 10); if (goal > 0) tt += '<br>Goal ' + goal + (hit ? ' – met' : ''); if (!ins) tt += '<br>Outside shift'; else if (miss) tt += '<br>No entry this hour'; else if (isToday && hr > cur && !n) tt += '<br>Not reached yet';
+      if (u != null) { var df = Math.round((n - u) * 10) / 10; tt += '<br>Usual ' + (Math.round(u * 10) / 10) + ' · today ' + n + ' (' + (df > 0 ? '+' : '') + df + ')'; } if (goal > 0) tt += '<br>Goal ' + goal + (hit ? ' – met' : ''); if (!ins) tt += '<br>Outside shift'; else if (miss) tt += '<br>No entry this hour'; else if (isToday && hr > cur && !n) tt += '<br>Not reached yet';
       h += '<button type="button" class="r215-bar' + (n ? '' : ' z') + (hr === cur && isToday ? ' now' : '') + (ins ? '' : ' out') + (ins && isToday && hr > cur && !n ? ' fut' : '') + (miss ? ' miss' : '') + (hit && ins ? ' hit' : '') + '" data-hk="' + hk + '" data-tt="' + esc(tt) + '"><span class="r215-v">' + (n || '') + '</span><span class="r215-pl">' + gl + uh + '<span class="r215-stk" style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%">' + seg + '</span></span><em>' + esc(lab(hk).replace(/m$/, '')) + '</em></button>';
     });
-    h += '</div><div class="r215-ft"><span class="r215-lg">' + (tm ? ['tickets'] : SK).map(function (k) { return '<span><span class="r215-d" style="background:rgb(' + COL[k] + ')"></span>' + NM[k] + '</span>'; }).join('') + '<span><s class="r215-us r215-lgu"></s>Usual' + (um.__n ? ' (' + um.__n + (um.__n === 1 ? ' day' : ' days') + ')' : ' (no earlier days)') + '</span></span>' +
-      '<span class="r215-gb">Goal per hour <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button>' + (goal > 0 && sh ? '<span class="r215-mut">Met in ' + met + ' of ' + sh + ' shift hours</span>' : '') + '</span></div><div class="r215-tip" hidden></div>';
+    var su = false; try { su = localStorage.getItem(USL) === '1'; } catch (e) {} el.classList.toggle('r215-showu', su);
+    h += '</div><div class="r215-ft"><span class="r215-gb">Goal <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button>' + (goal > 0 && sh ? '<span class="r215-mut">met in ' + met + ' of ' + sh + '</span>' : '') + '</span><button type="button" class="r215-ub' + (su ? ' on' : '') + '" data-u="1">Show usual' + (um.__n ? ' (' + um.__n + 'd)' : '') + '</button></div><div class="r215-tip" hidden></div>';
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function todayStr() { var n = new Date(), p = function (x) { return x < 10 ? '0' + x : '' + x; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); }
@@ -151,12 +152,13 @@
     if (document.hidden && !force) return; var d = st(); if (!d) return;
     var s = sel() + '|' + JSON.stringify(d.hours || {}).length + '|' + d.shiftStart + d.shiftEnd + '|' + Math.floor(Date.now() / 60000) + '|' + document.querySelectorAll('#blocks .hour-block').length;
     try { var all = window.__r181 && window.__r181.all ? window.__r181.all() : {}; s += '|' + Object.keys(all).map(function (k) { return k + all[k].st; }).join(','); } catch (e) {}
-    try { s += '|' + localStorage.getItem(MODE) + '|' + localStorage.getItem(LAY) + '|' + localStorage.getItem(GOAL); } catch (e) {}
+    try { s += '|' + localStorage.getItem(MODE) + '|' + localStorage.getItem(LAY) + '|' + localStorage.getItem(GOAL) + '|' + localStorage.getItem(USL); } catch (e) {}
     if (s === sig && !force) return; sig = s; var r = scan(); var nd = document.getElementById('r215Needs'); if (nd && nd.parentNode) nd.parentNode.removeChild(nd); drawChart(r); btn(); applyLay();
     var a2 = document.getElementById('r215Needs'), c2 = document.getElementById('r215Chart'); if (a2) a2.style.display = ''; if (c2) c2.style.display = '';
   }
   document.addEventListener('click', function (e) {
     var r = e.target.closest && e.target.closest('#r215Needs .r215-row'), b = e.target.closest && e.target.closest('#r215Chart .r215-bar'), m = e.target.closest && e.target.closest('#r215Chart .r215-seg button'), g = e.target.closest && e.target.closest('#r215Chart [data-g]');
+    var ub = e.target.closest && e.target.closest('#r215Chart [data-u]'); if (ub) { try { localStorage.setItem(USL, localStorage.getItem(USL) === '1' ? '0' : '1'); } catch (x) {} tick(true); return; }
     if (g) { try { localStorage.setItem(GOAL, String(Math.max(0, Math.min(99, getGoal() + parseInt(g.getAttribute('data-g'), 10))))); } catch (x) {} tick(true); return; }
     if (r) { var hk = r.getAttribute('data-hk'); if (hk) openHour(hk); else { var bl = $('#blocks'); if (bl) bl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
     else if (b) openHour(b.getAttribute('data-hk'));

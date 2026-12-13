@@ -1107,3 +1107,6 @@ Formatted + plain clipboard on all copy buttons (script-112). See FEATURES_V250_
 
 ## R251 - Entries by hour chart
 Stacked by type, usual tick, shift/miss shading, goal line, week heat map. See FEATURES_V251_HOUR_CHART.md.
+
+## R252 - Hour chart calmer look
+One-colour bars with hover type colours, ghost usual + Show usual, faint goal line, simpler week map. See FEATURES_V252_HOUR_CHART_LOOK.md.
