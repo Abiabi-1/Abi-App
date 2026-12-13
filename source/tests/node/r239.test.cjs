@@ -21,9 +21,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   // palette popup keeps own colours: opened popup is inside a hole of the colour layer
   await p.evaluate(() => { const b = document.getElementById('hbPal') || document.getElementById('hbPalF'); b && b.click(); });
   await p.waitForTimeout(900);
-  const q = await p.evaluate(() => { const pop = document.getElementById('hbPalPop'); const ov = document.getElementById('r232Ov'); const r = pop && pop.getBoundingClientRect(); return { open: !!(pop && r.width > 20), mask: ov ? (ov.style.getPropertyValue('mask') || ov.style.getPropertyValue('-webkit-mask') || '') : '', x: r && Math.round(r.left - 3), y: r && Math.round(r.top - 3) }; });
+  const q = await p.evaluate(() => { const pop = document.querySelector('#hbPalPop .pl-s i') || document.getElementById('hbPalPop'); const ov = document.getElementById('r232Ov'); const r = pop && pop.getBoundingClientRect(); return { open: !!(pop && r.width > 8), mask: ov ? (ov.style.getPropertyValue('mask') || ov.style.getPropertyValue('-webkit-mask') || '') : '', x: r && Math.round(r.left - 3), y: r && Math.round(r.top - 3) }; });
   ok(q.open, 'palette popup open');
-  ok(q.open && (function(){var re=/(-?\d+)px (-?\d+)px \/ (\d+)px (\d+)px no-repeat/g,m,hit=false;while((m=re.exec(q.mask))){if(+m[1]<=q.x+3&&+m[2]<=q.y+3&&+m[1]+ +m[3]>=q.x+20&&+m[2]+ +m[4]>=q.y+20)hit=true;}return hit;})(), 'palette popup has a hole in the colour layer');
+  ok(q.open && (function(){var re=/(-?\d+)px (-?\d+)px \/ (\d+)px (\d+)px no-repeat/g,m,hit=false;while((m=re.exec(q.mask))){if(+m[1]<=q.x+3&&+m[2]<=q.y+3&&+m[1]+ +m[3]>=q.x+10&&+m[2]+ +m[4]>=q.y+10)hit=true;}return hit;})(), 'palette popup has a hole in the colour layer');
   await p.screenshot({ path: '/tmp/r239_pop.png' });
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 2).join(' | '));
   await ctx.close();

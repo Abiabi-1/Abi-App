@@ -130,7 +130,7 @@
   function setGrad(G) { GRC = G; roots().forEach(function (r) { giveWin(r.ownerDocument.defaultView); }); }
   function mnTick() { var d = document, L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= 0; k--) L[k].remove(); }   // R240: the old per-moon layers are gone
   // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
-  var EXS = ['#r191Sec', '#hbPalPop', '#nvPalPop .nvp-card', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
+  var EXS = ['#r191Sec', '#hbPalPop .pl-s i', '#nvPalPop .nv-ps', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
     EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
   // R241: own-colour items are found by looking at what is painted (hue far from the palette hue), not only by a fixed list, so no green / amber / blue badge, tick or number is tinted
   var OWP = new WeakMap(), OWS = 0, OWH = -1, OWN = [], OWM = new WeakMap(), OWK = new WeakMap(), OWQ = [], OWT = 0, OWG = 0;
@@ -203,9 +203,8 @@
     R.forEach(function (r) {
       if (lay.length > 330) return;
       if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 86%,rgba(0,0,0,.5) 93%,rgba(0,0,0,.12) 97%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
-      // R243: soft elliptical hole (opaque over the item, smooth fade outside): the item's own light fades into the gradient, no rectangle edge
-      var hw = r[2] / 2, hh = r[3] / 2, F = hh < 12 ? 2.5 : Math.max(4, Math.min(9, hh * 0.6)), A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
-      lay.push('radial-gradient(ellipse closest-side,#000 0%,#000 ' + K + '%,rgba(0,0,0,.84) ' + Math.round(K + sp * .25) + '%,rgba(0,0,0,.5) ' + Math.round(K + sp * .5) + '%,rgba(0,0,0,.16) ' + Math.round(K + sp * .75) + '%,transparent 100%) ' + Math.round(cx - A) + 'px ' + Math.round(cy - B) + 'px/' + Math.round(2 * A) + 'px ' + Math.round(2 * B) + 'px no-repeat'); cm.push('add'); wm.push('source-over');
+      // R245: small rectangle hole hugging the item (2 soft steps of 2 px); only tiny items and glyph boxes get one, so no oval / box shows
+      [[2, 0.35], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
     [ov, sv].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });

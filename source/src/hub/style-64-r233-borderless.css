@@ -3,3 +3,6 @@ html:root body :is(.plus-btn.open-link,#openLinkBtn,.sn-btn,.mn-x,.cl-banner .cb
 html:root body :is(.cl-banner,#cloudBanner){background:#000!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.32)!important}
 html:root body :is(.cl-banner .cb,.cl-card .cb){background:#000!important;box-shadow:0 0 16px rgba(var(--t1-rgb,225,42,57),.34)!important}
 html:root body :is(.cl-banner .cb.p,#cloudApplyNow){background:#000!important;box-shadow:0 0 22px rgba(var(--t1-rgb,225,42,57),.5)!important;color:#fff!important}
+
+/* R245: the date pill is borderless with a glow */
+html body .date-pill,html body .header-right .date-pill{border:0!important;border-color:transparent!important;box-shadow:0 0 20px rgba(var(--accent-rgb,225,42,57),.34),0 0 6px rgba(var(--accent-rgb,225,42,57),.22)!important}
