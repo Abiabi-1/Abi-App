@@ -148,7 +148,7 @@
     try { OWK.delete(el);
       var r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; if (r.width * r.height > 0.3 * w.innerWidth * w.innerHeight) return false;
       var cs = w.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; if (el.id === 'hbMoon' || (el.querySelector && el.querySelector('canvas'))) return false; OWP.set(el, shPad(cs));
-      if (farCol(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && farCol(cs.borderTopColor))) return true;
+      if ((r.width <= 40 && r.height <= 40 && farCol(cs.backgroundColor)) || (parseFloat(cs.borderTopWidth) > 0 && farCol(cs.borderTopColor))) return true;
       for (var pi = 0; pi < 2 && r.width < 30 && r.height < 30; pi++) {   /* R244: a tiny own-colour dot inside a bigger button no longer cuts the whole button out */ var pc = w.getComputedStyle(el, pi ? '::after' : '::before'), ct = pc.content; if (!ct || ct === 'none' || ct === 'normal') continue; if (farCol(pc.backgroundColor) || farCol(pc.boxShadow) || (ct !== '""' && ct !== "''" && farCol(pc.color))) return true; }
       var tn = el.tagName; if (tn === 'svg' || tn === 'SVG') return farCol(cs.color);
       for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { OWK.set(el, 't'); return farCol(cs.color); }   // R244: emoji no longer cut a hole (it showed as a blotch round the line)   // emoji carry their own colours
