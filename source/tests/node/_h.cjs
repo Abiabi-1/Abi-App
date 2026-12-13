@@ -92,6 +92,7 @@ async function context(browser, opts = {}) {
   // R211: the phone layout is for phones only; tests with a narrow window act as a phone unless opts.desktopNarrow
   if (!opts.desktopNarrow && opts.viewport && opts.viewport.width <= 820) await ctx.addInitScript(() => { try { localStorage.setItem('hub_phone_force', '1'); } catch (e) {} });
   if (!opts.desktopNarrow) { const np0 = ctx.newPage.bind(ctx); ctx.newPage = async function () { const pg = await np0(); const sv = pg.setViewportSize.bind(pg); pg.setViewportSize = async function (v) { if (v && v.width <= 820) await ctx.addInitScript(() => { try { localStorage.setItem('hub_phone_force', '1'); } catch (e) {} }); else if (v) await ctx.addInitScript(() => { try { localStorage.removeItem('hub_phone_force'); } catch (e) {} }); return sv(v); }; return pg; }; }
+  if (!opts.loader) await ctx.addInitScript(() => { window.__r256off = 1; });
   if (opts.init) await ctx.addInitScript(opts.init.fn, opts.init.arg);
   // never the real project: tests use a fake host (realtime off) or no cloud at all
   if (!sb) await ctx.addInitScript(() => { window.CLOUD_CONFIG = { disabled: true }; });

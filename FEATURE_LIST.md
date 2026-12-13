@@ -1119,3 +1119,9 @@ No surrounding glow; goal bars glow themselves. See FEATURES_V254_HOUR_CHART_GLO
 
 ## R255 - Goal bars pulse
 Whole bar pulses softly when the goal is reached. See FEATURES_V255_GOAL_PULSE.md.
+
+
+## R256 - Rocket loading screen + stronger goal-bar glow
+- Loading screen: bigger moon (150-280 px), medium red/white rocket circles the moon and lands on top while the app loads, stars in three layers turn with the rocket and slow down as it lands, dust + moon flash + lit window on touchdown, tap to skip, quick mode on reloads, still rocket under reduced motion.
+- Hour chart: bars that reached the goal glow clearly more and breathe like the moon (`r256Goal`).
+- Files: `source/tools/r256_loader.js`, `source/tools/build.py`, `source/src/fDay/style-21-r215-desktop.css`. Test `r256`. See `FEATURES_V256_ROCKET_LOADER.md`.

@@ -136,3 +136,7 @@ html body #r215Chart .r215-bar::before, html body #r215Chart .r215-bar::after { 
 @keyframes r255Goal { 0%, 100% { filter: brightness(1) saturate(1); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 5px 0 rgba(var(--accent-rgb), .4); } 50% { filter: brightness(1.28) saturate(1.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 11px 0 rgba(var(--accent-rgb), .7); } }
 .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: r255Goal 3.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: none; } }
+/* R256: a bar that reached the goal glows clearly more than the others and breathes like the moon (2.6 s) */
+@keyframes r256Goal { 0%, 100% { filter: brightness(1.15) saturate(1.05); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 8px 0 rgba(var(--accent-rgb), .75), 0 0 16px 1px rgba(var(--accent-rgb), .32); } 50% { filter: brightness(1.6) saturate(1.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 0 13px 2px rgba(var(--accent-rgb), .95), 0 0 26px 5px rgba(var(--accent-rgb), .5); } }
+.r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: r256Goal 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 13px 2px rgba(var(--accent-rgb), .9); filter: brightness(1.4); } }

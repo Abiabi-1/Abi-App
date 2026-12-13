@@ -6,7 +6,7 @@ let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAI
 (async () => {
   const b = await H.chromium.launch();
   // 1. slow scripts: the moon must stay on screen and animate until the app has started
-  const ctx = await H.context(b, {}); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  const ctx = await H.context(b, { loader: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.route(/app-\d+\.[a-f0-9]+\.js/, async r => { await new Promise(x => setTimeout(x, 3500)); r.fallback(); });
   await p.goto('http://legacy.local/index.html');
   await p.waitForTimeout(1500);
@@ -14,7 +14,7 @@ let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAI
   const ph1 = await p.evaluate(() => +getComputedStyle(document.documentElement).getPropertyValue('--r152p'));
   await p.screenshot({ path: '/tmp/r152_early.png' });
   check('moon fills with real steps (phase above start, below full)', ph1 > 0.1 && ph1 < 0.95, ph1);
-  check('moon is shown and animating while the app is still loading', !s1.ready && /r152pu/.test(s1.anim) && s1.w === '120px' && !s1.ran, JSON.stringify(s1));
+  check('moon is shown and animating while the app is still loading', !s1.ready && /r152pu/.test(s1.anim) && parseFloat(s1.w) >= 150 && !s1.ran, JSON.stringify(s1));
   await p.waitForTimeout(1500);
   const s2 = await p.evaluate(() => ({ ready: document.documentElement.classList.contains('r128-ready') }));
   await p.screenshot({ path: '/tmp/r152_mid.png' });
@@ -28,7 +28,7 @@ let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAI
   check('no page errors', !errs.length, errs.join(' | '));
   await ctx.close();
   // 2. reduce motion: still moon, no animation
-  const c2 = await H.context(b, {}); const q = await c2.newPage(); await q.emulateMedia({ reducedMotion: 'reduce' });
+  const c2 = await H.context(b, { loader: true }); const q = await c2.newPage(); await q.emulateMedia({ reducedMotion: 'reduce' });
   await q.route(/app-\d+\.[a-f0-9]+\.js/, async r => { await new Promise(x => setTimeout(x, 2500)); r.fallback(); });
   await q.goto('http://legacy.local/index.html'); await q.waitForTimeout(1200);
   const rm = await q.evaluate(() => { const d = document.documentElement; return { ready: d.classList.contains('r128-ready'), anim: getComputedStyle(d, '::after').animationName }; });
