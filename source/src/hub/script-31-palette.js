@@ -111,7 +111,7 @@
       for (i = 0; i < n; i++) {
         o = i * 4; if (!d[o + 3]) continue;
         px = i % S; py = (i / S) | 0;
-        t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; h = h1 + dh * u;
+        t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.3 ? 0 : t > 0.64 ? 1 : (t - 0.3) / 0.34;   /* R244: the second colour reaches full strength earlier, so the right half of the glow shows it clearly */ h = h1 + dh * u;
         rr = Math.sqrt((px - c) * (px - c) + (py - c) * (py - c)) / c; w = rr <= 0.92 ? 0 : rr >= 1 ? 1 : (rr - 0.92) / 0.08; w = w * w * (3 - 2 * w);
         if (w > 0) { t = ((rc.left + dx - 0 + px * kx - VW / 2) * 0.985 + (rc.top + dy + py * ky - VH / 2) * 0.174) / LL + 0.5; us = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; hs = h1 + dh * us; h = h + (((hs - h + 540) % 360) - 180) * w; } else us = u;
         sf = G.a1 ? u : G.a2 ? 1 - u : 1; if (w > 0) sf = sf + ((G.a1 ? us : G.a2 ? 1 - us : 1) - sf) * w;
