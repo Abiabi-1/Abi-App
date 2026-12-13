@@ -1125,3 +1125,6 @@ Whole bar pulses softly when the goal is reached. See FEATURES_V255_GOAL_PULSE.m
 - Loading screen: bigger moon (150-280 px), medium red/white rocket circles the moon and lands on top while the app loads, stars in three layers turn with the rocket and slow down as it lands, dust + moon flash + lit window on touchdown, tap to skip, quick mode on reloads, still rocket under reduced motion.
 - Hour chart: bars that reached the goal glow clearly more and breathe like the moon (`r256Goal`).
 - Files: `source/tools/r256_loader.js`, `source/tools/build.py`, `source/src/fDay/style-21-r215-desktop.css`. Test `r256`. See `FEATURES_V256_ROCKET_LOADER.md`.
+
+## R257 - Loading screen polish (FEATURES_V257_LOADER_POLISH.md)
+Rocket flies under Reduce Motion, elliptical orbit behind/in front of the moon, exhaust sparks, landing hover/hop/antenna, brighter moon + landing pulse, rocket light on the moon, palette colours, shooting stars, warp streaks, big soft stars, hand-off into the Day End moon, haptic tap. Test r256.
