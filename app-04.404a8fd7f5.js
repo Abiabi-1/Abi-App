@@ -6357,7 +6357,7 @@ function installScrollNav(win, doc, getScroller) {
   var EXS = ['#r191Sec', '#hbPalPop', '#nvPalPop .nvp-card', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
     EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
   // R241: own-colour items are found by looking at what is painted (hue far from the palette hue), not only by a fixed list, so no green / amber / blue badge, tick or number is tinted
-  var OWP = new WeakMap(), OWS = 0, OWH = -1, OWN = [], OWM = new WeakMap(), OWQ = [], OWT = 0, OWG = 0;
+  var OWP = new WeakMap(), OWS = 0, OWH = -1, OWN = [], OWM = new WeakMap(), OWK = new WeakMap(), OWQ = [], OWT = 0, OWG = 0;
   var hd = function (a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
   function farCol(str) {
     if (!str || str === 'none' || str === 'transparent') return false;
@@ -6369,13 +6369,13 @@ function installScrollNav(win, doc, getScroller) {
   }
   function shPad(cs) { var pd = 16; ['boxShadow', 'textShadow', 'filter'].forEach(function (k) { var v = cs[k]; if (!v || v === 'none') return; var parts = v.split(/\)\s*,|\),\s*(?=rgb)/); (v.match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?(?:\s+([\d.]+)px)?/g) || []).forEach(function (t) { var n = (t.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+/g) || []).map(Number); pd = Math.max(pd, Math.abs(n[0] || 0) + Math.abs(n[1] || 0) + (n[2] || 0) * 1.5 + (n[3] || 0) + 6); }); }); return Math.min(44, Math.round(pd)); }
   function ownTest(el, w) {
-    try {
+    try { OWK.delete(el);
       var r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; if (r.width * r.height > 0.3 * w.innerWidth * w.innerHeight) return false;
-      var cs = w.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; OWP.set(el, shPad(cs));
+      var cs = w.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; if (el.id === 'hbMoon' || (el.querySelector && el.querySelector('canvas'))) return false; OWP.set(el, shPad(cs));
       if (farCol(cs.backgroundColor) || farCol(cs.boxShadow) || farCol(cs.backgroundImage) || (parseFloat(cs.borderTopWidth) > 0 && farCol(cs.borderTopColor))) return true;
       for (var pi = 0; pi < 2; pi++) { var pc = w.getComputedStyle(el, pi ? '::after' : '::before'), ct = pc.content; if (!ct || ct === 'none' || ct === 'normal') continue; if (farCol(pc.backgroundColor) || farCol(pc.boxShadow) || (ct !== '""' && ct !== "''" && farCol(pc.color))) return true; }
       var tn = el.tagName; if (tn === 'svg' || tn === 'SVG') return farCol(cs.color);
-      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { if (/[\u26A1\u2B50\u2705\u274C\u2757\u2753\u{1F300}-\u{1FAFF}]/u.test(n.nodeValue)) return true; return farCol(cs.color); }   // emoji carry their own colours
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { OWK.set(el, 't'); if (/[\u26A1\u2B50\u2705\u274C\u2757\u2753\u{1F300}-\u{1FAFF}]/u.test(n.nodeValue)) return true; return farCol(cs.color); }   // emoji carry their own colours
     } catch (e) {} return false;
   }
   function ownRun() {
@@ -6397,10 +6397,14 @@ function installScrollNav(win, doc, getScroller) {
     for (var i = 0; i < OWN.length; i++) {
       var el = OWN[i]; if (!el.isConnected) continue; var d = el.ownerDocument, dx = 0, dy = 0;
       if (d !== document) { fr = d.defaultView && d.defaultView.frameElement; if (!fr || !fr.offsetWidth) continue; fb = fr.getBoundingClientRect(); dx = fb.left; dy = fb.top; }
+      if (OWK.get(el) === 't') {   // R243: text-only own colour: the hole follows the writing (line by line), not the element box
+        var rg = d.createRange(), pushed = 0; for (var cn = el.firstChild; cn; cn = cn.nextSibling) if (cn.nodeType === 3 && cn.nodeValue.trim()) { rg.selectNodeContents(cn); var rl = rg.getClientRects(); for (var ri = 0; ri < rl.length; ri++) { var q = rl[ri]; if (q.width < 2 || q.height < 2) continue; var qx = q.left + dx - 3, qy = q.top + dy - 3; if (qx > W || qy > H || qx + q.width + 6 < 0 || qy + q.height + 6 < 0) continue; o.push([qx, qy, q.width + 6, q.height + 6]); pushed++; } }
+        if (pushed) continue;
+      }
       var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; var pd = 3, x = r.left + dx - pd, y = r.top + dy - pd, w = r.width + 2 * pd, h = r.height + 2 * pd;
       if (x > W || y > H || x + w < 0 || y + h < 0) continue; o.push([x, y, w, h]);
     }
-    var ch = true, g = 6; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
+    var ch = true, g = 2; while (ch && o.length > 1) { ch = false; outer: for (var a = 0; a < o.length; a++) for (var b = a + 1; b < o.length; b++) { var A = o[a], B = o[b]; if (A[0] <= B[0] + B[2] + g && B[0] <= A[0] + A[2] + g && A[1] <= B[1] + B[3] + g && B[1] <= A[1] + A[3] + g) { var x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[0] + A[2], B[0] + B[2]), y1 = Math.max(A[1] + A[3], B[1] + B[3]); o[a] = [x0, y0, x1 - x0, y1 - y0]; o.splice(b, 1); ch = true; break outer; } } }
     return o.slice(0, 160).map(function (r) { return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])]; });
   }
   function exRects() {
@@ -6423,7 +6427,9 @@ function installScrollNav(win, doc, getScroller) {
     R.forEach(function (r) {
       if (lay.length > 330) return;
       if (r[4]) { lay.push('radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'); cm.push('add'); wm.push('source-over'); return; }
-      [[4, 0.25], [2, 0.6], [0, 1]].forEach(function (st) { var d = st[0], c = 'rgba(0,0,0,' + st[1] + ')'; lay.push('linear-gradient(' + c + ',' + c + ') ' + (r[0] - d) + 'px ' + (r[1] - d) + 'px/' + (r[2] + 2 * d) + 'px ' + (r[3] + 2 * d) + 'px no-repeat'); cm.push('add'); wm.push('source-over'); });
+      // R243: soft elliptical hole (opaque over the item, smooth fade outside): the item's own light fades into the gradient, no rectangle edge
+      var hw = r[2] / 2, hh = r[3] / 2, F = 9, A = hw * 1.4142 + F, B = hh * 1.4142 + F, K = Math.min(94, Math.round(Math.sqrt((hw / A) * (hw / A) + (hh / B) * (hh / B)) * 100)), sp = 100 - K, cx = r[0] + hw, cy = r[1] + hh;
+      lay.push('radial-gradient(ellipse closest-side,#000 0%,#000 ' + K + '%,rgba(0,0,0,.84) ' + Math.round(K + sp * .25) + '%,rgba(0,0,0,.5) ' + Math.round(K + sp * .5) + '%,rgba(0,0,0,.16) ' + Math.round(K + sp * .75) + '%,transparent 100%) ' + Math.round(cx - A) + 'px ' + Math.round(cy - B) + 'px/' + Math.round(2 * A) + 'px ' + Math.round(2 * B) + 'px no-repeat'); cm.push('add'); wm.push('source-over');
     });
     var m = lay.join(','), sv = document.getElementById('r232Sat');
     [ov, sv].forEach(function (e) { if (!e) return; if (lay.length < 2) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', wm.join(',')); e.style.setProperty('mask-composite', cm.join(',')); });
