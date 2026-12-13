@@ -1073,3 +1073,5 @@ See FEATURES_V232_SECOND_COLOUR_GRADIENT.md (R235). Test r235.
 
 ## R236-R239 - second colour fixes
 - R236 black/grey picks have no hue; R237 moon + own-colour items (Tasks/WhatsApp/Tickets/Other, deal stages) keep their colours; R238 moon glow carries the gradient; R239 moon glow no square + follows moon per frame, palette popup keeps its colours, Filter label on hover only. See FEATURES_V232_SECOND_COLOUR_GRADIENT.md and FEATURES_V239_MOON_FILTER_PALETTE.md.
+
+## R240 - moon colours baked into the glow (no lag, no leak). See FEATURES_V239_MOON_FILTER_PALETTE.md.

@@ -5909,6 +5909,7 @@ function installScrollNav(win, doc, getScroller) {
         var g2 = x.createRadialGradient(c, c, r * 0.97, c, c, r * 1.22);
         g2.addColorStop(0, 'rgba(' + k2 + ',' + (0.10 + 0.5 * sh) + ')'); g2.addColorStop(1, 'rgba(' + k2 + ',0)'); x.fillStyle = g2; x.fillRect(0, 0, S, S);
       }
+      if (window.__r240Bake) window.__r240Bake(x, S);   // R240: second colour baked into the glow pixels (moves with the moon, no separate layer)
       // the moon
       x.save(); x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.clip();
       x.drawImage(img, c - r, c - r, 2 * r, 2 * r);
@@ -6300,7 +6301,7 @@ function installScrollNav(win, doc, getScroller) {
     try {
       if (d !== document) return;
       if (a1 && a2) { ovOff(d); return; }   // both black / grey: nothing to colour
-      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = [];
+      var h1 = rgb2hsl(c1[0], c1[1], c1[2])[0], h2 = rgb2hsl(c2[0], c2[1], c2[2])[0]; if (a1) h1 = h2; if (a2) h2 = h1; var  dh = ((h2 - h1 + 540) % 360) - 180, st = []; setGrad({ h1: h1, h2: h2, a1: !!a1, a2: !!a2 });
       st.push('hsl(' + Math.round(h1) + ',100%,50%) 0%'); for (var i = 0; i <= 8; i++) st.push('hsl(' + Math.round((h1 + dh * i / 8 + 360) % 360) + ',100%,50%) ' + (24 + Math.round(52 * i / 8)) + '%'); st.push('hsl(' + Math.round(h2) + ',100%,50%) 100%');   // each colour keeps its own side, the blend sits in the middle
       var e = d.getElementById('r232Ov'); if (!e) { e = d.createElement('div'); e.id = 'r232Ov'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483400;pointer-events:none;mix-blend-mode:hue;'; d.body.appendChild(e); }
       var bg = 'linear-gradient(100deg,' + st.join(',') + ')'; if (e.__bg !== bg) { e.__bg = bg; e.style.background = bg; } e.__ex = '';
@@ -6311,7 +6312,7 @@ function installScrollNav(win, doc, getScroller) {
       else if (sv) sv.remove();
     } catch (x) {}
   }
-  function ovOff(d) { try { var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
+  function ovOff(d) { try { if (d === document) setGrad(null); var e = d.getElementById('r232Ov'); if (e) e.remove(); var sv0 = d.getElementById('r232Sat'); if (sv0) sv0.remove(); MG = ''; var ml = d.querySelectorAll('.r232m'); for (var q = 0; q < ml.length; q++) ml[q].remove(); d.__r232sig = ''; } catch (x) {} }
   // the moon is small and sits in one corner, so it would only get the hue of that corner: each moon gets its own copy of the gradient across itself, on top
   var MG = '', MT = 0;
   function mnRects() {
@@ -6321,21 +6322,36 @@ function installScrollNav(win, doc, getScroller) {
     return o;
   }
   var MASKM = 'radial-gradient(circle closest-side,#000 0%,#000 38%,rgba(0,0,0,.82) 50%,rgba(0,0,0,.55) 63%,rgba(0,0,0,.28) 77%,rgba(0,0,0,.1) 90%,transparent 100%)';   // R239: closest-side = the fade ends exactly at the canvas edge (before, it ended at the corner and left a square)
-  function mnTick() {
-    if (!MG) return; var d = document; if (d.hidden) return;   // each moon layer is its own child of body: inside a wrapper with z-index the blend would have nothing to blend with
-    var R = mnRects();
-    var L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= R.length; k--) L[k].remove();
-    R.forEach(function (r, i) { var e = L[i]; if (!e) { e = d.createElement('div'); e.className = 'r232m'; e.setAttribute('aria-hidden', 'true'); d.body.appendChild(e); }
-      if (e.__mg !== MG) { e.__mg = MG; e.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483401;mix-blend-mode:hue;pointer-events:none;will-change:transform;background:' + MG + ';-webkit-mask-image:' + MASKM + ';mask-image:' + MASKM; e.__p = ''; }
-      var pk = r[0].toFixed(1) + ',' + r[1].toFixed(1) + ',' + Math.round(r[2]);
-      if (e.__p !== pk) { e.__p = pk; e.style.width = e.style.height = Math.round(r[2]) + 'px'; e.style.transform = 'translate3d(' + r[0].toFixed(1) + 'px,' + r[1].toFixed(1) + 'px,0)'; } });
+  // R240: the moon glow carries the gradient INSIDE its own pixels (no layer above it that could lag behind while the page scrolls or the moon moves)
+  var GRC = null;
+  function bake(x, S) {
+    var G = GRC; if (!G || S > 900) return;
+    try {
+      var im = x.getImageData(0, 0, S, S), d = im.data, n = S * S, h1 = G.h1, dh = ((G.h2 - G.h1 + 540) % 360) - 180, i, o, px, py, t, u, h, r, g, b, mx, mn, l, s, q, p, hh, f;
+      var hue = function (pp, qq, tt) { if (tt < 0) tt += 1; if (tt > 1) tt -= 1; return tt < 1 / 6 ? pp + (qq - pp) * 6 * tt : tt < 1 / 2 ? qq : tt < 2 / 3 ? pp + (qq - pp) * (2 / 3 - tt) * 6 : pp; };
+      for (i = 0; i < n; i++) {
+        o = i * 4; if (!d[o + 3]) continue;
+        px = i % S; py = (i / S) | 0; t = (px * 0.985 + py * 0.174) / (S * 1.159); u = t < 0.24 ? 0 : t > 0.76 ? 1 : (t - 0.24) / 0.52; h = ((h1 + dh * u + 360) % 360) / 360;
+        r = d[o] / 255; g = d[o + 1] / 255; b = d[o + 2] / 255; mx = Math.max(r, g, b); mn = Math.min(r, g, b); l = (mx + mn) / 2;
+        s = mx === mn ? 0 : l > 0.5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
+        if (G.a1) s *= u; if (G.a2) s *= (1 - u);
+        if (!s) { d[o] = d[o + 1] = d[o + 2] = Math.round(l * 255); continue; }
+        q = l < 0.5 ? l * (1 + s) : l + s - l * s; p = 2 * l - q;
+        d[o] = Math.round(hue(p, q, h + 1 / 3) * 255); d[o + 1] = Math.round(hue(p, q, h) * 255); d[o + 2] = Math.round(hue(p, q, h - 1 / 3) * 255);
+      }
+      x.putImageData(im, 0, 0);
+    } catch (e) {}
   }
+  function giveWin(w) { try { w.__palGrad = GRC; w.__r240Bake = bake; } catch (e) {} }
+  function setGrad(G) { GRC = G; roots().forEach(function (r) { giveWin(r.ownerDocument.defaultView); }); }
+  function mnTick() { var d = document, L = d.querySelectorAll('.r232m'); for (var k = L.length - 1; k >= 0; k--) L[k].remove(); }   // R240: the old per-moon layers are gone
   // R237: things that have their own colour (Tasks green, WhatsApp amber, Tickets purple, Other pink, Won / Lost deal stages) are not palette colour: holes in the colour layers keep them as they were
   var EXS = ['#r191Sec', '#hbPalPop', '#nvPalPop .nvp-card', '.nv-pal .nv-ps', '.r117-sw', '#dealsView [data-stage="Closed Won All"]', '#dealsView [data-stage="Closed Lost All"]', '#dealsView [data-stage="Churn"]', '#dealsView [data-stage="Overdue"]', '#dealsView .cm-col[data-col="Closed Won All"]', '#dealsView .cm-col[data-col="Closed Lost All"]', '#dealsView .cm-col[data-col="Churn"]', '#dealsView .cm-col[data-col="Overdue"]'],
     EXF = ['#r191T', '.section-icon.green', '.section-icon.amber', '.section-icon.purple', '.section-icon.pink', '.qa-type.active.green', '.qa-type.active.amber', '.qa-type.active.purple', '.qa-type.active.pink', '.stage-won', '.deal-stage.won'], EXW = 0;
   function exRects() {
     var o = [], W = innerWidth, H = innerHeight, add = function (els, dx, dy) { for (var i = 0; i < els.length && o.length < 90; i++) { var r = els[i].getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; var x = r.left + dx - 12, y = r.top + dy - 12; if (x > W || y > H || x + r.width + 24 < 0 || y + r.height + 24 < 0) continue; o.push([Math.round(x), Math.round(y), Math.round(r.width + 24), Math.round(r.height + 24)]); } };
     try { add(document.querySelectorAll(EXS.join(',')), 0, 0); } catch (e) {}
+    try { mnRects().forEach(function (r) { if (r[0] < W && r[1] < H && r[0] + r[2] > 0 && r[1] + r[3] > 0) o.push([Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3]), 1]); }); } catch (e) {}   // R240: moon = soft hole, its own gradient is in the pixels
     try { var fr = document.getElementById('fDay'); if (fr && fr.offsetWidth) { var fb = fr.getBoundingClientRect(), fd = fr.contentDocument; add(fd.querySelectorAll(EXF.join(',')), fb.left, fb.top); if (!fr.__r237) { fr.__r237 = 1; fr.contentWindow.addEventListener('scroll', exSoon, { passive: true, capture: true }); fr.contentWindow.addEventListener('click', function () { exSoon(); setTimeout(exSoon, 80); setTimeout(exSoon, 350); }, true); fr.contentWindow.addEventListener('resize', exSoon); } } } catch (e) {}
     return o;
   }
@@ -6347,7 +6363,7 @@ function installScrollNav(win, doc, getScroller) {
     var ov = document.getElementById('r232Ov'); if (!ov) return;
     var R = exRects(), sig = R.join('|'); if (ov.__ex === sig) return; ov.__ex = sig;
     var m = 'linear-gradient(#000,#000)', c = '';
-    R.forEach(function (r) { m += ',linear-gradient(#000,#000) ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'; });
+    R.forEach(function (r) { m += ',' + (r[4] ? 'radial-gradient(circle closest-side,#000 0%,#000 66%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.2) 90%,transparent 100%)' : 'linear-gradient(#000,#000)') + ' ' + r[0] + 'px ' + r[1] + 'px/' + r[2] + 'px ' + r[3] + 'px no-repeat'; });
     var sv = document.getElementById('r232Sat');
     [ov, sv].forEach(function (e) { if (!e) return; if (!R.length) { e.style.setProperty('-webkit-mask', 'none'); e.style.setProperty('mask', 'none'); return; } e.style.setProperty('-webkit-mask', m); e.style.setProperty('mask', m); e.style.setProperty('-webkit-mask-composite', 'xor'); e.style.setProperty('mask-composite', 'exclude'); });
   }
@@ -6355,7 +6371,7 @@ function installScrollNav(win, doc, getScroller) {
   var MXF = ['b', 'l', 'd'];
   function mixc(a, b, f) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
   function paint(root, P, T, urls) {
-    var st = root.style;
+    var st = root.style; try { giveWin(root.ownerDocument.defaultView); } catch (e) {}
     if (P.hue == null) { VARS.forEach(function (v) { st.removeProperty(v); }); root.removeAttribute('data-pal'); }
     else {
       root.setAttribute('data-pal', P.id);

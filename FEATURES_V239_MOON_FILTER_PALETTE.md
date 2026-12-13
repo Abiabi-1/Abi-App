@@ -15,3 +15,10 @@
 - Done and deployed to `main`.
 - Tested: `r239` (new), `r232`, `r231`, `r191` all FAILS 0 on PC build; screenshot of the open palette popup with yellow + pink (own swatch colours, no box round the moon).
 - Not tested: a real iPhone, the real cloud, the PC hub moon (`#hbMoon`) and phone moon visually; frame-by-frame smoothness was checked by position after a scroll (0 px difference), not by eye.
+
+## R240 - moon colours no longer lag or leak (follow-up, same md)
+Cause: the moon's second colour was a separate layer laid over the page. A layer cannot keep exact pace with a scrolling or moving page, so the colour trailed behind and spilled outside the moon.
+- The gradient is now painted into the moon glow's own pixels (`bake` in `hub/script-31-palette.js`, called from `moonDraw` in `fDay/script-12-moon.js` and `hub/script-29-moon.js`): it cannot lag, because it is part of the moon picture.
+- The separate moon layers `.r232m` are gone. Where the page-wide colour layer meets the moon canvas there is a soft round hole (`exRects/exTick`) so the two blend without an edge.
+- The glow is redrawn once a second, so a palette change shows on the moon within about a second.
+- Tests: `r239` (updated), `r232`, `r231`, `r191` FAILS 0. Not tested: real iPhone, phone moon (unchanged, full-width), the page-wide layer's holes for own-colour items (Tasks green etc.) still follow scrolling one frame late.
