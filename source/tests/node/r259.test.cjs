@@ -19,7 +19,7 @@ const S = p => p.evaluate(() => { const w = document.getElementById('fDay').cont
   // 1. the rules (pure)
   const R = await p.evaluate(() => { const w = document.getElementById('fDay').contentWindow, t = w.__r258.tierOf, o = []; for (let n = 3; n <= 14; n++) o.push(t(n, 3, 1).shock ? n : 0); return { shock: o.filter(Boolean), t: [0, 1, 2, 3, 4, 5, 9].map(g => w.__r258.tierOf(3, 3, g).T), hit: w.__r258.tierOf(3, 3, 1).hit, over: w.__r258.tierOf(6, 3, 1).over }; });
   check('shockwave on the goal hit and on every 5th entry after it (goal 3: counts 3, 8, 13)', JSON.stringify(R.shock) === '[3,8,13]', JSON.stringify(R));
-  check('tier = goal hours today, limited to 1..5', JSON.stringify(R.t) === '[1,1,2,3,4,5,5]' && R.hit && R.over === 3, JSON.stringify(R));
+  check('tier = goal hours today, limited to 1..8', JSON.stringify(R.t) === '[1,1,2,3,4,5,8]' && R.hit && R.over === 3, JSON.stringify(R));
   // 2. goal hit in hour 08:00 (seed holds 1 entry, goal 2): tier 1, 3 laps, trail drawn, bar slot, bar comes back at touch-down
   await add(p, 'Hit A'); await p.waitForTimeout(1200); let s = await S(p), L = s.log[s.log.length - 1] || {};
   check('goal hit: tier 1, 3 laps, shockwave planned', L.hit && L.T === 1 && L.laps === 3 && L.shock === true && L.over === 0, JSON.stringify(s.log));

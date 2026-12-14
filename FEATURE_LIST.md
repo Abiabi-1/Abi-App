@@ -1134,3 +1134,6 @@ Hour goal reached: bar becomes a rocket, orbits the Day End moon, lands; same fo
 
 ## R259 - Goal rocket tiers (FEATURES_V259_GOAL_TIERS.md)
 Light trail ring, shockwave (goal hit + every 5th entry after it) with star wave, bar glow hand-off, rising tone + chime, day tiers T1-T5 by goal hours reached today (more rings, twin trail, bloom, halo, burst, shooting stars). Test r259.
+
+## R260 - Goal rocket tier upgrades T1-T8 (FEATURES_V260_TIER_UPGRADES.md)
+Rocket upgrades (flame, boosters, halo, bigger), escort rockets from the bars of earlier goal hours, one moon ring per goal hour, figure-eight / double-loop orbits, constellation, comet, moon colour wash (second colour, or white-hot tint on one-colour palettes), counter burst, tiers 6-8, day-end finale, rising chord, tier bell. Test r260.
