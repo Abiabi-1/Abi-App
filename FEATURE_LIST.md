@@ -1131,3 +1131,6 @@ Rocket flies under Reduce Motion, elliptical orbit behind/in front of the moon, 
 
 ## R258 - Orbit rocket (FEATURES_V258_ORBIT_ROCKET.md)
 Hour goal reached: bar becomes a rocket, orbits the Day End moon, lands; same for every later entry. Add rocket redesigned (palette rocket, lap, landing). Shooting stars in the Day End sky. Test r258.
+
+## R259 - Goal rocket tiers (FEATURES_V259_GOAL_TIERS.md)
+Light trail ring, shockwave (goal hit + every 5th entry after it) with star wave, bar glow hand-off, rising tone + chime, day tiers T1-T5 by goal hours reached today (more rings, twin trail, bloom, halo, burst, shooting stars). Test r259.
