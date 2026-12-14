@@ -1128,3 +1128,6 @@ Whole bar pulses softly when the goal is reached. See FEATURES_V255_GOAL_PULSE.m
 
 ## R257 - Loading screen polish (FEATURES_V257_LOADER_POLISH.md)
 Rocket flies under Reduce Motion, elliptical orbit behind/in front of the moon, exhaust sparks, landing hover/hop/antenna, brighter moon + landing pulse, rocket light on the moon, palette colours, shooting stars, warp streaks, big soft stars, hand-off into the Day End moon, haptic tap. Test r256.
+
+## R258 - Orbit rocket (FEATURES_V258_ORBIT_ROCKET.md)
+Hour goal reached: bar becomes a rocket, orbits the Day End moon, lands; same for every later entry. Add rocket redesigned (palette rocket, lap, landing). Shooting stars in the Day End sky. Test r258.

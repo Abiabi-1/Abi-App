@@ -65,6 +65,7 @@
     var from = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: VW / 2 || 200, y: (VH || 600) - 40 };
     pending++; badge.setAttribute('data-hold', '1');
     if (reduced()) { setTimeout(function () { land({ col: col, noFly: true }); }, 60); return; }
+    try { if (W.__r258 && W.__r258.go({ sk: sk, col: col, from: from, snd: function () { whoosh(); buzz(8); }, onLand: function () { land({ col: col, noFly: true }); } })) return; } catch (e) {}   // R258: orbit rocket (falls back to the flight below)
     queue.push({ sk: sk, col: col, from: from, pal: pal() }); pump();
   }
   function pump() {
@@ -160,5 +161,5 @@
   }
   W.addEventListener('resize', function () { if (cv && cv.style.display === 'block') ensure(); });
   W.__r126Launch = launch;
-  W.__r126 = { sound: function () { whoosh(); setTimeout(thud, 520); buzz([14, 30, 10]); }, launch: launch, count: total, pending: function () { return pending; }, active: function () { return rockets.length; } };
+  W.__r126 = { sound: function () { whoosh(); setTimeout(thud, 520); buzz([14, 30, 10]); }, launch: launch, count: total, pending: function () { return pending; }, active: function () { return rockets.length + (W.__r258 ? W.__r258.active() : 0); } };
 })();
