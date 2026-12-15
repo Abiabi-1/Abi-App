@@ -20,6 +20,48 @@
   function refresh(bump) { if (pending > 0) return; var n = String(total()); if (badge.textContent !== n) { badge.textContent = n; } if (bump) { badge.classList.remove('rk-bump'); void badge.offsetWidth; badge.classList.add('rk-bump'); } }
   refresh(); setInterval(refresh, 1500);
 
+  // ---------- R268: hover / tap card on the counter + meteor when it closes ----------
+  var LAB = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' }, SKS = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'];
+  var card = null, openT = 0, openAt = 0, closeT = 0, tapT = 0, isOpen = false;
+  badge.setAttribute('tabindex', '0'); badge.setAttribute('role', 'button'); badge.setAttribute('aria-label', 'Entries today – details'); badge.removeAttribute('title');
+  function metOn() { try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; return c.met !== false; } catch (e) { return true; } }
+  function counts() {
+    var c = { tasks: 0, calls: 0, whatsapp: 0, tickets: 0, other: 0 }, seen = {};
+    try { var hs = state.hours || {}; Object.keys(hs).forEach(function (hk) { var h = hs[hk] || {}; SKS.forEach(function (k) { (Array.isArray(h[k]) ? h[k] : []).forEach(function (e) { if (k === 'tickets' && e && e.tid) { if (seen[e.tid]) return; seen[e.tid] = 1; } c[k]++; }); }); }); } catch (e) {}
+    return c;
+  }
+  function cardHtml() { var c = counts(), n = 0; SKS.forEach(function (k) { n += c[k]; }); return '<div class="rk268-h"><span>Entries</span><b>' + n + '</b></div>' + SKS.map(function (k) { return '<div class="rk268-r' + (c[k] ? '' : ' z') + '"><i style="background:' + colour(k) + ';box-shadow:0 0 6px ' + colour(k) + '"></i><span>' + LAB[k] + '</span><b>' + c[k] + '</b></div>'; }).join(''); }
+  function place() {
+    if (!card) return; var r = badge.getBoundingClientRect(), vw = D.documentElement.clientWidth, cw = card.offsetWidth, ch = card.offsetHeight, cxp = r.left + r.width / 2, left = Math.max(6, Math.min(vw - cw - 6, cxp - cw / 2)), above = r.top - ch - 9 >= 4, top = above ? r.top - ch - 9 : r.bottom + 9;
+    card.style.left = left + 'px'; card.style.top = top + 'px'; card.style.setProperty('--ax', Math.max(10, Math.min(cw - 10, cxp - left)) + 'px'); card.classList.toggle('below', !above);
+  }
+  function openCard() {
+    clearTimeout(closeT); if (isOpen) return; isOpen = true; openAt = Date.now();
+    if (!card) { card = D.createElement('div'); card.id = 'rk268'; card.setAttribute('role', 'tooltip'); D.body.appendChild(card); }
+    card.innerHTML = cardHtml(); card.style.display = 'block'; place(); void card.offsetWidth; card.classList.add('on');
+  }
+  function fireMeteor() {
+    try {
+      if (!metOn() || (W.__r126 && W.__r126.active && W.__r126.active()) || !W.__r258 || !W.__r258.meteor) return;
+      var r = badge.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var ok = W.__r258.meteor({ x: x, y: y, onHit: function () { badge.classList.remove('rk268-gone'); var p = wrap; p.style.setProperty('--rk-c', colour('other')); p.classList.remove('rk-pulse'); void p.offsetWidth; p.classList.add('rk-pulse'); } });
+      if (ok) badge.classList.add('rk268-gone');
+    } catch (e) {}
+  }
+  function closeCard() {
+    if (!isOpen) return; isOpen = false; var long = Date.now() - openAt >= 500; clearTimeout(tapT);
+    if (card) { card.classList.remove('on'); setTimeout(function () { if (!isOpen && card) card.style.display = 'none'; }, 160); }
+    if (long) fireMeteor();
+  }
+  badge.addEventListener('pointerenter', function (e) { if (e.pointerType && e.pointerType !== 'mouse') return; clearTimeout(openT); openT = setTimeout(openCard, 120); });
+  badge.addEventListener('pointerleave', function (e) { if (e.pointerType && e.pointerType !== 'mouse') return; clearTimeout(openT); closeT = setTimeout(closeCard, 40); });
+  badge.addEventListener('pointerdown', function (e) { if (e.pointerType && e.pointerType !== 'mouse') { e.preventDefault(); if (isOpen) closeCard(); else { openCard(); tapT = setTimeout(closeCard, 2500); } } });
+  badge.addEventListener('focus', function () { openCard(); });
+  badge.addEventListener('blur', function () { closeCard(); });
+  D.addEventListener('pointerdown', function (e) { if (isOpen && e.target !== badge && e.pointerType && e.pointerType !== 'mouse') closeCard(); }, true);
+  W.addEventListener('scroll', function () { if (isOpen) place(); }, true);
+  W.__r268 = { open: openCard, close: closeCard, counts: counts, isOpen: function () { return isOpen; } };
+
   // ---------- sound + vibration (very soft) ----------
   function ac() { try { if (!aud) { var A = W.AudioContext || W.webkitAudioContext; if (A) aud = new A(); } if (aud && aud.state === 'suspended') aud.resume(); } catch (e) {} return aud; }
   function noiseBuf(a, sec) { var n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); return b; }

@@ -1155,3 +1155,6 @@ Faint purple pulsing bar at the goal line for hours with a ticket (or 15+ min ti
 
 ## R266/R267 - Ticket time pop-up, finish rocket, copy-button font
 Time pop-up on ticket Start/Pause/Finish (setting, default on), rocket tier per finished ticket, copy buttons give formatted font without size. See FEATURES_V266_TICKET_TIME_POPUP_ROCKET.md.
+
+## R268 - Moon counter hover card + meteor
+- Hover (tap on phone) card on the moon counter with Tasks / Calls / WhatsApp / Tickets / Other counts; after a 0.5 s+ look the pill turns into a meteor that circles and crashes into the moon. Switch: Settings > Rocket > Counter meteor. Files: fDay/script-29, script-34, style-17, hub/script-96; test r268. See FEATURES_V268_COUNTER_HOVER_METEOR.md.
