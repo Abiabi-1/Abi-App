@@ -1173,3 +1173,7 @@ Canvas rock with lumpy shape, craters, fixed light from the moon, rim light, dus
 
 ## R272 - phone moonlet and asteroid interactions
 Flick (speed + direction), throw at the moon, rim swipe spins moonlets, near miss + chain reaction, asteroid heat and cracks, moonlet capture + goal wave, haptics + sounds; all work with Reduce Motion. See FEATURES_V272_PHONE_MOONLET_ASTEROID_INTERACTIONS.md. Test r272.
+
+
+## R273 - phone free drag, slingshot, big hit, bigger asteroid (PLAN ONLY)
+Owner choices recorded, not implemented yet. See FEATURES_V273_PHONE_FREE_DRAG_SLINGSHOT_BIG_ASTEROID.md.
