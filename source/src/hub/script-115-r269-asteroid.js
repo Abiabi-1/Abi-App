@@ -64,12 +64,12 @@
   })();
   // ===== Round 273: free drag / flick anywhere, slingshot, gravity, bounce, moon hits (3 tiers), moonlet hits + chain + overload, combo, debris, scar. Each of the asteroid and the moonlets is a "body": orbit | held | fly | return. =====
   var AB = { kind: 'ast', id: 0, mode: 'orbit', x: 0, y: 0, vx: 0, vy: 0, cvx: 0, cvy: 0, px: 0, py: 0, s: 1, t: 0, idle: 0, retT: 0, retD: 1, x0: 0, y0: 0, tx: 0, ty: 0, ax: 0, ay: 0, rr: 22, mass: 3, vis: 1, charge: 0, fire: 0, cz: 0 };
-  var fxc = null, fxx = null, fxHad = false, FX = { rings: [], flares: [], scars: [], balls: [], chips: [], pulses: [] }, aim = null, comboN = 0, comboAt = 0, cmbEl = null, pend = null, knocks = [], ovlAt = 0, respawn = 0, pcool = {}, fxLast = 0, smAcc = 0, frAcc = 0, tum = Math.random() * 6.283;
+  var fxc = null, fxx = null, fxHad = false, FX = { rings: [], flares: [], scars: [], balls: [], chips: [], pulses: [], edges: [] }, conAt = 0, pfEl = null, aim = null, comboN = 0, comboAt = 0, cmbEl = null, pend = null, knocks = [], ovlAt = 0, respawn = 0, pcool = {}, fxLast = 0, smAcc = 0, frAcc = 0, tum = Math.random() * 6.283;
   function lw() { return lay ? (lay.clientWidth || 390) : 390; }
   function lh() { return lay ? (lay.clientHeight || 800) : 800; }
   function tg(t) { try { return performance.now() > t; } catch (e) { return true; } }
   function toReturn(b, dur) { b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
-  function launch(b, vx, vy, fire) { var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
+  function launch(b, vx, vy, fire) { var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
   function combo() { var n = Date.now(); comboN = (n - comboAt < 1500 && comboN > 0) ? comboN + 1 : 1; comboAt = n; if (comboN >= 2) showCombo(); }
   function showCombo() { if (!lay) return; if (!cmbEl) { cmbEl = D.createElement('span'); cmbEl.id = 'r273Cmb'; cmbEl.setAttribute('aria-hidden', 'true'); lay.appendChild(cmbEl); } cmbEl.textContent = '×' + comboN; cmbEl.classList.remove('on'); void cmbEl.offsetWidth; cmbEl.classList.add('on'); }
   function wobble(k) { try { var el = D.getElementById('r191Moon'); if (el && el.animate) el.animate([{ scale: '1' }, { scale: String(1 + 0.02 * k) }, { scale: String(1 - 0.008 * k) }, { scale: String(1 + 0.004 * k) }, { scale: '1' }], { duration: 1100, easing: 'ease-out' }); } catch (e) {} }
@@ -89,28 +89,33 @@
     knocks.push(now); knocks = knocks.filter(function (t) { return now - t < 2500; });
     if (knocks.length >= 3 && now - ovlAt > 4500) { ovlAt = now; knocks = []; mls.forEach(function (q) { q.rev = now + 1800; }); sfx('whoosh', 0.8); }
   }
+  function swoosh(v) { sfx('whoosh', v, 'up'); if (v > 0.5) setTimeout(function () { sfx('whoosh', v * 0.8, 'down'); }, 240 + 160 * v); }   // R275: rising sweep, then the falling sweep of something passing by
+  function showPerfect(x, y) { if (!lay) return; if (!pfEl) { pfEl = D.createElement('span'); pfEl.id = 'r274Pf'; pfEl.setAttribute('aria-hidden', 'true'); lay.appendChild(pfEl); } pfEl.textContent = 'Perfect'; pfEl.style.transform = 'translate(' + (x - 30).toFixed(1) + 'px,' + (y - 34).toFixed(1) + 'px)'; pfEl.classList.remove('on'); void pfEl.offsetWidth; pfEl.classList.add('on'); }
+  function shock(dsc, k) { mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = q.x - dsc.x, uy = q.y - dsc.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * k, uy / ll * k, false); } }); }   // R275: the moonlets are pushed away, they swing back by themselves
+  function edgeRip(b, x, y) { var W = lw(), Hh = lh(), rr = b.rr || 10, w = x <= rr + 1 ? 'l' : x >= W - rr - 1 ? 'r' : y <= rr + 1 ? 't' : 'b'; FX.edges.push({ x: x, y: y, w: w, t0: performance.now(), a: cl(Math.hypot(b.vx, b.vy) / 900 + 0.3, 0.3, 1) }); if (FX.edges.length > 6) FX.edges.shift(); addRing(x, y, 46, 0.45, 1.4, 520); }
+  function trk(b, x, y, on) { var T = performance.now(), life = b.kind === 'ast' ? 1100 : 600; if (on) { b.tr = b.tr || []; b.tr.push({ x: x, y: y, t: T }); } if (b.tr) { while (b.tr.length && T - b.tr[0].t > life) b.tr.shift(); if (b.tr.length > 50) b.tr.shift(); } }
   function moonHit(b, nx, ny, dsc) {   // soft = bounce, medium = small impact, hard (asteroid only) = fireball
-    var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = spd * (b.kind === 'ast' ? 1 : 0.5), tier = P < 400 ? 0 : P < 1000 ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
-    if (pend) return; combo(); cx2 = Math.max(1, comboN);
+    var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = Math.max(spd, 0.8 * (b.pk || 0)) * (b.kind === 'ast' ? 1 : 0.5), tier = P < 400 ? 0 : P < 800 ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
+    if (pend) return; combo(); cx2 = Math.max(1, comboN); var cen = tier >= 1 && spd > 0 && -vn / spd > 0.95;
     if (tier < 2) { var e = tier ? 0.4 : 0.55; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
     if (tier === 0) { spark(px, py, 6 + cx2 * 2); hap(4); sfx('clink', 0.5); addFlare(px, py, 0.14, 1.2); return; }
-    if (tier === 1) { spark(px, py, 14 + cx2 * 3); addRing(px, py, 70, 0.55, 2, 520); addFlare(px, py, 0.4, 1.6); addScar(px, py, nx, ny, 12, 3500); addChips(2); wobble(0.5); hap(8); sfx('thud', 0.6); sfx('clink', 0.8); return; }
+    if (tier === 1) { spark(px, py, 14 + cx2 * 3); addRing(px, py, 70, 0.55, 2, 520); addFlare(px, py, cen ? 0.8 : 0.4, 1.6); addScar(px, py, nx, ny, 12, 3500); FX.scars[FX.scars.length - 1].hot = 1; addChips(2); wobble(0.5); hap([8, 50, 5]); sfx('thud', 0.6); sfx('clink', 0.8); emit('smoke', px, py, 0, 0, 6); if (b.kind === 'ast') shock(dsc, 220); if (cen) { showPerfect(px, py); addRing(px, py, 100, 0.7, 2.4, 700, 90); hap([20, 40, 20]); } return; }
     // hard: 0.15 s freeze, then the whole show
-    hap(14); setTimeout(function () { hap(10); }, 150);
+    hap([14, 60, 10]);
     pend = { at: now + 150, f: function () {
       gone = true; if (ast) ast.classList.add('ra-gone'); AB.mode = 'orbit'; AB.s = 1; AB.charge = 0; AB.fire = 0; respawn = performance.now() + 1700;
-      var T = performance.now(); FX.balls.push({ x: px, y: py, t0: T }); addRing(px, py, dsc.R * 0.55, 0.9, 3.4, 1000); addRing(px, py, dsc.R * 0.4, 0.6, 2, 900, 130); addFlare(px, py, 0.9, 2.1); addScar(px, py, nx, ny, 24, 6500); addChips(3 + Math.floor(Math.random() * 3)); wobble(1);
-      spark(px, py, 30 + cx2 * 4); sfx('boom', 1); sfx('thud', 1); hap(16); try { R().burst(); } catch (e2) {}
+      var T = performance.now(); FX.balls.push({ x: px, y: py, t0: T }); addRing(px, py, dsc.R * 0.55, 0.9, 3.4, 1000); addRing(px, py, dsc.R * 0.4, 0.6, 2, 900, 130); addFlare(px, py, 0.9, 2.1); addScar(px, py, nx, ny, 24, 6500); FX.scars[FX.scars.length - 1].hot = 1; addChips(3 + Math.floor(Math.random() * 3)); wobble(1); emit('smoke', px, py, 0, 0, 12); shock(dsc, 480); if (cen) { showPerfect(px, py); addFlare(px, py, 1, 2.4); addRing(px, py, dsc.R * 0.7, 0.8, 3, 1100, 200); }
+      spark(px, py, 30 + cx2 * 4); sfx('boom', 1); sfx('thud', 1); hap(cen ? [16, 40, 16, 40, 16, 50, 10] : [16, 50, 12, 50, 8]); try { R().burst(); } catch (e2) {}
     } };
   }
-  function edgeHit(b, x, y) { combo(); spark(x, y, 8 + Math.min(10, comboN * 2)); if (Math.hypot(b.vx, b.vy) > 300) hap(3); sfx('clink', 0.4 + Math.min(0.5, comboN * 0.1)); }
+  function edgeHit(b, x, y) { edgeRip(b, x, y); combo(); spark(x, y, 8 + Math.min(10, comboN * 2)); if (Math.hypot(b.vx, b.vy) > 300) hap(3); sfx('clink', 0.4 + Math.min(0.5, comboN * 0.1)); }
   function stepBody(b, dt, ox, oy, ln, dsc) {   // returns true when the body is NOT on its orbit (position overridden)
     var m = b.mode; if (m === 'held' || m === 'fly') { b.qx = b.x; b.qy = b.y; } else b.qx = null;
     if (m === 'orbit') { b.x = ox; b.y = oy; return false; }
     if (m === 'held') { var k = Math.min(1, dt * 20), nx = b.x + (b.tx - b.x) * k, ny = b.y + (b.ty - b.y) * k; if (dt > 0) { b.vx = (nx - b.x) / dt * 0.5 + b.vx * 0.5; b.vy = (ny - b.y) / dt * 0.5 + b.vy * 0.5; } b.x = nx; b.y = ny; return true; }
     if (m === 'return') { b.retT += dt / b.retD; var e = b.retT >= 1 ? 1 : 1 - Math.pow(1 - b.retT, 3); b.x = b.x0 + (ox - b.x0) * e; b.y = b.y0 + (oy - b.y0) * e; b.vx = b.vy = 0; if (b.retT >= 1) { b.mode = 'orbit'; b.s = 1; return false; } return true; }
     if (dt <= 0) return true;
-    b.t += dt; var spd = Math.hypot(b.vx, b.vy), dx = dsc.x - b.x, dy = dsc.y - b.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2) || 1, gs = cl(spd / 700, 0.12, 1), a = Math.min(1400, 2e7 / (d2 + 4000)) * (b.kind === 'ast' ? 1 : 0.8) * gs;
+    b.t += dt; var spd = Math.hypot(b.vx, b.vy); if (spd > (b.pk || 0)) b.pk = spd; var  dx = dsc.x - b.x, dy = dsc.y - b.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2) || 1, gs = cl(spd / 700, 0.12, 1), a = Math.min(1400, 2e7 / (d2 + 4000)) * (b.kind === 'ast' ? 1 : 0.8) * gs;
     b.vx += dx / d * a * dt; b.vy += dy / d * a * dt;
     if (b.kind === 'ast') mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.5) { var ex = q.x - b.x, ey = q.y - b.y, e2 = ex * ex + ey * ey; if (e2 < 14000 && e2 > 100) { var ee = Math.sqrt(e2), g = Math.min(500, 4e6 / (e2 + 2000)) * gs; b.vx += ex / ee * g * dt; b.vy += ey / ee * g * dt; } } });
     var f = Math.exp(-dt * 1.5); b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt;
@@ -175,11 +180,11 @@
       if (s0.armed) {
         var vx = b.ax - b.tx, vy = b.ay - b.ty, L = Math.hypot(vx, vy), pw = Math.min(1, L / 150);
         if (L < 14) { toReturn(b, 0.45); hap(3); return; }   // cancel: back on the start spot
-        var sp = 500 + 2300 * pw; launch(b, vx / L * sp, vy / L * sp, pw > 0.75); sfx('whoosh', pw); hap(pw > 0.75 ? 14 : 8); return;
+        var sp = 500 + 2300 * pw; launch(b, vx / L * sp, vy / L * sp, pw > 0.75); swoosh(pw); hap(pw > 0.75 ? 14 : 8); return;
       }
       if (s0.drag) {
         var now = performance.now(), sm = s0.s.filter(function (q) { return now - q.t < 110; }); if (sm.length < 2) sm = s0.s.slice(-2); var p0 = sm[0], p1 = sm[sm.length - 1], dt2 = Math.max(0.016, (p1.t - p0.t) / 1000), fx = (p1.x - p0.x) / dt2, fy = (p1.y - p0.y) / dt2, sp2 = Math.hypot(fx, fy);
-        if (sp2 < 80) { fx = fy = 0; sp2 = 0; } launch(b, fx, fy, false); if (sp2 > 120) { sfx('whoosh', Math.min(1, sp2 / 1400)); hap(sp2 > 600 ? 6 : 3); } return;
+        if (sp2 < 80) { fx = fy = 0; sp2 = 0; } launch(b, fx, fy, false); if (sp2 > 120) { swoosh(Math.min(1, sp2 / 1400)); hap(sp2 > 600 ? 6 : 3); } return;
       }
       toReturn(b, 0.3); onTap();
     }
@@ -188,22 +193,27 @@
   function tailOn() { return !!(ast && !gone && AB.vis > 0.3 && lay && lay.style.display !== 'none'); }
   function drawTail(x, C) {   // R274: fire tail behind the meteor: short when it just orbits, long and bright in a fast throw
     var fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx, vy = fl ? AB.vy : AB.cvy, sp = Math.hypot(vx, vy); if (sp < 60) return;
-    var L = Math.min(190, 24 + sp * 0.12) * Math.min(1.4, AB.s), ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
+    var L = Math.min(250, 30 + sp * 0.15) * Math.min(1.4, AB.s), ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
     x.save(); x.globalCompositeOperation = 'lighter';
     [[1, 0.5, 0.22], [0.8, 0.34, 0.4], [0.55, 0.18, 0.7]].forEach(function (q) {   // three layers: wide soft glow, flame, hot core
       var l2 = L * q[0], t2 = hx + ux * l2, u2 = hy + uy * l2, n2x = -uy * w * q[1] * 2, n2y = ux * w * q[1] * 2, g = x.createLinearGradient(hx, hy, t2, u2);
       g.addColorStop(0, rgb(C.t4, 1, (al * q[2]).toFixed(3))); g.addColorStop(0.45, rgb(C.t2, 1, (al * q[2] * 0.5).toFixed(3))); g.addColorStop(1, rgb(C.t2, 1, 0)); x.fillStyle = g;
       x.beginPath(); x.moveTo(hx + n2x * 0.5, hy + n2y * 0.5); x.quadraticCurveTo((hx + t2) / 2 + n2x * 0.42, (hy + u2) / 2 + n2y * 0.42, t2, u2); x.quadraticCurveTo((hx + t2) / 2 - n2x * 0.42, (hy + u2) / 2 - n2y * 0.42, hx - n2x * 0.5, hy - n2y * 0.5); x.closePath(); x.fill(); });
+    // R275: jagged flame tongues of different lengths fanning out behind the meteor (like a hand-drawn comet)
+    var Tn = Date.now() / 90, base = Math.atan2(uy, ux), tg = [[-0.34, 0.62], [-0.2, 0.9], [-0.08, 1.12], [0.06, 1], [0.18, 0.84], [0.32, 0.58]];
+    x.save(); x.globalCompositeOperation = 'lighter'; tg.forEach(function (q, i) { var fl2 = 1 + 0.16 * Math.sin(Tn + i * 1.9), a0 = base + q[0] * (1 + 0.12 * Math.sin(Tn * 0.7 + i)), l3 = L * q[1] * fl2 * 1.05, ex = hx + Math.cos(a0) * l3, ey = hy + Math.sin(a0) * l3, px2 = -Math.sin(a0), py2 = Math.cos(a0), w3 = AB.rr * 0.34, mx2 = hx + Math.cos(a0) * l3 * 0.5, my2 = hy + Math.sin(a0) * l3 * 0.5, g5 = x.createLinearGradient(hx, hy, ex, ey);
+      g5.addColorStop(0, rgb(C.t4, 1, (al * 0.7).toFixed(3))); g5.addColorStop(0.6, rgb(C.t2, 1, (al * 0.35).toFixed(3))); g5.addColorStop(1, rgb(C.t2, 1, 0)); x.fillStyle = g5; x.beginPath(); x.moveTo(hx + px2 * w3, hy + py2 * w3); x.quadraticCurveTo(mx2 + px2 * w3 * 0.9, my2 + py2 * w3 * 0.9, ex, ey); x.quadraticCurveTo(mx2 - px2 * w3 * 0.5, my2 - py2 * w3 * 0.5, hx - px2 * w3, hy - py2 * w3); x.closePath(); x.fill(); });
+    x.restore();
     x.restore();
   }
   function drawFx(T, ln) {
-    var tl0 = tailOn(), any = tl0 || aim || FX.rings.length || FX.flares.length || FX.scars.length || FX.balls.length || FX.chips.length || FX.pulses.length;
+    var tl0 = tailOn(), any = tl0 || aim || FX.rings.length || FX.flares.length || FX.scars.length || FX.balls.length || FX.chips.length || FX.pulses.length || FX.edges.length || T - conAt < 1900 || [AB].concat(mls).some(function (q) { return q.tr && q.tr.length; });
     if (!any) { if (fxHad && fxx) { fxx.clearRect(0, 0, fxc.width, fxc.height); fxHad = false; } fxLast = T; return; }
     if (!fxc) { fxc = D.createElement('canvas'); fxc.id = 'r273Fx'; fxc.setAttribute('aria-hidden', 'true'); fxc.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1'; lay.insertBefore(fxc, ast); fxx = fxc.getContext('2d'); }
     var W = lw(), Hh = lh(); if (fxc.width !== W || fxc.height !== Hh) { fxc.width = W; fxc.height = Hh; }
     fxHad = true; fxx.clearRect(0, 0, W, Hh); var C = cols(), dsc = ln.disc, x = fxx, dtf = Math.min(0.06, (T - fxLast) / 1000 || 0.03); fxLast = T;
     x.save(); x.beginPath(); x.arc(dsc.x, dsc.y, dsc.R, 0, 6.2832); x.clip();
-    FX.scars = FX.scars.filter(function (s) { var t = (T - s.t0) / s.d; if (t >= 1) return false; var al = (t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9) * 0.6; x.save(); x.translate(s.x, s.y); x.rotate(Math.atan2(s.ny, s.nx)); x.scale(0.8, 1.3); var g = x.createRadialGradient(0, 0, 0, 0, 0, s.r); g.addColorStop(0, 'rgba(0,0,0,' + al.toFixed(3) + ')'); g.addColorStop(0.65, 'rgba(0,0,0,' + (al * 0.55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s.r, 0, 6.2832); x.fill(); x.strokeStyle = rgb(C.t4, 1, (al * 0.5).toFixed(3)); x.lineWidth = 1; x.beginPath(); x.arc(0, 0, s.r * 0.78, -1.2, 1.2); x.stroke(); x.restore(); return true; });
+    FX.scars = FX.scars.filter(function (s) { var t = (T - s.t0) / s.d; if (t >= 1) return false; var al = (t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9) * 0.6; x.save(); x.translate(s.x, s.y); x.rotate(Math.atan2(s.ny, s.nx)); x.scale(0.8, 1.3); var g = x.createRadialGradient(0, 0, 0, 0, 0, s.r); if (s.hot && t < 0.3) { var hh = 1 - t / 0.3, g0 = x.createRadialGradient(0, 0, 0, 0, 0, s.r * 1.1); g0.addColorStop(0, rgb(C.t4, 1, (0.9 * hh).toFixed(3))); g0.addColorStop(0.6, rgb(C.t2, 1, (0.45 * hh).toFixed(3))); g0.addColorStop(1, rgb(C.t2, 1, 0)); x.globalCompositeOperation = 'lighter'; x.fillStyle = g0; x.beginPath(); x.arc(0, 0, s.r * 1.1, 0, 6.2832); x.fill(); x.globalCompositeOperation = 'source-over'; } g.addColorStop(0, 'rgba(0,0,0,' + al.toFixed(3) + ')'); g.addColorStop(0.65, 'rgba(0,0,0,' + (al * 0.55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s.r, 0, 6.2832); x.fill(); x.strokeStyle = rgb(C.t4, 1, (al * 0.5).toFixed(3)); x.lineWidth = 1; x.beginPath(); x.arc(0, 0, s.r * 0.78, -1.2, 1.2); x.stroke(); x.restore(); return true; });
     x.globalCompositeOperation = 'lighter';
     FX.flares = FX.flares.filter(function (f) { var t = (T - f.t0) / f.d; if (t >= 1) return false; var al = f.a * (1 - t) * (1 - t), g = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, dsc.R * 0.95); g.addColorStop(0, rgb(C.t4, 1, al.toFixed(3))); g.addColorStop(0.4, rgb(C.t2, 1, (al * 0.55).toFixed(3))); g.addColorStop(1, rgb(C.t2, 1, 0)); x.fillStyle = g; x.fillRect(dsc.x - dsc.R, dsc.y - dsc.R, dsc.R * 2, dsc.R * 2); return true; });
     FX.rings = FX.rings.filter(function (r) { var t = (T - r.t0) / r.d; if (t >= 1) return false; if (t < 0) return true; var e = 1 - Math.pow(1 - t, 2), al = r.a * (1 - t); x.strokeStyle = rgb(C.t4, 1, al.toFixed(3)); x.lineWidth = r.w * (1 - 0.6 * t); x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 8; x.beginPath(); x.arc(r.x, r.y, Math.max(1, r.R * e), 0, 6.2832); x.stroke(); return true; });
@@ -211,6 +221,12 @@
     x.save(); x.globalCompositeOperation = 'lighter';
     FX.balls = FX.balls.filter(function (b2) { var t = (T - b2.t0) / 420; if (t >= 1) return false; var r = 12 + 66 * t, al = 1 - t, g = x.createRadialGradient(b2.x, b2.y, 0, b2.x, b2.y, r); g.addColorStop(0, 'rgba(255,255,255,' + al.toFixed(3) + ')'); g.addColorStop(0.3, rgb(C.t4, 1, (al * 0.85).toFixed(3))); g.addColorStop(0.65, rgb(C.t2, 1, (al * 0.5).toFixed(3))); g.addColorStop(1, rgb(C.t2, 1, 0)); x.fillStyle = g; x.beginPath(); x.arc(b2.x, b2.y, r, 0, 6.2832); x.fill(); return true; });
     FX.pulses = FX.pulses.filter(function (p) { var t = (T - p.t0) / 700; if (t >= 1) return false; x.strokeStyle = rgb(C.t4, 1, (0.7 * (1 - t)).toFixed(3)); x.lineWidth = 1.6; x.beginPath(); x.arc(p.x, p.y, 6 + 150 * t, 0, 6.2832); x.stroke(); return true; });
+    x.restore();
+    x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    FX.edges = FX.edges.filter(function (e) { var t = (T - e.t0) / 650; if (t >= 1) return false; var len = 40 + 150 * t, al = e.a * (1 - t) * 0.85, v = e.w === 'l' || e.w === 'r', wx = e.w === 'l' ? 1 : e.w === 'r' ? W - 1 : e.x, wy = e.w === 't' ? 1 : e.w === 'b' ? Hh - 1 : e.y, g = v ? x.createLinearGradient(wx, wy - len, wx, wy + len) : x.createLinearGradient(wx - len, wy, wx + len, wy); g.addColorStop(0, rgb(C.t2, 1, 0)); g.addColorStop(0.5, rgb(C.t4, 1, al.toFixed(3))); g.addColorStop(1, rgb(C.t2, 1, 0)); x.strokeStyle = g; x.lineWidth = 3; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 8; x.beginPath(); if (v) { x.moveTo(wx, wy - len); x.lineTo(wx, wy + len); } else { x.moveTo(wx - len, wy); x.lineTo(wx + len, wy); } x.stroke(); return true; });
+    x.shadowBlur = 0;
+    [AB].concat(mls).forEach(function (q) { var tr = q.tr; if (!tr || tr.length < 2) return; var life = q.kind === 'ast' ? 1100 : 600, big = q.kind === 'ast'; for (var i = 1; i < tr.length; i++) { var a2 = 1 - (T - tr[i].t) / life; if (a2 <= 0) continue; x.strokeStyle = rgb(big ? C.t4 : C.t2, 1, (a2 * (big ? 0.5 : 0.45)).toFixed(3)); x.lineWidth = (big ? 9 : 4) * a2 + 0.8; x.beginPath(); x.moveTo(tr[i - 1].x, tr[i - 1].y); x.lineTo(tr[i].x, tr[i].y); x.stroke(); } });
+    if (T - conAt < 1800) { var ct = (T - conAt) / 1800, ca = Math.sin(Math.PI * ct) * 0.75, pts = mls.filter(function (q) { return q.vis > 0.3 && q.x != null; }); if (pts.length > 1) { x.strokeStyle = rgb(C.t4, 1, ca.toFixed(3)); x.lineWidth = 1.2; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 6; x.beginPath(); pts.forEach(function (q, i) { if (i) x.lineTo(q.x, q.y); else x.moveTo(q.x, q.y); }); x.stroke(); x.fillStyle = rgb(C.t4, 1, ca.toFixed(3)); pts.forEach(function (q) { x.beginPath(); x.arc(q.x, q.y, 2.6, 0, 6.2832); x.fill(); }); x.shadowBlur = 0; } }
     x.restore();
     // debris chips on the moonlet lane: dark rock bits, back half hidden behind the moon, fall in or drift away at the end
     FX.chips = FX.chips.filter(function (c) {
@@ -282,15 +298,19 @@
   function vein(l0, t0, dl, dt, wg) { var o = []; for (var i = 0; i < 8; i++) o.push([l0 + dl * i / 7, t0 + dt * i / 7 + wg * Math.sin(i * 1.3 + l0)]); return o; }
   var CS = [[0.3, 0.2, 5], [1.4, -0.5, 3.6], [2.2, 0.6, 4.4], [3.1, -0.2, 3], [4.0, 0.5, 4], [4.9, -0.6, 3.2], [5.6, 0.1, 4.2], [0.9, 0.9, 2.6], [2.8, -0.95, 2.8], [4.4, 0.95, 2.4], [1.9, -0.1, 2], [3.6, 0.3, 2.2], [5.2, 0.3, 1.9], [0.1, -0.7, 2.2], [0.7, -0.2, 1.4], [1.1, 0.4, 1.5], [2.6, 0.1, 1.4], [3.4, -0.6, 1.5], [4.6, 0.1, 1.3], [5.9, -0.4, 1.5]], VN = [vein(0.1, -0.3, 1.4, 0.4, 0.1), vein(2.3, 0.5, 1.3, -0.3, 0.09), vein(4.3, -0.4, 1.2, 0.5, 0.12), vein(5.7, 0.6, 0.8, -0.2, 0.08)];
   function sph(lon, lat, R, rv, tl) { var lo = lon + rv, c = Math.cos(lat), x = c * Math.sin(lo), y0 = Math.sin(lat), z0 = c * Math.cos(lo); return [x * R, (y0 * Math.cos(tl) - z0 * Math.sin(tl)) * R, y0 * Math.sin(tl) + z0 * Math.cos(tl)]; }
+  function lump(x, R, e) {   // R275: slightly bumpy round outline (a meteor, not a ball); the bumps roll with the rock
+    var n = 30, pts = [], i, a, r; for (i = 0; i < n; i++) { a = i / n * 6.2832; r = R * (1 + e * (0.5 * Math.sin(3 * a + rot) + 0.35 * Math.sin(5 * a + 2 * rot + 1) + 0.25 * Math.sin(9 * a + 3))); pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+    x.beginPath(); x.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2); for (i = 0; i < n; i++) { var q = pts[i], q2 = pts[(i + 1) % n]; x.quadraticCurveTo(q[0], q[1], (q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2); } x.closePath();
+  }
   function paintRock(lx, ly, crack, mx, my, hot) {   // R274: a round meteor = rolling sphere. (lx, ly) = unit vector towards the moon (light), (mx, my) = direction of travel, hot 0..1 = how fast
     var x = rcx, C = cols(), R = 22, tl = 0.35 + 0.12 * Math.sin(tum), pu = 0.5 + 0.5 * Math.sin(Date.now() / 260);
     x.setTransform(3, 0, 0, 3, 90, 90); x.clearRect(-30, -30, 60, 60);
-    x.beginPath(); x.arc(0, 0, R, 0, 6.2832); x.fillStyle = 'rgb(' + Math.round(C.t3[0] * 0.26 + 22) + ',' + Math.round(C.t3[1] * 0.26 + 19) + ',' + Math.round(C.t3[2] * 0.26 + 20) + ')'; x.fill();
-    x.save(); x.beginPath(); x.arc(0, 0, R, 0, 6.2832); x.clip();
+    lump(x, R, 0.05); x.fillStyle = 'rgb(' + Math.round(C.t3[0] * 0.26 + 22) + ',' + Math.round(C.t3[1] * 0.26 + 19) + ',' + Math.round(C.t3[2] * 0.26 + 20) + ')'; x.fill();
+    x.save(); lump(x, R, 0.05); x.clip();
     // craters on the rolling sphere: squashed toward the edge, hidden behind it
     CS.forEach(function (q) { var p = sph(q[0], q[1], R, rot, tl); if (p[2] < 0.08) return; var f = p[2], r = q[2] * (0.5 + 0.5 * f); x.save(); x.translate(p[0], p[1]); x.rotate(Math.atan2(p[1], p[0])); x.scale(0.3 + 0.7 * f, 1);
       var g3 = x.createRadialGradient(lx * r * 0.25, ly * r * 0.25, 0, 0, 0, r); g3.addColorStop(0, 'rgba(0,0,0,.62)'); g3.addColorStop(0.7, 'rgba(0,0,0,.34)'); g3.addColorStop(1, 'rgba(0,0,0,.08)'); x.fillStyle = g3; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fill();
-      x.strokeStyle = rgb(C.t4, 1, (0.32 * f).toFixed(3)); x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, r, 2.1, 4.2); x.stroke(); x.restore(); });
+      x.strokeStyle = rgb(C.t4, 1, (0.3 * f).toFixed(3)); x.lineWidth = 0.8; x.beginPath(); x.arc(0, 0, r * 1.05, 0, 6.2832); x.stroke(); x.strokeStyle = 'rgba(0,0,0,' + (0.45 * f).toFixed(3) + ')'; x.lineWidth = 0.9; x.beginPath(); x.arc(0, 0, r * 0.82, 0.6, 3.2); x.stroke(); x.restore(); });
     // molten veins: faint ember glow always, bright while charging / at the goal / fast
     var vg = Math.min(1, 0.3 + 0.35 * heat + 0.2 * hot + (crack ? 0.4 * pu : 0)); x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 4 + 4 * vg;
     VN.forEach(function (v) { var pts = v.map(function (q) { return sph(q[0], q[1], R, rot, tl); }), run = []; function flush() { if (run.length > 2) { x.beginPath(); x.moveTo(run[0][0], run[0][1]); for (var i = 1; i < run.length - 1; i++) x.quadraticCurveTo(run[i][0], run[i][1], (run[i][0] + run[i + 1][0]) / 2, (run[i][1] + run[i + 1][1]) / 2); x.lineTo(run[run.length - 1][0], run[run.length - 1][1]); x.strokeStyle = rgb(C.t4, 1, (vg * 0.8).toFixed(3)); x.lineWidth = 0.8 + 0.5 * vg; x.stroke(); } run = []; } pts.forEach(function (p) { if (p[2] < 0.12) flush(); else run.push(p); }); flush(); });
@@ -301,7 +321,7 @@
     if (hot > 0.02) { x.globalCompositeOperation = 'lighter'; var hg = x.createRadialGradient(mx * R * 1.05, my * R * 1.05, 0, mx * R * 1.05, my * R * 1.05, R * 1.25); hg.addColorStop(0, rgb(C.t4, 1, (0.85 * hot).toFixed(3))); hg.addColorStop(0.5, rgb(C.t2, 1, (0.4 * hot).toFixed(3))); hg.addColorStop(1, rgb(C.t2, 1, 0)); x.fillStyle = hg; x.fillRect(-30, -30, 60, 60); x.globalCompositeOperation = 'source-over'; }
     x.restore();
     // rim: bright on the lit side, faint ember ring all round
-    x.save(); x.beginPath(); x.arc(0, 0, R - 0.5, 0, 6.2832); var rg = x.createLinearGradient(lx * 22, ly * 22, -lx * 22, -ly * 22); rg.addColorStop(0, rgb(C.t2, 1, 0.9)); rg.addColorStop(0.55, rgb(C.t2, 1, 0.12)); rg.addColorStop(1, rgb(C.t2, 1, 0.1 + 0.2 * heat)); x.strokeStyle = rg; x.lineWidth = 1.1; x.stroke(); x.restore();
+    x.save(); lump(x, R - 0.5, 0.05); var rg = x.createLinearGradient(lx * 22, ly * 22, -lx * 22, -ly * 22); rg.addColorStop(0, rgb(C.t2, 1, 0.9)); rg.addColorStop(0.55, rgb(C.t2, 1, 0.12)); rg.addColorStop(1, rgb(C.t2, 1, 0.1 + 0.2 * heat)); x.strokeStyle = rg; x.lineWidth = 1.1; x.stroke(); x.restore();
   }
   function spawn(x, y, vx, vy, n, sc, life, col) { for (var i = 0; i < n; i++) if (parts.length < 240) parts.push({ x: x + (Math.random() - 0.5) * 5, y: y + (Math.random() - 0.5) * 5, vx: -vx * 0.18 + (Math.random() - 0.5) * 8, vy: -vy * 0.18 + (Math.random() - 0.5) * 8, a: 0, life: life * (0.7 + Math.random() * 0.6), s: (0.7 + Math.random() * 1.5) * sc, c: col || 0 }); }
   function spark(x, y, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.2832, v = 40 + Math.random() * 90; if (parts.length < 240) parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: 0, life: 0.4 + Math.random() * 0.4, s: 1 + Math.random() * 1.6, c: i % 2, hot: 1 }); } }
@@ -334,6 +354,7 @@
       for (var q = firstNew; q < mls.length; q++) if (grew && now - lastLive < 3500) mls[q].born = now;   // the rocket dropped it: it drifts out to its orbit
       mlN = n; mls.forEach(function (m, i) { m.el.textContent = (i === 5 && n > 6) ? '+' + (n - 5) : ''; m.el.classList.toggle('more', i === 5 && n > 6); }); setTimeout(function () { mls.forEach(function (m) { m.el.classList.remove('pop'); }); }, 900);
     }
+    if (grew) conAt = performance.now();
     if (grew) mls.forEach(function (m, i) { setTimeout(function () { flash(m); }, 160 + i * 90); });   // goal wave
     mt += dt; var dsc = ln.disc, pos = [];
     mls.forEach(function (m, i) {
@@ -370,7 +391,7 @@
     var A = Math.min(ln.W * 0.44, 176), Bd = Math.max(60, ln.hm + 150 - ln.cy), dsc = ln.disc, front = Math.sin(th);
     if (hold) bo = 0; bo *= Math.exp(-dt / 1.6); if (Math.abs(bo) < 0.02) bo = 0;
     var tgt = hold && front > 0.85 ? 0 : SP * (1 + 0.25 * front); cur += (tgt - cur) * Math.min(1, dt / 0.25);
-    var om = 0; if (reduced()) { om = bo; th += bo * dt; if (!bo) th += Math.atan2(Math.sin(1.5708 - th), Math.cos(1.5708 - th)) * Math.min(1, dt * 1.5); } else { om = cur + bo; th += om * dt; }
+    var dtS = (aim && aim.b && aim.b.mode === 'held') ? dt * 0.6 : dt, om = 0; if (reduced()) { om = bo; th += bo * dt; if (!bo) th += Math.atan2(Math.sin(1.5708 - th), Math.cos(1.5708 - th)) * Math.min(1, dt * 1.5); } else { om = cur + bo; th += om * dtS; }
     var spin = Math.min(1, Math.abs(bo) / 1.5), fast = Math.abs(bo) > 0.5; if (wasFast && !fast && Math.abs(bo) < 0.12) { hap(3); } wasFast = fast;
     var d = Math.sin(th), x = ln.cx + A * Math.cos(th), y = ln.cy + Bd * d, k = (d + 1) / 2, sc = 0.78 + 0.27 * k, vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 8)) / 14));
     if (aW) { var tw = (Date.now() - aW.t) / 1000; if (tw > 1.2) aW = null; else { var ww = 5 * Math.exp(-tw / 0.3) * Math.cos(tw * 16); x += aW.dx * ww; y += aW.dy * ww; } }
@@ -390,9 +411,10 @@
       if (onFire) { frAcc += dt * 70; while (frAcc > 1) { frAcc -= 1; emit('fire', x, y, AB.vx, AB.vy, 1); } } else if (chg > 0.35) { smAcc += dt * (14 + 30 * chg); while (smAcc > 1) { smAcc -= 1; emit('smoke', x, y, 0, 0, 1); } }
     }
     ast.style.transform = 'translate(' + (x - 30).toFixed(1) + 'px,' + (y - 30).toFixed(1) + 'px) scale(' + (sc * AB.s).toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
-    moonlets(N, ln, w, dt, { x: x, y: y, d: d, vis: gone ? 0 : vis, om: om, free: AB.mode !== 'orbit' });
+    moonlets(N, ln, w, dtS, { x: x, y: y, d: d, vis: gone ? 0 : vis, om: om, free: AB.mode !== 'orbit' });
     collide([AB].concat(mls));
-    if (respawn && performance.now() > respawn) { respawn = 0; gone = false; if (ast) ast.classList.remove('ra-gone'); }
+    trk(AB, AB.x, AB.y, AB.mode === 'fly' && sp0 > 600); mls.forEach(function (m) { trk(m, m.x, m.y, m.mode === 'fly' && Math.hypot(m.vx || 0, m.vy || 0) > 200); });
+    if (respawn && performance.now() > respawn) { respawn = 0; gone = false; if (ast) ast.classList.remove('ra-gone'); var Wd = lw(), Hd = lh(); AB.x = AB.x0 = Math.random() < 0.5 ? -50 : Wd + 50; AB.y = AB.y0 = Hd * (0.08 + 0.25 * Math.random()); AB.mode = 'return'; AB.retT = 0; AB.retD = 1.0; AB.vx = AB.vy = 0; AB.s = 1; AB.charge = 0; AB.fire = 0; AB.px = AB.x; AB.py = AB.y; AB.tr = []; sfx('whoosh', 0.7, 'up'); hap([4, 30, 6]); }
     drawFx(performance.now(), ln);
     if (cmbEl) { if (Date.now() - comboAt < 1300 && comboN >= 2) cmbEl.style.transform = 'translate(' + (x + 14 * AB.s).toFixed(1) + 'px,' + (y - 26 * Math.max(1, AB.s)).toFixed(1) + 'px)'; }
     if (now - lastTxtAt > 800) { lastTxtAt = now; try { var t = w.document.querySelector('.rk-count').textContent; if (t !== lastTxt) { lastTxt = t; num.textContent = t; } } catch (e) {} }

@@ -1180,3 +1180,6 @@ Drag and flick the asteroid / moonlets anywhere, gravity, bounce, return; hold +
 
 ## R274 - phone: round meteor, bigger, hold no longer copies the number
 See FEATURES_V274_PHONE_METEOR_AND_HOLD_FIX.md. Phone only. Not tested on a real iPhone.
+
+## R275 - phone: effects round 2 (48-58) + meteor shape
+See FEATURES_V275_PHONE_EFFECTS_ROUND2.md. Phone only. Not tested on a real iPhone.
