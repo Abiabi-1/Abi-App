@@ -8,6 +8,7 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
   await p.evaluate(() => window.hubOpenDayQA()); await p.waitForTimeout(1500);
   let F = null; for (const f of p.frames()) { if (await f.$('#qaForm .input-row')) { F = f; } }
   const fe = (fn, a) => F.evaluate(fn, a);
+  await fe(() => localStorage.setItem('hub_r266_tkask', '0'));   // R266: these older checks press the buttons without the time pop-up
   await fe(() => { state.shiftStart = '00:00'; state.shiftEnd = '23:59'; saveState(); renderBlocks(); document.querySelector('[data-type="tickets"]').click(); });
   await p.waitForTimeout(600);
   const wait = ms => p.waitForTimeout(ms);

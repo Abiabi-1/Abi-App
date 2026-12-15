@@ -1152,3 +1152,6 @@ Tickets mode goal is at least 1; 15+ minutes of ticket time in an hour counts as
 
 ## R265 - Ticket hour bar
 Faint purple pulsing bar at the goal line for hours with a ticket (or 15+ min ticket time); counts as goal met and as an upgrade. See FEATURES_V265_TICKET_BAR.md.
+
+## R266/R267 - Ticket time pop-up, finish rocket, copy-button font
+Time pop-up on ticket Start/Pause/Finish (setting, default on), rocket tier per finished ticket, copy buttons give formatted font without size. See FEATURES_V266_TICKET_TIME_POPUP_ROCKET.md.

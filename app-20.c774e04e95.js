@@ -290,7 +290,7 @@
   var M = {
     'Look': [0, '◐'], r117Look: [0, '✦'], r128Card: [0, '☾'],
     'Sync & backup': [1, '⇄'], r115Card: [1, '⛨'], r141Card: [1, '▤'], r106Card: [1, '▥'], r88Del: [1, '⌫'], r88Undo: [1, '↶'], r154Card: [1, '◎'],
-    'Day End': [2, '☰'], r137Card: [2, '☑'], r138Card: [2, '↻'], r103Day: [2, '⇆'], r126Card: [2, '▲'],
+    'Day End': [2, '☰'], r137Card: [2, '☑'], r138Card: [2, '↻'], r103Day: [2, '⇆'], r126Card: [2, '▲'], r266Card: [2, '⏱'],
     'Reminders': [3, '◔'], r105Card: [3, '◔'], r101Off: [3, '○'],
     'Privacy': [4, '⛨'], r88Help: [4, '?']
   };
@@ -1154,7 +1154,7 @@
   function typing() { var a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')); }
   function plain(e, dt, cut) {
     try {
-      if (!dt || e.__r216 || typing()) return; var s = sel(); if (!s) return; var t = s.toString(); if (!t) return;
+      if (!dt || e.__r216 || typing() || Date.now() - (window.__r267btn || 0) < 1000) return; var s = sel(); if (!s) return; var t = s.toString(); if (!t) return;
       e.__r216 = 1; dt.setData('text/plain', t); e.preventDefault();
       if (cut) { try { var a = document.activeElement; if (a && a.isContentEditable) document.execCommand('delete'); } catch (x) {} }
     } catch (x) {}
@@ -1173,7 +1173,7 @@
   if (window.__r250cf) return; window.__r250cf = 1;
   var FF = "'Segoe UI',system-ui,-apple-system,Arial,sans-serif";
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function html(t) { return '<div style="font-family:' + FF + ';font-weight:400">' + esc(t).replace(/ {2,}/g, function (m) { return new Array(m.length + 1).join('&nbsp;'); }).replace(/\r?\n/g, '<br>') + '</div>'; }
+  function html(t) { return '<span style="font-family:' + FF + ';font-weight:400">' + esc(t).replace(/ {2,}/g, function (m) { return new Array(m.length + 1).join('&nbsp;'); }).replace(/\r?\n/g, '<br>') + '</span>'; }   // R267: font name only, never a font size (the place you paste keeps its own size)
   try {
     var cb = navigator.clipboard;
     if (cb && cb.writeText && cb.write && window.ClipboardItem && !cb.__r250) {
@@ -1185,12 +1185,16 @@
       cb.__r250 = 1;
     }
   } catch (x) {}
-  // the older copy buttons select a hidden read-only box and use the browser's copy command: give that the same two formats
+  // R267: copy buttons next to boxes (Quick Add) select the text of a visible INPUT / TEXTAREA or of the page and run the browser's copy command: any copy that follows a button press in the last second gets the same two formats. Typing Ctrl+C by hand stays plain.
+  var lastBtn = 0;
+  function mark(e) { try { var t = e.target && e.target.closest && e.target.closest('button,[role=button],.btn,.cp-chip,[data-cp],[data-copy],a'); if (t) { lastBtn = Date.now(); window.__r267btn = lastBtn; } } catch (x) {} }
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (ev) { try { window.addEventListener(ev, function (e) { if (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; mark(e); }, true); } catch (x) {} });
   document.addEventListener('copy', function (e) {
     try {
-      var a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA' || !e.clipboardData) return;
-      if (!(a.hasAttribute('readonly') || a.style.position === 'fixed')) return;
-      var t = a.value.substring(a.selectionStart, a.selectionEnd) || a.value; if (!t) return;
+      if (!e.clipboardData || e.defaultPrevented) return; var a = document.activeElement, t = '';
+      if (a && a.tagName === 'TEXTAREA' && (a.hasAttribute('readonly') || a.style.position === 'fixed')) t = a.value.substring(a.selectionStart, a.selectionEnd) || a.value;
+      else if (Date.now() - lastBtn < 1000) { if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { try { t = a.value.substring(a.selectionStart, a.selectionEnd) || a.value; } catch (x) {} } if (!t) { var sl = window.getSelection && window.getSelection(); t = sl && !sl.isCollapsed ? sl.toString() : ''; } }
+      if (!t) return;
       e.clipboardData.setData('text/plain', t); e.clipboardData.setData('text/html', html(t)); e.preventDefault();
     } catch (x) {}
   }, true);

@@ -121,6 +121,21 @@
     var now = Date.now(), t0 = at && at <= now ? at : now, t = { id: 'tk' + now.toString(36) + Math.random().toString(36).slice(2, 6), home: dKey(t0), deal: f.deal, link: f.link, tag: tagFrom(f.type), note: f.note, v: f.v, name: nameOf(f.type, f.deal), st: 'open', s: [{ s: t0, e: null }] };
     return t;
   }
+  function askOn() { try { return localStorage.getItem('hub_r266_tkask') !== '0'; } catch (e) { return true; } }   // R266: time pop-up on Start / Pause / Finish (default on)
+  function startAsk() {
+    if (!askOn() || form.__ttAt) { start(); return; }
+    var f = readForm(); if (!nameOf(f.type, f.deal)) { say('Enter the deal name and ticket type first'); return; }
+    ask('Start at', Date.now(), function (x) { if (x > Date.now()) { say('That time is in the future'); return; } form.__ttAt = x; start(); });
+  }
+  function tkRocket(t) {   // R266: every finished ticket of the day is one rocket tier higher
+    try {
+      var fin = t.fin || Date.now(), day = dKey(fin), n = 0, A = all(); Object.keys(A).forEach(function (id) { var x = A[id]; if (x.st === 'closed' && x.fin && dKey(x.fin) === day) n++; }); if (n < 1) n = 1;
+      var hd = new Date(fin); window.__r266Tier = { tier: n, hk: P(hd.getHours()) + ':00' };
+      var b = form.querySelector('[data-tta="finish"]') || form.querySelector('.clk-b button') || null;
+      if (window.__r126Launch) window.__r126Launch('tickets', b);
+      window.__r266Tier = null;
+    } catch (e) { window.__r266Tier = null; }
+  }
   function start() {
     var f = readForm(), nm = nameOf(f.type, f.deal); if (!nm) { say('Enter the deal name and ticket type first'); return; }
     var at = form.__ttAt; form.__ttAt = 0; var t = mk(f, at); put(t); setAtt(t.id); filled = t.id; commit([t], false); strip(); reveal(); say('Ticket started · ' + t.name);
@@ -139,7 +154,7 @@
   function finish(ms) {
     var t = getT(att); if (!t) return; var now = Date.now();
     if (t.st === 'open') { var s = t.s[t.s.length - 1]; s.e = Math.min(now, Math.max(s.s, ms || now)); }
-    pullInto(t); t.st = 'closed'; t.fin = (t.s[t.s.length - 1] || {}).e || now; if (ms && t.fin && ms > t.fin) t.fin = Math.min(now, ms); put(t); commit([t], true); setAtt(null); clearForm(); strip(); say('Ticket finished · ' + t.name + ' · ' + dur(total(t, now)));
+    pullInto(t); t.st = 'closed'; t.fin = (t.s[t.s.length - 1] || {}).e || now; if (ms && t.fin && ms > t.fin) t.fin = Math.min(now, ms); put(t); commit([t], true); setAtt(null); clearForm(); strip(); say('Ticket finished · ' + t.name + ' · ' + dur(total(t, now))); tkRocket(t);
   }
   function reopen(t) { if (!t || t.st !== 'closed') return; t.st = 'paused'; delete t.fin; put(t); commit([t], false); fillFrom(t); strip(); reveal(); say('Ticket reopened – it is paused now, press Continue'); }
 
@@ -284,7 +299,7 @@
     var pk = e.target.closest && e.target.closest('.tt-pk'); if (pk) { e.preventDefault(); if (pk.classList.contains('tt-pz')) openPz(pk); else openPop(pk); return; }
     var b = e.target.closest && e.target.closest('[data-tta]'); if (b) {
       e.preventDefault(); var a = b.getAttribute('data-tta');
-      if (a === 'start') start(); else if (a === 'pause') pause(); else if (a === 'finish') finish(); else if (a === 'later') later();
+      if (a === 'start') startAsk(); else if (a === 'pause') { if (askOn() && getT(att)) editChip('pause'); else pause(); } else if (a === 'finish') { if (askOn() && getT(att)) editChip('finish'); else finish(); } else if (a === 'later') later();
       else if (a === 'cont') { var t0 = getT(att) || findBy(nameOf((g('type') || {}).value, (g('deal') || {}).value), 'paused'); cont(t0); }
       else if (a === 'reopen') reopen(findBy(nameOf((g('type') || {}).value, (g('deal') || {}).value), 'closed'));
       return;

@@ -242,6 +242,7 @@
     var kind = 'entry', hk = null, inf = null, fin = false;
     try { var la = typeof lastAddedEntry !== 'undefined' ? lastAddedEntry : null; if (la && la.hk && getGoal() > 0 && count(la.hk) >= getGoal()) { kind = 'goal'; hk = la.hk; inf = tierOf(count(hk), getGoal(), ghCount()); fin = finaleOk(inf); }
       else if (la && la.hk && la.sk === 'tickets' && tkHit(la.hk)) { var tn = ((state.hours[la.hk] || {}).tickets || []).length; kind = 'goal'; hk = la.hk; inf = tierOf(Math.max(1, tn), 1, ghCount()); fin = finaleOk(inf); } } catch (e) {}
+    try { var q6 = W.__r266Tier; if (q6) { W.__r266Tier = null; kind = 'goal'; hk = q6.hk; inf = { over: 0, gh: q6.tier, T: Math.max(1, Math.min(8, q6.tier)), hit: true, shock: true }; fin = finaleOk(inf); } } catch (e) {}   // R266: a finished ticket = one tier per ticket of the day
     var begin = function (bar) {
       var g2 = moonGeo(); if (!g2.ok) { o.onLand && o.onLand(null); return; }
       var from = bar ? { x: bar.x + bar.w / 2, y: bar.y + bar.h / 2 } : o.from, full = kind === 'goal' && (inf.hit || inf.shock), lp = 1;

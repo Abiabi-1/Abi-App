@@ -4,7 +4,7 @@ const H = require('./_h.cjs');
 let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || !i ? '' : ' :: ' + i)); if (!ok) fails++; };
 (async () => {
   const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1280, height: 760 }, supabase: H.fakeSupabase() }); const p = await ctx.newPage();
-  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(6000); try { await p.click('text=Use this device only for now', { timeout: 1500 }); } catch (e) {}
+  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(6000); try { await p.click('text=Use this device only for now', { timeout: 1500 }); } catch (e) {} await p.waitForTimeout(1300);
   const frames = [['hub', p], ...p.frames().filter(f => f !== p.mainFrame()).map(f => ['frame ' + (f.name()||f.url().slice(0,30)), f])];
   for (const [nm, f] of frames) {
     const r = await f.evaluate(() => {

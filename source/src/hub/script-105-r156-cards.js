@@ -5,7 +5,7 @@
   var M = {
     'Look': [0, '◐'], r117Look: [0, '✦'], r128Card: [0, '☾'],
     'Sync & backup': [1, '⇄'], r115Card: [1, '⛨'], r141Card: [1, '▤'], r106Card: [1, '▥'], r88Del: [1, '⌫'], r88Undo: [1, '↶'], r154Card: [1, '◎'],
-    'Day End': [2, '☰'], r137Card: [2, '☑'], r138Card: [2, '↻'], r103Day: [2, '⇆'], r126Card: [2, '▲'],
+    'Day End': [2, '☰'], r137Card: [2, '☑'], r138Card: [2, '↻'], r103Day: [2, '⇆'], r126Card: [2, '▲'], r266Card: [2, '⏱'],
     'Reminders': [3, '◔'], r105Card: [3, '◔'], r101Off: [3, '○'],
     'Privacy': [4, '⛨'], r88Help: [4, '?']
   };
