@@ -89,6 +89,7 @@
     if (tg.closest('input,textarea,select,.r128-pg,.cm-board,.tc-tbl,.r128-pager-bar,#r128Pager,#fDay,.tc-ov,.tp-ov,.r100-ov,#dock49,#noticeBar,.qa-panel')) return;
     // not inside anything that scrolls sideways: the next / previous section
     for (var n = tg; n && n !== D.body; n = n.parentElement) { var c = getComputedStyle(n); if ((c.overflowX === 'auto' || c.overflowX === 'scroll') && n.scrollWidth > n.clientWidth + 4) return; }
+    if (sec() === 'day') return;   // R278: Day End never swipes to another section (only the side menu does)
     var i = ORDER.indexOf(sec()); if (i < 0) return; var j = dx < 0 ? i + 1 : i - 1; if (j < 0 || j >= ORDER.length) return; (origShow || window.hubShow)(ORDER[j]); hap(8);
   }, { passive: true });
   // Deals: a swipe past the first / last stage page goes to the next / previous pipeline
@@ -1388,7 +1389,7 @@
   function grab(el, b, onTap) {   // finger on a body: drag (elastic), flick any direction on release, hold still = slingshot, tap = onTap
     var st = null, lastTap = 0;   // R277: two quick taps on the asteroid = slingshot
     function clr() { if (st && st.ht) { clearTimeout(st.ht); st.ht = 0; } }
-    function arm() { if (!st) return; noSel(); st.ht = 0; if (st.drag || st.armed) return; st.armed = true; var lp = st.s[st.s.length - 1]; st.x0 = lp.x; st.y0 = lp.y; b.ax = b.x; b.ay = b.y; b.charge = 0; b.cz = 0; aim = { b: b }; hap([18, 50, 18]); if (!navigator.vibrate) setTimeout(function () { hap(8); }, 90); sfx('clink', 0.6); FX.pulses.push({ x: b.x, y: b.y, t0: performance.now() }); addRing(b.x, b.y, 34, 0.7, 2, 450); }   // R276: finger drift up to 26 px still counts as a hold; felt + seen + heard when the slingshot is ready
+    function arm() { if (!st) return; noSel(); st.ht = 0; if (st.armed) return; var lp = st.s[st.s.length - 1]; if (Math.hypot(lp.x - st.x0, lp.y - st.y0) > 30) return; st.drag = false; st.armed = true; st.x0 = lp.x; st.y0 = lp.y; b.ax = b.x; b.ay = b.y; b.charge = 0; b.cz = 0; aim = { b: b }; hap([18, 50, 18]); if (!navigator.vibrate) setTimeout(function () { hap(8); }, 90); sfx('clink', 0.6); FX.pulses.push({ x: b.x, y: b.y, t0: performance.now() }); addRing(b.x, b.y, 34, 0.7, 2, 450); }   // R276: finger drift up to 26 px still counts as a hold; felt + seen + heard when the slingshot is ready
     el.addEventListener('selectstart', function (e) { e.preventDefault(); }); el.addEventListener('contextmenu', function (e) { e.preventDefault(); }); el.addEventListener('dragstart', function (e) { e.preventDefault(); });
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation(); noSel(); if (st || (b.kind === 'ast' && gone)) return;
@@ -1397,13 +1398,13 @@
       try { el.setPointerCapture(e.pointerId); } catch (x) {}
       if (st.tap) return;
       b.mode = 'held'; b.tx = b.x; b.ty = b.y; b.vx = b.vy = 0; b.fire = 0;
-      if (dbl) arm(); else if (caught) { hap(6); st.drag = true; }
+      if (dbl) arm(); else { if (caught) { hap(6); st.drag = true; } if (b.kind === 'ast') { st.ht = setTimeout(arm, 320); if (e.pointerType === 'touch' && e.pressure >= 0.85) arm(); } }   // R278: press and hold (or press hard) = slingshot, double tap too
     });
     el.addEventListener('pointermove', function (e) {
       if (!st || e.pointerId !== st.id || st.tap) return; st.s.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (st.s.length > 10) st.s.shift();
       var dx = e.clientX - st.x0, dy = e.clientY - st.y0, dist = Math.hypot(dx, dy);
       if (st.armed) { var L = Math.min(150, dist), ux = dx / (dist || 1), uy = dy / (dist || 1); b.tx = b.ax + ux * L; b.ty = b.ay + uy * L; b.charge = L < 14 ? 0 : Math.min(1, L / 150); var z = b.charge > 0.75 ? 2 : b.charge > 0.35 ? 1 : 0; if (z > b.cz) hap(5); b.cz = z; return; }
-      if (!st.drag && dist > (st.ht ? 26 : 10)) { st.drag = true; clr(); }
+      if (st.ht && dist > 30) clr(); if (!st.drag && dist > (st.ht ? 26 : 10)) { st.drag = true; clr(); }
       if (st.drag) { b.tx = e.clientX + st.ox; b.ty = e.clientY + st.oy; }
     });
     function up(e, cancel) {

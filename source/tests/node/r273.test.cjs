@@ -121,14 +121,18 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   ck('hold with 18 px finger drift arms the slingshot', await p.evaluate(() => hubR269a.aimOn()));
   ck('arming vibrates (pattern)', await p.evaluate(() => window.__vib.some(v => Array.isArray(v) && v.length >= 3)), await p.evaluate(() => window.__vib));
   await p.mouse.up(); await wait(5000);
-  // R277: plain hold does NOT arm; tap on a flying asteroid opens the card
+  // R278: hold arms; tap on a flying asteroid opens the card
   await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(900);
-  ck('plain hold no longer arms the slingshot', !(await p.evaluate(() => hubR269a.aimOn()))); await p.mouse.up(); await wait(400);
+  ck('press and hold (no double tap) arms the slingshot', await p.evaluate(() => hubR269a.aimOn())); await p.mouse.up(); await wait(400);
   await p.evaluate(() => hubR269a.close()); await wait(4500); await front();
   await p.evaluate(() => { const b = hubR269a.b(); b.mode = 'fly'; b.x = 195; b.y = 330; b.vx = 0; b.vy = 0; b.t = 0; b.idle = -5; });
   await wait(100); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.up(); await wait(400);
   ck('tap on the asteroid after it was moved opens the card', await p.evaluate(() => hubR269a.isOpen()));
   await p.evaluate(() => hubR269a.close()); await wait(1500);
+  // R278: swipes never leave Day End
+  const sw = (x0, x1, y) => p.evaluate(([x0, x1, y]) => { const mk = x => new Touch({ identifier: 1, target: document.body, clientX: x, clientY: y }); const ev = (t, x) => new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchend' ? [] : [mk(x)], changedTouches: [mk(x)], targetTouches: t === 'touchend' ? [] : [mk(x)] }); document.body.dispatchEvent(ev('touchstart', x0)); document.body.dispatchEvent(ev('touchend', x1)); }, [x0, x1, y]);
+  await sw(300, 80, 120); await wait(300); await sw(300, 80, 600); await wait(300); await sw(80, 300, 120); await wait(600);
+  ck('Day End stays Day End after swipes', (await p.evaluate(() => window.current)) === 'day', await p.evaluate(() => window.current));
   // normal drag then still flicks any way (no slingshot when moving early)
   await front(); ap = await POS('ast'); await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 100, y: ap.y - 60 }, 6, 12); await wait(100); a = await AB();
   ck('normal drag + flick works any direction (up-right)', a.mode === 'fly' && a.vx > 100 && a.vy < -50, a);

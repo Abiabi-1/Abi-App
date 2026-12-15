@@ -1189,3 +1189,6 @@ See FEATURES_V276_PHONE_HOLD_SLINGSHOT.md. Phone only. Not tested on a real iPho
 
 ## R277 - phone: double tap = slingshot, tap on moved asteroid, picks noted
 See FEATURES_V277_PHONE_DOUBLE_TAP_AND_NOTES.md. Phone only. Not tested on a real iPhone.
+
+## R278 - phone: hold arms the slingshot, no swipe out of Day End
+See FEATURES_V278_PHONE_HOLD_AND_NO_DAY_SWIPE.md. Phone only. Not tested on a real iPhone.
