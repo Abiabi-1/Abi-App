@@ -33,3 +33,11 @@ html.r191 .r270-ml.pop { animation: r270pop .9s ease-out; }
 html.r191 #r269Ast { width: 28px; height: 26px; }
 html.r191 #r269Ast canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 3px rgba(var(--t1-rgb, 225, 42, 57), .28)); }
 html.r191 #r269Ast b { font-size: 8.5px; }
+
+/* Round 272: bigger touch zone for flicking, wave flash */
+html.r191 #r270Lay .r270-ml { touch-action: none; pointer-events: auto; }
+html.r191 #r270Lay .r270-ml::after { content: ""; position: absolute; inset: -16px; }
+html.r191 #r269Ast { touch-action: none; }
+html.r191 .r270-ml.fl { animation: r272fl .7s ease-out; }
+@keyframes r272fl { 0% { filter: brightness(1); } 25% { filter: brightness(3.2) saturate(1.2); box-shadow: 0 0 14px 4px rgba(var(--t2-rgb, 254, 89, 104), .95); } 100% { filter: none; } }
+html.r191 #r191Moon::after { touch-action: none; }
