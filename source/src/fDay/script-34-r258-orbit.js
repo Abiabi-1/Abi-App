@@ -45,12 +45,45 @@
   function chime(T, big) {   // quick rising run, one more note per tier (shockwave entries); 2 soft notes otherwise
     try { if (!sndOn()) return; var a = ac(); if (!a) return; var v = big ? 0.04 : 0.022, n = big ? Math.min(8, 1 + T) : 2; for (var i = 0; i < n; i++) note(a, PENT[i], PENT[i], i * 0.075, Math.max(0.35, 0.85 - i * 0.04), v * (1 - i * 0.06), 'sine'); } catch (e) {}
   }
+  // ---------- R262 rocket sounds: noise roar, retro hiss, touch-down thud, shockwave boom, ring twinkle (all WebAudio, no files) ----------
+  var SND = [], NB = null;
+  function nbuf(a) { if (!NB || NB.sampleRate !== a.sampleRate) { var n = Math.floor(a.sampleRate * 2); NB = a.createBuffer(1, n, a.sampleRate); var d = NB.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return NB; }
+  function out(a) { if (!a.__r262o) { var g = a.createGain(); g.gain.value = 0.9; try { var c = a.createDynamicsCompressor(); g.connect(c); c.connect(a.destination); } catch (e) { g.connect(a.destination); } a.__r262o = g; } return a.__r262o; }
+  function nz(a, t0, dur, f0, f1, q, vol, type, att) {   // filtered noise with a swept filter and a swell-and-fade level
+    var sr = a.createBufferSource(), f = a.createBiquadFilter(), gn = a.createGain(), t = a.currentTime + t0; sr.buffer = nbuf(a); sr.loop = true; f.type = type || 'lowpass'; f.Q.value = q || 0.7;
+    f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    att = att || 0.05; gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + Math.min(att, dur * 0.5)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    sr.connect(f); f.connect(gn); gn.connect(out(a)); sr.start(t); sr.stop(t + dur + 0.05);
+  }
+  function tn(a, f0, f1, t0, dur, vol, type, att) {
+    var o = a.createOscillator(), gn = a.createGain(), t = a.currentTime + t0; o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    att = att || 0.04; gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + Math.min(att, dur * 0.5)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gn); gn.connect(out(a)); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sLaunch(a, T, tOrb, tLand, dLand) {   // ignition roar, thrust, crackle; engine rumble through the orbit; retro burn while landing
+    nz(a, 0, 1.4, 160, 1500, 0.8, 0.11 + 0.008 * T, 'lowpass', 0.3); nz(a, 0.05, 0.9, 2600, 2600, 1.2, 0.025, 'bandpass', 0.1); tn(a, 46, 98, 0, 1.5, 0.09, 'triangle', 0.25);
+    if (T >= 3) nz(a, 0.1, 1.2, 600, 2000, 0.9, 0.04, 'bandpass', 0.35);
+    if (tLand > 1.2) nz(a, 0.9, Math.max(0.6, tLand - 0.9), 520, 400, 0.7, 0.04, 'lowpass', 0.5);
+    nz(a, tLand, dLand + 0.2, 1700, 280, 0.9, 0.075, 'lowpass', 0.18); tn(a, 95, 55, tLand, dLand + 0.1, 0.045, 'triangle', 0.2);
+  }
+  function sThud(a, T) { tn(a, 112, 38, 0, 0.38, 0.3, 'sine', 0.006); nz(a, 0, 0.28, 950, 140, 0.8, 0.12, 'lowpass', 0.004); nz(a, 0.06, 0.8, 1300, 300, 0.8, 0.028, 'lowpass', 0.08); }
+  function sBoom(a, T) {
+    tn(a, 78, 26, 0, 1.2, 0.2, 'sine', 0.01); nz(a, 0, 1.4, 720, 85, 0.9, 0.14 + 0.01 * T, 'lowpass', 0.01); nz(a, 0.12, 1.0, 3200, 700, 1, 0.022, 'bandpass', 0.03);
+    if (T >= 5) { tn(a, 62, 24, 0.3, 1.1, 0.12, 'sine', 0.02); nz(a, 0.3, 1.2, 520, 80, 0.9, 0.08, 'lowpass', 0.02); }
+  }
+  function sTwinkle(a, n) { var k = 5 + Math.min(4, n); for (var i = 0; i < k; i++) { var f = 2300 + Math.random() * 3000, t = i * 0.06 + Math.random() * 0.05; tn(a, f, f * 1.01, t, 0.28, 0.016, 'sine', 0.004); if (i % 2 === 0) tn(a, f * 1.5, f * 1.5, t + 0.02, 0.18, 0.007, 'sine', 0.004); } }
+  function play(kind, T, x, y, z, w) { SND.push({ k: kind, T: T }); if (SND.length > 80) SND.shift(); try { if (!sndOn()) return; var a = ac(); if (!a) return; if (kind === 'launch') sLaunch(a, T, x, y, z); else if (kind === 'thud') sThud(a, T); else if (kind === 'boom') sBoom(a, T); else sTwinkle(a, T); } catch (e) {} }
+  function launchSnd(a) { play('launch', a.T, a.ps[2] / 1000, a.ps[3] / 1000, a.d.land / 1000); }
+  function landSnd(T, shock) { play('thud', T); if (shock) play('boom', T); }
+  function ringFx(a, g, n) {   // a new ring has formed: twinkle + glints along it
+    play('twinkle', n); var i = n - 1, A = g.R * (1.25 + 0.034 * i), B = A * 0.344, cp = Math.cos(PHI), sp = Math.sin(PHI);
+    for (var j = 0; j < 16; j++) { var t = rnd(0, TAU), ex = A * Math.cos(t), ey = B * Math.sin(t); parts.push({ x: g.x + ex * cp - ey * sp, y: g.y + ex * sp + ey * cp, vx: rnd(-4, 4), vy: rnd(-4, 4), age: 0, life: rnd(550, 1000), s: rnd(1.4, 2.8), col: Math.random() < 0.5 ? a.P.t2 : [255, 255, 255], front: true, tw: 1 }); }
+  }
   function ymd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function bellOn(T) {   // first time each tier is reached today
     try {
       var st = {}; try { st = JSON.parse(localStorage.getItem('hub_r260_bell') || '{}') || {}; } catch (e) {} var td = ymd(); if (st.d === td && st.T >= T) return false;
       localStorage.setItem('hub_r260_bell', JSON.stringify({ d: td, T: T })); if (!sndOn()) return true; var a = ac(); if (!a) return true;
-      [[1, 0.032, 2.4], [2.76, 0.016, 1.7], [5.4, 0.009, 1.2], [8.93, 0.005, 0.8]].forEach(function (q) { note(a, 1175 * q[0], 1175 * q[0], 0.3, q[2], q[1], 'sine'); }); return true;
+      return true;   // R262: the bell sound is gone (the ring twinkle replaces it); the once-a-tier marker stays
     } catch (e) { return false; }
   }
   function finaleOk(inf) {   // T5+ and the first goal entry in the last hour of the shift (or after it), once a day
@@ -89,21 +122,29 @@
 
   // ---------- the rocket (same paths as the loading screen) ----------
   var PF = ['M9 52Q-4 62-8 84L9 72Z', 'M37 52Q50 62 54 84L37 72Z'].map(function (d) { return new Path2D(d); }), PN = new Path2D('M14 72h18l-3 9H17z'), PB = new Path2D('M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z'), PT = new Path2D('M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z');
+  var GB = new Path2D('M8 72V40Q8 14 23 1Q38 14 38 40V72Z'), GF = ['M9 46Q0 58-8 84L2 76L9 74Z', 'M37 46Q46 58 54 84L44 76L37 74Z'].map(function (d) { return new Path2D(d); }), GC = ['M-1 75L-1 69Q-1 65 2 62Q5 65 5 69L5 74Z', 'M47 75L47 69Q47 65 44 62Q41 65 41 69L41 74Z'].map(function (d) { return new Path2D(d); });
   var SPR = {};
   function sprite(P) {   // the static rocket (body, fins, window) is painted once per palette, then only stamped
     var key = [P.t0, P.t1, P.t2, P.g2].join('|'); if (SPR[key]) return SPR[key];
     var S = 3, c = D.createElement('canvas'); c.width = 66 * S; c.height = 84 * S; var x = c.getContext('2d'); x.scale(S, S); x.translate(10, 0);
-    var c1 = P.t1, c2 = P.t2, c0 = P.t0, e2 = P.g2 || null;
+    var c1 = P.t1, c2 = P.t2, c0 = P.t0, e2 = P.g2 || null;   // R262 cathedral hull: lancet body and nose, buttress fins, rose window
     var fin = x.createLinearGradient(-8, 0, 54, 0); fin.addColorStop(0, rgbA(c0, 1)); fin.addColorStop(0.3, rgbA(c2, 1)); fin.addColorStop(0.7, rgbA(c2, 1)); fin.addColorStop(1, rgbA(e2 ? mix(e2, [0, 0, 0], 0.45) : c0, 1));
-    x.fillStyle = fin; PF.forEach(function (q) { x.fill(q); });
+    x.fillStyle = fin; GF.forEach(function (q) { x.fill(q); });
+    x.fillStyle = 'rgba(8,8,11,.9)'; GC.forEach(function (q) { x.fill(q); });
+    x.strokeStyle = rgbA(c2, 0.8); x.lineWidth = 0.7; GF.forEach(function (q) { x.stroke(q); });
     x.fillStyle = '#3b3f48'; x.fill(PN);
     var ed = mix(c0, [110, 110, 120], 0.5), ed2 = e2 ? mix(e2, [110, 110, 120], 0.5) : ed, bg = x.createLinearGradient(8, 0, 38, 0);
     bg.addColorStop(0, rgbA(ed, 1)); bg.addColorStop(0.38, rgbA(mix(c2, [255, 255, 255], 0.88), 1)); bg.addColorStop(0.7, rgbA(mix(e2 || c2, [215, 215, 225], 0.6), 1)); bg.addColorStop(1, rgbA(ed2, 1));
-    x.fillStyle = bg; x.fill(PB);
-    var ng = x.createLinearGradient(12, 0, 34, 0); ng.addColorStop(0, rgbA(c0, 1)); ng.addColorStop(0.4, rgbA(c2, 1)); ng.addColorStop(1, rgbA(e2 ? mix(e2, [0, 0, 0], 0.4) : c0, 1)); x.fillStyle = ng; x.fill(PT);
-    x.fillStyle = rgbA(c1, 1); x.fillRect(8, 60, 30, 4);
-    x.fillStyle = '#08080b'; x.beginPath(); x.arc(23, 42, 8, 0, TAU); x.fill();
-    var wg = x.createRadialGradient(20, 39, 0, 23, 42, 7); wg.addColorStop(0, '#fff'); wg.addColorStop(0.45, rgbA(c2, 1)); wg.addColorStop(1, rgbA(c0, 1)); x.fillStyle = wg; x.beginPath(); x.arc(23, 42, 6, 0, TAU); x.fill();
+    x.fillStyle = bg; x.fill(GB);
+    x.save(); x.clip(GB); var ng = x.createLinearGradient(12, 0, 34, 0); ng.addColorStop(0, rgbA(c0, 1)); ng.addColorStop(0.4, rgbA(c2, 1)); ng.addColorStop(1, rgbA(e2 ? mix(e2, [0, 0, 0], 0.4) : c0, 1)); x.fillStyle = ng; x.fillRect(0, 0, 46, 27); x.restore();
+    x.fillStyle = rgbA(c1, 1); x.fillRect(8, 56, 30, 3);
+    x.strokeStyle = 'rgba(8,8,11,.55)'; x.lineWidth = 0.7; for (var ar = 0; ar < 4; ar++) { var ax = 9.5 + ar * 7; x.beginPath(); x.moveTo(ax, 72); x.lineTo(ax, 68.5); x.quadraticCurveTo(ax, 63.5, ax + 3.5, 62); x.quadraticCurveTo(ax + 7, 63.5, ax + 7, 68.5); x.lineTo(ax + 7, 72); x.stroke(); }
+    x.strokeStyle = 'rgba(8,8,11,.28)'; x.beginPath(); x.moveTo(23, 8); x.lineTo(23, 31); x.moveTo(23, 53); x.lineTo(23, 56); x.stroke();
+    x.strokeStyle = rgbA(c2, 0.9); x.lineWidth = 0.9; x.stroke(GB);
+    x.fillStyle = '#08080b'; x.beginPath(); x.arc(23, 42, 9, 0, TAU); x.fill(); x.strokeStyle = rgbA(c2, 1); x.lineWidth = 0.9; x.beginPath(); x.arc(23, 42, 8.2, 0, TAU); x.stroke();
+    var wg = x.createRadialGradient(23, 42, 0, 23, 42, 7); wg.addColorStop(0, '#fff'); wg.addColorStop(0.45, rgbA(c2, 1)); wg.addColorStop(1, rgbA(c0, 1)); x.fillStyle = wg; x.beginPath(); x.arc(23, 42, 6.6, 0, TAU); x.fill();
+    x.strokeStyle = 'rgba(8,8,11,.85)'; x.lineWidth = 0.8; x.beginPath(); for (var sp = 0; sp < 6; sp++) { var sa = sp * Math.PI / 3 + 0.26; x.moveTo(23, 42); x.lineTo(23 + Math.cos(sa) * 6.6, 42 + Math.sin(sa) * 6.6); } x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(23, 42, 1.5, 0, TAU); x.fill();
     return (SPR[key] = c);
   }
   function drawRocket(x, y, ang, H, flame, alpha, P, sx, sy, T) {
@@ -111,10 +152,17 @@
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(k * (sx || 1), k * (sy || 1)); cx.translate(-23, -42); cx.globalAlpha = alpha;
     if (flame > 0.03) {
       var L = fl / k, fg = cx.createLinearGradient(0, 72, 0, 72 + L); fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(0.3, rgbA(P.t2, 0.95)); fg.addColorStop(0.7, rgbA(P.t1, 0.55)); fg.addColorStop(1, rgbA(P.t1, 0));
-      cx.globalCompositeOperation = 'lighter'; cx.fillStyle = fg; cx.beginPath(); cx.moveTo(14, 72); cx.quadraticCurveTo(23, 72 + L * 1.15, 32, 72); cx.closePath(); cx.fill();
+      cx.globalCompositeOperation = 'lighter'; cx.fillStyle = fg; cx.beginPath(); cx.moveTo(14, 72); cx.quadraticCurveTo(23 + (Math.random() - 0.5) * 3, 72 + L * 1.15, 32, 72); cx.closePath(); cx.fill();
+      [-1, 1].forEach(function (sg) { var Ls = L * (0.42 + Math.random() * 0.28), jt = (Math.random() - 0.5) * 3; cx.beginPath(); cx.moveTo(23 + sg * 2, 72); cx.quadraticCurveTo(23 + sg * 11, 72 + Ls * 0.7, 23 + sg * 7 + jt, 72 + Ls); cx.quadraticCurveTo(23 + sg * 4, 72 + Ls * 0.45, 23 + sg * 9, 72); cx.closePath(); cx.fill(); });   // R262 ember flame: centre tongue + two flickering licks
       var hg = cx.createRadialGradient(23, 74, 0, 23, 74, 34); hg.addColorStop(0, rgbA(P.t2, 0.35 * flame)); hg.addColorStop(1, rgbA(P.t1, 0)); cx.fillStyle = hg; cx.fillRect(-12, 40, 70, 70); cx.globalCompositeOperation = 'source-over';
     }
+    if (T >= 4) {   // longer outer buttress shards behind the hull
+      cx.fillStyle = rgbA(P.t1, 0.9); [['M9 56Q-6 68-14 90L0 78Z'], ['M37 56Q52 68 60 90L46 78Z']].forEach(function (q) { cx.fill(new Path2D(q[0])); });
+    }
     cx.drawImage(sprite(P), -10, 0, 66, 84);
+    if (T >= 2) {   // pinnacle spikes on the hull
+      cx.fillStyle = '#4a4e58'; cx.strokeStyle = rgbA(P.t2, 0.85); cx.lineWidth = 0.6; [['M8 56L4 36L9 46Z'], ['M38 56L42 36L37 46Z']].forEach(function (q) { var pp = new Path2D(q[0]); cx.fill(pp); cx.stroke(pp); });
+    }
     if (T >= 3) {   // two booster pods
       [-1, 1].forEach(function (sg) {
         var bx = 23 + sg * 23; cx.fillStyle = '#5a5e68'; cx.fillRect(bx - sg * 8 - 4, 50, 8, 2.5);
@@ -126,6 +174,11 @@
     if (T >= 4) {   // halo ring around the rocket
       var hp = 0.65 + 0.35 * Math.sin(performance.now() / 260), hg = cx.createRadialGradient(23, 42, 26, 23, 42, 66); hg.addColorStop(0, rgbA(P.t2, (0.2 * hp).toFixed(3))); hg.addColorStop(1, rgbA(P.t1, 0));
       cx.globalCompositeOperation = 'lighter'; cx.fillStyle = hg; cx.beginPath(); cx.arc(23, 42, 66, 0, TAU); cx.fill(); cx.strokeStyle = rgbA(P.t2, (0.45 * hp).toFixed(3)); cx.lineWidth = 1.6; cx.beginPath(); cx.arc(23, 42, 52, 0, TAU); cx.stroke(); cx.globalCompositeOperation = 'source-over';
+    }
+    if (T >= 6) {   // crown: a ring of slowly turning spikes
+      var ct = performance.now() / 1800; cx.globalCompositeOperation = 'lighter'; cx.fillStyle = rgbA(P.t2, 0.5);
+      for (var ci = 0; ci < 12; ci++) { var an = ct + ci * TAU / 12, r1 = ci % 2 ? 62 : 70; cx.beginPath(); cx.moveTo(23 + Math.cos(an - 0.09) * 50, 42 + Math.sin(an - 0.09) * 50); cx.lineTo(23 + Math.cos(an) * r1, 42 + Math.sin(an) * r1); cx.lineTo(23 + Math.cos(an + 0.09) * 50, 42 + Math.sin(an + 0.09) * 50); cx.closePath(); cx.fill(); }
+      cx.globalCompositeOperation = 'source-over';
     }
     cx.restore();
   }
@@ -204,7 +257,7 @@
       ensure(); mkStars(g2); acts.push(a);
       var ne = 0; if (kind === 'goal' && bar && full && a.T >= 3) ne = spawnEsc(a, bar);
       try { if (o.snd) o.snd(); } catch (e) {}
-      if (kind === 'goal') { a.trEnd = a.t0 + a.ps[5] + 2300; trails.push(a); rise(a.T); LOG.push({ hk: hk, over: inf.over, gh: inf.gh, T: inf.T, hit: inf.hit, shock: inf.shock, laps: a.laps, sh: a.sh, esc: ne, fin: fin }); if (LOG.length > 60) LOG.shift(); }
+      if (kind === 'goal') { a.trEnd = a.t0 + a.ps[5] + 2300; trails.push(a); launchSnd(a); LOG.push({ hk: hk, over: inf.over, gh: inf.gh, T: inf.T, hit: inf.hit, shock: inf.shock, laps: a.laps, sh: a.sh, esc: ne, fin: fin }); if (LOG.length > 60) LOG.shift(); }
       skyTurn(true, a.total, kind === 'goal' ? 4 + (inf.hit ? 0.6 * (inf.T - 1) : 0) : 2.2); if (kind === 'goal') shoot(fin ? 8 : Math.min(8, inf.hit ? 1 + inf.T : 2));
       setTimeout(function () { if (!a.landed) land(a, null); if (acts.indexOf(a) >= 0) finish(a); }, a.total + 2500);
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -452,13 +505,14 @@
     // sparks: spawn at the tail
     acts.forEach(function (a) {
       var p = a.p; if (!p || p.flame < 0.1 || p.al < 0.2) return; var H = a.H * p.sc, tx = p.x - Math.sin(p.ang) * H * 0.5, ty = p.y + Math.cos(p.ang) * H * 0.5;
-      a.parts += dt * 0.06 * p.flame; while (a.parts >= 1) { a.parts -= 1; parts.push({ x: tx + rnd(-2, 2), y: ty + rnd(-2, 2), vx: -Math.sin(p.ang) * rnd(10, 30) + rnd(-8, 8), vy: Math.cos(p.ang) * rnd(10, 30) + rnd(-8, 8), age: 0, life: rnd(380, 700), s: rnd(1, 2.3) * (H / 50), col: Math.random() < 0.7 ? a.P.t2 : [255, 255, 255], front: p.front }); }
+      a.parts += dt * 0.09 * p.flame; while (a.parts >= 1) { a.parts -= 1; parts.push({ x: tx + rnd(-2, 2), y: ty + rnd(-2, 2), vx: -Math.sin(p.ang) * rnd(10, 30) + rnd(-8, 8), vy: Math.cos(p.ang) * rnd(10, 30) + rnd(-8, 8), age: 0, life: rnd(380, 700), s: rnd(1, 2.3) * (H / 50), col: Math.random() < 0.7 ? a.P.t2 : [255, 255, 255], front: p.front, tw: Math.random() < 0.4 ? 1 : 0 }); }
     });
     for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.age += dt; if (q.age >= q.life) { parts.splice(i, 1); continue; } q.x += q.vx * dt / 1000; q.y += q.vy * dt / 1000; }
-    function drawParts(front) { cx.globalCompositeOperation = 'lighter'; parts.forEach(function (q) { if (q.front !== front) return; var k = 1 - q.age / q.life; cx.fillStyle = rgbA(q.col, (k * 0.8).toFixed(3)); cx.beginPath(); cx.arc(q.x, q.y, q.s * (0.4 + 0.6 * k), 0, TAU); cx.fill(); }); cx.globalCompositeOperation = 'source-over'; }
+    function drawParts(front) { cx.globalCompositeOperation = 'lighter'; parts.forEach(function (q) { if (q.front !== front) return; var k = 1 - q.age / q.life, tw = q.tw ? 0.4 + 0.6 * Math.abs(Math.sin(q.age / 55 + q.x)) : 1; cx.fillStyle = rgbA(q.col, (k * 0.8 * tw).toFixed(3)); cx.beginPath(); cx.arc(q.x, q.y, q.s * (0.4 + 0.6 * k), 0, TAU); cx.fill(); }); cx.globalCompositeOperation = 'source-over'; }
     function drawActs(front) {
       acts.forEach(function (a) {
-        var p = a.p; if (!p || p.front !== front) return;
+        var p = a.p; if (!p) return;
+        if (p.front !== front) { if (a.T >= 8 && !a.esc && p.flame > 0.3 && p.al > 0.2 && !p.touch) drawRocket(2 * g.x - p.x, 2 * g.y - p.y, p.ang + Math.PI, a.H * p.sc * 0.94, p.flame, p.al * 0.4, a.P, 1, 1, 2); return; }   // R262 tier 8: ghost twin on the far side of the moon
         if (p.pill > 0.01 && a.bar) { var bw = a.bar.w, bh = a.bar.h, k = p.pill; cx.save(); cx.globalAlpha = k; var gr = cx.createLinearGradient(0, a.bar.y, 0, a.bar.y + bh); gr.addColorStop(0, rgbA(a.P.t2, 0.85)); gr.addColorStop(1, rgbA(a.P.t1, 0.4)); cx.fillStyle = gr; cx.shadowColor = rgbA(a.P.t1, 0.8); cx.shadowBlur = 10; var w = bw * (0.45 + 0.55 * k), hh = bh * (0.3 + 0.7 * k), cxm = a.bar.x + bw / 2, cym = p.y; cx.beginPath(); (cx.roundRect ? cx.roundRect(cxm - w / 2, cym - hh / 2, w, hh, 6) : cx.rect(cxm - w / 2, cym - hh / 2, w, hh)); cx.fill(); cx.restore(); }
         var sx = 1, sy = 1; if (p.sq) { sy = p.sq; sx = 1 + (1 - p.sq) * 0.8; }
         drawRocket(p.x, p.y, p.ang, a.H * p.sc * (front ? 1 : 0.94), p.flame, p.al, a.P, sx, sy, a.T);
@@ -483,7 +537,7 @@
         rings.push({ x: g.x, y: g.y - g.R * 0.96, t0: now, P: a.P, R: g.R }); land(a, { x: p.x, y: p.y });
         a.touched = true;
         if (a.hk) { rel(a); pulseBar(a.hk); }
-        if (a.inf) { chime(a.T, a.inf.shock); if (a.inf.shock) addWaves(a, g, now); if (a.T >= 3) counterBurst(a, g); try { drawMoonRings(true); } catch (e) {} if (bellOn(a.T)) LOG.push({ bell: a.T }); }
+        if (a.inf) { landSnd(a.T, a.inf.shock); if (a.inf.shock) addWaves(a, g, now); if (a.T >= 3) counterBurst(a, g); try { var rb = rgN; drawMoonRings(true); if (rgN > rb) ringFx(a, g, rgN); } catch (e) {} if (bellOn(a.T)) LOG.push({ bell: a.T }); }
       }
       if (p && p.arr && !a.touched) { a.touched = true; rel(a); pulseBar(a.hk); }
       if (now - a.t0 >= a.total) finish(a);
@@ -499,5 +553,5 @@
     else { cx.clearRect(0, 0, VW, VH); cv.style.display = 'none'; }
   }
   W.addEventListener('resize', function () { if (cv && cv.style.display === 'block') ensure(); });
-  W.__r258 = { cost: COST, log: LOG, rings: function () { return rg && rg.style.display !== 'none' ? rgN : 0; }, redrawRings: function () { drawMoonRings(true); }, tierOf: tierOf, ghCount: ghCount, go: go, shoot: shoot, active: function () { return acts.length; }, goalKind: function (hk) { try { return getGoal() > 0 && count(hk) >= getGoal(); } catch (e) { return false; } } };
+  W.__r258 = { paint: function (c2d, x, y, ang, H, flame, alpha, T) { var sv = cx; cx = c2d; try { drawRocket(x, y, ang, H, flame, alpha, pal(), 1, 1, T); } finally { cx = sv; } }, snd: SND, sounds: { launch: sLaunch, thud: sThud, boom: sBoom, twinkle: sTwinkle }, cost: COST, log: LOG, rings: function () { return rg && rg.style.display !== 'none' ? rgN : 0; }, redrawRings: function () { drawMoonRings(true); }, tierOf: tierOf, ghCount: ghCount, go: go, shoot: shoot, active: function () { return acts.length; }, goalKind: function (hk) { try { return getGoal() > 0 && count(hk) >= getGoal(); } catch (e) { return false; } } };
 })();

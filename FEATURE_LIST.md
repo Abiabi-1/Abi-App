@@ -1140,3 +1140,6 @@ Rocket upgrades (flame, boosters, halo, bigger), escort rockets from the bars of
 
 ## R261 - Scroll to the moon on goal (FEATURES_V261_REVEAL_MOON.md)
 When an entry reaches the hourly goal and the moon is not in view, the page scrolls up to the moon first, then the show plays. Leak and lag check done. Test r261.
+
+## R262 - Gothic rocket + rocket sounds (FEATURES_V262_GOTHIC_ROCKET_SOUNDS.md)
+Cathedral hull, buttress fins, ember flame, tier pinnacles / shards / crown, T8 ghost twin. Bell and chime replaced by launch roar, retro hiss, touch-down thud, shockwave boom and a ring twinkle. Test r262.
