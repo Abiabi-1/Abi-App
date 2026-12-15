@@ -89,16 +89,19 @@
     var nr = document.getElementById('r170ld');
     if (nr) d.insertBefore(sk, nr); else d.appendChild(sk);
     // ---- rocket actors (one under the moon, one over it, each clipped to one half of the screen) ----
-    function SVGf(q) { return ('<svg viewBox="-10 0 66 84" width="100%" height="100%"><defs>' +
-      '<linearGradient id="r256b" x1="0" x2="1"><stop offset="0" style="stop-color:rgb(var(--r256ep))"/><stop offset=".38" style="stop-color:rgb(var(--r256blp))"/><stop offset=".7" style="stop-color:rgb(var(--r256bmq))"/><stop offset="1" style="stop-color:rgb(var(--r256eq))"/></linearGradient>' +
-      '<linearGradient id="r256n" x1="0" x2="1"><stop offset="0" style="stop-color:rgb(var(--r256dp))"/><stop offset=".4" style="stop-color:rgb(var(--r256lp))"/><stop offset="1" style="stop-color:rgb(var(--r256dq))"/></linearGradient>' +
-      '<radialGradient id="r256w" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:rgb(var(--r256l,255,120,132))"/><stop offset="1" style="stop-color:rgb(var(--r256d,150,14,30))"/></radialGradient></defs>' +
-      '<path d="M9 52Q-4 62-8 84L9 72Z" fill="url(#r256n)"/><path d="M37 52Q50 62 54 84L37 72Z" fill="url(#r256n)"/>' +
-      '<path d="M14 72h18l-3 9H17z" fill="#3b3f48"/>' +
-      '<path d="M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z" fill="url(#r256b)"/>' +
-      '<path d="M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z" fill="url(#r256n)"/>' +
-      '<rect x="8" y="60" width="30" height="4" style="fill:rgb(var(--r256ap))"/>' +
-      '<circle cx="23" cy="42" r="8" fill="#08080b"/><circle class="w" cx="23" cy="42" r="6" fill="url(#r256w)"/></svg>').replace(/r256([bnw])\b/g, 'r256$1' + q); }
+    function SVGf(q) { return ('<svg viewBox="-10 0 66 84" width="100%" height="100%"><defs>' +   // R263: on-theme hull (dark tinted stone, borderless, blind gothic tracery, no windows or circles)
+      '<linearGradient id="r256b" gradientUnits="userSpaceOnUse" x1="-10" x2="56"><stop offset="0" style="stop-color:rgb(var(--r256ap))"/><stop offset="1" style="stop-color:rgb(var(--r256aq))"/></linearGradient>' +
+      '<linearGradient id="r256n" gradientUnits="userSpaceOnUse" x1="-10" x2="56"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity=".55"/><stop offset=".5" stop-color="#000" stop-opacity=".78"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></linearGradient>' +
+      '<linearGradient id="r256w" gradientUnits="userSpaceOnUse" x1="8" x2="17"><stop offset="0" style="stop-color:rgb(var(--r256lp))" stop-opacity=".55"/><stop offset="1" style="stop-color:rgb(var(--r256lp))" stop-opacity="0"/></linearGradient></defs>' +
+      '<g class="r256f"><path d="M9 52Q-4 62-8 84L9 72Z"/><path d="M37 52Q50 62 54 84L37 72Z"/></g>' +
+      '<g class="r256f"><path d="M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z"/></g>' +
+      '<g fill="url(#r256n)"><path d="M9 52Q-4 62-8 84L9 72Z"/><path d="M37 52Q50 62 54 84L37 72Z"/><path d="M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z"/></g>' +
+      '<path d="M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z" fill="url(#r256w)"/>' +
+      '<path d="M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z" style="fill:rgb(var(--r256dp))" opacity=".22"/>' +
+      '<g fill="#000" opacity=".5"><path d="M-2.6 80V73Q-2.6 69 -.4 67.4Q1.8 69 1.8 73V79Z"/><path d="M44 80V73Q44 69 46.4 67.4Q48.6 69 48.6 73V79Z"/><path d="M17.5 64V42Q17.5 28 23 21Q28.5 28 28.5 42V64Z" opacity=".9"/>' +
+      '<path d="M10.5 72V68Q10.5 64.4 13.5 63Q16.5 64.4 16.5 68V72Z"/><path d="M17.5 72V68Q17.5 64.4 20.5 63Q23.5 64.4 23.5 68V72Z"/><path d="M24.5 72V68Q24.5 64.4 27.5 63Q30.5 64.4 30.5 68V72Z"/><path d="M31.5 72V68Q31.5 64.4 34.5 63Q37.5 64.4 37.5 68V72Z"/></g>' +
+      '<g style="fill:rgb(var(--r256ap))"><path d="M19.6 64V43Q19.6 32 23 26Q26.4 32 26.4 43V64Z" opacity=".14"/><path d="M22.3 58V34h1.4v24z" opacity=".32"/><path d="M20.2 44h5.6v1.3h-5.6z" opacity=".3"/><path d="M8 59.5h30v3H8z" opacity=".38"/></g>' +
+      '<path d="M14 72h18l-3 9H17z" fill="#0e0608"/><circle cx="23" cy="80" r="4.6" style="fill:rgb(var(--r256lp))" opacity=".7"/></svg>').replace(/r256([bnw])\b/g, 'r256$1' + q).replace(/<g class="r256f">/g, '<g fill="url(#r256b' + q + ')">'); }
     function mkActor(root, q) {
       var lay = document.createElement('div'); lay.className = 'lay';
       var ac = document.createElement('div'); ac.className = 'ac';

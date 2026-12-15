@@ -122,29 +122,32 @@
 
   // ---------- the rocket (same paths as the loading screen) ----------
   var PF = ['M9 52Q-4 62-8 84L9 72Z', 'M37 52Q50 62 54 84L37 72Z'].map(function (d) { return new Path2D(d); }), PN = new Path2D('M14 72h18l-3 9H17z'), PB = new Path2D('M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z'), PT = new Path2D('M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z');
-  var GB = new Path2D('M8 72V40Q8 14 23 1Q38 14 38 40V72Z'), GF = ['M9 46Q0 58-8 84L2 76L9 74Z', 'M37 46Q46 58 54 84L44 76L37 74Z'].map(function (d) { return new Path2D(d); }), GC = ['M-1 75L-1 69Q-1 65 2 62Q5 65 5 69L5 74Z', 'M47 75L47 69Q47 65 44 62Q41 65 41 69L41 74Z'].map(function (d) { return new Path2D(d); });
+  var PF = ['M9 52Q-4 62-8 84L9 72Z', 'M37 52Q50 62 54 84L37 72Z'].map(function (d) { return new Path2D(d); }), PN = new Path2D('M14 72h18l-3 9H17z'), PB = new Path2D('M23 1C34 15 38 35 38 57v15H8V57C8 35 12 15 23 1z'), PT = new Path2D('M23 1c5 6 9 14 11 23H12C14 15 18 7 23 1z');   // R263: the original rocket shape
   var SPR = {};
   function sprite(P) {   // the static rocket (body, fins, window) is painted once per palette, then only stamped
     var key = [P.t0, P.t1, P.t2, P.g2].join('|'); if (SPR[key]) return SPR[key];
     var S = 3, c = D.createElement('canvas'); c.width = 66 * S; c.height = 84 * S; var x = c.getContext('2d'); x.scale(S, S); x.translate(10, 0);
-    var c1 = P.t1, c2 = P.t2, c0 = P.t0, e2 = P.g2 || null;   // R262 cathedral hull: lancet body and nose, buttress fins, rose window
-    var fin = x.createLinearGradient(-8, 0, 54, 0); fin.addColorStop(0, rgbA(c0, 1)); fin.addColorStop(0.3, rgbA(c2, 1)); fin.addColorStop(0.7, rgbA(c2, 1)); fin.addColorStop(1, rgbA(e2 ? mix(e2, [0, 0, 0], 0.45) : c0, 1));
-    x.fillStyle = fin; GF.forEach(function (q) { x.fill(q); });
-    x.fillStyle = 'rgba(8,8,11,.9)'; GC.forEach(function (q) { x.fill(q); });
-    x.strokeStyle = rgbA(c2, 0.8); x.lineWidth = 0.7; GF.forEach(function (q) { x.stroke(q); });
-    x.fillStyle = '#3b3f48'; x.fill(PN);
-    var ed = mix(c0, [110, 110, 120], 0.5), ed2 = e2 ? mix(e2, [110, 110, 120], 0.5) : ed, bg = x.createLinearGradient(8, 0, 38, 0);
-    bg.addColorStop(0, rgbA(ed, 1)); bg.addColorStop(0.38, rgbA(mix(c2, [255, 255, 255], 0.88), 1)); bg.addColorStop(0.7, rgbA(mix(e2 || c2, [215, 215, 225], 0.6), 1)); bg.addColorStop(1, rgbA(ed2, 1));
-    x.fillStyle = bg; x.fill(GB);
-    x.save(); x.clip(GB); var ng = x.createLinearGradient(12, 0, 34, 0); ng.addColorStop(0, rgbA(c0, 1)); ng.addColorStop(0.4, rgbA(c2, 1)); ng.addColorStop(1, rgbA(e2 ? mix(e2, [0, 0, 0], 0.4) : c0, 1)); x.fillStyle = ng; x.fillRect(0, 0, 46, 27); x.restore();
-    x.fillStyle = rgbA(c1, 1); x.fillRect(8, 56, 30, 3);
-    x.strokeStyle = 'rgba(8,8,11,.55)'; x.lineWidth = 0.7; for (var ar = 0; ar < 4; ar++) { var ax = 9.5 + ar * 7; x.beginPath(); x.moveTo(ax, 72); x.lineTo(ax, 68.5); x.quadraticCurveTo(ax, 63.5, ax + 3.5, 62); x.quadraticCurveTo(ax + 7, 63.5, ax + 7, 68.5); x.lineTo(ax + 7, 72); x.stroke(); }
-    x.strokeStyle = 'rgba(8,8,11,.28)'; x.beginPath(); x.moveTo(23, 8); x.lineTo(23, 31); x.moveTo(23, 53); x.lineTo(23, 56); x.stroke();
-    x.strokeStyle = rgbA(c2, 0.9); x.lineWidth = 0.9; x.stroke(GB);
-    x.fillStyle = '#08080b'; x.beginPath(); x.arc(23, 42, 9, 0, TAU); x.fill(); x.strokeStyle = rgbA(c2, 1); x.lineWidth = 0.9; x.beginPath(); x.arc(23, 42, 8.2, 0, TAU); x.stroke();
-    var wg = x.createRadialGradient(23, 42, 0, 23, 42, 7); wg.addColorStop(0, '#fff'); wg.addColorStop(0.45, rgbA(c2, 1)); wg.addColorStop(1, rgbA(c0, 1)); x.fillStyle = wg; x.beginPath(); x.arc(23, 42, 6.6, 0, TAU); x.fill();
-    x.strokeStyle = 'rgba(8,8,11,.85)'; x.lineWidth = 0.8; x.beginPath(); for (var sp = 0; sp < 6; sp++) { var sa = sp * Math.PI / 3 + 0.26; x.moveTo(23, 42); x.lineTo(23 + Math.cos(sa) * 6.6, 42 + Math.sin(sa) * 6.6); } x.stroke();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(23, 42, 1.5, 0, TAU); x.fill();
+    function lift(c) { var m = Math.max(c[0], c[1], c[2]); return m >= 110 ? c : (m < 1 ? [110, 110, 110] : c.map(function (v) { return Math.round(v * 110 / m); })); }   // very dark picks (Black) keep a visible glow
+    var c0 = P.t0, c1 = lift(P.t1), c2 = lift(P.t2), e2 = P.g2 || null, K = [0, 0, 0];   // R263 on-theme hull: dark tinted stone, borderless, soft glow, blind tracery
+    var tL = mix(c1, K, 0.52), tM = mix(c1, K, 0.8), tR = mix(e2 || c1, K, 0.9);
+    function soft(path, x0, x1) {
+      var g = x.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, rgbA(tL, 1)); g.addColorStop(0.35, rgbA(tM, 1)); g.addColorStop(1, rgbA(tR, 1));
+      x.save(); x.shadowColor = rgbA(c1, 1); x.shadowBlur = 9; x.fillStyle = g; x.fill(path); x.restore(); x.fillStyle = g; x.fill(path);
+    }
+    function shade(d, a) { x.fillStyle = 'rgba(0,0,0,' + a + ')'; x.fill(new Path2D(d)); }
+    function tone(d, a) { x.fillStyle = rgbA(c1, a); x.fill(new Path2D(d)); }
+    PF.forEach(function (q, i) { soft(q, i ? 54 : -8, i ? 37 : 9); });
+    shade('M-2.6 80V73Q-2.6 69 -0.4 67.4Q1.8 69 1.8 73V79Z', 0.5); shade('M44 80V73Q44 69 46.4 67.4Q48.6 69 48.6 73V79Z', 0.5);
+    soft(PB, 8, 38);
+    x.save(); x.clip(PB);
+    var rm = x.createLinearGradient(8, 0, 17, 0); rm.addColorStop(0, rgbA(c2, 0.55)); rm.addColorStop(1, rgbA(c2, 0)); x.fillStyle = rm; x.fillRect(8, 0, 10, 74);
+    x.fillStyle = rgbA(mix(c0, K, 0.15), 0.32); x.fill(PT);
+    shade('M17.5 64V42Q17.5 28 23 21Q28.5 28 28.5 42V64Z', 0.45); tone('M19.6 64V43Q19.6 32 23 26Q26.4 32 26.4 43V64Z', 0.14);
+    tone('M22.3 58V34h1.4v24z', 0.32); tone('M20.2 44h5.6v1.3h-5.6z', 0.3); tone('M8 59.5h30v3H8z', 0.38);
+    for (var ar = 0; ar < 4; ar++) { var ax = 10.5 + ar * 7; shade('M' + ax + ' 72V68Q' + ax + ' 64.4 ' + (ax + 3) + ' 63Q' + (ax + 6) + ' 64.4 ' + (ax + 6) + ' 68V72Z', 0.5); }
+    x.globalCompositeOperation = 'lighter'; var lg = x.createLinearGradient(0, 84, 0, 50); lg.addColorStop(0, rgbA(c1, 0.3)); lg.addColorStop(1, rgbA(c1, 0)); x.fillStyle = lg; x.fillRect(0, 50, 46, 34); x.restore();
+    x.fillStyle = rgbA(mix(c0, K, 0.6), 1); x.fill(PN);
+    x.save(); x.globalCompositeOperation = 'lighter'; var ng = x.createRadialGradient(23, 80, 0, 23, 80, 7); ng.addColorStop(0, rgbA(mix(c2, [255, 255, 255], 0.3), 0.8)); ng.addColorStop(0.45, rgbA(c2, 0.6)); ng.addColorStop(1, rgbA(c1, 0)); x.fillStyle = ng; x.beginPath(); x.arc(23, 80, 7, 0, TAU); x.fill(); x.restore();
     return (SPR[key] = c);
   }
   function drawRocket(x, y, ang, H, flame, alpha, P, sx, sy, T) {
@@ -156,29 +159,21 @@
       [-1, 1].forEach(function (sg) { var Ls = L * (0.42 + Math.random() * 0.28), jt = (Math.random() - 0.5) * 3; cx.beginPath(); cx.moveTo(23 + sg * 2, 72); cx.quadraticCurveTo(23 + sg * 11, 72 + Ls * 0.7, 23 + sg * 7 + jt, 72 + Ls); cx.quadraticCurveTo(23 + sg * 4, 72 + Ls * 0.45, 23 + sg * 9, 72); cx.closePath(); cx.fill(); });   // R262 ember flame: centre tongue + two flickering licks
       var hg = cx.createRadialGradient(23, 74, 0, 23, 74, 34); hg.addColorStop(0, rgbA(P.t2, 0.35 * flame)); hg.addColorStop(1, rgbA(P.t1, 0)); cx.fillStyle = hg; cx.fillRect(-12, 40, 70, 70); cx.globalCompositeOperation = 'source-over';
     }
-    if (T >= 4) {   // longer outer buttress shards behind the hull
-      cx.fillStyle = rgbA(P.t1, 0.9); [['M9 56Q-6 68-14 90L0 78Z'], ['M37 56Q52 68 60 90L46 78Z']].forEach(function (q) { cx.fill(new Path2D(q[0])); });
-    }
     cx.drawImage(sprite(P), -10, 0, 66, 84);
-    if (T >= 2) {   // pinnacle spikes on the hull
-      cx.fillStyle = '#4a4e58'; cx.strokeStyle = rgbA(P.t2, 0.85); cx.lineWidth = 0.6; [['M8 56L4 36L9 46Z'], ['M38 56L42 36L37 46Z']].forEach(function (q) { var pp = new Path2D(q[0]); cx.fill(pp); cx.stroke(pp); });
-    }
     if (T >= 3) {   // two booster pods
       [-1, 1].forEach(function (sg) {
-        var bx = 23 + sg * 23; cx.fillStyle = '#5a5e68'; cx.fillRect(bx - sg * 8 - 4, 50, 8, 2.5);
-        cx.fillStyle = '#4a4e58'; cx.beginPath(); cx.moveTo(bx - 4, 68); cx.lineTo(bx - 4, 46); cx.quadraticCurveTo(bx, 32, bx + 4, 46); cx.lineTo(bx + 4, 68); cx.closePath(); cx.fill();
-        cx.fillStyle = rgbA(P.t2, 1); cx.fillRect(bx - 4, 56, 8, 3);
+        var bx = 23 + sg * 23;   // R263 pod: dark tinted stone, soft glow, no outline
+        var PL = (function (c) { var m = Math.max(c[0], c[1], c[2]); return m >= 110 ? c : (m < 1 ? [110, 110, 110] : c.map(function (v) { return Math.round(v * 110 / m); })); })(P.t1);
+        cx.save(); cx.shadowColor = rgbA(PL, 0.9); cx.shadowBlur = 8; var pg = cx.createLinearGradient(bx - 4, 0, bx + 4, 0); pg.addColorStop(0, rgbA(mix(PL, [0, 0, 0], 0.52), 1)); pg.addColorStop(1, rgbA(mix(P.g2 || PL, [0, 0, 0], 0.85), 1)); cx.fillStyle = pg;
+        cx.beginPath(); cx.moveTo(bx - 4, 68); cx.lineTo(bx - 4, 46); cx.quadraticCurveTo(bx, 32, bx + 4, 46); cx.lineTo(bx + 4, 68); cx.closePath(); cx.fill(); cx.restore();
+        cx.fillStyle = rgbA(P.t1, 0.28); cx.fillRect(bx - 4, 56, 8, 3);
         if (flame > 0.03) { var bl = 14 + 10 * flame * (0.8 + Math.random() * 0.4), bg = cx.createLinearGradient(0, 68, 0, 68 + bl); bg.addColorStop(0, 'rgba(255,255,255,.9)'); bg.addColorStop(0.4, rgbA(P.t2, 0.8)); bg.addColorStop(1, rgbA(P.t1, 0)); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = bg; cx.beginPath(); cx.moveTo(bx - 3, 68); cx.quadraticCurveTo(bx, 68 + bl * 1.2, bx + 3, 68); cx.closePath(); cx.fill(); cx.globalCompositeOperation = 'source-over'; }
       });
     }
-    if (T >= 4) {   // halo ring around the rocket
-      var hp = 0.65 + 0.35 * Math.sin(performance.now() / 260), hg = cx.createRadialGradient(23, 42, 26, 23, 42, 66); hg.addColorStop(0, rgbA(P.t2, (0.2 * hp).toFixed(3))); hg.addColorStop(1, rgbA(P.t1, 0));
-      cx.globalCompositeOperation = 'lighter'; cx.fillStyle = hg; cx.beginPath(); cx.arc(23, 42, 66, 0, TAU); cx.fill(); cx.strokeStyle = rgbA(P.t2, (0.45 * hp).toFixed(3)); cx.lineWidth = 1.6; cx.beginPath(); cx.arc(23, 42, 52, 0, TAU); cx.stroke(); cx.globalCompositeOperation = 'source-over';
-    }
-    if (T >= 6) {   // crown: a ring of slowly turning spikes
-      var ct = performance.now() / 1800; cx.globalCompositeOperation = 'lighter'; cx.fillStyle = rgbA(P.t2, 0.5);
-      for (var ci = 0; ci < 12; ci++) { var an = ct + ci * TAU / 12, r1 = ci % 2 ? 62 : 70; cx.beginPath(); cx.moveTo(23 + Math.cos(an - 0.09) * 50, 42 + Math.sin(an - 0.09) * 50); cx.lineTo(23 + Math.cos(an) * r1, 42 + Math.sin(an) * r1); cx.lineTo(23 + Math.cos(an + 0.09) * 50, 42 + Math.sin(an + 0.09) * 50); cx.closePath(); cx.fill(); }
-      cx.globalCompositeOperation = 'source-over';
+    if (T >= 4) {   // two soft flying arches from the pods to the body (fills, no outline)
+      cx.save(); cx.fillStyle = rgbA(P.t1, 0.3); cx.shadowColor = rgbA(P.t1, 0.6); cx.shadowBlur = 3;
+      [[0, 1], [46, -1]].forEach(function (q) { var bx = q[0], sg = q[1]; cx.beginPath(); cx.moveTo(bx + sg * 4, 64); cx.quadraticCurveTo(bx + sg * 8, 52, bx + sg * 12, 58); cx.lineTo(bx + sg * 12, 61); cx.quadraticCurveTo(bx + sg * 8, 56, bx + sg * 4, 68); cx.closePath(); cx.fill(); });
+      cx.restore();
     }
     cx.restore();
   }

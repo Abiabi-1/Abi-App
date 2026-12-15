@@ -21,7 +21,7 @@ html.r256-ho #r256{opacity:1!important;transition:none!important}
 #r256 .lay{clip-path:inset(46% 0 0 0)}
 .ac{position:absolute;left:50%;top:46%;width:0;height:0;opacity:0}
 .ac .r{position:absolute;left:calc(var(--W)*-.5);top:calc(var(--H)*-.5);width:var(--W);height:var(--H);will-change:transform}
-.ac .r svg{display:block;overflow:visible;filter:drop-shadow(0 0 6px rgba(var(--r256a,239,51,64),.5))}
+.ac .r svg{display:block;overflow:visible;filter:drop-shadow(0 0 7px rgba(var(--r256a,239,51,64),.85))}
 .ac .w{opacity:.55}.lit .ac .w{opacity:1;transition:opacity .4s}
 .ac .f{position:absolute;left:25%;top:95%;width:50%;height:62%;transform-origin:50% 0;will-change:transform}
 .ac .f::before{content:"";position:absolute;inset:-30% -80% -10%;background:radial-gradient(closest-side,rgba(var(--r256a,239,51,64),.55),rgba(var(--r256a,239,51,64),0))}

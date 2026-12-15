@@ -1143,3 +1143,6 @@ When an entry reaches the hourly goal and the moon is not in view, the page scro
 
 ## R262 - Gothic rocket + rocket sounds (FEATURES_V262_GOTHIC_ROCKET_SOUNDS.md)
 Cathedral hull, buttress fins, ember flame, tier pinnacles / shards / crown, T8 ghost twin. Bell and chime replaced by launch roar, retro hiss, touch-down thud, shockwave boom and a ring twinkle. Test r262.
+
+## R263 - Rockets on theme
+Original silhouette, dark tinted borderless hull with blind gothic tracery in the orbit engine, loading screen and Add flight; spikes, crown, halo, porthole and windows removed. See FEATURES_V263_THEME_ROCKET.md.

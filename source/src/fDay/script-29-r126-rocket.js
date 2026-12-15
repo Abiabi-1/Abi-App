@@ -108,11 +108,16 @@
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(sc, sc); cx.globalAlpha = alpha;
     var fl = 5 + 8 * flame * (0.75 + Math.random() * 0.5);
     if (flame > 0.02) { var gr = cx.createLinearGradient(0, 5, 0, 5 + fl); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, c2); gr.addColorStop(0.7, c1); gr.addColorStop(1, 'rgba(' + P.t1 + ',0)'); cx.fillStyle = gr; cx.shadowColor = c2; cx.shadowBlur = 11; cx.beginPath(); cx.moveTo(-2.2, 5); cx.quadraticCurveTo(0, 5 + fl * 1.15, 2.2, 5); cx.closePath(); cx.fill(); cx.shadowBlur = 0; }
-    cx.fillStyle = c3; cx.beginPath(); cx.moveTo(-3.2, 1.5); cx.lineTo(-6.4, 7); cx.lineTo(-3.2, 5.2); cx.closePath(); cx.fill(); cx.beginPath(); cx.moveTo(3.2, 1.5); cx.lineTo(6.4, 7); cx.lineTo(3.2, 5.2); cx.closePath(); cx.fill();
-    cx.shadowColor = c2; cx.shadowBlur = 7; var bg = cx.createLinearGradient(-3.4, 0, 3.4, 0); bg.addColorStop(0, c0); bg.addColorStop(0.42, c2); bg.addColorStop(0.7, c1); bg.addColorStop(1, c0); cx.fillStyle = bg;
+    // R263: on-theme rocket: dark tinted stone, no outline, soft palette glow, blind tracery, no window or circle
+    var k0 = function (c, t) { return 'rgb(' + String(c).split(',').map(function (v) { return Math.round(+v * (1 - t)); }).join(',') + ')'; };
+    var fg2 = cx.createLinearGradient(-6.4, 0, 6.4, 0); fg2.addColorStop(0, k0(P.t1, 0.52)); fg2.addColorStop(1, k0(P.t1, 0.85));
+    cx.shadowColor = c2; cx.shadowBlur = 6; cx.fillStyle = fg2;
+    cx.beginPath(); cx.moveTo(-3.2, 1.5); cx.lineTo(-6.4, 7); cx.lineTo(-3.2, 5.2); cx.closePath(); cx.fill(); cx.beginPath(); cx.moveTo(3.2, 1.5); cx.lineTo(6.4, 7); cx.lineTo(3.2, 5.2); cx.closePath(); cx.fill();
+    var bg = cx.createLinearGradient(-3.4, 0, 3.4, 0); bg.addColorStop(0, k0(P.t1, 0.5)); bg.addColorStop(0.4, k0(P.t1, 0.78)); bg.addColorStop(1, k0(P.t1, 0.9)); cx.fillStyle = bg; cx.shadowBlur = 8;
     cx.beginPath(); cx.moveTo(0, -10); cx.bezierCurveTo(4.2, -5.5, 3.6, 0, 3.4, 5.4); cx.lineTo(-3.4, 5.4); cx.bezierCurveTo(-3.6, 0, -4.2, -5.5, 0, -10); cx.closePath(); cx.fill(); cx.shadowBlur = 0;
-    cx.save(); cx.clip(); cx.fillStyle = 'rgba(255,255,255,.34)'; cx.fillRect(-1.6, -11, 1.1, 16); cx.fillStyle = c0; cx.globalAlpha = alpha * 0.55; cx.fillRect(-6, 3.2, 12, 1.1); cx.restore();
-    cx.globalAlpha = alpha; cx.fillStyle = '#0b0507'; cx.beginPath(); cx.arc(0, -1.2, 1.9, 0, 6.283); cx.fill(); cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 4; cx.beginPath(); cx.arc(0, -1.2, 1.2, 0, 6.283); cx.fill(); cx.shadowBlur = 0; cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(-0.4, -1.6, 0.4, 0, 6.283); cx.fill();
+    cx.save(); cx.clip(); var rm = cx.createLinearGradient(-3.4, 0, -1, 0); rm.addColorStop(0, 'rgba(' + P.t2 + ',.5)'); rm.addColorStop(1, 'rgba(' + P.t2 + ',0)'); cx.fillStyle = rm; cx.fillRect(-4.5, -11, 3.5, 17);
+    cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.moveTo(-1.4, 4.2); cx.lineTo(-1.4, -0.8); cx.quadraticCurveTo(-1.4, -3.6, 0, -5.2); cx.quadraticCurveTo(1.4, -3.6, 1.4, -0.8); cx.lineTo(1.4, 4.2); cx.closePath(); cx.fill();
+    cx.fillStyle = 'rgba(' + P.t1 + ',.32)'; cx.fillRect(-0.12, -3.6, 0.24, 7.6); cx.fillRect(-0.9, -1.2, 1.8, 0.22); cx.fillRect(-4, 3.2, 8, 0.7); cx.restore();
     cx.restore();
   }
   function frame(now) {
