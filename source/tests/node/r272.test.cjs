@@ -25,28 +25,20 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await p.evaluate(() => { hubR269a.hold(true); hubR269a.angle(1.57); }); await wait(1800);
   let ap = await POS('ast'); await p.mouse.click(ap.x, ap.y); await wait(400);
   ck('tap (no movement) still opens the card', await p.evaluate(() => hubR269a.isOpen())); await p.evaluate(() => hubR269a.close()); await wait(2500);
-  // ---- flick the asteroid: speed + direction, decays
+  // R273 replaced the orbit-speed flick: a flick now picks the asteroid up and flies it (details in r273.test)
   await p.evaluate(() => { hubR269a.hold(false); hubR269a.angle(1.57); hubR269a.setBo(0); }); await wait(200); ap = await POS('ast');
   await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 120, y: ap.y }, 6, 16); await wait(100);
-  let st = await ST(); ck('flick right on the front pass -> negative boost (moves right), strength > 0.8', st.bo < -0.8, st.bo);
-  const th0 = st.th; await wait(500); const th1 = (await ST()).th; ck('the asteroid really spins faster', Math.abs(th1 - th0) > 0.4, [th0, th1]);
+  let st = await ST(); ck('flick right: the asteroid flies (R273 free flight)', (await p.evaluate(() => hubR269a.b().mode)) === 'fly' && (await p.evaluate(() => hubR269a.b().vx)) > 100, await p.evaluate(() => hubR269a.b().mode));
   const snd = await FD("w.__r258.snd.map(function(x){return x.k}).join(',')"); ck('whoosh sound played', /whoosh/.test(snd), snd);
-  await wait(7500); st = await ST(); ck('boost fades back (friction)', Math.abs(st.bo) < 0.1, st.bo);
-  // flick left = opposite direction
-  await p.evaluate(() => { hubR269a.angle(1.57); hubR269a.setBo(0); hubR269a.hold(false); }); await wait(150); ap = await POS('ast');
-  await MV(p, { x: ap.x, y: ap.y }, { x: ap.x - 120, y: ap.y }, 6, 16); await wait(100); st = await ST(); ck('flick left -> positive boost', st.bo > 0.8, st.bo);
+  await wait(7000);
   // ---- Reduce Motion: flick still works
   await p.emulateMedia({ reducedMotion: 'reduce' }); await wait(2300); await p.evaluate(() => { hubR269a.setBo(0); hubR269a.angle(1.57); }); await wait(300); ap = await POS('ast');
-  await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 120, y: ap.y }, 6, 16); await wait(100); const t2 = (await ST()).th; await wait(600); const t3 = (await ST()).th; ck('Reduce Motion: flick still spins the asteroid', Math.abs(t3 - t2) > 0.3 && (await ST()).bo !== 0, [t2, t3]);
+  await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 120, y: ap.y }, 6, 16); await wait(100); ck('Reduce Motion: flick still flies the asteroid', (await p.evaluate(() => hubR269a.b().mode)) === 'fly');
   await wait(7500); await p.emulateMedia({ reducedMotion: 'no-preference' }); await wait(2300);
-  // ---- throw at the moon = meteor crash
-  await p.evaluate(() => { hubR269a.setBo(0); hubR269a.angle(1.57); hubR269a.hold(true); }); await wait(1500); ap = await POS('ast');
-  await p.evaluate(() => hubR269a.hold(false)); await MV(p, { x: ap.x, y: ap.y }, { x: ap.x, y: ap.y - 150 }, 6, 14); await wait(400);
-  ck('fast flick straight at the moon throws the asteroid (meteor)', (await FD('w.__r258.mets()')) > 0);
-  await wait(7000);
-  // ---- moonlet flick
+  // ---- moonlet flick (R273: it flies)
   await p.evaluate(() => { hubR269a.ml(0).th = 1.57; hubR269a.ml(0).bo = 0; hubR269a.setBo(0); hubR269a.angle(4.7); hubR269a.hold(false); }); await wait(250); let mp = await POS(0);
-  await MV(p, { x: mp.x, y: mp.y }, { x: mp.x + 100, y: mp.y }, 6, 16); await wait(100); st = await ST(); ck('flick on a moonlet spins it', Math.abs(st.mlBo[0]) > 0.8, st.mlBo);
+  await MV(p, { x: mp.x, y: mp.y }, { x: mp.x + 100, y: mp.y }, 6, 16); await wait(100); ck('flick on a moonlet flies it', (await p.evaluate(() => hubR269a.ml(0).mode)) === 'fly');
+  await wait(5500);
   // ---- swipe along the moon rim spins all moonlets
   await p.evaluate(() => { hubR269a.mls().length; for (let i = 0; i < 2; i++) hubR269a.ml(i).bo = 0; hubR269a.angle(4.7); }); await wait(300);
   await MV(p, { x: 90, y: 60 }, { x: 300, y: 60 }, 7, 14); await wait(100); st = await ST(); ck('swipe along the header moon spins all moonlets (same way)', Math.abs(st.mlBo[0]) > 0.6 && Math.abs(st.mlBo[1]) > 0.6 && Math.sign(st.mlBo[0]) === Math.sign(st.mlBo[1]), st.mlBo);
