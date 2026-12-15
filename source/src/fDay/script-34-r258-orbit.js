@@ -24,9 +24,9 @@
   function still() { try { return matchMedia('(prefers-reduced-motion:reduce)').matches && !matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } }
 
   // ---------- goal (same keys as the hour chart) ----------
-  function getGoal() { try { var g = parseInt(localStorage.getItem('hub_r215_goal'), 10); return isNaN(g) ? 1 : Math.max(0, Math.min(99, g)); } catch (e) { return 1; } }
+  function getGoal() { try { var g = parseInt(localStorage.getItem('hub_r215_goal'), 10); g = isNaN(g) ? 1 : Math.max(0, Math.min(99, g)); return localStorage.getItem('hub_r215_mode') === 'tk' ? Math.max(1, g) : g; } catch (e) { return 1; } }   // R264: Tickets mode goal is at least 1
   function count(hk) {
-    var n = 0; try { var h = state.hours[hk] || {}, tk = localStorage.getItem('hub_r215_mode') === 'tk'; (tk ? ['tickets'] : SKK).forEach(function (k) { n += (h[k] || []).length; }); } catch (e) {}
+    var n = 0; try { var h = state.hours[hk] || {}, tk = localStorage.getItem('hub_r215_mode') === 'tk'; (tk ? ['tickets'] : SKK).forEach(function (k) { n += (h[k] || []).length; }); if (tk && !n && window.__r181 && window.__r181.mins && window.__r181.mins(selDay, hk) >= 15) n = 1; } catch (e) {}
     return n;
   }
 

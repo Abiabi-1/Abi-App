@@ -1146,3 +1146,6 @@ Cathedral hull, buttress fins, ember flame, tier pinnacles / shards / crown, T8 
 
 ## R263 - Rockets on theme
 Original silhouette, dark tinted borderless hull with blind gothic tracery in the orbit engine, loading screen and Add flight; spikes, crown, halo, porthole and windows removed. See FEATURES_V263_THEME_ROCKET.md.
+
+## R264 - Ticket goal
+Tickets mode goal is at least 1; 15+ minutes of ticket time in an hour counts as 1 ticket. See FEATURES_V264_TICKET_GOAL.md.

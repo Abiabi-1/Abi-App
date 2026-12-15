@@ -51,6 +51,7 @@
     (t.xh || []).forEach(function (x) { var q = String(x).split('|'); if (W[q[0]] && W[q[0]][q[1]]) delete W[q[0]][q[1]]; });   // R185: hours the owner deleted by hand
     return W;
   }
+  function tmins(k, hk) { var n = 0; try { var h0 = at(k, hk), h1 = h0 + 3600000, now = Date.now(), A = all(); Object.keys(A).forEach(function (id) { (A[id].s || []).forEach(function (sg) { var a = Math.max(sg.s, h0), b = Math.min(endOf(sg, now), h1); if (b > a) n += b - a; }); }); } catch (e) {} return Math.round(n / 60000); }
   function build(t) {
     var v = Object.assign({}, t.v || {}, { deal: t.name, number: t.link || '' });
     var e = makeSupport('tickets', v, '', t.note || '');
@@ -383,6 +384,6 @@
       return out.length ? ['Ticket time'].concat(out) : [];
     } catch (e) { return []; }
   };
-  window.__r181 = { tick: tick, strip: strip, all: all, fmt: fmtSel, name: nameOf, dur: dur };
+  window.__r181 = { tick: tick, strip: strip, all: all, fmt: fmtSel, name: nameOf, dur: dur, mins: tmins };   // R264: minutes of ticket time inside one hour
   ensureUI();
 })();

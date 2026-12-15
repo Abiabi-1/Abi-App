@@ -55,6 +55,7 @@
   // ---- R251: stacked colours, usual line, shift awareness, goal line, week heat map ----
   var GOAL = 'hub_r215_goal', USL = 'hub_r215_usual', COL = { tasks: '74,222,128', calls: 'var(--t1-rgb,239,51,64)', whatsapp: '251,191,36', tickets: '167,139,250', other: '236,72,153' }, NM = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' };
   function dayObj(k) { try { return days[k]; } catch (e) { return null; } }
+  function tkN(o, hk) { var n = o.tickets; try { if (!n && window.__r181 && window.__r181.mins && window.__r181.mins(sel(), hk) >= 15) n = 1; } catch (e) {} return n; }   // R264: 15+ min of ticket time in the hour counts as 1
   function per(d, hk) { var h = d && d.hours && d.hours[hk] || {}, o = { t: 0 }; SK.forEach(function (k) { var n = (h[k] || []).length; o[k] = n; o.t += n; }); return o; }
   function dayTot(d) { var t = 0; if (d && d.hours) Object.keys(d.hours).forEach(function (hk) { t += per(d, hk).t; }); return t; }
   function wd(k) { return new Date(k + 'T12:00:00').getDay(); }
@@ -88,11 +89,11 @@
     var el = mk('r215Chart', 'r215-chart', '.shift-card'); if (!el) return;
     var m = 'all'; try { var sv = localStorage.getItem(MODE); m = sv === 'tk' || sv === 'wk' ? sv : 'all'; } catch (e) {}
     if (m === 'wk') { drawWeek(el, r); return; }
-    var tm = m === 'tk', d = st() || {}, goal = getGoal(), um = usualMap(r.hs, tm), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff();
-    var P = {}; r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? P[hk].tickets : P[hk].t; if (n > mx) mx = n; if (um[hk] != null && um[hk] > mx) mx = um[hk]; });
+    var tm = m === 'tk', d = st() || {}, goal = tm ? Math.max(1, getGoal()) : getGoal(), um = usualMap(r.hs, tm), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff();
+    var P = {}; r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? tkN(P[hk], hk) : P[hk].t; if (n > mx) mx = n; if (um[hk] != null && um[hk] > mx) mx = um[hk]; });
     var h = '<div class="r215-h">Entries by hour<span class="r215-info" data-def="@@DEF@@"></span><span class="r215-seg">' + segBtns(m) + '</span></div><div class="r215-bars">', met = 0, sh = 0, tot = 0;
     r.hs.forEach(function (hk) {
-      var o = P[hk], n = tm ? o.tickets : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = goal > 0 && n >= goal;
+      var o = P[hk], n = tm ? tkN(o, hk) : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = goal > 0 && n >= goal;
       tot += n; if (ins) { sh++; if (hit) met++; }
       var miss = ins && !n && past && !off && (!isToday || hr < cur);
       var u = um[hk], uh = u == null || !u ? '' : '<s class="r215-us" style="height:' + Math.max(3, Math.round(u / mx * 100)) + '%"></s>', gl = goal > 0 ? '<s class="r215-gl" style="bottom:' + Math.round(goal / mx * 100) + '%"></s>' : '';
