@@ -26,7 +26,7 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await wait(7000);
   await FD("(function(){w.__r258.rings=function(){return 3};w.__r258.goalHrs=function(){return [1,1,2]};w.__r258.goalHrKeys=function(){return ['09','10','14']};return 1})()"); await wait(1500);
   const sizes = await p.evaluate(() => { const r = document.getElementById('r269Ast').getBoundingClientRect(); return { w: r.width, h: r.height, cw: document.querySelector('#r269Ast canvas').width }; });
-  ck('asteroid is bigger (about 44 px at rest, canvas 132 px)', sizes.w > 34 && sizes.w < 56 && sizes.cw === 132, sizes);
+  ck('asteroid is a bigger round meteor (about 60 px box, canvas 180 px)', sizes.w > 46 && sizes.w < 76 && sizes.cw === 180, sizes);
 
   // ---- 18: pick up anywhere, follows the finger, flick any direction
   await front(); let ap = await POS('ast');
@@ -94,6 +94,11 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   ck('overload: moonlets briefly reverse', await p.evaluate(() => hubR269a.ml(0).rev > 0 || hubR269a.ovl() > 0), await p.evaluate(() => [hubR269a.ml(0).rev, hubR269a.ovl()]));
   await wait(5200);
 
+  // ---- R274: holding does not select / copy the number
+  await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(900);
+  const sel = await p.evaluate(() => { const e1 = new Event('selectstart', { bubbles: true, cancelable: true }); document.querySelector('#r269Ast b').dispatchEvent(e1); const e2 = new Event('contextmenu', { bubbles: true, cancelable: true }); document.getElementById('r269Ast').dispatchEvent(e2); const us = getComputedStyle(document.querySelector('#r269Ast b')).userSelect || getComputedStyle(document.querySelector('#r269Ast b')).webkitUserSelect; return { txt: String(getSelection()), sel: e1.defaultPrevented, ctx: e2.defaultPrevented, us: us }; });
+  ck('hold: nothing selected, selectstart + contextmenu cancelled, user-select none', sel.txt === '' && sel.sel && sel.ctx && sel.us === 'none', sel);
+  await p.mouse.up(); await wait(1500);
   // ---- 28/43/44: slingshot
   await front(); ap = await POS('ast');
   await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(700);

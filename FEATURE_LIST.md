@@ -1177,3 +1177,6 @@ Flick (speed + direction), throw at the moon, rim swipe spins moonlets, near mis
 
 ## R273 - phone free drag, slingshot, big moon hit, moonlet hits, bigger realistic asteroid
 Drag and flick the asteroid / moonlets anywhere, gravity, bounce, return; hold + pull = slingshot (brighter, smoke, fire); 3-tier moon hit with freeze, rings, scar, orbiting chips; moonlets knocked, chained, thrown, hour label, overload; combo; 44 px tumbling rock. Phone only, works with Reduce Motion. See FEATURES_V273_PHONE_FREE_DRAG_SLINGSHOT_BIG_ASTEROID.md. Test r273.
+
+## R274 - phone: round meteor, bigger, hold no longer copies the number
+See FEATURES_V274_PHONE_METEOR_AND_HOLD_FIX.md. Phone only. Not tested on a real iPhone.
