@@ -1161,3 +1161,7 @@ Time pop-up on ticket Start/Pause/Finish (setting, default on), rocket tier per 
 
 ## R269 - Phone: Hours page, half-moon rings, asteroid counter, show on the header moon
 - Phone only. Hours page in the Day End pager; rings girdle the header moon cap (one per goal hour); entry counter = orbiting asteroid with tap card and crash; orbit engine draws on a hub canvas over the header moon. Files: fDay/script-32/33/34, style-20, hub/script-111/115, style-65; test r269. See FEATURES_V269_PHONE_HOURS_AND_HALF_MOON_SHOW.md.
+
+
+## R270 - phone orbit path, moonlets, roomy Hours page, star twinkle + shooting stars
+Phone only. Asteroid and shows go behind the header moon and over the screen; one moonlet per goal hour instead of rings; Hours page = rows with tiles and tap breakdown; stars twinkle faster with flares and shooting stars (sizes untouched). See FEATURES_V270_PHONE_ORBIT_MOONLETS_HOURS_STARS.md. Test r270.

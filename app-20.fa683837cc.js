@@ -896,17 +896,42 @@
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
     if (hrOpen()) { setTimeout(skyGo, 600); return; }   // R208: the HR page covers the sky: no drawing while it is open
-    var calm = still(); if (!calm && now - skyLast < 95) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
+    var calm = still(); if (!calm && now - skyLast < 40) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
     var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
     for (var i = 0; i < SK.length; i++) {
       var s = SK[i], target = s.t <= lit ? 1 : 0; s.vis += (target - s.vis) * 0.04; if (s.vis < 0.02) continue;
-      var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * sp * tt + s.p2));
-      if (calm) a = s.base * 0.7; if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; if (a < 0.02) continue;
-      var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
+      var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * 1.9 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * 1.9 * sp * tt + s.p2)), a0 = a;
+      if (calm) a = s.base * 0.7; else if (s.r > 0.95) {   // R270: mid / big stars sparkle faster and flare now and then (brightness only, sizes untouched)
+        var fp = (tt * (0.07 + s.seedf * 0.06) + s.seedf * 37) % 1; a = a * (0.8 + 0.2 * Math.sin((1.4 + s.seedf * 2.4) * tt + s.p2 * 7)) + (fp < 0.05 ? Math.sin(fp / 0.05 * 3.1416) * (0.35 + s.seedf * 0.3) : 0);
+      }
+      if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; a0 *= s.vis; if (a < 0.02) continue; if (calm) a0 = a;
+      var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * Math.min(1, a0)), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
       if (s.big && a > 0.35) { x.globalAlpha = a * 0.32; var L = d * 1.6; x.fillStyle = '#fff'; x.fillRect(px - L, py - 0.4, 2 * L, 0.8); x.fillRect(px - 0.4, py - L, 0.8, 2 * L); }
     }
+    if (!calm) shootDraw(x, W, Hh, Date.now());
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (!calm) skyRaf = requestAnimationFrame(skyFrame);
+  }
+  // R270: shooting stars on the phone sky (same look as the desktop ones: white head, tinted tail, 80-130 px, every 5-11 s)
+  var SH = [], shNext = Date.now() + 1800;
+  function shootAdd(n) {
+    if (!sky || still() || D.hidden) return; var W = skyW || 390, Hh = skyH || 800;
+    for (var i = 0; i < (n || 1); i++) {
+      var a = (0.25 + Math.random() * 0.45) * (Math.random() < 0.5 ? 1 : -1), dx = a > 0 ? 1 : -1, ang = dx > 0 ? a : Math.PI + a;
+      SH.push({ t0: Date.now() + i * (260 + Math.random() * 260), x: W * (0.08 + Math.random() * 0.84), y: Hh * (0.03 + Math.random() * 0.47), ang: ang, dist: W * (0.22 + Math.random() * 0.18), len: 80 + Math.random() * 50, dur: 1100 + Math.random() * 500 });
+    }
+  }
+  function shootDraw(x, W, Hh, now) {
+    if (now >= shNext) { shootAdd(Math.random() < 0.2 ? 2 : 1); shNext = now + 5000 + Math.random() * 6000; }
+    if (!SH.length) return; var col = (getComputedStyle(H).getPropertyValue('--t2-rgb') || '255,200,205').trim() || '255,200,205';
+    for (var i = SH.length - 1; i >= 0; i--) {
+      var s = SH[i], k = (now - s.t0) / s.dur; if (k < 0) continue; if (k >= 1) { SH.splice(i, 1); continue; }
+      var e = 1 - Math.pow(1 - k, 1.6), hx = s.x + Math.cos(s.ang) * s.dist * e, hy = s.y + Math.sin(s.ang) * s.dist * e, al = k < 0.18 ? k / 0.18 : k < 0.7 ? 0.9 : 0.9 * (1 - (k - 0.7) / 0.3), tx = hx - Math.cos(s.ang) * s.len, ty = hy - Math.sin(s.ang) * s.len;
+      var g = x.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(' + col + ',0.5)'); g.addColorStop(1, 'rgba(255,255,255,0.95)');
+      x.globalAlpha = al; x.strokeStyle = g; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
+      x.globalAlpha = al * 0.9; x.fillStyle = '#fff'; x.beginPath(); x.arc(hx, hy, 2, 0, 6.2832); x.fill();
+      x.globalAlpha = al * 0.45; var h = x.createRadialGradient(hx, hy, 0, hx, hy, 9); h.addColorStop(0, 'rgba(' + col + ',0.9)'); h.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = h; x.fillRect(hx - 9, hy - 9, 18, 18);
+    }
   }
   function skyGo() { if (!skyRaf && sky) skyRaf = requestAnimationFrame(skyFrame); }
   D.addEventListener('visibilitychange', function () { if (!D.hidden) skyGo(); });
@@ -1099,7 +1124,7 @@
   // ---------- twinkle burst after an Add (stars + moon pulse), ~2.4 s ----------
   var bT = 0;
   function burst() {
-    if (!on() || still()) return; H.classList.add('r191-burst'); burstUntil = Date.now() + 2400; skyGo(); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
+    if (!on() || still()) return; H.classList.add('r191-burst'); burstUntil = Date.now() + 2400; try { shootAdd(1); } catch (e) {} skyGo(); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
   }
   // ---------- state ----------
   function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
@@ -1116,7 +1141,7 @@
     var g = geo(), rim = g.cy + g.R, cx0 = g.W / 2, cy0 = rim - 16, A0 = Math.min(100, g.W * 0.26), n2 = Math.max(0, Math.min(10, n | 0)), room = Math.max(8, g.W * 0.47 - 12 - A0), step = n2 > 1 ? Math.min(6, room / (n2 - 1)) : 6, Ao = A0 + step * Math.max(0, n2 - 1);
     return { cx: cx0, cy: cy0, A0: A0, step: step, B0: 8, bstep: 1.1, laneA: Math.min(g.W * 0.47, Ao + 12), laneB: 8 + 1.1 * Math.max(0, n2 - 1) + 4, n: n2, rim: rim, disc: { x: g.W / 2, y: g.cy, R: g.R }, hm: g.hm, W: g.W, top: g.top };
   }
-  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
+  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, shoot: function (n) { shootAdd(n || 1); skyGo(); }, shN: function () { return SH.length; }, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)
   var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);
@@ -1206,12 +1231,13 @@
 })();
 
 ;
+// ===== Round 270: the asteroid now travels a wide path - behind the moon, out at the side, across the screen below the header, behind the moon again; moonlets (one per goal hour) orbit closer in. Both live in the layer #r270Lay above the page. =====
 // ===== Round 269: phone only - the Day End entry counter is a small asteroid that orbits the header moon; tap = card with the counts; when the card closes it crashes into the moon =====
 // Lives in the hub window (the header moon is here). Counts come from the Day End frame (__r268.counts), the crash is drawn by the frame's orbit engine (__r258.meteor). Hidden everywhere except while the phone look is on and Day End is shown.
 (function () {
   'use strict';
   if (window.hubR269a) return;
-  var D = document, ast = null, card = null, num = null, raf = 0, th = Math.random() * 6.283, cur = 0.15, last = 0, hold = false, gone = false, isOpen = false, openAt = 0, closeT = 0, lastTxt = '', lastTxtAt = 0;
+  var D = document, lay = null, mls = [], mlN = 0, ast = null, card = null, num = null, raf = 0, th = Math.random() * 6.283, cur = 0.15, last = 0, hold = false, gone = false, isOpen = false, openAt = 0, closeT = 0, lastTxt = '', lastTxtAt = 0;
   var SP = 0.15, SKS = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'], LAB = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' }, VAR = { tasks: '--green', calls: '--accent', whatsapp: '--amber', tickets: '--purple', other: '--pink' }, FALL = { tasks: '#4ade80', calls: '#e12a39', whatsapp: '#fbbf24', tickets: '#a78bfa', other: '#ec4899' };
   function R() { return window.hubR191; }
   function fr() { return D.getElementById('fDay'); }
@@ -1221,6 +1247,7 @@
   function colour(w, k) { var v = ''; try { v = w.getComputedStyle(w.document.documentElement).getPropertyValue(VAR[k]).trim(); } catch (e) {} return v || FALL[k]; }
   function build() {
     var mb = D.getElementById('r191Moon'); if (!mb) return false;
+    if (!lay) { lay = D.createElement('div'); lay.id = 'r270Lay'; lay.setAttribute('aria-hidden', 'true'); D.body.appendChild(lay); }
     if (!ast) {
       ast = D.createElement('span'); ast.id = 'r269Ast'; ast.setAttribute('role', 'button'); ast.setAttribute('aria-label', 'Entries today – details'); ast.tabIndex = 0;
       ast.innerHTML = '<svg viewBox="0 0 24 22" aria-hidden="true"><polygon points="3,9 7,3 13,1.5 19,4 22,10 19,17 13,20.5 6,18 2,13"/><circle cx="9" cy="9" r="1.7"/><circle cx="15.5" cy="13" r="1.2"/></svg><b>0</b>'; num = ast.querySelector('b');
@@ -1228,7 +1255,7 @@
       ast.addEventListener('pointerdown', function (e) { e.preventDefault(); if (window.hubHaptic) { try { window.hubHaptic(6); } catch (x) {} } toggle(); });
       ast.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     }
-    if (ast.parentNode !== mb) mb.appendChild(ast); return true;
+    if (ast.parentNode !== lay) lay.appendChild(ast); lay.style.display = 'block'; return true;
   }
   function counts() { try { var w = fw(); return w.__r268.counts(); } catch (e) { return null; } }
   function cardHtml(w) { var c = counts() || {}, n = 0; SKS.forEach(function (k) { n += c[k] || 0; }); return '<div class="rc-h"><span>Entries</span><b>' + n + '</b></div>' + SKS.map(function (k) { var col = colour(w, k); return '<div class="rc-r' + (c[k] ? '' : ' z') + '"><i style="background:' + col + ';box-shadow:0 0 6px ' + col + '"></i><span>' + LAB[k] + '</span><b>' + (c[k] || 0) + '</b></div>'; }).join(''); }
@@ -1256,19 +1283,36 @@
   }
   function toggle() { if (isOpen) closeCard(); else openCard(); }
   D.addEventListener('pointerdown', function (e) { if (isOpen && ast && !ast.contains(e.target)) closeCard(); }, true);
+  var mt = 0, rmAt = 0, rmV = false; function reduced() { var n = Date.now(); if (n - rmAt > 2000) { rmAt = n; try { rmV = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { rmV = false; } } return rmV; }
+  function moonlets(N, ln, w, dt) {   // R270: one moonlet per goal hour (max 6 drawn, the last one says how many more); each on its own closer orbit, behind the moon and in front of it
+    var hrs = []; try { hrs = w.__r258.goalHrs().slice(0, N); } catch (e) {}
+    var n = hrs.length, shown = Math.min(6, n); if (shown !== mls.length || n !== mlN) {
+      while (mls.length > shown) { var o = mls.pop(); o.el.remove(); }
+      while (mls.length < shown) { var e = D.createElement('i'); e.className = 'r270-ml pop'; e.setAttribute('aria-hidden', 'true'); lay.appendChild(e); mls.push({ el: e, th: Math.random() * 6.283, sp: 0.3 }); }
+      mlN = n; mls.forEach(function (m, i) { m.el.textContent = (i === 5 && n > 6) ? '+' + (n - 5) : ''; m.el.classList.toggle('more', i === 5 && n > 6); }); setTimeout(function () { mls.forEach(function (m) { m.el.classList.remove('pop'); }); }, 900);
+    }
+    mt += dt; var dsc = ln.disc;
+    mls.forEach(function (m, i) {
+      var A = 112 + 9 * i, B = 34 + 9 * i, f = Math.sin(m.th), sp = (0.36 - 0.035 * i) * (1 + 0.22 * f); if (!reduced()) m.th += sp * dt;
+      var d = Math.sin(m.th), x = ln.cx + A * Math.cos(m.th), y = ln.cy + B * d, k = (d + 1) / 2, big = (hrs[i] || 1) >= 2, sc = (0.62 + 0.5 * k) * (i === 5 && n > 6 ? 1.35 : 1) * (big ? 1.15 : 1), vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 6)) / 12));
+      m.el.style.transform = 'translate(' + (x - 6).toFixed(1) + 'px,' + (y - 6).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; m.el.style.opacity = String((0.55 + 0.45 * k) * vis); m.el.classList.toggle('big', big);
+    });
+  }
   function tick(now) {
-    raf = 0; if (!active() || !build()) { if (ast) ast.style.display = 'none'; if (isOpen) { isOpen = false; hold = false; if (card) card.style.display = 'none'; } return; }
+    raf = 0; if (!active() || !build()) { if (ast) ast.style.display = 'none'; if (lay) lay.style.display = 'none'; if (isOpen) { isOpen = false; hold = false; if (card) card.style.display = 'none'; } return; }
     ast.style.display = ''; var dt = Math.min(0.06, (now - last) / 1000 || 0.03); last = now;
-    var w = fw(), ln = R().lane(0), N = 0; try { N = w.__r258.rings(); } catch (e) {} ln = R().lane(N);
-    var tgt = hold && Math.sin(th) > 0.85 ? 0 : SP; cur += (tgt - cur) * Math.min(1, dt / 0.25); th += cur * dt;
-    var d = Math.sin(th), x = ln.cx + ln.laneA * Math.cos(th), y = ln.cy + ln.laneB * d, k = (d + 1) / 2, sc = 0.8 + 0.2 * k;
-    ast.style.transform = 'translate(' + (x - 12).toFixed(1) + 'px,' + (y - 11).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String(0.6 + 0.4 * k); ast.style.zIndex = d < 0 ? '-1' : '1';
+    var w = fw(), ln = R().lane(0), N = 0; try { N = w.__r258.rings(); } catch (e) {}
+    var A = Math.min(ln.W * 0.46, 190), Bd = Math.max(60, ln.hm + 150 - ln.cy), dsc = ln.disc, front = Math.sin(th);
+    var tgt = hold && front > 0.85 ? 0 : SP * (1 + 0.25 * front); cur += (tgt - cur) * Math.min(1, dt / 0.25); if (reduced()) th = 1.5708; else th += cur * dt;
+    var d = Math.sin(th), x = ln.cx + A * Math.cos(th), y = ln.cy + Bd * d, k = (d + 1) / 2, sc = 0.72 + 0.43 * k, vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 8)) / 14));
+    ast.style.transform = 'translate(' + (x - 12).toFixed(1) + 'px,' + (y - 11).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
+    moonlets(N, ln, w, dt);
     if (now - lastTxtAt > 800) { lastTxtAt = now; try { var t = w.document.querySelector('.rk-count').textContent; if (t !== lastTxt) { lastTxt = t; num.textContent = t; } } catch (e) {} }
     if (isOpen) place();
     raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, 16);   // ~30 fps is plenty for a slow drift
   }
-  setInterval(function () { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!active() && ast) ast.style.display = 'none'; }, 1000);
-  window.hubR269a = { dbg: function () { return { a: active(), b: build(), raf: raf }; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; } };
+  setInterval(function () { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!active()) { if (ast) ast.style.display = 'none'; if (lay) lay.style.display = 'none'; } }, 1000);
+  window.hubR269a = { dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; } };
 })();
 
 ;

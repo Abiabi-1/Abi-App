@@ -86,10 +86,33 @@
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
   function segBtns(m) { return [['all', 'Count'], ['tk', 'Tickets'], ['wk', 'Week']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); }
+  // R270: phone Hours page = roomy rows (shift hours + hours with entries); everything else about the chart is unchanged
+  function phHours(r) { var d = st() || {}, keep = r.hs.filter(function (hk) { return inShift(hk, d) || per(d, hk).t > 0; }), o = {}; for (var k in r) o[k] = r[k]; o.hs = keep.length ? keep : r.hs; o.hid = r.hs.length - o.hs.length; return o; }
+  function drawRows(el, r, m) {
+    var tm = m === 'tk', d = st() || {}, goal = tm ? Math.max(1, getGoal()) : getGoal(), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff(), P = {}, tot = 0, met = 0, sh = 0, best = null, sk = window.__r270sel || '';
+    r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? tkN(P[hk], hk) : P[hk].t; if (n > mx) mx = n; });
+    var rows = '';
+    r.hs.forEach(function (hk) {
+      var o = P[hk], n = tm ? tkN(o, hk) : o.t, ins = inShift(hk, d), hr = parseInt(hk, 10), past = !isToday || hr < cur, hit = (goal > 0 && n >= goal) || !!tkN(o, hk), miss = ins && !n && past && !off;
+      tot += n; if (ins) { sh++; if (hit) met++; } if (n && (!best || n > best.n)) best = { n: n, hk: hk };
+      var tk = tkN(o, hk), gp = goal > 0 ? Math.round(goal / mx * 100) : 0;
+      var tt = '<b>' + esc(lab(hk)) + '</b> · ' + n + (n === 1 ? ' entry' : ' entries');
+      rows += '<button type="button" class="r270-row' + (n ? '' : ' z') + (hr === cur && isToday ? ' now' : '') + (ins ? '' : ' out') + (ins && isToday && hr > cur && !n ? ' fut' : '') + (miss ? ' miss' : '') + (hit && ins ? ' hit' : '') + (sk === hk ? ' sel' : '') + '" data-hk="' + hk + '" data-tt="' + esc(tt) + '"><em>' + esc(lab(hk).replace(/m$/, '')) + '</em><span class="r270-trk">' + (tk ? '<s class="r270-tg" style="width:' + Math.max(4, gp) + '%"></s>' : '') + '<span class="r270-fill" style="width:' + (n ? Math.max(4, Math.round(n / mx * 100)) : 0) + '%"></span>' + (goal > 0 ? '<s class="r270-gl" style="left:' + gp + '%"></s>' : '') + '</span><b>' + (n || '·') + '</b></button>';
+      if (sk === hk) {
+        var chips = ''; (tm ? ['tickets'] : SK).forEach(function (k) { if (o[k]) chips += '<span class="r270-ch"><i style="background:rgb(' + COL[k] + ');box-shadow:0 0 6px rgb(' + COL[k] + ')"></i>' + NM[k] + ' <b>' + o[k] + '</b></span>'; });
+        rows += '<div class="r270-det">' + (chips || '<span class="r270-mut">No entries in this hour</span>') + (goal > 0 ? '<span class="r270-mut">Goal ' + goal + (hit ? ' – met' : '') + '</span>' : '') + (tk ? '<span class="r270-mut">Ticket hour – counts as goal</span>' : '') + '<button type="button" class="r270-open" data-r270log="' + hk + '">Open this hour in the log</button></div>';
+      }
+    });
+    if (r.hid) rows += '<div class="r270-more">Other hours · no entries</div>';
+    var h = '<div class="r215-h">Entries by hour<span class="r215-seg">' + segBtns(m) + '</span></div><div class="r270-tiles"><div><span>Total</span><b>' + tot + '</b></div><div><span>Best hour</span><b>' + (best ? esc(lab(best.hk).replace(/m$/, '')) : '–') + '</b><small>' + (best ? best.n : '') + '</small></div><div><span>Goals hit</span><b>' + (goal > 0 ? met + '<small>/' + sh + '</small>' : '–') + '</b></div></div><div class="r270-rows">' + rows + '</div>';
+    h += '<div class="r215-ft"><span class="r215-gb">Goal <button type="button" data-g="-1" aria-label="Lower goal">−</button><b>' + (goal || 'off') + '</b><button type="button" data-g="1" aria-label="Raise goal">+</button></span></div>';
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  }
   function drawChart(r) {
     var el = mk('r215Chart', 'r215-chart', '.shift-card'); if (!el) return;
     var m = 'all'; try { var sv = localStorage.getItem(MODE); m = sv === 'tk' || sv === 'wk' ? sv : 'all'; } catch (e) {}
-    if (m === 'wk') { drawWeek(el, r); return; }
+    var ph = hrsOn(); if (m === 'wk') { drawWeek(el, ph ? phHours(r) : r); return; }
+    if (ph) { drawRows(el, phHours(r), m); return; }
     var tm = m === 'tk', d = st() || {}, goal = tm ? Math.max(1, getGoal()) : getGoal(), um = usualMap(r.hs, tm), mx = Math.max(1, goal), cur = new Date().getHours(), isToday = sel() === todayStr(), off = dayOff();
     var P = {}; r.hs.forEach(function (hk) { P[hk] = per(d, hk); var n = tm ? tkN(P[hk], hk) : P[hk].t; if (n > mx) mx = n; if (um[hk] != null && um[hk] > mx) mx = um[hk]; });
     var h = '<div class="r215-h">Entries by hour<span class="r215-info" data-def="@@DEF@@"></span><span class="r215-seg">' + segBtns(m) + '</span></div><div class="r215-bars">', met = 0, sh = 0, tot = 0;
@@ -161,6 +184,9 @@
   }
   document.addEventListener('click', function (e) {
     var r = e.target.closest && e.target.closest('#r215Needs .r215-row'), b = e.target.closest && e.target.closest('#r215Chart .r215-bar'), m = e.target.closest && e.target.closest('#r215Chart .r215-seg button'), g = e.target.closest && e.target.closest('#r215Chart [data-g]');
+    var rw = e.target.closest && e.target.closest('#r215Chart .r270-row'), ol = e.target.closest && e.target.closest('#r215Chart [data-r270log]');
+    if (ol) { var lk = ol.getAttribute('data-r270log'); try { var ch = document.querySelector('#qaHours [data-hk="' + lk + '"]'); if (ch) ch.click(); window.__r191go.log(lk); } catch (x) {} return; }
+    if (rw) { var hk2 = rw.getAttribute('data-hk'); window.__r270sel = window.__r270sel === hk2 ? '' : hk2; tick(true); return; }
     var ub = e.target.closest && e.target.closest('#r215Chart [data-u]'); if (ub) { try { localStorage.setItem(USL, localStorage.getItem(USL) === '1' ? '0' : '1'); } catch (x) {} tick(true); return; }
     if (g) { try { localStorage.setItem(GOAL, String(Math.max(0, Math.min(99, getGoal() + parseInt(g.getAttribute('data-g'), 10))))); } catch (x) {} tick(true); return; }
     if (r) { var hk = r.getAttribute('data-hk'); if (hk) openHour(hk); else { var bl = $('#blocks'); if (bl) bl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }

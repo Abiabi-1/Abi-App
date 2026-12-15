@@ -39,17 +39,42 @@
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
     if (hrOpen()) { setTimeout(skyGo, 600); return; }   // R208: the HR page covers the sky: no drawing while it is open
-    var calm = still(); if (!calm && now - skyLast < 95) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
+    var calm = still(); if (!calm && now - skyLast < 40) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
     var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
     for (var i = 0; i < SK.length; i++) {
       var s = SK[i], target = s.t <= lit ? 1 : 0; s.vis += (target - s.vis) * 0.04; if (s.vis < 0.02) continue;
-      var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * sp * tt + s.p2));
-      if (calm) a = s.base * 0.7; if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; if (a < 0.02) continue;
-      var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * a), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
+      var sp = bu ? 2.2 : 1, a = s.base * (0.5 + 0.5 * Math.sin(s.f1 * 1.9 * sp * tt + s.p1)) * (0.78 + 0.22 * Math.sin(s.f2 * 1.9 * sp * tt + s.p2)), a0 = a;
+      if (calm) a = s.base * 0.7; else if (s.r > 0.95) {   // R270: mid / big stars sparkle faster and flare now and then (brightness only, sizes untouched)
+        var fp = (tt * (0.07 + s.seedf * 0.06) + s.seedf * 37) % 1; a = a * (0.8 + 0.2 * Math.sin((1.4 + s.seedf * 2.4) * tt + s.p2 * 7)) + (fp < 0.05 ? Math.sin(fp / 0.05 * 3.1416) * (0.35 + s.seedf * 0.3) : 0);
+      }
+      if (bu) a = Math.min(1, a * 1.7 + 0.2); a *= s.vis; a0 *= s.vis; if (a < 0.02) continue; if (calm) a0 = a;
+      var d = s.r * (s.big ? 2.4 : 3.2) * (bu ? 1.25 : 1) * (0.85 + 0.3 * Math.min(1, a0)), px = s.x * W, py = s.y * Hh; x.globalAlpha = Math.min(1, a); x.drawImage(sprite(s.tint), px - d, py - d, 2 * d, 2 * d);
       if (s.big && a > 0.35) { x.globalAlpha = a * 0.32; var L = d * 1.6; x.fillStyle = '#fff'; x.fillRect(px - L, py - 0.4, 2 * L, 0.8); x.fillRect(px - 0.4, py - L, 0.8, 2 * L); }
     }
+    if (!calm) shootDraw(x, W, Hh, Date.now());
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (!calm) skyRaf = requestAnimationFrame(skyFrame);
+  }
+  // R270: shooting stars on the phone sky (same look as the desktop ones: white head, tinted tail, 80-130 px, every 5-11 s)
+  var SH = [], shNext = Date.now() + 1800;
+  function shootAdd(n) {
+    if (!sky || still() || D.hidden) return; var W = skyW || 390, Hh = skyH || 800;
+    for (var i = 0; i < (n || 1); i++) {
+      var a = (0.25 + Math.random() * 0.45) * (Math.random() < 0.5 ? 1 : -1), dx = a > 0 ? 1 : -1, ang = dx > 0 ? a : Math.PI + a;
+      SH.push({ t0: Date.now() + i * (260 + Math.random() * 260), x: W * (0.08 + Math.random() * 0.84), y: Hh * (0.03 + Math.random() * 0.47), ang: ang, dist: W * (0.22 + Math.random() * 0.18), len: 80 + Math.random() * 50, dur: 1100 + Math.random() * 500 });
+    }
+  }
+  function shootDraw(x, W, Hh, now) {
+    if (now >= shNext) { shootAdd(Math.random() < 0.2 ? 2 : 1); shNext = now + 5000 + Math.random() * 6000; }
+    if (!SH.length) return; var col = (getComputedStyle(H).getPropertyValue('--t2-rgb') || '255,200,205').trim() || '255,200,205';
+    for (var i = SH.length - 1; i >= 0; i--) {
+      var s = SH[i], k = (now - s.t0) / s.dur; if (k < 0) continue; if (k >= 1) { SH.splice(i, 1); continue; }
+      var e = 1 - Math.pow(1 - k, 1.6), hx = s.x + Math.cos(s.ang) * s.dist * e, hy = s.y + Math.sin(s.ang) * s.dist * e, al = k < 0.18 ? k / 0.18 : k < 0.7 ? 0.9 : 0.9 * (1 - (k - 0.7) / 0.3), tx = hx - Math.cos(s.ang) * s.len, ty = hy - Math.sin(s.ang) * s.len;
+      var g = x.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(' + col + ',0.5)'); g.addColorStop(1, 'rgba(255,255,255,0.95)');
+      x.globalAlpha = al; x.strokeStyle = g; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
+      x.globalAlpha = al * 0.9; x.fillStyle = '#fff'; x.beginPath(); x.arc(hx, hy, 2, 0, 6.2832); x.fill();
+      x.globalAlpha = al * 0.45; var h = x.createRadialGradient(hx, hy, 0, hx, hy, 9); h.addColorStop(0, 'rgba(' + col + ',0.9)'); h.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = h; x.fillRect(hx - 9, hy - 9, 18, 18);
+    }
   }
   function skyGo() { if (!skyRaf && sky) skyRaf = requestAnimationFrame(skyFrame); }
   D.addEventListener('visibilitychange', function () { if (!D.hidden) skyGo(); });
@@ -242,7 +267,7 @@
   // ---------- twinkle burst after an Add (stars + moon pulse), ~2.4 s ----------
   var bT = 0;
   function burst() {
-    if (!on() || still()) return; H.classList.add('r191-burst'); burstUntil = Date.now() + 2400; skyGo(); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
+    if (!on() || still()) return; H.classList.add('r191-burst'); burstUntil = Date.now() + 2400; try { shootAdd(1); } catch (e) {} skyGo(); clearTimeout(bT); bT = setTimeout(function () { H.classList.remove('r191-burst'); }, 2400);
   }
   // ---------- state ----------
   function inDay() { try { var f = $('fDay'); return !!f && f.style.display !== 'none' && !f.classList.contains('qa-sheet') && !H.classList.contains('qa-only'); } catch (e) { return true; } }
@@ -259,7 +284,7 @@
     var g = geo(), rim = g.cy + g.R, cx0 = g.W / 2, cy0 = rim - 16, A0 = Math.min(100, g.W * 0.26), n2 = Math.max(0, Math.min(10, n | 0)), room = Math.max(8, g.W * 0.47 - 12 - A0), step = n2 > 1 ? Math.min(6, room / (n2 - 1)) : 6, Ao = A0 + step * Math.max(0, n2 - 1);
     return { cx: cx0, cy: cy0, A0: A0, step: step, B0: 8, bstep: 1.1, laneA: Math.min(g.W * 0.47, Ao + 12), laneB: 8 + 1.1 * Math.max(0, n2 - 1) + 4, n: n2, rim: rim, disc: { x: g.W / 2, y: g.cy, R: g.R }, hm: g.hm, W: g.W, top: g.top };
   }
-  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
+  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, shoot: function (n) { shootAdd(n || 1); skyGo(); }, shN: function () { return SH.length; }, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)
   var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);

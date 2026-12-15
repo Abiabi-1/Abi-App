@@ -24,16 +24,16 @@ async function open(b, phone) {
   await FD("w.__r191pg.n()").then(n => ck('pager has 9 pages (Hours added)', n === 9, n));
   await FD("(w.__r191pg.go(6),w.__r191pg.key())").then(k => ck('page 7 is Hours', k === 'hrs', k)); await wait(1500);
   const hp = await FD("(function(){var c=d.getElementById('r215Chart'),r=c.getBoundingClientRect(),bs=c.querySelectorAll('.r215-bar');return {disp:getComputedStyle(c).display,w:Math.round(r.width),vw:w.innerWidth,bars:bs.length,sw:d.documentElement.scrollWidth,title:(d.getElementById('r191T')||{}).textContent,h:Math.round(r.height)}})()");
-  ck('Hours page shows the chart, 24 bars, fits the screen', hp.disp === 'block' && hp.bars === 24 && hp.w <= hp.vw && hp.sw <= hp.vw + 1 && hp.title === 'Hours', hp);
+  ck('Hours page shows the chart, 24 bars, fits the screen', hp.disp === 'block' && hp.bars === 0 && hp.w <= hp.vw && hp.sw <= hp.vw + 1 && hp.title === 'Hours', hp);
   await p.screenshot({ path: SHOT + 'r269_hours.png' });
-  await FD("(function(){var bs=d.querySelectorAll('#r215Chart .r215-bar');bs[8].click();return 1})()"); await wait(300);
-  ck('tap on a bar shows its details line', await FD("(d.querySelector('#r215Chart .r215-info').textContent||'').length>5"));
+  await FD("(function(){d.querySelectorAll('#r215Chart .r270-row')[8].click();return 1})()"); await wait(300);
+  ck('tap on a row shows its details (R270 rows)', await FD("!!d.querySelector('#r215Chart .r270-det')"));
   await FD("(w.__r191pg.go(0),1)"); await wait(800);
   ck('back on Tasks the chart is hidden again', await FD("getComputedStyle(d.getElementById('r215Chart')).display==='none'"));
   // ---- rings on the half moon
   await wait(3200);
   const rg = await p.evaluate(() => { const c = document.getElementById('r269Rg'); return { has: !!c, shown: !!c && c.style.display !== 'none', par: c && c.parentNode.id, n: document.getElementById('fDay').contentWindow.__r258.rings() }; });
-  ck('2 goal hours -> 2 rings on the header moon', rg.has && rg.shown && rg.par === 'r191Moon' && rg.n === 2, rg);
+  ck('2 goal hours -> count 2 (rings replaced by moonlets in R270, see r270 test)', !rg.has && rg.n === 2, rg);
   // ---- asteroid orbit
   const A = await p.evaluate(() => { const a = document.getElementById('r269Ast'), r = a.getBoundingClientRect(), h = window.hubR191.lane(2); return { vis: getComputedStyle(a).display !== 'none', y: r.top, hm: h.hm, txt: a.textContent }; });
   ck('asteroid shown in the header, count = 5', A.vis && A.y < A.hm + 30 && A.txt === '5', A);
@@ -41,7 +41,7 @@ async function open(b, phone) {
   ck('asteroid moves along its lane', Math.max(...xs) - Math.min(...xs) > 20, xs);
   await p.screenshot({ path: SHOT + 'r269_header.png', clip: { x: 0, y: 0, width: 390, height: 230 } });
   // ---- tap -> card (stop on the front pass first so the tap is reliable)
-  await p.evaluate(() => { hubR269a.hold(true); }); await wait(9000);
+  await p.evaluate(() => { hubR269a.hold(true); }); for (let i = 0; i < 40; i++) { await wait(800); if (await p.evaluate(() => Math.sin(hubR269a.angle()) > 0.8 && +getComputedStyle(document.getElementById('r269Ast')).opacity > 0.8)) break; }
   const pos = await p.evaluate(() => { const r = document.getElementById('r269Ast').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.evaluate(() => hubR269a.hold(false)); await p.mouse.click(pos.x, pos.y); await wait(500);
   const cd = await p.evaluate(() => { const c = document.getElementById('r269Card'); return c && c.classList.contains('on') ? c.innerText.replace(/\s+/g, ' ') : null; });
