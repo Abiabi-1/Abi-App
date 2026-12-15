@@ -142,6 +142,6 @@ html body #r215Chart .r215-bar::before, html body #r215Chart .r215-bar::after { 
 @media (prefers-reduced-motion: reduce) { .r215-bar.hit .r215-stk, .r215-bar.hit:hover .r215-stk { animation: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 13px 2px rgba(var(--accent-rgb), .9); filter: brightness(1.4); } }
 
 /* R265: ticket hour = faint purple glowing bar up to the goal line, pulsing (counts as the goal) */
-.r215-tg { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; border-radius: 4px 4px 0 0; pointer-events: none; background: linear-gradient(to top, rgba(167,139,250,.04), rgba(167,139,250,.26)); box-shadow: 0 0 8px 0 rgba(167,139,250,.5), 0 -1px 10px 0 rgba(167,139,250,.3); animation: r265Tg 2.6s ease-in-out infinite; }
+.r215-tg { position: absolute; left: 50%; transform: translateX(-50%); width: 100%; max-width: 30px; bottom: 0; z-index: 2; border-radius: 8px 8px 3px 3px; pointer-events: none; background: linear-gradient(to top, rgba(167,139,250,.04), rgba(167,139,250,.26)); box-shadow: 0 0 8px 0 rgba(167,139,250,.5), 0 -1px 10px 0 rgba(167,139,250,.3); animation: r265Tg 2.6s ease-in-out infinite; }
 @keyframes r265Tg { 0%, 100% { opacity: .45; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.45); } }
 @media (prefers-reduced-motion: reduce) { .r215-tg { animation: none; opacity: .8; } }

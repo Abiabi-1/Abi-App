@@ -15,3 +15,5 @@ Ticket timer, entries, other goal rules, Week view, phone shell chart (desktop c
 - Done: purple pulsing bar to the goal line on ticket hours, counted as met, counted in the upgrade tier (`ghCount`), goal show fires on adding a ticket into a ticket hour.
 - Tested (headless, desktop chart): new test r265 (bar present only on the ticket hour, pulse animation, height equals goal line, counted as met, no errors) + screenshot checked; r215, r251, r258, r259, r264 pass.
 - Not tested: the rocket show actually firing from a ticket entry (code path only, not run); a 15-minute-only hour (no ticket entry); phone shell (chart is desktop only); real iPhone.
+
+- Follow-up: the purple bar now has the same width, centring and corner radius as the normal bar (max 30 px). Checked on a screenshot.
