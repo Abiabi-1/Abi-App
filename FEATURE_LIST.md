@@ -1137,3 +1137,6 @@ Light trail ring, shockwave (goal hit + every 5th entry after it) with star wave
 
 ## R260 - Goal rocket tier upgrades T1-T8 (FEATURES_V260_TIER_UPGRADES.md)
 Rocket upgrades (flame, boosters, halo, bigger), escort rockets from the bars of earlier goal hours, one moon ring per goal hour, figure-eight / double-loop orbits, constellation, comet, moon colour wash (second colour, or white-hot tint on one-colour palettes), counter burst, tiers 6-8, day-end finale, rising chord, tier bell. Test r260.
+
+## R261 - Scroll to the moon on goal (FEATURES_V261_REVEAL_MOON.md)
+When an entry reaches the hourly goal and the moon is not in view, the page scrolls up to the moon first, then the show plays. Leak and lag check done. Test r261.

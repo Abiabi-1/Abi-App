@@ -4,7 +4,7 @@ const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { cons
 const pad = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const seed = () => { const k = ymd(new Date()); return JSON.stringify({ v: 6, days: { [k]: { date: k, shiftStart: '00:00', shiftEnd: '23:59', hours: { '08:00': { tasks: [{ id: 't1', deal: 'Old Deal', number: '', notes: 'x', stage: 'Lead' }], calls: [], whatsapp: [], tickets: [], other: [] } } } } }); };
 async function open(b, vp, touch, extra) {
-  const ctx = await H.context(b, Object.assign({ viewport: vp, device: touch ? { hasTouch: true } : ((extra || {}).device), init: { fn: a => { if (localStorage.getItem('__s')) return; localStorage.setItem('__s', '1'); localStorage.setItem('dayEndReport_v6', a.d); if (a.off) localStorage.setItem('hub_r101_off', a.off); if (a.cfg) localStorage.setItem('hub_r126_cfg', a.cfg); }, arg: Object.assign({ d: seed() }, (extra || {}).arg) } }));
+  const ctx = await H.context(b, Object.assign({ viewport: vp, device: touch ? { hasTouch: true } : ((extra || {}).device), init: { fn: a => { if (localStorage.getItem('__s')) return; localStorage.setItem('__s', '1'); localStorage.setItem('dayEndReport_v6', a.d); localStorage.setItem('hub_r215_goal', '0'); if (a.off) localStorage.setItem('hub_r101_off', a.off); if (a.cfg) localStorage.setItem('hub_r126_cfg', a.cfg); }, arg: Object.assign({ d: seed() }, (extra || {}).arg) } }));
   const p = await ctx.newPage(); p.__e = []; p.on('pageerror', e => p.__e.push(String(e && (e.stack || e.message || e)).slice(0, 200)));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(2500); const skip = p.getByText('Use this device only for now'); if (await skip.count()) { await skip.first().click().catch(() => {}); await p.waitForTimeout(2200); }
   await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(3000);
@@ -23,7 +23,7 @@ const R = p => p.evaluate(() => { const w = document.getElementById('fDay').cont
     check(name + ': counter waits for the landing', r.cnt === '1' && r.pend >= 1, JSON.stringify(r));
     await p.waitForTimeout(500);
     if (name === 'PC') await p.screenshot({ path: (process.env.SHOTS || '/tmp') + '/rk-mid.png' });
-    await p.waitForTimeout(1900); r = await R(p);
+    for (let i = 0; i < 16 && (x => x.act > 0 || x.cv === "block")(await R(p)); i++) await p.waitForTimeout(500); r = await R(p);   // R261: with the moon in view the orbit Add rocket (R258, about 5 s) flies, not the short flight
     check(name + ': after landing: counter 2, moon pulsed, overlay off', r.cnt === '2' && r.pend === 0 && r.act === 0 && r.cv === 'none', JSON.stringify(r));
     // quick adds queue and all count
     await addTask(p, 'Q1'); await addTask(p, 'Q2'); await addTask(p, 'Q3'); await p.waitForTimeout(400); r = await R(p);

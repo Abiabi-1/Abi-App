@@ -1,4 +1,5 @@
 // ===== Round 258: orbit rocket (goal bar -> rocket, better Add rocket) + shooting stars in the Day End sky =====
+// ===== Round 261: a goal-reached show first scrolls the page up to the moon when it is out of view =====
 // ===== Round 260: more upgrades per goal hour (T1-T8): rocket upgrades, escorts, moon rings, orbit shapes, constellation, comet, colour wash, counter burst, finale, chords, tier bell =====
 // ===== Round 259: light trail, shockwave, bar glow, sound, tiers (entries after the goal + goal hours of the day) =====
 // API: window.__r258.go({ sk, col, from:{x,y}, pal, onLand(at) }) -> true when it took over (false = caller flies the old rocket).
@@ -188,7 +189,7 @@
     return n;
   }
   function go(o) {
-    var g = moonGeo(); if (!g.ok || acts.filter(function (x) { return !x.esc; }).length >= 3) return false;
+    var g = moonGeo(); if (acts.filter(function (x) { return !x.esc; }).length >= 3) return false; revN = 0;
     var kind = 'entry', hk = null, inf = null, fin = false;
     try { var la = typeof lastAddedEntry !== 'undefined' ? lastAddedEntry : null; if (la && la.hk && getGoal() > 0 && count(la.hk) >= getGoal()) { kind = 'goal'; hk = la.hk; inf = tierOf(count(hk), getGoal(), ghCount()); fin = finaleOk(inf); } } catch (e) {}
     var begin = function (bar) {
@@ -208,10 +209,31 @@
       setTimeout(function () { if (!a.landed) land(a, null); if (acts.indexOf(a) >= 0) finish(a); }, a.total + 2500);
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     };
-    if (kind === 'goal') {   // the chart redraws a moment after the entry: wait for the bar (max ~0.7 s), else fly from the button
-      var tries = 0; (function look() { var b = findBar(hk); if (b || tries++ > 9) begin(b); else setTimeout(look, 70); })();
-    } else begin(null);
-    return true;
+    var kick = function () {
+      if (kind === 'goal') {   // the chart redraws a moment after the entry: wait for the bar (max ~0.7 s), else fly from the button
+        var tries = 0; (function look() { var b = findBar(hk); if (b || tries++ > 9) begin(b); else setTimeout(look, 70); })();
+      } else begin(null);
+    };
+    if (!g.ok) {   // moon scrolled out of view: a goal show brings the page up to it first, anything else keeps the old flight
+      if (kind === 'goal' && revealable()) { reveal(function (ok) { if (ok) kick(); else if (o.onLand) o.onLand(null); }); return true; }
+      return false;
+    }
+    kick(); return true;
+  }
+  var revN = 0, revT = 0;
+  function blurIn() { try { var e = D.activeElement; if (e && e !== D.body && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) e.blur(); } catch (x) {} }   // the typing helper (script-20) scrolls the focused box back into view for ~0.7 s after focus: let go of it so the page stays at the moon
+  function revealable() { try { var r = wrap.getBoundingClientRect(); return !!wrap.offsetParent && r.width > 60 && r.height > 60; } catch (e) { return false; } }
+  function reveal(cb) {   // smooth scroll the moon to the middle; the page's own scrolling can cancel it, so ask again until the moon stays in view
+    try { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    var calls = 0, lc = performance.now();
+    var t0 = performance.now(), ly = null, st = 0;
+    (function wait() {
+      var g = moonGeo(), r = wrap.getBoundingClientRect(); blurIn();
+      if (!g.ok && calls < 6 && performance.now() - lc > 350) { calls++; lc = performance.now(); try { wrap.scrollIntoView({ block: 'center' }); } catch (e) {} }
+      if (g.ok && ly !== null && Math.abs(r.top - ly) < 1) { if (++st >= 3) return setTimeout(function () { cb(true); }, 120); } else st = 0;
+      ly = r.top; if (performance.now() - t0 > 2200) return cb(g.ok);
+      setTimeout(wait, 90);
+    })();
   }
   function land(a, at) { if (a.landed) return; a.landed = true; try { a.onLand && a.onLand(at); } catch (e) {} }
   function finish(a) { var i = acts.indexOf(a); if (i >= 0) acts.splice(i, 1); rel(a); }
@@ -413,7 +435,7 @@
     raf = 0; var dt = Math.min(48, now - last), cT0 = performance.now(); last = now; ensure();
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, VW, VH);
     var g = moonGeo(), live = acts.length > 0, wantOm = 0;
-    if (live && !g.ok) { a258gone = a258gone || now; if (now - a258gone > 500) { acts.slice().forEach(function (a) { a.trEnd = 0; land(a, null); finish(a); }); waves.length = 0; blooms.length = 0; cons.length = 0; comets.length = 0; } } else a258gone = 0;
+    if (live && !g.ok) { a258gone = a258gone || now; var canRev = revN < 3 && revealable(); if (canRev && now - revT > 400) { revN++; revT = now; try { wrap.scrollIntoView({ block: 'center' }); } catch (e) {} } if (now - a258gone > (canRev ? 1300 : 500)) { acts.slice().forEach(function (a) { a.trEnd = 0; land(a, null); finish(a); }); waves.length = 0; blooms.length = 0; cons.length = 0; comets.length = 0; } } else a258gone = 0;
     for (var ti = trails.length - 1; ti >= 0; ti--) if (now > trails[ti].trEnd) trails.splice(ti, 1);
     var poses = acts.map(function (a) { var p = pose(a, g, now); a.p = p; if (p.spd > wantOm) wantOm = p.spd; return p; });
     // sky streaks
