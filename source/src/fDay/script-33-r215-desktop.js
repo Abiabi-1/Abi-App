@@ -5,6 +5,7 @@
   var SK = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'], LAY = 'hub_r215_layout', MODE = 'hub_r215_mode';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hrsOn() { return document.documentElement.classList.contains('r191-hrs'); }
   function phone() { var h = document.documentElement; return h.classList.contains('r191d') || h.classList.contains('r128-ph'); }
   function st() { try { return state; } catch (e) { return null; } }
   function sel() { try { return selDay; } catch (e) { return ''; } }
@@ -150,7 +151,7 @@
   // ---------- run ----------
   var sig = '';
   function tick(force) {
-    if (phone()) { var a = document.getElementById('r215Needs'), c = document.getElementById('r215Chart'); if (a) a.style.display = 'none'; if (c) c.style.display = 'none'; return; }
+    if (phone() && !hrsOn()) { var a = document.getElementById('r215Needs'), c = document.getElementById('r215Chart'); if (a) a.style.display = 'none'; if (c) c.style.display = 'none'; return; }   // R269: the phone shows the chart only on its Hours page
     if (document.hidden && !force) return; var d = st(); if (!d) return;
     var s = sel() + '|' + JSON.stringify(d.hours || {}).length + '|' + d.shiftStart + d.shiftEnd + '|' + Math.floor(Date.now() / 60000) + '|' + document.querySelectorAll('#blocks .hour-block').length;
     try { var all = window.__r181 && window.__r181.all ? window.__r181.all() : {}; s += '|' + Object.keys(all).map(function (k) { return k + all[k].st; }).join(','); } catch (e) {}
@@ -163,7 +164,7 @@
     var ub = e.target.closest && e.target.closest('#r215Chart [data-u]'); if (ub) { try { localStorage.setItem(USL, localStorage.getItem(USL) === '1' ? '0' : '1'); } catch (x) {} tick(true); return; }
     if (g) { try { localStorage.setItem(GOAL, String(Math.max(0, Math.min(99, getGoal() + parseInt(g.getAttribute('data-g'), 10))))); } catch (x) {} tick(true); return; }
     if (r) { var hk = r.getAttribute('data-hk'); if (hk) openHour(hk); else { var bl = $('#blocks'); if (bl) bl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
-    else if (b) openHour(b.getAttribute('data-hk'));
+    else if (b) { if (hrsOn()) tipOn(e); else openHour(b.getAttribute('data-hk')); }   // R269: on the phone's Hours page a tap shows the bar's details
     else if (m) { try { var mv = m.getAttribute('data-m'); localStorage.setItem(MODE, mv === 'tk' || mv === 'wk' ? mv : 'all'); } catch (x) {} tick(true); }
   });
   // hover / touch card (R251): follows the pointer inside the chart card
@@ -174,6 +175,7 @@
     if (inf.__h !== h) { inf.innerHTML = h; inf.__h = h; inf.classList.toggle('on', !!t); }
   }
   document.addEventListener('mousemove', tipOn); document.addEventListener('mouseover', tipOn); document.addEventListener('mouseleave', function () { tipOn({ target: document.body }); }, true);
+  window.__r215tick = tick;
   function boot() { tick(true); setInterval(tick, 1500); window.addEventListener('resize', function () { tick(true); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); }); else setTimeout(boot, 400);
   window.__r215 = { tick: function () { tick(true); }, scan: scan, layout: lay };

@@ -254,7 +254,12 @@
   try { var fdE = $('fDay'); if (fdE) new MutationObserver(function () { clearTimeout(mark.t2); mark.t2 = setTimeout(mark, 30); }).observe(fdE, { attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
   // no old-style pop-up: Quick Add always means the Day End Tasks page on the phone
   (function () { var tries = 0, t = setInterval(function () { if (++tries > 40) clearInterval(t); var o = window.hubOpenDayQA; if (!o || o.__r191) return; clearInterval(t); var w = function () { if (!on() || window.innerWidth > 820) return o.apply(this, arguments); try { window.hubShow('day'); } catch (e) {} mark(); setTimeout(function () { try { $('fDay').contentWindow.__r191go.add(); } catch (e) {} }, 60); }; w.__r191 = 1; window.hubOpenDayQA = w; }, 250); })();
-  window.hubR191 = { on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
+  // R269: geometry of the header moon for the rocket show / rings / asteroid (parent-window pixels). rim = lowest point of the orb; lane = tilted ellipses that girdle the visible cap
+  function lane(n) {
+    var g = geo(), rim = g.cy + g.R, cx0 = g.W / 2, cy0 = rim - 16, A0 = Math.min(100, g.W * 0.26), n2 = Math.max(0, Math.min(10, n | 0)), room = Math.max(8, g.W * 0.47 - 12 - A0), step = n2 > 1 ? Math.min(6, room / (n2 - 1)) : 6, Ao = A0 + step * Math.max(0, n2 - 1);
+    return { cx: cx0, cy: cy0, A0: A0, step: step, B0: 8, bstep: 1.1, laneA: Math.min(g.W * 0.47, Ao + 12), laneB: 8 + 1.1 * Math.max(0, n2 - 1) + 4, n: n2, rim: rim, disc: { x: g.W / 2, y: g.cy, R: g.R }, hm: g.hm, W: g.W, top: g.top };
+  }
+  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)
   var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);

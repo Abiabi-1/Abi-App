@@ -1,0 +1,20 @@
+/* Round 269: phone asteroid counter + its card (hidden everywhere except the phone look) */
+#r269Ast, #r269Card { display: none; }
+html.r191 #r269Ast { display: flex; position: absolute; left: 0; top: 0; width: 24px; height: 22px; align-items: center; justify-content: center; pointer-events: auto; z-index: 1; will-change: transform, opacity; touch-action: manipulation; -webkit-tap-highlight-color: transparent; outline: none; transition: opacity .35s ease; }
+html.r191 #r269Ast::after { content: ""; position: absolute; inset: -9px; }
+html.r191 #r269Ast svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px rgba(var(--t1-rgb, 225, 42, 57), .75)); animation: r269spin 16s linear infinite; }
+html.r191 #r269Ast polygon { fill: #090304; stroke: rgba(var(--t2-rgb, 254, 89, 104), .9); stroke-width: 1.1; stroke-linejoin: round; }
+html.r191 #r269Ast circle { fill: rgba(var(--t1-rgb, 225, 42, 57), .28); }
+html.r191 #r269Ast b { position: relative; font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; text-shadow: 0 0 4px #000, 0 0 6px rgba(var(--t2-rgb, 254, 89, 104), .7); }
+html.r191 #r269Ast.ra-gone { opacity: 0 !important; transition: none; }
+@keyframes r269spin { to { transform: rotate(360deg); } }
+html.r191 #r269Card { position: fixed; display: none; z-index: 2147483000; min-width: 136px; padding: 9px 11px 8px; box-sizing: border-box; border-radius: 12px; background: #000; color: #ddd; font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: 0 0 14px rgba(var(--t1-rgb, 225, 42, 57), .32), 0 6px 18px rgba(0, 0, 0, .7); opacity: 0; transform: translateY(-4px) scale(.96); transition: opacity .14s ease, transform .14s ease; pointer-events: none; }
+html.r191 #r269Card.on { opacity: 1; transform: none; }
+html.r191 #r269Card::after { content: ""; position: absolute; left: var(--ax, 50%); top: -5px; width: 9px; height: 9px; margin-left: -4px; background: #000; transform: rotate(45deg); border-radius: 2px 0 0 0; }
+html.r191 #r269Card.above::after { top: auto; bottom: -5px; border-radius: 0 0 2px 0; }
+html.r191 #r269Card .rc-h { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); letter-spacing: .04em; text-transform: uppercase; font-size: .62rem; opacity: .85; }
+html.r191 #r269Card .rc-r { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+html.r191 #r269Card .rc-r i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+html.r191 #r269Card .rc-r span { flex: 1; }
+html.r191 #r269Card .rc-r.z { opacity: .4; }
+html.r191 #r269Card b { font-weight: 700; color: #fff; }

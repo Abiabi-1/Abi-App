@@ -4,7 +4,7 @@
   html.r191d,html.r191d body{background:transparent!important;color-scheme:dark;--r191-ptop:100px}
   html.r191d body{min-height:0;overflow-x:hidden}
   html.r191d .wrap{display:none}
-  html.r191d.r191-log .wrap,html.r191d.r191-bd .wrap,html.r191d.r191-rep .wrap{display:block;padding:calc(var(--r191-ptop) - 8px) 12px 20px!important}
+  html.r191d.r191-log .wrap,html.r191d.r191-bd .wrap,html.r191d.r191-hrs .wrap,html.r191d.r191-rep .wrap{display:block;padding:calc(var(--r191-ptop) - 8px) 12px 20px!important}
   html.r191d.r191-log .wrap{padding-top:calc(var(--r191-ptop) + 2px)!important}
   html.r191d.r191-bd .wrap>*:not(#statsCard){display:none!important}
   html.r191d.r191-log .wrap>*:not(#blocks){display:none!important}
@@ -19,7 +19,7 @@
   html.r191d.r191-bd .wrap{box-sizing:border-box;width:100%;max-width:100vw;overflow-x:hidden}
   html.r191d.r191-bd,html.r191d.r191-bd body{overflow-x:hidden}
   html.r191d.r191-bd #r191Ctl,html.r191d.r191-rep #r191Ctl{display:none!important}
-  html.r191d.r191-log #qaPanel,html.r191d.r191-bd #qaPanel,html.r191d.r191-rep #qaPanel,html.r191d .qa-tab{display:none!important}
+  html.r191d.r191-log #qaPanel,html.r191d.r191-bd #qaPanel,html.r191d.r191-hrs #qaPanel,html.r191d.r191-rep #qaPanel,html.r191d .qa-tab{display:none!important}
   /* page name under the moon, in the section colour */
   html.r191d #r191Bar{display:flex;position:fixed;top:10px;left:0;right:0;z-index:30;height:30px;flex-direction:column;align-items:center;justify-content:center;gap:5px;--cc:var(--accent-rgb);pointer-events:none}
   html.r191d #r191Bar[data-pg=tasks]{--cc:var(--r89-green)}html.r191d #r191Bar[data-pg=calls]{--cc:var(--r89-blue)}html.r191d #r191Bar[data-pg=whatsapp]{--cc:var(--r89-amber)}html.r191d #r191Bar[data-pg=tickets]{--cc:var(--r89-purple)}html.r191d #r191Bar[data-pg=other]{--cc:var(--r89-pink)}
@@ -122,3 +122,16 @@
   html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #hubCopyFloat svg{width:13px!important;height:13px!important;flex:none}
 @media (min-width:821px){#r191Bar,#r191Ctl,#r191Pop{display:none!important}}
 @media (prefers-reduced-motion:reduce){.r191-sl-l,.r191-sl-r,html.r191d:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) #qaPanel #qaAdd.r191-fx{animation:none}}
+
+/* R269: phone Hours page = the hour chart (same chart as the desktop, narrower bars) */
+html.r191d.r191-hrs .wrap>*:not(#r215Chart){display:none!important}
+html.r191d.r191-hrs .wrap>#r215Chart.r215-card{display:block!important;margin:0;padding:14px 12px 12px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+html.r191d.r191-hrs,html.r191d.r191-hrs body{overflow-x:hidden}
+html.r191d.r191-hrs #r215Chart .r215-bars{gap:3px}
+html.r191d.r191-hrs #r215Chart .r215-bar{min-width:0}
+html.r191d.r191-hrs #r215Chart .r215-stk{max-width:11px}
+html.r191d.r191-hrs #r215Chart .r215-tg{max-width:11px}
+html.r191d.r191-hrs #r215Chart .r215-bar em{font-size:8px;letter-spacing:-.02em;overflow:hidden}
+html.r191d.r191-hrs #r215Chart .r215-bar:nth-child(2n) em{visibility:hidden}
+html.r191d.r191-hrs #r215Chart .r215-v{font-size:8px}
+html.r191d.r191-hrs #r215Chart .r215-info{margin-left:8px;white-space:normal;font-size:11px;line-height:1.25}

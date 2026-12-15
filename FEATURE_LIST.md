@@ -1158,3 +1158,6 @@ Time pop-up on ticket Start/Pause/Finish (setting, default on), rocket tier per 
 
 ## R268 - Moon counter hover card + meteor
 - Hover (tap on phone) card on the moon counter with Tasks / Calls / WhatsApp / Tickets / Other counts; after a 0.5 s+ look the pill turns into a meteor that circles and crashes into the moon. Switch: Settings > Rocket > Counter meteor. Files: fDay/script-29, script-34, style-17, hub/script-96; test r268. See FEATURES_V268_COUNTER_HOVER_METEOR.md.
+
+## R269 - Phone: Hours page, half-moon rings, asteroid counter, show on the header moon
+- Phone only. Hours page in the Day End pager; rings girdle the header moon cap (one per goal hour); entry counter = orbiting asteroid with tap card and crash; orbit engine draws on a hub canvas over the header moon. Files: fDay/script-32/33/34, style-20, hub/script-111/115, style-65; test r269. See FEATURES_V269_PHONE_HOURS_AND_HALF_MOON_SHOW.md.

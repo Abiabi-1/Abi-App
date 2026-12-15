@@ -8,10 +8,10 @@
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function on() { try { return !!(P && P.hubR191 && P.hubR191.on()); } catch (e) { return false; } }
   function hap(p) { try { if (P && P.hubHaptic) P.hubHaptic(p); } catch (e) {} }
-  var PG = [['tasks', 'Tasks'], ['calls', 'Calls'], ['whatsapp', 'WhatsApp'], ['tickets', 'Tickets'], ['other', 'Other'], ['bd', 'Deal breakdown'], ['rep', 'Reports'], ['log', 'Log']];
+  var PG = [['tasks', 'Tasks'], ['calls', 'Calls'], ['whatsapp', 'WhatsApp'], ['tickets', 'Tickets'], ['other', 'Other'], ['bd', 'Deal breakdown'], ['hrs', 'Hours'], ['rep', 'Reports'], ['log', 'Log']];
   var pg = 0, lastAdd = 0, built = false, lastPg = -1, ui = {}, qaTypes = $('qaTypes'), qaHours = $('qaHours'), qaPanel = $('qaPanel'), qaTab = $('qaTab'), qaPick = $('qaPick');
   if (!qaPanel || !qaTypes || !qaHours) return;
-  function mode() { return H.classList.contains('r191-log') ? 'log' : H.classList.contains('r191-rep') ? 'rep' : H.classList.contains('r191-bd') ? 'bd' : 'add'; }
+  function mode() { return H.classList.contains('r191-log') ? 'log' : H.classList.contains('r191-rep') ? 'rep' : H.classList.contains('r191-bd') ? 'bd' : H.classList.contains('r191-hrs') ? 'hrs' : 'add'; }
   function typeBtn(k) { return qaTypes.querySelector('[data-type="' + k + '"]'); }
   // ---------- build ----------
   function build() {
@@ -46,16 +46,18 @@
   // ---------- pages ----------
   function setPage(i, dir) {
     i = ((i % PG.length) + PG.length) % PG.length; var prev = pg; pg = i; closePop(); var k = PG[i][0];
-    H.classList.toggle('r191-bd', k === 'bd'); H.classList.toggle('r191-log', k === 'log'); H.classList.toggle('r191-rep', k === 'rep');
-    if (k !== 'bd' && k !== 'log' && k !== 'rep') { lastAdd = i; var b = typeBtn(k); if (b && !b.classList.contains('active')) b.click(); }
+    H.classList.toggle('r191-bd', k === 'bd'); H.classList.toggle('r191-log', k === 'log'); H.classList.toggle('r191-rep', k === 'rep'); H.classList.toggle('r191-hrs', k === 'hrs');   // R269: Hours page (hour chart)
+    if (k === 'hrs') { try { window.__r215tick && window.__r215tick(true); } catch (e) {} }
+    if (k !== 'bd' && k !== 'log' && k !== 'rep' && k !== 'hrs') { lastAdd = i; var b = typeBtn(k); if (b && !b.classList.contains('active')) b.click(); }
     try { localStorage.setItem('hub_r191_pg', String(i)); } catch (e) {}
     if (prev !== i) animate(dir || (i > prev ? 'l' : 'r')); sync();
   }
-  function animate(d) { var t = D.querySelector('.qa-body') || qaPanel; if (H.classList.contains('r191-bd')) t = $('statsCard') || t; else if (H.classList.contains('r191-log')) t = $('blocks') || t; else if (H.classList.contains('r191-rep')) t = D.querySelector('.wrap') || t; t.classList.remove('r191-sl-l', 'r191-sl-r'); void t.offsetWidth; t.classList.add('r191-sl-' + d); setTimeout(function () { t.classList.remove('r191-sl-l', 'r191-sl-r'); }, 260); }
+  function animate(d) { var t = D.querySelector('.qa-body') || qaPanel; if (H.classList.contains('r191-bd')) t = $('statsCard') || t; else if (H.classList.contains('r191-hrs')) t = $('r215Chart') || t; else if (H.classList.contains('r191-log')) t = $('blocks') || t; else if (H.classList.contains('r191-rep')) t = D.querySelector('.wrap') || t; t.classList.remove('r191-sl-l', 'r191-sl-r'); void t.offsetWidth; t.classList.add('r191-sl-' + d); setTimeout(function () { t.classList.remove('r191-sl-l', 'r191-sl-r'); }, 260); }
   function goLog(hk) {
     setPage(PG.length - 1);
     if (hk) { var hb = qaHours.querySelector('[data-hk="' + hk + '"]'); if (hb) hb.click(); }
   }
+  window.__r191pg = { go: function (i) { setPage(i); }, n: function () { return PG.length; }, cur: function () { return pg; }, key: function () { return PG[pg][0]; } };   // R269: used by tests
   function goAdd() { if (mode() !== 'add') setPage(lastAdd); }
   // ---------- keep the labels in step with Quick Add ----------
   var raf = 0;
