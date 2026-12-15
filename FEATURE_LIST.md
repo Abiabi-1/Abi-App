@@ -1149,3 +1149,6 @@ Original silhouette, dark tinted borderless hull with blind gothic tracery in th
 
 ## R264 - Ticket goal
 Tickets mode goal is at least 1; 15+ minutes of ticket time in an hour counts as 1 ticket. See FEATURES_V264_TICKET_GOAL.md.
+
+## R265 - Ticket hour bar
+Faint purple pulsing bar at the goal line for hours with a ticket (or 15+ min ticket time); counts as goal met and as an upgrade. See FEATURES_V265_TICKET_BAR.md.

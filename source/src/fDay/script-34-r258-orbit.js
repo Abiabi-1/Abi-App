@@ -31,7 +31,8 @@
   }
 
   // ---------- R259 tiers: over = entries after the goal in this hour, gh = hours of today that reached the goal ----------
-  function ghCount() { var goal = getGoal(), n = 0; try { if (goal > 0) Object.keys(state.hours).forEach(function (k) { if (count(k) >= goal) n++; }); } catch (e) {} return n; }
+  function tkHit(hk) { try { var h = state.hours[hk] || {}; return (h.tickets || []).length >= 1 || !!(window.__r181 && window.__r181.mins && window.__r181.mins(selDay, hk) >= 15); } catch (e) { return false; } }   // R265: a ticket hour counts as the goal
+  function ghCount() { var goal = getGoal(), n = 0; try { Object.keys(state.hours).forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) n++; }); } catch (e) {} return n; }
   function tierOf(c, goal, g) { var over = c - goal; return { over: over, gh: g, T: Math.max(1, Math.min(8, g || 1)), hit: over === 0, shock: over === 0 || (over > 0 && over % 5 === 0) }; }
   // ---------- R259 sound (same switch as the rocket sound) ----------
   function sndOn() { try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; return c.sound !== false; } catch (e) { return true; } }
@@ -239,7 +240,8 @@
   function go(o) {
     var g = moonGeo(); if (acts.filter(function (x) { return !x.esc; }).length >= 3) return false; revN = 0;
     var kind = 'entry', hk = null, inf = null, fin = false;
-    try { var la = typeof lastAddedEntry !== 'undefined' ? lastAddedEntry : null; if (la && la.hk && getGoal() > 0 && count(la.hk) >= getGoal()) { kind = 'goal'; hk = la.hk; inf = tierOf(count(hk), getGoal(), ghCount()); fin = finaleOk(inf); } } catch (e) {}
+    try { var la = typeof lastAddedEntry !== 'undefined' ? lastAddedEntry : null; if (la && la.hk && getGoal() > 0 && count(la.hk) >= getGoal()) { kind = 'goal'; hk = la.hk; inf = tierOf(count(hk), getGoal(), ghCount()); fin = finaleOk(inf); }
+      else if (la && la.hk && la.sk === 'tickets' && tkHit(la.hk)) { var tn = ((state.hours[la.hk] || {}).tickets || []).length; kind = 'goal'; hk = la.hk; inf = tierOf(Math.max(1, tn), 1, ghCount()); fin = finaleOk(inf); } } catch (e) {}
     var begin = function (bar) {
       var g2 = moonGeo(); if (!g2.ok) { o.onLand && o.onLand(null); return; }
       var from = bar ? { x: bar.x + bar.w / 2, y: bar.y + bar.h / 2 } : o.from, full = kind === 'goal' && (inf.hit || inf.shock), lp = 1;
