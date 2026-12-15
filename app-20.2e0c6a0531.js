@@ -1388,7 +1388,7 @@
   function grab(el, b, onTap) {   // finger on a body: drag (elastic), flick any direction on release, hold still = slingshot, tap = onTap
     var st = null;
     function clr() { if (st && st.ht) { clearTimeout(st.ht); st.ht = 0; } }
-    function arm() { if (!st) return; noSel(); st.ht = 0; if (st.drag || st.armed) return; st.armed = true; b.ax = b.x; b.ay = b.y; b.charge = 0; b.cz = 0; aim = { b: b }; hap(10); }
+    function arm() { if (!st) return; noSel(); st.ht = 0; if (st.drag || st.armed) return; st.armed = true; var lp = st.s[st.s.length - 1]; st.x0 = lp.x; st.y0 = lp.y; b.ax = b.x; b.ay = b.y; b.charge = 0; b.cz = 0; aim = { b: b }; hap([18, 50, 18]); if (!navigator.vibrate) setTimeout(function () { hap(8); }, 90); sfx('clink', 0.6); FX.pulses.push({ x: b.x, y: b.y, t0: performance.now() }); addRing(b.x, b.y, 34, 0.7, 2, 450); }   // R276: finger drift up to 26 px still counts as a hold; felt + seen + heard when the slingshot is ready
     el.addEventListener('selectstart', function (e) { e.preventDefault(); }); el.addEventListener('contextmenu', function (e) { e.preventDefault(); }); el.addEventListener('dragstart', function (e) { e.preventDefault(); });
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation(); noSel(); if (st || (b.kind === 'ast' && gone)) return;
@@ -1403,7 +1403,7 @@
       if (!st || e.pointerId !== st.id || st.tap) return; st.s.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (st.s.length > 10) st.s.shift();
       var dx = e.clientX - st.x0, dy = e.clientY - st.y0, dist = Math.hypot(dx, dy);
       if (st.armed) { var L = Math.min(150, dist), ux = dx / (dist || 1), uy = dy / (dist || 1); b.tx = b.ax + ux * L; b.ty = b.ay + uy * L; b.charge = L < 14 ? 0 : Math.min(1, L / 150); var z = b.charge > 0.75 ? 2 : b.charge > 0.35 ? 1 : 0; if (z > b.cz) hap(5); b.cz = z; return; }
-      if (!st.drag && dist > 10) { st.drag = true; clr(); }
+      if (!st.drag && dist > (st.ht ? 26 : 10)) { st.drag = true; clr(); }
       if (st.drag) { b.tx = e.clientX + st.ox; b.ty = e.clientY + st.oy; }
     });
     function up(e, cancel) {

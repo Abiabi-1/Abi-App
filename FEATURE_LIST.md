@@ -1183,3 +1183,6 @@ See FEATURES_V274_PHONE_METEOR_AND_HOLD_FIX.md. Phone only. Not tested on a real
 
 ## R275 - phone: effects round 2 (48-58) + meteor shape
 See FEATURES_V275_PHONE_EFFECTS_ROUND2.md. Phone only. Not tested on a real iPhone.
+
+## R276 - phone: hold arms the slingshot + haptic
+See FEATURES_V276_PHONE_HOLD_SLINGSHOT.md. Phone only. Not tested on a real iPhone.

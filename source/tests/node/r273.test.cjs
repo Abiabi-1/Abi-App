@@ -115,6 +115,12 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(700); await p.mouse.move(ap.x, ap.y + 100, { steps: 5 }); await wait(150); await p.mouse.move(ap.x + 3, ap.y + 2, { steps: 6 }); await wait(150); await p.mouse.up(); await wait(100);
   a = await AB(); ck('pull back and return to the start spot = cancel (no shot)', a.mode === 'return' || a.mode === 'orbit', a);
   await wait(1500);
+  // R276: finger drift (18 px) before the hold still arms the slingshot and vibrates
+  await front(); ap = await POS('ast'); await p.evaluate(() => { window.__vib = []; navigator.vibrate = function (x) { window.__vib.push(x); return true; }; });
+  await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.move(ap.x + 10, ap.y + 12, { steps: 3 }); await wait(800);
+  ck('hold with 18 px finger drift arms the slingshot', await p.evaluate(() => hubR269a.aimOn()));
+  ck('arming vibrates (pattern)', await p.evaluate(() => window.__vib.some(v => Array.isArray(v) && v.length >= 3)), await p.evaluate(() => window.__vib));
+  await p.mouse.up(); await wait(5000);
   // normal drag then still flicks any way (no slingshot when moving early)
   await front(); ap = await POS('ast'); await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 100, y: ap.y - 60 }, 6, 12); await wait(100); a = await AB();
   ck('normal drag + flick works any direction (up-right)', a.mode === 'fly' && a.vx > 100 && a.vy < -50, a);
@@ -124,8 +130,8 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   ck('tap still opens the counts card', await p.evaluate(() => hubR269a.isOpen())); await p.evaluate(() => { hubR269a.close(); hubR269a.hold(false); }); await wait(1500);
 
   // ---- 27 combo: two events in a row
-  const cb = await p.evaluate(() => { const b = hubR269a.b(); b.mode = 'fly'; b.x = 40; b.y = 70; b.vx = -900; b.vy = -600; b.t = 0; return 1; }); await wait(600);
-  ck('combo reaches x2 with two bounces', (await p.evaluate(() => hubR269a.combo())) >= 2 && (await p.evaluate(() => !!document.getElementById('r273Cmb'))));
+  const cb = await p.evaluate(() => { const b = hubR269a.b(); b.mode = 'fly'; b.x = 40; b.y = 190; b.vx = -900; b.vy = 0; b.t = 0; return 1; }); await wait(250); await p.evaluate(() => { const b = hubR269a.b(); b.mode = 'fly'; b.x = 200; b.y = 40; b.vx = 0; b.vy = -900; b.t = 0; }); await wait(300);
+  const cbv = await p.evaluate(() => ({ c: hubR269a.combo(), el: !!document.getElementById('r273Cmb'), b: hubR269a.b().mode, x: hubR269a.b().x, y: hubR269a.b().y })); ck('combo reaches x2 with two bounces', cbv.c >= 2 && cbv.el, cbv);
   await wait(4500);
 
   // ---- 46: pause when not shown
