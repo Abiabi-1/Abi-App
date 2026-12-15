@@ -1165,3 +1165,7 @@ Time pop-up on ticket Start/Pause/Finish (setting, default on), rocket tier per 
 
 ## R270 - phone orbit path, moonlets, roomy Hours page, star twinkle + shooting stars
 Phone only. Asteroid and shows go behind the header moon and over the screen; one moonlet per goal hour instead of rings; Hours page = rows with tiles and tap breakdown; stars twinkle faster with flares and shooting stars (sizes untouched). See FEATURES_V270_PHONE_ORBIT_MOONLETS_HOURS_STARS.md. Test r270.
+
+
+## R271 - phone asteroid redesign (rough stone)
+Canvas rock with lumpy shape, craters, fixed light from the moon, rim light, dust trail. Phone only. See FEATURES_V271_PHONE_ASTEROID_REDESIGN.md.

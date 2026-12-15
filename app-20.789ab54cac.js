@@ -1237,7 +1237,7 @@
 (function () {
   'use strict';
   if (window.hubR269a) return;
-  var D = document, lay = null, mls = [], mlN = 0, ast = null, card = null, num = null, raf = 0, th = Math.random() * 6.283, cur = 0.15, last = 0, hold = false, gone = false, isOpen = false, openAt = 0, closeT = 0, lastTxt = '', lastTxtAt = 0;
+  var D = document, rcv = null, rcx = null, rot = Math.random() * 6.283, tcv = null, tcx = null, parts = [], tHad = false, colAt = 0, COLS = null, heat = 0, lay = null, mls = [], mlN = 0, ast = null, card = null, num = null, raf = 0, th = Math.random() * 6.283, cur = 0.15, last = 0, hold = false, gone = false, isOpen = false, openAt = 0, closeT = 0, lastTxt = '', lastTxtAt = 0;
   var SP = 0.15, SKS = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'], LAB = { tasks: 'Tasks', calls: 'Calls', whatsapp: 'WhatsApp', tickets: 'Tickets', other: 'Other' }, VAR = { tasks: '--green', calls: '--accent', whatsapp: '--amber', tickets: '--purple', other: '--pink' }, FALL = { tasks: '#4ade80', calls: '#e12a39', whatsapp: '#fbbf24', tickets: '#a78bfa', other: '#ec4899' };
   function R() { return window.hubR191; }
   function fr() { return D.getElementById('fDay'); }
@@ -1250,7 +1250,7 @@
     if (!lay) { lay = D.createElement('div'); lay.id = 'r270Lay'; lay.setAttribute('aria-hidden', 'true'); D.body.appendChild(lay); }
     if (!ast) {
       ast = D.createElement('span'); ast.id = 'r269Ast'; ast.setAttribute('role', 'button'); ast.setAttribute('aria-label', 'Entries today – details'); ast.tabIndex = 0;
-      ast.innerHTML = '<svg viewBox="0 0 24 22" aria-hidden="true"><polygon points="3,9 7,3 13,1.5 19,4 22,10 19,17 13,20.5 6,18 2,13"/><circle cx="9" cy="9" r="1.7"/><circle cx="15.5" cy="13" r="1.2"/></svg><b>0</b>'; num = ast.querySelector('b');
+      ast.innerHTML = '<canvas width="56" height="52" aria-hidden="true"></canvas><b>0</b>'; num = ast.querySelector('b'); rcv = ast.querySelector('canvas'); rcx = rcv.getContext('2d');
       ['pointerdown', 'click', 'touchstart'].forEach(function (n) { ast.addEventListener(n, function (e) { e.stopPropagation(); }); });
       ast.addEventListener('pointerdown', function (e) { e.preventDefault(); if (window.hubHaptic) { try { window.hubHaptic(6); } catch (x) {} } toggle(); });
       ast.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
@@ -1283,6 +1283,37 @@
   }
   function toggle() { if (isOpen) closeCard(); else openCard(); }
   D.addEventListener('pointerdown', function (e) { if (isOpen && ast && !ast.contains(e.target)) closeCard(); }, true);
+  // R271: rough-stone asteroid. Drawn on a small canvas: the rock tumbles, the light (from the moon) stays put. Palette colours are read from the page.
+  var RAD = [11, 9.4, 10.6, 12, 10, 8.8, 10.8, 12, 10.2, 9, 11.2, 10], CR = [[-3.2, -2.4, 2.7], [4, 3.2, 2.1], [-1.2, 5.4, 1.5], [3.4, -5, 1.3]], SPK = [[-6, 3], [6, -1.5], [1, -7], [-5, -5.5], [7, 5]];
+  function cols() { var n = Date.now(); if (COLS && n - colAt < 2000) return COLS; colAt = n; var cs = getComputedStyle(D.documentElement), g = function (v, f) { var t = (cs.getPropertyValue(v) || '').trim().split(',').map(parseFloat); return t.length >= 3 && t.every(function (q) { return q === q; }) ? t : f; }; return (COLS = { t2: g('--t2-rgb', [254, 89, 104]), t3: g('--t3-rgb', [134, 10, 26]), t4: g('--t4-rgb', [255, 135, 145]) }); }
+  function rgb(a, k, al) { return 'rgba(' + Math.round(a[0] * k) + ',' + Math.round(a[1] * k) + ',' + Math.round(a[2] * k) + ',' + al + ')'; }
+  function rockPath(x, r) {
+    var n = RAD.length, pts = []; for (var i = 0; i < n; i++) { var a = r + i / n * 6.2832; pts.push([Math.cos(a) * RAD[i], Math.sin(a) * RAD[i]]); }
+    x.beginPath(); var m0 = [(pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2]; x.moveTo(m0[0], m0[1]);
+    for (var j = 0; j < n; j++) { var p = pts[j], q = pts[(j + 1) % n]; x.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } x.closePath();
+  }
+  function paintRock(lx, ly) {   // (lx, ly) = unit vector from the rock towards the moon (the light)
+    var x = rcx, C = cols(); x.setTransform(2, 0, 0, 2, 28, 26); x.clearRect(-14, -13, 28, 26);
+    rockPath(x, rot); x.fillStyle = rgb(C.t3, 0.55, 1); x.fill();
+    x.save(); rockPath(x, rot); x.clip();
+    // craters + specks (they turn with the rock)
+    var c = Math.cos(rot), s = Math.sin(rot);
+    CR.forEach(function (q) { var px = q[0] * c - q[1] * s, py = q[0] * s + q[1] * c; x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.arc(px, py, q[2], 0, 6.2832); x.fill(); x.strokeStyle = rgb(C.t4, 1, 0.3); x.lineWidth = 0.7; x.beginPath(); x.arc(px - lx * 0.5, py - ly * 0.5, q[2], Math.atan2(ly, lx) - 1.1, Math.atan2(ly, lx) + 1.1); x.stroke(); });
+    SPK.forEach(function (q) { var px = q[0] * c - q[1] * s, py = q[0] * s + q[1] * c; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(px - 0.5, py - 0.5, 1, 1); });
+    // fixed light: bright on the side that faces the moon, dark on the far side
+    var g = x.createLinearGradient(lx * 12, ly * 12, -lx * 12, -ly * 12); g.addColorStop(0, rgb(C.t4, 1, 0.5 + 0.3 * heat)); g.addColorStop(0.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-14, -13, 28, 26);
+    x.restore();
+    // rim light (not an outline): only on the lit side
+    x.save(); rockPath(x, rot); var rg = x.createLinearGradient(lx * 12, ly * 12, -lx * 12, -ly * 12); rg.addColorStop(0, rgb(C.t2, 1, 0.85 + 0.15 * heat)); rg.addColorStop(0.55, rgb(C.t2, 1, 0)); x.strokeStyle = rg; x.lineWidth = 1.1; x.stroke(); x.restore();
+  }
+  function trail(dt, x, y, vx, vy, on) {   // short fading dust behind the rock
+    if (!tcv) { tcv = D.createElement('canvas'); tcv.id = 'r271Tr'; tcv.setAttribute('aria-hidden', 'true'); tcv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; lay.insertBefore(tcv, lay.firstChild); tcx = tcv.getContext('2d'); }
+    var W = lay.clientWidth || 390, Hh = lay.clientHeight || 800; if (tcv.width !== W || tcv.height !== Hh) { tcv.width = W; tcv.height = Hh; }
+    if (on && !reduced()) { var k = heat > 0 ? 2 : 1; for (var i = 0; i < k; i++) if (Math.random() < 0.7) parts.push({ x: x + (Math.random() - 0.5) * 5, y: y + (Math.random() - 0.5) * 5, vx: -vx * 0.18 + (Math.random() - 0.5) * 8, vy: -vy * 0.18 + (Math.random() - 0.5) * 8, a: 0, life: 0.5 + Math.random() * 0.7, s: 0.7 + Math.random() * 1.5 }); }
+    if (!parts.length) { if (tHad) { tcx.clearRect(0, 0, W, Hh); tHad = false; } return; }
+    tHad = true; tcx.clearRect(0, 0, W, Hh); var C = cols();
+    for (var j = parts.length - 1; j >= 0; j--) { var q = parts[j]; q.a += dt; if (q.a >= q.life) { parts.splice(j, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; var f = 1 - q.a / q.life; tcx.fillStyle = rgb(j % 3 ? C.t2 : C.t4, 1, (0.42 * f).toFixed(3)); tcx.beginPath(); tcx.arc(q.x, q.y, q.s * (0.6 + 0.4 * f), 0, 6.2832); tcx.fill(); }
+  }
   var mt = 0, rmAt = 0, rmV = false; function reduced() { var n = Date.now(); if (n - rmAt > 2000) { rmAt = n; try { rmV = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { rmV = false; } } return rmV; }
   function moonlets(N, ln, w, dt) {   // R270: one moonlet per goal hour (max 6 drawn, the last one says how many more); each on its own closer orbit, behind the moon and in front of it
     var hrs = []; try { hrs = w.__r258.goalHrs().slice(0, N); } catch (e) {}
@@ -1305,7 +1336,10 @@
     var A = Math.min(ln.W * 0.46, 190), Bd = Math.max(60, ln.hm + 150 - ln.cy), dsc = ln.disc, front = Math.sin(th);
     var tgt = hold && front > 0.85 ? 0 : SP * (1 + 0.25 * front); cur += (tgt - cur) * Math.min(1, dt / 0.25); if (reduced()) th = 1.5708; else th += cur * dt;
     var d = Math.sin(th), x = ln.cx + A * Math.cos(th), y = ln.cy + Bd * d, k = (d + 1) / 2, sc = 0.72 + 0.43 * k, vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 8)) / 14));
-    ast.style.transform = 'translate(' + (x - 12).toFixed(1) + 'px,' + (y - 11).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
+    var vx = -A * Math.sin(th) * cur, vy = Bd * Math.cos(th) * cur, ll = Math.hypot(dsc.x - x, dsc.y - y) || 1; heat = isOpen && Date.now() - openAt > 500 ? 1 : 0;
+    if (!reduced()) rot += 0.4 * dt; try { paintRock((dsc.x - x) / ll, (dsc.y - y) / ll); } catch (e) {}
+    trail(dt, x, y, vx, vy, vis > 0.5 && !gone && !isOpen || (isOpen && heat));
+    ast.style.transform = 'translate(' + (x - 14).toFixed(1) + 'px,' + (y - 13).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
     moonlets(N, ln, w, dt);
     if (now - lastTxtAt > 800) { lastTxtAt = now; try { var t = w.document.querySelector('.rk-count').textContent; if (t !== lastTxt) { lastTxt = t; num.textContent = t; } } catch (e) {} }
     if (isOpen) place();
