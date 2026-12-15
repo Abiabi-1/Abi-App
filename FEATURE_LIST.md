@@ -1186,3 +1186,6 @@ See FEATURES_V275_PHONE_EFFECTS_ROUND2.md. Phone only. Not tested on a real iPho
 
 ## R276 - phone: hold arms the slingshot + haptic
 See FEATURES_V276_PHONE_HOLD_SLINGSHOT.md. Phone only. Not tested on a real iPhone.
+
+## R277 - phone: double tap = slingshot, tap on moved asteroid, picks noted
+See FEATURES_V277_PHONE_DOUBLE_TAP_AND_NOTES.md. Phone only. Not tested on a real iPhone.

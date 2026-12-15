@@ -100,9 +100,9 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   ck('hold: nothing selected, selectstart + contextmenu cancelled, user-select none', sel.txt === '' && sel.sel && sel.ctx && sel.us === 'none', sel);
   await p.mouse.up(); await wait(1500);
   // ---- 28/43/44: slingshot
-  await front(); ap = await POS('ast');
-  await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(700);
-  ck('hold still 450 ms arms the slingshot (aim line on)', await p.evaluate(() => hubR269a.aimOn()));
+  await p.evaluate(() => hubR269a.close()); await wait(4500); await front(); ap = await POS('ast');
+  await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.up(); await wait(90); await p.mouse.down(); await wait(200);
+  ck('double tap arms the slingshot (aim line on)', await p.evaluate(() => hubR269a.aimOn()));
   await p.mouse.move(ap.x, ap.y + 60, { steps: 6 }); await wait(300); let sa = await AB();
   ck('pulled back: asteroid follows and charges', sa.charge > 0.3 && sa.mode === 'held', sa);
   const sm = await p.evaluate(() => hubR269a.fx() && document.getElementById('r273Fx') ? 1 : 0); ck('aim canvas exists', sm === 1);
@@ -112,15 +112,23 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await p.mouse.up(); await wait(150); a = await AB(); ck('release shoots opposite to the pull (up, fast)', a.mode === 'fly' && a.vy < -800, a);
   await wait(5000);
   // cancel: pull then return to the start spot
-  await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(700); await p.mouse.move(ap.x, ap.y + 100, { steps: 5 }); await wait(150); await p.mouse.move(ap.x + 3, ap.y + 2, { steps: 6 }); await wait(150); await p.mouse.up(); await wait(100);
+  await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.up(); await wait(90); await p.mouse.down(); await wait(200); await p.mouse.move(ap.x, ap.y + 100, { steps: 5 }); await wait(150); await p.mouse.move(ap.x + 3, ap.y + 2, { steps: 6 }); await wait(150); await p.mouse.up(); await wait(100);
   a = await AB(); ck('pull back and return to the start spot = cancel (no shot)', a.mode === 'return' || a.mode === 'orbit', a);
   await wait(1500);
   // R276: finger drift (18 px) before the hold still arms the slingshot and vibrates
   await front(); ap = await POS('ast'); await p.evaluate(() => { window.__vib = []; navigator.vibrate = function (x) { window.__vib.push(x); return true; }; });
-  await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.move(ap.x + 10, ap.y + 12, { steps: 3 }); await wait(800);
+  await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.up(); await wait(90); await p.mouse.down(); await wait(200); await p.mouse.move(ap.x + 10, ap.y + 12, { steps: 3 }); await wait(800);
   ck('hold with 18 px finger drift arms the slingshot', await p.evaluate(() => hubR269a.aimOn()));
   ck('arming vibrates (pattern)', await p.evaluate(() => window.__vib.some(v => Array.isArray(v) && v.length >= 3)), await p.evaluate(() => window.__vib));
   await p.mouse.up(); await wait(5000);
+  // R277: plain hold does NOT arm; tap on a flying asteroid opens the card
+  await front(); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await wait(900);
+  ck('plain hold no longer arms the slingshot', !(await p.evaluate(() => hubR269a.aimOn()))); await p.mouse.up(); await wait(400);
+  await p.evaluate(() => hubR269a.close()); await wait(4500); await front();
+  await p.evaluate(() => { const b = hubR269a.b(); b.mode = 'fly'; b.x = 195; b.y = 330; b.vx = 0; b.vy = 0; b.t = 0; b.idle = -5; });
+  await wait(100); ap = await POS('ast'); await p.mouse.move(ap.x, ap.y); await p.mouse.down(); await p.mouse.up(); await wait(400);
+  ck('tap on the asteroid after it was moved opens the card', await p.evaluate(() => hubR269a.isOpen()));
+  await p.evaluate(() => hubR269a.close()); await wait(1500);
   // normal drag then still flicks any way (no slingshot when moving early)
   await front(); ap = await POS('ast'); await MV(p, { x: ap.x, y: ap.y }, { x: ap.x + 100, y: ap.y - 60 }, 6, 12); await wait(100); a = await AB();
   ck('normal drag + flick works any direction (up-right)', a.mode === 'fly' && a.vx > 100 && a.vy < -50, a);

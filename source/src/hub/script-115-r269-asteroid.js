@@ -153,18 +153,18 @@
   }
   function noSel() { try { var sl = window.getSelection && window.getSelection(); if (sl && sl.rangeCount) sl.removeAllRanges(); } catch (e) {} }
   function grab(el, b, onTap) {   // finger on a body: drag (elastic), flick any direction on release, hold still = slingshot, tap = onTap
-    var st = null;
+    var st = null, lastTap = 0;   // R277: two quick taps on the asteroid = slingshot
     function clr() { if (st && st.ht) { clearTimeout(st.ht); st.ht = 0; } }
     function arm() { if (!st) return; noSel(); st.ht = 0; if (st.drag || st.armed) return; st.armed = true; var lp = st.s[st.s.length - 1]; st.x0 = lp.x; st.y0 = lp.y; b.ax = b.x; b.ay = b.y; b.charge = 0; b.cz = 0; aim = { b: b }; hap([18, 50, 18]); if (!navigator.vibrate) setTimeout(function () { hap(8); }, 90); sfx('clink', 0.6); FX.pulses.push({ x: b.x, y: b.y, t0: performance.now() }); addRing(b.x, b.y, 34, 0.7, 2, 450); }   // R276: finger drift up to 26 px still counts as a hold; felt + seen + heard when the slingshot is ready
     el.addEventListener('selectstart', function (e) { e.preventDefault(); }); el.addEventListener('contextmenu', function (e) { e.preventDefault(); }); el.addEventListener('dragstart', function (e) { e.preventDefault(); });
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation(); noSel(); if (st || (b.kind === 'ast' && gone)) return;
-      var caught = b.mode === 'fly' || b.mode === 'return';
-      st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s: [{ x: e.clientX, y: e.clientY, t: performance.now() }], drag: false, armed: false, tap: b.kind === 'ast' && isOpen, caught: caught, ox: b.x - e.clientX, oy: b.y - e.clientY, ht: 0 };
+      var caught = b.mode === 'fly' || b.mode === 'return', dbl = b.kind === 'ast' && performance.now() - lastTap < 380; if (dbl) { lastTap = 0; if (isOpen) closeCard(); }
+      st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s: [{ x: e.clientX, y: e.clientY, t: performance.now() }], drag: false, armed: false, tap: b.kind === 'ast' && isOpen && !dbl, t0: performance.now(), caught: caught, ox: b.x - e.clientX, oy: b.y - e.clientY, ht: 0 };
       try { el.setPointerCapture(e.pointerId); } catch (x) {}
       if (st.tap) return;
       b.mode = 'held'; b.tx = b.x; b.ty = b.y; b.vx = b.vy = 0; b.fire = 0;
-      if (caught) { hap(6); st.drag = true; } else if (b.kind === 'ast') st.ht = setTimeout(arm, 450);
+      if (dbl) arm(); else if (caught) { hap(6); st.drag = true; }
     });
     el.addEventListener('pointermove', function (e) {
       if (!st || e.pointerId !== st.id || st.tap) return; st.s.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (st.s.length > 10) st.s.shift();
@@ -175,7 +175,9 @@
     });
     function up(e, cancel) {
       if (!st || e.pointerId !== st.id) return; var s0 = st; st = null; if (s0.ht) clearTimeout(s0.ht); try { el.releasePointerCapture(e.pointerId); } catch (x) {} aim = null;
-      if (s0.tap) { if (!cancel) onTap(); return; }
+      var tiny = Math.hypot(e.clientX - s0.x0, e.clientY - s0.y0) < 8 && performance.now() - s0.t0 < 350;
+      if (s0.tap) { if (!cancel) { lastTap = performance.now(); onTap(); } return; }
+      if (!cancel && !s0.armed && s0.caught && tiny && b.kind === 'ast') { lastTap = performance.now(); toReturn(b, 0.3); onTap(); return; }   // R277: a tap on the moving asteroid opens the card too
       if (cancel) { toReturn(b, 0.4); return; }
       if (s0.armed) {
         var vx = b.ax - b.tx, vy = b.ay - b.ty, L = Math.hypot(vx, vy), pw = Math.min(1, L / 150);
@@ -186,7 +188,7 @@
         var now = performance.now(), sm = s0.s.filter(function (q) { return now - q.t < 110; }); if (sm.length < 2) sm = s0.s.slice(-2); var p0 = sm[0], p1 = sm[sm.length - 1], dt2 = Math.max(0.016, (p1.t - p0.t) / 1000), fx = (p1.x - p0.x) / dt2, fy = (p1.y - p0.y) / dt2, sp2 = Math.hypot(fx, fy);
         if (sp2 < 80) { fx = fy = 0; sp2 = 0; } launch(b, fx, fy, false); if (sp2 > 120) { swoosh(Math.min(1, sp2 / 1400)); hap(sp2 > 600 ? 6 : 3); } return;
       }
-      toReturn(b, 0.3); onTap();
+      lastTap = performance.now(); toReturn(b, 0.3); onTap();
     }
     el.addEventListener('pointerup', function (e) { up(e, false); }); el.addEventListener('pointercancel', function (e) { up(e, true); });
   }
