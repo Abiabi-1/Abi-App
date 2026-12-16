@@ -1198,3 +1198,6 @@ Loading moon starts bigger on phone, grows into the Day End moon (bottom half al
 
 ## R280 - manual Website -> Signup merge
 Duplicate deals > Website -> Signup: row per [WEBSITE] deal, best [SIGNUP] matches (short names too), search, one-tap merge keeping the Signup deal, undo. Never automatic. See FEATURES_V280_WEBSITE_SIGNUP_MERGE.md. Test r280.
+
+## R281 - copy font
+Copied text carries the app font (Sora) instead of Segoe UI. Font name only, no size. Tests r214, r216, r123.
