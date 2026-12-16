@@ -126,7 +126,8 @@
 /* R269: phone Hours page = the hour chart (same chart as the desktop, narrower bars) */
 html.r191d.r191-hrs .wrap>*:not(#r215Chart){display:none!important}
 html.r191d.r191-hrs .wrap>#r215Chart.r215-card{display:block!important;margin:0;padding:14px 12px 12px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
-html.r191d.r191-hrs,html.r191d.r191-hrs body{overflow-x:hidden}
+html.r191d.r191-hrs,html.r191d.r191-hrs body{overflow-x:clip;touch-action:pan-y;overscroll-behavior-y:auto}
+html.r191d.r191-hrs #r215Chart,html.r191d.r191-hrs #r215Chart .r270-row{touch-action:pan-y}
 html.r191d.r191-hrs #r215Chart .r215-bars{gap:3px}
 html.r191d.r191-hrs #r215Chart .r215-bar{min-width:0}
 html.r191d.r191-hrs #r215Chart .r215-stk{max-width:11px}

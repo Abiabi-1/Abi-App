@@ -78,14 +78,14 @@
     if (origShow || typeof window.hubShow !== 'function') return; origShow = window.hubShow;
     window.hubShow = function (w) { if (w === 'dashboard' && !dashDone && phone()) { dashDone = true; try { if (localStorage.getItem('hub_r83_dtab') == null) localStorage.setItem('hub_r83_dtab', 'today'); } catch (e) {} } var from = sec(); if (w !== from) { hist.push(from); if (hist.length > 12) hist.shift(); var a = ORDER.indexOf(from), b = ORDER.indexOf(w), dir = (a >= 0 && b >= 0) ? (b > a ? 'l' : 'r') : ''; var r = origShow.apply(this, arguments); if (dir && phone()) { var t = $('frames'); if (t) { t.classList.remove('r128-sl-l', 'r128-sl-r'); void t.offsetWidth; t.classList.add('r128-sl-' + dir); } } return r; } return origShow.apply(this, arguments); };
   }
-  var tx = 0, ty = 0, tt = 0, tEdge = false, tPull = false;
-  D.addEventListener('touchstart', function (e) { if (!phone() || e.touches.length !== 1) return; var t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); tEdge = tx < 22; tPull = (window.scrollY || 0) === 0 && ty < 140; }, { passive: true });
+  var tx = 0, ty = 0, tt = 0, tEdge = false, tPull = false, tBlk = false;
+  D.addEventListener('touchstart', function (e) { if (!phone() || e.touches.length !== 1) return; var t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); tEdge = tx < 22; tBlk = !!(e.target && e.target.closest && e.target.closest('#r270Lay,#r269Ast,.r270-ml,#r191Moon')); tPull = (window.scrollY || 0) === 0 && ty < 140; }, { passive: true });
   D.addEventListener('touchend', function (e) {
     if (!phone() || !tt) return; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty, dt = Date.now() - tt; tt = 0;
     if (dt > 800) return; var tg = e.target;
     if (tPull && dy > 110 && Math.abs(dx) < 50 && sec() !== 'day' && !tg.closest('input,textarea,select')) { var v = D.querySelector('#frames > :not([style*="display: none"])'); if (v && (v.scrollTop || 0) === 0) { try { window.hubSearch && window.hubSearch.open(); hap(8); } catch (x) {} return; } }
     if (Math.abs(dx) < 90 || Math.abs(dy) > 50) return;
-    if (tEdge && dx > 0) { var p = hist.pop(); if (p && p !== sec()) { origShow ? origShow(p) : window.hubShow(p); hap(8); } return; }   // swipe back
+    if (tEdge && dx > 0) { if (tBlk || sec() === 'day') return; var p = hist.pop(); if (p && p !== sec()) { origShow ? origShow(p) : window.hubShow(p); hap(8); } return; }   // swipe back
     if (tg.closest('input,textarea,select,.r128-pg,.cm-board,.tc-tbl,.r128-pager-bar,#r128Pager,#fDay,.tc-ov,.tp-ov,.r100-ov,#dock49,#noticeBar,.qa-panel')) return;
     // not inside anything that scrolls sideways: the next / previous section
     for (var n = tg; n && n !== D.body; n = n.parentElement) { var c = getComputedStyle(n); if ((c.overflowX === 'auto' || c.overflowX === 'scroll') && n.scrollWidth > n.clientWidth + 4) return; }

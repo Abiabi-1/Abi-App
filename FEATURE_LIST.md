@@ -1207,3 +1207,6 @@ Asteroid look, size, sounds, hit thresholds, trails and chains change with the t
 
 ## R283 - Moonlet upgrades (phone only)
 Gold / purple-blink moonlets, own craters, edge light, trails, spring-back bell, chips, lane swaps, alignment chord, perfect-day ring, Reports Moonlets line. See FEATURES_V283_MOONLETS.md. Test r283.
+
+## R284 - Swipe-back fix, Hours scroll hardening, moonlet texture (phone)
+See FEATURES_V284_SWIPE_BACK_AND_HOURS_SCROLL.md. Tests r284, r283.

@@ -284,7 +284,7 @@
     var g = geo(), rim = g.cy + g.R, cx0 = g.W / 2, cy0 = rim - 16, A0 = Math.min(100, g.W * 0.26), n2 = Math.max(0, Math.min(10, n | 0)), room = Math.max(8, g.W * 0.47 - 12 - A0), step = n2 > 1 ? Math.min(6, room / (n2 - 1)) : 6, Ao = A0 + step * Math.max(0, n2 - 1);
     return { cx: cx0, cy: cy0, A0: A0, step: step, B0: 8, bstep: 1.1, laneA: Math.min(g.W * 0.47, Ao + 12), laneB: 8 + 1.1 * Math.max(0, n2 - 1) + 4, n: n2, rim: rim, disc: { x: g.W / 2, y: g.cy, R: g.R }, hm: g.hm, W: g.W, top: g.top };
   }
-  window.hubR191 = { geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, shoot: function (n) { shootAdd(n || 1); skyGo(); }, shN: function () { return SH.length; }, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
+  window.hubR191 = { tex: function () { return SURF; }, texKey: function () { return SURFK; }, geo: geo, lane: lane, on: on, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} mark(); }, burst: burst, shoot: function (n) { shootAdd(n || 1); skyGo(); }, shN: function () { return SH.length; }, phase: phase, redraw: function () { redraw(true); }, openClock: openClock };
   mark();
   // slow loop: pill text every second, moon every 20 s (only while the page is visible)
   var tk = 0; setInterval(function () { if (D.hidden || !H.classList.contains('r191')) return; pillTick(); secTick(); if (++tk % 2 === 0) redraw(false); }, 1000);

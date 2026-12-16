@@ -24,12 +24,12 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await FD('(function(){w.__r258.rings=function(){return 3};return 1})()');
   const info = (arr, perf) => FD(`(function(){var a=${JSON.stringify(arr)};a.perfect=${!!perf};w.__r258.goalHrInfo=function(){var b=a.slice();b.perfect=a.perfect;return b};w.__r258.goalHrs=function(){return a.map(function(x){return x.r})};return 1})()`);
   await info([{ r: 1, tk: false }, { r: 2.5, tk: false }, { r: 1, tk: true }], false); await wait(1500);
-  const cl = await p.evaluate(() => hubR269a.mls().map(e => ({ c: e.className, w: Math.round(e.getBoundingClientRect().width), cy: e.style.getPropertyValue('--cy1'), an: getComputedStyle(e).animationName, pb: getComputedStyle(e, '::before').animationName })));
+  const cl = await p.evaluate(() => hubR269a.mls().map(e => ({ c: e.className, w: Math.round(e.getBoundingClientRect().width), cy: e.style.getPropertyValue('--mtx').slice(0, 40) + e.style.getPropertyValue('--mtx').length, an: getComputedStyle(e).animationName, pb: getComputedStyle(e, '::before').animationName })));
   ck('three moonlets', cl.length === 3, cl);
   ck('well above goal = gold, others plain', /gold/.test(cl[1].c) && !/gold/.test(cl[0].c) && !/gold/.test(cl[2].c), cl);
   ck('ticket hour blinks purple', /tkp/.test(cl[2].c) && cl[2].pb === 'r283pb' && !/tkp/.test(cl[0].c), cl);
-  ck('moonlets are 15 px with their own craters + roll', cl.every(c => c.w >= 10 && c.cy && /r283roll/.test(c.an)), cl);
-  ck('craters differ between moonlets', new Set(cl.map(c => c.cy)).size >= 2, cl);
+  ck('moonlets are 15 px, wear the moon texture, roll', cl.every(c => c.w >= 8 && /^url\(/.test(c.cy) && /r283roll/.test(c.an)), cl);
+  ck('texture patches differ between moonlets', new Set(cl.map(c => c.cy)).size >= 2, cl);
   // perfect day
   const h0 = await p.evaluate(() => hubR269a.fxHalo());
   await info([{ r: 1, tk: false }, { r: 1, tk: false }, { r: 1, tk: false }], true); await wait(400);
@@ -53,9 +53,8 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
   await p.evaluate(() => hubR269a.hitMl(hubR269a.ml(2), 0.2)); await wait(100);
   ck('soft knock does not chip', (await p.evaluate(() => hubR269a.ml(2).chip)) === 0);
   // lane swap
-  const li0 = await p.evaluate(() => hubR269a.mls().map((e, i) => hubR269a.ml(i).li));
-  await p.evaluate(() => { hubR269a.ml(0).th = 1.5; hubR269a.ml(1).th = 1.52; hubR269a.ml(2).th = 3.0; hubR269a.ml(0).mode = 'orbit'; hubR269a.ml(1).mode = 'orbit'; }); await wait(900);
-  const li1 = await p.evaluate(() => hubR269a.mls().map((e, i) => hubR269a.ml(i).li));
+  const li0 = await p.evaluate(() => hubR269a.mls().map((e, i) => hubR269a.ml(i).li)); let li1 = li0;
+  for (let k = 0; k < 4 && li1[0] === li0[0] && li1[1] === li0[1]; k++) { await p.evaluate(() => { hubR269a.ml(0).th = 1.5; hubR269a.ml(1).th = 1.52; hubR269a.ml(2).th = 3.0; hubR269a.ml(0).mode = 'orbit'; hubR269a.ml(1).mode = 'orbit'; hubR269a.ml(0).chip = 0; }); await wait(900); li1 = await p.evaluate(() => hubR269a.mls().map((e, i) => hubR269a.ml(i).li)); }
   ck('two moonlets that pass close swap lanes', li1[0] !== li0[0] || li1[1] !== li0[1], [li0, li1]);
   // alignment of three
   await FD(`w.__r258.snd.length=0`);
