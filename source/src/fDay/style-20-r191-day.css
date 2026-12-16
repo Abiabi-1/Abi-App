@@ -17,7 +17,9 @@
   html.r191d.r191-log .wrap:not(:has(.hour-block.r191-hk-on .section:not(.r191-empty)))::after{content:'Nothing logged in this hour';display:block;text-align:center;padding:40px 0;color:rgba(255,255,255,.4);font-size:.85rem}
   html.r191d.r191-log #blocks .hour-block .hour-body{display:block!important}
   html.r191d.r191-bd .wrap{box-sizing:border-box;width:100%;max-width:100vw;overflow-x:hidden}
-  html.r191d.r191-bd,html.r191d.r191-bd body{overflow-x:hidden}
+  html.r191d.r191-bd,html.r191d.r191-bd body{overflow-x:clip}
+  /* R287: never `hidden` on html AND body together on a phone page: on Android Chrome the body then becomes its own scroll container and touch scrolling stops. `clip` hides the same overflow without that. */
+  html.r191d,html.r191d body{overflow-x:clip}
   html.r191d.r191-bd #r191Ctl,html.r191d.r191-rep #r191Ctl{display:none!important}
   html.r191d.r191-log #qaPanel,html.r191d.r191-bd #qaPanel,html.r191d.r191-hrs #qaPanel,html.r191d.r191-rep #qaPanel,html.r191d .qa-tab{display:none!important}
   /* page name under the moon, in the section colour */

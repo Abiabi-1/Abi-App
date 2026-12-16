@@ -1216,3 +1216,6 @@ Desktop Day End moon box: asteroid + moonlets, drag/flick/hold-slingshot, box ed
 
 ## R286 - Smaller asteroid on computer, impact sounds
 Asteroid x0.62 on computer only; hit sounds = rock impacts instead of bell pings (computer and phone). See FEATURES_V286_SMALLER_ASTEROID_IMPACT_SOUNDS.md.
+
+## R287 - Android scroll fix
+Day End phone pages: overflow-x clip instead of hidden on html + body (Android Chrome dead-scroll). Cause not reproduced; see FEATURES_V287_ANDROID_SCROLL.md.
