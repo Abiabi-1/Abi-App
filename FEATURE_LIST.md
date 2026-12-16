@@ -1201,3 +1201,6 @@ Duplicate deals > Website -> Signup: row per [WEBSITE] deal, best [SIGNUP] match
 
 ## R281 - copy font
 Copied text carries the app font (Sora) instead of Segoe UI. Font name only, no size. Tests r214, r216, r123.
+
+## R282 - Asteroid tiers (phone only)
+Asteroid look, size, sounds, hit thresholds, trails and chains change with the tier (hours at goal today, 0-8); level-up flash, tier badge, card shows next tier. See FEATURES_V282_ASTEROID_TIERS.md. Test r282.

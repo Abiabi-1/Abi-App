@@ -35,8 +35,8 @@ async function open(b, phone) {
   const rg = await p.evaluate(() => { const c = document.getElementById('r269Rg'); return { has: !!c, shown: !!c && c.style.display !== 'none', par: c && c.parentNode.id, n: document.getElementById('fDay').contentWindow.__r258.rings() }; });
   ck('2 goal hours -> count 2 (rings replaced by moonlets in R270, see r270 test)', !rg.has && rg.n === 2, rg);
   // ---- asteroid orbit
-  const A = await p.evaluate(() => { const a = document.getElementById('r269Ast'), r = a.getBoundingClientRect(), h = window.hubR191.lane(2); return { vis: getComputedStyle(a).display !== 'none', y: r.top, hm: h.hm, txt: a.textContent }; });
-  ck('asteroid shown in the header, count = 5', A.vis && A.y < A.hm + 200 && A.txt === '5', A);
+  const A = await p.evaluate(() => { const a = document.getElementById('r269Ast'), r = a.getBoundingClientRect(), h = window.hubR191.lane(2); return { vis: getComputedStyle(a).display !== 'none', y: r.top, hm: h.hm, txt: a.firstChild && a.firstChild.textContent || a.textContent }; });
+  ck('asteroid shown in the header, count = 5', A.vis && A.y < A.hm + 200 && /^5/.test(A.txt), A);
   const xs = []; let zs = new Set(); for (let i = 0; i < 14; i++) { const q = await p.evaluate(() => { const a = document.getElementById('r269Ast'), r = a.getBoundingClientRect(); return { x: r.left, z: a.style.zIndex, y: r.top }; }); xs.push(Math.round(q.x)); zs.add(q.z); await wait(500); }
   ck('asteroid moves along its lane', Math.max(...xs) - Math.min(...xs) > 20, xs);
   await p.screenshot({ path: SHOT + 'r269_header.png', clip: { x: 0, y: 0, width: 390, height: 230 } });

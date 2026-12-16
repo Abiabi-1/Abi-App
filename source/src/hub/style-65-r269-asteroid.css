@@ -63,3 +63,13 @@ html.r191 #r269Ast b { pointer-events: none; }
 html.r191 #r274Pf { position: absolute; left: 0; top: 0; pointer-events: none; font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; color: #fff; text-shadow: 0 0 8px rgba(var(--t2-rgb, 254, 89, 104), 1), 0 0 16px rgba(var(--t1-rgb, 225, 42, 57), .8); opacity: 0; z-index: 3; white-space: nowrap; }
 html.r191 #r274Pf.on { animation: r274pf 1.1s ease-out forwards; }
 @keyframes r274pf { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: -22px; } }
+
+/* Round 282: asteroid tiers - badge, tier lines in the card, level-up label */
+html.r191 #r269Ast .r282-tb { display: none; position: absolute; right: -13px; bottom: -9px; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; background: rgba(0, 0, 0, .72); border-radius: 6px; padding: 2px 3px; box-shadow: 0 0 5px rgba(var(--t2-rgb, 254, 89, 104), .8); pointer-events: none; }
+html.r191 #r269Ast[data-t] .r282-tb { display: block; }
+html.r191 #r269Card .rc-t { padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+html.r191 #r269Card .rc-t small { display: block; font-size: 10px; line-height: 1.25; opacity: .75; margin-top: 2px; }
+html.r191 #r269Card .rc-t small.nx { opacity: .5; }
+html.r191 #r270Lay #r282Up { position: absolute; transform: translateX(-50%) scale(.8); padding: 3px 9px; border-radius: 10px; background: rgba(0, 0, 0, .75); color: #fff; font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; box-shadow: 0 0 12px rgba(var(--t2-rgb, 254, 89, 104), .85); opacity: 0; pointer-events: none; z-index: 3; white-space: nowrap; }
+html.r191 #r270Lay #r282Up.on { animation: r282up 1.7s ease-out forwards; }
+@keyframes r282up { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.8); } 15% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(1); } }
