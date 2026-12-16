@@ -35,3 +35,6 @@ html.r256-ho #r256{opacity:1!important;transition:none!important}
 @keyframes r256Fl{0%{filter:var(--r256h,none) brightness(1.12)}28%{filter:var(--r256h,none) brightness(1.75) saturate(1.25)}100%{filter:var(--r256h,none) brightness(1.12)}}
 @media (prefers-reduced-motion:no-preference){html.r256-td:not(.r128-ready)::after{animation:r152pu 2.6s ease-in-out infinite,r256Fl 1s ease-out 1}}
 @media (prefers-reduced-motion:reduce){html.r256-td:not(.r128-ready)::after{animation:r256Fl 1s ease-out 1}}
+
+html.r256-pm #r191Moon,html.r256-pm #r270Lay{opacity:0!important}
+html.r256-pm.r256-pmo #r191Moon,html.r256-pm.r256-pmo #r270Lay{opacity:1!important;transition:opacity .4s ease}

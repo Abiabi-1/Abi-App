@@ -7,7 +7,8 @@
   try {
     if (!d.animate || !d.insertBefore) return;
     var vw = innerWidth, vh = innerHeight, D2R = Math.PI / 180;
-    var S = Math.max(150, Math.min(280, 0.44 * Math.min(vw, vh)));
+    var PH = false; try { var pf = localStorage.getItem('hub_phone_force'); PH = pf === '1' ? true : pf === '0' ? false : ((matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)) && Math.min(vw, vh) <= 820); } catch (e) {}
+    var S = PH ? Math.max(190, Math.min(250, 0.58 * Math.min(vw, vh))) : Math.max(150, Math.min(280, 0.44 * Math.min(vw, vh)));   // R279: the phone loading moon starts bigger
     var H = S * 0.27, A0 = S * 0.8, B0 = S * 0.3, Rm = S / 2, dL = Rm + H / 2 - 2, dH = dL + H * 0.3;
     var T = 1900, NS = 10, LAG = 42, TH0 = 200;
     d.style.setProperty('--S', S + 'px');
@@ -184,7 +185,63 @@
       if (e && vis(r) && getComputedStyle(e).display !== 'none') return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.width, r.height) * 0.62 };
       return null;
     }
+    // ---- R279 (phone): the loading moon grows into the Day End moon, the rocket takes off and laps it ----
+    function phGeo() {
+      var e = document.getElementById('r191Moon'), r = e && e.getBoundingClientRect();
+      if (!(e && vis(r) && getComputedStyle(e).display !== 'none' && window.hubR191 && window.hubR191.geo)) return null;
+      var g = window.hubR191.geo(); return g && g.R ? g : null;
+    }
+    function phHandoff(cb, g) {
+      var R = g.R, cx = g.W / 2, cyT = g.cy, dx = cx - vw / 2, dy = cyT - vh * 0.46, k0 = S / (2 * R), sc = quick ? 0.78 : 1;
+      var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      var F = GD ? GD.f + ' brightness(1.12)' : (getComputedStyle(d, '::after').filter || 'none');
+      var mn = document.createElement('div'); mn.id = 'r256mn'; mn.setAttribute('aria-hidden', 'true');
+      mn.style.cssText = '--r152p:1;--S:' + (2 * R) + 'px;animation:none;filter:' + F;
+      d.insertBefore(mn, gEl || rf); d.classList.add('r256-ho', 'r256-pm');
+      var DM = Math.round(1950 * sc), DL = Math.round(120 * sc), ez = 'cubic-bezier(.45,0,.2,1)', toT = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(1)';
+      function reveal() {
+        if (reveal.d) return; reveal.d = 1; d.classList.add('r256-pmo');
+        var rm = document.getElementById('r191Moon'); try { if (rm && rm.animate) rm.animate([{ filter: 'brightness(1.9) saturate(1.3)' }, { filter: 'none' }], { duration: 800, easing: 'ease-out' }); } catch (e) {}
+        mn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+        if (gEl) gEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+        var ring = document.createElement('div'); ring.style.cssText = 'position:fixed;left:' + (cx - R) + 'px;top:' + (cyT - R) + 'px;width:' + (2 * R) + 'px;height:' + (2 * R) + 'px;border-radius:50%;pointer-events:none;border:2px solid rgba(var(--r256l,255,120,132),.9);box-shadow:0 0 18px rgba(var(--r256a,239,51,64),.7)';
+        rf.appendChild(ring); ring.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(1.16)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+        try { if (window.hubHaptic) window.hubHaptic(); } catch (e) {}
+      }
+      lt.style.opacity = '0'; wv.style.display = 'none';
+      if (reduce) {
+        mn.style.transform = toT; if (gEl) gEl.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + (2 * R / S).toFixed(4) + ')';
+        rf.style.opacity = '0'; var ra = document.getElementById('r191Moon'); void ra; cb(); setTimeout(reveal, 60); return;
+      }
+      var kf = [{ transform: 'scale(' + k0.toFixed(4) + ')' }, { transform: toT }], op = { duration: DM, delay: DL, easing: ez, fill: 'both' };
+      mn.style.transform = 'scale(' + k0.toFixed(4) + ')'; mn.animate(kf, op);
+      if (gEl) {
+        var rr = (S / 2).toFixed(1), mk = 'radial-gradient(circle at 50% 50%,#000 ' + (rr - 1) + 'px,transparent ' + rr + 'px)';
+        gEl.style.webkitMaskImage = mk; gEl.style.maskImage = mk;
+        gEl.animate([{ transform: 'none' }, { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + (2 * R / S).toFixed(4) + ')' }], op);
+      }
+      sk.animate([{ transform: 'none' }, { transform: 'translateY(' + Math.round(vh * 0.05) + 'px)' }], { duration: DM + DL, easing: 'ease-out', fill: 'forwards' });
+      // ---- rocket path in screen px (a lap round the Day End moon's lower rim), relative to the loading moon centre ----
+      var ox = vw / 2, oy = vh * 0.46, y0 = oy - dL, rim = function (x) { var q = Math.min(R - 1, Math.abs(x - cx)); return cyT + Math.sqrt(R * R - q * q); };
+      var W = g.W, WP = [[cx, y0], [cx + 6, y0 - 55], [cx - W * 0.18, Math.max(40, y0 - 175)], [W * 0.04, Math.max(70, y0 - 110)], [W * 0.08, rim(W * 0.08) + 46], [cx - W * 0.18, rim(cx - W * 0.18) + 44], [cx + W * 0.23, rim(cx + W * 0.23) + 44], [W - 18, rim(W - 18) + 48], [W + 70, Math.max(60, rim(W) - 40)]];
+      var Dh = Math.round(2000 * sc), Lm = (NS + 1) * LAG;
+      function cr(a, b, c, e, t) { var t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - e) * t2 + (-a + 3 * b - 3 * c + e) * t3); }
+      function P(u) {
+        var n = WP.length - 1, f = Math.max(0, Math.min(0.99999, u)) * n, i = Math.floor(f), t = f - i, a = WP[Math.max(0, i - 1)], b = WP[i], c = WP[i + 1], e = WP[Math.min(n, i + 2)];
+        return [cr(a[0], b[0], c[0], e[0], t), cr(a[1], b[1], c[1], e[1], t)];
+      }
+      var fn = function (t) { var x = Math.max(0, Math.min(1, t / Dh)), p = P(Math.pow(x, 1.5)); return { x: p[0] - ox, y: p[1] - oy, s: 1 + 0.22 * Math.sin(Math.PI * x), l: 0, w: 0 }; };
+      AF.lay.style.clipPath = 'none'; rb.style.display = 'none';
+      AF.f.animate([{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1.5)', opacity: 1 }], { duration: 260, fill: 'forwards' });
+      AF.r.animate(kfs(fn, 0, Dh, 90, 'h'), { duration: Dh, fill: 'forwards', easing: 'linear' });
+      for (var k = 0; k < NS; k++) AF.sp[k].animate(kfs(fn, (k + 1) * LAG, Dh + Lm, 90, 's', k, Dh - 300), { duration: Dh + Lm, fill: 'forwards', easing: 'linear' });
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      setTimeout(reveal, DM + DL - 110 * sc);
+      cb();
+    }
     function handoff(cb) {
+      if (PH) { var pg = null; try { pg = phGeo(); } catch (e) {} if (pg) { try { phHandoff(cb, pg); return; } catch (e) { try { d.classList.remove('r256-pm'); } catch (x) {} } } }
       var tg = null; try { tg = target(); } catch (e) {}
       if (!tg) { cb(); return; }
       var mn = document.createElement('div'); mn.id = 'r256mn'; mn.setAttribute('aria-hidden', 'true');
@@ -206,8 +263,8 @@
         if (!d.classList.contains('r128-ready')) return;
         mo.disconnect();
         setTimeout(function () {
-          try { [nr, sk, rb, rf, gEl, document.getElementById('r256mn')].forEach(function (e) { if (e) { (e.getAnimations ? e.getAnimations({ subtree: true }) : []).forEach(function (a) { a.cancel(); }); e.remove(); } }); d.classList.remove('r256-ho'); } catch (e) {}
-        }, d.classList.contains('r256-ho') ? 1700 : 700);
+          try { [nr, sk, rb, rf, gEl, document.getElementById('r256mn')].forEach(function (e) { if (e) { (e.getAnimations ? e.getAnimations({ subtree: true }) : []).forEach(function (a) { a.cancel(); }); e.remove(); } }); d.classList.remove('r256-ho', 'r256-pm', 'r256-pmo'); } catch (e) {}
+        }, d.classList.contains('r256-pm') ? 3400 : d.classList.contains('r256-ho') ? 1700 : 700);
       });
       mo.observe(d, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
