@@ -1213,3 +1213,6 @@ See FEATURES_V284_SWIPE_BACK_AND_HOURS_SCROLL.md. Tests r284, r283.
 
 ## R285 - Asteroid and moonlets on the computer
 Desktop Day End moon box: asteroid + moonlets, drag/flick/hold-slingshot, box edge cracks and breaks (10 s heal), Quick Add and typed boxes are walls, 7 s idle = meteor, Ctrl sends them home, Settings switch (on). Copy text bolder (600). See FEATURES_V285_DESKTOP_ASTEROID.md. Tests r285, r285perf.
+
+## R286 - Smaller asteroid on computer, impact sounds
+Asteroid x0.62 on computer only; hit sounds = rock impacts instead of bell pings (computer and phone). See FEATURES_V286_SMALLER_ASTEROID_IMPACT_SOUNDS.md.
