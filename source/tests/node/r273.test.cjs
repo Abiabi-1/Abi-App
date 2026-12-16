@@ -157,8 +157,9 @@ const MV = async (p, a, b, n, ms) => { await p.mouse.move(a.x, a.y); await p.mou
 
   ck('no page errors (phone)', o.p.__e.length === 0, o.p.__e);
   await o.ctx.close(); o = await open(b, false); 
+  await o.p.evaluate(() => { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}'); c.dka = false; localStorage.setItem('hub_r126_cfg', JSON.stringify(c)); }); await o.p.waitForTimeout(2500);   // R285: desktop asteroid is on by default; this check is about the switch being off
   const dk = await o.p.evaluate(() => ({ lay: !!document.getElementById('r270Lay') && getComputedStyle(document.getElementById('r270Lay')).display !== 'none', fx: !!document.getElementById('r273Fx'), cmb: !!document.getElementById('r273Cmb') }));
-  ck('desktop: nothing of it', !dk.lay && !dk.fx && !dk.cmb, dk);
+  ck('desktop (switch off): layer not shown', !dk.lay && !dk.cmb, dk);
   ck('no page errors (desktop)', o.p.__e.length === 0, o.p.__e);
   await o.ctx.close(); await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

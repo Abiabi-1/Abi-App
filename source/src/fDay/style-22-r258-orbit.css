@@ -2,3 +2,6 @@
 #r258Cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99991;display:none}
 .ns-sky .r258ss{position:absolute;display:block;width:120px;height:2px;margin:0;padding:0;border-radius:2px;transform-origin:0 50%;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(var(--t2-rgb,255,200,205),.55) 55%,rgba(255,255,255,.95));filter:drop-shadow(0 0 4px rgba(var(--t1-rgb,255,255,255),.85))}
 .ns-sky .r258ss::after{content:"";position:absolute;right:-1px;top:-1px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(var(--t2-rgb,255,255,255),.9)}
+
+/* R285: on a computer the asteroid (hub layer) replaces the entries pill while the desktop asteroid is on */
+html.r285d .rk-count { opacity: 0 !important; pointer-events: none !important; }

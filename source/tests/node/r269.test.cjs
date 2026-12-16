@@ -66,6 +66,7 @@ async function open(b, phone) {
   await o.ctx.close();
   // ---- desktop untouched
   o = await open(b, false); p = o.p;
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}'); c.dka = false; localStorage.setItem('hub_r126_cfg', JSON.stringify(c)); }); await p.waitForTimeout(2500);   // R285: the desktop asteroid is on by default; this checks the switch-off state
   const dk = await p.evaluate(() => { const a = document.getElementById('r269Ast'); return { ast: !a || getComputedStyle(a).display === 'none', cv: !document.getElementById('r269Cv'), rg: !document.getElementById('r269Rg') || document.getElementById('r269Rg').style.display === 'none', chart: getComputedStyle(document.getElementById('fDay').contentDocument.getElementById('r215Chart')).display !== 'none' }; });
   ck('desktop: no asteroid, no hub canvas, no header rings, chart still shown', dk.ast && dk.cv && dk.rg && dk.chart, dk);
   ck('no page errors (desktop)', p.__e.length === 0, p.__e.join('|'));

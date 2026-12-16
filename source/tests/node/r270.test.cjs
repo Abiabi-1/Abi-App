@@ -76,8 +76,9 @@ async function open(b, phone) {
   await o.ctx.close();
   // ---- desktop untouched
   o = await open(b, false); p = o.p; await wait(1500);
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}'); c.dka = false; localStorage.setItem('hub_r126_cfg', JSON.stringify(c)); }); await wait(2500);   // R285: desktop asteroid is on by default; switch it off for this check
   const dk = await p.evaluate(() => ({ lay: !!document.getElementById('r270Lay') && getComputedStyle(document.getElementById('r270Lay')).display !== 'none', ast: !!document.getElementById('r269Ast'), cv: !!document.getElementById('r269Cv'), sky: !!document.getElementById('r191Sky') && getComputedStyle(document.getElementById('r191Sky')).display !== 'none' }));
-  ck('desktop: no layer, asteroid, hub canvas or phone sky', !dk.lay && !dk.ast && !dk.cv && !dk.sky, dk);
+  ck('desktop (switch off): no layer, hub canvas or phone sky', !dk.lay && !dk.cv && !dk.sky, dk);
   const dc = await FD("(function(){var c=d.getElementById('r215Chart');return {bars:c.querySelectorAll('.r215-bar').length,rows:c.querySelectorAll('.r270-row').length,disp:getComputedStyle(c).display}})()");
   ck('desktop: hour chart still bars', dc.bars > 10 && dc.rows === 0 && dc.disp !== 'none', dc);
   ck('no page errors (desktop)', o.p.__e.length === 0, o.p.__e);
