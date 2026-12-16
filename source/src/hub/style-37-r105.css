@@ -26,3 +26,7 @@ body.r106-selmode #dealsView .cm-pc[data-key]{cursor:pointer;outline:1px dashed 
 #dealsView .cm-pc{content-visibility:auto;contain-intrinsic-size:auto 96px}
 #tasksView .tk-card{content-visibility:auto;contain-intrinsic-size:auto 84px}
 #lostView .ld-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
+/* R280: Website -> Signup merge screen */
+.r105-q,.r105-sel{width:100%;box-sizing:border-box;margin:8px 0;padding:11px 12px;border-radius:14px;border:0;background:rgba(255,255,255,.05);color:inherit;font:inherit;outline:none}
+.r105-q:focus,.r105-sel:focus{box-shadow:0 0 14px rgba(var(--r105-glow,255,255,255),.18)}
+.r105-g>small{display:block;opacity:.65;margin:0 0 4px}

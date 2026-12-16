@@ -166,12 +166,41 @@
   }
   setTimeout(function () { try { autoMerge(false); } catch (e) {} }, 25000); setInterval(function () { if (!D.hidden) { try { autoMerge(false); } catch (e) {} } }, 600000);
   var dupSel = {};
+  // ---- R280: manual Website -> Signup merge (rows for every [WEBSITE] deal, pick the [SIGNUP] deal, one tap; never automatic)
+  function wsScore(w, s) {
+    var a = linkName(w.name) ? '' : norm(stripTag(w.name)), b = linkName(s.name) ? '' : norm(stripTag(s.name)), sc = 0;
+    try { var la = (w.links || []).map(function (l) { return String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); }); (s.links || []).forEach(function (l) { var k = String((window.hubLink && window.hubLink.key ? window.hubLink.key(l) : l) || l).toLowerCase(); if (la.indexOf(k) >= 0) sc = Math.max(sc, 95); }); } catch (e) {}
+    if (a && b) { if (a === b) sc = Math.max(sc, 100); else if (similar(a, b)) sc = Math.max(sc, 80); else if (a.split(' ')[0] === b.split(' ')[0] && a.split(' ')[0].length >= 3) sc = Math.max(sc, 55); else if (a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) sc = Math.max(sc, 50); }
+    return sc;
+  }
+  function wsRows() {
+    var L = []; try { L = window.hubDeals.deals().list; } catch (e) {} var W = [], S = [];
+    L.forEach(function (d) { var t = tagOf(d.name); if (t === 'website') W.push(d); else if (t === 'signup') S.push(d); });
+    return W.map(function (w) { var c = []; S.forEach(function (s) { var x = wsScore(w, s); if (x >= 50) c.push({ d: s, sc: x }); }); c.sort(function (p, q) { return q.sc - p.sc || lastAct(q.d) - lastAct(p.d); }); return { w: w, c: c.slice(0, 6) }; }).sort(function (p, q) { return (q.c.length ? q.c[0].sc : -1) - (p.c.length ? p.c[0].sc : -1); });
+  }
+  function dInfo(d) { var lid = ''; try { lid = (d.links || [])[0] ? String(window.hubLink.id(d.links[0]) || '').slice(-6) : ''; } catch (e) {} return [d.stage || 'no stage', lid ? 'link …' + lid : 'no link', (d.entries || []).length + ' entries'].join(' · '); }
+  function openWs() {
+    mode = 'ws'; var R = wsRows(), shown = R.slice(0, 60);
+    shell('r105Dup', 'Website → Signup', R.length ? R.length + ' website deal' + (R.length > 1 ? 's' : '') + ' – merge each into its signup deal by hand' : 'No [WEBSITE] deals', '<div class="r105-act"><input type="search" class="r105-q" data-r280q="1" placeholder="Search a name" autocomplete="off"><button type="button" class="r105-b" data-r105="dupes">Duplicate deals</button></div>' + shown.map(function (r, i) {
+      var opts = r.c.map(function (x, j) { return '<option value="' + j + '">' + esc(x.d.name + ' – ' + dInfo(x.d)) + '</option>'; }).join('');
+      return '<section class="r105-g" data-r280n="' + esc(norm(stripTag(r.w.name)) + ' ' + r.c.map(function (x) { return norm(stripTag(x.d.name)); }).join(' ')) + '"><h3>' + esc(r.w.name || '(no name)') + '</h3><small>' + esc(dInfo(r.w)) + '</small>' + (r.c.length ? '<select class="r105-sel" data-r280s="' + i + '">' + opts + '</select><div class="r105-act"><button type="button" class="r105-b p" data-r105="wsmerge" data-i="' + i + '">Merge into Signup</button></div>' : '<p class="r100-empty">No [SIGNUP] deal found. Search above to pick one.</p>') + '</section>';
+    }).join('') + (R.length > shown.length ? '<p class="r100-empty">Showing the best ' + shown.length + ' of ' + R.length + ' – use the search box for the rest.</p>' : '') + mergedHtml());
+    ov.__R = shown; ov.__ALL = R;
+  }
+  function wsSearch(q) {
+    q = norm(q); var pg = ov && ov.querySelector('.r100-pg'); if (!pg) return;
+    if (q) { var have = {}; [].forEach.call(pg.querySelectorAll('.r105-g[data-r280n]'), function (g) { g.style.display = g.getAttribute('data-r280n').indexOf(q) >= 0 ? '' : 'none'; }); }
+    else [].forEach.call(pg.querySelectorAll('.r105-g[data-r280n]'), function (g) { g.style.display = ''; });
+    var old = pg.querySelector('.r280x'); if (old) old.remove(); if (!q) return;
+    var extra = (ov.__ALL || []).slice(ov.__R.length).filter(function (r) { return (norm(stripTag(r.w.name)) + ' ' + r.c.map(function (x) { return norm(stripTag(x.d.name)); }).join(' ')).indexOf(q) >= 0; }).slice(0, 15);
+    if (extra.length) { var h = D.createElement('div'); h.className = 'r280x'; h.innerHTML = extra.map(function (r) { var k = ov.__ALL.indexOf(r); return '<section class="r105-g"><h3>' + esc(r.w.name) + '</h3><small>' + esc(dInfo(r.w)) + '</small>' + (r.c.length ? '<select class="r105-sel" data-r280s="' + k + '">' + r.c.map(function (x, j) { return '<option value="' + j + '">' + esc(x.d.name + ' – ' + dInfo(x.d)) + '</option>'; }).join('') + '</select><div class="r105-act"><button type="button" class="r105-b p" data-r105="wsmerge" data-i="' + k + '">Merge into Signup</button></div>' : '') + '</section>'; }).join(''); pg.appendChild(h); }
+  }
   function mergedHtml() {
     var M = {}; try { M = (JSON.parse(localStorage.getItem('deals_v1') || '{}') || {}).merge || {}; } catch (e) {} var ks = Object.keys(M), L = []; try { L = window.hubDeals.deals().list; } catch (e) {} if (!ks.length) return '';
     var nameOf = function (k) { var d = L.filter(function (x) { return x.key === k; })[0]; return d ? (d.name || '(no name)') : String(k).slice(String(k).indexOf('|') + 1) || k; };
     return '<h3 class="r106-h">Merged deals</h3><div class="r105-list">' + ks.map(function (k) { var to = window.hubDeals.mergeTarget(M[k]); return '<div class="r105-row"><i>Merged</i><div class="r105-t"><b>' + esc(nameOf(k)) + ' → ' + esc(nameOf(to)) + '</b></div><button type="button" class="r105-b" data-r105="unm" data-k="' + esc(k) + '">Undo</button></div>'; }).join('') + '</div>';
   }
-  function dupBar(G) { var o = G.filter(function (g) { return g.obvious; }).length; return '<div class="r105-act">' + (o ? '<button type="button" class="r105-b" data-r105="mall">Merge all obvious (' + o + ')</button>' : '') + '<button type="button" class="r105-b" data-r105="atog">Auto-merge obvious: ' + (cfg().auto ? 'on' : 'off') + '</button></div>'; }
+  function dupBar(G) { var o = G.filter(function (g) { return g.obvious; }).length; return '<div class="r105-act"><button type="button" class="r105-b p" data-r105="ws">Website → Signup</button></div><div class="r105-act">' + (o ? '<button type="button" class="r105-b" data-r105="mall">Merge all obvious (' + o + ')</button>' : '') + '<button type="button" class="r105-b" data-r105="atog">Auto-merge obvious: ' + (cfg().auto ? 'on' : 'off') + '</button></div>'; }
   function openDupes() {
     var G = dupGroups(); mode = 'dupes';
     shell('r105Dup', 'Duplicate deals', G.length ? G.length + ' group' + (G.length > 1 ? 's' : '') + ' to check – pick the one to keep' : 'No duplicates found', (dupBar(G) + G.map(function (g, gi) {
@@ -192,6 +221,14 @@
     else if (a === 'skip' && Q) { Q.i++; paintQueue(); }
     else if (a === 'qsnz' && Q) { var c4 = Q.L[Q.i]; snooze(c4.task ? 'task' : 'deal', c4.task || c4.key, 1); Q.i++; paintQueue(); }
     else if (a === 'snz') { var z1 = ov && ov.__L && ov.__L[+b.getAttribute('data-i')]; if (z1) { snooze(z1.k, z1.id, +b.getAttribute('data-d')); toast('Hidden until ' + addWork(+b.getAttribute('data-d'))); openNext(); } }
+    else if (a === 'ws') openWs();
+    else if (a === 'dupes') openDupes();
+    else if (a === 'wsmerge') {
+      var A = ov && ov.__ALL, rr = A && A[+b.getAttribute('data-i')]; if (!rr) return; var sel = ov.querySelector('select[data-r280s="' + b.getAttribute('data-i') + '"]'), cand = rr.c[sel ? +sel.value : 0]; if (!cand) return;
+      try { window.hubSafety && window.hubSafety.guard('Merge website deal into signup'); } catch (er) {}
+      var fk = rr.w.key, tk = cand.d.key, m = window.hubDeals.mergeMany([[fk, tk]]); toast(m ? 'Merged ' + (rr.w.name || 'deal') + ' into ' + (cand.d.name || 'signup deal') : 'Could not merge');
+      try { window.hubKit.undo('Merged website deal into signup', function () { window.hubDeals.unmerge(fk); if (ov && mode === 'ws') openWs(); }); } catch (er) {}
+      openWs(); }
     else if (a === 'mall') { var mm = autoMerge(true); if (!mm) toast('No obvious duplicates'); openDupes(); }
     else if (a === 'atog') { setCfg({ auto: !cfg().auto }); openDupes(); }
     else if (a === 'mhist') { if (window.hubR106) window.hubR106.merges(); }
@@ -204,6 +241,7 @@
     else if (a === 'cfgon') { setCfg({ on: b.getAttribute('data-v') === '1' }); cardRefresh(); }
     else if (a === 'cfgwd') { setCfg({ wd: +b.getAttribute('data-v') }); cardRefresh(); }
   }, true);
+  D.addEventListener('input', function (e) { var el = e.target; if (el && el.getAttribute && el.getAttribute('data-r280q') != null && mode === 'ws') wsSearch(el.value); }, true);
   D.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.getAttribute || el.getAttribute('data-r105m') == null || !el.value) return; var w = el.getAttribute('data-r105m'), L = ov && ov.__L, ids = [];
     if (w === 'overdue') ids = (L || []).filter(function (x) { return x.k === 'task' && x.kind === 'Overdue task'; }).map(function (x) { return x.id; }); else if (L && L[+w]) ids = [L[+w].id];
@@ -219,5 +257,5 @@
   setInterval(function () { if (!D.hidden) place(); }, 1200);
   (window.hubToolsItems = window.hubToolsItems || []).push({ label: 'Do next', icon: '➜', fn: openNext }, { label: 'Call queue', icon: '☎', fn: startQueue }, { label: 'Duplicate deals', icon: '⧉', fn: openDupes });
   setTimeout(function () { try { window.hubDeals.repairMerges(); } catch (e) {} }, 4000); setTimeout(function () { try { window.hubDeals.repairMerges(); } catch (e) {} }, 25000);
-  window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, autoMerge: autoMerge, nextList: nextList, buildQueue: buildQueue };
+  window.hubR105 = { snooze: snooze, moveTasks: moveTasks, addWork: addWork, cfg: cfg, setCfg: setCfg, next: openNext, queue: startQueue, dupes: openDupes, nudges: nudges, close: close, dupGroups: dupGroups, wsMerge: openWs, wsRows: wsRows, autoMerge: autoMerge, nextList: nextList, buildQueue: buildQueue };
 })();
