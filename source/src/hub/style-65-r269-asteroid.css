@@ -23,8 +23,10 @@ html.r191 #r269Card b { font-weight: 700; color: #fff; }
 #r270Lay { display: none; }
 html.r191 #r270Lay { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
 html.r191 #r270Lay #r269Ast { z-index: 2; }
-html.r191 .r270-ml { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; will-change: transform, opacity; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .95), rgba(var(--t4-rgb, 255, 135, 145), .95) 22%, rgba(var(--t2-rgb, 254, 89, 104), .92) 52%, rgba(var(--t3-rgb, 134, 10, 26), 1) 100%); box-shadow: 0 0 7px rgba(var(--t1-rgb, 225, 42, 57), .8), 0 0 14px rgba(var(--t1-rgb, 225, 42, 57), .35); }
-html.r191 .r270-ml.big { box-shadow: 0 0 9px 1px rgba(var(--t2-rgb, 254, 89, 104), .95), 0 0 22px 4px rgba(var(--t1-rgb, 225, 42, 57), .5); }
+html.r191 .r270-ml { --ml4: var(--t4-rgb, 255, 135, 145); --ml2: var(--t2-rgb, 254, 89, 104); --ml3: var(--t3-rgb, 134, 10, 26); --ml1: var(--t1-rgb, 225, 42, 57); position: absolute; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; pointer-events: none; will-change: transform, opacity; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 700 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 34%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .4) 100%), radial-gradient(circle at 5px var(--cy1, 5px), rgba(0, 0, 0, .42) 0 1.7px, transparent 2.3px) 0 0 / 13px 100% repeat-x, radial-gradient(circle at 4px var(--cy2, 9px), rgba(0, 0, 0, .36) 0 1.3px, transparent 1.9px) 0 0 / 17px 100% repeat-x, radial-gradient(circle at 8px var(--cy3, 11px), rgba(0, 0, 0, .34) 0 1.5px, transparent 2.1px) 0 0 / 11px 100% repeat-x, radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .95), rgba(var(--ml4), .95) 22%, rgba(var(--ml2), .92) 52%, rgba(var(--ml3), 1) 100%);
+  box-shadow: 0 0 7px rgba(var(--ml1), .8), 0 0 14px rgba(var(--ml1), .35); animation: r283roll var(--rs, 10s) linear infinite; animation-direction: var(--rd, normal); }
+html.r191 .r270-ml.big { box-shadow: 0 0 9px 1px rgba(var(--ml2), .95), 0 0 22px 4px rgba(var(--ml1), .5); }
 html.r191 .r270-ml.more { text-shadow: 0 0 3px #000; }
 html.r191 .r270-ml.pop { animation: r270pop .9s ease-out; }
 @keyframes r270pop { 0% { filter: brightness(3.2); } 100% { filter: none; } }
@@ -73,3 +75,9 @@ html.r191 #r269Card .rc-t small.nx { opacity: .5; }
 html.r191 #r270Lay #r282Up { position: absolute; transform: translateX(-50%) scale(.8); padding: 3px 9px; border-radius: 10px; background: rgba(0, 0, 0, .75); color: #fff; font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; box-shadow: 0 0 12px rgba(var(--t2-rgb, 254, 89, 104), .85); opacity: 0; pointer-events: none; z-index: 3; white-space: nowrap; }
 html.r191 #r270Lay #r282Up.on { animation: r282up 1.7s ease-out forwards; }
 @keyframes r282up { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.8); } 15% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(1); } }
+
+/* R283: moonlets - gold when well above the goal / perfect day, slow purple blink on a ticket hour, rolling craters */
+html.r191 .r270-ml.gold { --ml4: 255, 240, 185; --ml2: 255, 198, 72; --ml3: 138, 86, 8; --ml1: 255, 184, 50; }
+html.r191 .r270-ml.tkp::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 34% 30%, rgba(238, 226, 255, .95), rgba(167, 139, 250, .95) 30%, rgba(88, 28, 180, .96) 100%); box-shadow: 0 0 8px rgba(167, 139, 250, .9), 0 0 16px rgba(139, 92, 246, .5); opacity: 0; animation: r283pb 3.8s ease-in-out infinite; }
+@keyframes r283pb { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes r283roll { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, 13px 0, 17px 0, 11px 0, 0 0; } }

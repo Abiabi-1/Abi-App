@@ -1204,3 +1204,6 @@ Copied text carries the app font (Sora) instead of Segoe UI. Font name only, no 
 
 ## R282 - Asteroid tiers (phone only)
 Asteroid look, size, sounds, hit thresholds, trails and chains change with the tier (hours at goal today, 0-8); level-up flash, tier badge, card shows next tier. See FEATURES_V282_ASTEROID_TIERS.md. Test r282.
+
+## R283 - Moonlet upgrades (phone only)
+Gold / purple-blink moonlets, own craters, edge light, trails, spring-back bell, chips, lane swaps, alignment chord, perfect-day ring, Reports Moonlets line. See FEATURES_V283_MOONLETS.md. Test r283.

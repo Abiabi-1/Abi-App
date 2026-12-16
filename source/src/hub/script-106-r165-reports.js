@@ -125,6 +125,13 @@
         var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; })[0], n = Object.keys(ids).length;
         return { cols: ['Date', 'Ticket', 'Type', 'Status', 'Minutes', 'Time'], rows: rows, total: null, num: 0, kpi: [['Total time', window.hubTT.fmt(ms)], ['Tickets', n], ['Average', n ? window.hubTT.fmt(ms / n) : '–'], ['Top type', top || '–']] };
       } },
+    { id: 'moon', name: 'Moonlets', ds: 'One line per day: moonlets earned (hours at your goal) and perfect days. Uses the goal you have set now.',
+      run: function (r) {
+        var M = {}; try { M = document.getElementById('fDay').contentWindow.__r258.moonDays() || {}; } catch (e) {}
+        var rows = Object.keys(M).filter(function (k) { return inR(k, r); }).sort().reverse().map(function (k) { return [k, M[k].perfect ? 'Perfect' : '', M[k].n]; });
+        var tot = 0, pf = 0, best = 0; rows.forEach(function (x) { tot += x[2]; if (x[1]) pf++; if (x[2] > best) best = x[2]; });
+        return { cols: ['Date', 'Perfect day', 'Moonlets'], rows: rows, total: null, num: 2, kpi: [['Moonlets', tot], ['Perfect days', pf], ['Best day', best]] };
+      } },
     { id: 'follow', name: 'Follow-ups', ds: 'Deals with a follow-up date in the period.',
       run: function (r) {
         var t0 = ymd(new Date()), L = []; try { window.hubDeals.deals().list.forEach(function (d) { var f = d.meta && d.meta.follow; if (f && inR(f, r)) L.push([f, d.name || '', d.stage || '', f < t0 ? 'Overdue' : (f === t0 ? 'Today' : 'Upcoming')]); }); } catch (e) {}
@@ -190,7 +197,7 @@
         var best = rows3.slice().sort(function (a, b) { return b[3] - a[3]; })[0];
         return { cols: ['Weekday', 'Days worked', 'Entries', 'Average a day', 'Calls', 'WhatsApp', 'Answered', 'Won'], rows: rows3, total: [t[0], t[1], t[0] ? Math.round(t[1] * 10 / t[0]) / 10 : 0, t[2], t[3], pct(an, nn), t[4]], num: 1, kpi: [['Entries', t[1]], ['Days worked', t[0]], ['Best weekday', best ? best[0] : '–'], ['Won', t[4]]] };
       } });
-  var TOPICS = ['Day End', 'Sales', 'Deals', 'Support'], TOP = { daily: 'Day End', hourly: 'Day End', calls: 'Day End', tickets: 'Support', tt: 'Support', sales: 'Sales', plans: 'Sales', weekly: 'Sales', pipeline: 'Deals', lost: 'Deals', follow: 'Deals' };
+  var TOPICS = ['Day End', 'Sales', 'Deals', 'Support'], TOP = { daily: 'Day End', hourly: 'Day End', calls: 'Day End', tickets: 'Support', tt: 'Support', moon: 'Day End', sales: 'Sales', plans: 'Sales', weekly: 'Sales', pipeline: 'Deals', lost: 'Deals', follow: 'Deals' };
   TYPES.forEach(function (t) { t.topic = t.topic || TOP[t.id] || 'Day End'; });
   function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0] || TYPES[0]; }
   function saved() { var s = ls(SK, []); return Array.isArray(s) ? s : []; }
