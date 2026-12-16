@@ -37,12 +37,14 @@ const man = [
   await p.evaluate(() => [...document.querySelectorAll('#r105Dup .r105-g')].find(e => e.style.display !== 'none').querySelector('[data-r105="wsmerge"]').click()); await p.waitForTimeout(900);
   check('merge removed one deal', (await cnt()) === n0 - 1, await cnt());
   const k = await p.evaluate(() => window.hubDeals.deals().list.filter(d => /zed/i.test(d.name)).map(d => ({ n: d.name, s: d.stage, l: (d.links || []).length })));
-  check('signup deal kept, has both links and the latest stage', k.length === 1 && /SIGNUP/.test(k[0].n) && k[0].l === 2 && k[0].s === 'Going Live', JSON.stringify(k));
+  check('signup deal kept with ONLY its own HubSpot link and the latest stage', k.length === 1 && /SIGNUP/.test(k[0].n) && k[0].l === 1 && k[0].s === 'Going Live', JSON.stringify(k));
   // merge the "different name" pair by choosing nothing special: Sea Mart
   await p.evaluate(() => window.hubR105.wsMerge()); await p.waitForTimeout(400);
   await p.evaluate(() => [...document.querySelectorAll('#r105Dup .r105-g')].find(e => /Sea Mart/.test(e.textContent)).querySelector('[data-r105="wsmerge"]').click()); await p.waitForTimeout(900);
   check('second merge works', (await cnt()) === n0 - 2, await cnt());
   await p.reload(); await p.waitForTimeout(5000);
+  const lk = await p.evaluate(() => window.hubDeals.deals().list.filter(d => /zed|sea mart/i.test(d.name)).map(d => (d.links || []).join(',')));
+  check('after reload still only the kept deal link', lk.every(x => x.split(',').length === 1) && lk.some(x => /4002/.test(x)) && !lk.some(x => /4001|3001/.test(x)), JSON.stringify(lk));
   check('merges survive a reload', (await cnt()) === n0 - 2, await cnt());
   // undo
   const from = await p.evaluate(() => { const M = JSON.parse(localStorage.getItem('deals_v1')).merge || {}; return Object.keys(M); });

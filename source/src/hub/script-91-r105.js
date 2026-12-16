@@ -226,7 +226,7 @@
     else if (a === 'wsmerge') {
       var A = ov && ov.__ALL, rr = A && A[+b.getAttribute('data-i')]; if (!rr) return; var sel = ov.querySelector('select[data-r280s="' + b.getAttribute('data-i') + '"]'), cand = rr.c[sel ? +sel.value : 0]; if (!cand) return;
       try { window.hubSafety && window.hubSafety.guard('Merge website deal into signup'); } catch (er) {}
-      var fk = rr.w.key, tk = cand.d.key, m = window.hubDeals.mergeMany([[fk, tk]]); toast(m ? 'Merged ' + (rr.w.name || 'deal') + ' into ' + (cand.d.name || 'signup deal') : 'Could not merge');
+      var fk = rr.w.key, tk = cand.d.key, m = window.hubDeals.mergeMany([[fk, tk, 1]]); toast(m ? 'Merged ' + (rr.w.name || 'deal') + ' into ' + (cand.d.name || 'signup deal') : 'Could not merge');
       try { window.hubKit.undo('Merged website deal into signup', function () { window.hubDeals.unmerge(fk); if (ov && mode === 'ws') openWs(); }); } catch (er) {}
       openWs(); }
     else if (a === 'mall') { var mm = autoMerge(true); if (!mm) toast('No obvious duplicates'); openDupes(); }
