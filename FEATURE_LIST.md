@@ -1225,3 +1225,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R289 - Scroll glitch with the meteor on the computer (suggestions only)
 - Cause found: the Day End top / bottom wall adds the scroll speed to the meteor, so the tail becomes a long fan of rays. Suggestions 1-13 in `FEATURES_V289_SCROLL_METEOR_SUGGESTIONS.md`. Nothing built.
+
+## R290 - Approved scroll picks + tier ideas (noted only)
+- Approved: 1-6, 8 (with the ceiling break-through note), 9, 10, 11, 13. Not 7. Tier ideas 14-32 for meteor and moonlets, phone + computer, in `FEATURES_V290_SCROLL_PICKS_AND_TIER_IDEAS.md`. Nothing built.
