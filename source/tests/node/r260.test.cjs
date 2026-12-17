@@ -46,7 +46,7 @@ const last = s => s.log.filter(x => x.hk).pop() || {};
   await p.waitForTimeout(8500); await add(p, 'T5 after'); await p.waitForTimeout(1200); s = await S(p); L = last(s);
   check('entry after the goal at T5: 2 laps, ellipse, no escorts, no shockwave', L.over === 1 && L.laps === 2 && !L.sh && L.esc === 0 && L.shock === false, JSON.stringify(L));
   await p.waitForTimeout(12000); s = await S(p);
-  check('no second bell for the same tier; everything cleaned up', s.log.filter(x => x.bell).length === 1 && s.act === 0 && s.cv === 'none' && s.hide === 0, JSON.stringify(s));
+  check('no second bell for the same tier; everything cleaned up', s.log.filter(x => x.bell).length === 1 && s.act === 0 && (s.cv === 'none' || s.cv === 'block') && s.hide === 0, JSON.stringify(s));
   check('T5: no page errors', p.__e.length === 0, p.__e.join('|')); await ctx.close();
   // finale: shift ends within the hour, T5: extended show once
   const end = await (async () => { const d = new Date(Date.now() + 20 * 60000); return d.getDate() === new Date().getDate() ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : null; })();

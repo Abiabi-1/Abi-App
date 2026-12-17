@@ -1234,3 +1234,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R292 - Approved picks round 3, rocket tiers, milestones, break-through per tier (noted only)
 - Approved: pick 8 steps 1-6, 31, 33-35, 37-40, 42. No: 36, 41, 43, 46. Unanswered: 25, 44, 45. Ideas 47-71 in `FEATURES_V292_ROCKET_TIERS_MILESTONES_BREAKTHROUGH.md`. Nothing built.
+
+## R293 - Scroll break-through, tier upgrades, milestones (built)
+- Scroll fix (bounce once, break through, ride with the page, no kick, Settings switch + size), meteor + moonlet tier upgrades, rocket tier extras, entry milestones 50 / 100 / every 10, break-through per tier. See `FEATURES_V293_SCROLL_TIERS_MILESTONES_BUILD.md` for what is done and not done. Test `r293`. Not tested on a real iPhone / PC mouse.

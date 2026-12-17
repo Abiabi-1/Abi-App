@@ -87,12 +87,12 @@
   }
   function sTwinkle(a, n) { var k = 5 + Math.min(4, n); for (var i = 0; i < k; i++) { var f = 2300 + Math.random() * 3000, t = i * 0.06 + Math.random() * 0.05; tn(a, f, f * 1.01, t, 0.28, 0.016, 'sine', 0.004); if (i % 2 === 0) tn(a, f * 1.5, f * 1.5, t + 0.02, 0.18, 0.007, 'sine', 0.004); } }
   function sWhoosh(a, v, d) { v = clamp(v, 0, 1); nz(a, 0, 0.5 + 0.5 * v, d === 'down' ? 1800 + 1800 * v : 500 + 900 * v, d === 'down' ? 500 + 900 * v : 1800 + 1800 * v, 0.9, 0.025 + 0.05 * v, 'bandpass', 0.12); }   // R272: a flick: airy sweep, louder and brighter the faster it is
-  function sHit(a, T, hard) { var k = Math.min(8, T); tn(a, 140 - 9 * k, 34 - 1.5 * k, 0, 0.45 + 0.07 * k, 0.12 + 0.012 * k, 'sine', 0.006); nz(a, 0.02, 0.5 + 0.09 * k, 1100 - 60 * k, 110, 0.8, 0.05 + 0.006 * k, 'lowpass', 0.01); if (k >= 4) tn(a, 70 - 3 * k, 30, 0.05, 0.9, 0.08, 'sine', 0.02); if (hard) nz(a, 0.1, 0.9, 700, 90, 0.9, 0.06, 'lowpass', 0.02); }   // R282: asteroid tier hit layer: deeper and fuller with the tier
-  function sHum(a) { tn(a, 62, 58, 0, 0.9, 0.035, 'sine', 0.15); tn(a, 93, 90, 0.05, 0.8, 0.012, 'sine', 0.15); }
+  function sHit(a, T, hard) { var k = Math.min(8, T); tn(a, 140 - 9 * k, 34 - 1.5 * k, 0, 0.45 + 0.07 * k, 0.12 + 0.012 * k, 'sine', 0.006); nz(a, 0.02, 0.5 + 0.09 * k, 1100 - 60 * k, 110, 0.8, 0.05 + 0.006 * k, 'lowpass', 0.01); if (k >= 4) tn(a, 70 - 3 * k, 30, 0.05, 0.9, 0.08, 'sine', 0.02); if (hard) nz(a, 0.1, 0.9, 700, 90, 0.9, 0.06, 'lowpass', 0.02); if (k >= 3 && k <= 5) nz(a, 0, 0.14, 3800, 420, 0.9, 0.07, 'bandpass', 0.001); if (k >= 6) tn(a, 52 - k, 24, 0, 1.3, 0.15, 'sine', 0.02); }   // R293: T0-2 dull knock, T3-5 sharper crack, T6-8 deep boom   // R282: asteroid tier hit layer: deeper and fuller with the tier
+  function sHum(a, v) { var m = 1 + 0.5 * Math.max(0, Math.min(1, v || 0)); tn(a, 62 * m, 58 * m, 0, 0.9, 0.035, 'sine', 0.15); tn(a, 93 * m, 90 * m, 0.05, 0.8, 0.012, 'sine', 0.15); }   // R293: the pitch rises with the speed
   function sClink(a, v) { var q = Math.max(0.25, Math.min(1, v == null ? 0.6 : v)), f = 130 + Math.random() * 50; tn(a, f, 50, 0, 0.18, 0.17 * q, 'sine', 0.002); nz(a, 0, 0.1, 3400, 420, 0.8, 0.075 * q, 'lowpass', 0.001); nz(a, 0.02, 0.22, 1500, 160, 0.7, 0.04 * q, 'lowpass', 0.005); if (q > 0.7) nz(a, 0.06, 0.12, 2200, 300, 0.9, 0.03 * q, 'bandpass', 0.001); }   // R286: a rock impact (thump + crack + debris), no bell
   function sRing(a, v) { var q = Math.max(0.3, Math.min(1, v || 0.7)); tn(a, 105, 55, 0, 0.26, 0.1 * q, 'sine', 0.004); nz(a, 0, 0.09, 1700, 260, 0.8, 0.035 * q, 'lowpass', 0.002); }   // R286: moonlet springs back = a dull knock (was a bell ring)
   function sChord(a, n) { var b = 523.25, r = [1, 1.25, 1.5, 2, 2.5], k = n >= 4 ? 5 : 3; for (var i = 0; i < k; i++) tn(a, b * r[i], b * r[i], i * 0.07, 0.9 + 0.1 * i, 0.022, 'sine', 0.01); }   // R283: alignment chord
-  function play(kind, T, x, y, z, w) { SND.push({ k: kind, T: T }); if (SND.length > 80) SND.shift(); try { if (!sndOn()) return; var a = ac(); if (!a) return; if (kind === 'launch') sLaunch(a, T, x, y, z); else if (kind === 'thud') sThud(a, T); else if (kind === 'boom') sBoom(a, T); else if (kind === 'whoosh') sWhoosh(a, T, x); else if (kind === 'hit' || kind === 'hitx') sHit(a, T, kind === 'hitx'); else if (kind === 'hum') sHum(a); else if (kind === 'clink') sClink(a, T); else if (kind === 'ring') sRing(a, T); else if (kind === 'chord') sChord(a, T); else sTwinkle(a, T); } catch (e) {} }
+  function play(kind, T, x, y, z, w) { SND.push({ k: kind, T: T }); if (SND.length > 80) SND.shift(); try { if (!sndOn()) return; var a = ac(); if (!a) return; if (kind === 'launch') sLaunch(a, T, x, y, z); else if (kind === 'thud') sThud(a, T); else if (kind === 'boom') sBoom(a, T); else if (kind === 'whoosh') sWhoosh(a, T, x); else if (kind === 'hit' || kind === 'hitx') sHit(a, T, kind === 'hitx'); else if (kind === 'hum') sHum(a, x); else if (kind === 'clink') sClink(a, T); else if (kind === 'ring') sRing(a, T); else if (kind === 'chord') sChord(a, T); else if (kind === 'ms') sMs(a, T); else if (kind === 'crackle') sCrackle(a); else sTwinkle(a, T); } catch (e) {} }
   function launchSnd(a) { play('launch', a.T, a.ps[2] / 1000, a.ps[3] / 1000, a.d.land / 1000); }
   function landSnd(T, shock) { play('thud', T); if (shock) play('boom', T); }
   function ringFx(a, g, n) {   // a new ring has formed: twinkle + glints along it
@@ -285,7 +285,7 @@
       if (bar) { hideBar(hk, true); a.hid = true; }
       ensure(); mkStars(g2); acts.push(a);
       var ne = 0; if (kind === 'goal' && bar && full && a.T >= 3) ne = spawnEsc(a, bar);
-      try { if (o.snd) o.snd(); } catch (e) {}
+      try { if (o.snd) o.snd(); } catch (e) {} tierLaunch(a, g2);
       if (kind === 'goal') { a.trEnd = a.t0 + a.ps[5] + 2300; trails.push(a); launchSnd(a); LOG.push({ hk: hk, over: inf.over, gh: inf.gh, T: inf.T, hit: inf.hit, shock: inf.shock, laps: a.laps, sh: a.sh, esc: ne, fin: fin }); if (LOG.length > 60) LOG.shift(); }
       skyTurn(true, a.total, kind === 'goal' ? 4 + (inf.hit ? 0.6 * (inf.T - 1) : 0) : 2.2); if (kind === 'goal') shoot(fin ? 8 : Math.min(8, inf.hit ? 1 + inf.T : 2));
       setTimeout(function () { if (!a.landed) land(a, null); if (acts.indexOf(a) >= 0) finish(a); }, a.total + 2500);
@@ -443,8 +443,10 @@
       cx.restore();
     }
   }
-  function addComet(a, now) {
-    var dir = Math.random() < 0.5 ? 1 : -1, sy = rnd(0.08, 0.35) * VH;
+  function addComet(a, now, rev) {
+    var dir = rev ? (Math.random() < 0.5 ? 1 : -1) * 1 : Math.random() < 0.5 ? 1 : -1, dummy = 0;
+    if (rev && comets.length) dir = comets[comets.length - 1].x1 > comets[comets.length - 1].x0 ? -1 : 1;
+    var sy = rnd(0.08, 0.35) * VH;
     comets.push({ t0: now + 150, x0: dir > 0 ? -80 : VW + 80, y0: sy, x1: dir > 0 ? VW + 80 : -80, y1: sy + rnd(0.15, 0.3) * VH, dur: 1700, P: a.P });
   }
   // ---------- R268: the moon counter turns into a meteor that circles the moon and crashes into it ----------
@@ -517,11 +519,12 @@
     if (PH()) return drawPhoneRings(force);
     if (rgP) rgP.style.display = 'none';
     var w = wrap.clientWidth, h = wrap.clientHeight; if (w < 60 || h < 60) return;
-    var N = Math.min(10, ghCount()), P = pal(), sig = [N, w, h, P.t2, P.g2].join('|'); if (!force && sig === rgSig) return; rgSig = sig; rgN = N;
+    var N = Math.min(10, ghCount()), P = pal(), gd = msHas(100), sig = [N, w, h, P.t2, P.g2, gd].join('|'); if (!force && sig === rgSig) return; rgSig = sig; rgN = N;
     if (!rg) { rg = D.createElement('canvas'); rg.id = 'r259Rg'; rg.setAttribute('aria-hidden', 'true'); rg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2'; wrap.appendChild(rg); }
     var r = Math.min(2, W.devicePixelRatio || 1); rg.width = Math.round(w * r); rg.height = Math.round(h * r); var x = rg.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h);
-    if (!N) { rg.style.display = 'none'; return; } rg.style.display = 'block';
+    if (!N && !gd) { rg.style.display = 'none'; return; } rg.style.display = 'block';
     var R = w * 0.31, mx = w / 2, my = h / 2;
+    if (gd) { x.save(); x.strokeStyle = 'rgba(255,214,110,.75)'; x.lineWidth = 1.4; x.shadowColor = 'rgba(255,198,72,1)'; x.shadowBlur = 8; x.beginPath(); x.arc(mx, my, R * 1.05, 0, TAU); x.stroke(); x.restore(); }
     function half(front) {
       for (var i = 0; i < N; i++) {
         var A = R * (1.25 + 0.034 * i), B = A * 0.344, st = front ? 0 : Math.PI, en = front ? Math.PI : TAU, gr = x.createLinearGradient(mx - A, 0, mx + A, 0), al = 0.62 - 0.02 * i;
@@ -615,12 +618,12 @@
         rings.push({ x: g.x, y: g.y - g.R * 0.96, t0: now, P: a.P, R: g.R }); land(a, { x: p.x, y: p.y });
         a.touched = true;
         if (a.hk) { rel(a); pulseBar(a.hk); }
-        if (a.inf) { landSnd(a.T, a.inf.shock); if (a.inf.shock) addWaves(a, g, now); if (a.T >= 3) counterBurst(a, g); try { var rb = rgN; drawMoonRings(true); if (rgN > rb) ringFx(a, g, rgN); } catch (e) {} if (bellOn(a.T)) LOG.push({ bell: a.T }); }
+        if (a.inf) { tierLand(a, g, now); landSnd(a.T, a.inf.shock); if (a.inf.shock) addWaves(a, g, now); if (a.T >= 3) counterBurst(a, g); try { var rb = rgN; drawMoonRings(true); if (rgN > rb) ringFx(a, g, rgN); } catch (e) {} if (bellOn(a.T)) LOG.push({ bell: a.T }); }
       }
       if (p && p.arr && !a.touched) { a.touched = true; rel(a); pulseBar(a.hk); }
       if (now - a.t0 >= a.total) finish(a);
     });
-    if (g.ok) { drawBlooms(g, now); drawWaves(g, now); drawCons(now); }
+    if (g.ok) { drawBlooms(g, now); drawWaves(g, now); drawCons(now); drawMsFx(g, now); }
     if (g.ok && mets.length) drawMets(g, now);
     drawComets(now);
     for (var j = rings.length - 1; j >= 0; j--) {
@@ -628,7 +631,7 @@
       cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = (1 - tt) * 0.85; cx.strokeStyle = rgbA(rg.P.t2, 1); cx.lineWidth = 1.6 * (1 - tt) + 0.5; cx.shadowColor = rgbA(rg.P.t1, 1); cx.shadowBlur = 8; cx.beginPath(); cx.ellipse(rg.x, rg.y, rg.R * (0.25 + 0.95 * tt), rg.R * (0.08 + 0.3 * tt), 0, 0, TAU); cx.stroke(); cx.restore();
     }
     COST.n++; COST.ms += performance.now() - cT0; if (performance.now() - cT0 > COST.max) COST.max = performance.now() - cT0;
-    if (acts.length || parts.length || rings.length || trails.length || waves.length || blooms.length || cons.length || comets.length || mets.length || omega > 0.02) raf = requestAnimationFrame(frame);
+    if (acts.length || parts.length || rings.length || trails.length || waves.length || blooms.length || cons.length || comets.length || msFx.length || mets.length || omega > 0.02) raf = requestAnimationFrame(frame);
     else { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cv.style.display = 'none'; }
   }
   W.addEventListener('resize', function () { if (cv && cv.style.display === 'block') ensure(); });
@@ -637,7 +640,74 @@
   function perfectOf(d, dk) { try { var a = parseInt(String(d.shiftStart || '09:00'), 10), b = String(d.shiftEnd || '17:00'), e = parseInt(b, 10) + (/:00$/.test(b) ? 0 : 1); if (!(e > a)) return false; for (var h = a; h < e; h++) if (!hitD(d, dk, (h < 10 ? '0' : '') + h + ':00')) return false; return true; } catch (e2) { return false; } }
   function goalHrInfo() { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { var c = count(k), hit = (goal > 0 && c >= goal), tk = tkHit(k); if (hit || tk) o.push({ r: goal > 0 ? Math.max(1, c) / goal : 2, tk: tk }); }); } catch (e) {} try { o.perfect = o.length > 0 && perfectOf(state, selDay); } catch (e2) { o.perfect = false; } return o; }
   function moonDays() { var out = {}; try { Object.keys(days).forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var d = days[k], n = 0; Object.keys(d.hours || {}).forEach(function (hk) { if (hitD(d, k, hk)) n++; }); if (n) out[k] = { n: n, perfect: perfectOf(d, k) }; }); } catch (e) {} return out; }
+  // ===== R293: entry milestones (50, 100, then every 10 above 100) + extra tier effects for the goal rocket. Sounds are realistic tones only, no bell. =====
+  var MSK = 'hub_r293_ms', msPrev = null, msPrevDay = null, msFx = [], GP = { t0: [120, 70, 4], t1: [255, 184, 50], t2: [255, 198, 72], t3: [200, 130, 20], g2: [255, 240, 190] }, twinAt = 0;
+  function msIs(m) { return m === 50 || (m >= 100 && m % 10 === 0); }
+  function msAll(upTo) { var o = []; if (upTo >= 50) o.push(50); for (var m = 100; m <= upTo; m += 10) o.push(m); return o; }
+  function msLoad() { var o = null; try { o = JSON.parse(localStorage.getItem(MSK) || 'null'); } catch (e) {} if (!o || o.day !== selDay || !Array.isArray(o.list)) o = { day: selDay, list: [] }; return o; }
+  function msSave(o) { try { localStorage.setItem(MSK, JSON.stringify(o)); } catch (e) {} }
+  function msList() { return msLoad().list; }
+  function msHas(n) { return msList().some(function (q) { return q.n === n; }); }
+  function sMs(a, lv) { var big = lv >= 100, k = big ? 1 : 0.7; tn(a, 70, 230, 0, 0.9 * k + 0.2, 0.05, 'sine', 0.25); nz(a, 0, 0.9, 300, 1800, 0.8, 0.02, 'bandpass', 0.4); tn(a, 52, 26, 0.95, 1.1, 0.2 * k + 0.05, 'sine', 0.01); nz(a, 0.95, 0.5, 600, 80, 0.9, 0.08, 'lowpass', 0.005); [1046.5, 1568, 2093, 2637].slice(0, big ? 4 : 3).forEach(function (f, i) { tn(a, f, f * 0.995, 1.05 + i * 0.07, 1.3, 0.011, 'sine', 0.06); }); }   // wind-up, deep thump, shimmer
+  function sCrackle(a) { for (var i = 0; i < 5; i++) nz(a, i * 0.05 + Math.random() * 0.03, 0.04, 3200, 900, 0.9, 0.05, 'bandpass', 0.001); }
+  function msStars(n, dur, col) { var g = moonGeo(); if (!g.ok) return; var T = performance.now(), it = []; for (var i = 0; i < n; i++) it.push({ a: i / n * TAU, r: 1.55 + 0.1 * Math.sin(i * 1.7), s: 1 + (i % 3) * 0.4 }); msFx.push({ k: 'ring', t0: T, dur: dur, it: it, col: col || [255, 226, 140] }); }
+  function msText(txt, dur) {   // stars gather into the number, hold, fade
+    var g = moonGeo(); if (!g.ok) return; var c = D.createElement('canvas'); c.width = 220; c.height = 80; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = '700 70px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 110, 42);
+    var d = x.getImageData(0, 0, 220, 80).data, pts = [], T = performance.now(); for (var yy = 0; yy < 80; yy += 4) for (var xx = 0; xx < 220; xx += 4) if (d[(yy * 220 + xx) * 4 + 3] > 128) pts.push([xx - 110, yy - 40]);
+    var sc = Math.max(0.6, g.R / 60), it = pts.map(function (q) { var an = rnd(0, TAU), ds = rnd(140, 380); return { x1: g.x + q[0] * sc * 0.9, y1: g.y - g.R * 1.55 + q[1] * sc * 0.9, x0: g.x + Math.cos(an) * ds, y0: g.y + Math.sin(an) * ds }; });
+    msFx.push({ k: 'txt', t0: T, dur: dur, it: it });
+  }
+  function drawMsFx(g, now) {
+    for (var j = msFx.length - 1; j >= 0; j--) {
+      var f = msFx[j], t = (now - f.t0) / f.dur; if (t >= 1) { msFx.splice(j, 1); continue; } if (t < 0) continue;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      if (f.k === 'ring') { var al = Math.sin(Math.PI * Math.min(1, t * 1.05)), sp = TAU * 1.5 * t; f.it.forEach(function (q) { var an = q.a + sp, rr = g.R * q.r, px = g.x + Math.cos(an) * rr, py = g.y + Math.sin(an) * rr * 0.82; cx.fillStyle = rgbA(f.col, (0.9 * al).toFixed(3)); cx.shadowColor = rgbA(f.col, 1); cx.shadowBlur = 6; cx.beginPath(); cx.arc(px, py, q.s, 0, TAU); cx.fill(); }); }
+      else if (f.k === 'txt') { var gk = Math.min(1, t / 0.4), ge = 1 - Math.pow(1 - gk, 3), fa = t > 0.75 ? 1 - (t - 0.75) / 0.25 : 1; f.it.forEach(function (q) { cx.fillStyle = rgbA([255, 226, 140], (0.9 * fa * (0.4 + 0.6 * gk)).toFixed(3)); cx.shadowColor = rgbA([255, 198, 72], 1); cx.shadowBlur = 5; cx.beginPath(); cx.arc(q.x0 + (q.x1 - q.x0) * ge, q.y0 + (q.y1 - q.y0) * ge, 1.9, 0, TAU); cx.fill(); }); }
+      cx.restore();
+    }
+  }
+  function msEdge() { try { if (PH()) return; var e = D.createElement('div'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99998;box-shadow:inset 0 0 90px 10px rgba(255,198,72,.0)'; D.body.appendChild(e); if (e.animate) e.animate([{ boxShadow: 'inset 0 0 0 0 rgba(255,198,72,0)' }, { boxShadow: 'inset 0 0 110px 14px rgba(255,198,72,.55)', offset: 0.3 }, { boxShadow: 'inset 0 0 0 0 rgba(255,198,72,0)' }], { duration: 1800, easing: 'ease-out' }); setTimeout(function () { e.remove(); }, 1900); } catch (e2) {} }
+  function msFire(m, silent) {
+    LOG.push({ ms: m }); if (silent) return; var g = moonGeo(), now = performance.now(); play('ms', m);
+    try { badge0() && badge0().animate && badge0().animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0, offset: 0.4 }, { transform: 'translateY(60%)', opacity: 0, offset: 0.41 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 700, easing: 'ease-out' }); } catch (e) {}
+    if (!g.ok) return; ensure(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    var P = pal();
+    if (m === 50) { msStars(50, 6000); setTimeout(function () { go({ from: { x: g.x - g.R * 2.4, y: g.y + g.R * 0.4 } }); }, 200); if (!PH()) setTimeout(function () { go({ from: { x: -60, y: VH * 0.5 } }); }, 900); }
+    else if (m === 100) {
+      blooms.push({ t0: now, dur: 1500, a: 0.5, wash: 1, P: P, c: [255, 226, 140] }); blooms.push({ t0: now, dur: 1800, a: 0.3, R: 4, pulse: 0, P: P }); msStars(60, 7000); msText('100', 4200);
+      [0, 260, 520].forEach(function (d, i) { setTimeout(function () { go({ from: { x: g.x - g.R * (2.2 + i * 0.45), y: g.y + g.R * (0.9 - i * 0.45) } }); }, 150 + d); });
+      if (!PH()) { setTimeout(function () { go({ from: { x: -60, y: VH * 0.4 } }); }, 1200); msEdge(); }
+    } else {
+      var nc = Math.min(10, (m - 100) / 10); for (var i = 0; i < nc; i++) { var Pc = { t0: P.t0, t1: mix(P.t1, [255, 255, 255], 0.06 * i), t2: mix(P.t2, [255, 226, 140], 0.07 * i), t3: P.t3, g2: P.g2 }; addComet({ P: Pc }, now + i * 260, i % 2 === 1); }
+      msStars(Math.min(40, m / 2), 4500); blooms.push({ t0: now, dur: 1300, a: 0.3, wash: 1, P: P, c: [255, 226, 140] });
+    }
+    try { if (m >= 100 && drawMoonRings) drawMoonRings(true); } catch (e2) {}
+  }
+  function badge0() { try { return wrap.querySelector('.rk-count'); } catch (e) { return null; } }
+  function msPoll() {
+    try {
+      var n = (W.__r268 && W.__r268.total) ? W.__r268.total() : 0, o = msLoad(), tk = todayKey(), isT = selDay === tk, want = msAll(n);
+      if (msPrev == null || msPrevDay !== selDay) { msPrev = n; msPrevDay = selDay; var ch0 = false; want.forEach(function (m) { if (!o.list.some(function (q) { return q.n === m; })) { o.list.push({ n: m, t: 0 }); ch0 = true; } }); if (ch0) msSave(o); }
+      else {
+        var ch = false; want.forEach(function (m) { if (!o.list.some(function (q) { return q.n === m; })) { var fresh = m > msPrev && isT; o.list.push({ n: m, t: fresh ? Date.now() : 0 }); ch = true; if (fresh) msFire(m, false); } }); if (ch) msSave(o); msPrev = n;
+      }
+      var b = badge0(); if (b) b.classList.toggle('rk-gold', o.list.length > 0);
+    } catch (e) {}
+  }
+  setInterval(msPoll, 1200); setTimeout(msPoll, 800);
+  function tierLaunch(a, g) {   // T1 smoke puff + flash, T2 crackle
+    try { if (!a.inf) return; var T = a.T, x = a.from.x, y = a.from.y; if (T >= 1) { for (var i = 0; i < 10; i++) parts.push({ x: x + rnd(-6, 6), y: y + rnd(-4, 4), vx: rnd(-26, 26), vy: rnd(-40, -8), age: 0, life: rnd(500, 900), s: rnd(2.5, 5), col: i < 3 ? [255, 255, 255] : mix(a.P.t2, [180, 180, 180], 0.5), front: true }); rings.push({ x: x, y: y, t0: performance.now(), P: a.P, R: 24 }); } if (T >= 2) play('crackle', 1); } catch (e) {}
+  }
+  function tierLand(a, g, now) {   // T5 star-dust line stays 20 s + comet the other way, T6 rings spin once, T7 crown sparks, T8 gold ripple + chord + second flight
+    try {
+      var T = a.T; if (T >= 5) { a.trEnd = Math.max(a.trEnd, now + 20000); addComet(a, now + 500, true); }
+      if (T >= 6 && rg && rg.animate) rg.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1700, easing: 'ease-in-out' });
+      if (T >= 7) for (var j = 0; j < 7; j++) { var an = -Math.PI / 2 + (j - 3) * 0.35; parts.push({ x: g.x, y: g.y - g.R * 0.96, vx: Math.cos(an) * rnd(30, 90), vy: Math.sin(an) * rnd(30, 90) + 40, age: 0, life: rnd(700, 1100), s: rnd(1.4, 2.6), col: [255, 214, 110], front: true }); }
+      if (T >= 8) { waves.push({ t0: now, P: GP, T: 8 }); waves.push({ t0: now + 260, P: GP, T: 8 }); play('chord', 5); if (now - twinAt > 9000 && !a.twin) { twinAt = now; setTimeout(function () { try { go({ from: { x: g.x - g.R * 2.4, y: g.y - g.R * 0.2 } }); } catch (e) {} }, 1100); } }
+    } catch (e) {}
+  }
+  W.__r293 = { ms: msList, has: msHas, fire: function (m) { msFire(m, false); }, poll: msPoll, fx: function () { return msFx.length; }, all: msAll };
   W.__r258 = { meteor: meteor, mets: function () { return mets.length; }, paint: function (c2d, x, y, ang, H, flame, alpha, T) { var sv = cx; cx = c2d; try { drawRocket(x, y, ang, H, flame, alpha, pal(), 1, 1, T); } finally { cx = sv; } }, snd: SND, sounds: { launch: sLaunch, thud: sThud, boom: sBoom, twinkle: sTwinkle }, cost: COST, log: LOG, rings: function () { return PH() ? (rgPon ? rgN : 0) : (rg && rg.style.display !== 'none' ? rgN : 0); }, redrawRings: function () { drawMoonRings(true); }, tierOf: tierOf, ghCount: ghCount, sfx: function (k, v, d) { play(k, v, d); }, goalInfo: function () {   // R272: how far the current hour is from the goal (0..1), for the asteroid heat
       try { var goal = getGoal(), t = new Date(), hk = (t.getHours() < 10 ? '0' : '') + t.getHours() + ':00', today = (function () { var p = function (n) { return n < 10 ? '0' + n : '' + n; }; return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); })(); if (typeof selDay !== 'undefined' && selDay !== today) return { goal: goal, ratio: 0 };
-        if (tkHit(hk)) return { goal: goal, ratio: 1 }; return { goal: goal, n: count(hk), ratio: goal > 0 ? Math.min(1, count(hk) / goal) : 0 }; } catch (e) { return { goal: 0, ratio: 0 }; } }, goalHrKeys: function () { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) o.push(k); }); } catch (e) {} return o; }, goalHrInfo: goalHrInfo, moonDays: moonDays, goalHrs: function () { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) o.push(goal > 0 ? Math.max(1, count(k)) / goal : 2); }); } catch (e) {} return o; }, go: go, shoot: shoot, active: function () { return acts.length; }, goalKind: function (hk) { try { return getGoal() > 0 && count(hk) >= getGoal(); } catch (e) { return false; } } };
+        if (tkHit(hk)) return { goal: goal, ratio: 1 }; return { goal: goal, n: count(hk), ratio: goal > 0 ? Math.min(1, count(hk) / goal) : 0 }; } catch (e) { return { goal: 0, ratio: 0 }; } }, goalHrKeys: function () { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) o.push(k); }); } catch (e) {} return o; }, goalHrInfo: goalHrInfo, hourTop: function () { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) { var h = state.hours[k] || {}, best = 'tasks', n = -1; SKK.forEach(function (t) { var l = (h[t] || []).length; if (l > n) { n = l; best = t; } }); o.push(best); } }); } catch (e) {} return o; }, moonDays: moonDays, goalHrs: function () { var o = [], goal = getGoal(); try { Object.keys(state.hours).sort().forEach(function (k) { if ((goal > 0 && count(k) >= goal) || tkHit(k)) o.push(goal > 0 ? Math.max(1, count(k)) / goal : 2); }); } catch (e) {} return o; }, go: go, shoot: shoot, active: function () { return acts.length; }, goalKind: function (hk) { try { return getGoal() > 0 && count(hk) >= getGoal(); } catch (e) { return false; } } };
 })();

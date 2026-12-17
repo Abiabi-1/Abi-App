@@ -20,12 +20,12 @@ const SH = process.env.SHOTS || '/tmp';
   const b = await H.chromium.launch(); let ctx, p, s;
   // T3 full run: sounds in order, twinkle once when the ring forms
   ({ ctx, p } = await open(b, 2));
-  const n0 = await p.evaluate(() => document.getElementById('fDay').contentWindow.__r258.snd.length);
-  check('no sound events before any entry (no twinkle at page load)', n0 === 0, n0);
+  const n0 = await p.evaluate(() => document.getElementById('fDay').contentWindow.__r258.snd.filter(x => !/^(clink|whoosh|ring|hum|chord)$/.test(x.k)).length);   // R293: the asteroid layer's own sounds are not rocket sounds
+  const k0 = await p.evaluate(() => document.getElementById('fDay').contentWindow.__r258.snd.map(x => x.k).join(',')); check('no sound events before any entry (no twinkle at page load)', n0 === 0, k0);
   await add(p, 'T3 hit'); await p.waitForTimeout(2600);
   await p.screenshot({ path: SH + '/r262-t3.png' });
   await p.waitForTimeout(12000);
-  const k = await p.evaluate(() => document.getElementById('fDay').contentWindow.__r258.snd.map(x => x.k).filter(q => q !== 'clink').join(','));
+  const k = await p.evaluate(() => document.getElementById('fDay').contentWindow.__r258.snd.map(x => x.k).filter(q => q !== 'clink' && q !== 'crackle' && q !== 'ring').join(','));
   check('sound order: launch, thud, boom (shockwave), twinkle (ring formed)', /^launch,thud,boom,twinkle$/.test(k), k);
   s = await S(p); check('T3: cleaned up after the show', s.act === 0 && s.cv === 'none', JSON.stringify(s));
   check('T3: no page errors', p.__e.length === 0, p.__e.join('|')); await ctx.close();

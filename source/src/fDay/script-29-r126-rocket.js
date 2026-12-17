@@ -60,7 +60,7 @@
   badge.addEventListener('blur', function () { closeCard(); });
   D.addEventListener('pointerdown', function (e) { if (isOpen && e.target !== badge && e.pointerType && e.pointerType !== 'mouse') closeCard(); }, true);
   W.addEventListener('scroll', function () { if (isOpen) place(); }, true);
-  W.__r268 = { open: openCard, close: closeCard, counts: counts, isOpen: function () { return isOpen; } };
+  W.__r268 = { total: total, open: openCard, close: closeCard, counts: counts, isOpen: function () { return isOpen; } };
 
   // ---------- sound + vibration (very soft) ----------
   function ac() { try { if (!aud) { var A = W.AudioContext || W.webkitAudioContext; if (A) aud = new A(); } if (aud && aud.state === 'suspended') aud.resume(); } catch (e) {} return aud; }

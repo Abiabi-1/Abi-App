@@ -5,3 +5,5 @@
 
 /* R285: on a computer the asteroid (hub layer) replaces the entries pill while the desktop asteroid is on */
 html.r285d .rk-count { opacity: 0 !important; pointer-events: none !important; }
+/* R293: milestone counter turns gold */
+.rk-count.rk-gold { color: #ffd36b; text-shadow: 0 0 6px rgba(255, 198, 72, .85); }
