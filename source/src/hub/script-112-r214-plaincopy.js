@@ -27,7 +27,7 @@
   if (window.__r250cf) return; window.__r250cf = 1;
   var FF = "'Sora','Segoe UI',system-ui,-apple-system,Arial,sans-serif";
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function html(t) { return '<span style="font-family:' + FF + ';font-weight:600">' + esc(t).replace(/ {2,}/g, function (m) { return new Array(m.length + 1).join('&nbsp;'); }).replace(/\r?\n/g, '<br>') + '</span>'; }   // R267: font name only, never a font size (the place you paste keeps its own size)
+  function html(t) { return '<span style="font-family:' + FF + ';font-weight:400">' + esc(t).replace(/ {2,}/g, function (m) { return new Array(m.length + 1).join('&nbsp;'); }).replace(/\r?\n/g, '<br>') + '</span>'; }   // R267: font name only, never a font size (the place you paste keeps its own size)
   try {
     var cb = navigator.clipboard;
     if (cb && cb.writeText && cb.write && window.ClipboardItem && !cb.__r250) {

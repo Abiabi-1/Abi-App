@@ -1219,3 +1219,6 @@ Asteroid x0.62 on computer only; hit sounds = rock impacts instead of bell pings
 
 ## R287 - Android scroll fix
 Day End phone pages: overflow-x clip instead of hidden on html + body (Android Chrome dead-scroll). Cause not reproduced; see FEATURES_V287_ANDROID_SCROLL.md.
+
+## R288 - Copy text not bold
+Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
