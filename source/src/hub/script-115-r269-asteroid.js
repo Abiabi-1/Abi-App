@@ -100,12 +100,12 @@
   }
   function dkEdge(b, s, lim, now) {   // free body at the top / bottom edge: first touch = one soft bounce + crack; next touch within 1.2 s, or while the page still moves = breaks through
     var bn = b.bn, again = bn && bn.s === s && now - bn.at < 1200, moving = now - DKS.scrl < 220;
-    if (moving && Math.abs(b.y - lim) > 60) { b.br = s; b.brAt = now; b.bn = null; dkBreakFx(b, s, lim); return; }   // a big jump (Page Down, End, scroll-bar drag) carries it straight through
+    var pushV = moving ? Math.min(900, Math.abs(DKS.sv) * 0.8 + 120) : 0;   // R296: scrolling never carries it out of view: the edge pushes it back in (ceiling pushes it down, floor pushes it up) while the page moves
     if (!bn || bn.s !== s || now - bn.at > 1500) {
-      b.y = lim; var sp = Math.min(500, Math.abs(b.vy)) * 0.5; b.vy = s === 't' ? Math.max(60, sp) : -Math.max(60, sp); b.bn = { s: s, at: now, x: b.x }; dkViewCrack(s, b.x, false); spark(b.x, b.y, 5); sfx('clink', b.kind === 'ast' ? 0.5 : 0.3); sfx('thud', 0.3); return;
+      b.y = lim; var sp = Math.min(500, Math.abs(b.vy)) * 0.5; b.vy = s === 't' ? Math.max(60, sp, pushV) : -Math.max(60, sp, pushV); b.bn = { s: s, at: now, x: b.x }; dkViewCrack(s, b.x, false); spark(b.x, b.y, 5); sfx('clink', b.kind === 'ast' ? 0.5 : 0.3); sfx('thud', 0.3); return;
     }
-    if (again || moving) { b.br = s; b.brAt = now; b.bn = null; dkBreakFx(b, s, lim); return; }
-    b.y = lim; if (s === 't' ? b.vy < 0 : b.vy > 0) b.vy *= -0.5;
+    if (again && !moving) { b.br = s; b.brAt = now; b.bn = null; dkBreakFx(b, s, lim); return; }   // only a second throw at the edge breaks through
+    b.y = lim; if (moving) b.vy = s === 't' ? Math.max(b.vy, pushV) : Math.min(b.vy, -pushV); else if (s === 't' ? b.vy < 0 : b.vy > 0) b.vy *= -0.5;
   }
   function dkBack(b) { b.br = null; b.bn = null; var n = performance.now(); DKS.vc.forEach(function (c) { if (c.st === 'open') { c.st = 'closing'; c.tc = n; } }); sfx('whoosh', 0.35, 'down'); }
   function dkViewCrack(s, x, open) { var v = DKS.view, pts = [[0, 0]], u = 0, w = 0, i; for (i = 0; i < 8; i++) { w += 3 + Math.random() * 3; u += (Math.random() - 0.5) * 14; pts.push([u, w]); } DKS.vc.push({ s: s, x: x, y: s === 't' ? v.t : v.b, t0: performance.now(), st: open ? 'open' : 'crack', pts: pts, tc: 0, glow: 0 }); if (DKS.vc.length > 6) DKS.vc.shift(); }

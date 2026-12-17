@@ -1243,3 +1243,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R295 - Loop, chain crash, scroll debris and rocket visibility fixes
 - T8 flight no longer repeats (twin flag), pushed moonlets pass through (chain depth), crash limit for knocked asteroid, debris cooldown, rocket halo. Suggestions 1-12 in FEATURES_V295_LOOP_CHAIN_SCROLL_FIXES_AND_SUGGESTIONS.md (not built). Test r295.
+
+## R296 - Asteroid stays on screen while scrolling
+- Ceiling pushes the free asteroid down, floor pushes it up; no break-through by scrolling. See FEATURES_V296_SCROLL_PUSH_AND_DESKTOP_APP.md. Test r293 updated.
