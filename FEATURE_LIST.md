@@ -1222,3 +1222,6 @@ Day End phone pages: overflow-x clip instead of hidden on html + body (Android C
 
 ## R288 - Copy text not bold
 Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
+
+## R289 - Scroll glitch with the meteor on the computer (suggestions only)
+- Cause found: the Day End top / bottom wall adds the scroll speed to the meteor, so the tail becomes a long fan of rays. Suggestions 1-13 in `FEATURES_V289_SCROLL_METEOR_SUGGESTIONS.md`. Nothing built.
