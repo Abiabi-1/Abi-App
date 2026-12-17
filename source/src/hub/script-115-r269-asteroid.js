@@ -16,8 +16,8 @@
   function metOn() { try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; return c.met !== false; } catch (e) { return true; } }
   function colour(w, k) { var v = ''; try { v = w.getComputedStyle(w.document.documentElement).getPropertyValue(VAR[k]).trim(); } catch (e) {} return v || FALL[k]; }
   // ===== Round 285: desktop (computer) - the asteroid and the moonlets orbit the Day End moon inside its box (the shift card). Same bodies and physics as the phone; walls = box edge (cracks, breaks, closes after 10 s), Quick Add panel, typed box, visible Day End area (top / bottom bounce while scrolling). Everything is behind DKS.on. =====
-  var DKS = { on: false, ln: null, box: null, view: null, qa: null, ty: null, cr: [], shards: [], tbEl: null, tbUntil: 0, tbv: null, pbx: null, pby: 0, kick: 0, vis: false, cfgAt: 0, cfgV: true, clip: '', seq: 0, canAt: 0, canV: false, canD: true, gAt: 0, gdt: 0.03, fresh: false, rf: true, hot: 0, base: null }, PHI2 = -0.24, CRK_MS = 10000;
-  function dkCfg() { var n = Date.now(); if (n - DKS.cfgAt > 1000) { DKS.cfgAt = n; try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; DKS.cfgV = c.dka !== false; } catch (e) { DKS.cfgV = true; } } return DKS.cfgV; }
+  var DKS = { on: false, ln: null, box: null, view: null, qa: null, ty: null, cr: [], shards: [], tbEl: null, tbUntil: 0, tbv: null, pbx: null, pby: 0, kick: 0, vis: false, cfgAt: 0, cfgV: true, clip: '', seq: 0, canAt: 0, canV: false, canD: true, gAt: 0, gdt: 0.03, fresh: false, rf: true, hot: 0, base: null, sv: 0, scrl: 0, psy: null, brk: true, msz: 0.62, vc: [], fast: false, ms: null }, PHI2 = -0.24, CRK_MS = 10000;
+  function dkCfg() { var n = Date.now(); if (n - DKS.cfgAt > 1000) { DKS.cfgAt = n; try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; DKS.cfgV = c.dka !== false; DKS.brk = c.brk !== false; var mz = parseFloat(c.msz); DKS.msz = mz >= 0.3 && mz <= 1 ? mz : 0.62; } catch (e) { DKS.cfgV = true; } } return DKS.cfgV; }
   function phoneOn() { try { var h = R(); return !!(h && h.on && h.on()); } catch (e) { return false; } }
   function dkCan() { var n = performance.now(); if (!DKS.canD && n - DKS.canAt < 1500) return DKS.canV; DKS.canD = false; DKS.canAt = n; var v = false; try { if (!(D.hidden || phoneOn() || !dkCfg())) { var f = fr(); v = !!(f && f.offsetParent && f.offsetWidth > 300); } } catch (e) { v = false; } DKS.canV = v; return v; }
   function inR(r, x, y, p) { p = p || 0; return x > r.l - p && x < r.r + p && y > r.t - p && y < r.b + p; }
@@ -40,6 +40,7 @@
     var v = DKS.view, b2 = DKS.box; DKS.vis = b2.b > v.t && b2.t < v.b && b2.r > v.l && b2.l < v.r; DKS.gdt = Math.max(0.008, Math.min(0.3, (n0 - DKS.gAt) / 1000)); DKS.gAt = n0; DKS.fresh = true; return true;
   }
   function LN() { return DKS.on ? DKS.ln : R().lane(0); }
+  function dkBoxIn() { var v = DKS.view, b = DKS.box; return !!(v && b && b.t >= v.t - 2 && b.t < v.b - 40); }   // R293: the moon box is in view again (its top edge shows)
   function dkOut(b) { return !!(DKS.on && b.sw && !b.sw.box); }
   function dkOpenAt(key, rect, s, c) { var org = (s === 't' || s === 'b') ? rect.l : rect.t; for (var i = 0; i < DKS.cr.length; i++) { var o = DKS.cr[i]; if (o.k === key && o.s === s && o.st === 'open' && Math.abs(c - (org + o.p)) <= o.hw) return true; } return false; }
   function dkCrackAt(key, rect, s, c) { var org = (s === 't' || s === 'b') ? rect.l : rect.t; for (var i = 0; i < DKS.cr.length; i++) { var o = DKS.cr[i]; if (o.k === key && o.s === s && o.st !== 'closing' && Math.abs(c - (org + o.p)) < 70) return o; } return null; }
@@ -84,12 +85,44 @@
     if (m === dl) { b.x = r.l - rr; if (b.vx > 0) b.vx *= -e; } else if (m === dr) { b.x = r.r + rr; if (b.vx < 0) b.vx *= -e; } else if (m === dt) { b.y = r.t - rr; if (b.vy > 0) b.vy *= -e; } else { b.y = r.b + rr; if (b.vy < 0) b.vy *= -e; }
     spark(b.x, b.y, 3); sfx('clink', 0.3);
   }
-  function dkView(b) {   // the visible Day End area: a wall on every side; the top / bottom add the scroll speed to the kick
-    var v = DKS.view, rr = b.rr || 10, e = dkOut(b) ? 0.85 : 0.7, hit = false, k = DKS.kick;
-    var mx = rr * 0.3;   // left / right: the body may sit half under the edge of the area (the frame margin beside the box is narrow)
+  function dkView(b) {   // the visible Day End area: a wall on every side. R293: the top / bottom no longer add the scroll speed; a free body bounces once, then breaks through and rides with the page
+    var v = DKS.view, rr = b.rr || 10, e = dkOut(b) ? 0.85 : 0.7, hit = false, now = performance.now(), fly = b.mode === 'fly' && DKS.brk;
+    var mx = rr * 0.3;
     if (b.x < v.l + mx) { b.x = v.l + mx; if (b.vx < 0) { b.vx *= -e; hit = true; } } else if (b.x > v.r - mx) { b.x = v.r - mx; if (b.vx > 0) { b.vx *= -e; hit = true; } }
-    if (b.y < v.t + rr) { b.y = v.t + rr; if (b.vy < 0) { b.vy *= -e; hit = true; } if (k > 0) { b.vy += k * 0.9; hit = true; } } else if (b.y > v.b - rr) { b.y = v.b - rr; if (b.vy > 0) { b.vy *= -e; hit = true; } if (k < 0) { b.vy += k * 0.9; hit = true; } }
+    var lo = v.t + rr, hi = v.b - rr;
+    if (b.br) {   // already through an edge: tied to the page; back inside = the edge closes behind it
+      if (b.br === 't' && b.y > lo + 4) dkBack(b); else if (b.br === 'b' && b.y < hi - 4) dkBack(b);
+      return hit;
+    }
+    if (b.y < lo) { if (fly) dkEdge(b, 't', lo, now); else { b.y = lo; if (b.vy < 0) { b.vy *= -e; hit = true; } } }
+    else if (b.y > hi) { if (fly) dkEdge(b, 'b', hi, now); else { b.y = hi; if (b.vy > 0) { b.vy *= -e; hit = true; } } }
     return hit;
+  }
+  function dkEdge(b, s, lim, now) {   // free body at the top / bottom edge: first touch = one soft bounce + crack; next touch within 1.2 s, or while the page still moves = breaks through
+    var bn = b.bn, again = bn && bn.s === s && now - bn.at < 1200, moving = now - DKS.scrl < 220;
+    if (moving && Math.abs(b.y - lim) > 60) { b.br = s; b.brAt = now; b.bn = null; dkBreakFx(b, s, lim); return; }   // a big jump (Page Down, End, scroll-bar drag) carries it straight through
+    if (!bn || bn.s !== s || now - bn.at > 1500) {
+      b.y = lim; var sp = Math.min(500, Math.abs(b.vy)) * 0.5; b.vy = s === 't' ? Math.max(60, sp) : -Math.max(60, sp); b.bn = { s: s, at: now, x: b.x }; dkViewCrack(s, b.x, false); spark(b.x, b.y, 5); sfx('clink', b.kind === 'ast' ? 0.5 : 0.3); sfx('thud', 0.3); return;
+    }
+    if (again || moving) { b.br = s; b.brAt = now; b.bn = null; dkBreakFx(b, s, lim); return; }
+    b.y = lim; if (s === 't' ? b.vy < 0 : b.vy > 0) b.vy *= -0.5;
+  }
+  function dkBack(b) { b.br = null; b.bn = null; var n = performance.now(); DKS.vc.forEach(function (c) { if (c.st === 'open') { c.st = 'closing'; c.tc = n; } }); sfx('whoosh', 0.35, 'down'); }
+  function dkViewCrack(s, x, open) { var v = DKS.view, pts = [[0, 0]], u = 0, w = 0, i; for (i = 0; i < 8; i++) { w += 3 + Math.random() * 3; u += (Math.random() - 0.5) * 14; pts.push([u, w]); } DKS.vc.push({ s: s, x: x, y: s === 't' ? v.t : v.b, t0: performance.now(), st: open ? 'open' : 'crack', pts: pts, tc: 0, glow: 0 }); if (DKS.vc.length > 6) DKS.vc.shift(); }
+  function dkBreakFx(b, s, lim) {   // R293: the break-through per tier (moonlets get a smaller copy)
+    var big = b.kind === 'ast', T = big ? TI.T : Math.min(TI.T, 2), x = b.x, y = s === 't' ? DKS.view.t : DKS.view.b, nw = performance.now(), k = big ? 1 : 0.55, i, an, sp;
+    var c = DKS.vc.filter(function (q) { return q.s === s && Math.abs(q.x - x) < 80 && q.st === 'crack'; })[0]; if (c) { c.st = 'open'; c.t0 = nw; } else dkViewCrack(s, x, true);
+    sfx('whoosh', 0.6 * k + 0.2, s === 't' ? 'up' : 'down'); sfx('thud', 0.5 * k); sfx('clink', 0.8 * k); spark(x, y, Math.round((8 + 2 * T) * k)); addRing(x, y, 70 * k + 10, 0.6, 2.2, 700); addFlare(x, y, 0.25 * k, 1.1);
+    var ns = T <= 1 ? 4 : T === 2 ? 3 : T === 3 ? 10 : 7; if (T >= 7) ns = 12; if (T >= 8) ns = 18;
+    for (i = 0; i < Math.round(ns * k + 1); i++) { an = (s === 't' ? 1.5708 : -1.5708) + (Math.random() - 0.5) * (T >= 3 ? 3 : 2); sp = 50 + Math.random() * (T >= 3 ? 190 : 110); DKS.shards.push({ x: x + (Math.random() - 0.5) * 40, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, rot: Math.random() * 6, w: (Math.random() - 0.5) * 8, sz: 2.5 + Math.random() * 3.5, t0: nw, d: 800 + Math.random() * 500, gold: T >= 8 }); }
+    if (big) {
+      if (T === 2) { addRing(x - 40, y, 40, 0.4, 1.4, 500); addRing(x + 40, y, 40, 0.4, 1.4, 500); }
+      if (T >= 4) setTimeout(function () { try { if (AB.br) { sfx('whoosh', 0.4, 'up'); spark(AB.x, y, 6); } } catch (e) {} }, 180);
+      if (T === 5) { DKS.vc.forEach(function (q) { q.glow = nw; }); sfx('hum', 5); }
+      if (T >= 6) { addRing(x, y, 160, 0.55, 2.2, 1100); mls.forEach(function (q) { if (q.mode === 'orbit') q.wob = { t: Date.now(), dx: 0, dy: s === 't' ? 1 : -1 }; }); }
+      if (T >= 7) { TI.crX = nw; setTimeout(function () { try { spark(x, s === 't' ? DKS.view.t + 90 : DKS.view.b - 90, 10); } catch (e) {} }, 500); }
+      if (T >= 8) { addFlare(x, y, 0.7, 1.8); FX.halo.push({ t0: nw, d: 1600, r0: 1.0, r1: 1.4, a: 0.5, c: GOLD }); sfx('boom', 0.5); screenFlash(); }
+    }
   }
   function dkWalls(b, P) { if (!DKS.view || !b.sw) return false; if (DKS.box) dkWall(b, DKS.box, 'box', P); if (DKS.qa) dkWall(b, DKS.qa, 'qa', P); if (DKS.ty) dkTyped(b, P); return dkView(b); }
   function dkHome(b) {   // 7 s untouched outside the box: the asteroid turns into a meteor and hits the moon, a moonlet flies home
@@ -97,8 +130,9 @@
     if (b.kind === 'ast') { var ok = false; try { ok = fire(); } catch (e) {} if (ok) { AB.mode = 'orbit'; AB.sw = null; AB.vx = AB.vy = 0; } else toReturn(b, 1.0); } else toReturn(b, 1.1);
   }
   function dkAllHome() { var any = false; [AB].concat(mls).forEach(function (b) { if (b.mode === 'fly' || b.mode === 'held') { toReturn(b, 0.9); any = true; } }); aim = null; if (any) sfx('whoosh', 0.4, 'down'); return any; }
-  function dkShift(b, dx, dy) { if (b.mode === 'fly') { b.x += dx; b.y += dy; if (b.qx != null) { b.qx += dx; b.qy += dy; } } else if (b.mode === 'return') { b.x0 += dx; b.y0 += dy; } if (b.tr) b.tr.forEach(function (q) { q.x += dx; q.y += dy; }); }
+  function dkShift(b, dx, dy) { if (b.px != null) { b.px += dx; b.py += dy; } if (b.mode === 'fly') { b.x += dx; b.y += dy; if (b.qx != null) { b.qx += dx; b.qy += dy; } } else if (b.mode === 'return') { b.x0 += dx; b.y0 += dy; } if (b.tr) b.tr.forEach(function (q) { q.x += dx; q.y += dy; }); }
   function dkCrackTick(T) {
+    for (var vi = DKS.vc.length - 1; vi >= 0; vi--) { var q = DKS.vc[vi]; if (q.st === 'crack' && T - q.t0 > 1500) DKS.vc.splice(vi, 1); else if (q.st === 'open' && T - q.t0 > CRK_MS) { q.st = 'closing'; q.tc = T; } else if (q.st === 'closing' && T - q.tc > 650) DKS.vc.splice(vi, 1); }
     for (var i = DKS.cr.length - 1; i >= 0; i--) { var o = DKS.cr[i];
       if (o.st === 'crack' && T - o.t0 > CRK_MS) DKS.cr.splice(i, 1);
       else if (o.st === 'open' && T - o.tOpen > CRK_MS) { o.st = 'closing'; o.tC = T; }
@@ -122,7 +156,8 @@
       }
       x.restore();
     });
-    DKS.shards = DKS.shards.filter(function (s) { var t = (T - s.t0) / s.d; if (t >= 1) return false; s.x += s.vx * dtf; s.y += s.vy * dtf; s.vx *= 0.97; s.vy = s.vy * 0.97 + 40 * dtf; s.rot += s.w * dtf; var al = (1 - t) * 0.9; x.save(); x.globalCompositeOperation = 'lighter'; x.translate(s.x, s.y); x.rotate(s.rot); x.fillStyle = rgb(C.t4, 1, al.toFixed(3)); x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 6; x.beginPath(); x.moveTo(s.sz, 0); x.lineTo(-s.sz * 0.7, s.sz * 0.6); x.lineTo(-s.sz * 0.4, -s.sz * 0.8); x.closePath(); x.fill(); x.restore(); return true; });
+    DKS.vc.forEach(function (q) { var g = Math.min(1, (T - q.t0) / 260), age = T - q.t0, al = q.st === 'crack' ? 0.9 * (1 - age / 1500) : q.st === 'open' ? 0.7 : 0.7 * (1 - (T - q.tc) / 650), n = Math.max(2, Math.ceil(g * q.pts.length)), sg = q.s === 't' ? 1 : -1, cc = q.glow && T - q.glow < 2500 ? C.g2 : C.t4; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 9; x.strokeStyle = rgb(cc, 1, Math.max(0, al).toFixed(3)); x.lineWidth = 1.4; x.beginPath(); for (var i = 0; i < n; i++) { var p = q.pts[i]; if (i) x.lineTo(q.x + p[0], q.y + sg * p[1]); else x.moveTo(q.x + p[0], q.y + sg * p[1]); } x.stroke(); if (q.st !== 'crack') { var hw = q.st === 'closing' ? 46 * (1 - (T - q.tc) / 650) : 46; x.lineWidth = 2.4; x.beginPath(); x.moveTo(q.x - hw, q.y); x.lineTo(q.x + hw, q.y); x.stroke(); } x.restore(); });
+    DKS.shards = DKS.shards.filter(function (s) { var t = (T - s.t0) / s.d; if (t >= 1) return false; s.x += s.vx * dtf; s.y += s.vy * dtf; s.vx *= 0.97; s.vy = s.vy * 0.97 + 40 * dtf; s.rot += s.w * dtf; var al = (1 - t) * 0.9; x.save(); x.globalCompositeOperation = 'lighter'; x.translate(s.x, s.y); x.rotate(s.rot); x.fillStyle = rgb(s.gold ? GOLD : C.t4, 1, al.toFixed(3)); x.shadowColor = rgb(s.gold ? GOLD : C.t2, 1, 1); x.shadowBlur = 6; x.beginPath(); x.moveTo(s.sz, 0); x.lineTo(-s.sz * 0.7, s.sz * 0.6); x.lineTo(-s.sz * 0.4, -s.sz * 0.8); x.closePath(); x.fill(); x.restore(); return true; });
     if (DKS.tbv) { var tv = DKS.tbv, tt = T - tv.t0; x.save(); x.globalCompositeOperation = 'lighter'; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 8; if (tt < 700) { x.strokeStyle = rgb(C.t4, 1, (0.9 * (1 - tt / 700)).toFixed(3)); x.lineWidth = 2; x.strokeRect(tv.l - tt / 40, tv.t - tt / 40, tv.r - tv.l + tt / 20, tv.b - tv.t + tt / 20); }
       if (DKS.ty && DKS.ty.el === DKS.tbEl && T < DKS.tbUntil) { x.setLineDash([4, 5]); x.strokeStyle = rgb(C.t2, 1, (0.3 + 0.12 * Math.sin(T / 300)).toFixed(3)); x.lineWidth = 1; x.strokeRect(DKS.ty.l, DKS.ty.t, DKS.ty.r - DKS.ty.l, DKS.ty.b - DKS.ty.t); } else if (tt > 700) DKS.tbv = null; x.restore(); }
   }
@@ -130,7 +165,7 @@
   function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function sgn(v) { return v < 0 ? -1 : 1; }
   function hap(n) { try { if (window.hubHaptic) window.hubHaptic(n); } catch (e) {} }
-  function sfx(k, v) { try { var w = fw(); if (w && w.__r258 && w.__r258.sfx) w.__r258.sfx(k, v); } catch (e) {} }
+  function sfx(k, v, d) { try { var w = fw(); if (w && w.__r258 && w.__r258.sfx) w.__r258.sfx(k, v, d); } catch (e) {} }
   function boostFrom(t, vx, vy) {   // angular kick on an orbit x = cos t, y = sin t from a swipe (px/s)
     var d = Math.sin(t), c = Math.cos(t), b; if (Math.abs(vx) >= Math.abs(vy) && Math.abs(d) > 0.3) b = -sgn(vx) * sgn(d) * Math.abs(vx) / 260; else b = sgn(vy) * sgn(c) * Math.abs(vy) / 260; return cl(b, -2.2, 2.2);
   }
@@ -179,12 +214,12 @@
   function lw() { return DKS.on ? window.innerWidth : (lay ? (lay.clientWidth || 390) : 390); }
   function lh() { return DKS.on ? window.innerHeight : (lay ? (lay.clientHeight || 800) : 800); }
   function tg(t) { try { return performance.now() > t; } catch (e) { return true; } }
-  function toReturn(b, dur) { b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
-  function launch(b, vx, vy, fire) { b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
+  function toReturn(b, dur) { b.br = null; b.bn = null; b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
+  function launch(b, vx, vy, fire) { b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
   // ===== Round 282: asteroid tiers T0..T8 (= hours today at the goal, same count as the rocket tiers). State + helpers; effects are in paintRock / drawTail / drawTier / moonHit / hitMl.
   var TI = { T: 0, init: false, hum: 0, shk: 0, chain: [], conA: 0, rktA: 0, crX: 0, dsc: null, upEl: null }, TK = [0, 0.5, 0.6, 1, 1, 1, 1, 1, 1];
   var TXT = ['grey, dull rock', 'embers in the craters, short warm tail', 'lava lines and a dust ring', '15% bigger, steady fire tail and orbit trail', 'a companion rock', 'two-tone flame and a hum', 'a shock ring every 10 s', 'a crown of 7 fragments', 'white-hot gold, comet tail, screen flash'];
-  function szK() { return (DKS.on ? 0.62 : 1) * (TI.T >= 8 ? 1.25 : TI.T >= 3 ? 1.15 : 1); }   // R286: the asteroid is 38% smaller on the computer only
+  function szK() { return (DKS.on ? DKS.msz : 1) * (TI.T >= 8 ? 1.25 : TI.T >= 3 ? 1.15 : 1); }   // R286: the asteroid is 38% smaller on the computer only
   function HT() { return 800 - 300 * TI.T / 8; }
   function MT() { return 400 - 100 * TI.T / 8; }
   function tcol(C) { return TI.T >= 8 ? { t2: [255, 196, 84], t3: C.t3, t4: [255, 240, 190], g2: [255, 250, 225] } : C; }
@@ -281,7 +316,7 @@
     b.t += dt; var spd = Math.hypot(b.vx, b.vy); if (spd > (b.pk || 0)) b.pk = spd; var  dx = dsc.x - b.x, dy = dsc.y - b.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2) || 1, gs = cl(spd / 700, 0.12, 1), a = Math.min(1400, 2e7 / (d2 + 4000)) * (b.kind === 'ast' ? 1 : 0.8) * gs * (dkO ? 0 : 1);
     b.vx += dx / d * a * dt; b.vy += dy / d * a * dt;
     if (b.kind === 'ast' && !dkO) mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.5) { var ex = q.x - b.x, ey = q.y - b.y, e2 = ex * ex + ey * ey; if (e2 < 14000 && e2 > 100) { var ee = Math.sqrt(e2), g = Math.min(500, 4e6 / (e2 + 2000)) * gs; b.vx += ex / ee * g * dt; b.vy += ey / ee * g * dt; } } });
-    var f = Math.exp(-dt * (dkO ? 0.35 : 1.5)); b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt;
+    var f = Math.exp(-dt * (b.br ? 5 : dkO ? 0.35 : 1.5)); b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt;
     var W = lw(), Hh = lh(), rr = b.rr || 10, hx = false, hy = false;
     if (DKS.on && DKS.view) { dkWalls(b, Math.hypot(b.vx, b.vy)); } else {
     if (b.x < rr) { b.x = rr; if (b.vx < 0) { b.vx *= -0.7; hx = true; } } else if (b.x > W - rr) { b.x = W - rr; if (b.vx > 0) { b.vx *= -0.7; hx = true; } }
@@ -290,7 +325,7 @@
     var cdx = b.x - dsc.x, cdy = b.y - dsc.y, cd = Math.hypot(cdx, cdy) || 1, lim = dsc.R + rr * 0.6;
     if (cd < lim) { var nx2 = cdx / cd, ny2 = cdy / cd; if (b.vx * nx2 + b.vy * ny2 < 0) moonHit(b, nx2, ny2, dsc); b.x = dsc.x + nx2 * lim; b.y = dsc.y + ny2 * lim; }
     if (Math.hypot(b.vx, b.vy) < 90) b.idle += dt; else b.idle = 0;
-    if (DKS.on && dkOut(b)) { if (performance.now() - (b.uAt || 0) > 7000) dkHome(b); } else if ((b.idle > 0.5 && b.t > 0.8) || b.t > 3.4) toReturn(b, 1.1);
+    if (DKS.on && dkOut(b)) { if (performance.now() - (b.uAt || 0) > 7000 || (b.br && DKS.vis && performance.now() - (b.brAt || 0) > 400 && dkBoxIn())) { b.br = null; b.bn = null; dkHome(b); } } else if ((b.idle > 0.5 && b.t > 0.8) || b.t > 3.4) toReturn(b, 1.1);
     return true;
   }
   function sweep(f, o) {   // a fast body can jump over another in one frame: put it back on the first contact point
@@ -361,7 +396,7 @@
   function tailOn() { return !!(ast && !gone && AB.vis > 0.3 && lay && lay.style.display !== 'none'); }
   function drawTail(x, C) {   // R274: fire tail behind the meteor: short when it just orbits, long and bright in a fast throw
     var fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx, vy = fl ? AB.vy : AB.cvy, sp = Math.hypot(vx, vy); if (sp < 60 || (AB.mode === 'orbit' && TI.T < 1)) return; var C2 = TI.T >= 5 ? C.g2 : C.t2, tk1 = AB.mode === 'orbit' ? TK[TI.T] : 1;
-    var L = Math.min(TI.T >= 8 ? 560 : 250, (30 + sp * 0.15) * (TI.T >= 8 ? 2.2 : 1)) * Math.min(1.4, AB.s), ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis * tk1, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
+    var L0 = Math.min(TI.T >= 8 ? 560 : 250, (30 + sp * 0.15) * (TI.T >= 8 ? 2.2 : 1)) * Math.min(1.4, AB.s) * (DKS.on && DKS.fast ? 0.6 : 1); AB.tlS = AB.tlS == null ? L0 : AB.tlS + (L0 - AB.tlS) * (L0 > AB.tlS ? 0.35 : 0.2); var L = AB.tlS, ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis * tk1, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
     if (AB.mode === 'orbit' && TI.T >= 3 && L < 80) L = 80;
     x.save(); x.globalCompositeOperation = 'lighter';
     [[1, 0.5, 0.22], [0.8, 0.34, 0.4], [0.55, 0.18, 0.7]].forEach(function (q) {   // three layers: wide soft glow, flame, hot core
@@ -579,8 +614,8 @@
     var v = DKS.view, vw = window.innerWidth, vh = window.innerHeight, cp = 'inset(' + v.t.toFixed(0) + 'px ' + (vw - v.r).toFixed(0) + 'px ' + (vh - v.b).toFixed(0) + 'px ' + v.l.toFixed(0) + 'px)';
     if (cp !== DKS.clip) { DKS.clip = cp; lay.style.clipPath = cp; }
     try { var fd = fw().document; if (!fd.documentElement.classList.contains('r285d')) fd.documentElement.classList.add('r285d'); dkKeys(fd); } catch (e) {}
-    var bx = DKS.box, dx = 0, dy = 0; if (DKS.fresh) { if (DKS.pbx) { dx = bx.l - DKS.pbx.l; dy = bx.t - DKS.pbx.t; if (Math.abs(dx) > 1500 || Math.abs(dy) > 1500) { dx = 0; dy = 0; } } DKS.pbx = { l: bx.l, t: bx.t }; }
-    DKS.kick = DKS.fresh ? cl(-dy / DKS.gdt, -1600, 1600) : 0;
+    var bx = DKS.box, dx = 0, dy = 0; if (DKS.fresh) { if (DKS.pbx) { dx = bx.l - DKS.pbx.l; dy = bx.t - DKS.pbx.t; var sy2 = 0; try { sy2 = fw().scrollY || 0; } catch (e3) {} var sdy = DKS.psy == null ? null : DKS.psy - sy2; if ((Math.abs(dx) > 1500 || Math.abs(dy) > 1500) && !(sdy != null && Math.abs(dy - sdy) < 4 && Math.abs(dx) < 4 && Math.abs(dy) < 60000)) { dx = 0; dy = 0; } } try { DKS.psy = fw().scrollY || 0; } catch (e4) {} DKS.pbx = { l: bx.l, t: bx.t }; }
+    DKS.kick = 0; if (Math.abs(dy) > 0.5) DKS.scrl = performance.now(); DKS.sv += ((dy / DKS.gdt) - DKS.sv) * 0.5; DKS.fast = Math.abs(DKS.sv) > 1800 && performance.now() - DKS.scrl < 200;   // R293: no kick from the scroll; scroll speed only decides the light drawing
     if (dx || dy) { [AB].concat(mls).forEach(function (b) { dkShift(b, dx, dy); }); }
     dkCrackTick(performance.now());
     if (!DKS.vis && !dkOutside() && !DKS.cr.some(function (o) { return o.k === 'qa'; })) { ast.style.opacity = '0'; ast.style.pointerEvents = 'none'; mls.forEach(function (m) { m.el.style.opacity = '0'; m.el.style.pointerEvents = 'none'; }); raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, 250); return 'sleep'; }
@@ -634,7 +669,7 @@
     if (cmbEl) { if (Date.now() - comboAt < 1300 && comboN >= 2) cmbEl.style.transform = 'translate(' + (x + 14 * AB.s).toFixed(1) + 'px,' + (y - 26 * Math.max(1, AB.s)).toFixed(1) + 'px)'; }
     if (now - lastTxtAt > 800) { lastTxtAt = now; try { var t = w.document.querySelector('.rk-count').textContent; if (t !== lastTxt) { lastTxt = t; num.textContent = t; } } catch (e) {} }
     if (isOpen) place();
-    raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, DKS.on && !dkBusy() ? 28 : 16);   // ~30 fps is plenty for a slow drift (R285: ~25 fps on a computer when nothing is thrown)
+    raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, DKS.on && DKS.fast ? 45 : DKS.on && !dkBusy() ? 28 : 16);   // ~30 fps is plenty for a slow drift (R285: ~25 fps on a computer when nothing is thrown)
   }
   setInterval(function () { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!active()) { if (ast) ast.style.display = 'none'; if (lay) lay.style.display = 'none'; } }, 1000);
   window.hubR269a = { dk: function () { return DKS; }, home: dkAllHome, dkOn: function () { return DKS.on; }, hitMl: function (m, s) { hitMl(m, s); }, ringMl: ringMl, fxHalo: function () { return FX.halo.length; }, tier: function () { return TI.T; }, setTier: function (n, up) { TI.T = n; tierUi(); if (up) levelUp(); }, ti: function () { return TI; }, card: function () { return tierHtml(); }, st: function () { return { bo: bo, th: th, heat: heat, ratio: ratio, parts: parts.length, near: nearAt, mlBo: mls.map(function (m) { return m.bo; }), born: mls.map(function (m) { return m.born; }), wob: !!aW }; }, ml: function (i) { return mls[i]; }, setBo: function (v) { bo = v; }, dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; }, b: function () { return AB; }, fx: function () { return FX; }, combo: function () { return comboN; }, aimOn: function () { return !!aim; }, ovl: function () { return ovlAt; }, pendOn: function () { return !!pend; }, gone: function () { return gone; } };

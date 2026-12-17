@@ -113,7 +113,7 @@ const seed = () => { const k = ymd(new Date()); return JSON.stringify({ v: 6, da
   const y0 = (await S()).y; await p.evaluate(() => document.getElementById('fDay').contentWindow.scrollBy(0, 150)); await wait(300); const y1 = (await S()).y;
   ck('scrolling the page moves an outside body with the page', Math.abs((y0 - y1) - 150) < 40, [y0, y1]);
   await p.evaluate(() => document.getElementById('fDay').contentWindow.scrollBy(0, 700)); await wait(700); const s3 = await S();
-  ck('it hits the top of the Day End area and bounces down (stays in view)', s3.y >= s3.view.t && s3.y < s3.view.b, [s3.y, s3.view]);
+  ck('it hits the top of the Day End area: R293 = bounces once then breaks through and rides with the page (above the view), or stays in view', (s3.y >= s3.view.t && s3.y < s3.view.b) || s3.y < s3.view.t, [s3.y, s3.view]);
   await p.evaluate(() => document.getElementById('fDay').contentWindow.scrollTo(0, 0)); await wait(500);
   ck('wheel over a body still scrolls the page', await (async () => { const bp = await p.evaluate(() => { const B = window.hubR269a.b(); return { x: B.x, y: B.y }; }); await p.mouse.move(bp.x, bp.y); await p.mouse.wheel(0, 300); await wait(500); return (await p.evaluate(() => document.getElementById('fDay').contentWindow.scrollY)) > 100; })());
   await p.evaluate(() => document.getElementById('fDay').contentWindow.scrollTo(0, 0)); await wait(400);
