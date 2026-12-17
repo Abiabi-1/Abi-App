@@ -1237,3 +1237,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R293 - Scroll break-through, tier upgrades, milestones (built)
 - Scroll fix (bounce once, break through, ride with the page, no kick, Settings switch + size), meteor + moonlet tier upgrades, rocket tier extras, entry milestones 50 / 100 / every 10, break-through per tier. See `FEATURES_V293_SCROLL_TIERS_MILESTONES_BUILD.md` for what is done and not done. Test `r293`. Not tested on a real iPhone / PC mouse.
+
+## R294 - Crash per tier + crash sounds (built)
+- Crash into the moon grows and changes per tier; bell-like tones replaced by crash/debris sounds. See `FEATURES_V294_CRASH_PER_TIER.md`. Test `r293`. Not tested on real devices.

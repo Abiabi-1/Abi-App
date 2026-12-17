@@ -82,5 +82,17 @@ const seed = () => { const k = ymd(new Date()); return JSON.stringify({ v: 6, da
   const bt = []; for (let T = 0; T <= 8; T++) { await p.evaluate(T => { document.getElementById('fDay').contentWindow.__r258.ghCount = () => T; window.hubR269a.setTier(T, false); }, T); await scrTo(0); await wait(400); await FREE({ x: 700, y: v0.t + 250, vx: 0, vy: 0 }); await wait(100); for (let i = 0; i < 6; i++) { await scr(90); await wait(90); } bt.push(await p.evaluate(() => window.hubR269a.b().br)); await home(); await scrTo(0); await wait(300); }
   ck('break-through works at every tier T0-T8', bt.every(q => q === 't'), bt);
   ck('no page errors after tiers and milestones', errs.length === 0, errs);
+  // ---- R294: crash per tier
+  const cr = []; for (let T = 0; T <= 8; T++) {
+    await p.evaluate(T => { document.getElementById('fDay').contentWindow.__r258.ghCount = () => T; window.hubR269a.setTier(T, false); document.getElementById('fDay').contentWindow.__r258.snd.length = 0; }, T); await wait(2500);
+    const ok = await p.evaluate(() => window.hubR269a.crash()); await wait(450);
+    cr.push(await p.evaluate(() => { const f = window.hubR269a.fx(), w = document.getElementById('fDay').contentWindow; return { ok: 1, balls: f.balls.length, k: f.balls[0] && f.balls[0].k, scars: f.scars.length, cracks: f.scars.some(s => s.cr), halo: f.halo.length, snd: w.__r258.snd.filter(x => x.k === 'crash').length }; }));
+    await wait(2500); await home(); await p.evaluate(() => { const B = window.hubR269a.b(); B.mode = 'orbit'; B.sw = null; }); await wait(2300);
+  }
+  ck('crash sound at every tier', cr.every(q => q.snd >= 1), cr.map(q => q.snd));
+  ck('fireball grows with the tier', cr[8].k > cr[1].k && cr[8].k >= 2.2, cr.map(q => q.k));
+  ck('T3+ crater has cracks, below it has none', cr[3].cracks && !cr[2].cracks, cr.map(q => q.cracks));
+  ck('T5+ has the second-colour shock halo, T8 gold', cr[5].halo >= 1 && cr[8].halo >= 2, cr.map(q => q.halo));
+  ck('no page errors after crashes', errs.length === 0, errs);
   await b.close(); console.log(fails ? 'FAILS: ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();
