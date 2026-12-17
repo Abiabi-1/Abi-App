@@ -113,8 +113,8 @@
     var big = b.kind === 'ast', T = big ? TI.T : Math.min(TI.T, 2), x = b.x, y = s === 't' ? DKS.view.t : DKS.view.b, nw = performance.now(), k = big ? 1 : 0.55, i, an, sp;
     var c = DKS.vc.filter(function (q) { return q.s === s && Math.abs(q.x - x) < 80 && q.st === 'crack'; })[0]; if (c) { c.st = 'open'; c.t0 = nw; } else dkViewCrack(s, x, true);
     sfx('whoosh', 0.6 * k + 0.2, s === 't' ? 'up' : 'down'); sfx('thud', 0.5 * k); sfx('clink', 0.8 * k); spark(x, y, Math.round((8 + 2 * T) * k)); addRing(x, y, 70 * k + 10, 0.6, 2.2, 700); addFlare(x, y, 0.25 * k, 1.1);
-    var ns = T <= 1 ? 4 : T === 2 ? 3 : T === 3 ? 10 : 7; if (T >= 7) ns = 12; if (T >= 8) ns = 18;
-    for (i = 0; i < Math.round(ns * k + 1); i++) { an = (s === 't' ? 1.5708 : -1.5708) + (Math.random() - 0.5) * (T >= 3 ? 3 : 2); sp = 50 + Math.random() * (T >= 3 ? 190 : 110); DKS.shards.push({ x: x + (Math.random() - 0.5) * 40, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, rot: Math.random() * 6, w: (Math.random() - 0.5) * 8, sz: 2.5 + Math.random() * 3.5, t0: nw, d: 800 + Math.random() * 500, gold: T >= 8 }); }
+    var ns = T <= 1 ? 4 : T === 2 ? 3 : T === 3 ? 10 : 7; if (T >= 7) ns = 12; if (T >= 8) ns = 18; if (nw - (DKS.bfx || 0) < 1800) ns = 0; DKS.bfx = nw;   // R295: repeated break-throughs within 1.8 s make no new debris cloud
+    for (i = 0; i < (ns ? Math.round(ns * k + 1) : 0); i++) { an = (s === 't' ? 1.5708 : -1.5708) + (Math.random() - 0.5) * (T >= 3 ? 3 : 2); sp = 50 + Math.random() * (T >= 3 ? 190 : 110); DKS.shards.push({ x: x + (Math.random() - 0.5) * 40, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, rot: Math.random() * 6, w: (Math.random() - 0.5) * 8, sz: 2.5 + Math.random() * 3.5, t0: nw, d: 800 + Math.random() * 500, gold: T >= 8 }); }
     if (big) {
       if (T === 2) { addRing(x - 40, y, 40, 0.4, 1.4, 500); addRing(x + 40, y, 40, 0.4, 1.4, 500); }
       if (T >= 4) setTimeout(function () { try { if (AB.br) { sfx('whoosh', 0.4, 'up'); spark(AB.x, y, 6); } } catch (e) {} }, 180);
@@ -210,12 +210,12 @@
   })();
   // ===== Round 273: free drag / flick anywhere, slingshot, gravity, bounce, moon hits (3 tiers), moonlet hits + chain + overload, combo, debris, scar. Each of the asteroid and the moonlets is a "body": orbit | held | fly | return. =====
   var AB = { kind: 'ast', id: 0, mode: 'orbit', x: 0, y: 0, vx: 0, vy: 0, cvx: 0, cvy: 0, px: 0, py: 0, s: 1, t: 0, idle: 0, retT: 0, retD: 1, x0: 0, y0: 0, tx: 0, ty: 0, ax: 0, ay: 0, rr: 22, mass: 3, vis: 1, charge: 0, fire: 0, cz: 0 };
-  var fxc = null, fxx = null, fxHad = false, FX = { rings: [], flares: [], scars: [], balls: [], chips: [], pulses: [], edges: [], halo: [] }, conAt = 0, pfEl = null, aim = null, comboN = 0, comboAt = 0, cmbEl = null, pend = null, knocks = [], ovlAt = 0, respawn = 0, pcool = {}, fxLast = 0, smAcc = 0, frAcc = 0, tum = Math.random() * 6.283;
+  var fxc = null, fxx = null, fxHad = false, FX = { rings: [], flares: [], scars: [], balls: [], chips: [], pulses: [], edges: [], halo: [] }, conAt = 0, pfEl = null, aim = null, comboN = 0, comboAt = 0, cmbEl = null, pend = null, hardAt = 0, knocks = [], ovlAt = 0, respawn = 0, pcool = {}, fxLast = 0, smAcc = 0, frAcc = 0, tum = Math.random() * 6.283;
   function lw() { return DKS.on ? window.innerWidth : (lay ? (lay.clientWidth || 390) : 390); }
   function lh() { return DKS.on ? window.innerHeight : (lay ? (lay.clientHeight || 800) : 800); }
   function tg(t) { try { return performance.now() > t; } catch (e) { return true; } }
-  function toReturn(b, dur) { b.br = null; b.bn = null; b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
-  function launch(b, vx, vy, fire) { if (b.kind === 'ast' && TI.T >= 7) TI.crX = performance.now(); b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
+  function toReturn(b, dur) { b.cd = 0; b.br = null; b.bn = null; b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
+  function launch(b, vx, vy, fire, passive) { b.cd = passive ? 9 : 0; if (b.kind === 'ast' && TI.T >= 7) TI.crX = performance.now(); b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
   // ===== Round 282: asteroid tiers T0..T8 (= hours today at the goal, same count as the rocket tiers). State + helpers; effects are in paintRock / drawTail / drawTier / moonHit / hitMl.
   var EMB = [], emAt = 0, conGold = false, cmpClink = 0, edgeAt = 0, msSeen = -1, msSig = '', TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'];
   var TI = { T: 0, init: false, cmpIn: 0, hum: 0, shk: 0, chain: [], conA: 0, rktA: 0, crX: 0, dsc: null, upEl: null }, TK = [0, 0.5, 0.6, 1, 1, 1, 1, 1, 1];
@@ -269,7 +269,7 @@
     if (t >= 4) { var cs = 1 + 2.5 * Math.max(0, 1 - (tm - TI.cmpIn) / 1500), ca = -tm / 700 * (cs > 1 ? 1 + (cs - 1) : 1), cr = rr * 2.3 * cs, tp, tq; for (tp = 1; tp <= 6; tp++) { tq = ca + tp * 0.1; x.fillStyle = rgb(C.t2, 1, (0.28 * (1 - tp / 7)).toFixed(3)); x.beginPath(); x.arc(ax + Math.cos(tq) * cr, ay + Math.sin(tq) * cr * 0.8, 3.4 * (1 - tp / 8), 0, 6.2832); x.fill(); } var ca2 = ca, cxp = ax + Math.cos(ca) * cr, cyp = ay + Math.sin(ca) * cr * 0.8, rg = 4.6 * Math.min(1.4, AB.s); x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 5; x.fillStyle = rgb(C.t3, 0.45, '1'); x.beginPath(); x.arc(cxp, cyp, rg, 0, 6.2832); x.fill(); x.shadowBlur = 0; x.strokeStyle = rgb(C.t2, 1, '0.85'); x.lineWidth = 1; x.beginPath(); x.arc(cxp, cyp, rg, 0.4, 3.1); x.stroke(); if (tm - cmpClink > 1200) mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.5 && Math.hypot(q.x - cxp, q.y - cyp) < 12) { cmpClink = tm; spark(cxp, cyp, 4); sfx('clink', 0.25); } }); }
     x.restore();
     var spn = Math.hypot(AB.mode === 'orbit' ? (AB.cvx || 0) : AB.vx, AB.mode === 'orbit' ? (AB.cvy || 0) : AB.vy); if (t >= 5 && tm - TI.hum > 6000) { TI.hum = tm; hap(3); sfx('hum', t, cl(spn / 1500, 0, 1)); } if (t >= 5 && spn > 1100) edgeGlow(0.28);
-    if (t >= 6 && tm - TI.shk > 10000) { TI.shk = tm; addRing(ax, ay, 170, 0.5, 2, 1300); starSweep(); sfx('twinkle', 6); mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = ax - q.x, uy = ay - q.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * 70, uy / ll * 70, false); } }); }
+    if (t >= 6 && tm - TI.shk > 10000) { TI.shk = tm; addRing(ax, ay, 170, 0.5, 2, 1300); starSweep(); sfx('twinkle', 6); mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = ax - q.x, uy = ay - q.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * 70, uy / ll * 70, false, true); } }); }
   }
   function msTicks(l) {   // R293: gold ticks around the entries-today number, one per milestone reached today
     if (!ast) return; var sig = l.map(function (q) { return q.n; }).join(','); if (sig === msSig) return; msSig = sig; var el = ast.querySelector('.r293-t'); if (!el) { el = D.createElement('span'); el.className = 'r293-t'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;left:0;top:0;width:60px;height:60px;pointer-events:none'; ast.appendChild(el); }
@@ -323,7 +323,7 @@
   }
   function swoosh(v) { sfx('whoosh', v, 'up'); if (v > 0.5) setTimeout(function () { sfx('whoosh', v * 0.8, 'down'); }, 240 + 160 * v); }   // R275: rising sweep, then the falling sweep of something passing by
   function showPerfect(x, y) { if (!lay) return; if (!pfEl) { pfEl = D.createElement('span'); pfEl.id = 'r274Pf'; pfEl.setAttribute('aria-hidden', 'true'); lay.appendChild(pfEl); } pfEl.textContent = 'Perfect'; pfEl.style.transform = 'translate(' + (x - 30).toFixed(1) + 'px,' + (y - 34).toFixed(1) + 'px)'; pfEl.classList.remove('on'); void pfEl.offsetWidth; pfEl.classList.add('on'); }
-  function shock(dsc, k) { mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = q.x - dsc.x, uy = q.y - dsc.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * k, uy / ll * k, false); } }); }   // R275: the moonlets are pushed away, they swing back by themselves
+  function shock(dsc, k) { mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = q.x - dsc.x, uy = q.y - dsc.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * k, uy / ll * k, false, true); } }); }   // R275 (R295: passive = the pushed moonlets pass through everything, so no chain crash can start by itself): the moonlets are pushed away, they swing back by themselves
   function edgeRip(b, x, y) { var W = lw(), Hh = lh(), rr = b.rr || 10, w = x <= rr + 1 ? 'l' : x >= W - rr - 1 ? 'r' : y <= rr + 1 ? 't' : 'b'; FX.edges.push({ x: x, y: y, w: w, t0: performance.now(), a: cl(Math.hypot(b.vx, b.vy) / 900 + 0.3, 0.3, 1) }); if (FX.edges.length > 6) FX.edges.shift(); addRing(x, y, 46, 0.45, 1.4, 520); }
   function trk(b, x, y, on) { var T = performance.now(), life = b.kind === 'ast' ? 1100 + 150 * TI.T : 600; if (on) { b.tr = b.tr || []; b.tr.push({ x: x, y: y, t: T }); } if (b.tr) { while (b.tr.length && T - b.tr[0].t > life) b.tr.shift(); if (b.tr.length > (b.kind === 'ast' ? 50 + 8 * TI.T : 50)) b.tr.shift(); } }
   function shakeMoon(k) { try { [D.getElementById('r191Moon'), fw().document.getElementById('countdownWrap')].forEach(function (el) { if (el && el.animate) el.animate([{ translate: '0 0' }, { translate: (4 * k) + 'px ' + (-3 * k) + 'px' }, { translate: (-4 * k) + 'px ' + (3 * k) + 'px' }, { translate: (3 * k) + 'px 1px' }, { translate: '0 0' }], { duration: 500, easing: 'ease-out' }); }); } catch (e) {} }
@@ -341,11 +341,13 @@
   }
   function moonHit(b, nx, ny, dsc) {   // soft = bounce, medium = small impact, hard (asteroid only) = fireball
     var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = Math.max(spd, 0.8 * (b.pk || 0)) * (b.kind === 'ast' ? 1 : 0.5), tier = P < MT() ? 0 : P < HT() ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
+    if ((b.cd || 0) >= 3) tier = 0; if (tier === 2 && (b.cd || 0) > 0 && now - hardAt < 3500) tier = 1;   // R295: pushed bodies only bounce; a knocked asteroid crashes at most once per 3.5 s
     if (pend) return; combo(); scatterCrown(); cx2 = Math.max(1, comboN); var cen = tier >= 1 && spd > 0 && -vn / spd > 0.95;
     if (tier < 2) { var e = tier ? 0.4 : 0.55; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
     if (tier === 0) { spark(px, py, 6 + cx2 * 2); hap(4); sfx('clink', 0.5); addFlare(px, py, 0.14, 1.2); return; }
     if (tier === 1) { spark(px, py, 14 + cx2 * 3); addRing(px, py, 70, 0.55, 2, 520); addFlare(px, py, cen ? 0.8 : 0.4, 1.6); addScar(px, py, nx, ny, 12, TI.T >= 3 ? 30000 : 3500); FX.scars[FX.scars.length - 1].hot = 1; addChips(2); wobble(0.5); hap([8, 50, 5]); sfx('thud', 0.6); sfx('clink', 0.8); if (TI.T > 0) sfx('hit', TI.T); sfx('crash', Math.min(TI.T, 3)); if (b.kind === 'ast') crashFx(px, py, nx, ny, false, dsc); emit('smoke', px, py, 0, 0, 6); if (b.kind === 'ast') shock(dsc, 220); if (cen) { showPerfect(px, py); addRing(px, py, 100, 0.7, 2.4, 700, 90); hap([20, 40, 20]); } return; }
     // hard: 0.15 s freeze, then the whole show
+    hardAt = now;
     hap([14, 60, 10]);
     pend = { at: now + 150, f: function () {
       gone = true; if (ast) ast.classList.add('ra-gone'); AB.mode = 'orbit'; AB.s = 1; AB.charge = 0; AB.fire = 0; respawn = performance.now() + 1700;
@@ -387,13 +389,14 @@
       var a = bs[i], b = bs[j], fa = a.mode === 'fly' || a.mode === 'held', fb = b.mode === 'fly' || b.mode === 'held';
       if (!fa && !fb) continue; if (a.mode === 'return' || b.mode === 'return' || a.vis < 0.5 || b.vis < 0.5) continue;
       if (fa) sweep(a, b); if (fb) sweep(b, a);
+      if ((a.cd || 0) >= 3 || (b.cd || 0) >= 3) continue;   // R295: a body that was pushed by a crash or a shock never knocks anything (breaks the endless chain)
       var dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), rs = a.rr + b.rr; if (dd >= rs || dd < 0.01) continue;
       var nx = dx / dd, ny = dy / dd, ma = a.mode === 'held' ? 1e6 : a.mass, mb = b.mode === 'held' ? 1e6 : b.mass, avx = fa ? a.vx : a.cvx, avy = fa ? a.vy : a.cvy, bvx = fb ? b.vx : b.cvx, bvy = fb ? b.vy : b.cvy, vn = (avx - bvx) * nx + (avy - bvy) * ny, ov = rs - dd;
       if (fa && fb) { var tw = ma + mb; if (a.mode !== 'held') { a.x -= nx * ov * mb / tw; a.y -= ny * ov * mb / tw; } if (b.mode !== 'held') { b.x += nx * ov * ma / tw; b.y += ny * ov * ma / tw; } } else if (fa) { a.x -= nx * ov; a.y -= ny * ov; } else { b.x += nx * ov; b.y += ny * ov; }
       if (vn <= 40) continue;
       var jj = 1.85 * vn / (1 / ma + 1 / mb);
-      if (a.mode !== 'held') { a.vx = avx - jj / ma * nx; a.vy = avy - jj / ma * ny; if (a.mode === 'orbit') { a.mode = 'fly'; a.t = 0; a.idle = 0; } }
-      if (b.mode !== 'held') { b.vx = bvx + jj / mb * nx; b.vy = bvy + jj / mb * ny; if (b.mode === 'orbit') { b.mode = 'fly'; b.t = 0; b.idle = 0; } }
+      if (a.mode !== 'held') { a.vx = avx - jj / ma * nx; a.vy = avy - jj / ma * ny; if (a.mode === 'orbit') { a.mode = 'fly'; a.t = 0; a.idle = 0; a.cd = (b.cd || 0) + 1; } }
+      if (b.mode !== 'held') { b.vx = bvx + jj / mb * nx; b.vy = bvy + jj / mb * ny; if (b.mode === 'orbit') { b.mode = 'fly'; b.t = 0; b.idle = 0; b.cd = (a.cd || 0) + 1; } }
       var key = i + '_' + j; if (pcool[key] && now - pcool[key] < 300) continue; pcool[key] = now;
       var s = cl(vn / 1200, 0, 1); combo(); spark((a.x + b.x) / 2, (a.y + b.y) / 2, 8 + Math.round(10 * s) + comboN * 2); hap(vn > 700 ? 10 : 6); sfx('clink', 0.4 + 0.5 * s + Math.min(0.2, comboN * 0.05));
       if (a.kind === 'ml') hitMl(a, s); if (b.kind === 'ml') hitMl(b, s);

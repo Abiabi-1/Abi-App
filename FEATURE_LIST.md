@@ -1240,3 +1240,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R294 - Crash per tier + crash sounds (built)
 - Crash into the moon grows and changes per tier; bell-like tones replaced by crash/debris sounds. See `FEATURES_V294_CRASH_PER_TIER.md`. Test `r293`. Not tested on real devices.
+
+## R295 - Loop, chain crash, scroll debris and rocket visibility fixes
+- T8 flight no longer repeats (twin flag), pushed moonlets pass through (chain depth), crash limit for knocked asteroid, debris cooldown, rocket halo. Suggestions 1-12 in FEATURES_V295_LOOP_CHAIN_SCROLL_FIXES_AND_SUGGESTIONS.md (not built). Test r295.

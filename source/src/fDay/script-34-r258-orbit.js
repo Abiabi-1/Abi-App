@@ -191,6 +191,7 @@
   function drawRocket(x, y, ang, H, flame, alpha, P, sx, sy, T) {
     T = T || 1; var k = H / 84, fl = H * (0.34 + 0.2 * flame) * (0.82 + Math.random() * 0.36) * (T >= 4 ? 1.75 : T >= 3 ? 1.5 : T >= 2 ? 1.25 : 1);
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(k * (sx || 1), k * (sy || 1)); cx.translate(-23, -42); cx.globalAlpha = alpha;
+    { var bh = cx.createRadialGradient(23, 42, 6, 23, 42, 62); bh.addColorStop(0, rgbA(P.t2, 0.2)); bh.addColorStop(1, rgbA(P.t1, 0)); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = bh; cx.fillRect(-40, -22, 126, 128); cx.globalCompositeOperation = 'source-over'; }   // R295: soft halo so the dark hull always reads against the black sky
     if (flame > 0.03) {
       var L = fl / k, fg = cx.createLinearGradient(0, 72, 0, 72 + L); fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(0.3, rgbA(P.t2, 0.95)); fg.addColorStop(0.7, rgbA(P.t1, 0.55)); fg.addColorStop(1, rgbA(P.t1, 0));
       cx.globalCompositeOperation = 'lighter'; cx.fillStyle = fg; cx.beginPath(); cx.moveTo(14, 72); cx.quadraticCurveTo(23 + (Math.random() - 0.5) * 3, 72 + L * 1.15, 32, 72); cx.closePath(); cx.fill();
@@ -285,7 +286,7 @@
       var g2 = moonGeo(); if (!g2.ok) { o.onLand && o.onLand(null); return; }
       var from = bar ? { x: bar.x + bar.w / 2, y: bar.y + bar.h / 2 } : o.from, full = kind === 'goal' && (inf.hit || inf.shock), lp = 1;
       if (kind === 'goal') { lp = inf.hit ? (inf.T >= 7 ? 5 : inf.T >= 4 ? 4 : 3) : 2; if (fin) lp += 2; }
-      var a = { kind: kind, hk: bar ? hk : null, bar: bar, from: from, P: o.pal || pal(), col: o.col, onLand: o.onLand, landed: false, t0: performance.now(), laps: lp, dir: 1, inf: inf, T: inf ? inf.T : 1, fin: fin, sh: full ? (inf.T >= 5 ? 'd' : inf.T >= 4 ? 8 : null) : null, tb: kind === 'goal' ? new Float32Array(NB * 3) : null, lastBin: -1, touched: false, th0: from.x >= g2.x ? 0.25 * Math.PI : 0.9 * Math.PI, ps: [], parts: 0 };
+      var a = { twin: !!o.twin, kind: kind, hk: bar ? hk : null, bar: bar, from: from, P: o.pal || pal(), col: o.col, onLand: o.onLand, landed: false, t0: performance.now(), laps: lp, dir: 1, inf: inf, T: inf ? inf.T : 1, fin: fin, sh: full ? (inf.T >= 5 ? 'd' : inf.T >= 4 ? 8 : null) : null, tb: kind === 'goal' ? new Float32Array(NB * 3) : null, lastBin: -1, touched: false, th0: from.x >= g2.x ? 0.25 * Math.PI : 0.9 * Math.PI, ps: [], parts: 0 };
       a.H = clamp(g2.R * 0.7 * (a.T >= 8 ? 1.25 : a.T >= 5 ? 1.18 : 1), 34, 86);
       var dm = bar ? 460 : 0; a.d = { morph: dm, launch: 950, orbit: a.laps * 1500, land: 1050, desc: 520, hold: 650, fade: 320 };
       var c = 0; ['morph', 'launch', 'orbit', 'land', 'desc', 'hold', 'fade'].forEach(function (k) { a.ps.push(c); c += a.d[k]; }); a.total = c;
@@ -679,11 +680,11 @@
     try { badge0() && badge0().animate && badge0().animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0, offset: 0.4 }, { transform: 'translateY(60%)', opacity: 0, offset: 0.41 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 700, easing: 'ease-out' }); } catch (e) {}
     if (!g.ok) return; ensure(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     var P = pal();
-    if (m === 50) { msStars(50, 6000); setTimeout(function () { go({ from: { x: g.x - g.R * 2.4, y: g.y + g.R * 0.4 } }); }, 200); if (!PH()) setTimeout(function () { go({ from: { x: -60, y: VH * 0.5 } }); }, 900); }
+    if (m === 50) { msStars(50, 6000); setTimeout(function () { go({ twin: true, from: { x: g.x - g.R * 2.4, y: g.y + g.R * 0.4 } }); }, 200); if (!PH()) setTimeout(function () { go({ twin: true, from: { x: -60, y: VH * 0.5 } }); }, 900); }
     else if (m === 100) {
       blooms.push({ t0: now, dur: 1500, a: 0.5, wash: 1, P: P, c: [255, 226, 140] }); blooms.push({ t0: now, dur: 1800, a: 0.3, R: 4, pulse: 0, P: P }); msStars(60, 7000); msText('100', 4200);
-      [0, 260, 520].forEach(function (d, i) { setTimeout(function () { go({ from: { x: g.x - g.R * (2.2 + i * 0.45), y: g.y + g.R * (0.9 - i * 0.45) } }); }, 150 + d); });
-      if (!PH()) { setTimeout(function () { go({ from: { x: -60, y: VH * 0.4 } }); }, 1200); msEdge(); }
+      [0, 260, 520].forEach(function (d, i) { setTimeout(function () { go({ twin: true, from: { x: g.x - g.R * (2.2 + i * 0.45), y: g.y + g.R * (0.9 - i * 0.45) } }); }, 150 + d); });
+      if (!PH()) { setTimeout(function () { go({ twin: true, from: { x: -60, y: VH * 0.4 } }); }, 1200); msEdge(); }
     } else {
       var nc = Math.min(10, (m - 100) / 10); for (var i = 0; i < nc; i++) { var Pc = { t0: P.t0, t1: mix(P.t1, [255, 255, 255], 0.06 * i), t2: mix(P.t2, [255, 226, 140], 0.07 * i), t3: P.t3, g2: P.g2 }; addComet({ P: Pc }, now + i * 260, i % 2 === 1); }
       msStars(Math.min(40, m / 2), 4500); blooms.push({ t0: now, dur: 1300, a: 0.3, wash: 1, P: P, c: [255, 226, 140] });
@@ -710,7 +711,7 @@
       var T = a.T; if (T >= 5) { a.trEnd = Math.max(a.trEnd, now + 20000); addComet(a, now + 500, true); }
       if (T >= 6 && rg && rg.animate) rg.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1700, easing: 'ease-in-out' });
       if (T >= 7) for (var j = 0; j < 7; j++) { var an = -Math.PI / 2 + (j - 3) * 0.35; parts.push({ x: g.x, y: g.y - g.R * 0.96, vx: Math.cos(an) * rnd(30, 90), vy: Math.sin(an) * rnd(30, 90) + 40, age: 0, life: rnd(700, 1100), s: rnd(1.4, 2.6), col: [255, 214, 110], front: true }); }
-      if (T >= 8) { waves.push({ t0: now, P: GP, T: 8 }); waves.push({ t0: now + 260, P: GP, T: 8 }); play('chord', 5); if (now - twinAt > 9000 && !a.twin) { twinAt = now; setTimeout(function () { try { go({ from: { x: g.x - g.R * 2.4, y: g.y - g.R * 0.2 } }); } catch (e) {} }, 1100); } }
+      if (T >= 8) { waves.push({ t0: now, P: GP, T: 8 }); waves.push({ t0: now + 260, P: GP, T: 8 }); play('chord', 5); if (now - twinAt > 9000 && !a.twin) { twinAt = now; setTimeout(function () { try { go({ twin: true, from: { x: g.x - g.R * 2.4, y: g.y - g.R * 0.2 } }); } catch (e) {} }, 1100); } }
     } catch (e) {}
   }
   W.__r293 = { ms: msList, has: msHas, fire: function (m) { msFire(m, false); }, poll: msPoll, fx: function () { return msFx.length; }, all: msAll };
