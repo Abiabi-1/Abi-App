@@ -1228,3 +1228,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R290 - Approved scroll picks + tier ideas (noted only)
 - Approved: 1-6, 8 (with the ceiling break-through note), 9, 10, 11, 13. Not 7. Tier ideas 14-32 for meteor and moonlets, phone + computer, in `FEATURES_V290_SCROLL_PICKS_AND_TIER_IDEAS.md`. Nothing built.
+
+## R291 - Approved picks round 2 + pick 8 plan (noted only)
+- Approved: 12, 14-24, 26, 28, 29 (plus V290 list). No: 27, 30, 32. 25 unanswered. 31 = ideas. Pick 8 plan and ideas 33-46 in `FEATURES_V291_APPROVED_PICKS_AND_MORE_IDEAS.md`. Nothing built.
