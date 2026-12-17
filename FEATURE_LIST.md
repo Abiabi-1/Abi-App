@@ -1246,3 +1246,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R296 - Asteroid stays on screen while scrolling
 - Ceiling pushes the free asteroid down, floor pushes it up; no break-through by scrolling. See FEATURES_V296_SCROLL_PUSH_AND_DESKTOP_APP.md. Test r293 updated.
+
+## R298 - Picks noted and plan (no code)
+- See FEATURES_V298_APPROVED_PICKS_AND_PLAN.md.
