@@ -1258,3 +1258,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R301 - LobbyMind analysis and smoothness suggestions (no code)
 - See FEATURES_V301_LOBBYMIND_SMOOTHNESS_SUGGESTIONS.md.
+
+## R302 - Numbered suggestions 21-50 (LobbyMind pass 2 + UI Pro Max)
+Suggestions only, nothing built. See `FEATURES_V302_NUMBERED_SUGGESTIONS_LOBBYMIND_UIPRO.md`.
