@@ -1288,3 +1288,6 @@ Noted only. See `FEATURES_V310_ANSWERS_Z_AND_SPECIAL_UPGRADES.md`.
 
 ## R311 - Picks P/TS/SH/TH/CR
 Noted only. See `FEATURES_V311_PICKS_P_TS_SH_TH_CR.md`.
+
+## R312 stage 1 - economy core + shop
+Shop in top bar and side menu, balance from points, skill points, 14 items, preview, wishlist, weekly deal, undo. See FEATURES_V313_STAGE1_SHOP_ECONOMY.md.
