@@ -16,6 +16,7 @@ const seed = () => { const k = ymd(new Date()); const h = new Date().getHours(),
   // sample: visible rocket pixels on the orbit canvas
   const R = (f, a) => p.evaluate(f, a);
   const tt = await R(() => { const w = document.getElementById('fDay').contentWindow; const k = w.eval('todayKey()'); return { has: w.eval('!!(days[todayKey()]&&days[todayKey()].tt)'), all: Object.keys(w.__r181.all()) }; }); console.log('TT', JSON.stringify(tt)); await R(() => { const w = document.getElementById('fDay').contentWindow; w.eval("days[todayKey()].tt={tk1:{name:'T',st:'closed',s:[{s:Date.now()-3*3600000,e:Date.now()-1000}]}}"); });
+  await wait(1700);
   const t1 = await R(() => { const q = document.getElementById('fDay').contentWindow.__r300; const h = new Date().getHours(), hk = (h < 10 ? '0' : '') + h + ':00'; const k = document.getElementById('fDay').contentWindow.eval('todayKey()'); const di = q.dayInfo(k); return { tp: [q.ticketPts(10), q.ticketPts(45), q.ticketPts(100), q.ticketPts(125), q.ticketPts(null)], lv: [q.lvlOf(19, 1), q.lvlOf(20, 0), q.lvlOf(5, 2), q.lvlOf(30, 0), q.lvlOf(5, 3)], di: di.hours[hk], n: di.n, pts: di.pts, power: q.power(), lvls: q.levels() }; });
   ck('ticket points 10 / 15 / 20 / 25 / 15', JSON.stringify(t1.tp) === '[10,15,20,25,15]', t1.tp);
   ck('levels: elite 20 or 2 tickets, legend 30 or 3 tickets', JSON.stringify(t1.lv) === '[0,1,1,2,2]', t1.lv);
