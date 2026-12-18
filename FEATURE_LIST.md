@@ -1294,3 +1294,6 @@ Shop in top bar and side menu, balance from points, skill points, 14 items, prev
 
 ## R313 stage 2 - skill tree + asteroid skills (Split, Multiply, Shatter)
 See FEATURES_V314_STAGE2_TREE_ASTEROID.md.
+
+## R315 stage 5 - crates core
+See FEATURES_V315_STAGE5_CRATES.md.
