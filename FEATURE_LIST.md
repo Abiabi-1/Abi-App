@@ -1273,3 +1273,6 @@ Noted only. See `FEATURES_V305_SHOP_AND_UPDATE_PICKS.md`.
 
 ## R306 - Shop picks S1-S24
 Noted only. See `FEATURES_V306_SHOP_PICKS_AND_DISCUSSION.md`.
+
+## R307 - Tree / themes / crates picks
+Noted only. See `FEATURES_V307_TREE_THEMES_CRATES_PICKS.md`.
