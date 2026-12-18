@@ -7,3 +7,19 @@
 html.r285d .rk-count { opacity: 0 !important; pointer-events: none !important; }
 /* R293: milestone counter turns gold */
 .rk-count.rk-gold { color: #ffd36b; text-shadow: 0 0 6px rgba(255, 198, 72, .85); }
+/* R300: section damage, hatch, portal, cards */
+.r300-cr{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;overflow:hidden}
+.r300-cr svg{position:absolute;inset:0;width:100%;height:100%}
+.r300-cr path{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(var(--t2-rgb,255,160,90),.6))}
+.r300-cr .c6 path{stroke:rgba(var(--t2-rgb,255,160,90),.95);stroke-width:1.6;filter:drop-shadow(0 0 5px rgba(var(--t2-rgb,255,160,90),.95))}
+.r300-cr .c5 path{stroke:rgba(190,225,255,.5)}
+.r300-cr .r300-pul{animation:r300p 2.4s ease-in-out infinite}
+.r300-cr .r300-em{animation:r300p 3.2s ease-in-out infinite}
+.r300-cr .r300-ch{animation:r300f 1.6s ease-in 1}
+.r300-cr.w8 path{stroke:rgba(255,205,110,.95);stroke-width:2;filter:drop-shadow(0 0 6px rgba(255,190,80,.95))}
+@keyframes r300p{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes r300f{0%{transform:translateY(0)}100%{transform:translateY(6px)}}
+#r215Chart.r300-hatch::after{content:"";position:absolute;left:50%;bottom:-1px;width:34%;height:3px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(var(--t2-rgb,255,200,205),.9),transparent);filter:drop-shadow(0 0 6px rgba(var(--t2-rgb,255,200,205),.9));pointer-events:none;z-index:4}
+#r215Chart.r300-portal::after{height:26px;width:46px;border-radius:50%;bottom:-13px;background:radial-gradient(circle,#000 35%,rgba(255,215,120,.9) 62%,rgba(255,215,120,0) 72%);filter:drop-shadow(0 0 10px rgba(255,200,90,.9))}
+#r215Chart.r300-open::after{animation:r300o 2.4s ease-out 1}
+@keyframes r300o{0%{opacity:0;transform:translateX(-50%) scaleX(.1)}25%{opacity:1;transform:translateX(-50%) scaleX(1.25)}100%{opacity:1;transform:translateX(-50%) scaleX(1)}}

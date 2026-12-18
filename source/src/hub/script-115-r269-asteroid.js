@@ -337,8 +337,19 @@
     if (T >= 5) { FX.halo.push({ t0: nw, d: 1500, r0: 1.0, r1: 2.0, a: 0.65, c: C.g2 || C.t4 }); wobble(1.5); }
     if (T >= 6) { shakeMoon(1); shock(dsc, 700); }
     if (T >= 7) { addChips(8); for (i = 0; i < 12; i++) { an = Math.random() * 6.2832; spark(px + Math.cos(an) * 6, py + Math.sin(an) * 6, 1); } TI.crX = nw; }
+    powerFx(px, py, nx, ny, hard, dsc);
     if (T >= 8) { FX.halo.push({ t0: nw, d: 1800, r0: 1.0, r1: 1.6, a: 0.8, c: GOLD }); FX.flares.push({ x: px, y: py, a: 1, d: 1500, t0: nw, c: GOLD }); setTimeout(function () { addRing(px, py, R * 0.8, 0.8, 2.6, 900); FX.flares.push({ x: px, y: py, a: 0.8, d: 1100, t0: performance.now(), c: GOLD }); spark(px, py, 24); sfx('crash', 8); sfx('thud', 1); hap([14, 40, 14]); }, 500); }
   }
+  function r3() { try { return fw().__r300; } catch (e) { return null; } }
+  function powerFx(px, py, nx, ny, hard, dsc) {   // R300: power = entries of the current hour (max 20); the crash stays and each entry makes it stronger
+    var q = r3(), P = 0, i, an; try { P = q ? q.power() : 0; } catch (e) {} if (P <= 0 && !hard) return; var k = 1 + 0.05 * Math.min(P, 9) + (P >= 10 ? 0.1 : 0) + 0.04 * Math.max(0, P - 10), nw = performance.now(), last = FX.balls[FX.balls.length - 1];
+    if (hard && last) last.k = (last.k || 1) * k;
+    for (i = 0; i < P && EMB.length < 70; i++) { an = Math.atan2(-ny, -nx) + (Math.random() - 0.5) * 2.6; var sp = 70 + Math.random() * 140; EMB.push({ x: px, y: py, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 30, t0: nw }); }
+    if (P >= 10) { addRing(px, py, dsc.R * 0.95, 0.7, 2.6, 1200, 120); addScar(px, py, nx, ny, 28, 30000); FX.scars[FX.scars.length - 1].hot = 1; shakeMoon(1); }
+    if (P >= 20) { FX.frac = FX.frac || []; FX.frac.push({ t0: nw, d: 30000, x: dsc.x, y: dsc.y, R: dsc.R, a: Math.random() * 6.28 }); if (FX.frac.length > 2) FX.frac.shift(); addRing(dsc.x, dsc.y, dsc.R * 2.4, 0.8, 3, 1700, 60); shakeMoon(2); screenFlash(); sfx('thud', 1); hap([20, 40, 20, 40, 30]); }
+    if (hard && DKS.on && q) { try { q.damage(TI.T, P); } catch (e) {} }
+  }
+  function drawFrac(x, T, C) { FX.frac = FX.frac.filter(function (f) { var t = (T - f.t0) / f.d; if (t >= 1) return false; var al = t < 0.05 ? t / 0.05 : 1 - Math.pow(t, 2); x.save(); x.beginPath(); x.arc(f.x, f.y, f.R, 0, 6.2832); x.clip(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = rgb(C.t2, 1, (0.75 * al).toFixed(3)); x.lineWidth = 1.6; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 8; for (var i = 0; i < 7; i++) { var a = f.a + i * 0.9, px = f.x + Math.cos(a) * f.R * 0.1, py = f.y + Math.sin(a) * f.R * 0.1; x.beginPath(); x.moveTo(px, py); for (var j = 1; j <= 6; j++) { a += Math.sin(i * 7 + j * 2.3) * 0.5; px += Math.cos(a) * f.R * 0.2; py += Math.sin(a) * f.R * 0.2; x.lineTo(px, py); } x.stroke(); } x.restore(); return true; }); }
   function moonHit(b, nx, ny, dsc) {   // soft = bounce, medium = small impact, hard (asteroid only) = fireball
     var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = Math.max(spd, 0.8 * (b.pk || 0)) * (b.kind === 'ast' ? 1 : 0.5), tier = P < MT() ? 0 : P < HT() ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
     if ((b.cd || 0) >= 3) tier = 0; if (tier === 2 && (b.cd || 0) > 0 && now - hardAt < 3500) tier = 1;   // R295: pushed bodies only bounce; a knocked asteroid crashes at most once per 3.5 s
@@ -446,6 +457,19 @@
     window.addEventListener('blur', function () { if (st) up({ pointerId: st.id, clientX: st.x0, clientY: st.y0 }, true); });   // R285: window loses focus mid-drag = let go
   }
   function tailOn() { return !!(ast && !gone && AB.vis > 0.3 && lay && lay.style.display !== 'none'); }
+  var FIRE = [], fireAt = 0;
+  function drawFire(x, C, tm) {   // R300: fire around the rock, hotter with the tier and the hour's power: glow, flame tongues, embers
+    var t = +TI.T || 0; if (t < 1 || AB.vis < 0.25 || gone) return; var q = r3(), P = 0; try { P = q ? q.power() : 0; } catch (e) {} var heat = Math.min(1, (t + P / 10) / 9), ax = AB.x, ay = AB.y, rr = AB.rr || 20, i; if (!(isFinite(ax) && isFinite(ay) && isFinite(rr) && rr > 0)) return;
+    var RAMP = [[200, 40, 20], [255, 110, 20], [255, 190, 40], [255, 235, 170], C.t2 || [255, 200, 205], [150, 200, 255], [255, 225, 130]], hc = RAMP[Math.min(6, Math.floor(heat * 7))], fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx || 0, vy = fl ? AB.vy : AB.cvy || 0, sp = Math.hypot(vx, vy) || 1, bx = -vx / sp, by = -vy / sp;
+    x.save(); x.globalCompositeOperation = 'lighter';
+    var g = x.createRadialGradient(ax, ay, rr * 0.4, ax, ay, rr * (1.6 + 0.9 * heat)); g.addColorStop(0, rgb(hc, 1, (0.28 * AB.vis).toFixed(3))); g.addColorStop(1, rgb(hc, 1, 0)); x.fillStyle = g; x.beginPath(); x.arc(ax, ay, rr * (1.6 + 0.9 * heat), 0, 6.2832); x.fill();
+    var nT = 3 + Math.round(heat * 6); x.fillStyle = rgb(hc, 1, (0.3 * AB.vis).toFixed(3));
+    for (i = 0; i < nT; i++) { var an = i / nT * 6.2832 + tm / 900, lk = 0.5 + 0.5 * Math.cos(an - Math.atan2(by, bx)), len = rr * (0.35 + 0.55 * heat) * (0.6 + 0.4 * Math.sin(tm / 90 + i * 2.1)) * (1 + lk * 0.9 * (sp > 60 ? 1 : 0.3)), w = rr * 0.22, ca = Math.cos(an), sa = Math.sin(an);
+      x.beginPath(); x.moveTo(ax + ca * rr * 0.85 - sa * w, ay + sa * rr * 0.85 + ca * w); x.quadraticCurveTo(ax + ca * (rr + len * 0.6) + by * len * 0.2, ay + sa * (rr + len * 0.6) + bx * len * 0.2, ax + ca * (rr + len), ay + sa * (rr + len)); x.quadraticCurveTo(ax + ca * (rr + len * 0.5), ay + sa * (rr + len * 0.5), ax + ca * rr * 0.85 + sa * w, ay + sa * rr * 0.85 - ca * w); x.fill(); }
+    if (tm - fireAt > 70 && FIRE.length < 12 + t * 3) { fireAt = tm; var ea = Math.random() * 6.2832; FIRE.push({ x: ax + Math.cos(ea) * rr, y: ay + Math.sin(ea) * rr, vx: Math.cos(ea) * 20 + bx * 30, vy: Math.sin(ea) * 20 - 14, t0: tm }); }
+    FIRE = FIRE.filter(function (e) { var a = (tm - e.t0) / 900; if (a >= 1) return false; e.x += e.vx * 0.03; e.y += e.vy * 0.03; x.fillStyle = rgb(hc, 1, ((1 - a) * 0.8).toFixed(3)); x.beginPath(); x.arc(e.x, e.y, 1.7 * (1 - a) + 0.4, 0, 6.2832); x.fill(); return true; });
+    x.restore();
+  }
   function drawTail(x, C) {   // R274: fire tail behind the meteor: short when it just orbits, long and bright in a fast throw
     var fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx, vy = fl ? AB.vy : AB.cvy, sp = Math.hypot(vx, vy); if (sp < 60 || (AB.mode === 'orbit' && TI.T < 1)) return; var C2 = TI.T >= 5 ? C.g2 : C.t2, tk1 = AB.mode === 'orbit' ? TK[TI.T] : 1;
     var L0 = Math.min(TI.T >= 8 ? 560 : 250, (30 + sp * 0.15) * (TI.T >= 8 ? 2.2 : 1)) * Math.min(1.4, AB.s) * (DKS.on && DKS.fast ? 0.6 : 1) * (AB.mode === 'return' ? 1 + 0.18 * TI.T : 1); AB.tlS = AB.tlS == null ? L0 : AB.tlS + (L0 - AB.tlS) * (L0 > AB.tlS ? 0.35 : 0.2); var L = AB.tlS, ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis * tk1, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
@@ -493,7 +517,7 @@
       x.save(); x.translate(cx3, cy3); x.rotate(c.ph + T / 400 * c.w); x.fillStyle = rgb(C.t3, 0.6, al.toFixed(3)); x.beginPath(); x.moveTo(c.sz, 0); x.lineTo(c.sz * 0.2, c.sz * 0.9); x.lineTo(-c.sz, c.sz * 0.3); x.lineTo(-c.sz * 0.6, -c.sz * 0.8); x.lineTo(c.sz * 0.4, -c.sz * 0.7); x.closePath(); x.fill(); x.strokeStyle = rgb(C.t4, 1, (al * 0.55).toFixed(3)); x.lineWidth = 0.7; x.stroke(); x.restore(); return true;
     });
     if (DKS.on) drawWalls(x, T, C, dtf);
-    TI.dsc = dsc; if (tl0) drawTail(x, C); if (tl0 && TI.T >= 2) drawTier(x, C, T); if (tl0 && TI.T >= 1) drawTier2(x, C, T, ln);
+    TI.dsc = dsc; if (tl0) drawTail(x, C); if (tl0) drawFire(x, C, T); if (FX.frac && FX.frac.length) drawFrac(x, T, C); if (tl0 && TI.T >= 2) drawTier(x, C, T); if (tl0 && TI.T >= 1) drawTier2(x, C, T, ln);
     // slingshot aim: dotted line (palette) from the pulled asteroid through the start spot, a dashed cancel ring on the start spot, and the elastic band
     if (aim && aim.b && aim.b.mode === 'held') {
       var b = aim.b, vx = b.ax - b.x, vy = b.ay - b.y, L = Math.hypot(vx, vy), pw = Math.min(1, L / 150);
@@ -614,6 +638,7 @@
   function mlLook(m, i, hI, keys, tops) {   // R293: this hour's moonlet is brighter, the glow pulses with the hour's count, the rim takes the colour of the hour's top entry type
     var nw0 = performance.now(); if (nw0 - (m.lkAt || 0) < 120) return; m.lkAt = nw0; var h = new Date().getHours(), ck = (h < 10 ? '0' : '') + h + ':00', cur = keys[i] === ck, nw = performance.now(), pu = 0.07 * (0.5 + 0.5 * Math.sin(nw / (950 - 90 * Math.min(5, Math.max(1, hI.r || 1))) + i)), base = m.gold ? 1.5 : 1;
     if (cur) base *= m.gold ? 1.12 : 1.3; var f = 'brightness(' + (Math.round(base * (1 + pu) * 40) / 40).toFixed(3) + ')' + (m.gold ? ' saturate(1.15)' : ''); if (f !== m.flt) { m.flt = f; m.el.style.filter = f; }
+    try { var q3 = r3(), lv = q3 ? (q3.levels()[keys[i]] || 0) : 0, tcl = 'r300t' + Math.min(8, TI.T || 0); if (m.r3l !== lv || m.r3t !== tcl) { m.r3l = lv; m.r3t = tcl; for (var z = 1; z <= 8; z++) m.el.classList.toggle('r300t' + z, z <= (TI.T || 0)); m.el.classList.toggle('r300e', lv === 1); m.el.classList.toggle('r300l', lv === 2); } } catch (e3) {}   // R300: stacking tier look + Elite / Legend hour
     var tc = tops[i] && TYC[tops[i]] && !m.gold ? TYC[tops[i]] : ''; if (tc !== m.tyc) { m.tyc = tc; if (tc) { m.el.style.setProperty('--ml2', tc); m.el.style.setProperty('--ml4', tc); } else { m.el.style.removeProperty('--ml2'); m.el.style.removeProperty('--ml4'); } }
   }
   function moonlets(N, ln, w, dt, ai) {   // R270: one moonlet per goal hour (max 6 drawn, the last one says how many more). R272: capture, goal wave, flick, near miss, chain reaction
@@ -651,9 +676,8 @@
       if (ai && ai.vis > 0.5 && vis > 0.5 && d > 0 && ai.d > 0 && !gone && m.mode === 'orbit' && !ai.free) {
         var dx = x - ai.x, dy = y - ai.y, dd = Math.hypot(dx, dy);
         if (dd < 38 && !(nearAt[i] && now - nearAt[i] < 1800)) {
-          nearAt[i] = now; var ux = dx / (dd || 1), uy = dy / (dd || 1); spark((x + ai.x) / 2, (y + ai.y) / 2, 14); hap(8); sfx('clink');
+          nearAt[i] = now; var ux = dx / (dd || 1), uy = dy / (dd || 1);   // R300: quiet passing, a soft wobble only (no spark, no sound, no speed kick)
           m.wob = { t: now, dx: ux, dy: uy }; aW = { t: now, dx: -ux, dy: -uy };
-          if (Math.abs(ai.om) > 0.8) { m.bo = cl(m.bo + sgn(ai.om) * 1.3, -2.2, 2.2); bo *= 0.75; }
         }
       }
     });

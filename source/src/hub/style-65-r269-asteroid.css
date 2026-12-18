@@ -82,3 +82,19 @@ html.r191 .r270-ml.tkp::before { content: ""; position: absolute; inset: 0; bord
 @keyframes r283pb { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes r283roll { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, 30px 0, 0 0; } }
 html.r191 .r270-ml.gold { background-blend-mode: normal, normal, luminosity, normal; filter: brightness(1.5) saturate(1.15); }
+/* R300: stacking moonlet tiers, Elite / Legend hours, points and cards */
+html body .r270-ml.r300t1{box-shadow:0 0 6px rgba(var(--t2-rgb,255,200,205),.45)}
+html body .r270-ml.r300t3{outline:1px solid rgba(var(--t2-rgb,255,200,205),.45);outline-offset:0}
+html body .r270-ml.r300t4{box-shadow:0 0 6px rgba(var(--t2-rgb,255,200,205),.45),0 0 0 3px rgba(0,0,0,.0),0 0 0 4px rgba(var(--t2-rgb,255,200,205),.25)}
+html body .r270-ml.r300t6{box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.7),0 0 0 4px rgba(var(--t2-rgb,255,200,205),.2);animation:r300ml 2.6s ease-in-out infinite}
+html body .r270-ml.r300t8{box-shadow:0 0 14px rgba(255,214,110,.85),0 0 0 4px rgba(255,214,110,.35)}
+html body .r270-ml.r300e{box-shadow:0 0 12px rgba(255,214,110,.9),0 0 0 3px rgba(255,214,110,.5),0 0 0 6px rgba(255,214,110,.2)}
+html body .r270-ml.r300l{box-shadow:0 0 18px rgba(255,244,200,1),0 0 0 3px rgba(255,244,200,.7),0 0 0 7px rgba(255,214,110,.4),0 0 26px rgba(255,214,110,.7)}
+@keyframes r300ml{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.r300-sum{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.r300-sum>div{flex:1 1 90px;display:flex;flex-direction:column;gap:2px}
+.r300-sum span{font-size:11px;opacity:.7}.r300-sum b{font-size:20px}
+.r300-cards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.r300-card{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.18)}
+.r300-card.ms{box-shadow:0 0 14px rgba(255,214,110,.4)}
+.r300-card div div{font-size:12px;opacity:.85}

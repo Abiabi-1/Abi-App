@@ -307,6 +307,7 @@
         "plain",
         "plain",
         "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -504,6 +505,10 @@
         },
         {
           "path": "fDay/script-34-r258-orbit.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-35-r300-power.js",
           "mode": "plain"
         }
       ]

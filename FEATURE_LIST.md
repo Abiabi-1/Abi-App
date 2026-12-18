@@ -1252,3 +1252,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R299 - Picks noted and plan (no code)
 - See FEATURES_V299_PICKS_POWER_SECTIONS_CURRENCY_PLAN.md.
+
+## R300 - Power, points, fire, section damage, stacking (built)
+- See FEATURES_V300_POWER_POINTS_FIRE_DAMAGE_BUILD.md.
