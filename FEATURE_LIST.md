@@ -1276,3 +1276,6 @@ Noted only. See `FEATURES_V306_SHOP_PICKS_AND_DISCUSSION.md`.
 
 ## R307 - Tree / themes / crates picks
 Noted only. See `FEATURES_V307_TREE_THEMES_CRATES_PICKS.md`.
+
+## R308 - Skill tree redesign picks
+Noted only. See `FEATURES_V308_SKILL_TREE_REDESIGN_PICKS.md`.
