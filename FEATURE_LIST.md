@@ -1270,3 +1270,6 @@ Noted only. See `FEATURES_V304_PICKS_ON_51_70.md`.
 
 ## R305 - Picks on D1-D24 + shop suggestions
 Noted only. See `FEATURES_V305_SHOP_AND_UPDATE_PICKS.md`.
+
+## R306 - Shop picks S1-S24
+Noted only. See `FEATURES_V306_SHOP_PICKS_AND_DISCUSSION.md`.
