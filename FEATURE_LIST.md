@@ -1261,3 +1261,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R302 - Numbered suggestions 21-50 (LobbyMind pass 2 + UI Pro Max)
 Suggestions only, nothing built. See `FEATURES_V302_NUMBERED_SUGGESTIONS_LOBBYMIND_UIPRO.md`.
+
+## R303 - Picks on V301/V302 + ideas 51-70
+Noted only, nothing built. See `FEATURES_V303_PICKS_AND_IMPROVEMENTS.md`.
