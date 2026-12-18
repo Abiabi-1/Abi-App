@@ -1255,3 +1255,6 @@ Copy weight back to 400 (was 600 from R285). See FEATURES_V288_COPY_NOT_BOLD.md.
 
 ## R300 - Power, points, fire, section damage, stacking (built)
 - See FEATURES_V300_POWER_POINTS_FIRE_DAMAGE_BUILD.md.
+
+## R301 - LobbyMind analysis and smoothness suggestions (no code)
+- See FEATURES_V301_LOBBYMIND_SMOOTHNESS_SUGGESTIONS.md.
