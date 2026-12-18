@@ -8,7 +8,9 @@
   function ticketPts(m) { return m == null ? 15 : m < 30 ? 10 : m < 90 ? 15 : m < 120 ? 20 : 25; }
   function lvlOf(n, tk) { return (n >= 30 || tk >= 3) ? 2 : (n >= 20 || tk >= 2) ? 1 : 0; }
   // one day: hours {n, tk, pts, lvl}, points with Elite x2 / Legend x3 and the 50 / 100 bonus
-  function dayInfo(k) {
+  var diC = {};
+  function dayInfo(k) { var nw = Date.now(), c = diC[k]; if (c && nw - c.t < 1500) return c.v; var v = dayInfo0(k); diC[k] = { t: nw, v: v }; return v; }
+  function dayInfo0(k) {
     var d = dayOf(k), o = { n: 0, pts: 0, hours: {}, el: 0, lg: 0, tk: 0, goal: 0 }; if (!d || !d.hours) return o;
     var seen = {}, goal = 1; try { goal = Math.max(0, parseInt(localStorage.getItem('hub_r215_goal'), 10) || 0); } catch (e) {}
     Object.keys(d.hours).sort().forEach(function (hk) {
