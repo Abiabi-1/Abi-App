@@ -1264,3 +1264,6 @@ Suggestions only, nothing built. See `FEATURES_V302_NUMBERED_SUGGESTIONS_LOBBYMI
 
 ## R303 - Picks on V301/V302 + ideas 51-70
 Noted only, nothing built. See `FEATURES_V303_PICKS_AND_IMPROVEMENTS.md`.
+
+## R304 - Picks on ideas 51-70
+Noted only. See `FEATURES_V304_PICKS_ON_51_70.md`.
