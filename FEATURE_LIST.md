@@ -1279,3 +1279,6 @@ Noted only. See `FEATURES_V307_TREE_THEMES_CRATES_PICKS.md`.
 
 ## R308 - Skill tree redesign picks
 Noted only. See `FEATURES_V308_SKILL_TREE_REDESIGN_PICKS.md`.
+
+## R309 - Tree picks + crate discussion
+Noted only. See `FEATURES_V309_TREE_PICKS_AND_CRATE_DISCUSSION.md`.
