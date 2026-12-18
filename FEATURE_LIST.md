@@ -1267,3 +1267,6 @@ Noted only, nothing built. See `FEATURES_V303_PICKS_AND_IMPROVEMENTS.md`.
 
 ## R304 - Picks on ideas 51-70
 Noted only. See `FEATURES_V304_PICKS_ON_51_70.md`.
+
+## R305 - Picks on D1-D24 + shop suggestions
+Noted only. See `FEATURES_V305_SHOP_AND_UPDATE_PICKS.md`.
