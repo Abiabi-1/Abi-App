@@ -28,6 +28,22 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     await p.evaluate(() => { window.hubR312.tab('looks'); document.querySelector('#r312Shop [data-a=buy]:not([disabled])').click(); }); await p.waitForTimeout(200);
     const own = await p.evaluate(() => Object.keys(window.hubR312.shop().own).length);
     ck(tag + 'buy button works from the UI', own === 1, own);
+    // stage 2: tree + asteroid skills
+    const tr = await p.evaluate(() => { const t = window.hubR312tree; const o = { n: t.nodes.length, sp0: window.hubR312.skillFree(), bad: t.buy('a4'), a1: t.buy('a1'), a1b: t.buy('a1'), a2: t.buy('a2'), a3: t.buy('a3') }; o.spent = t.spent(); o.free = window.hubR312.skillFree(); o.lv = [t.lv('a1'), t.lv('a2'), t.lv('a3')]; window.hubR312.tab('tree'); o.nodes = document.querySelectorAll('#r312Shop .r312-nd').length; o.panel = !!document.querySelector('#r312Shop .r312-tp'); return o; });
+    ck(tag + 'tree renders nodes + panel', tr.nodes === tr.n && tr.panel, tr);
+    ck(tag + 'planned node cannot be learned; built ones can; points are spent', tr.bad === false && tr.a1 && tr.a1b && tr.a2 && tr.a3 && tr.spent === 1 + 2 + 1 + 1 && tr.free === tr.sp0 - 5, tr);
+    await p.evaluate(() => window.hubR312.tab('looks'));
+    await p.evaluate(() => { const w = document.getElementById('fDay').contentWindow; w.__r258.ghCount = () => 3; window.hubR269a.setTier(3, false); }); await p.waitForTimeout(2500);
+    await p.evaluate(() => window.hubR312.close());
+    await p.evaluate(() => window.hubR269a.crash()); await p.waitForTimeout(700);
+    const sk = await p.evaluate(() => ({ c: window.hubR312sk.count() }));
+    ck(tag + 'hard bounce spawns pieces (split + multiply)', sk.c >= 2, sk);
+    await p.waitForTimeout(9000);
+    const sk2 = await p.evaluate(() => window.hubR312sk.count());
+    ck(tag + 'pieces fade away by themselves', sk2 === 0, sk2);
+    await p.evaluate(() => window.hubR312tree.respec());
+    ck(tag + 'free respec returns the points', await p.evaluate(() => window.hubR312tree.spent() === 0));
+    await p.evaluate(() => window.hubR312.open());
     await p.evaluate(() => window.hubR312.preview('ast_ice')); await p.waitForTimeout(150);
     const pv = await p.evaluate(() => window.hubR312.eqId('ast'));
     ck(tag + '10 s preview shows the item without owning it', pv === 'ast_ice');

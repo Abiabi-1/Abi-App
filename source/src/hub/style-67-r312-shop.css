@@ -38,3 +38,23 @@ html.r312-open{overflow:hidden}
 @media (max-width:820px){#r312Shop .r312-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:6px 12px 14px}#r312Shop .r312-pl span{padding:4px 9px}}
 /* the Dark mode button leaves the top bar; it stays in the DOM, reachable from the shop and Tools */
 html.r312 #hbDark{display:none!important}
+/* skill tree (constellation) */
+#r312Shop .r312-tg{display:block;padding:6px 18px 18px}
+#r312Shop .r312-trw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px;align-items:start}
+#r312Shop .r312-tmap{position:relative;aspect-ratio:1/1;width:100%;max-height:calc(100vh - 230px);margin:0 auto;border-radius:24px;background:radial-gradient(circle at 50% 50%,rgba(var(--t2-rgb,255,200,205),.07),transparent 60%)}
+#r312Shop .r312-tsv{position:absolute;inset:0;width:100%;height:100%}
+#r312Shop .r312-nd{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
+#r312Shop .r312-nd i{width:12px;height:12px;border-radius:50%;background:rgba(var(--bc),.45);box-shadow:0 0 8px rgba(var(--bc),.35)}
+#r312Shop .r312-nd.own i{background:rgb(var(--bc));box-shadow:0 0 14px rgba(var(--bc),.95)}
+#r312Shop .r312-nd.soon i{opacity:.5;width:6px;height:6px}
+#r312Shop .r312-nd.sel{box-shadow:0 0 18px rgba(var(--bc),.7)}
+#r312Shop .r312-nd em{position:absolute;bottom:-9px;font-style:normal;font-size:.6rem;opacity:.8}
+#r312Shop .r312-tp{padding:16px;border-radius:20px;box-shadow:0 0 22px rgba(var(--rc),.25);background:#050505;display:flex;flex-direction:column;gap:8px}
+#r312Shop .r312-tpb{font-size:.72rem;color:rgb(var(--rc))}
+#r312Shop .r312-tpn{font-size:1.1rem}
+#r312Shop .r312-soon{font-style:normal;font-size:.74rem;opacity:.7}
+#r312Shop .r312-tp ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#r312Shop .r312-tp li{font-size:.82rem;opacity:.6;padding:6px 8px;border-radius:10px}
+#r312Shop .r312-tp li.on{opacity:1;box-shadow:0 0 12px rgba(var(--rc),.35)}
+#r312Shop .r312-tp li span{display:block;font-size:.68rem;color:rgb(var(--rc))}
+@media (max-width:820px){#r312Shop .r312-trw{grid-template-columns:1fr}#r312Shop .r312-tg{padding:6px 10px 14px}}
