@@ -14,10 +14,13 @@
   ];
   ITEMS.forEach(function (i) { i.crate = 1; i.t = i.n; });
   function reg() { if (W.hubR312 && W.hubR312crates) { W.hubR312.addItems(ITEMS); ITEMS.forEach(function (i) { if (W.hubR312crates.items.indexOf(i) < 0) W.hubR312crates.items.push(i); }); } else setTimeout(reg, 300); } reg();
-  function worn() { try { return W.hubR312.eqId('abl'); } catch (e) { return ''; } }
+  function worn() { try { return W.hubR312.eqAll('abl'); } catch (e) { return []; } }
   function glow() { var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 100%,rgba(var(--t2-rgb,255,200,205),.28),transparent 70%)'; document.body.appendChild(d); requestAnimationFrame(function () { d.style.opacity = 1; setTimeout(function () { d.style.opacity = 0; setTimeout(function () { d.remove(); }, 900); }, 1200); }); }
   function ev(kind, x, y) {
-    var id = worn(); if (!id) return; var it = W.hubR312.byId[id]; if (!it || it.on !== kind) return; var m = W.hubR312mt; if (!m) return;
+    worn().forEach(function (id) { one(id, kind, x, y); });
+  }
+  function one(id, kind, x, y) {
+    var it = W.hubR312.byId[id]; if (!it || it.on !== kind) return; var m = W.hubR312mt; if (!m) return;
     var now = Date.now(); if (COLD[id] && now - COLD[id] < 1500) return; COLD[id] = now; x = x || innerWidth / 2; y = y || innerHeight / 3;
     if (id === 'ab_dust') m.fx(x, y, 18, false); else if (id === 'ab_pop') m.fx(x, y, 10, false); else if (id === 'ab_wake') m.fx(x, y, 24, false); else if (id === 'ab_ring') m.fx(x, y, 34, false); else if (id === 'ab_flare') m.fx(x, y, 48, true);
     else if (id === 'ab_rain') m.shower(x, y, 6, false); else if (id === 'ab_storm') m.shower(x, y, 10, false); else if (id === 'ab_crown') { m.shower(x, y, 8, false); setTimeout(function () { m.shower(x + 120, y, 8, false); }, 700); } else if (id === 'ab_aurora') glow();

@@ -1324,3 +1324,6 @@ See FEATURES_V323_ROCKET_ABILITIES_PULL_DESKTOP.md.
 
 ## R324 – Fix: tier data read the Day End days correctly
 See CLAUDE.md R324.
+
+## R325 – Tree complete, collection, walls, tier specials, catalogue, smoothness round 2
+See FEATURES_V325_TREE_COMPLETE_WORLD_SMOOTH.md.

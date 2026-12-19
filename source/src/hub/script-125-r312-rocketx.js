@@ -32,10 +32,11 @@
   function trail(t, c, w) { cx.lineCap = 'round'; cx.lineWidth = w; for (var k = 2; k < t.length; k += 2) { cx.strokeStyle = 'rgba(' + c + ',' + (k / t.length * .55) + ')'; cx.beginPath(); cx.moveTo(t[k - 2], t[k - 1]); cx.lineTo(t[k], t[k + 1]); cx.stroke(); } }
   function glyph(x, y, a, c, al) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.fillStyle = 'rgba(255,235,220,' + al + ')'; cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(-5, -3.5); cx.lineTo(-3, 0); cx.lineTo(-5, 3.5); cx.closePath(); cx.fill(); cx.restore(); }
   // flag tap = meteor pulse (level II)
-  D.addEventListener('pointerdown', function (e) { if (!FL || lv('r6') < 2) return; if (Math.hypot(e.clientX - FL.x, e.clientY - FL.y) < 34) { FL.pulse = 1; try { W.hubR312mt && W.hubR312mt.reset() && 0; W.hubR312mt && W.hubR312mt.shower(FL.x, FL.y - 60, 8, false); } catch (e0) {} kick(); } }, true);
+  D.addEventListener('pointerdown', function (e) { if (!FL || lv('r6') < 2) return; if (Math.hypot(e.clientX - FL.x, e.clientY - FL.y) < 34) { FL.pulse = 1; try { W.hubR312mt && W.hubR312mt.reset() && 0; W.hubR312mt && W.hubR312mt.shower(FL.x, FL.y - 60, 8, false); if (lv('r6') >= 3 && W.hubR312po && W.hubR312po.place) W.hubR312po.place("o", FL.x, FL.y - 40); } catch (e0) {} kick(); } }, true);
   function launched(o, mp0) {
     var mp = moonPt(); if (!mp) return; var from = o && o.from ? toHub(o.from) : { x: innerWidth / 2, y: innerHeight - 40 };
     var w = [0, 1, 3, 3][lv('r4')]; if (w) wing(from, mp, w, 1.6);
+    if (lv('r4') >= 3) setTimeout(function () { try { var ms = W.hubR312u.mls(); ms.slice(0, 3).forEach(function (m) { if (A.length < CAP) A.push({ k: 'm', x: mp.x, y: mp.y, vx: 0, vy: -200, tx: m.x, ty: m.y, R: 18, w: 0, tr: [], L: 0 }); }); } catch (e) {} }, 1500);
     var m = [0, 2, 4, 8][lv('r5')]; if (m) missiles(mp, m);
     if (m || w) kick();
     try { W.hubR312ab && W.hubR312ab.ev('launch', mp.x, mp.y); } catch (e) {}

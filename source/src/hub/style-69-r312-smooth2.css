@@ -1,0 +1,13 @@
+/* R312 smoothness round 2 (additive): stagger entrances, skeleton atom, draw-on bars, popup timing, darker stage markers, drawer arrows */
+@keyframes r312row{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.r312-ent{animation:r312row var(--t-slow,.24s) var(--ease,cubic-bezier(.22,1,.36,1)) both;animation-delay:var(--r312d,0ms)}
+@keyframes r312draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.r312-draw{transform-origin:50% 100%;animation:r312draw var(--t-slow,.24s) var(--ease,cubic-bezier(.22,1,.36,1)) both;animation-delay:var(--r312d,0ms)}
+.r312-skv{display:grid;gap:10px;padding:14px;pointer-events:none}
+.r312-skv i{display:block;height:46px;border-radius:14px;background:linear-gradient(100deg,rgba(255,255,255,.03) 30%,rgba(var(--t2-rgb,255,200,205),.09) 50%,rgba(255,255,255,.03) 70%) #050505;background-size:240% 100%;animation:r312sh 1.6s linear 8}
+@keyframes r312pp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.r92-pop,.r128-sug{animation:r312pp var(--t-slow,.24s) var(--ease,cubic-bezier(.22,1,.36,1))}
+#dealsView .dl-tr[data-stage]:not(.dl-th){box-shadow:inset 3px 0 0 color-mix(in srgb,var(--r117-st,transparent) 72%,#000)}
+.r312-arr{position:fixed;right:18px;top:14px;z-index:2147482000;display:flex;gap:6px}
+.r312-arr button{border:0;background:#050505;color:rgba(var(--t2-rgb,255,200,205),.95);width:34px;height:34px;border-radius:12px;cursor:pointer;box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.3);font:15px system-ui}
+@media (prefers-reduced-motion:reduce){.r312-ent,.r312-draw,.r92-pop,.r128-sug{animation:none}}

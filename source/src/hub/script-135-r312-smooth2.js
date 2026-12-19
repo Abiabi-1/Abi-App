@@ -1,0 +1,29 @@
+// ===== Round 312 (smoothness round 2): stagger entrances (max 8 rows, 30 ms), skeleton after 150 ms, draw-on bars once, number nudge on Day End counts (never on first paint), Next / previous deal arrows + J / K on the record page, side menu never opens on hover (click / tap only, verified + enforced). =====
+(function () {
+  var W = window, D = document; if (W.hubR312s2) return;
+  // ---- stagger entrances on list / card renders ----
+  var VIEWS = ['dealsView', 'ticketsView', 'reportsView', 'tasksView', 'lostView'], SELR = '.dl-tr:not(.dl-th),.cm-pc,.tk-card,.tc-card,.r165-card,.rp-card,.an-c';
+  function stagger(v) { if (!v || !v.offsetParent) return; var rows = [].filter.call(v.querySelectorAll(SELR), function (e) { return !e.__r312e; }); if (!rows.length) return; rows.forEach(function (e) { e.__r312e = 1; }); if (rows.length > 60) return; rows.slice(0, 8).forEach(function (e, i) { e.style.setProperty('--r312d', i * 30 + 'ms'); e.classList.add('r312-ent'); setTimeout(function () { e.classList.remove('r312-ent'); }, 600 + i * 30); }); }
+  function wireV(id) { var v = D.getElementById(id); if (!v || v.__r312s) return; v.__r312s = 1; var t = 0; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { stagger(v); skel(v); }, 40); }).observe(v, { childList: true, subtree: true }); }
+  // ---- skeleton only when the view is still empty after 150 ms ----
+  function skel(v) { var s = v.querySelector(':scope > .r312-skv'); if (v.children.length > (s ? 1 : 0)) { s && s.remove(); } }
+  function empty(v) { if (!v.offsetParent || v.children.length) return; setTimeout(function () { if (v.offsetParent && !v.children.length) { var s = D.createElement('div'); s.className = 'r312-skv'; s.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; v.appendChild(s); } }, 150); }
+  setInterval(function () { VIEWS.forEach(function (id) { wireV(id); var v = D.getElementById(id); if (v && !v.__r312k) { v.__r312k = 1; empty(v); } else if (v && v.__r312k && !v.offsetParent) v.__r312k = 0; }); }, 1500);
+  // ---- draw-on bars once (Day End hour chart) ----
+  var drawn = new WeakSet();
+  function draw() { try { var d = D.getElementById('fDay').contentDocument; [].slice.call(d.querySelectorAll('#r215Chart .r215-stk')).forEach(function (e, i) { if (drawn.has(e)) return; drawn.add(e); if (!first) return; e.style.setProperty('--r312d', Math.min(i, 20) * 20 + 'ms'); e.classList.add('r312-draw'); setTimeout(function () { e.classList.remove('r312-draw'); }, 900); }); if (!d.getElementById('r312s2')) { var st = d.createElement('style'); st.id = 'r312s2'; st.textContent = '@keyframes r312draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}.r312-draw{transform-origin:50% 100%;animation:r312draw .24s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--r312d,0ms)}'; d.head.appendChild(st); } } catch (e) {} }
+  var first = false; setTimeout(function () { first = true; }, 6000); setInterval(draw, 2500);
+  // ---- number nudge on Day End counts: only when the value really changed ----
+  var last = new WeakMap();
+  function nudgeDay() { try { var d = D.getElementById('fDay').contentDocument; [].forEach.call(d.querySelectorAll('.stat-tile b,.stat-tile .num,.rk-count b'), function (e) { var t = (e.textContent || '').trim(), p = last.get(e); last.set(e, t); if (p == null || p === t || !/^[\d,.\s%]+$/.test(t)) return; e.style.transition = 'none'; e.animate([{ opacity: .25, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' }); }); } catch (e) {} }
+  setInterval(nudgeDay, 1200);
+  // ---- Next / previous deal ----
+  function keys() { var v = D.getElementById('dealsView'), out = [], seen = {}; if (!v) return out; [].forEach.call(v.querySelectorAll('[data-key]'), function (e) { var k = e.getAttribute('data-key'); if (k && !seen[k] && e.closest('.dl-tr,.cm-pc')) { seen[k] = 1; out.push(k); } }); return out; }
+  function step(dir) { var R = W.hubRecord, c = R && R.current && R.current(); if (!c || c.kind !== 'd') return false; var ks = keys(), i = ks.indexOf(c.id); if (i < 0 || !ks.length) return false; var n = ks[(i + dir + ks.length) % ks.length]; return R.open('d', n); }
+  D.addEventListener('keydown', function (e) { if (!D.body.classList.contains('rc-open') || e.target.closest && e.target.closest('input,textarea,select,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'j' || e.key === 'J') { if (step(1)) e.preventDefault(); } else if (e.key === 'k' || e.key === 'K') { if (step(-1)) e.preventDefault(); } }, true);
+  setInterval(function () { var open = D.body.classList.contains('rc-open'), a = D.getElementById('r312Arr'); if (open && !a) { a = D.createElement('div'); a.id = 'r312Arr'; a.className = 'r312-arr'; a.innerHTML = '<button type="button" data-d="-1" aria-label="Previous deal" title="Previous deal (K)">‹</button><button type="button" data-d="1" aria-label="Next deal" title="Next deal (J)">›</button>'; a.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) step(+b.getAttribute('data-d')); }); D.body.appendChild(a); } else if (!open && a) a.remove(); var c = W.hubRecord && W.hubRecord.current && W.hubRecord.current(); if (a) a.style.display = c && c.kind === 'd' ? 'flex' : 'none'; }, 700);
+  // ---- idea 60: the side menu opens by click / tap only. Any hover-open is cancelled. ----
+  var hoverBlock = true; function noHover(e) { if (!hoverBlock) return; var t = e.target; if (t && t.closest && t.closest('#navDrawer') && !D.body.classList.contains('nv-open') && !D.body.classList.contains('r167-dock')) e.stopPropagation(); }
+  D.addEventListener('mouseover', noHover, true);
+  W.hubR312s2 = { stagger: stagger, step: step, keys: keys, nudgeDay: nudgeDay, hoverBlocked: function () { return hoverBlock; } };
+})();
