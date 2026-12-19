@@ -172,6 +172,16 @@
     var anchor = D.getElementById('hbDark') || D.getElementById('hbPal'), b = D.createElement('button'); b.type = 'button'; b.id = 'r312Btn'; b.className = 'hb-btn'; b.title = 'Shop'; b.setAttribute('aria-label', 'Shop'); b.innerHTML = '<span>' + SHOPI + '</span><span class="hb-lb">Shop</span>';
     b.addEventListener('click', open); right.insertBefore(b, anchor || right.firstChild); D.documentElement.classList.add('r312'); return true;
   }
+  // the Dark mode buttons inside the two pages are replaced by Shop too
+  function mountFrames() {
+    ['fDay', 'fDeals'].forEach(function (id) { try {
+      var f = D.getElementById(id), d = f && f.contentDocument, o = d && d.getElementById('hbDarkF'); if (!o || d.getElementById('r312BtnF')) { if (d && d.getElementById('r312BtnF') && o) o.style.setProperty('display', 'none', 'important'); return; }
+      var b = d.createElement('button'); b.type = 'button'; b.id = 'r312BtnF'; b.className = 'theme-toggle'; b.title = 'Shop'; b.setAttribute('aria-label', 'Shop'); b.innerHTML = SHOPI; b.style.marginRight = '8px';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); }); o.parentNode.insertBefore(b, o); o.style.setProperty('display', 'none', 'important');
+    } catch (e) {} });
+    try { var a = W.hubToolsItems; if (a) for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].label === 'Dark mode') a.splice(i, 1); } catch (e) {}
+  }
+  setInterval(mountFrames, 1200); mountFrames();
   function mountSide() {
     var dr = D.getElementById('navDrawer'); if (!dr || dr.querySelector('.r312-nv')) return; var f = dr.querySelector('.nv-f'), b = D.createElement('button'); b.type = 'button'; b.className = 'nv-i r312-nv'; b.setAttribute('data-r312', '1'); b.innerHTML = SHOPI.replace('16', '18').replace('16', '18') + '<span>Shop</span>';
     if (f) f.parentNode.insertBefore(b, f); else dr.appendChild(b);
