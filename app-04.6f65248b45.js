@@ -9200,10 +9200,17 @@ function cpIco(l) {
       '<div class="an-c"><div class="an-ch"><b>Win rate</b></div><div class="an-ks in-wr">' + kp('Won', wonP, rg.label) + kp('Lost', lostP, rg.all ? 'all time' : 'with a date') + kp('Win rate', (wonP + lostP ? pct(wonP, wonP + lostP) + '%' : '—'), 'won ÷ (won + lost)') + '</div></div>' +
       '<div class="an-c"><div class="an-ch"><b>Closed plans</b></div>' + (pm.length ? '<div class="in-fn">' + bars(pm, Math.max.apply(null, pm.map(function (x) { return x[1]; }))) + '</div>' : '<p class="in-note">No closed deals with a plan yet.</p>') + '</div>' +
       '<div class="an-c"><div class="an-ch"><b>Why deals are lost</b></div>' + (lr.length ? '<div class="in-fn">' + bars(lr, Math.max.apply(null, lr.map(function (x) { return x[1]; }))) + '</div>' : '<p class="in-note">No lost deals recorded.</p>') + '</div>' +
-      ttCard(rg) +
+      ttCard(rg) + tierCard() +
       '<div class="an-c in-wide"><div class="an-ch"><b>Missing info</b></div>' + (missing.length ? missing.map(function (d) { var w = []; if (!d.plan) w.push('plan'); if (!d.stage) w.push('stage'); return '<div class="in-r" data-key="' + esc(d.key) + '"><span>' + esc(d.name || (d.numbers || [])[0] || 'Deal') + '<i>missing ' + w.join(', ') + '</i></span><button type="button" data-in="open">Open</button></div>'; }).join('') : '<p class="in-note">Every deal has a plan and stage.</p>') + '</div>' +
       '</div><div class="in-act"><button type="button" data-in="month">Copy month-end report</button><button type="button" data-in="csv">Export deals CSV</button><button type="button" data-in="queue">Call-back queue</button></div></section>';
     return h;
+  }
+  // Round 322 (tier special TS5): tier timeline of the last 30 days, in Analytics only (never in the Day End copy report)
+  function tierCard() {
+    try { var H = window.hubR312; if (!H || !H.tierData) return ''; var d = H.tierData(), TN = H.tierNames, now = new Date(), cells = '', top = 0;
+      for (var i = 29; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); var k = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2), g = d.max[k] || 0; if (g > top) top = g; cells += '<i title="' + k + ' · ' + (g ? 'T' + g + ' ' + TN[g] : 'no tier') + '" style="--l:' + (g / 8).toFixed(2) + '"></i>'; }
+      var chips = [1, 2, 3, 4, 5, 6, 7, 8].filter(function (n) { return d.per[n]; }).map(function (n) { var f = H.tierFrame(d.per[n]); return '<span class="in-tp" style="--rc:' + f[1] + '">T' + n + ' ' + TN[n] + ' · ' + d.per[n] + ' d · ' + f[0] + '</span>'; }).join('');
+      return '<div class="an-c"><div class="an-ch"><b>Tier timeline</b></div><div class="r312-tl in-tl">' + cells + '</div><p class="in-note">Last 30 days, brighter = higher asteroid tier' + (top ? ' (best T' + top + ' ' + TN[top] + ')' : '') + '.</p>' + (chips ? '<div class="in-tps">' + chips + '</div>' : '') + '</div>\n'; } catch (e) { return ''; }
   }
   // Round 182: ticket time (R181 timer) for the chosen period
   function ttCard(rg) {

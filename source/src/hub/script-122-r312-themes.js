@@ -7,12 +7,18 @@
     th_minimal: sel('th_minimal') + '{border-radius:10px!important}',
     th_crystal: sel('th_crystal') + '{border-radius:3px!important;outline:1px solid rgba(255,255,255,.08);outline-offset:-4px}',
     th_deco: sel('th_deco') + '{border-radius:4px!important;outline:1px solid rgba(var(--t2-rgb,255,200,205),.3);outline-offset:-7px}',
+    th_cyber: sel('th_cyber') + '{border-radius:2px 14px 2px 14px!important;outline:1px solid rgba(var(--t2-rgb,255,200,205),.35);outline-offset:-3px}',
+    th_organic: sel('th_organic') + '{border-radius:34px 10px 34px 10px!important}',
+    th_obs: sel('th_obs') + '{border-radius:18px!important;outline:1px dashed rgba(255,255,255,.14);outline-offset:-5px}',
     th_gothic: sel('th_gothic') + '{border-radius:44px 44px 12px 12px / 30px 30px 12px 12px!important;outline:1px solid rgba(var(--t2-rgb,255,200,205),.18);outline-offset:-6px}'
   };
   var ITEMS = [
     { id: 'th_minimal', s: 'thm', n: 'Minimal', r: 'c', p: 400, lore: 'Smaller corners. Nothing to look at but the work.' },
     { id: 'th_crystal', s: 'thm', n: 'Crystal', r: 'r', p: 900, lore: 'Sharp corners and a thin facet line inside every box.' },
     { id: 'th_deco', s: 'thm', n: 'Art Deco', r: 'e', p: 2800, lore: 'Square shoulders and a stepped inner frame.' },
+    { id: 'th_organic', s: 'thm', n: 'Organic', r: 'r', p: 1200, lore: 'Leaf-shaped corners, one long and one short.' },
+    { id: 'th_obs', s: 'thm', n: 'Observatory', r: 'r', p: 1500, lore: 'A dotted ring inside every box, like a star chart.' },
+    { id: 'th_cyber', s: 'thm', n: 'Cyber', r: 'e', p: 3200, lore: 'Cut corners and a thin circuit line.' },
     { id: 'th_gothic', s: 'thm', n: 'Gothic', r: 'l', p: 7000, lore: 'Arched tops, like the windows of a cathedral.' }
   ];
   function reg() { if (W.hubR312) W.hubR312.addItems(ITEMS); else setTimeout(reg, 300); } reg();

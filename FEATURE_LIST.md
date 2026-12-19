@@ -1315,3 +1315,6 @@ See FEATURES_V320_TREE_ECONOMY_METEORS.md.
 
 ## R321 – Shard forge, reroll, layaway, shelf, loadouts, Pin orbit
 See FEATURES_V321_TREE_SHOP_EXTRAS_PIN.md.
+
+## R322 – More themes, tier timeline in Analytics
+See FEATURES_V322_THEMES_AND_TIER_TIMELINE.md.
