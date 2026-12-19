@@ -1339,3 +1339,6 @@ See FEATURES_V330_SKILL_TREE_SKY_AND_COSTS.md
 
 ## R331 - Skill tree new nodes and joints (suggestions only)
 See FEATURES_V331_SKILL_TREE_NEW_NODES_AND_JOINTS.md
+
+## R332 - Search: Notes only filter
+See FEATURES_V332_NOTES_SEARCH.md

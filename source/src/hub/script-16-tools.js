@@ -45,8 +45,10 @@
   window.hubSearch = { open: function () {
     var rows = gather(), o = panel('Search', '<input id="gsQ" placeholder="Search deals, tickets, tasks, notes  ·  type > for actions" autocomplete="off" style="width:100%"><div id="gsR" style="max-height:60vh;overflow:auto;margin-top:8px"></div>', null, true);
     var q = o.querySelector('#gsQ'), R = o.querySelector('#gsR'), shown = [];
+    try { q.insertAdjacentHTML('afterend', window.hubR332.bar()); if (window.hubR332.on()) q.placeholder = 'Search inside notes only'; } catch (e) {}   /* R332 */
     function run() {
       var raw = q.value, P = null; try { P = window.hubR88b ? window.hubR88b.parseQuery(raw) : null; } catch (e) {}   // Round 88: in:… stage:… plan:… overdue and > commands
+      if (window.hubR332 && window.hubR332.on() && raw.charAt(0) !== '>') { var nr = window.hubR332.search(raw); shown = nr.rows; R.innerHTML = nr.html; return; }   /* R332: notes only */
       if (raw.charAt(0) === '>') { try { R.innerHTML = window.hubR88b.cmdHtml(raw.slice(1)); } catch (e) { R.innerHTML = ''; } shown = []; return; }
       var t = (P ? P.text : raw).trim().toLowerCase(), dg = t.replace(/\D/g, ''); shown = [];
       if (t.length < 2 && !(P && P.any)) { var rc = ''; try { rc = window.hubR86 ? window.hubR86.recentHtml() : ''; } catch (e) {} R.innerHTML = rc || '<div class="tc-note">Type at least 2 letters or 3 digits.</div>'; return; }   /* Round 86: recent items first */
@@ -55,7 +57,7 @@
       R.innerHTML = shown.length ? '<div class="gs-chips">' + Object.keys(by).map(function (k) { return '<button type="button" data-gj="' + esc(k) + '">' + esc(k) + ' ' + by[k].length + '</button>'; }).join('') + '</div>' + Object.keys(by).map(function (k) { return '<div class="tc-note gs-g" data-g="' + esc(k) + '" style="margin-top:8px"><b>' + esc(k) + '</b> (' + by[k].length + ')</div>' + by[k].map(function (r) { return '<div class="dl-li gs-r" data-i="' + shown.indexOf(r) + '" style="cursor:pointer"><b>' + esc(r.title) + '</b><i>' + esc(r.sub) + '</i></div>'; }).join(''); }).join('') : '<div class="tc-note">Nothing found.</div>';
     }
     q.addEventListener('input', run); setTimeout(function () { q.focus(); }, 30); run();
-    o.addEventListener('click', function (e) { var gj = e.target.closest('[data-gj]'); if (gj) { var g = Array.prototype.filter.call(o.querySelectorAll('.gs-g'), function (x) { return x.getAttribute('data-g') === gj.getAttribute('data-gj'); })[0]; if (g) g.scrollIntoView({ block: 'start' }); return; } var li = e.target.closest('.gs-r'); if (li) { var r = shown[+li.getAttribute('data-i')]; o.remove(); if (r) r.go(); } });
+    o.addEventListener('click', function (e) { var nb = e.target.closest('[data-r332]'); if (nb) { var nn = window.hubR332.toggle(); nb.classList.toggle('on', nn); nb.setAttribute('aria-pressed', nn); q.placeholder = nn ? 'Search inside notes only' : 'Search deals, tickets, tasks, notes  ·  type > for actions'; run(); q.focus(); return; } var gj = e.target.closest('[data-gj]'); if (gj) { var g = Array.prototype.filter.call(o.querySelectorAll('.gs-g'), function (x) { return x.getAttribute('data-g') === gj.getAttribute('data-gj'); })[0]; if (g) g.scrollIntoView({ block: 'start' }); return; } var li = e.target.closest('.gs-r'); if (li) { var r = shown[+li.getAttribute('data-i')]; o.remove(); if (r) r.go(); } });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = o.querySelector('.gs-r'); if (f) f.click(); } });
   } };
 
