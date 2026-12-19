@@ -2006,7 +2006,7 @@
 // ===== Round 312 (stage 1): economy core + shop. Points come from the Day End history (R300 totals); balance, skill points, owned / equipped items are all computed or stored as ids + counts only. =====
 (function () {
   var W = window, D = document; if (W.hubR312) return;
-  var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO = 600000, PREV = 10000;
+  var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO0 = 600000, PREV = 10000;
   var RAR = { c: ['Common', '154,164,178'], r: ['Rare', '90,169,255'], e: ['Epic', '179,107,255'], l: ['Legendary', '255,180,58'], m: ['Mythic', '255,90,122'] };
   function rd(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
   function wr(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
@@ -2074,14 +2074,15 @@
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
     if (!list.length) return null; var it = list[wk % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(); return d && d.id === i.id ? d.p : i.p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
     var i = BY[id], s = shop(); if (!i || s.own[id] || !i.p || !inSeason(i)) return false; var p = priceOf(i); if (balance() < p) return false;
     s.own[id] = { p: p, t: Date.now() }; wr(KS, s); return true;
   }
-  function undo(id) { var s = shop(), o = s.own[id]; if (!o || Date.now() - o.t > UNDO) return false; delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); wr(KS, s); return true; }
+  function undoMs() { var l = 0; try { l = W.hubR312tree.lv('e3'); } catch (e) {} return l ? [0, 1800000, 7200000, 86400000][l] : UNDO0; }
+  function undo(id) { var s = shop(), o = s.own[id]; if (!o || Date.now() - o.t > undoMs()) return false; delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); wr(KS, s); return true; }
   function equip(id) { var i = BY[id], s = shop(); if (!i || !s.own[id]) return false; s.eq[i.s] = id; wr(KS, s); return true; }
   function unequip(slot) { var s = shop(); delete s.eq[slot]; wr(KS, s); }
   function wish(id) { var s = shop(), a = s.wish.indexOf(id); if (a >= 0) s.wish.splice(a, 1); else if (s.wish.length < 12) s.wish.push(id); wr(KS, s); }
@@ -2106,7 +2107,7 @@
     var own = s.own[i.id], eq = s.eq[i.s] === i.id, rr = RAR[i.r], p = i.p ? priceOf(i) : 0, deal = i.p && weekDeal() && weekDeal().id === i.id, w = s.wish.indexOf(i.id) >= 0, h = '';
     var vis = i.s === 'ast' ? orb(i) : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>';
     if (own) {
-      var left = UNDO - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
+      var left = undoMs() - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
       if (left > 0) h += '<button class="r312-b" data-a="undo" data-i="' + i.id + '">Undo ' + Math.ceil(left / 60000) + ' min</button>';
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
@@ -2145,7 +2146,7 @@
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
       if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequip(BY[i].s); else if (a === 'wish') wish(i);
-      else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - UNDO - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
+      else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
     });
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
@@ -2193,7 +2194,7 @@
     { id: 'a1', br: 'ast', n: 'Split', b: 1, d: ['A hard bounce splits the asteroid into 2 pieces that fly on separately.', 'Up to 3 pieces.', 'Up to 4 pieces.'] },
     { id: 'a2', br: 'ast', n: 'Multiply', b: 1, d: ['Every hard bounce adds a copy (up to 3 copies at once, fade after 6 s).', 'Up to 5 copies.', 'Up to 8 copies.'] },
     { id: 'a3', br: 'ast', n: 'Shatter', b: 1, d: ['Copies that hit the moon break into small shards.', 'Shards burn a fire line as they fly.', 'Shards break once more.'] },
-    { id: 'a4', br: 'ast', n: 'Meteor call', b: 0, d: ['Hold a spot, fire, a meteor shower lands there.', 'Bigger shower.', 'Chained showers.'] },
+    { id: 'a4', br: 'ast', n: 'Meteor call', b: 1, d: ['Hold a spot, fire, a meteor shower lands there.', 'Bigger shower.', 'Chained showers.'] },
     { id: 'a5', br: 'ast', n: 'Ricochet aim', b: 0, d: ['Aim line shows 1 bounce.', '2 bounces.', 'Slow motion while aiming.'] },
     { id: 'a6', br: 'ast', n: 'Magnet (PC)', b: 0, d: ['Pulled to the mouse.', 'Orbits the cursor.', 'Hold and release to fling.'] },
     { id: 'a7', br: 'ast', n: 'Twin', b: 0, d: ['A second asteroid.', 'Deliberate collisions.', 'A third one.'] },
@@ -2213,10 +2214,10 @@
     { id: 'p2', br: 'por', n: 'Carry-through', b: 1, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
     { id: 'p3', br: 'por', n: 'Cross-section', b: 0, d: ['Between sections.', 'Both ways.', 'All sections.'] },
     { id: 'p4', br: 'por', n: 'Portal storm', b: 0, d: ['10 s of random exits.', 'More exits.', 'A meteor on each crash.'] },
-    { id: 'p5', br: 'por', n: 'Exit shower', b: 0, d: ['Sparks.', 'Rocks.', 'Meteors.'] },
-    { id: 'e1', br: 'eco', n: 'Crate luck', b: 0, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
-    { id: 'e2', br: 'eco', n: 'Theme discount', b: 0, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
-    { id: 'e3', br: 'eco', n: 'Longer undo', b: 0, d: ['30 min.', '2 h.', '1 day.'] },
+    { id: 'p5', br: 'por', n: 'Exit shower', b: 1, d: ['Sparks.', 'Rocks.', 'Meteors.'] },
+    { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
+    { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
+    { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },
     { id: 'e4', br: 'eco', n: 'Shard forge', b: 0, d: ['Shards to items.', 'Cheaper.', 'Cheapest.'] },
     { id: 'e5', br: 'eco', n: 'Deal reroll', b: 0, d: ['Reroll the weekly deal once.', 'Twice.', 'Three times.'] },
     { id: 'e6', br: 'eco', n: 'Layaway', b: 0, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
@@ -2330,6 +2331,7 @@
   function pick(crate) {
     var o = rd(), od = ODDS[crate].slice(); o.pt.l++; o.pt.m++;
     if (o.pt.m >= 150 && crate !== 'c') od = [0, 0, 0, 0, 100]; else if (o.pt.l >= 40 && crate !== 'c' && od[3] + od[4] < 100) od = [0, 0, 0, 100, 0];   // pity
+    var lk = 0; try { lk = [0, 1, 1.5, 2][W.hubR312tree.lv('e1')]; } catch (e) {} if (lk && crate !== 'c') { var f = od.findIndex(function (v) { return v > 0; }), mv = Math.min(od[f], lk); if (f < 4 && mv > 0) { od[f] -= mv; od[f + 1] += mv; } }   // crate luck (tree e1)
     var tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, ri = 0, a = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } }
     var r = RK[ri], pool = IT.filter(function (q) { return q.r === r; }); var it = pool[Math.floor(Math.random() * pool.length)];
     if (r === 'l' || r === 'm') o.pt.l = 0; if (r === 'm') o.pt.m = 0;
@@ -2397,7 +2399,7 @@
         var ends = [[p.o, p.b], [p.b, p.o]];
         for (var k = 0; k < 2; k++) { var a = ends[k][0], z = ends[k][1], rr = (b.rr || 14) * 0.5; if (Math.hypot(b.x - a.x, b.y - a.y) < R() * 0.8 + rr) {
           var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R() + rr + 6;
-          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); return; } } }
+          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
   }
   var pulses = [];
@@ -2467,6 +2469,49 @@
   function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
   apply(); setInterval(apply, 1500);
   W.hubR312th = { apply: apply, current: function () { return applied; }, ids: Object.keys(CSS) };
+})();
+
+;
+// ===== Round 312 (stage 3b): Meteor call (tree a4) = hold a spot for 0.7 s on empty page area, a meteor shower lands there (6 / 12 / 18 rocks, level III chains a second shower). Exit shower (tree p5) = sparks / rocks / meteors leave a portal exit. Own canvas, hard cap, safety stop. =====
+(function () {
+  var W = window, D = document; if (W.hubR312mt) return;
+  var cv = null, cx = null, raf = 0, last = 0, P = [], F = [], CAP = 90, slow = 0, cdT = 0, HOLD = 700;
+  function lv(id) { try { return W.hubR312tree.lv(id); } catch (e) { return 0; } }
+  function col() { try { var c = getComputedStyle(D.documentElement).getPropertyValue('--t2-rgb').trim(); return c || '255,170,120'; } catch (e) { return '255,170,120'; } }
+  function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r312Mt'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); size(); W.addEventListener('resize', size); }
+  function size() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
+  function kick() { ensure(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  function rock(tx, ty, delay, big) { if (P.length >= CAP) return; var a = -0.9 - Math.random() * 0.5, sp = 900 + Math.random() * 500, d = 520 + Math.random() * 380; P.push({ x: tx - Math.cos(a) * d * -1 * -1, y: ty - Math.sin(a) * d, tx: tx, ty: ty, vx: Math.cos(a) * -sp * -1, vy: Math.sin(a) * -sp * -1, w: delay, r: big ? 5 : 3 + Math.random() * 2, trail: [], a: a, sp: sp, d: d }); }
+  function shower(x, y, n, chain) {
+    for (var i = 0; i < n; i++) { var jx = x + (Math.random() - .5) * 120, jy = y + (Math.random() - .5) * 60; var ang = 1.15 + Math.random() * .3, sp = 1100 + Math.random() * 500, dist = 500 + Math.random() * 400; if (P.length < CAP) P.push({ tx: jx, ty: jy, x: jx - Math.cos(ang) * dist, y: jy - Math.sin(ang) * dist, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: i * 0.06, r: 2.5 + Math.random() * 2.5, trail: [] }); }
+    if (chain) setTimeout(function () { shower(x + (Math.random() < .5 ? -1 : 1) * 160, y - 40, Math.round(n * .6), false); }, 900);
+    kick();
+  }
+  function boom(x, y, n, rocks) { for (var i = 0; i < n && F.length < 160; i++) { var a = Math.random() * 6.283, s = 80 + Math.random() * 260; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: 0, L: 0.5 + Math.random() * .5, r: rocks ? 2 + Math.random() * 2 : 1.2 + Math.random() }); } }
+  function step(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now; if (dt * 1000 > 28) slow++; else slow = Math.max(0, slow - 1); if (slow > 20) { CAP = 30; P.length = Math.min(P.length, 20); F.length = Math.min(F.length, 40); slow = 0; }
+    var c = col(); cx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = P.length - 1; i >= 0; i--) { var p = P[i]; if (p.w > 0) { p.w -= dt; continue; } p.trail.push(p.x, p.y); if (p.trail.length > 16) p.trail.splice(0, 2); p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y >= p.ty) { boom(p.tx, p.ty, 7, true); P.splice(i, 1); continue; }
+      cx.lineWidth = p.r; cx.lineCap = 'round'; for (var k = 2; k < p.trail.length; k += 2) { cx.strokeStyle = 'rgba(' + c + ',' + (k / p.trail.length * .6) + ')'; cx.beginPath(); cx.moveTo(p.trail[k - 2], p.trail[k - 1]); cx.lineTo(p.trail[k], p.trail[k + 1]); cx.stroke(); }
+      cx.fillStyle = '#ffe9d0'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
+    for (var j = F.length - 1; j >= 0; j--) { var f = F[j]; f.l += dt; if (f.l > f.L) { F.splice(j, 1); continue; } f.vy += 400 * dt; f.x += f.vx * dt; f.y += f.vy * dt; cx.fillStyle = 'rgba(' + c + ',' + (1 - f.l / f.L) + ')'; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+    if (P.length || F.length) raf = requestAnimationFrame(step); else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function call(x, y) { var l = lv('a4'); if (!l) return false; var n = performance.now(); if (n - cdT < 8000) return false; cdT = n; shower(x, y, [0, 6, 12, 18][l], l >= 3); return true; }
+  function exit(x, y) { var l = lv('p5'); if (!l) return; if (l === 1) boom(x, y, 16, false); else if (l === 2) boom(x, y, 14, true); else { boom(x, y, 14, true); shower(x, y + 8, 4, false); } kick(); }
+  // hold detection (hub + frames)
+  function inUi(t) { return t && t.closest && t.closest('a,button,input,textarea,select,label,[contenteditable],#r312Shop,#r312Pg,#r269Ast,#r270Lay,.r270-ml,#r191Moon,.entry,.hour-head'); }
+  function wire(doc, ofs) {
+    if (doc.__r312mt) return; doc.__r312mt = 1; var h = null;
+    function cancel() { if (h) { clearTimeout(h.t); h = null; } }
+    doc.addEventListener('pointerdown', function (e) { cancel(); if (!lv('a4') || e.button > 0 || inUi(e.target)) return; var o = ofs(), x = e.clientX + o[0], y = e.clientY + o[1]; h = { x: e.clientX, y: e.clientY, t: setTimeout(function () { h = null; if (call(x, y) && navigator.vibrate) { try { navigator.vibrate(18); } catch (e0) {} } }, HOLD) }; }, true);
+    doc.addEventListener('pointermove', function (e) { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 12) cancel(); }, true);
+    ['pointerup', 'pointercancel', 'scroll'].forEach(function (n) { doc.addEventListener(n, cancel, true); });
+  }
+  function wireAll() { wire(D, function () { return [0, 0]; }); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.body && !d.__r312mt) wire(d, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); }
+  wireAll(); setInterval(wireAll, 2000);
+  W.hubR312mt = { call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
 })();
 
 ;

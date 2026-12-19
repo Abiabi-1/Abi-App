@@ -1,7 +1,7 @@
 // ===== Round 312 (stage 1): economy core + shop. Points come from the Day End history (R300 totals); balance, skill points, owned / equipped items are all computed or stored as ids + counts only. =====
 (function () {
   var W = window, D = document; if (W.hubR312) return;
-  var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO = 600000, PREV = 10000;
+  var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO0 = 600000, PREV = 10000;
   var RAR = { c: ['Common', '154,164,178'], r: ['Rare', '90,169,255'], e: ['Epic', '179,107,255'], l: ['Legendary', '255,180,58'], m: ['Mythic', '255,90,122'] };
   function rd(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
   function wr(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
@@ -69,14 +69,15 @@
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
     if (!list.length) return null; var it = list[wk % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(); return d && d.id === i.id ? d.p : i.p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
     var i = BY[id], s = shop(); if (!i || s.own[id] || !i.p || !inSeason(i)) return false; var p = priceOf(i); if (balance() < p) return false;
     s.own[id] = { p: p, t: Date.now() }; wr(KS, s); return true;
   }
-  function undo(id) { var s = shop(), o = s.own[id]; if (!o || Date.now() - o.t > UNDO) return false; delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); wr(KS, s); return true; }
+  function undoMs() { var l = 0; try { l = W.hubR312tree.lv('e3'); } catch (e) {} return l ? [0, 1800000, 7200000, 86400000][l] : UNDO0; }
+  function undo(id) { var s = shop(), o = s.own[id]; if (!o || Date.now() - o.t > undoMs()) return false; delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); wr(KS, s); return true; }
   function equip(id) { var i = BY[id], s = shop(); if (!i || !s.own[id]) return false; s.eq[i.s] = id; wr(KS, s); return true; }
   function unequip(slot) { var s = shop(); delete s.eq[slot]; wr(KS, s); }
   function wish(id) { var s = shop(), a = s.wish.indexOf(id); if (a >= 0) s.wish.splice(a, 1); else if (s.wish.length < 12) s.wish.push(id); wr(KS, s); }
@@ -101,7 +102,7 @@
     var own = s.own[i.id], eq = s.eq[i.s] === i.id, rr = RAR[i.r], p = i.p ? priceOf(i) : 0, deal = i.p && weekDeal() && weekDeal().id === i.id, w = s.wish.indexOf(i.id) >= 0, h = '';
     var vis = i.s === 'ast' ? orb(i) : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>';
     if (own) {
-      var left = UNDO - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
+      var left = undoMs() - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
       if (left > 0) h += '<button class="r312-b" data-a="undo" data-i="' + i.id + '">Undo ' + Math.ceil(left / 60000) + ' min</button>';
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
@@ -140,7 +141,7 @@
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
       if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequip(BY[i].s); else if (a === 'wish') wish(i);
-      else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - UNDO - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
+      else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
     });
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden) close(); });

@@ -29,7 +29,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     const own = await p.evaluate(() => Object.keys(window.hubR312.shop().own).length);
     ck(tag + 'buy button works from the UI', own === 1, own);
     // stage 2: tree + asteroid skills
-    const tr = await p.evaluate(() => { const t = window.hubR312tree; const o = { n: t.nodes.length, sp0: window.hubR312.skillFree(), bad: t.buy('a4'), a1: t.buy('a1'), a1b: t.buy('a1'), a2: t.buy('a2'), a3: t.buy('a3') }; o.spent = t.spent(); o.free = window.hubR312.skillFree(); o.lv = [t.lv('a1'), t.lv('a2'), t.lv('a3')]; window.hubR312.tab('tree'); o.nodes = document.querySelectorAll('#r312Shop .r312-nd').length; o.panel = !!document.querySelector('#r312Shop .r312-tp'); return o; });
+    const tr = await p.evaluate(() => { const t = window.hubR312tree; const o = { n: t.nodes.length, sp0: window.hubR312.skillFree(), bad: t.buy('r1'), a1: t.buy('a1'), a1b: t.buy('a1'), a2: t.buy('a2'), a3: t.buy('a3') }; o.spent = t.spent(); o.free = window.hubR312.skillFree(); o.lv = [t.lv('a1'), t.lv('a2'), t.lv('a3')]; window.hubR312.tab('tree'); o.nodes = document.querySelectorAll('#r312Shop .r312-nd').length; o.panel = !!document.querySelector('#r312Shop .r312-tp'); return o; });
     ck(tag + 'tree renders nodes + panel', tr.nodes === tr.n && tr.panel, tr);
     ck(tag + 'planned node cannot be learned; built ones can; points are spent', tr.bad === false && tr.a1 && tr.a1b && tr.a2 && tr.a3 && tr.spent === 1 + 2 + 1 + 1 && tr.free === tr.sp0 - 5, tr);
     await p.evaluate(() => window.hubR312.tab('looks'));

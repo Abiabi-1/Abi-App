@@ -1309,3 +1309,6 @@ See FEATURES_V318_SMOOTH_AND_TIERS.md.
 
 ## R319 – Themes, first four
 Minimal, Crystal, Art Deco, Gothic as shop items (shapes only). See FEATURES_V319_THEMES_FIRST_FOUR.md.
+
+## R320 – Meteor call, Exit shower, Crate luck, Theme discount, Longer undo
+See FEATURES_V320_TREE_ECONOMY_METEORS.md.
