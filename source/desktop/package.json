@@ -1,0 +1,16 @@
+{
+  "name": "abi-app-desktop",
+  "productName": "Abi App",
+  "version": "1.0.0",
+  "description": "Windows desktop shell for the Abi app (loads the live site, keeps local file copies)",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
+  "build": {
+    "appId": "app.abi.desktop",
+    "productName": "Abi App",
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "files": ["main.js", "preload.js", "package.json"]
+  },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" }
+}

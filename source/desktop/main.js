@@ -1,0 +1,27 @@
+// Abi App desktop shell (Windows). Loads the live site, keeps one window, and saves every download / backup straight into Documents\AbiApp.
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
+const path = require('path'), fs = require('fs');
+const URL = 'https://abi-app-nine.vercel.app/';
+const DIR = () => { const d = path.join(app.getPath('documents'), 'AbiApp'); fs.mkdirSync(d, { recursive: true }); return d; };
+const safe = n => String(n || 'file').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
+if (!app.requestSingleInstanceLock()) app.quit();
+let win = null;
+function make() {
+  win = new BrowserWindow({ width: 1366, height: 860, backgroundColor: '#000000', title: 'Abi App', autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win.loadURL(URL);
+  win.webContents.setWindowOpenHandler(({ url }) => { if (!url.startsWith(URL)) shell.openExternal(url); return { action: url.startsWith(URL) ? 'allow' : 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(URL)) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.on('did-fail-load', (e, code, d, u, main) => { if (main) win.loadURL('data:text/html,' + encodeURIComponent('<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;height:100vh"><div style="text-align:center"><h2>Abi App is offline</h2><p>Check the connection, then press Ctrl+R.</p></div></body>')); });
+  win.webContents.session.on('will-download', (e, item) => { const p = path.join(DIR(), safe(item.getFilename())); item.setSavePath(p); item.once('done', (_, st) => { if (st === 'completed' && win) win.setTitle('Abi App - saved ' + path.basename(p)); }); });
+  win.on('closed', () => { win = null; });
+}
+ipcMain.handle('abi:save', (e, name, text) => { const p = path.join(DIR(), safe(name)); fs.writeFileSync(p, String(text), 'utf8'); return p; });
+ipcMain.handle('abi:list', () => fs.readdirSync(DIR()).map(n => { const s = fs.statSync(path.join(DIR(), n)); return { n, size: s.size, t: s.mtimeMs }; }).sort((a, b) => b.t - a.t).slice(0, 200));
+ipcMain.handle('abi:folder', () => shell.openPath(DIR()));
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'App', submenu: [{ label: 'Reload', accelerator: 'Ctrl+R', click: () => win && win.reload() }, { label: 'Open backup folder', click: () => shell.openPath(DIR()) }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'quit' }] }]));
+  make();
+});
+app.on('window-all-closed', () => app.quit());

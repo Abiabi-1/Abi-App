@@ -1297,3 +1297,6 @@ See FEATURES_V314_STAGE2_TREE_ASTEROID.md.
 
 ## R315 stage 5 - crates core
 See FEATURES_V315_STAGE5_CRATES.md.
+
+## R316 stage 9 - desktop app shell (not built)
+See FEATURES_V316_STAGE9_DESKTOP_APP.md.
