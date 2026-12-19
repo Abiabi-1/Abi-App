@@ -43,7 +43,13 @@
   function tiers() { return rd(KR, {}); }
   function tierCount() { return Object.keys(tiers()).length; }
   function treeSpent() { try { return W.hubR312tree && W.hubR312tree.spent ? W.hubR312tree.spent() : 0; } catch (e) { return 0; } }
-  function skillTotal() { return Math.floor(points() / 300) + tierCount(); }
+  var dpC = null, dpAt = 0;
+  function dailyPts() {   // from 19 Dec 2026 on: 50 entries or 5 tickets in a day = +1 skill point, 100 entries or 8 tickets = +2 more
+    if (dpC !== null && Date.now() - dpAt < 30000) return dpC;
+    var t = 0; try { var w = fr(), r3 = w && w.__r300; Object.keys(fdays(w) || {}).forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < '2026-12-19') return; var d = r3.dayInfo(k); if (d.n >= 50 || d.tk >= 5) t++; if (d.n >= 100 || d.tk >= 8) t += 2; }); } catch (e) { return dpC === null ? 0 : dpC; }
+    dpC = t; dpAt = Date.now(); return t;
+  }
+  function skillTotal() { return Math.floor(points() / 300) + tierCount() + dailyPts(); }
   function skillFree() { return Math.max(0, skillTotal() - treeSpent()); }
   function noteTiers() {   // first time a tier is reached = +1 skill point; today from the orbit engine, history from the day records
     try {
@@ -139,7 +145,7 @@
   function html() {
     var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><svg viewBox="0 0 120 56" width="120" height="56" aria-hidden="true"><path d="M8 50h104M60 50V30M44 50l16-20 16 20M30 28l46-16 8 14-46 16z" fill="none" stroke="rgba(var(--t2-rgb,255,200,205),.8)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="96" cy="8" r="1.6" fill="#fff"/><circle cx="104" cy="18" r="1.1" fill="#fff"/><circle cx="14" cy="12" r="1.2" fill="#fff"/></svg><div><b class="r312-ti">Observatory</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div></div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
     h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
-    if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier.</span></div>';
+    if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier, +1 for a day with 50 entries or 5 tickets, +2 more for 100 entries or 8 tickets (from 19 Dec 2026).</span></div>';
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
@@ -200,5 +206,5 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();

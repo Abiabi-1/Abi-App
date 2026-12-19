@@ -5,7 +5,7 @@
   function wr(o) { try { localStorage.setItem(KT, JSON.stringify(o)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var BR = [['ast', 'Asteroid', '255,150,90'], ['rkt', 'Rocket', '120,190,255'], ['moon', 'Moon', '190,170,255'], ['por', 'Portals', '255,140,40'], ['eco', 'Economy', '120,230,150'], ['col', 'Collection', '255,210,120']];
-  var C = [1, 2, 3], CP = [8, 12, 16];
+  var MAXL = 3;   // layers that exist today; the price rule already works for more: first 4 (portal gun 10), then 1, 2, 3 ... = level - 1
   // b: 1 = built and working, 0 = planned (not buyable yet)
   var N = [
     { id: 'a1', br: 'ast', n: 'Split', b: 1, d: ['A hard bounce splits the asteroid into 2 pieces that fly on separately.', 'Up to 3 pieces.', 'Up to 4 pieces.'] },
@@ -47,28 +47,55 @@
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
-  function cost(n, l) { return (n.id === 'p1' ? CP : C)[l - 1]; }
-  function lv(id) { return Math.min(3, rd()[id] | 0); }
+  function cost(n, l) { return l <= 1 ? (n.id === 'p1' ? 10 : 4) : l - 1; }
+  function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }
-  function buy(id) { var n = BY[id]; if (!n || !n.b) return false; var t = rd(), l = (t[id] | 0) + 1; if (l > 3 || cost(n, l) > free()) return false; t[id] = l; wr(t); return true; }
+  function buy(id) { var n = BY[id]; if (!n || !n.b) return false; var t = rd(), l = (t[id] | 0) + 1; if (l > MAXL || cost(n, l) > free()) return false; t[id] = l; wr(t); return true; }
   function respec() { wr({}); }
+  // ---------- constellation map: every branch is its own constellation in a night sky ----------
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hsh(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  var LAY = {};
+  function shape(brId, k, R, seed0) {   // a zig-zag walk that looks like a constellation, nodes kept apart
+    var best = null, bestD = -1;
+    for (var at = 0; at < 40; at++) {
+      var r = rng(hsh(brId) + seed0 + at * 977), pts = [[0, 0]], ang = r() * 6.28, step = 1;
+      for (var i = 1; i < k; i++) { ang += (r() < 0.5 ? -1 : 1) * (0.7 + r() * 0.9); var st = step * (0.8 + r() * 0.5); pts.push([pts[i - 1][0] + Math.cos(ang) * st, pts[i - 1][1] + Math.sin(ang) * st]); }
+      var mn = 1e9; for (var a = 0; a < k; a++) for (var b = a + 1; b < k; b++) mn = Math.min(mn, Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]));
+      var cx = 0, cy = 0; pts.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= k; cy /= k;
+      var mx = 0; pts.forEach(function (q) { q[0] -= cx; q[1] -= cy; mx = Math.max(mx, Math.hypot(q[0], q[1])); });
+      var sc = R / (mx || 1), score = mn * sc; if (score > bestD) { bestD = score; best = pts.map(function (q) { return [q[0] * sc, q[1] * sc]; }); }
+    }
+    var ed = []; for (var i2 = 1; i2 < k; i2++) ed.push([i2 - 1, i2]);
+    var r2 = rng(hsh(brId) + 5); for (var i3 = 2; i3 < k; i3++) if (r2() < 0.4) { var d = Math.hypot(best[i3][0] - best[i3 - 2][0], best[i3][1] - best[i3 - 2][1]); if (d < R * 1.1) ed.push([i3 - 2, i3]); }
+    return { p: best, e: ed };
+  }
+  function layout(ph) {
+    var key = (ph ? 'p' : 'd') + N.length; if (LAY[key]) return LAY[key];
+    var W0 = ph ? 100 : 160, H0 = ph ? 150 : 90, out = { W: W0, H: H0, br: {}, sky: [] };
+    var an = ph ? [[27, 26], [73, 26], [27, 75], [73, 75], [27, 124], [73, 124]] : [[30, 27], [80, 24], [130, 27], [30, 69], [80, 72], [130, 69]], R = ph ? 21 : 16.5;
+    BR.forEach(function (b, bi) { var list = N.filter(function (n) { return n.br === b[0]; }), sh = shape(b[0], list.length, R, 0); out.br[b[0]] = { ax: an[bi][0], ay: an[bi][1], R: R, pos: sh.p.map(function (q) { return [an[bi][0] + q[0], an[bi][1] + q[1]]; }), e: sh.e, ids: list.map(function (n) { return n.id; }) }; });
+    var r = rng(4242); for (var i = 0; i < (ph ? 120 : 190); i++) out.sky.push([r() * W0, r() * H0, 0.12 + r() * r() * 0.5, 0.25 + r() * 0.65, r() < 0.07]);
+    return LAY[key] = out;
+  }
   function html() {
-    var t = rd(), h = '<div class="r312-trw"><div class="r312-tmap">', cx = 50, cy = 50, svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="r312-tsv">', btns = '';
-    BR.forEach(function (b, bi) {
-      var list = N.filter(function (n) { return n.br === b[0]; }), a0 = bi / BR.length * 6.2832 - 1.5708, prevx = cx, prevy = cy;
-      list.forEach(function (n, i) {
-        var a = a0 + (i - (list.length - 1) / 2) * 0.17, r = 14 + i * 5.6, x = cx + Math.cos(a) * r * 1.0, y = cy + Math.sin(a) * r * 1.0, L = t[n.id] | 0;
-        svg += '<line x1="' + prevx.toFixed(1) + '" y1="' + prevy.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(' + b[2] + ',' + (L ? 0.5 : 0.15) + ')" stroke-width=".25"/>';
-        prevx = x; prevy = y; n._x = x; n._y = y;
-        btns += '<button class="r312-nd' + (L ? ' own' : '') + (n.b ? '' : ' soon') + (sel === n.id ? ' sel' : '') + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;--bc:' + b[2] + '" data-a="tr_sel" data-i="' + n.id + '" title="' + esc(n.n) + '" aria-label="' + esc(n.n) + '"><i></i><em>' + (L ? ['I', 'II', 'III'][L - 1] : '') + '</em></button>';
-      });
+    var t = rd(), ph = innerWidth <= 820, Ly = layout(ph), h = '<div class="r312-trw"><div class="r312-tmap' + (ph ? ' ph' : '') + '" style="aspect-ratio:' + Ly.W + '/' + Ly.H + '">', btns = '';
+    var svg = '<svg viewBox="0 0 ' + Ly.W + ' ' + Ly.H + '" preserveAspectRatio="none" class="r312-tsv"><defs>' + BR.map(function (b) { return '<radialGradient id="r312g_' + b[0] + '"><stop offset="0" stop-color="rgb(' + b[2] + ')" stop-opacity=".16"/><stop offset="1" stop-color="rgb(' + b[2] + ')" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>';
+    Ly.sky.forEach(function (q) { svg += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (ph ? q[2] * 0.55 : q[2] * 0.4).toFixed(2) + '" fill="#fff" opacity="' + q[3].toFixed(2) + '"/>'; if (q[4]) svg += '<path d="M' + (q[0] - 1.1) + ' ' + q[1] + 'H' + (q[0] + 1.1) + 'M' + q[0] + ' ' + (q[1] - 1.1) + 'V' + (q[1] + 1.1) + '" stroke="#fff" stroke-width=".12" opacity=".5"/>'; });
+    BR.forEach(function (b) {
+      var c = Ly.br[b[0]], own = c.ids.filter(function (id) { return t[id] | 0; }).length;
+      svg += '<circle cx="' + c.ax + '" cy="' + c.ay + '" r="' + (c.R * 1.45).toFixed(1) + '" fill="url(#r312g_' + b[0] + ')"/>';
+      c.e.forEach(function (e) { var A = c.pos[e[0]], B = c.pos[e[1]], on = (t[c.ids[e[0]]] | 0) && (t[c.ids[e[1]]] | 0); svg += '<line x1="' + A[0].toFixed(2) + '" y1="' + A[1].toFixed(2) + '" x2="' + B[0].toFixed(2) + '" y2="' + B[1].toFixed(2) + '" stroke="rgba(' + b[2] + ',' + (on ? 0.85 : 0.22) + ')" stroke-width="' + (on ? 0.32 : 0.18) + '"' + (on ? '' : ' stroke-dasharray=".6 .9"') + '/>'; });
+      svg += '<text x="' + c.ax + '" y="' + (c.ay - c.R * 1.18).toFixed(1) + '" text-anchor="middle" class="r312-tcn" fill="rgb(' + b[2] + ')">' + b[1].toUpperCase() + ' · ' + own + '/' + c.ids.length + '</text>';
+      c.ids.forEach(function (id, i) { var n = BY[id], L = t[id] | 0, x = c.pos[i][0], y = c.pos[i][1];
+        btns += '<button class="r312-nd l' + L + (sel === id ? ' sel' : '') + (n.b ? '' : ' soon') + '" style="left:' + (x / Ly.W * 100).toFixed(2) + '%;top:' + (y / Ly.H * 100).toFixed(2) + '%;--bc:' + b[2] + '" data-a="tr_sel" data-i="' + id + '" aria-label="' + esc(n.n) + (L ? ', layer ' + ['I', 'II', 'III'][L - 1] : '') + '"><i></i><span class="r312-pp">' + [1, 2, 3].map(function (q) { return '<u' + (L >= q ? ' class="on"' : '') + '></u>'; }).join('') + '</span><em>' + esc(n.n) + '</em></button>'; });
     });
     h += svg + '</svg>' + btns + '</div>';
     var n = BY[sel], L = lv(sel), br = BR.filter(function (b) { return b[0] === n.br; })[0];
     h += '<div class="r312-tp r118-box" style="--rc:' + br[2] + '"><div class="r312-tpb">' + br[1] + '</div><b class="r312-tpn">' + esc(n.n) + '</b>' + (n.b ? '' : '<em class="r312-soon">Planned, not built yet</em>');
     h += '<ol>' + n.d.map(function (d, i) { return '<li class="' + (L > i ? 'on' : '') + '"><span>' + ['I', 'II', 'III'][i] + ' · ' + cost(n, i + 1) + ' sp</span>' + esc(d) + '</li>'; }).join('') + '</ol>';
-    h += L >= 3 ? '<span class="r312-lock">Maxed</span>' : '<button class="r312-b" data-a="tr_buy" data-i="' + sel + '"' + (!n.b || cost(n, L + 1) > free() ? ' disabled' : '') + '>Learn layer ' + ['I', 'II', 'III'][L] + ' (' + cost(n, L + 1) + ' skill points)</button>';
+    h += L >= MAXL ? '<span class="r312-lock">Maxed</span>' : '<button class="r312-b" data-a="tr_buy" data-i="' + sel + '"' + (!n.b || cost(n, L + 1) > free() ? ' disabled' : '') + '>Learn layer ' + ['I', 'II', 'III'][L] + ' (' + cost(n, L + 1) + ' skill points)</button>';
     h += ' <button class="r312-b" data-a="tr_respec">Free respec</button><div class="r312-l">Skill points free: <b>' + free() + '</b></div></div></div>';
     return h;
   }

@@ -31,7 +31,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     // stage 2: tree + asteroid skills
     const tr = await p.evaluate(() => { const t = window.hubR312tree; const o = { n: t.nodes.length, sp0: window.hubR312.skillFree(), bad: t.buy('zz_unknown'), a1: t.buy('a1'), a1b: t.buy('a1'), a2: t.buy('a2'), a3: t.buy('a3') }; o.spent = t.spent(); o.free = window.hubR312.skillFree(); o.lv = [t.lv('a1'), t.lv('a2'), t.lv('a3')]; window.hubR312.tab('tree'); o.nodes = document.querySelectorAll('#r312Shop .r312-nd').length; o.panel = !!document.querySelector('#r312Shop .r312-tp'); return o; });
     ck(tag + 'tree renders nodes + panel', tr.nodes === tr.n && tr.panel, tr);
-    ck(tag + 'unknown node cannot be learned; built ones can; points are spent', tr.bad === false && tr.a1 && tr.a1b && tr.a2 && tr.a3 && tr.spent === 1 + 2 + 1 + 1 && tr.free === tr.sp0 - 5, tr);
+    ck(tag + 'unknown node cannot be learned; built ones can; points are spent', tr.bad === false && tr.a1 && tr.a1b && tr.a2 && tr.a3 && tr.spent === (4 + 1) + 4 + 4 && tr.free === tr.sp0 - 13, tr);
     await p.evaluate(() => window.hubR312.tab('looks'));
     await p.evaluate(() => { const w = document.getElementById('fDay').contentWindow; w.__r258.ghCount = () => 3; window.hubR269a.setTier(3, false); }); await p.waitForTimeout(2500);
     await p.evaluate(() => window.hubR312.close());
