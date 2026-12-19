@@ -1342,6 +1342,7 @@
   function dkEdge(b, s, lim, now) {   // free body at the top / bottom edge: first touch = one soft bounce + crack; next touch within 1.2 s, or while the page still moves = breaks through
     var bn = b.bn, again = bn && bn.s === s && now - bn.at < 1200, moving = now - DKS.scrl < 220;
     var pushV = moving ? Math.min(900, Math.abs(DKS.sv) * 0.8 + 120) : 0;   // R296: scrolling never carries it out of view: the edge pushes it back in (ceiling pushes it down, floor pushes it up) while the page moves
+    if (moving && (!bn || bn.s !== s || now - bn.at > 1500)) { b.y = lim; b.vy = s === 't' ? Math.max(b.vy, pushV) : Math.min(b.vy, -pushV); return; }   // R327: scrolling alone never makes sparks, cracks or sounds
     if (!bn || bn.s !== s || now - bn.at > 1500) {
       b.y = lim; var sp = Math.min(500, Math.abs(b.vy)) * 0.5; b.vy = s === 't' ? Math.max(60, sp, pushV) : -Math.max(60, sp, pushV); b.bn = { s: s, at: now, x: b.x }; dkViewCrack(s, b.x, false); spark(b.x, b.y, 5); sfx('clink', b.kind === 'ast' ? 0.5 : 0.3); sfx('thud', 0.3); return;
     }
