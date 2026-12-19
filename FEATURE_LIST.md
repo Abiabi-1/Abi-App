@@ -1312,3 +1312,6 @@ Minimal, Crystal, Art Deco, Gothic as shop items (shapes only). See FEATURES_V31
 
 ## R320 – Meteor call, Exit shower, Crate luck, Theme discount, Longer undo
 See FEATURES_V320_TREE_ECONOMY_METEORS.md.
+
+## R321 – Shard forge, reroll, layaway, shelf, loadouts, Pin orbit
+See FEATURES_V321_TREE_SHOP_EXTRAS_PIN.md.

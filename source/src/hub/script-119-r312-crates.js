@@ -51,5 +51,8 @@
     h += '<div class="r312-l">Free: one Common crate each week. Weekly entries: 200 Rare, 400 Epic, 600 Legendary, 1,000 Mythic crate. Pity: a Legendary at least every 40 opens, a Mythic at least every 150 (not on Common crates). Duplicates become shards.</div></div>';
     return h;
   }
-  W.hubR312crates = { html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+  var FORGE = { c: 60, r: 150, e: 400, l: 1000, m: 2500 };
+  function forgeCost(it) { var l = 0; try { l = W.hubR312tree.lv('e4'); } catch (e) {} return l ? Math.round(FORGE[it.r] * [1, 1, .8, .6][l]) : 0; }
+  function forge(id) { var it = IT.filter(function (q) { return q.id === id; })[0], c = it && forgeCost(it), o = rd(); if (!it || !c || o.sh < c || W.hubR312.shop().own[id]) return false; o.sh -= c; wr(o); W.hubR312.grant(id); return true; }
+  W.hubR312crates = { forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
 })();

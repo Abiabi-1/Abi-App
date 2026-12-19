@@ -67,9 +67,9 @@
   function inSeason(i) { if (!i.seas) return true; var d = new Date(), m = d.getMonth(), dd = d.getDate(); return (m === i.seas[0] && dd >= 1) || (m === i.seas[2] && m < i.seas[0]) ? (m === i.seas[0] || dd <= 14) : (m === i.seas[2] && dd <= 14); }
   function weekDeal() {
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
-    if (!list.length) return null; var it = list[wk % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
+    if (!list.length) return null; var rr = s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0, it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
@@ -107,7 +107,7 @@
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
     } else if (!inSeason(i)) h += '<span class="r312-lock">Not in season</span>';
-    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
+    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
     return '<div class="r312-c r118-box" style="--rc:' + rr[1] + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20% this week</em>' : '') + '</div><div class="r312-r">' + rr[0] + ' · ' + SLOTS[i.s] + '</div><div class="r312-l">' + esc(i.lore) + '</div><div class="r312-a">' + h + '</div></div>';
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
@@ -131,6 +131,7 @@
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks') { var d = weekDeal(); list.sort(function (a, b) { return (d && d.id === b.id) - (d && d.id === a.id) || ('cr'.indexOf(a.r) - 'cr'.indexOf(b.r)) || (a.p || 0) - (b.p || 0); }); }
+    if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
     h += list.length ? list.map(function (i) { return card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
@@ -139,7 +140,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequip(BY[i].s); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -172,5 +173,5 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();

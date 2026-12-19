@@ -80,3 +80,7 @@ html.r312-pg-on,html.r312-pg-on *{cursor:crosshair}
 #r312Shop .r312-thm[data-th=th_crystal]{border-radius:3px;outline:1px solid rgba(255,255,255,.12);outline-offset:-4px}
 #r312Shop .r312-thm[data-th=th_deco]{border-radius:4px;outline:1px solid rgba(var(--t2-rgb,255,200,205),.5);outline-offset:-7px}
 #r312Shop .r312-thm[data-th=th_gothic]{border-radius:44px 44px 12px 12px/30px 30px 12px 12px;outline:1px solid rgba(var(--t2-rgb,255,200,205),.35);outline-offset:-6px}
+#r312Shop .r312-xb{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:4px 0;border-radius:16px;background:#050505;box-shadow:0 0 16px rgba(var(--t2-rgb,255,200,205),.12)}
+#r312Shop .r312-xb.col{flex-direction:column;align-items:flex-start}
+#r312Shop .r312-sh{display:flex;flex-wrap:wrap;gap:8px}
+#r312Shop .r312-sp{padding:6px 10px;border-radius:12px;background:#0a0a0a;font-size:12px;display:inline-flex;gap:6px;align-items:center}

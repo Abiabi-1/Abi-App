@@ -1608,6 +1608,7 @@
     } };
   }
   function edgeHit(b, x, y) { edgeRip(b, x, y); combo(); spark(x, y, 8 + Math.min(10, comboN * 2)); if (Math.hypot(b.vx, b.vy) > 300) hap(3); sfx('clink', 0.4 + Math.min(0.5, comboN * 0.1)); }
+  var pinN = 0, pinAt = 0;
   function stepBody(b, dt, ox, oy, ln, dsc) {   // returns true when the body is NOT on its orbit (position overridden)
     var m = b.mode; if (m === 'held' || m === 'fly') { b.qx = b.x; b.qy = b.y; } else b.qx = null;
     if (m === 'orbit') { b.sw = null; b.x = ox; b.y = oy; return false; }
@@ -1902,6 +1903,7 @@
       if (!m.txk || (tkey && m.txk !== tkey)) mkTex(m);
       m.la += (m.li - m.la) * Math.min(1, dt * 1.4); var hI = hrs[i] || { r: 1, tk: false }, A = ln.desk ? dsc.R * (1.22 + 0.05 * m.la) : 146 + 6 * m.la, B = ln.desk ? A * 0.34 : 34 + 9 * m.la, f = Math.sin(m.th), sp = (0.36 - 0.035 * m.la) * (1 + 0.22 * f) * (1 + 0.05 * Math.min(6, Math.max(0, (hI.r || 1) - 1))), spin = Math.min(1, Math.abs(m.bo) / 1.5);
       m.bo *= Math.exp(-dt / 1.6); if (Math.abs(m.bo) < 0.02) m.bo = 0;
+      if (now - pinAt > 1000) { pinAt = now; try { pinN = window.hubR312tree ? [0, 1, 3, 99][window.hubR312tree.lv('m1')] : 0; } catch (e0) { pinN = 0; } } if (i < pinN) { m.bo = 0; if (m.mode !== 'orbit') m.mode = 'orbit'; }   // tree m1 Pin orbit (level read once a second)
       var df = m.rev > performance.now() ? -1.4 : 1; m.dirf += (df - m.dirf) * Math.min(1, dt * 4); if (!reduced()) m.th += (sp * m.dirf + m.bo) * dt; else m.th += m.bo * dt;
       var d = Math.sin(m.th), lx0 = A * Math.cos(m.th), ly0 = B * d, x = ln.cx + (ln.desk ? lx0 * Math.cos(PHI2) - ly0 * Math.sin(PHI2) : lx0), y = ln.cy + (ln.desk ? lx0 * Math.sin(PHI2) + ly0 * Math.cos(PHI2) : ly0), k = (d + 1) / 2, big = hI.r >= 2, sc = (0.62 + 0.5 * k) * (i === 5 && n > 6 ? 1.35 : 1) * (big ? 1.15 : 1), vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 6)) / 12));
       if (m.chip) { var ce = Math.min(1, (now - m.chip) / 9000); if (ce >= 1) m.chip = 0; else sc *= 0.6 + 0.4 * ce * ce * (3 - 2 * ce); } var age = m.born ? (now - m.born) / 1200 : 1; if (age < 1) { var ee = 1 - Math.pow(1 - age, 3); x = ln.cx + (x - ln.cx) * ee; y = ln.cy + (y - ln.cy) * ee; vis = 1; sc *= 0.5 + 0.5 * ee; } else if (m.born) { m.born = 0; spark(x, y, 8); FX.pulses.push({ x: x, y: y, t0: performance.now() }); sfx('ring', 0.5); }
@@ -2072,9 +2074,9 @@
   function inSeason(i) { if (!i.seas) return true; var d = new Date(), m = d.getMonth(), dd = d.getDate(); return (m === i.seas[0] && dd >= 1) || (m === i.seas[2] && m < i.seas[0]) ? (m === i.seas[0] || dd <= 14) : (m === i.seas[2] && dd <= 14); }
   function weekDeal() {
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
-    if (!list.length) return null; var it = list[wk % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
+    if (!list.length) return null; var rr = s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0, it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
@@ -2112,7 +2114,7 @@
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
     } else if (!inSeason(i)) h += '<span class="r312-lock">Not in season</span>';
-    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
+    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
     return '<div class="r312-c r118-box" style="--rc:' + rr[1] + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20% this week</em>' : '') + '</div><div class="r312-r">' + rr[0] + ' · ' + SLOTS[i.s] + '</div><div class="r312-l">' + esc(i.lore) + '</div><div class="r312-a">' + h + '</div></div>';
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
@@ -2136,6 +2138,7 @@
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks') { var d = weekDeal(); list.sort(function (a, b) { return (d && d.id === b.id) - (d && d.id === a.id) || ('cr'.indexOf(a.r) - 'cr'.indexOf(b.r)) || (a.p || 0) - (b.p || 0); }); }
+    if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
     h += list.length ? list.map(function (i) { return card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
@@ -2144,7 +2147,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequip(BY[i].s); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -2177,7 +2180,7 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, skillFree: skillFree, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();
 
 ;
@@ -2204,7 +2207,7 @@
     { id: 'r4', br: 'rkt', n: 'Wingmen', b: 0, d: ['1 wingman.', '3 in formation.', 'Send them at moonlets.'] },
     { id: 'r5', br: 'rkt', n: 'Missiles', b: 0, d: ['Homing.', 'Salvo.', 'Bigger salvo.'] },
     { id: 'r6', br: 'rkt', n: 'Landing flag', b: 0, d: ['Plant a flag.', 'Tap for a meteor pulse.', 'Opens a portal.'] },
-    { id: 'm1', br: 'moon', n: 'Pin orbit', b: 0, d: ['Pin a moonlet.', 'Pin more.', 'Pin all.'] },
+    { id: 'm1', br: 'moon', n: 'Pin orbit', b: 1, d: ['The first moonlet stays on its orbit: it cannot be knocked or dragged off.', 'The first three.', 'All of them.'] },
     { id: 'm2', br: 'moon', n: 'Link lines', b: 0, d: ['Pulse along links.', 'Chain reaction.', 'Cage.'] },
     { id: 'm3', br: 'moon', n: 'Gravity touch', b: 0, d: ['Pull.', 'Push shockwave.', 'Chosen pull point.'] },
     { id: 'm4', br: 'moon', n: 'Moonlet fling', b: 0, d: ['Fling one.', 'Fling two.', 'Fling all.'] },
@@ -2218,13 +2221,13 @@
     { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
     { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
     { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },
-    { id: 'e4', br: 'eco', n: 'Shard forge', b: 0, d: ['Shards to items.', 'Cheaper.', 'Cheapest.'] },
-    { id: 'e5', br: 'eco', n: 'Deal reroll', b: 0, d: ['Reroll the weekly deal once.', 'Twice.', 'Three times.'] },
-    { id: 'e6', br: 'eco', n: 'Layaway', b: 0, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
+    { id: 'e4', br: 'eco', n: 'Shard forge', b: 1, d: ['Shards to items.', 'Cheaper.', 'Cheapest.'] },
+    { id: 'e5', br: 'eco', n: 'Deal reroll', b: 1, d: ['Reroll the weekly deal once.', 'Twice.', 'Three times.'] },
+    { id: 'e6', br: 'eco', n: 'Layaway', b: 1, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 0, d: ['+1 slot.', '+2.', '+3.'] },
-    { id: 'f2', br: 'col', n: 'Trophy shelf', b: 0, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
+    { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 0, d: ['By owned items.', 'Faster.', 'Fastest.'] },
-    { id: 'f4', br: 'col', n: 'Loadouts', b: 0, d: ['2 loadouts.', '4.', '6.'] },
+    { id: 'f4', br: 'col', n: 'Loadouts', b: 1, d: ['2 loadouts.', '4.', '6.'] },
     { id: 'f5', br: 'col', n: 'Set unlocks', b: 0, d: ['Set bonus look.', 'Second.', 'Third.'] },
     { id: 'f6', br: 'col', n: 'Showcase card', b: 0, d: ['Card.', 'Animated.', 'Shareable image.'] }
   ];
@@ -2360,7 +2363,10 @@
     h += '<div class="r312-l">Free: one Common crate each week. Weekly entries: 200 Rare, 400 Epic, 600 Legendary, 1,000 Mythic crate. Pity: a Legendary at least every 40 opens, a Mythic at least every 150 (not on Common crates). Duplicates become shards.</div></div>';
     return h;
   }
-  W.hubR312crates = { html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+  var FORGE = { c: 60, r: 150, e: 400, l: 1000, m: 2500 };
+  function forgeCost(it) { var l = 0; try { l = W.hubR312tree.lv('e4'); } catch (e) {} return l ? Math.round(FORGE[it.r] * [1, 1, .8, .6][l]) : 0; }
+  function forge(id) { var it = IT.filter(function (q) { return q.id === id; })[0], c = it && forgeCost(it), o = rd(); if (!it || !c || o.sh < c || W.hubR312.shop().own[id]) return false; o.sh -= c; wr(o); W.hubR312.grant(id); return true; }
+  W.hubR312crates = { forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
 })();
 
 ;
@@ -2512,6 +2518,36 @@
   function wireAll() { wire(D, function () { return [0, 0]; }); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.body && !d.__r312mt) wire(d, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); }
   wireAll(); setInterval(wireAll, 2000);
   W.hubR312mt = { call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
+})();
+
+;
+// ===== Round 312 (stage 6b): shop extras from the tree: Deal reroll (e5), Layaway (e6), Shard forge (e4), Trophy shelf (f2), Loadouts (f4). Panels are added to the Looks and Collection tabs. =====
+(function () {
+  var W = window; if (W.hubR312x) return;
+  function lv(i) { try { return W.hubR312tree.lv(i); } catch (e) { return 0; } }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var HOLD = [0, 3, 7, 14], RR = [0, 1, 2, 3], SL = [0, 2, 4, 6];
+  function wk() { return Math.floor(Date.now() / 604800000); }
+  function hold(i) { var l = lv('e6'); if (!l || !i.p || i.earn || i.crate) return ''; var s = W.hubR312.shop(), y = s.lay && s.lay[i.id]; if (y && y.u > Date.now()) return '<span class="r312-lock">Held ' + y.p + ' pts · ' + Math.ceil((y.u - Date.now()) / 86400000) + ' d</span>'; return '<button class="r312-b" data-a="x_hold" data-i="' + i.id + '">Hold price ' + HOLD[l] + ' d</button>'; }
+  function looks() { var l = lv('e5'); if (!l) return ''; var s = W.hubR312.shop(), used = s.rr && s.rr.wk === wk() ? s.rr.n | 0 : 0, left = RR[l] - used; return '<div class="r312-xb"><span>Weekly deal</span><button class="r312-b" data-a="x_reroll"' + (left < 1 ? ' disabled' : '') + '>Reroll (' + Math.max(0, left) + ' left this week)</button></div>'; }
+  function mine() {
+    var s = W.hubR312.shop(), h = '', l2 = lv('f2'), l4 = lv('f4'), l = lv('e4'), cr = W.hubR312crates;
+    if (l2) { var n = [0, 3, 6, 9][l2], own = Object.keys(s.own).map(function (k) { return W.hubR312.byId[k]; }).filter(Boolean).sort(function (a, b) { return 'cmreal'.indexOf(a.r) < 0 ? 0 : ({ m: 0, l: 1, e: 2, r: 3, c: 4 }[a.r] - { m: 0, l: 1, e: 2, r: 3, c: 4 }[b.r]); }).slice(0, n);
+      h += '<div class="r312-xb col"><b>Trophy shelf</b><div class="r312-sh">' + (own.length ? own.map(function (i) { return '<span class="r312-sp" title="' + esc(i.n) + '">' + esc(i.n) + '</span>'; }).join('') : 'Nothing yet.') + '</div></div>'; }
+    if (l4) { var m = [0, 2, 4, 6][l4], lo = s.lo || []; h += '<div class="r312-xb col"><b>Loadouts</b><div class="r312-sh">'; for (var k = 0; k < m; k++) { var q = lo[k]; h += '<span class="r312-sp">' + (q ? 'Loadout ' + (k + 1) + ' <button class="r312-b" data-a="x_lo_load" data-i="' + k + '">Wear</button>' : 'Empty ' + (k + 1)) + ' <button class="r312-b" data-a="x_lo_save" data-i="' + k + '">Save now</button></span>'; } h += '</div></div>'; }
+    if (l && cr) { var sh = cr.shards(), its = cr.items.filter(function (i) { return !s.own[i.id]; }); h += '<div class="r312-xb col"><b>Shard forge</b> <span>Shards ' + sh + '</span><div class="r312-sh">' + (its.length ? its.slice(0, 40).map(function (i) { var c = cr.forgeCost(i); return '<span class="r312-sp">' + esc(i.n) + ' <button class="r312-b" data-a="x_forge" data-i="' + i.id + '"' + (sh < c ? ' disabled' : '') + '>' + c + ' shards</button></span>'; }).join('') : 'You own every crate item.') + '</div></div>'; }
+    return h;
+  }
+  function act(a, i) {
+    var H = W.hubR312, s = H.shop();
+    if (a === 'x_reroll') { var l = lv('e5'), u = s.rr && s.rr.wk === wk() ? s.rr.n | 0 : 0; if (l && u < RR[l]) { s.rr = { wk: wk(), n: u + 1 }; H.shopSave(s); } }
+    else if (a === 'x_hold') { var l6 = lv('e6'), it = H.byId[i]; if (l6 && it && !s.own[i]) { s.lay = s.lay || {}; var act = Object.keys(s.lay).filter(function (k) { return s.lay[k].u > Date.now(); }); if (act.length < 3) { s.lay[i] = { p: priceNow(it), u: Date.now() + HOLD[l6] * 86400000 }; H.shopSave(s); } } }
+    else if (a === 'x_forge') { W.hubR312crates.forge(i); }
+    else if (a === 'x_lo_save') { s.lo = s.lo || []; s.lo[i | 0] = JSON.parse(JSON.stringify(s.eq || {})); H.shopSave(s); }
+    else if (a === 'x_lo_load') { var q = (s.lo || [])[i | 0]; if (q) { s.eq = {}; Object.keys(q).forEach(function (k) { if (s.own[q[k]]) s.eq[k] = q[k]; }); H.shopSave(s); } }
+  }
+  function priceNow(it) { var d = W.hubR312.weekDealId(); return d === it.id ? Math.max(1, Math.round(it.p * .8)) : it.p; }
+  W.hubR312x = { hold: hold, looks: looks, mine: mine, act: act, slots: function () { return SL[lv('f1')]; } };
 })();
 
 ;

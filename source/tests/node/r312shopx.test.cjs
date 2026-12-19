@@ -1,0 +1,22 @@
+const dist = process.argv[2]; process.env.LEGACY_DIST = dist;
+const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || !i ? '' : ' :: ' + JSON.stringify(i).slice(0, 240))); if (!ok) fails++; };
+(async () => {
+  const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1366, height: 800 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', x => errs.push(String(x.message || x).slice(0, 200)));
+  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {}); await p.waitForTimeout(6500);
+  const r = await p.evaluate(async () => { const h = window.hubR312, t = window.hubR312tree, x = window.hubR312x, c = window.hubR312crates, o = {};
+    document.getElementById('fDay').contentWindow.__r300.points = () => ({ total: 60000 });
+    o.buy = ['e4','e5','e6','f2','f4'].map(i => t.buy(i)); 
+    const d0 = h.weekDealId(); x.act('x_reroll'); const d1 = h.weekDealId(); o.reroll = d0 !== d1; x.act('x_reroll'); o.rr2 = h.weekDealId() === d1;
+    const it = h.items.filter(i => i.p && i.s === 'ast' && !i.earn && !i.crate && i.id !== d1)[0]; o.hold = x.hold(it).indexOf('Hold price') >= 0; const pr = h.shop; x.act('x_hold', it.id); o.held = x.hold(it).indexOf('Held') >= 0;
+    localStorage.setItem('hub_r312_pc2', JSON.stringify({ inv: {}, sh: 500, pt: { l: 0, m: 0 }, wk: {}, n: 0 })); const cit = c.items.filter(i => i.r === 'c')[0]; o.cost = c.forgeCost(cit); o.forged = c.forge(cit.id); o.sh = c.shards(); o.owned = !!h.shop().own[cit.id];
+    h.equip(cit.id); x.act('x_lo_save', 0); h.unequip(cit.s); x.act('x_lo_load', 0); o.lo = h.shop().eq[cit.s] === cit.id;
+    h.open(); h.tab('mine'); await new Promise(r => setTimeout(r, 200)); o.panel = document.getElementById('r312Shop').innerText.indexOf('Trophy shelf') >= 0 && document.getElementById('r312Shop').innerText.indexOf('Loadouts') >= 0 && document.getElementById('r312Shop').innerText.indexOf('Shard forge') >= 0; h.tab('looks'); await new Promise(r => setTimeout(r, 100)); o.bar = document.getElementById('r312Shop').innerText.indexOf('Reroll') >= 0; h.close(); return o; });
+  ck('nodes bought', r.buy.every(Boolean), r);
+  ck('reroll changes weekly deal once (level I)', r.reroll && r.rr2, r);
+  ck('hold price works', r.hold && r.held, r);
+  ck('forge spends shards and grants item', r.forged && r.sh === 500 - r.cost && r.owned, r);
+  ck('loadout save / wear', r.lo, r);
+  ck('panels render in tabs', r.panel && r.bar, r);
+  ck('no page errors', errs.length === 0, errs);
+  await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
+})();
