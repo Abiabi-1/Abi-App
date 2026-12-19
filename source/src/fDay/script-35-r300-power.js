@@ -56,7 +56,7 @@
   function renderDmg() {
     try {
       var o = ld(DK, function () { return { day: tdy(), a: [], b: [], w: 0, hits: 0 }; });
-      WALLS.forEach(function (w, wi) { var el = D.querySelector(w.sel); if (!el) return; var box = el.querySelector(':scope > .r300-cr'), list = o[w.k] || []; if (!list.length) { if (box) box.remove(); return; } if (!box) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; box = D.createElement('div'); box.className = 'r300-cr'; el.appendChild(box); } var sig = list.join(','); if (box.getAttribute('data-s') !== sig) { box.setAttribute('data-s', sig); box.innerHTML = wallHtml(list, wi, w.k); } box.classList.toggle('w8', list.indexOf(8) >= 0); });
+      WALLS.forEach(function (w, wi) { var el = D.querySelector(w.sel); if (!el) return; var xb = el.querySelector(':scope > .r300-cr'); if (xb) xb.remove(); return; /* R328: section cracks removed on request */ var box = el.querySelector(':scope > .r300-cr'), list = o[w.k] || []; if (!list.length) { if (box) box.remove(); return; } if (!box) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; box = D.createElement('div'); box.className = 'r300-cr'; el.appendChild(box); } var sig = list.join(','); if (box.getAttribute('data-s') !== sig) { box.setAttribute('data-s', sig); box.innerHTML = wallHtml(list, wi, w.k); } box.classList.toggle('w8', list.indexOf(8) >= 0); });
       var g = ld(GK, function () { return { day: tdy(), h: 0, p: 0 }; }), ch = D.getElementById('r215Chart'); if (ch) { ch.classList.toggle('r300-hatch', !!g.h); ch.classList.toggle('r300-portal', !!g.p); }
     } catch (e) {}
   }
@@ -64,7 +64,7 @@
     try {
       var o = ld(DK, function () { return { day: tdy(), a: [], b: [], w: 0, hits: 0 }; }), n = dayInfo(tdy()).n, k = (o.hits % 2) ? 'b' : 'a', t = Math.max(1, Math.min(8, T | 0)), add = [t]; o.hits++;
       if (pw >= 20 && t > 1) add.push(t - 1);
-      add.forEach(function (f) { o[k] = o[k] || []; if (o[k].indexOf(f) < 0) o[k].push(f); }); o[k].sort(function (a, b) { return a - b; }); sv(DK, o); renderDmg();
+      add.forEach(function (f) { /* R328: no section cracks stored */ }); o.a = []; o.b = []; sv(DK, o); renderDmg();
       var g = ld(GK, function () { return { day: tdy(), h: 0, p: 0 }; }), ch = D.getElementById('r215Chart'), nw = false;
       if (n >= 50 && !g.h) { g.h = 1; nw = 'hatch'; } if (n >= 100 && !g.p) { g.p = 1; nw = 'portal'; }
       if (nw) { sv(GK, g); renderDmg(); if (ch) { ch.classList.add('r300-open'); setTimeout(function () { ch.classList.remove('r300-open'); }, 2400); } try { W.__r258 && W.__r258.sfx && W.__r258.sfx('thud', 1); } catch (e) {} }

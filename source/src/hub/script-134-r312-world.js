@@ -10,14 +10,14 @@
   var CSS = SEL.split(',').map(function (s, i) { return s + '[data-r312c="1"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 0 10px rgba(255,120,80,.25)!important}' + s + '[data-r312c="2"]{box-shadow:inset 0 0 14px rgba(255,120,80,.25),0 0 14px rgba(255,120,80,.35)!important;filter:brightness(.93)}' + s + '[data-r312c="3"]{box-shadow:inset 0 0 22px rgba(255,90,60,.4),0 0 18px rgba(255,90,60,.5)!important;filter:brightness(.85);transform:translate(1px,1px)}'; }).join('') + '[data-r312c]{transition:filter .6s,box-shadow .6s,transform .3s}';
   function fdoc() { try { var f = D.getElementById('fDay'); return f && f.contentDocument && f.contentDocument.body ? f : null; } catch (e) { return null; } }
   function damage(x, y, n) {
-    if (innerWidth <= 820) return 0; var f = fdoc(); if (!f) return 0; var d = f.contentDocument, r = f.getBoundingClientRect(); var cur = ''; try { cur = document.querySelector('#bar .tab.active').getAttribute('data-t'); } catch (e) {} if (cur && cur !== 'day') return 0;
+    if (!wallsOn() || innerWidth <= 820) return 0; var f = fdoc(); if (!f) return 0; var d = f.contentDocument, r = f.getBoundingClientRect(); var cur = ''; try { cur = document.querySelector('#bar .tab.active').getAttribute('data-t'); } catch (e) {} if (cur && cur !== 'day') return 0;
     if (!d.getElementById('r312wlCss')) { var st = d.createElement('style'); st.id = 'r312wlCss'; st.textContent = CSS; d.head.appendChild(st); }
     var e = d.elementFromPoint(x - r.left, y - r.top), box = e && e.closest && e.closest(SEL); if (!box) return 0;
     var lv = Math.min(3, (+box.getAttribute('data-r312c') || 0) + (n || 1)); box.setAttribute('data-r312c', lv);
     var it = null; CRK.forEach(function (c) { if (c.el === box) it = c; }); if (!it) { it = { el: box }; CRK.push(it); } clearTimeout(it.t); it.t = setTimeout(function () { try { box.removeAttribute('data-r312c'); } catch (e) {} CRK = CRK.filter(function (c) { return c !== it; }); }, REPAIR); if (CRK.length > 30) { var o = CRK.shift(); clearTimeout(o.t); try { o.el.removeAttribute('data-r312c'); } catch (e) {} }
     return lv;
   }
-  function wallsOn() { return U.lv('r2') >= 3 || U.lv('a3') >= 1; }
+  function wallsOn() { return false; }   // R328: section cracks removed on request
   W.hubR312wl = { damage: damage, cracked: function () { return CRK.length; }, repair: REPAIR };
   function hookAb() { var ab = W.hubR312ab; if (!ab || ab.__wl) return; ab.__wl = 1; var e0 = ab.ev; ab.ev = function (k, x, y) { e0.apply(this, arguments); if (k === 'hit' && wallsOn() && isFinite(x)) damage(x, y, 1); }; }
   setInterval(hookAb, 700); hookAb();

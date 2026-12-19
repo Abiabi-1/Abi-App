@@ -1327,3 +1327,6 @@ See CLAUDE.md R324.
 
 ## R325 – Tree complete, collection, walls, tier specials, catalogue, smoothness round 2
 See FEATURES_V325_TREE_COMPLETE_WORLD_SMOOTH.md.
+
+## R328 - Shop box design, section cracks removed
+See FEATURES_V328_SHOP_LOOK_REMOVE_CRACKS.md

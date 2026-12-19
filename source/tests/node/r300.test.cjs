@@ -41,7 +41,7 @@ const seed = () => { const k = ymd(new Date()); const h = new Date().getHours(),
     await R(() => { const B = window.hubR269a.b(); B.mode = 'orbit'; B.sw = null; }); await wait(2000);
   }
   const dm = await R(() => { const w = document.getElementById('fDay').contentWindow; return { cr: w.document.querySelectorAll('.r300-cr svg').length, key: w.localStorage.getItem('hub_r300_dmg'), fr: (window.hubR269a.fx() || {}).frac ? window.hubR269a.fx().frac.length : -1 }; });
-  ck('section damage drawn on a Day End card after hard crashes', dm.cr >= 1, dm);
+  ck('R328: no section cracks are drawn after hard crashes', dm.cr === 0, dm);
   ck('hatch opened (50+ entries today)', await R(() => document.getElementById('fDay').contentWindow.document.getElementById('r215Chart').classList.contains('r300-hatch')), dm);
   ck('power 20 fracture lines were created', dm.fr >= 1, dm);
   await R(() => { const w = document.getElementById('fDay').contentWindow; w.__r258.ghCount = () => 6; window.hubR269a.setTier(6, false); }); await wait(1800);

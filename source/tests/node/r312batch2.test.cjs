@@ -30,7 +30,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
   ck('every new node learnable', r.buy.every(Boolean), r.buy);
   ck('modules loaded', r.mods.every(Boolean), r.mods);
   ck('canvases / buttons', r.lk && r.fl && r.ls, r);
-  ck('wall damage + repair attr', !r.dm2 || (r.dm >= 1 && r.dm2), r);
+  ck('R328: wall damage is off (no cracks on boxes)', !r.dm, r);
   ck('card, png, overlay, ladders, shelf', r.card && r.png && r.cardEl && r.lad && r.shelf, r);
   ck('slots grow with tree', r.slots >= 4, r.slots);
   ck('catalogue grown', r.extra > 20 && r.cnt.c >= 38 && r.cnt.m >= 6, r.cnt);
