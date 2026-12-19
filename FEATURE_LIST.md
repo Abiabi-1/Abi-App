@@ -1336,3 +1336,6 @@ See FEATURES_V329_SHOP_ORGANISED_RARITY_GLOW.md
 
 ## R330 - Skill tree sky, prices, daily skill points
 See FEATURES_V330_SKILL_TREE_SKY_AND_COSTS.md
+
+## R331 - Skill tree new nodes and joints (suggestions only)
+See FEATURES_V331_SKILL_TREE_NEW_NODES_AND_JOINTS.md
