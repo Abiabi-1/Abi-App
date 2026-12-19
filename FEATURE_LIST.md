@@ -1306,3 +1306,6 @@ See FEATURES_V317_STAGE4_PORTAL_GUN.md.
 
 ## R318 smoothness (part) + tiers tab
 See FEATURES_V318_SMOOTH_AND_TIERS.md.
+
+## R319 – Themes, first four
+Minimal, Crystal, Art Deco, Gothic as shop items (shapes only). See FEATURES_V319_THEMES_FIRST_FOUR.md.

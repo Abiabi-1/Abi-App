@@ -28,6 +28,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (2 Dec 2026, Rounds 66–132)
+- R319: first four themes (Minimal, Crystal, Art Deco, Gothic) = shop slot `thm`, `hub/script-122-r312-themes.js` (`hubR312th`, attribute `data-r312th` on hub + frames). `FEATURES_V319_THEMES_FIRST_FOUR.md`, test `r312theme`.
 - R318: smoothness part (`hub/style-68-r312-smooth.css`, `script-121-r312-smooth.js`) + shop Tiers tab (names, mastery frames, 30-day timeline). `FEATURES_V318_SMOOTH_AND_TIERS.md`, test `r312`.
 - R317: portal gun + carry-through `hub/script-120-r312-portal.js` (`hubR312po.step` called after `stepBody` in script-115, tree nodes p1/p2 `b:1`), listeners also in frames. `FEATURES_V317_STAGE4_PORTAL_GUN.md`, test `r312portal`.
 - R316: Windows desktop shell started: `source/desktop/` (Electron, main/preload/package.json), not built or run. `FEATURES_V316_STAGE9_DESKTOP_APP.md`.

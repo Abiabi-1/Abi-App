@@ -1,0 +1,28 @@
+// ===== Round 312 (stage 7, first four themes): shape-only themes. Colours stay the app palette, the base stays pitch black, layout never changes: only corner shapes, inner frames and outlines of the boxes. Applied to the hub and both frames. Preview 10 s via the shop. =====
+(function () {
+  var W = window, D = document; if (W.hubR312th) return;
+  var BOX = '.db-card,.an-c,.an-k,.cm-stat,.r86-card,.r88-card,.r105-card,.r105-g,.hr-card,.dbw,.deals-card,#statsCard,#periodCard,.r118-box,.db-tile,.ld-tile,.ld-card,.cm-pc,.cm-card,.tk-card,.tc-card,.shift-card,.day-card,.stat-tile';
+  function sel(id) { return BOX.split(',').map(function (b) { return 'html[data-r312th="' + id + '"] ' + b; }).join(','); }
+  var CSS = {
+    th_minimal: sel('th_minimal') + '{border-radius:10px!important}',
+    th_crystal: sel('th_crystal') + '{border-radius:3px!important;outline:1px solid rgba(255,255,255,.08);outline-offset:-4px}',
+    th_deco: sel('th_deco') + '{border-radius:4px!important;outline:1px solid rgba(var(--t2-rgb,255,200,205),.3);outline-offset:-7px}',
+    th_gothic: sel('th_gothic') + '{border-radius:44px 44px 12px 12px / 30px 30px 12px 12px!important;outline:1px solid rgba(var(--t2-rgb,255,200,205),.18);outline-offset:-6px}'
+  };
+  var ITEMS = [
+    { id: 'th_minimal', s: 'thm', n: 'Minimal', r: 'c', p: 400, lore: 'Smaller corners. Nothing to look at but the work.' },
+    { id: 'th_crystal', s: 'thm', n: 'Crystal', r: 'r', p: 900, lore: 'Sharp corners and a thin facet line inside every box.' },
+    { id: 'th_deco', s: 'thm', n: 'Art Deco', r: 'e', p: 2800, lore: 'Square shoulders and a stepped inner frame.' },
+    { id: 'th_gothic', s: 'thm', n: 'Gothic', r: 'l', p: 7000, lore: 'Arched tops, like the windows of a cathedral.' }
+  ];
+  function reg() { if (W.hubR312) W.hubR312.addItems(ITEMS); else setTimeout(reg, 300); } reg();
+  var applied = '', docs = [];
+  function allDocs() { var a = [D]; ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.documentElement) a.push(d); } catch (e) {} }); return a; }
+  function setDoc(d, id) {
+    var h = d.documentElement; if (id) h.setAttribute('data-r312th', id); else h.removeAttribute('data-r312th');
+    var st = d.getElementById('r312thCss'); if (!st) { st = d.createElement('style'); st.id = 'r312thCss'; st.textContent = Object.keys(CSS).map(function (k) { return CSS[k]; }).join('\n'); (d.head || h).appendChild(st); }
+  }
+  function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
+  apply(); setInterval(apply, 1500);
+  W.hubR312th = { apply: apply, current: function () { return applied; }, ids: Object.keys(CSS) };
+})();
