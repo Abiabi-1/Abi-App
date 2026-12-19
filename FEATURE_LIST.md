@@ -1318,3 +1318,6 @@ See FEATURES_V321_TREE_SHOP_EXTRAS_PIN.md.
 
 ## R322 – More themes, tier timeline in Analytics
 See FEATURES_V322_THEMES_AND_TIER_TIMELINE.md.
+
+## R323 – Rocket extras, ability items, pull skills, desktop app extras
+See FEATURES_V323_ROCKET_ABILITIES_PULL_DESKTOP.md.

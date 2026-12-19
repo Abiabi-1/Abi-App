@@ -11,6 +11,7 @@
   function disc() { try { var t = W.hubR269a && W.hubR269a.ti(); return t && t.dsc; } catch (e) { return null; } }
   function add(o) { if (P.length >= CAP) return; o.t0 = performance.now(); P.push(o); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
   function hit(px, py, nx, ny, pw, dsc, vx, vy) {
+    try { W.hubR312ab && W.hubR312ab.ev('hit', px, py); } catch (e0) {}
     var s = lv('a1'), m = lv('a2'); if (!s && !m) return; ensure();
     var cap = (m ? [3, 5, 8][m - 1] : 0) + (s ? s + 1 : 0), alive = P.filter(function (p) { return p.gen === 0; }).length; if (alive >= cap) return;
     var n = Math.min(cap - alive, s + (m ? 1 : 0)), sp = Math.max(420, Math.min(1500, Math.hypot(vx, vy) * 0.8)), vn = vx * nx + vy * ny, rx = vx - 2 * vn * nx, ry = vy - 2 * vn * ny, a0 = Math.atan2(ry, rx);

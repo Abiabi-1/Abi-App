@@ -2034,7 +2034,7 @@
     { id: 'ttl_legend', s: 'ttl', n: 'Hour legend', r: 'l', earn: 'lg1', txt: 'Reach one Legend hour', t: 'Hour legend', lore: 'Thirty entries in one hour.' }
   ];
   var BY = {}; ITEMS.forEach(function (i) { BY[i.id] = i; });
-  var SLOTS = { ast: 'Asteroid', ttl: 'Title', thm: 'Theme' };
+  var SLOTS = { ast: 'Asteroid', ttl: 'Title', thm: 'Theme', abl: 'Ability' };
 
   // ---------- points / skill points ----------
   var pc = rd(KC, { total: 0, at: 0 });
@@ -2199,17 +2199,17 @@
     { id: 'a3', br: 'ast', n: 'Shatter', b: 1, d: ['Copies that hit the moon break into small shards.', 'Shards burn a fire line as they fly.', 'Shards break once more.'] },
     { id: 'a4', br: 'ast', n: 'Meteor call', b: 1, d: ['Hold a spot, fire, a meteor shower lands there.', 'Bigger shower.', 'Chained showers.'] },
     { id: 'a5', br: 'ast', n: 'Ricochet aim', b: 0, d: ['Aim line shows 1 bounce.', '2 bounces.', 'Slow motion while aiming.'] },
-    { id: 'a6', br: 'ast', n: 'Magnet (PC)', b: 0, d: ['Pulled to the mouse.', 'Orbits the cursor.', 'Hold and release to fling.'] },
+    { id: 'a6', br: 'ast', n: 'Magnet (PC)', b: 1, d: ['Hold Alt and move the mouse: a free asteroid is pulled to it.', 'It also swirls around the cursor.', 'Same as II (the fling is not built).'] },
     { id: 'a7', br: 'ast', n: 'Twin', b: 0, d: ['A second asteroid.', 'Deliberate collisions.', 'A third one.'] },
     { id: 'r1', br: 'rkt', n: 'Flight paths', b: 0, d: ['Loop.', 'Figure-eight / comet arc.', 'Draw the path.'] },
     { id: 'r2', br: 'rkt', n: 'Boost', b: 0, d: ['Tap to boost.', 'Knocks the asteroid.', 'Spark path damages walls.'] },
     { id: 'r3', br: 'rkt', n: 'Dock', b: 0, d: ['Moon dock.', 'Slingshot.', 'Carry and throw the asteroid.'] },
-    { id: 'r4', br: 'rkt', n: 'Wingmen', b: 0, d: ['1 wingman.', '3 in formation.', 'Send them at moonlets.'] },
-    { id: 'r5', br: 'rkt', n: 'Missiles', b: 0, d: ['Homing.', 'Salvo.', 'Bigger salvo.'] },
-    { id: 'r6', br: 'rkt', n: 'Landing flag', b: 0, d: ['Plant a flag.', 'Tap for a meteor pulse.', 'Opens a portal.'] },
+    { id: 'r4', br: 'rkt', n: 'Wingmen', b: 1, d: ['1 wingman flies beside every rocket launch.', '3 in formation.', '3 in formation (level III adds nothing yet).'] },
+    { id: 'r5', br: 'rkt', n: 'Missiles', b: 1, d: ['2 homing missiles hit the moon at every launch.', '4 missiles.', '8 missiles.'] },
+    { id: 'r6', br: 'rkt', n: 'Landing flag', b: 1, d: ['A flag is planted on the moon after a landing (14 s).', 'Tap the flag for a meteor pulse.', 'Same as II (the portal part is not built).'] },
     { id: 'm1', br: 'moon', n: 'Pin orbit', b: 1, d: ['The first moonlet stays on its orbit: it cannot be knocked or dragged off.', 'The first three.', 'All of them.'] },
     { id: 'm2', br: 'moon', n: 'Link lines', b: 0, d: ['Pulse along links.', 'Chain reaction.', 'Cage.'] },
-    { id: 'm3', br: 'moon', n: 'Gravity touch', b: 0, d: ['Pull.', 'Push shockwave.', 'Chosen pull point.'] },
+    { id: 'm3', br: 'moon', n: 'Gravity touch', b: 1, d: ['Hold a still finger or mouse on empty page: a free asteroid is pulled toward it.', 'Letting go pushes a nearby asteroid away.', 'Stronger pull, wider reach.'] },
     { id: 'm4', br: 'moon', n: 'Moonlet fling', b: 0, d: ['Fling one.', 'Fling two.', 'Fling all.'] },
     { id: 'm5', br: 'moon', n: 'Lasso', b: 0, d: ['Lasso one.', 'Squad.', 'Big squad.'] },
     { id: 'm6', br: 'moon', n: 'Deflector', b: 0, d: ['Ring deflects.', 'Reflects.', 'Reflects with fire.'] },
@@ -2276,6 +2276,7 @@
   function disc() { try { var t = W.hubR269a && W.hubR269a.ti(); return t && t.dsc; } catch (e) { return null; } }
   function add(o) { if (P.length >= CAP) return; o.t0 = performance.now(); P.push(o); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
   function hit(px, py, nx, ny, pw, dsc, vx, vy) {
+    try { W.hubR312ab && W.hubR312ab.ev('hit', px, py); } catch (e0) {}
     var s = lv('a1'), m = lv('a2'); if (!s && !m) return; ensure();
     var cap = (m ? [3, 5, 8][m - 1] : 0) + (s ? s + 1 : 0), alive = P.filter(function (p) { return p.gen === 0; }).length; if (alive >= cap) return;
     var n = Math.min(cap - alive, s + (m ? 1 : 0)), sp = Math.max(420, Math.min(1500, Math.hypot(vx, vy) * 0.8)), vn = vx * nx + vy * ny, rx = vx - 2 * vn * nx, ry = vy - 2 * vn * ny, a0 = Math.atan2(ry, rx);
@@ -2523,7 +2524,7 @@
   }
   function wireAll() { wire(D, function () { return [0, 0]; }); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.body && !d.__r312mt) wire(d, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); }
   wireAll(); setInterval(wireAll, 2000);
-  W.hubR312mt = { call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
+  W.hubR312mt = { fx: function (x, y, n, rocks) { boom(x, y, n, rocks); kick(); }, call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
 })();
 
 ;
@@ -2554,6 +2555,126 @@
   }
   function priceNow(it) { var d = W.hubR312.weekDealId(); return d === it.id ? Math.max(1, Math.round(it.p * .8)) : it.p; }
   W.hubR312x = { hold: hold, looks: looks, mine: mine, act: act, slots: function () { return SL[lv('f1')]; } };
+})();
+
+;
+// ===== Round 312 (stage 3c): rocket skills from the tree, drawn on the hub on top of the real rocket flight: Wingmen (r4), Missiles (r5), Landing flag (r6). The real rocket path (orbit engine in Day End) is not changed; these are added on top. =====
+(function () {
+  var W = window, D = document; if (W.hubR312rk) return;
+  var cv = null, cx = null, raf = 0, last = 0, A = [], F = [], FL = null, CAP = 70, slow = 0;
+  function lv(i) { try { return W.hubR312tree.lv(i); } catch (e) { return 0; } }
+  function col() { try { return getComputedStyle(D.documentElement).getPropertyValue('--t2-rgb').trim() || '255,170,120'; } catch (e) { return '255,170,120'; } }
+  function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r312Rk'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); size(); W.addEventListener('resize', size); }
+  function size() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
+  function kick() { ensure(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  function moonPt() { try { var f = D.getElementById('fDay'), d = f.contentDocument, e = d.getElementById('countdownWrap') || d.getElementById('moonCv'), r = e.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.width < 5) return null; var x = fr.left + r.left + r.width / 2, y = fr.top + r.top + r.height / 2; if (y < -50 || y > innerHeight + 50) return null; return { x: x, y: y, R: Math.min(r.width, r.height) / 2 }; } catch (e) { return null; } }
+  function toHub(p) { try { var f = D.getElementById('fDay').getBoundingClientRect(); return { x: f.left + p.x, y: f.top + p.y }; } catch (e) { return p; } }
+  function wing(from, mp, n, dur) {
+    for (var i = 0; i < n && A.length < CAP; i++) { var off = (i - (n - 1) / 2) * 34; A.push({ k: 'w', x0: from.x, y0: from.y, tx: mp.x, ty: mp.y, o: off, t: 0, T: dur, tr: [] }); }
+  }
+  function missiles(mp, n) {
+    for (var i = 0; i < n && A.length < CAP; i++) { var left = i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4); A.push({ k: 'm', x: x0, y: y0, vx: left ? 340 : -340, vy: -240, tx: mp.x, ty: mp.y, R: mp.R, w: i * 0.09, tr: [], L: 0 }); }
+  }
+  function boom(x, y, n) { for (var i = 0; i < n && F.length < 140; i++) { var a = Math.random() * 6.283, s = 60 + Math.random() * 240; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0, L: .4 + Math.random() * .5, r: 1 + Math.random() * 1.6 }); } }
+  function flag(mp) { var a = -2.2 + Math.random() * 0.5; FL = { x: mp.x + Math.cos(a) * mp.R, y: mp.y + Math.sin(a) * mp.R, a: a, t0: performance.now(), pulse: 0 }; kick(); }
+  function step(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now; if (dt * 1000 > 28) slow++; else slow = Math.max(0, slow - 1); if (slow > 20) { CAP = 24; A.length = Math.min(A.length, 12); F.length = Math.min(F.length, 30); slow = 0; }
+    var c = col(); cx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = A.length - 1; i >= 0; i--) { var p = A[i];
+      if (p.k === 'w') { p.t += dt; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), nx = -Math.sin(an) * p.o * (1 - u * .6), ny = Math.cos(an) * p.o * (1 - u * .6); x += nx; y += ny;
+        p.tr.push(x, y); if (p.tr.length > 18) p.tr.splice(0, 2); trail(p.tr, c, 2); glyph(x, y, an, c, .55); if (u >= 1) { boom(x, y, 6); A.splice(i, 1); } }
+      else { if (p.w > 0) { p.w -= dt; continue; } p.L += dt; var dx2 = p.tx - p.x, dy2 = p.ty - p.y, d = Math.hypot(dx2, dy2) || 1, sp = Math.hypot(p.vx, p.vy), want = Math.min(900, 360 + p.L * 500), ax = dx2 / d * want, ay = dy2 / d * want; p.vx += (ax - p.vx) * Math.min(1, dt * 3); p.vy += (ay - p.vy) * Math.min(1, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.tr.push(p.x, p.y); if (p.tr.length > 22) p.tr.splice(0, 2); trail(p.tr, c, 2.4); glyph(p.x, p.y, Math.atan2(p.vy, p.vx), c, .8);
+        if (d < p.R * .92 || p.L > 4) { boom(p.x, p.y, 9); A.splice(i, 1); } } }
+    for (var j = F.length - 1; j >= 0; j--) { var f = F[j]; f.l += dt; if (f.l > f.L) { F.splice(j, 1); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .96; f.vy *= .96; cx.fillStyle = 'rgba(' + c + ',' + (1 - f.l / f.L) + ')'; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+    if (FL) { var age = (now - FL.t0) / 1000; var mp = moonPt(); if (age > 14 || !mp) { FL = null; } else { var fx = mp.x + Math.cos(FL.a) * mp.R, fy = mp.y + Math.sin(FL.a) * mp.R, al = age < .6 ? age / .6 : age > 12 ? Math.max(0, (14 - age) / 2) : 1; FL.x = fx; FL.y = fy; cx.globalAlpha = al; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(fx, fy); cx.lineTo(fx + Math.cos(FL.a) * 22, fy + Math.sin(FL.a) * 22); cx.stroke(); var tx = fx + Math.cos(FL.a) * 22, ty = fy + Math.sin(FL.a) * 22; cx.fillStyle = 'rgba(' + c + ',.95)'; cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(tx + 14, ty + 4 + Math.sin(now / 160) * 2); cx.lineTo(tx, ty + 9); cx.closePath(); cx.fill(); if (FL.pulse > 0) { FL.pulse -= dt; cx.strokeStyle = 'rgba(' + c + ',' + FL.pulse + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(fx, fy, 60 * (1.4 - FL.pulse), 0, 6.283); cx.stroke(); } cx.globalAlpha = 1; } }
+    if (A.length || F.length || FL) raf = requestAnimationFrame(step); else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function trail(t, c, w) { cx.lineCap = 'round'; cx.lineWidth = w; for (var k = 2; k < t.length; k += 2) { cx.strokeStyle = 'rgba(' + c + ',' + (k / t.length * .55) + ')'; cx.beginPath(); cx.moveTo(t[k - 2], t[k - 1]); cx.lineTo(t[k], t[k + 1]); cx.stroke(); } }
+  function glyph(x, y, a, c, al) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.fillStyle = 'rgba(255,235,220,' + al + ')'; cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(-5, -3.5); cx.lineTo(-3, 0); cx.lineTo(-5, 3.5); cx.closePath(); cx.fill(); cx.restore(); }
+  // flag tap = meteor pulse (level II)
+  D.addEventListener('pointerdown', function (e) { if (!FL || lv('r6') < 2) return; if (Math.hypot(e.clientX - FL.x, e.clientY - FL.y) < 34) { FL.pulse = 1; try { W.hubR312mt && W.hubR312mt.reset() && 0; W.hubR312mt && W.hubR312mt.shower(FL.x, FL.y - 60, 8, false); } catch (e0) {} kick(); } }, true);
+  function launched(o, mp0) {
+    var mp = moonPt(); if (!mp) return; var from = o && o.from ? toHub(o.from) : { x: innerWidth / 2, y: innerHeight - 40 };
+    var w = [0, 1, 3, 3][lv('r4')]; if (w) wing(from, mp, w, 1.6);
+    var m = [0, 2, 4, 8][lv('r5')]; if (m) missiles(mp, m);
+    if (m || w) kick();
+    try { W.hubR312ab && W.hubR312ab.ev('launch', mp.x, mp.y); } catch (e) {}
+  }
+  function landed() { var mp = moonPt(); try { mp && W.hubR312ab && W.hubR312ab.ev('land', mp.x, mp.y); } catch (e) {} if (lv('r6') < 1) return; if (mp) flag(mp); }
+  function hook() {
+    try { var f = D.getElementById('fDay'), w = f && f.contentWindow, r = w && w.__r258; if (!r || r.__r312) return; r.__r312 = 1; var g = r.go;
+      r.go = function (o) { var ok = g.apply(this, arguments); if (ok) { try { launched(o); setTimeout(landed, 2800); } catch (e) {} } return ok; }; } catch (e) {}
+  }
+  hook(); setInterval(hook, 2000);
+  W.hubR312rk = { launched: launched, landed: landed, count: function () { return A.length; }, flag: function () { return !!FL; }, hook: hook };
+})();
+
+;
+// ===== Round 312 (stage 6): crate ability items (slot "Ability"). One is worn at a time; it reacts to a rocket launch, a rocket landing or a hard asteroid bounce with a short effect. Effects use the shared overlay canvases, hard-capped, never block input. =====
+(function () {
+  var W = window; if (W.hubR312ab) return;
+  var COLD = {}, ITEMS = [
+    { id: 'ab_dust', s: 'abl', n: 'Gold dust', r: 'c', on: 'land', lore: 'A pinch of sparkle when a rocket lands.' },
+    { id: 'ab_pop', s: 'abl', n: 'Pop', r: 'c', on: 'hit', lore: 'A small pop on every hard bounce.' },
+    { id: 'ab_wake', s: 'abl', n: 'Wake', r: 'r', on: 'launch', lore: 'A spray of sparks as the rocket leaves.' },
+    { id: 'ab_ring', s: 'abl', n: 'Echo ring', r: 'r', on: 'hit', lore: 'Sparks fan out wider on a hard bounce.' },
+    { id: 'ab_rain', s: 'abl', n: 'Star rain', r: 'e', on: 'land', lore: 'A small meteor shower follows every landing.' },
+    { id: 'ab_flare', s: 'abl', n: 'Launch flare', r: 'e', on: 'launch', lore: 'A big burst at the moon when a rocket launches.' },
+    { id: 'ab_storm', s: 'abl', n: 'Hard hitter', r: 'l', on: 'hit', lore: 'A bounce becomes a shower of rocks.' },
+    { id: 'ab_crown', s: 'abl', n: 'Crown fall', r: 'l', on: 'land', lore: 'Two showers, one after the other, on landing.' },
+    { id: 'ab_aurora', s: 'abl', n: 'Aurora', r: 'm', on: 'land', lore: 'The whole screen glows softly after a landing.' }
+  ];
+  ITEMS.forEach(function (i) { i.crate = 1; i.t = i.n; });
+  function reg() { if (W.hubR312 && W.hubR312crates) { W.hubR312.addItems(ITEMS); ITEMS.forEach(function (i) { if (W.hubR312crates.items.indexOf(i) < 0) W.hubR312crates.items.push(i); }); } else setTimeout(reg, 300); } reg();
+  function worn() { try { return W.hubR312.eqId('abl'); } catch (e) { return ''; } }
+  function glow() { var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 100%,rgba(var(--t2-rgb,255,200,205),.28),transparent 70%)'; document.body.appendChild(d); requestAnimationFrame(function () { d.style.opacity = 1; setTimeout(function () { d.style.opacity = 0; setTimeout(function () { d.remove(); }, 900); }, 1200); }); }
+  function ev(kind, x, y) {
+    var id = worn(); if (!id) return; var it = W.hubR312.byId[id]; if (!it || it.on !== kind) return; var m = W.hubR312mt; if (!m) return;
+    var now = Date.now(); if (COLD[id] && now - COLD[id] < 1500) return; COLD[id] = now; x = x || innerWidth / 2; y = y || innerHeight / 3;
+    if (id === 'ab_dust') m.fx(x, y, 18, false); else if (id === 'ab_pop') m.fx(x, y, 10, false); else if (id === 'ab_wake') m.fx(x, y, 24, false); else if (id === 'ab_ring') m.fx(x, y, 34, false); else if (id === 'ab_flare') m.fx(x, y, 48, true);
+    else if (id === 'ab_rain') m.shower(x, y, 6, false); else if (id === 'ab_storm') m.shower(x, y, 10, false); else if (id === 'ab_crown') { m.shower(x, y, 8, false); setTimeout(function () { m.shower(x + 120, y, 8, false); }, 700); } else if (id === 'ab_aurora') glow();
+  }
+  W.hubR312ab = { ev: ev, items: ITEMS };
+})();
+
+;
+// ===== Round 312 (stage 9): inside the Windows app only (window.abiDesktop): once a day the app writes its full backup page into Documents\AbiApp (the shell saves every download there; the file name is fixed, so it is rewritten, not piled up). In a normal browser this does nothing. =====
+(function () {
+  var W = window, K = 'hub_r327_deskbk'; if (W.hubR312dk) return;
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function run(force) {
+    if (!W.abiDesktop) return false; var t = today(); try { if (!force && localStorage.getItem(K) === t) return false; } catch (e) {}
+    try { if (W.hubCloudBackup && W.hubCloudBackup.download) { W.hubCloudBackup.download('html'); try { localStorage.setItem(K, t); } catch (e) {} return true; } } catch (e) {} return false;
+  }
+  setTimeout(function () { run(false); }, 90000); setInterval(function () { run(false); }, 600000);
+  W.hubR312dk = { run: run };
+})();
+
+;
+// ===== Round 312 (stage 3d): Gravity touch (tree m3) and Magnet (tree a6, mouse only). Both pull the FREE asteroid (mode "fly") toward the pointer by adding speed each frame from outside the asteroid engine: m3 = hold a still finger / mouse on empty page area; a6 = hold Alt on a computer and move the mouse. =====
+(function () {
+  var W = window, D = document; if (W.hubR312pl) return;
+  var P = { x: 0, y: 0, down: 0, alt: false, held: false, t0: 0, sx: 0, sy: 0 }, raf = 0, last = 0;
+  function lv(i) { try { return W.hubR312tree.lv(i); } catch (e) { return 0; } }
+  function B() { try { return W.hubR269a && W.hubR269a.b && W.hubR269a.b(); } catch (e) { return null; } }
+  function inUi(t) { return t && t.closest && t.closest('a,button,input,textarea,select,label,[contenteditable],#r312Shop,#r312Pg,#r269Ast,#r270Lay,.r270-ml,#r191Moon'); }
+  function loop(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now; var b = B(), g = lv('m3'), m = lv('a6'), act = (P.held && g) || (P.alt && m);
+    if (b && b.mode === 'fly' && act) { var dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, reach = P.held ? [0, 420, 520, 700][g] : 700, k = P.held ? [0, 1400, 2000, 2800][g] : [0, 900, 900, 900][m];
+      if (d < reach) { var f = k * (1 - d / reach) * dt; b.vx += dx / d * f; b.vy += dy / d * f; if (!P.held && m >= 2) { b.vx += -dy / d * 500 * dt; b.vy += dx / d * 500 * dt; } } }
+    if (act || P.down) raf = requestAnimationFrame(loop); else raf = 0;
+  }
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function wire(doc, ofs) {
+    if (doc.__r312pl) return; doc.__r312pl = 1; var tm = 0;
+    doc.addEventListener('pointerdown', function (e) { if (e.button > 0 || inUi(e.target)) return; var o = ofs(); P.down = 1; P.x = e.clientX + o[0]; P.y = e.clientY + o[1]; P.sx = P.x; P.sy = P.y; P.held = false; clearTimeout(tm); if (lv('m3')) tm = setTimeout(function () { if (P.down && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) { P.held = true; kick(); } }, 400); }, true);
+    doc.addEventListener('pointermove', function (e) { var o = ofs(); P.x = e.clientX + o[0]; P.y = e.clientY + o[1]; if (e.pointerType === 'mouse') { var a = e.altKey; if (a !== P.alt) { P.alt = a; if (a) kick(); } } if (P.down && !P.held && Math.hypot(P.x - P.sx, P.y - P.sy) > 14) clearTimeout(tm); }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { doc.addEventListener(n, function () { clearTimeout(tm); if (P.held && lv('m3') >= 2) { var b = B(); if (b && b.mode === 'fly') { var dx = b.x - P.x, dy = b.y - P.y, d = Math.hypot(dx, dy) || 1; if (d < 300) { var s = 1100 * (1 - d / 300); b.vx += dx / d * s; b.vy += dy / d * s; } } } P.down = 0; P.held = false; }, true); });
+    doc.addEventListener('keyup', function (e) { if (e.key === 'Alt') P.alt = false; }, true);
+  }
+  function wireAll() { wire(D, function () { return [0, 0]; }); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.body && !d.__r312pl) wire(d, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); }
+  wireAll(); setInterval(wireAll, 2000);
+  W.hubR312pl = { state: function () { return P; }, kick: kick };
 })();
 
 ;

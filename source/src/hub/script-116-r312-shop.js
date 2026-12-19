@@ -27,7 +27,7 @@
     { id: 'ttl_legend', s: 'ttl', n: 'Hour legend', r: 'l', earn: 'lg1', txt: 'Reach one Legend hour', t: 'Hour legend', lore: 'Thirty entries in one hour.' }
   ];
   var BY = {}; ITEMS.forEach(function (i) { BY[i.id] = i; });
-  var SLOTS = { ast: 'Asteroid', ttl: 'Title', thm: 'Theme' };
+  var SLOTS = { ast: 'Asteroid', ttl: 'Title', thm: 'Theme', abl: 'Ability' };
 
   // ---------- points / skill points ----------
   var pc = rd(KC, { total: 0, at: 0 });

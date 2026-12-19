@@ -37,5 +37,5 @@
   }
   function wireAll() { wire(D, function () { return [0, 0]; }); ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.body && !d.__r312mt) wire(d, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); }
   wireAll(); setInterval(wireAll, 2000);
-  W.hubR312mt = { call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
+  W.hubR312mt = { fx: function (x, y, n, rocks) { boom(x, y, n, rocks); kick(); }, call: call, exit: exit, shower: shower, count: function () { return P.length + F.length; }, reset: function () { cdT = 0; } };
 })();

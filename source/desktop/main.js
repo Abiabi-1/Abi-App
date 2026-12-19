@@ -7,7 +7,7 @@ const safe = n => String(n || 'file').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win = null;
 function make() {
-  win = new BrowserWindow({ width: 1366, height: 860, backgroundColor: '#000000', title: 'Abi App', autoHideMenuBar: true,
+  win = new BrowserWindow({ width: 1366, height: 860, backgroundColor: '#000000', title: 'Abi App', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.loadURL(URL);
   win.webContents.setWindowOpenHandler(({ url }) => { if (!url.startsWith(URL)) shell.openExternal(url); return { action: url.startsWith(URL) ? 'allow' : 'deny' }; });
@@ -23,5 +23,6 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'App', submenu: [{ label: 'Reload', accelerator: 'Ctrl+R', click: () => win && win.reload() }, { label: 'Open backup folder', click: () => shell.openPath(DIR()) }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'quit' }] }]));
   make();
+  if (app.isPackaged) { try { const { autoUpdater } = require('electron-updater'); autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch (e) {} }   // updates come from the GitHub releases of the repository
 });
 app.on('window-all-closed', () => app.quit());
