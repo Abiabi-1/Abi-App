@@ -13,7 +13,7 @@
 - Earning: 1 point per 300 lifetime points, 1 per tier reached, plus daily: 50 entries or 5 tickets = +1; 100 entries or 8 tickets = +2 more (max +3 a day), counted from 19 Dec 2026, Fridays are days off.
 
 ## Her picks (17:47, 19 Dec 2026)
-- 1 Tether: yes + the rope detaches after the asteroid hits the moon 3 or more times.
+- 2 Second rock: yes, and the merged rock separates again after hitting the moon 3 or more times (CORRECTED in R335: this was first recorded wrongly as Tether).
 - 4 Cargo: yes. Payloads: missile, meteor shower toward the moon, and a blast that launches all bodies away.
 - 6 Pilot: yes. 7 Day replay: yes.
 - 8 Fusion: yes. Launching the fused body splits it, with a different effect per layer.

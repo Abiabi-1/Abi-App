@@ -98,3 +98,8 @@ html body .r270-ml.r300l{box-shadow:0 0 18px rgba(255,244,200,1),0 0 0 3px rgba(
 .r300-card{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.18)}
 .r300-card.ms{box-shadow:0 0 14px rgba(255,214,110,.4)}
 .r300-card div div{font-size:12px;opacity:.85}
+
+/* R335: the deal record page styles every .rc-r as a column; the asteroid card rows stay a line: dot, name, number right beside it */
+html.r191 #r269Card .rc-r, html.r285 #r269Card .rc-r { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; text-align: left; gap: 8px; padding: 3px 0; }
+html.r191 #r269Card .rc-r span, html.r285 #r269Card .rc-r span { flex: 0 0 auto; min-width: 78px; }
+html.r191 #r269Card .rc-r b, html.r285 #r269Card .rc-r b { flex: none; }

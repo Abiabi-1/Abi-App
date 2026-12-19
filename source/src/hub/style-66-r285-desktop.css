@@ -69,3 +69,8 @@ html.r285 #r270Lay { display: block; }
 html.r285 #r270Lay #r269Ast, html.r285 #r270Lay .r270-ml { cursor: grab; }
 html.r285 #r270Lay #r269Ast.r285-gr, html.r285 #r270Lay .r270-ml.r285-gr { cursor: grabbing; }
 html.r285 #r270Lay #r269Ast.r285-aim { cursor: crosshair; }
+
+/* R335: the deal record page styles every .rc-r as a column; the asteroid card rows stay a line: dot, name, number right beside it */
+html.r191 #r269Card .rc-r, html.r285 #r269Card .rc-r { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; text-align: left; gap: 8px; padding: 3px 0; }
+html.r191 #r269Card .rc-r span, html.r285 #r269Card .rc-r span { flex: 0 0 auto; min-width: 78px; }
+html.r191 #r269Card .rc-r b, html.r285 #r269Card .rc-r b { flex: none; }
