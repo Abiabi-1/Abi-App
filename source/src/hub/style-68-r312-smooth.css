@@ -1,0 +1,12 @@
+/* R312 smoothness picks: one motion token set, number nudge, skeleton atom, tiny entrances for the new shop (nothing existing is migrated) */
+:root{--ease:cubic-bezier(.22,1,.36,1);--t-fast:.12s;--t-base:.18s;--t-slow:.24s}
+@keyframes r312nu{from{opacity:.2;transform:translateY(3px)}to{opacity:1;transform:none}}
+.r312-nu{display:inline-block;animation:r312nu var(--t-base) var(--ease)}
+@keyframes r312in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#r312Shop:not([hidden]){animation:r312in var(--t-slow) var(--ease)}
+#r312Shop .r312-c{animation:r312in var(--t-base) var(--ease) both}
+@keyframes r312sh{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.r312-sk{border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.03) 30%,rgba(var(--t2-rgb,255,200,205),.09) 50%,rgba(255,255,255,.03) 70%) #050505;background-size:240% 100%;animation:r312sh 1.6s linear 6}
+#r312Shop .r312-c,#r312Shop .r312-b{transition:box-shadow var(--t-base) var(--ease),transform var(--t-base) var(--ease)}
+#r312Shop .r312-c:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.r312-nu,#r312Shop:not([hidden]),#r312Shop .r312-c{animation:none}}

@@ -2114,10 +2114,24 @@
     else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c) h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
     return '<div class="r312-c r118-box" style="--rc:' + rr[1] + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20% this week</em>' : '') + '</div><div class="r312-r">' + rr[0] + ' · ' + SLOTS[i.s] + '</div><div class="r312-l">' + esc(i.lore) + '</div><div class="r312-a">' + h + '</div></div>';
   }
+  // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
+  var TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'], TS = ['', 'a warm tail', 'a dust ring', 'bigger, steady fire', 'a companion rock', 'two-tone flame and a hum', 'a shock ring', 'a crown of fragments', 'white-hot gold comet'];
+  function tierData() {
+    var o = { days: {}, per: [0, 0, 0, 0, 0, 0, 0, 0, 0], max: {} };
+    try { var w = fr(), r3 = w && w.__r300, ks = Object.keys(w.days || {}).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(); ks.forEach(function (k) { var g = Math.min(8, r3.dayInfo(k).goal | 0); o.max[k] = g; for (var t = 1; t <= g; t++) o.per[t]++; }); } catch (e) {}
+    return o;
+  }
+  function frame(n) { return n >= 30 ? ['Prismatic', '255,120,220'] : n >= 15 ? ['Gold', '255,200,80'] : n >= 5 ? ['Silver', '200,210,225'] : n >= 1 ? ['Bronze', '205,140,90'] : ['Locked', '90,90,100']; }
+  function tiersHtml() {
+    var d = tierData(), t = tiers(), h = '<div class="r312-tr">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { var f = frame(d.per[n]), first = t[n]; return '<div class="r312-c r118-box" style="--rc:' + f[1] + '"><div class="r312-t"><b>T' + n + ' ' + TN[n] + '</b><em>' + f[0] + '</em></div><div class="r312-l">' + esc(TS[n]) + '</div><div class="r312-r">' + d.per[n] + ' day' + (d.per[n] === 1 ? '' : 's') + (first ? ' · first ' + esc(first) : '') + '</div></div>'; }).join('') + '</div>';
+    var now = new Date(), cells = ''; for (var i = 29; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); var k = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2), g = d.max[k] || 0; cells += '<i title="' + k + ' · ' + (g ? 'T' + g + ' ' + TN[g] : 'no tier') + '" style="--l:' + (g / 8).toFixed(2) + '"></i>'; }
+    return h + '<div class="r312-l" style="padding:12px 0 4px">Last 30 days (brighter = higher tier)</div><div class="r312-tl">' + cells + '</div>';
+  }
   function html() {
     var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><svg viewBox="0 0 120 56" width="120" height="56" aria-hidden="true"><path d="M8 50h104M60 50V30M44 50l16-20 16 20M30 28l46-16 8 14-46 16z" fill="none" stroke="rgba(var(--t2-rgb,255,200,205),.8)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="96" cy="8" r="1.6" fill="#fff"/><circle cx="104" cy="18" r="1.1" fill="#fff"/><circle cx="14" cy="12" r="1.2" fill="#fff"/></svg><div><b class="r312-ti">Observatory</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div></div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
-    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
+    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
     if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier.</span></div>';
+    if (tab === 'tiers') return h + tiersHtml() + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks') { var d = weekDeal(); list.sort(function (a, b) { return (d && d.id === b.id) - (d && d.id === a.id) || ('cr'.indexOf(a.r) - 'cr'.indexOf(b.r)) || (a.p || 0) - (b.p || 0); }); }
@@ -2409,6 +2423,20 @@
   }
   setInterval(paint, 1500); setTimeout(paint, 3000); W.addEventListener('storage', paint);
   W.hubR312po = { step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; }, repaint: paint };
+})();
+
+;
+// ===== Round 312: number nudge (V301 #6 / V302 #40): a changed counter rises 3 px and fades in over 0.18 s instead of snapping. Only watches the menu, the top bar and the shop. =====
+(function () {
+  var D = document, SEL = '.nv-i em, .badge, #r312Shop .r312-pl b, .rk-count b'; if (window.hubR312sm) return;
+  var last = new WeakMap();
+  function nudge(el) { if (!el || !el.matches || !el.matches(SEL)) return; var t = (el.textContent || '').trim(); if (!/^[\d,.\s]+$/.test(t)) return; var p = last.get(el); last.set(el, t); if (p == null || p === t) return; el.classList.remove('r312-nu'); void el.offsetWidth; el.classList.add('r312-nu'); }
+  function up(n) { var e = n && (n.nodeType === 3 ? n.parentElement : n); while (e && e !== D.body) { if (e.matches && e.matches(SEL)) return e; e = e.parentElement; } return null; }
+  function seed(root) { try { [].forEach.call(root.querySelectorAll(SEL), function (e) { last.set(e, (e.textContent || '').trim()); }); } catch (e) {} }
+  function watch(root) { if (!root || root.__r312sm) return; root.__r312sm = 1; seed(root); new MutationObserver(function (ms) { var seen = []; ms.forEach(function (m) { var e = up(m.target); if (e && seen.indexOf(e) < 0) seen.push(e); }); seen.forEach(nudge); }).observe(root, { childList: true, characterData: true, subtree: true }); }
+  function go() { ['navDrawer', 'bar', 'r312Shop'].forEach(function (id) { watch(D.getElementById(id)); }); }
+  go(); setInterval(go, 3000);
+  window.hubR312sm = { nudge: nudge };
 })();
 
 ;

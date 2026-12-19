@@ -44,6 +44,10 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     await p.evaluate(() => window.hubR312tree.respec());
     ck(tag + 'free respec returns the points', await p.evaluate(() => window.hubR312tree.spent() === 0));
     await p.evaluate(() => window.hubR312.open());
+    await p.evaluate(() => window.hubR312.tab('tiers')); await p.waitForTimeout(200);
+    const tt = await p.evaluate(() => ({ c: document.querySelectorAll('#r312Shop .r312-tr .r312-c').length, tl: document.querySelectorAll('#r312Shop .r312-tl i').length }));
+    ck(tag + 'tiers tab: 8 tier cards + 30-day timeline', tt.c === 8 && tt.tl === 30, tt);
+    await p.evaluate(() => window.hubR312.tab('looks'));
     await p.evaluate(() => window.hubR312.preview('ast_ice')); await p.waitForTimeout(150);
     const pv = await p.evaluate(() => window.hubR312.eqId('ast'));
     ck(tag + '10 s preview shows the item without owning it', pv === 'ast_ice');

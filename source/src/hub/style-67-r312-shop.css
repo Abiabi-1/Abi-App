@@ -72,3 +72,6 @@ html.r312 #hbDark{display:none!important}
 #r312Pg{position:fixed;right:14px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:42px;height:42px;border-radius:50%;border:0;background:#000;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 14px rgba(255,140,40,.35),0 0 14px rgba(70,160,255,.3);opacity:.75}
 #r312Pg.on{opacity:1;box-shadow:0 0 22px rgba(255,140,40,.8),0 0 22px rgba(70,160,255,.7)}
 html.r312-pg-on,html.r312-pg-on *{cursor:crosshair}
+#r312Shop .r312-tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#r312Shop .r312-tl{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+#r312Shop .r312-tl i{height:26px;border-radius:5px;background:rgba(var(--t2-rgb,255,200,205),calc(.06 + var(--l)*.85));box-shadow:0 0 calc(var(--l)*10px) rgba(var(--t2-rgb,255,200,205),calc(var(--l)*.6))}

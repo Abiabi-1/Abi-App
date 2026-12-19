@@ -1303,3 +1303,6 @@ See FEATURES_V316_STAGE9_DESKTOP_APP.md.
 
 ## R317 stage 4 - portal gun
 See FEATURES_V317_STAGE4_PORTAL_GUN.md.
+
+## R318 smoothness (part) + tiers tab
+See FEATURES_V318_SMOOTH_AND_TIERS.md.
