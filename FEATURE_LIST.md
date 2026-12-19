@@ -1321,3 +1321,6 @@ See FEATURES_V322_THEMES_AND_TIER_TIMELINE.md.
 
 ## R323 – Rocket extras, ability items, pull skills, desktop app extras
 See FEATURES_V323_ROCKET_ABILITIES_PULL_DESKTOP.md.
+
+## R324 – Fix: tier data read the Day End days correctly
+See CLAUDE.md R324.

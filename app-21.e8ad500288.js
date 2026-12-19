@@ -2043,6 +2043,7 @@
     if (r && typeof r.total === 'number') { if (r.total !== pc.total) { pc = { total: r.total, at: Date.now() }; wr(KC, pc); } return r.total; }
     return pc.total || 0;
   }
+  function fdays(w) { try { return w.days || w.eval('typeof days !== "undefined" ? days : null'); } catch (e) { return null; } }   // `days` is a script-level variable of the Day End page, not a window property
   function shop() { var o = rd(KS, {}); o.own = o.own || {}; o.eq = o.eq || {}; o.wish = o.wish || []; return o; }
   function spent() { var s = shop(), n = 0; Object.keys(s.own).forEach(function (k) { n += (s.own[k] && s.own[k].p) || 0; }); return n + (s.x || 0); }
   function balance() { return Math.max(0, Math.round(points() - spent())); }
@@ -2061,14 +2062,14 @@
   }
   function backfill() {   // once: tiers reached on earlier days (goal hours per day)
     try {
-      var w = fr(), r3 = w && w.__r300, t = tiers(); if (!r3 || !w.days || rd('hub_r312_bf', {}).v === 1) return;
-      var keys = Object.keys(w.days).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(), i = 0, ch = false;
+      var w = fr(), r3 = w && w.__r300, t = tiers(); if (!r3 || !fdays(w) || rd('hub_r312_bf', {}).v === 1) return;
+      var keys = Object.keys(fdays(w)).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(), i = 0, ch = false;
       (function step() { var e = Math.min(keys.length, i + 15); for (; i < e; i++) { var T = Math.min(8, r3.dayInfo(keys[i]).goal | 0); for (var n = 1; n <= T; n++) if (!t[n]) { t[n] = keys[i]; ch = true; } } if (i < keys.length) return setTimeout(step, 60); if (ch) wr(KR, t); wr('hub_r312_bf', { v: 1 }); render(); })();
     } catch (e) {}
   }
   function earned(i) {
     if (i.earn === 'tiers3') return tierCount() >= 3; if (i.earn === 'pts10000') return points() >= 10000;
-    if (i.earn === 'lg1') { try { var w = fr(), r3 = w && w.__r300, ks = Object.keys(w.days || {}), a; for (a = 0; a < ks.length; a++) if (r3.dayInfo(ks[a]).lg > 0) return true; } catch (e) {} return false; }
+    if (i.earn === 'lg1') { try { var w = fr(), r3 = w && w.__r300, ks = Object.keys(fdays(w) || {}), a; for (a = 0; a < ks.length; a++) if (r3.dayInfo(ks[a]).lg > 0) return true; } catch (e) {} return false; }
     return true;
   }
   function inSeason(i) { if (!i.seas) return true; var d = new Date(), m = d.getMonth(), dd = d.getDate(); return (m === i.seas[0] && dd >= 1) || (m === i.seas[2] && m < i.seas[0]) ? (m === i.seas[0] || dd <= 14) : (m === i.seas[2] && dd <= 14); }
@@ -2119,9 +2120,11 @@
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
   var TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'], TS = ['', 'a warm tail', 'a dust ring', 'bigger, steady fire', 'a companion rock', 'two-tone flame and a hum', 'a shock ring', 'a crown of fragments', 'white-hot gold comet'];
+  var tdC = null, tdAt = 0;
   function tierData() {
-    var o = { days: {}, per: [0, 0, 0, 0, 0, 0, 0, 0, 0], max: {} };
-    try { var w = fr(), r3 = w && w.__r300, ks = Object.keys(w.days || {}).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(); ks.forEach(function (k) { var g = Math.min(8, r3.dayInfo(k).goal | 0); o.max[k] = g; for (var t = 1; t <= g; t++) o.per[t]++; }); } catch (e) {}
+    if (tdC && Date.now() - tdAt < 30000) return tdC;
+    var o = { days: {}, per: [0, 0, 0, 0, 0, 0, 0, 0, 0], max: {} }; tdC = o; tdAt = Date.now();
+    try { var w = fr(), r3 = w && w.__r300, ks = Object.keys(fdays(w) || {}).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(); ks.forEach(function (k) { var g = Math.min(8, r3.dayInfo(k).goal | 0); o.max[k] = g; for (var t = 1; t <= g; t++) o.per[t]++; }); } catch (e) {}
     return o;
   }
   function frame(n) { return n >= 30 ? ['Prismatic', '255,120,220'] : n >= 15 ? ['Gold', '255,200,80'] : n >= 5 ? ['Silver', '200,210,225'] : n >= 1 ? ['Bronze', '205,140,90'] : ['Locked', '90,90,100']; }
