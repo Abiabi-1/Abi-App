@@ -1906,7 +1906,7 @@
       var d = Math.sin(m.th), lx0 = A * Math.cos(m.th), ly0 = B * d, x = ln.cx + (ln.desk ? lx0 * Math.cos(PHI2) - ly0 * Math.sin(PHI2) : lx0), y = ln.cy + (ln.desk ? lx0 * Math.sin(PHI2) + ly0 * Math.cos(PHI2) : ly0), k = (d + 1) / 2, big = hI.r >= 2, sc = (0.62 + 0.5 * k) * (i === 5 && n > 6 ? 1.35 : 1) * (big ? 1.15 : 1), vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 6)) / 12));
       if (m.chip) { var ce = Math.min(1, (now - m.chip) / 9000); if (ce >= 1) m.chip = 0; else sc *= 0.6 + 0.4 * ce * ce * (3 - 2 * ce); } var age = m.born ? (now - m.born) / 1200 : 1; if (age < 1) { var ee = 1 - Math.pow(1 - age, 3); x = ln.cx + (x - ln.cx) * ee; y = ln.cy + (y - ln.cy) * ee; vis = 1; sc *= 0.5 + 0.5 * ee; } else if (m.born) { m.born = 0; spark(x, y, 8); FX.pulses.push({ x: x, y: y, t0: performance.now() }); sfx('ring', 0.5); }
       if (m.wob) { var t = (now - m.wob.t) / 1000; if (t > 1.2) m.wob = null; else { var w2 = 5 * Math.exp(-t / 0.3) * Math.cos(t * 16); x += m.wob.dx * w2; y += m.wob.dy * w2; } }
-      var fm = stepBody(m, dt, x, y, ln, dsc); if (DKS.on) m.el.classList.toggle('r285-gr', m.mode === 'held');
+      var fm = stepBody(m, dt, x, y, ln, dsc); if (fm && window.hubR312po) window.hubR312po.step(m, dt); if (DKS.on) m.el.classList.toggle('r285-gr', m.mode === 'held');
       if (fm) { x = m.x; y = m.y; var me = m.mode === 'return' ? 1 - Math.pow(1 - Math.min(1, m.retT), 3) : 0; vis = m.mode === 'return' ? (1 - me) + me * vis : 1; sc = m.mode === 'return' ? (0.95 * (1 - me) + me * sc) : 0.95; k = 1; d = 1; }
       var sps = Math.hypot(m.vx, m.vy); if (TI.T >= 2 && m.mode === 'fly' && sps > 200 && Math.random() < 0.5) spawn(x, y, 0, 0, 1, 0.6, 0.35, i % 2); m.s += ((m.mode === 'fly' ? 1 + 0.35 * cl((sps - 400) / 1500, 0, 1) : 1) - m.s) * Math.min(1, dt * 7); sc *= m.s; m.rr = 7.5 * sc + 2;
       if (dt > 0) { m.cvx = (x - m.px) / dt; m.cvy = (y - m.py) / dt; } m.px = x; m.py = y;
@@ -1972,7 +1972,7 @@
     var spin = Math.min(1, Math.abs(bo) / 1.5), fast = Math.abs(bo) > 0.5; if (wasFast && !fast && Math.abs(bo) < 0.12) { hap(3); } wasFast = fast;
     var d = Math.sin(th), lx1 = A * Math.cos(th), ly1 = Bd * d, x = ln.cx + (ln.desk ? lx1 * Math.cos(PHI2) - ly1 * Math.sin(PHI2) : lx1), y = ln.cy + (ln.desk ? lx1 * Math.sin(PHI2) + ly1 * Math.cos(PHI2) : ly1), k = (d + 1) / 2, sc = 0.78 + 0.27 * k, vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 8)) / 14));
     if (aW) { var tw = (Date.now() - aW.t) / 1000; if (tw > 1.2) aW = null; else { var ww = 5 * Math.exp(-tw / 0.3) * Math.cos(tw * 16); x += aW.dx * ww; y += aW.dy * ww; } }
-    var fa = stepBody(AB, dt, x, y, ln, dsc), sp0 = Math.hypot(AB.vx, AB.vy); if (DKS.on) { ast.classList.toggle('r285-gr', AB.mode === 'held'); ast.classList.toggle('r285-aim', !!(aim && aim.b === AB)); }
+    var fa = stepBody(AB, dt, x, y, ln, dsc), sp0 = (fa && window.hubR312po && window.hubR312po.step(AB, dt), Math.hypot(AB.vx, AB.vy)); if (DKS.on) { ast.classList.toggle('r285-gr', AB.mode === 'held'); ast.classList.toggle('r285-aim', !!(aim && aim.b === AB)); }
     if (fa) { var re = AB.mode === 'return' ? 1 - Math.pow(1 - Math.min(1, AB.retT), 3) : 0; x = AB.x; y = AB.y; vis = AB.mode === 'return' ? (1 - re) + re * vis : 1; sc = AB.mode === 'return' ? 1.05 * (1 - re) + re * sc : 1.05; k = 1; d = 1; }
     if (AB.mode !== 'held') AB.charge = 0;
     AB.s += ((AB.mode === 'fly' ? 1 + 1.5 * cl((sp0 - 350) / 1700, 0, 1) : AB.mode === 'held' ? 1 + 0.25 * AB.charge : 1) - AB.s) * Math.min(1, dt * 7); AB.rr = 22 * sc * AB.s * szK();
@@ -2195,8 +2195,8 @@
     { id: 'm4', br: 'moon', n: 'Moonlet fling', b: 0, d: ['Fling one.', 'Fling two.', 'Fling all.'] },
     { id: 'm5', br: 'moon', n: 'Lasso', b: 0, d: ['Lasso one.', 'Squad.', 'Big squad.'] },
     { id: 'm6', br: 'moon', n: 'Deflector', b: 0, d: ['Ring deflects.', 'Reflects.', 'Reflects with fire.'] },
-    { id: 'p1', br: 'por', n: 'Portal gun', b: 0, d: ['Orange and blue portals (right click / shift+right click, tap on phone).', '2 pairs.', '5 pairs.'] },
-    { id: 'p2', br: 'por', n: 'Carry-through', b: 0, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
+    { id: 'p1', br: 'por', n: 'Portal gun', b: 1, d: ['Orange and blue portals: right click = orange, Shift + right click = blue (phone: tap, alternating). The third placement replaces the first. Equip with the small icon.', '2 pairs.', '5 pairs.'] },
+    { id: 'p2', br: 'por', n: 'Carry-through', b: 1, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
     { id: 'p3', br: 'por', n: 'Cross-section', b: 0, d: ['Between sections.', 'Both ways.', 'All sections.'] },
     { id: 'p4', br: 'por', n: 'Portal storm', b: 0, d: ['10 s of random exits.', 'More exits.', 'A meteor on each crash.'] },
     { id: 'p5', br: 'por', n: 'Exit shower', b: 0, d: ['Sparks.', 'Rocks.', 'Meteors.'] },
@@ -2345,6 +2345,70 @@
     return h;
   }
   W.hubR312crates = { html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+})();
+
+;
+// ===== Round 312 (stage 4): portal gun. Orange + blue portals, a body that flies into one comes out of its partner. Right click = orange, Shift + right click = blue (PC); tap places alternately (phone). Third placement replaces the first. Skill nodes p1 (pairs 1 / 2 / 5) and p2 (asteroid / + moonlets / speed kept). =====
+(function () {
+  var W = window, D = document; if (W.hubR312po) return; var KE = 'hub_r312_pg', pairs = [], cv = null, cx = null, raf = 0, btn = null, nextC = 'o', cool = new WeakMap();
+  function lv(i) { try { return W.hubR312tree ? W.hubR312tree.lv(i) : 0; } catch (e) { return 0; } }
+  function maxPairs() { var l = lv('p1'); return l >= 3 ? 5 : l >= 2 ? 2 : l >= 1 ? 1 : 0; }
+  function on() { try { return localStorage.getItem(KE) === '1' && maxPairs() > 0; } catch (e) { return false; } }
+  function setOn(v) { try { localStorage.setItem(KE, v ? '1' : '0'); } catch (e) {} paint(); if (!v) nextC = 'o'; }
+  function R() { return 34; }
+  function place(c, x, y) {
+    var P = maxPairs(); if (!P) return false; var p = null, i;
+    for (i = 0; i < pairs.length; i++) if (!pairs[i][c]) { p = pairs[i]; break; }
+    if (!p) { if (pairs.length < P) { p = {}; pairs.push(p); } else p = pairs[0]; }
+    p[c] = { x: x, y: y, t: performance.now() }; if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
+    start(); return true;
+  }
+  function remove(x, y) { for (var i = 0; i < pairs.length; i++) ['o', 'b'].forEach(function (c) { var q = pairs[i][c]; if (q && Math.hypot(q.x - x, q.y - y) < R() + 6) { delete pairs[i][c]; } }); pairs = pairs.filter(function (p) { return p.o || p.b; }); start(); }
+  function hitPortal(x, y) { return pairs.some(function (p) { return ['o', 'b'].some(function (c) { return p[c] && Math.hypot(p[c].x - x, p[c].y - y) < R() + 6; }); }); }
+  function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r312Po'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:8'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(); W.addEventListener('resize', sz); }
+  function sz() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
+  function start() { ensure(); if (!raf) raf = requestAnimationFrame(draw); }
+  function draw(now) {
+    raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); var n = 0;
+    pairs.forEach(function (p) { ['o', 'b'].forEach(function (c) { var q = p[c]; if (!q) return; n++; var rgb = c === 'o' ? '255,140,40' : '70,160,255', age = Math.min(1, (now - q.t) / 260), r = R() * (0.4 + 0.6 * age), w = 0.88 + 0.06 * Math.sin(now / 160 + q.x);
+      cx.save(); cx.translate(q.x, q.y); cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 18; cx.strokeStyle = 'rgba(' + rgb + ',.95)'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(0, 0, r * 0.62 * w, r, 0, 0, 6.283); cx.stroke(); cx.shadowBlur = 0; cx.fillStyle = 'rgba(' + rgb + ',.16)'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(0, 0, r * 0.4 * w, r * 0.7, 0, 0, 6.283); cx.stroke(); cx.restore(); }); });
+    if (n) raf = requestAnimationFrame(draw); else cx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  // body hook: called from script-115 after stepBody for the asteroid (and moonlets with p2 layer II)
+  function step(b, dt) {
+    try {
+      if (!pairs.length || b.mode !== 'fly') return; if (b.kind !== 'ast' && lv('p2') < 2) return; if (!lv('p2') && b.kind === 'ast') { /* p2 not learned: still lets the asteroid through the gun's own portals */ }
+      var now = performance.now(), cd = cool.get(b); if (cd && now - cd < 450) return;
+      for (var i = 0; i < pairs.length; i++) { var p = pairs[i]; if (!p.o || !p.b) continue;
+        var ends = [[p.o, p.b], [p.b, p.o]];
+        for (var k = 0; k < 2; k++) { var a = ends[k][0], z = ends[k][1], rr = (b.rr || 14) * 0.5; if (Math.hypot(b.x - a.x, b.y - a.y) < R() * 0.8 + rr) {
+          var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R() + rr + 6;
+          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); return; } } }
+    } catch (e) {}
+  }
+  var pulses = [];
+  function pulse(q) { pulses.push({ x: q.x, y: q.y, t: performance.now() }); start(); }
+  // placing
+  function inUi(t) { return t && t.closest && t.closest('#r312Shop,#r312Pg,#navDrawer,#bar,button,a,input,select,textarea,[role=dialog]'); }
+  function ownBody(t) { return t && t.closest && t.closest('#r269Ast,.r270-ml,#r270Lay'); }
+  function off(doc) { try { var f = doc.defaultView.frameElement; if (!f) return [0, 0]; var r = f.getBoundingClientRect(); return [r.left, r.top]; } catch (e) { return [0, 0]; } }
+  function wire(doc) {
+    if (doc.__r312po) return; doc.__r312po = 1;
+    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); if (hitPortal(x, y)) remove(x, y); else place(e.shiftKey ? 'b' : 'o', x, y); }, true);
+    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; }, true);
+    doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; if (hitPortal(x, y)) remove(x, y); else { place(nextC, x, y); nextC = nextC === 'o' ? 'b' : 'o'; } }, true);
+    doc.addEventListener('click', function (e) { if (Date.now() < swallow && !inUi(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  var tp = null, swallow = 0, o;
+  function wireAll() { wire(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && f.contentDocument.body) wire(f.contentDocument); } catch (e) {} }); } catch (e) {} }
+  wireAll(); setInterval(wireAll, 2000);
+  // equip icon
+  function paint() {
+    var m = maxPairs(); if (!btn) { if (!m) return; btn = D.createElement('button'); btn.id = 'r312Pg'; btn.type = 'button'; btn.setAttribute('aria-label', 'Portal gun'); btn.title = 'Portal gun: equip / unequip'; btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2"><ellipse cx="8" cy="12" rx="3.2" ry="6" stroke="#ff8c28"/><ellipse cx="16" cy="12" rx="3.2" ry="6" stroke="#46a0ff"/></svg>'; btn.addEventListener('click', function () { setOn(!on()); }); D.body.appendChild(btn); }
+    btn.style.display = m ? 'flex' : 'none'; btn.classList.toggle('on', on());
+  }
+  setInterval(paint, 1500); setTimeout(paint, 3000); W.addEventListener('storage', paint);
+  W.hubR312po = { step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; }, repaint: paint };
 })();
 
 ;

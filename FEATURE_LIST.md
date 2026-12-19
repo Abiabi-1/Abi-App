@@ -1300,3 +1300,6 @@ See FEATURES_V315_STAGE5_CRATES.md.
 
 ## R316 stage 9 - desktop app shell (not built)
 See FEATURES_V316_STAGE9_DESKTOP_APP.md.
+
+## R317 stage 4 - portal gun
+See FEATURES_V317_STAGE4_PORTAL_GUN.md.

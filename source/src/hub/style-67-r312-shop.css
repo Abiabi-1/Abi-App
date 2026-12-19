@@ -68,3 +68,7 @@ html.r312 #hbDark{display:none!important}
 #r312Shop .r312-crl{font-size:.76rem;color:rgb(var(--rc));letter-spacing:.1em;text-transform:uppercase}
 #r312Shop .r312-crn{font-size:1.5rem;text-shadow:0 0 18px rgba(var(--rc),.9);margin:6px 0}
 @keyframes r312pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+/* portal gun equip icon */
+#r312Pg{position:fixed;right:14px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:42px;height:42px;border-radius:50%;border:0;background:#000;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 14px rgba(255,140,40,.35),0 0 14px rgba(70,160,255,.3);opacity:.75}
+#r312Pg.on{opacity:1;box-shadow:0 0 22px rgba(255,140,40,.8),0 0 22px rgba(70,160,255,.7)}
+html.r312-pg-on,html.r312-pg-on *{cursor:crosshair}
