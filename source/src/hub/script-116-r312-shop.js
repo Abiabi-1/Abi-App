@@ -52,7 +52,7 @@
   var shC = null, shAt = 0;
   function shardPts() {   // R335: every hour that reached the goal = a quarter of a skill point (0.25), from 19 Dec 2026 on; days off earn too
     if (shC !== null && Date.now() - shAt < 30000) return shC;
-    var q = 0; try { var w = fr(), r3 = w && w.__r300; Object.keys(fdays(w) || {}).forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < '2026-12-19') return; q += (r3.dayInfo(k).goal | 0); }); } catch (e) { return shC === null ? 0 : shC; }
+    var q = 0; try { var w = fr(), r3 = w && w.__r300; Object.keys(fdays(w) || {}).forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < '2026-12-19') return; q += (r3.dayInfo(k).gh | 0); }); } catch (e) { return shC === null ? 0 : shC; }
     shC = q / 4; shAt = Date.now(); return shC;
   }
   function skillTotal() { return Math.floor(points() / 300) + tierCount() + dailyPts() + shardPts(); }
@@ -150,9 +150,10 @@
   }
   function html() {
     var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><svg viewBox="0 0 120 56" width="120" height="56" aria-hidden="true"><path d="M8 50h104M60 50V30M44 50l16-20 16 20M30 28l46-16 8 14-46 16z" fill="none" stroke="rgba(var(--t2-rgb,255,200,205),.8)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="96" cy="8" r="1.6" fill="#fff"/><circle cx="104" cy="18" r="1.1" fill="#fff"/><circle cx="14" cy="12" r="1.2" fill="#fff"/></svg><div><b class="r312-ti">Observatory</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div></div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
-    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
+    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['daily', 'Daily'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
     if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier, +1 for a day with 50 entries or 5 tickets, +2 more for 100 entries or 8 tickets, and every hour that reaches your goal gives a quarter point (0.25) (from 19 Dec 2026).</span></div>';
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
+    if (tab === 'daily' && W.hubR336d) return h + W.hubR336d.html() + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     var d = weekDeal(), RO = 'cremlx', SO = ['ast', 'ttl', 'thm', 'liv', 'abl'];
@@ -169,7 +170,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);

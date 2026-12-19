@@ -1351,3 +1351,6 @@ Picks on V333 proposals, existing-skill fixes E1-E31, points per level. Nothing 
 
 ### R335 - Prices by place, goal shards, asteroid card
 Skill price = place in branch + 1 (II = 1, III = 2, portal gun 10), 0.25 point per goal hour, card rows fixed. New skills not built. See `FEATURES_V335_PRICES_SHARDS_CARD.md`.
+
+### R336 - Daily shop, ticket-hour shards
+Daily tab (9:00 reset, rarity by day, crates for sale), ticket hours give 0.25 skill points, suggestions U1/U3/U4/U8/U10 and questions. See `FEATURES_V336_DAILY_SHOP_SHARDS_AND_SUGGESTIONS.md`.

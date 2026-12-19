@@ -11,7 +11,7 @@
   var diC = {};
   function dayInfo(k) { var nw = Date.now(), c = diC[k]; if (c && nw - c.t < 1500) return c.v; var v = dayInfo0(k); diC[k] = { t: nw, v: v }; return v; }
   function dayInfo0(k) {
-    var d = dayOf(k), o = { n: 0, pts: 0, hours: {}, el: 0, lg: 0, tk: 0, goal: 0 }; if (!d || !d.hours) return o;
+    var d = dayOf(k), o = { n: 0, pts: 0, hours: {}, el: 0, lg: 0, tk: 0, goal: 0, gh: 0 }; if (!d || !d.hours) return o;
     var seen = {}, goal = 1; try { goal = Math.max(0, parseInt(localStorage.getItem('hub_r215_goal'), 10) || 0); } catch (e) {}
     Object.keys(d.hours).sort().forEach(function (hk) {
       var h = d.hours[hk] || {}, n = 0, tk = 0, p = 0;
@@ -19,7 +19,7 @@
         if (s === 'tickets' && e && e.tid) { if (seen[e.tid]) return; seen[e.tid] = 1; }
         n++; if (s === 'tasks' || s === 'whatsapp') p += 1; else if (s === 'calls') p += 4; else if (s === 'tickets') { tk++; p += ticketPts(e && e.tid ? tMin(d, e) : null); }
       }); });
-      var lv = lvlOf(n, tk); o.hours[hk] = { n: n, tk: tk, base: p, pts: p * (lv === 2 ? 3 : lv === 1 ? 2 : 1), lvl: lv }; o.n += n; o.tk += tk; o.pts += o.hours[hk].pts; if (lv === 1) o.el++; if (lv === 2) o.lg++; if (goal > 0 && n >= goal) o.goal++;
+      var lv = lvlOf(n, tk); o.hours[hk] = { n: n, tk: tk, base: p, pts: p * (lv === 2 ? 3 : lv === 1 ? 2 : 1), lvl: lv }; o.n += n; o.tk += tk; o.pts += o.hours[hk].pts; if (lv === 1) o.el++; if (lv === 2) o.lg++; if (goal > 0 && n >= goal) o.goal++; var tm = 0; try { if (!tk && window.__r181 && window.__r181.mins) tm = window.__r181.mins(k, hk); } catch (e) {} if ((goal > 0 && n >= goal) || tk >= 1 || tm >= 15) o.gh++;   // R336: gh = goal hours incl. ticket hours (shards)
     });
     if (o.n >= 50) o.pts += 50; if (o.n >= 100) o.pts += 150; return o;
   }
