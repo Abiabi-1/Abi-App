@@ -2114,7 +2114,7 @@
   function title() { try { var id = shop().eq.ttl, i = id && BY[id]; return i ? i.t : ''; } catch (e) { return ''; } }
 
   // ---------- UI ----------
-  var ov = null, tab = 'looks', sig = '';
+  var ov = null, tab = 'looks', sig = '', rf = '';
   function orb(i) { var c = i.c || [200, 200, 210], a = 'rgb(' + mix(c, [255, 255, 255], 0.45).join(',') + ')', b = 'rgb(' + c.join(',') + ')', d = 'rgb(' + mix(c, [0, 0, 0], 0.6).join(',') + ')'; return '<span class="r312-orb" style="background:radial-gradient(circle at 34% 30%,' + a + ',' + b + ' 48%,' + d + ')"></span>'; }
   function ring(f) { var C = 2 * Math.PI * 9, o = C * (1 - Math.max(0, Math.min(1, f))); return '<svg viewBox="0 0 24 24" width="22" height="22" class="r312-ring"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + o.toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>'; }
   function card(i, s, bal) {
@@ -2151,9 +2151,13 @@
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
-    if (tab === 'looks') { var d = weekDeal(); list.sort(function (a, b) { return (d && d.id === b.id) - (d && d.id === a.id) || ('cr'.indexOf(a.r) - 'cr'.indexOf(b.r)) || (a.p || 0) - (b.p || 0); }); }
+    var d = weekDeal(), RO = 'cremlx', SO = ['ast', 'ttl', 'thm', 'liv', 'abl'];
+    if (rf) list = list.filter(function (i) { return i.r === rf; });
+    list.sort(function (a, b) { return SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || RO.indexOf(a.r) - RO.indexOf(b.r) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
     if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
-    h += list.length ? list.map(function (i) { return card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
+    h += '<div class="r312-flt">' + Object.keys(RAR).map(function (k) { return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + '</button>'; }).join('') + '</div>';
+    var PL = { ast: 'Asteroids', ttl: 'Titles', thm: 'Themes', liv: 'Liveries', abl: 'Abilities' }, lastS = '';
+    h += list.length ? list.map(function (i) { var hd = ''; if (i.s !== lastS) { lastS = i.s; hd = '<div class="r312-sec"><b>' + PL[i.s] + '</b><span>' + list.filter(function (q) { return q.s === i.s; }).length + '</span></div>'; } return hd + card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
   }
@@ -2161,7 +2165,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);

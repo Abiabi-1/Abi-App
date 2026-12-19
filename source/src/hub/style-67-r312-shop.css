@@ -103,3 +103,13 @@ html.r312-pg-on,html.r312-pg-on *{cursor:crosshair}
 .r312-vc{border:0;background:#050505;color:rgba(var(--t2-rgb,255,200,205),.95);padding:6px 12px;border-radius:14px;font:12px system-ui;cursor:pointer;box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.3);margin:6px 0}
 #r312Shop .r312-ld{display:flex;gap:8px;flex-wrap:wrap}#r312Shop .r312-ld span{padding:6px 10px;border-radius:12px;background:#0a0a0a;font-size:12px;box-shadow:0 0 10px rgb(var(--rc,90 90 100)/.5)}
 #r312Shop .r312-mm{display:flex;gap:6px;flex-wrap:wrap}#r312Shop .r312-mm i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:10px system-ui;font-style:normal;background:rgba(var(--t2-rgb,255,200,205),calc(.05 + var(--l)*.8));box-shadow:0 0 calc(var(--l)*10px) rgba(var(--t2-rgb,255,200,205),calc(var(--l)*.6))}
+
+/* R329: shop items grouped by kind (Asteroids, Titles, Themes, Liveries, Abilities), rarity order Common..Mythic, rarity filter, cards glow their rarity colour */
+#r312Shop .r312-sec{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding:10px 4px 0}
+#r312Shop .r312-sec b{font-size:1rem;letter-spacing:.08em;text-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.5)}
+#r312Shop .r312-sec span{font-size:.72rem;opacity:.55}
+#r312Shop .r312-flt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#r312Shop .r312-fc{padding:6px 12px;border-radius:99px;font-size:.78rem;color:rgb(var(--rc));opacity:.75;box-shadow:0 0 12px rgba(var(--rc),.25)}
+#r312Shop .r312-fc.on{opacity:1;box-shadow:0 0 20px rgba(var(--rc),.7);text-shadow:0 0 8px rgba(var(--rc),.8)}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #r312Shop .r312-g .r312-c.r312-c:not(#r173a){box-shadow:0 0 22px rgba(var(--rc),.42),inset 0 0 22px rgba(var(--rc),.10)!important}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #r312Shop .r312-g .r312-c.r312-c:hover:not(#r173a){box-shadow:0 0 30px rgba(var(--rc),.6),inset 0 0 26px rgba(var(--rc),.14)!important}

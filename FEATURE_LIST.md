@@ -1330,3 +1330,6 @@ See FEATURES_V325_TREE_COMPLETE_WORLD_SMOOTH.md.
 
 ## R328 - Shop box design, section cracks removed
 See FEATURES_V328_SHOP_LOOK_REMOVE_CRACKS.md
+
+## R329 - Shop organised, rarity glow
+See FEATURES_V329_SHOP_ORGANISED_RARITY_GLOW.md
