@@ -1345,3 +1345,6 @@ See FEATURES_V332_NOTES_SEARCH.md
 
 ## R333 - Skill tree picks and feature-level plan (noted only)
 See FEATURES_V333_TREE_PICKS_AND_NEW_FEATURE_PLAN.md
+
+### R334 - Skill tree picks round 2 (noted only)
+Picks on V333 proposals, existing-skill fixes E1-E31, points per level. Nothing built. See `FEATURES_V334_TREE_ANSWERS_ROUND2.md`.
