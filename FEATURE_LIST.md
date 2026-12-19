@@ -1342,3 +1342,6 @@ See FEATURES_V331_SKILL_TREE_NEW_NODES_AND_JOINTS.md
 
 ## R332 - Search: Notes only filter
 See FEATURES_V332_NOTES_SEARCH.md
+
+## R333 - Skill tree picks and feature-level plan (noted only)
+See FEATURES_V333_TREE_PICKS_AND_NEW_FEATURE_PLAN.md
