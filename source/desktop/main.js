@@ -1,7 +1,12 @@
 // Abi App desktop shell (Windows). Loads the live site, keeps one window, and saves every download / backup straight into Documents\AbiApp.
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, protocol, net } = require('electron');
 const path = require('path'), fs = require('fs');
-const URL = 'https://abi-app-nine.vercel.app/';
+const ONLINE = 'https://abi-app-nine.vercel.app/';   // only used to fetch newer pages; the app itself opens from local files
+const URL = 'abi://app/';
+const SITE = require('./site.js');
+protocol.registerSchemesAsPrivileged([{ scheme: 'abi', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
+const LIVE = () => path.join(app.getPath('userData'), 'site'), NEXT = () => path.join(app.getPath('userData'), 'site-next');
+const BUNDLED = () => app.isPackaged ? path.join(process.resourcesPath, 'site') : path.join(__dirname, 'site');
 const DIR = () => { const d = path.join(app.getPath('documents'), 'AbiApp'); fs.mkdirSync(d, { recursive: true }); return d; };
 const safe = n => String(n || 'file').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -39,10 +44,31 @@ ipcMain.on('abi:kvdel', (e, ks) => { try { (ks || []).forEach(k => { try { fs.un
 ipcMain.on('abi:kvclear', () => { try { fs.readdirSync(STORE()).filter(f => /\.json$/.test(f)).forEach(f => fs.unlinkSync(path.join(STORE(), f))); } catch (x) {} });
 ipcMain.on('abi:kvready', () => { try { fs.writeFileSync(path.join(STORE(), '.ready'), String(Date.now())); } catch (x) {} });
 ipcMain.handle('abi:storefolder', () => shell.openPath(STORE()));
+// ---- R339: when online, fetch a newer copy of the pages in the background; it is used at the next start or when "Update now" is pressed
+let siteState = '';
+async function checkSite() {
+  try { const r = await SITE.update({ base: ONLINE, live: LIVE(), bundled: BUNDLED(), next: NEXT(), ver: app.getVersion(),
+      fetchText: async u => { const x = await net.fetch(u, { cache: 'no-store' }); if (!x.ok) throw new Error('http'); return x.text(); },
+      fetchBuf: async u => { const x = await net.fetch(u, { cache: 'no-store' }); return x.ok ? Buffer.from(await x.arrayBuffer()) : null; } });
+    if (r === 'ready' && siteState !== 'ready') { siteState = 'ready'; offerUpdate(); } } catch (e) {}
+}
+function offerUpdate() {
+  if (!win) return;
+  win.webContents.executeJavaScript(`(function(){if(document.getElementById('appUpdBar'))return;var b=document.createElement('div');b.id='appUpdBar';b.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:2147483000;background:#111;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between';b.innerHTML='<span>A new version of the app is ready.</span><button type="button" class="upd-btn" style="background:#e0364b;color:#fff;border:0;border-radius:14px;padding:11px 18px;font:800 14px system-ui,sans-serif;cursor:pointer">Update now</button>';document.body.appendChild(b);b.querySelector('button').onclick=function(){window.abiDesktop&&window.abiDesktop.applySite&&window.abiDesktop.applySite()}})()`).catch(() => {});
+}
+ipcMain.on('abi:applysite', () => { SITE.promote(LIVE(), NEXT(), app.getVersion()); siteState = ''; if (win) win.reload(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'App', submenu: [{ label: 'Reload', accelerator: 'Ctrl+R', click: () => win && win.reload() }, { label: 'Open backup folder', click: () => shell.openPath(DIR()) }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'quit' }] }]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'App', submenu: [{ label: 'Reload', accelerator: 'Ctrl+R', click: () => { SITE.promote(LIVE(), NEXT(), app.getVersion()); win && win.reload(); } }, { label: 'Open backup folder', click: () => shell.openPath(DIR()) }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'quit' }] }]));
+  // R339: pages come from local files (downloaded copy if newer, else the copy inside the installer)
+  SITE.reset(LIVE(), NEXT(), app.getVersion()); SITE.promote(LIVE(), NEXT(), app.getVersion());
+  protocol.handle('abi', req => {
+    try { let p = decodeURIComponent(new (require('url').URL)(req.url).pathname); if (p === '/' || !p) p = '/index.html'; const base = SITE.root(LIVE(), BUNDLED()), f = path.normalize(path.join(base, p));
+      if (!f.startsWith(base) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return new Response('not found', { status: 404 });
+      return new Response(fs.readFileSync(f), { headers: { 'content-type': SITE.mime(f), 'cache-control': 'no-store' } }); } catch (e) { return new Response('error', { status: 500 }); }
+  });
   make();
+  setTimeout(checkSite, 15000); setInterval(checkSite, 3 * 3600 * 1000);
   if (app.isPackaged) { try { const { autoUpdater } = require('electron-updater'); autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch (e) {} }   // updates come from the GitHub releases of the repository
 });
 app.on('window-all-closed', () => app.quit());

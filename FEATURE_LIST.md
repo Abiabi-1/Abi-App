@@ -1360,3 +1360,6 @@ See FEATURES_V337_SHOP_LAYOUT_TREE_ORDER_PORTALS.md. Built: shop rail + categori
 
 ## R338 – Windows app local file storage
 Data of the Windows app is kept in files (userData/store) with a daily copy; see FEATURES_V338_DESKTOP_LOCAL_STORAGE.md. Not tested on a real Electron build.
+
+## R339 – Windows app offline
+Pages bundled + downloaded updates, cloud sync when online; see FEATURES_V339_DESKTOP_OFFLINE.md. Not tested on real Electron.

@@ -1,12 +1,13 @@
 {
   "name": "abi-app-desktop",
   "productName": "Abi App",
-  "version": "1.1.0",
-  "description": "Windows desktop shell for the Abi app (loads the live site, keeps local file copies)",
+  "version": "1.2.0",
+  "description": "Windows desktop shell for the Abi app (pages and data stored locally, works offline, syncs to the cloud when online)",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "start": "node prep-site.js && electron .",
+    "dist": "node prep-site.js && electron-builder --win nsis",
+    "prep": "node prep-site.js"
   },
   "build": {
     "appId": "app.abi.desktop",
@@ -22,6 +23,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "site.js",
       "package.json",
       "build/icon.png"
     ],
@@ -30,6 +32,12 @@
         "provider": "github",
         "owner": "Abiabi-1",
         "repo": "Abi-App"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "site",
+        "to": "site"
       }
     ]
   },
