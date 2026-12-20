@@ -1357,3 +1357,6 @@ Daily tab (9:00 reset, rarity by day, crates for sale), ticket hours give 0.25 s
 
 ## R337 – Shop layout, skill order, portal gun upgrades, daily shop prices
 See FEATURES_V337_SHOP_LAYOUT_TREE_ORDER_PORTALS.md. Built: shop rail + categories + rarity filter + small cards, moving legendary/mythic icons, working View, full-size skill tree, skill order, portal colour replace + Shift+1 + side-menu tool, Stable portals / Portal chain / Mothership ring / Collapse, daily shop prices by average day. Test r337.
+
+## R338 – Windows app local file storage
+Data of the Windows app is kept in files (userData/store) with a daily copy; see FEATURES_V338_DESKTOP_LOCAL_STORAGE.md. Not tested on a real Electron build.

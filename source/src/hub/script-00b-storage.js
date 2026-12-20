@@ -15,6 +15,7 @@
   }
   function weight(keys) { var e = entriesOf(keys.dayEndReport_v6); try { var t = JSON.parse(keys.dealsTracker_v1 || '[]'); if (Array.isArray(t)) e += t.length; } catch (x) {} try { var f = JSON.parse(keys.followTasks_v1 || '{}'); e += ((f && f.tasks) || []).length; } catch (x) {} return e; }
   async function mirror(force) {
+    if (window.abiDesktop && window.abiDesktop.kv) return false;   // R338: the Windows app keeps its data in files, no second copy in IndexedDB
     if (busy) return false; busy = true;
     try {
       var s = snap(); if (!s) return false; var w = weight(s.keys); if (!w) return false;   // never copy an empty state over a copy that holds data

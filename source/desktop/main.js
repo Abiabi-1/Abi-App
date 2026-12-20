@@ -19,6 +19,26 @@ function make() {
 ipcMain.handle('abi:save', (e, name, text) => { const p = path.join(DIR(), safe(name)); fs.writeFileSync(p, String(text), 'utf8'); return p; });
 ipcMain.handle('abi:list', () => fs.readdirSync(DIR()).map(n => { const s = fs.statSync(path.join(DIR(), n)); return { n, size: s.size, t: s.mtimeMs }; }).sort((a, b) => b.t - a.t).slice(0, 200));
 ipcMain.handle('abi:folder', () => shell.openPath(DIR()));
+
+// ---- R338: the app's data lives in plain files on this computer (one file per key, folder "store" in the app data folder), not in the browser storage.
+// The page keeps everything in memory and sends changes here; writes are atomic (temp file + rename). A copy of the whole store is made once a day into Documents\AbiApp\auto-backup (last 7 kept).
+const STORE = () => { const d = path.join(app.getPath('userData'), 'store'); fs.mkdirSync(d, { recursive: true }); return d; };
+const enc = k => encodeURIComponent(String(k)).replace(/\*/g, '%2A') + '.json';
+const dec = n => decodeURIComponent(n.replace(/\.json$/, ''));
+function wr(k, v) { const f = path.join(STORE(), enc(k)), t = f + '.tmp'; fs.writeFileSync(t, String(v), 'utf8'); fs.renameSync(t, f); }
+function dailyCopy() {
+  try { const day = new Date().toISOString().slice(0, 10), root = path.join(DIR(), 'auto-backup'), to = path.join(root, day); if (fs.existsSync(to)) return; fs.mkdirSync(root, { recursive: true }); fs.cpSync(STORE(), to, { recursive: true });
+    fs.readdirSync(root).filter(n => /^\d{4}-\d\d-\d\d$/.test(n)).sort().slice(0, -7).forEach(n => fs.rmSync(path.join(root, n), { recursive: true, force: true })); } catch (e) {}
+}
+ipcMain.on('abi:kvload', e => {
+  try { const d = STORE(), data = {}; let n = 0; fs.readdirSync(d).forEach(f => { if (!/\.json$/.test(f)) return; try { data[dec(f)] = fs.readFileSync(path.join(d, f), 'utf8'); n++; } catch (x) {} });
+    e.returnValue = { ok: true, data, fresh: !fs.existsSync(path.join(d, '.ready')), n, dir: d }; dailyCopy(); } catch (x) { e.returnValue = { ok: false, data: {}, fresh: false, err: String(x) }; }
+});
+ipcMain.on('abi:kvset', (e, o) => { try { Object.keys(o || {}).forEach(k => wr(k, o[k])); } catch (x) {} });
+ipcMain.on('abi:kvdel', (e, ks) => { try { (ks || []).forEach(k => { try { fs.unlinkSync(path.join(STORE(), enc(k))); } catch (x) {} }); } catch (x) {} });
+ipcMain.on('abi:kvclear', () => { try { fs.readdirSync(STORE()).filter(f => /\.json$/.test(f)).forEach(f => fs.unlinkSync(path.join(STORE(), f))); } catch (x) {} });
+ipcMain.on('abi:kvready', () => { try { fs.writeFileSync(path.join(STORE(), '.ready'), String(Date.now())); } catch (x) {} });
+ipcMain.handle('abi:storefolder', () => shell.openPath(STORE()));
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'App', submenu: [{ label: 'Reload', accelerator: 'Ctrl+R', click: () => win && win.reload() }, { label: 'Open backup folder', click: () => shell.openPath(DIR()) }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'quit' }] }]));
