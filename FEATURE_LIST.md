@@ -1363,3 +1363,6 @@ Data of the Windows app is kept in files (userData/store) with a daily copy; see
 
 ## R339 – Windows app offline
 Pages bundled + downloaded updates, cloud sync when online; see FEATURES_V339_DESKTOP_OFFLINE.md. Not tested on real Electron.
+
+## R340 – answers D1-D11, rare item suggestions, installer workflow
+See FEATURES_V340_DISCUSSION_ANSWERS_AND_RARE_UPGRADES.md. Workflow not run yet.

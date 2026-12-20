@@ -1,0 +1,30 @@
+# Builds the Windows installer of the app and puts it on the Releases page.
+# Start it by hand: GitHub > Actions > "Windows installer" > Run workflow.
+name: Windows installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: source/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: node prep-site.js
+      - run: npx electron-builder --win nsis --publish never
+      - name: Publish on the Releases page
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG="desktop-v$VER"
+          gh release delete "$TAG" --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create "$TAG" dist/*.exe dist/latest.yml dist/*.blockmap --title "Windows app $VER" --notes "Windows installer for the Abi app. Download the .exe and run it." --repo "$GITHUB_REPOSITORY"
