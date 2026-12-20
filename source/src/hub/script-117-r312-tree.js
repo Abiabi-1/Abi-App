@@ -36,6 +36,8 @@
     { id: 'p7', br: 'por', n: 'Portal chain', b: 1, d: ['A body that leaves one pair is fed into the next pair and comes out of its far end. +1 pair.', 'It travels through every pair in turn.', 'The chain closes into a loop: it comes out where it began.'] },
     { id: 'p8', br: 'por', n: 'Mothership ring', b: 1, d: ['A portal placed on the moon or a moonlet becomes a big ring that catches bodies from far away. +1 pair.', 'Placing the ring also throws a meteor shower out of it.', 'The ring pulls nearby bodies in and sends them out of the partner at speed.'] },
     { id: 'p9', br: 'por', n: 'Collapse', b: 1, d: ['Shoot the same place 5 times and the portal collapses into a mini black hole that pulls bodies in for 8 s. +1 pair.', 'It bursts at the end and launches everything nearby outwards.', 'Bigger reach, 12 s, and the burst also rains meteors.'] },
+    { id: 'p10', br: 'por', n: 'Reverse flow', b: 1, d: ['A body that goes through a portal comes out flowing back the way it came.', 'It also leaves 15 % faster.', 'And it leaves a spark burst at the exit.'] },
+    { id: 'p11', br: 'por', n: 'Mirror', b: 1, d: ['A portal end with no partner bounces bodies back instead of letting them pass.', 'The mirror takes the angle of the shot that made it.', 'Every bounce adds 10 % speed and a spark.'] },
     { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
     { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
     { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },

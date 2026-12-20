@@ -17,7 +17,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
       const tap = (x, y) => p.evaluate(([x, y]) => { const o = { pointerType: 'touch', clientX: x, clientY: y, bubbles: true }; document.body.dispatchEvent(new PointerEvent('pointerdown', o)); document.body.dispatchEvent(new PointerEvent('pointerup', o)); }, [x, y]);
       await tap(100, 300); await p.waitForTimeout(450); await tap(300, 500);
     }
-    await p.waitForTimeout(200);
+    await p.waitForTimeout(800);   // R341: the bolt flies to the aimed point first
     const pr = await p.evaluate(() => window.hubR312po.pairs().map(q => ({ o: !!q.o, b: !!q.b })));
     ck(t + 'orange then blue placed as one pair', pr.length === 1 && pr[0].o && pr[0].b, pr);
     const tel = await p.evaluate(() => { const q = window.hubR312po.pairs()[0], body = { mode: 'fly', kind: 'ast', x: q.o.x, y: q.o.y, vx: 600, vy: 0, rr: 20 }; window.hubR312po.step(body, 0.016); return { dx: Math.hypot(body.x - q.b.x, body.y - q.b.y), R: 34 + 10 + 6, vx: body.vx }; });

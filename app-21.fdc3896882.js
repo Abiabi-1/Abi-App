@@ -2167,10 +2167,11 @@
   }
   function html() {
     var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><b class="r312-ti">Shop</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
-    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['daily', 'Daily'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
+    h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['daily', 'Daily'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['sky', 'Sky'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
     if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier, +1 for a day with 50 entries or 5 tickets, +2 more for 100 entries or 8 tickets, and every hour that reaches your goal gives a quarter point (0.25) (from 19 Dec 2026).</span></div>';
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
     if (tab === 'daily' && W.hubR336d) return h + W.hubR336d.html() + '</div>';
+    if (tab === 'sky' && W.hubR341) return h + W.hubR341.html() + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var base = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks' && !co) base = base.filter(function (i) { return !i.crate || s.own[i.id]; });
@@ -2192,7 +2193,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('rp_') === 0 && W.hubR341) { W.hubR341.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -2277,6 +2278,8 @@
     { id: 'p7', br: 'por', n: 'Portal chain', b: 1, d: ['A body that leaves one pair is fed into the next pair and comes out of its far end. +1 pair.', 'It travels through every pair in turn.', 'The chain closes into a loop: it comes out where it began.'] },
     { id: 'p8', br: 'por', n: 'Mothership ring', b: 1, d: ['A portal placed on the moon or a moonlet becomes a big ring that catches bodies from far away. +1 pair.', 'Placing the ring also throws a meteor shower out of it.', 'The ring pulls nearby bodies in and sends them out of the partner at speed.'] },
     { id: 'p9', br: 'por', n: 'Collapse', b: 1, d: ['Shoot the same place 5 times and the portal collapses into a mini black hole that pulls bodies in for 8 s. +1 pair.', 'It bursts at the end and launches everything nearby outwards.', 'Bigger reach, 12 s, and the burst also rains meteors.'] },
+    { id: 'p10', br: 'por', n: 'Reverse flow', b: 1, d: ['A body that goes through a portal comes out flowing back the way it came.', 'It also leaves 15 % faster.', 'And it leaves a spark burst at the exit.'] },
+    { id: 'p11', br: 'por', n: 'Mirror', b: 1, d: ['A portal end with no partner bounces bodies back instead of letting them pass.', 'The mirror takes the angle of the shot that made it.', 'Every bounce adds 10 % speed and a spark.'] },
     { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
     { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
     { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },
@@ -2468,7 +2471,7 @@
   function lv(i) { try { return W.hubR312tree ? W.hubR312tree.lv(i) : 0; } catch (e) { return 0; } }
   function maxPairs() { var l = lv('p1'); if (!l) return 0; var b = l >= 3 ? 5 : l >= 2 ? 2 : 1, st = lv('p6'); if (st) b = Math.max(b, st + 1); return Math.min(8, b + (lv('p7') ? 1 : 0) + (lv('p8') ? 1 : 0) + (lv('p9') ? 1 : 0)); }   // R337: Stable portals gives 2 / 3 / 4 pairs, every other portal skill adds one
   function on() { try { return localStorage.getItem(KE) === '1' && maxPairs() > 0; } catch (e) { return false; } }
-  function setOn(v) { try { localStorage.setItem(KE, v ? '1' : '0'); } catch (e) {} paint(); if (!v) nextC = 'o'; }
+  function setOn(v) { try { localStorage.setItem(KE, v ? '1' : '0'); } catch (e) {} paint(); if (!v) nextC = 'o'; else start(); }
   function R(q) { return q && q.big ? 34 * 2.2 : 34; }
   function moonAt(x, y) {   // is the point on the big moon or a moonlet?
     try { var els = [].slice.call(D.querySelectorAll('#r191Moon,.r270-ml')), f = D.getElementById('fDay'), fr0 = f && f.getBoundingClientRect(), cw = f && f.contentDocument && f.contentDocument.getElementById('countdownWrap');
@@ -2478,13 +2481,13 @@
   function bigFx(x, y) { pulse({ x: x, y: y }); if (lv('p8') >= 2) { try { W.hubR312mt && W.hubR312mt.shower(x, y - 30, 8, false); } catch (e) {} } }
   function sec() { try { var t = D.querySelector('#bar .tab.active'); return t ? t.getAttribute('data-t') || '' : ''; } catch (e) { return ''; } }
   function vis(q) { return !lv('p3') || !q.s || q.s === sec(); }
-  function save() { try { if (lv('p3') >= 3 || lv('p6')) localStorage.setItem('hub_r312_pp', JSON.stringify(pairs.map(function (p) { var o = {}; ['o', 'b'].forEach(function (c) { if (p[c]) o[c] = { x: p[c].x, y: p[c].y, s: p[c].s || '', pend: p[c].pend | 0 }; }); return o; }))); } catch (e) {} }
+  function save() { try { if (lv('p3') >= 3 || lv('p6')) localStorage.setItem('hub_r312_pp', JSON.stringify(pairs.map(function (p) { var o = {}; ['o', 'b'].forEach(function (c) { if (p[c]) o[c] = { x: p[c].x, y: p[c].y, s: p[c].s || '', pend: p[c].pend | 0, ang: p[c].ang == null ? null : p[c].ang }; }); return o; }))); } catch (e) {} }
   function load() { try { if ((lv('p3') >= 3 || lv('p6')) && !pairs.length) { var a = JSON.parse(localStorage.getItem('hub_r312_pp') || '[]'); a.forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c]) p[c].t = 0; }); }); pairs = a.filter(function (p) { return p.o || p.b; }); if (pairs.length) start(); } } catch (e) {} }
-  function place(c, x, y) {
+  function place(c, x, y, ang) {
     var P = maxPairs(); if (!P) return false; var p = null, i;
     for (i = 0; i < pairs.length; i++) if (!pairs[i][c]) { p = pairs[i]; break; }
     if (!p) { if (pairs.length < P) { p = {}; pairs.push(p); } else { var t0 = 1e18; pairs.forEach(function (q) { if (q[c] && q[c].t < t0) { t0 = q[c].t; p = q; } }); p = p || pairs[0]; } }   // R337: shooting a colour again moves that colour's oldest portal
-    var big = lv('p8') && moonAt(x, y); p[c] = { x: x, y: y, t: performance.now(), s: sec(), big: big ? 1 : 0 }; if (big) bigFx(x, y); save(); if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
+    var big = lv('p8') && moonAt(x, y); p[c] = { x: x, y: y, t: performance.now(), s: sec(), big: big ? 1 : 0, ang: ang == null ? null : ang }; if (big) bigFx(x, y); save(); if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
     start(); return true;
   }
   function remove(x, y) { for (var i = 0; i < pairs.length; i++) ['o', 'b'].forEach(function (c) { var q = pairs[i][c]; if (q && Math.hypot(q.x - x, q.y - y) < R(q) + 6) { delete pairs[i][c]; } }); pairs = pairs.filter(function (p) { return p.o || p.b; }); save(); start(); }
@@ -2496,20 +2499,60 @@
     raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); var n = 0; holeTick(now); drawHoles(now); n += holes.length;
     pairs.forEach(function (p) { ['o', 'b'].forEach(function (c) { var q = p[c]; if (!q || !vis(q)) return; n++; var rgb = c === 'o' ? '255,140,40' : '70,160,255', age = Math.min(1, (now - q.t) / 260), r = R(q) * (0.4 + 0.6 * age), w = 0.88 + 0.06 * Math.sin(now / 160 + q.x);
       cx.save(); cx.translate(q.x, q.y); cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 18; cx.strokeStyle = 'rgba(' + rgb + ',.95)'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(0, 0, r * 0.62 * w, r, 0, 0, 6.283); cx.stroke(); cx.shadowBlur = 0; cx.fillStyle = 'rgba(' + rgb + ',.16)'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(0, 0, r * 0.4 * w, r * 0.7, 0, 0, 6.283); cx.stroke(); cx.restore(); }); });
+    n += drawGun(now);
     if (n) raf = requestAnimationFrame(draw); else cx.clearRect(0, 0, innerWidth, innerHeight);
   }
+  // R341: the gun is visible while equipped: a small gun at the bottom centre, a dotted aim line to the pointer / finger and a bolt that flies to the aimed point, where the portal opens
+  var aim = { x: 0, y: 0, vis: false, hideAt: 0 }, shots = [];
+  function gunPos() { var ph = innerWidth <= 820; return { x: innerWidth / 2, y: innerHeight - (ph ? 96 : 52) }; }
+  function drawGun(now) {
+    if (!on()) { shots = []; return 0; }
+    var g = gunPos(), rgb = nextC === 'o' ? '255,140,40' : '70,160,255', tx = aim.vis ? aim.x : g.x, ty = aim.vis ? aim.y : g.y - 120, ang = Math.atan2(ty - g.y, tx - g.x);
+    if (aim.hideAt && now > aim.hideAt) { aim.vis = false; aim.hideAt = 0; }
+    if (aim.vis) {
+      var mx = g.x + Math.cos(ang) * 34, my = g.y + Math.sin(ang) * 34;
+      cx.save(); cx.lineCap = 'round'; cx.setLineDash([1, 10]); cx.lineDashOffset = -now / 40; cx.lineWidth = 3; cx.strokeStyle = 'rgba(' + rgb + ',.9)'; cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 10;
+      cx.beginPath(); cx.moveTo(mx, my); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]); cx.shadowBlur = 0;
+      cx.translate(tx, ty); cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + rgb + ',.7)'; cx.beginPath(); cx.ellipse(0, 0, 11 * (0.9 + 0.1 * Math.sin(now / 120)), 18, 0, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(' + rgb + ',.12)'; cx.fill(); cx.restore();
+    }
+    cx.save(); cx.translate(g.x, g.y); cx.rotate(ang); cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 16;
+    cx.fillStyle = '#0b0b0b'; cx.strokeStyle = 'rgba(' + rgb + ',.95)'; cx.lineWidth = 2.5;
+    cx.beginPath(); cx.moveTo(-14, -9); cx.lineTo(18, -6); cx.lineTo(34, -6); cx.lineTo(34, 6); cx.lineTo(18, 6); cx.lineTo(-14, 9); cx.closePath(); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.arc(34, 0, 4, 0, 6.283); cx.fillStyle = 'rgba(' + rgb + ',.95)'; cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = 'rgba(255,255,255,.45)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(16, 0); cx.stroke(); cx.restore();
+    cx.beginPath(); cx.arc(g.x, g.y + 14, 5, 0, 6.283); cx.fillStyle = 'rgba(' + rgb + ',.35)'; cx.fill();
+    var k = 0; shots = shots.filter(function (s) {
+      var f = Math.min(1, (now - s.t) / s.dur), x = s.x0 + (s.x1 - s.x0) * f, y = s.y0 + (s.y1 - s.y0) * f, c2 = s.c === 'o' ? '255,140,40' : '70,160,255';
+      cx.save(); cx.shadowColor = 'rgba(' + c2 + ',1)'; cx.shadowBlur = 20; cx.strokeStyle = 'rgba(' + c2 + ',.8)'; cx.lineWidth = 5; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - (s.x1 - s.x0) * 0.12 * Math.min(f, 0.3) / 0.3, y - (s.y1 - s.y0) * 0.12 * Math.min(f, 0.3) / 0.3); cx.lineTo(x, y); cx.stroke(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 4, 0, 6.283); cx.fill(); cx.restore();
+      if (f >= 1) { place(s.c, s.x1, s.y1, Math.atan2(s.y1 - s.y0, s.x1 - s.x0)); pulse({ x: s.x1, y: s.y1 }); return false; } k++; return true;
+    });
+    return 1;
+  }
+  function fire(c, x, y) {
+    if (!on()) return false; var g = gunPos(); if (bump(x, y)) return true; if (hitPortal(x, y)) { remove(x, y); return true; }
+    var d = Math.hypot(x - g.x, y - g.y); shots.push({ c: c, x0: g.x + 30, y0: g.y, x1: x, y1: y, t: performance.now(), dur: Math.max(140, Math.min(380, d * 0.55)) }); start(); return true;
+  }
+  function aimAt(x, y, hold) { aim.x = x; aim.y = y; aim.vis = true; aim.hideAt = hold ? performance.now() + hold : 0; if (on()) start(); }
   // body hook: called from script-115 after stepBody for the asteroid (and moonlets with p2 layer II)
   function step(b, dt) {
     try {
       if (b.mode !== 'fly') return; if (holes.length) holeStep(b, performance.now()); if (!pairs.length) return; if (b.kind !== 'ast' && lv('p2') < 2) return; if (!lv('p2') && b.kind === 'ast') { /* p2 not learned: still lets the asteroid through the gun's own portals */ }
       var now = performance.now(), cd = cool.get(b); if (cd && now - cd < 450) return;
+      if (lv('p11')) { for (var m = 0; m < pairs.length; m++) ['o', 'b'].forEach(function (c) { var q = pairs[m][c], other = pairs[m][c === 'o' ? 'b' : 'o']; if (!q || other || !vis(q) || b.__mir === q) return; var rr0 = (b.rr || 14) * 0.5; if (Math.hypot(b.x - q.x, b.y - q.y) < R(q) * 0.8 + rr0) { mirror(b, q); } }); }   // R341 Mirror: a portal end with no partner bounces bodies back
       for (var i = 0; i < pairs.length; i++) { var p = pairs[i]; if (!p.o || !p.b) continue;
         var ends = [[p.o, p.b], [p.b, p.o]];
         for (var k = 0; k < 2; k++) { var a = ends[k][0], z = ends[k][1], rr = (b.rr || 14) * 0.5; if (!vis(a)) continue; if (Math.hypot(b.x - a.x, b.y - a.y) < R(a) * 0.8 + rr) {
           if (lv('p3') && z.s && z.s !== sec()) { if (lv('p3') < 2 && k === 1) continue; z.pend = Math.min(3, (z.pend | 0) + 1); cool.set(b, now); pulse(a); try { W.hubR312mt && W.hubR312mt.fx(a.x, a.y, 20, false); W.hubR269a.toReturn(b, 0.9); } catch (e1) {} save(); return; }
           var z0 = z; z = chainEnd(i, z, a); var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R(z) + rr + 6; if (z !== z0) pulse(z0);
+          var rv = lv('p10'); if (rv) { ux = -ux; uy = -uy; b.vx = -b.vx; b.vy = -b.vy; if (rv >= 2) { keep *= 1.15; } if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: the body comes out flowing back the way it came
           b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
+  }
+  // R341 Mirror (p11): I = bounces straight back; II = the mirror takes the angle of the shot that made it; III = each bounce adds 10 % speed and a spark
+  function mirror(b, q) {
+    var l = lv('p11'), v = Math.hypot(b.vx, b.vy) || 1, nx, ny, d;
+    if (l >= 2 && q.ang != null) { nx = Math.cos(q.ang); ny = Math.sin(q.ang); d = b.vx * nx + b.vy * ny; b.vx -= 2 * d * nx; b.vy -= 2 * d * ny; } else { b.vx = -b.vx; b.vy = -b.vy; }
+    if (l >= 3) { b.vx *= 1.1; b.vy *= 1.1; try { W.hubR312mt && W.hubR312mt.fx(q.x, q.y, 10, false); } catch (e) {} }
+    var sp = Math.hypot(b.vx, b.vy) || 1, off = R(q) * 0.8 + (b.rr || 14) * 0.5 + 4; b.x = q.x + b.vx / sp * off; b.y = q.y + b.vy / sp * off; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } pulse(q); b.__mir = q; setTimeout(function () { if (b.__mir === q) b.__mir = null; }, 300);
   }
   // R337: portal chain (p7): the body goes on through the next pairs; level III closes the loop and it comes out where it began
   function chainEnd(i, z, a) {
@@ -2548,9 +2591,12 @@
   function off(doc) { try { var f = doc.defaultView.frameElement; if (!f) return [0, 0]; var r = f.getBoundingClientRect(); return [r.left, r.top]; } catch (e) { return [0, 0]; } }
   function wire(doc) {
     if (doc.__r312po) return; doc.__r312po = 1; doc.addEventListener('keydown', keyH, true);
-    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); if (bump(x, y)) return; if (hitPortal(x, y)) remove(x, y); else place(e.shiftKey ? 'b' : 'o', x, y); }, true);
-    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; }, true);
-    doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; if (bump(x, y)) return; if (hitPortal(x, y)) remove(x, y); else { place(nextC, x, y); nextC = nextC === 'o' ? 'b' : 'o'; } }, true);
+    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); fire(e.shiftKey ? 'b' : 'o', x, y); }, true);
+    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; if (tp.ok) aimAt(tp.x, tp.y, 1500); }, true);
+    doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; aimAt(x, y, 700); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); }, true);
+    doc.addEventListener('pointermove', function (e) { if (!on()) return; if (e.pointerType === 'mouse' || tp) { var o = off(doc); aimAt(e.clientX + o[0], e.clientY + o[1], e.pointerType === 'mouse' ? 0 : 1500); } }, true);
+    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType !== 'mouse') return; var o = off(doc); aimAt(e.clientX + o[0], e.clientY + o[1], 0); }, true);
+    doc.addEventListener('pointerup', function (e) { if (!on() || e.pointerType !== 'mouse' || e.button !== 0 || inUi(e.target) || ownBody(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; swallow = Date.now() + 300; var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); paint(); }, true);
     doc.addEventListener('click', function (e) { if (Date.now() < swallow && !inUi(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
   var tp = null, swallow = 0, o;
@@ -2569,7 +2615,7 @@
   try { new MutationObserver(function () { if (maxPairs()) paint(); }).observe(D.body, { childList: true, subtree: false }); } catch (e) {}
   setInterval(paint, 1500); setTimeout(paint, 3000); W.addEventListener('storage', paint);
   var seen = sec(); setInterval(function () { var c = sec(); if (c === seen) return; seen = c; pairs.forEach(function (p) { ['o', 'b'].forEach(function (k) { var q = p[k]; if (q && q.pend && q.s === c) { var n = q.pend; q.pend = 0; try { W.hubR312mt && W.hubR312mt.exit(q.x, q.y); W.hubR312mt && W.hubR312mt.shower(q.x, q.y - 20, 4 + 2 * n, false); } catch (e) {} pulse(q); } }); }); start(); save(); }, 400); setTimeout(load, 1500);
-  W.hubR312po = { colour: function () { return nextC; }, holes: function () { return holes; }, collapse: collapse, bump: bump, moonAt: moonAt, hit: hitPortal, step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; save(); }, sec: sec, seenSec: function () { return seen; }, repaint: paint };
+  W.hubR312po = { fire: fire, aim: function () { return aim; }, shots: function () { return shots; }, gun: gunPos, colour: function () { return nextC; }, holes: function () { return holes; }, collapse: collapse, bump: bump, moonAt: moonAt, hit: hitPortal, step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; save(); }, sec: sec, seenSec: function () { return seen; }, repaint: paint };
 })();
 
 ;
@@ -3396,6 +3442,141 @@
   }
   function act(a, i) { if (a === 'dl_item') return buyItem(i); if (a === 'dl_crate') return buyCrate(i); return false; }
   W.hubR336d = { html: html, act: act, offers: offers, dayKey: dayKey, nextReset: nextReset, state: state, price: PR, crates: CP, avg: avgDay, priceFor: priceFor, crateFor: crateFor };
+})();
+
+;
+// ===== Round 341: "Sky" tab in the shop. Singularity (an hour with 3x the goal collapses the moon into a black hole; the day gets a badge), Day replay (any day as a 30 s film with a slider), Expedition (send a rocket away for 30 min, costs 50 shop points, loot depends on the entries made meanwhile). =====
+(function () {
+  var W = window, D = document; if (W.hubR341) return; var KE = 'hub_r341_exp', KS = 'hub_r341_sing';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rd(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
+  function wr(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fr() { try { var f = D.getElementById('fDay'); return f && f.contentWindow; } catch (e) { return null; } }
+  function goal() { try { return Math.max(0, parseInt(localStorage.getItem('hub_r215_goal'), 10) || 0); } catch (e) { return 0; } }
+  function info(k) { try { var w = fr(); return w && w.__r300 ? w.__r300.dayInfo(k) : null; } catch (e) { return null; } }
+  function dayKeys() { try { var w = fr(), ds = w && (w.days || w.eval('typeof days !== "undefined" ? days : null')); return Object.keys(ds || {}).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort().reverse(); } catch (e) { return []; } }
+  function hoursOf(k) { var i = info(k), o = []; if (!i) return o; Object.keys(i.hours).sort().forEach(function (hk) { var h = i.hours[hk]; if (h && h.n > 0) o.push({ hk: hk, n: h.n }); }); return o; }
+  // Singularity: hours of a day that reached 3 x the goal (the goal must be set)
+  function sing(k) { var g = goal(); if (g < 1) return []; return hoursOf(k).filter(function (h) { return h.n >= 3 * g; }).map(function (h) { return h.hk; }); }
+  function hl(hk) { var m = /(\d{1,2})/.exec(hk); return m ? pad(+m[1]) + ':00' : hk; }
+  function hnum(hk) { var m = /(\d{1,2})/.exec(hk); return m ? +m[1] : 0; }
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // ---- drawing helpers shared by the live collapse and the replay
+  function blackHole(c, x, y, R, f, now) {   // f 0..1: how far the moon has collapsed
+    var r = R * (1 - 0.82 * f), rg = R * (0.9 + 0.7 * f);
+    c.save(); c.translate(x, y);
+    var g = c.createRadialGradient(0, 0, r * 0.5, 0, 0, rg * 2.4); g.addColorStop(0, 'rgba(0,0,0,' + (0.9 * f) + ')'); g.addColorStop(0.3, 'rgba(255,170,90,' + (0.5 * f) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rg * 2.4, 0, 6.283); c.fill();
+    if (r > 1) { c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill(); }
+    c.rotate(now / 420); c.lineWidth = 2 + 3 * f; c.shadowColor = 'rgba(255,160,70,1)'; c.shadowBlur = 16; c.strokeStyle = 'rgba(255,200,130,' + (0.35 + 0.5 * f) + ')'; c.beginPath(); c.ellipse(0, 0, rg * 1.5, rg * 0.5, 0, 0, 6.283); c.stroke(); c.rotate(1.1); c.strokeStyle = 'rgba(255,120,60,' + (0.3 + 0.4 * f) + ')'; c.beginPath(); c.ellipse(0, 0, rg * 1.2, rg * 0.38, 0, 0, 6.283); c.stroke(); c.restore();
+  }
+  function moon(c, x, y, R, f) {
+    if (f >= 0.98) return; c.save(); c.globalAlpha = 1 - f; c.translate(x, y); var g = c.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.1, 0, 0, R); g.addColorStop(0, '#e9e9ef'); g.addColorStop(1, '#6e6e7c'); c.shadowColor = 'rgba(200,210,255,.6)'; c.shadowBlur = 30; c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * (1 - 0.7 * f), 0, 6.283); c.fill(); c.restore();
+  }
+  // ---- live collapse (once per day, when an hour reaches 3 x goal)
+  var live = null, lcv = null;
+  function moonRect() {
+    try { var f = D.getElementById('fDay'), fr0 = f && f.getBoundingClientRect(), cw = f && f.contentDocument && f.contentDocument.getElementById('countdownWrap'); if (cw && fr0) { var r = cw.getBoundingClientRect(); if (r.width > 10 && r.bottom > 0 && r.top < innerHeight) return { x: r.left + fr0.left + r.width / 2, y: r.top + fr0.top + r.height / 2, R: Math.min(r.width, r.height) / 2 }; } } catch (e) {}
+    var m = D.getElementById('r191Moon'); if (m) { var q = m.getBoundingClientRect(); if (q.width > 10) return { x: q.left + q.width / 2, y: q.top + q.height / 2, R: Math.min(q.width, q.height) / 2 }; }
+    return { x: innerWidth / 2, y: Math.min(220, innerHeight / 3), R: 70 };
+  }
+  function playLive() {
+    if (live) return; var cv = D.createElement('canvas'); cv.id = 'r341Live'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9'; cv.width = innerWidth; cv.height = innerHeight; D.body.appendChild(cv); lcv = cv; var c = cv.getContext('2d'), t0 = performance.now(), mr = moonRect(); live = true;
+    (function fr1(now) { var t = (now - t0) / 7000; c.clearRect(0, 0, cv.width, cv.height); if (t >= 1) { cv.remove(); lcv = null; live = null; return; } var f = t < 0.35 ? t / 0.35 : t > 0.8 ? Math.max(0, (1 - t) / 0.2) : 1; mr = moonRect(); moon(c, mr.x, mr.y, mr.R, Math.min(1, f)); blackHole(c, mr.x, mr.y, mr.R, f, now); requestAnimationFrame(fr1); })(t0);
+  }
+  function liveCheck() { try { var k = today(), s = rd(KS, {}); if (s[k] || !sing(k).length) return; s[k] = 1; wr(KS, s); playLive(); } catch (e) {} }
+  setInterval(liveCheck, 6000);
+  // ---- Day replay overlay
+  var ov = null, rp = null;
+  function build(k) {
+    var hs = hoursOf(k); if (!hs.length) return null; var g = goal(), first = hnum(hs[0].hk), last = hnum(hs[hs.length - 1].hk), span = Math.max(1, last - first + 1), ev = [], R = rng(hsh('replay' + k)), sg = {}; sing(k).forEach(function (h) { sg[hnum(h)] = 1; });
+    hs.forEach(function (h) { var hn = hnum(h.hk), cap = Math.min(h.n, 60); for (var i = 0; i < cap; i++) ev.push({ t: ((hn - first) + (i + 0.5) / cap) / span, x: R(), h: hn }); });
+    return { k: k, hs: hs, first: first, last: last, span: span, ev: ev, g: g, sg: sg, max: Math.max.apply(null, hs.map(function (h) { return h.n; })), sh: [0, 1, 2, 3, 4, 5, 6].map(function () { return { t: R(), x: R(), y: R() * 0.5 }; }) };
+  }
+  function frame(c, w, h, t, d, now) {   // t 0..1
+    c.clearRect(0, 0, w, h); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); var r = rng(7); for (var i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.15 + r() * 0.6) + ')'; c.fillRect(r() * w, r() * h * 0.8, 1.4, 1.4); }
+    var mx = w / 2, my = h * 0.36, MR = Math.min(w, h) * 0.17, hn = d.first + Math.min(d.span - 1, Math.floor(t * d.span)), f = 0;
+    d.hs.forEach(function (x) { var q = hnum(x.hk); if (d.sg[q]) { var a = (q - d.first) / d.span, b = (q - d.first + 1) / d.span; if (t >= a) f = Math.max(f, t < b ? Math.min(1, (t - a) / (b - a) * 3) : Math.max(0, 1 - (t - b) * d.span * 0.6)); } });
+    moon(c, mx, my, MR, f); if (f > 0) blackHole(c, mx, my, MR, f, now);
+    var FL = 0.045; d.ev.forEach(function (e) { var u = (t - e.t) / FL; if (u < 0 || u > 1.25) return; var sx = w * (0.15 + 0.7 * e.x), sy = h * 0.8, p = Math.min(1, u), x = sx + (mx - sx) * p, y = sy + (my - sy) * p; if (u <= 1) { c.save(); c.translate(x, y); c.rotate(Math.atan2(my - sy, mx - sx) + Math.PI / 2); c.shadowColor = 'rgba(255,170,80,.9)'; c.shadowBlur = 10; c.fillStyle = '#e8e8f0'; c.beginPath(); c.moveTo(0, -9); c.lineTo(5, 6); c.lineTo(-5, 6); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,150,60,.9)'; c.beginPath(); c.moveTo(-3, 6); c.lineTo(3, 6); c.lineTo(0, 6 + 8 + 4 * Math.sin(now / 50)); c.fill(); c.restore(); } else { var a = 1 - (u - 1) / 0.25; c.strokeStyle = 'rgba(255,220,160,' + a + ')'; c.lineWidth = 2; c.beginPath(); c.arc(mx, my, MR * (1 + (u - 1) * 1.2), 0, 6.283); c.stroke(); } });
+    d.hs.forEach(function (x, i) { if (d.g > 0 && x.n >= d.g) { var s = d.sh[i % d.sh.length], a = (hnum(x.hk) - d.first + 0.2) / d.span, u = (t - a) / 0.06; if (u > 0 && u < 1) { c.strokeStyle = 'rgba(255,255,255,' + (1 - u) + ')'; c.lineWidth = 2; c.beginPath(); c.moveTo(w * (0.2 + s.x * 0.7) - u * 120, h * s.y * 0.8 + u * 60); c.lineTo(w * (0.2 + s.x * 0.7) - u * 120 + 50, h * s.y * 0.8 + u * 60 - 25); c.stroke(); } } });
+    var bx = w * 0.08, bw = w * 0.84, by = h * 0.86, bh = h * 0.1, n = d.span, cw = bw / n; for (var j = 0; j < n; j++) { var q = d.first + j, row = d.hs.filter(function (z) { return hnum(z.hk) === q; })[0], v = row ? row.n : 0, tt = (j + 1) / n, show = Math.max(0, Math.min(1, (t - j / n) / (1 / n))); c.fillStyle = d.sg[q] ? 'rgba(255,170,90,.9)' : 'rgba(180,200,255,.75)'; var bh2 = bh * (v / d.max) * show; c.fillRect(bx + j * cw + cw * 0.15, by + bh - bh2, cw * 0.7, bh2); }
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '600 ' + Math.round(Math.min(w, h) * 0.04) + 'px Sora,system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(d.k + '  ' + pad(hn) + ':00' + (f > 0.5 ? '  Singularity' : ''), w / 2, h * 0.1);
+  }
+  function openReplay(k) {
+    var d = build(k); if (!d) return; closeReplay(); ov = D.createElement('div'); ov.id = 'r341Rp'; ov.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:#000;display:flex;flex-direction:column';
+    ov.innerHTML = '<canvas style="flex:1;min-height:0;width:100%"></canvas><div style="display:flex;gap:10px;align-items:center;padding:10px 14px calc(14px + env(safe-area-inset-bottom));"><button type="button" data-p="1" style="min-width:72px;height:38px;border-radius:12px;background:#0a0a0a;color:#fff;border:0;box-shadow:0 0 12px rgba(255,255,255,.18)">Pause</button><input type="range" min="0" max="1000" value="0" style="flex:1;accent-color:#ff8c28"><button type="button" data-x="1" style="min-width:72px;height:38px;border-radius:12px;background:#0a0a0a;color:#fff;border:0;box-shadow:0 0 12px rgba(255,255,255,.18)">Close</button></div>';
+    D.body.appendChild(ov); var cv = ov.querySelector('canvas'), sl = ov.querySelector('input'), pb = ov.querySelector('[data-p]'), c = cv.getContext('2d'); rp = { d: d, t: 0, play: true, last: performance.now(), raf: 0 };
+    function fit() { var r = cv.getBoundingClientRect(), q = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(r.width * q); cv.height = Math.round(r.height * q); c.setTransform(q, 0, 0, q, 0, 0); cv._w = r.width; cv._h = r.height; } fit(); rp.fit = fit; W.addEventListener('resize', fit);
+    sl.addEventListener('input', function () { rp.t = sl.value / 1000; rp.play = false; pb.textContent = 'Play'; });
+    pb.addEventListener('click', function () { if (rp.t >= 1) rp.t = 0; rp.play = !rp.play; pb.textContent = rp.play ? 'Pause' : 'Play'; });
+    ov.querySelector('[data-x]').addEventListener('click', closeReplay);
+    (function loop(now) { if (!rp) return; if (rp.play) { rp.t += (now - rp.last) / 30000; if (rp.t >= 1) { rp.t = 1; rp.play = false; pb.textContent = 'Play'; } } rp.last = now; sl.value = Math.round(rp.t * 1000); frame(c, cv._w, cv._h, rp.t, rp.d, now); rp.raf = requestAnimationFrame(loop); })(performance.now());
+  }
+  function closeReplay() { if (rp) { cancelAnimationFrame(rp.raf); W.removeEventListener('resize', rp.fit); } rp = null; if (ov) ov.remove(); ov = null; }
+  // ---- Expedition
+  var EXP_MS = 30 * 60000, EXP_COST = 50;
+  function total(k) { var i = info(k); return i ? i.n : 0; }
+  function expState() { return rd(KE, {}); }
+  function expStart() { var s = expState(); if (s.on) return false; try { if (!W.hubR312 || !W.hubR312.spend || !W.hubR312.spend(EXP_COST)) return false; } catch (e) { return false; } wr(KE, { on: 1, t: Date.now(), n0: total(today()), day: today() }); return true; }
+  function expCollect() {
+    var s = expState(); if (!s.on || Date.now() - s.t < EXP_MS) return null; var diff = Math.max(0, total(s.day) - s.n0), pts = 30 + 8 * Math.min(diff, 21), crate = diff >= 20 ? 'e' : diff >= 10 ? 'r' : '';
+    try { W.hubR312.spend(-pts); if (crate && W.hubR312crates) W.hubR312crates.give(crate); } catch (e) {} var o = { on: 0, last: { pts: pts, crate: crate, n: diff, t: Date.now() } }; wr(KE, o); return o.last;
+  }
+  function mm(ms) { var m = Math.max(0, Math.ceil(ms / 60000)); return m + ' min'; }
+  // ---- tab
+  var RC = 'border-radius:16px;padding:14px;background:#050505;box-shadow:0 0 16px rgba(255,255,255,.07);margin:0 0 12px';
+  function html() {
+    var h = '<div style="padding:4px 2px 16px;display:grid;gap:12px">', s = expState(), left = s.on ? Math.max(0, EXP_MS - (Date.now() - s.t)) : 0;
+    h += '<div style="' + RC + '"><b>Expedition</b><div style="opacity:.75;margin:6px 0 10px">Send a rocket away for 30 minutes (' + EXP_COST + ' points). It comes back with loot that depends on the entries you make meanwhile: 30 points + 8 per entry (up to 21), a Rare crate at 10 entries, an Epic crate at 20.</div>';
+    if (s.on && left > 0) h += '<div>Rocket away, back in ' + mm(left) + '.</div>'; else if (s.on) h += '<button class="r312-b" data-a="rp_collect">Collect loot</button>'; else { h += '<button class="r312-b" data-a="rp_exp">Send rocket (' + EXP_COST + ' points)</button>'; if (s.last) h += '<div style="opacity:.75;margin-top:8px">Last trip: ' + s.last.n + ' entries, +' + s.last.pts + ' points' + (s.last.crate ? ', ' + (s.last.crate === 'e' ? 'Epic' : 'Rare') + ' crate' : '') + '.</div>'; }
+    h += '</div><div style="' + RC + '"><b>Days</b><div style="opacity:.75;margin:6px 0 10px">Replay a day as a 30 s film. A Singularity badge marks a day where an hour reached 3 times the goal' + (goal() < 1 ? ' (set an hourly goal first).' : '.') + '</div>';
+    var ks = dayKeys().slice(0, 21), any = 0; ks.forEach(function (k) { var i = info(k); if (!i || !i.n) return; any = 1; var sg = sing(k).length; h += '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="flex:1">' + esc(k) + ' · ' + i.n + ' entries' + (sg ? ' <span style="color:#ffb43a;border:1px solid #ffb43a;border-radius:10px;padding:1px 8px;margin-left:6px;font-size:.85em">Singularity' + (sg > 1 ? ' x' + sg : '') + '</span>' : '') + '</span><button class="r312-b" data-a="rp_play" data-i="' + esc(k) + '">Replay</button></div>'; });
+    if (!any) h += '<div style="opacity:.6">No days with entries yet.</div>'; return h + '</div></div>';
+  }
+  function act(a, i) { if (a === 'rp_play') openReplay(i); else if (a === 'rp_exp') expStart(); else if (a === 'rp_collect') { var r = expCollect(); if (r) { try { W.hubR341.lastLoot = r; } catch (e) {} } } }
+
+  // ---- Raid defence (R341): every goal hour reached sends a wave of n + n x n hostile rocks and ships at the moon (n = goals reached that day, at most 40 at once). Destroy them by tapping / clicking them or by hitting them with the flying asteroid. No penalty; each kill pays shop points.
+  var KR = 'hub_r341_raid', rcv = null, rcx = null, foes = [], rraf = 0, bursts = [], rewardAcc = 0, hostile = { sent: 0, killed: 0, hit: 0 };
+  function raidSize(n) { return Math.min(40, n + n * n); }
+  function ensureR() { if (rcv) return; rcv = D.createElement('canvas'); rcv.id = 'r341Raid'; rcv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9'; D.body.appendChild(rcv); rcx = rcv.getContext('2d'); rsz(); W.addEventListener('resize', rsz); }
+  function rsz() { if (!rcv) return; var d = Math.min(2, W.devicePixelRatio || 1); rcv.width = Math.round(innerWidth * d); rcv.height = Math.round(innerHeight * d); rcx.setTransform(d, 0, 0, d, 0, 0); }
+  function startRaid(n) {
+    var cnt = raidSize(n), R = rng(hsh('raid' + today() + n)); ensureR(); var shipsN = Math.floor(cnt / 2);
+    for (var i = 0; i < cnt; i++) { var side = Math.floor(R() * 3), x = side === 0 ? -30 : side === 1 ? innerWidth + 30 : R() * innerWidth, y = side === 2 ? innerHeight + 30 : R() * innerHeight * 0.9, ship = i < shipsN; foes.push({ x: x, y: y, ship: ship, sp: (ship ? 55 : 38) + R() * 25, ph: R() * 6.28, rot: R() * 6.28, delay: i * 350, hp: 1, stop: ship ? 150 + R() * 60 : 0, shot: 0, born: performance.now() }); }
+    hostile.sent += cnt; if (!rraf) rraf = requestAnimationFrame(rloop);
+  }
+  function kill(f, now) { if (f.dead) return; f.dead = 1; hostile.killed++; bursts.push({ x: f.x, y: f.y, t: now || performance.now(), ship: f.ship }); rewardAcc += f.ship ? 3 : 2; if (!foes.some(function (q) { return !q.dead && !q.gone; })) rewardAcc += 5; }   // clearing a whole wave: +5
+  function payout() { var n = Math.floor(rewardAcc); if (n > 0) { rewardAcc -= n; try { W.hubR312 && W.hubR312.spend(-n); } catch (e) {} } }
+  function rloop(now) {
+    rraf = 0; if (!rcx) return; rcx.clearRect(0, 0, innerWidth, innerHeight); var mr = moonRect(), ab = null; try { ab = W.hubR269a && W.hubR269a.b && W.hubR269a.b(); if (ab && ab.mode !== 'fly') ab = null; } catch (e) { ab = null; }
+    foes.forEach(function (f) {
+      if (f.dead || f.gone) return; if (now - f.born < f.delay) return; var dx = mr.x - f.x, dy = mr.y - f.y, d = Math.hypot(dx, dy) || 1, dt = 0.016;
+      if (!(f.ship && d < f.stop + mr.R)) { f.x += dx / d * f.sp * dt; f.y += dy / d * f.sp * dt; } else if (now - f.shot > 1400) { f.shot = now; bursts.push({ x: f.x + dx / d * 20, y: f.y + dy / d * 20, t: now, bolt: { tx: mr.x, ty: mr.y } }); }
+      f.rot += dt * (f.ship ? 0 : 1.5);
+      if (d < mr.R * 0.9) { f.gone = 1; hostile.hit++; bursts.push({ x: f.x, y: f.y, t: now, hitMoon: 1 }); if (!foes.some(function (q) { return !q.dead && !q.gone; })) rewardAcc += 5; return; }
+      if (ab && Math.hypot(ab.x - f.x, ab.y - f.y) < (ab.rr || 14) + 16) kill(f, now);
+      var c = rcx; c.save(); c.translate(f.x, f.y); c.shadowColor = 'rgba(255,60,70,.9)'; c.shadowBlur = 14;
+      if (f.ship) { c.rotate(Math.atan2(dy, dx)); c.fillStyle = '#12090a'; c.strokeStyle = 'rgba(255,70,80,.95)'; c.lineWidth = 2; c.beginPath(); c.moveTo(14, 0); c.lineTo(-10, -10); c.lineTo(-5, 0); c.lineTo(-10, 10); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,70,80,.95)'; c.beginPath(); c.arc(4, 0, 2.4, 0, 6.283); c.fill(); }
+      else { c.rotate(f.rot); c.fillStyle = '#1a1010'; c.strokeStyle = 'rgba(255,90,70,.9)'; c.lineWidth = 2; c.beginPath(); for (var k = 0; k < 9; k++) { var a = k / 9 * 6.283, r = 11 + ((k * 7 + Math.round(f.ph * 3)) % 5); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
+      c.restore();
+    });
+    bursts = bursts.filter(function (b) { var u = (now - b.t) / (b.bolt ? 350 : 500); if (u >= 1) return false; var c = rcx; c.save(); if (b.bolt) { c.strokeStyle = 'rgba(255,80,90,' + (1 - u) + ')'; c.lineWidth = 3; c.shadowColor = 'rgba(255,60,70,1)'; c.shadowBlur = 10; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + (b.bolt.tx - b.x) * u * 0.5, b.y + (b.bolt.ty - b.y) * u * 0.5); c.stroke(); } else { c.strokeStyle = (b.hitMoon ? 'rgba(255,200,120,' : 'rgba(255,255,255,') + (1 - u) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, 6 + u * (b.ship ? 40 : 28), 0, 6.283); c.stroke(); } c.restore(); return true; });
+    foes = foes.filter(function (f) { return !f.dead && !f.gone; }); payout();
+    if (foes.length || bursts.length) rraf = requestAnimationFrame(rloop); else rcx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  function foeAt(x, y) { var best = null, bd = 30; foes.forEach(function (f) { if (f.dead || f.gone) return; var d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; best = f; } }); return best; }
+  function raidHit(e, off) { if (!foes.length) return false; var f = foeAt(e.clientX + off[0], e.clientY + off[1]); if (!f) return false; kill(f); e.stopPropagation(); e.preventDefault(); if (!rraf) rraf = requestAnimationFrame(rloop); return true; }
+  function wireRaid(doc) { if (doc.__r341r) return; doc.__r341r = 1; doc.addEventListener('pointerdown', function (e) { var o = [0, 0]; try { var fe = doc.defaultView.frameElement; if (fe) { var r = fe.getBoundingClientRect(); o = [r.left, r.top]; } } catch (x) {} raidHit(e, o); }, true); }
+  function wireRaids() { wireRaid(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && f.contentDocument.body) wireRaid(f.contentDocument); } catch (e) {} }); } catch (e) {} }
+  wireRaids(); setInterval(wireRaids, 2000);
+  function raidCheck() {   // a new goal hour today = a new wave
+    try { var k = today(), i = info(k); if (!i) return; var n = i.goal | 0, s = rd(KR, {}); if (s.day !== k) s = { day: k, n: 0 }; if (n > s.n) { s.n = n; wr(KR, s); startRaid(n); } else if (s.day !== (rd(KR, {}).day)) wr(KR, s); } catch (e) {}
+  }
+  setInterval(raidCheck, 4000);
+    W.hubR341 = { raid: startRaid, raidSize: raidSize, foes: function () { return foes; }, kill: kill, raidStats: function () { return hostile; }, raidCheck: raidCheck, html: html, act: act, sing: sing, hours: hoursOf, replay: openReplay, closeReplay: closeReplay, live: playLive, liveCheck: liveCheck, expStart: expStart, expCollect: expCollect, expState: expState, replayState: function () { return rp; }, build: build };
 })();
 
 ;

@@ -1366,3 +1366,7 @@ Pages bundled + downloaded updates, cloud sync when online; see FEATURES_V339_DE
 
 ## R340 – answers D1-D11, rare item suggestions, installer workflow
 See FEATURES_V340_DISCUSSION_ANSWERS_AND_RARE_UPGRADES.md. Workflow not run yet.
+
+
+## R341 (21 Dec 2026)
+Portal gun visible + dotted aim line + bolt, Reverse flow and Mirror (tree p10 / p11), shop Sky tab: Singularity (live collapse + badge), Day replay (30 s film), Expedition (50 points, 30 min), Raid defence (n + n x n foes). Details and not-built list: FEATURES_V341_PORTAL_GUN_AIM_SKY_RAIDS.md. Test r341.
