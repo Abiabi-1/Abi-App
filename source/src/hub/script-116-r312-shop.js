@@ -106,7 +106,14 @@
   function wish(id) { var s = shop(), a = s.wish.indexOf(id); if (a >= 0) s.wish.splice(a, 1); else if (s.wish.length < 12) s.wish.push(id); wr(KS, s); }
   var prev = null;   // live preview {id, until}
   function eqId(slot) { if (prev && prev.until > Date.now() && BY[prev.id] && BY[prev.id].s === slot) return prev.id; return shop().eq[slot] || null; }
-  function preview(id) { prev = { id: id, until: Date.now() + PREV }; flushCols(); render(); clearTimeout(preview.t); preview.t = setTimeout(function () { prev = null; flushCols(); render(); }, PREV + 50); }
+  function preview(id) {   // R337: the shop covers the whole page, so a view closes it for 10 s, shows the item live and brings the shop back
+    var it = BY[id]; if (!it) return; prev = { id: id, until: Date.now() + PREV }; if (it.s === 'ast' || it.s === 'liv') { try { W.hubShow && W.hubShow('day'); } catch (e) {} }
+    var wasOpen = ov && !ov.hidden; if (wasOpen) { ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
+    flushCols(); var bar = D.getElementById('r337Pv'); if (bar) bar.remove(); bar = D.createElement('div'); bar.id = 'r337Pv';
+    bar.innerHTML = '<span>Viewing <b>' + esc(it.n) + '</b> · <i>10</i> s</span><button type="button">Back to shop</button>'; D.body.appendChild(bar);
+    var end = function () { clearInterval(preview.i); clearTimeout(preview.t); prev = null; if (bar.parentNode) bar.remove(); flushCols(); if (wasOpen) open(); };
+    bar.querySelector('button').addEventListener('click', end); clearInterval(preview.i); preview.i = setInterval(function () { var l = Math.max(0, Math.ceil((prev ? prev.until - Date.now() : 0) / 1000)); var e = bar.querySelector('i'); if (e) e.textContent = l; }, 250); clearTimeout(preview.t); preview.t = setTimeout(end, PREV);
+  }
   function flushCols() { try { var w = W.hubR269a; if (w && w.recolor) w.recolor(); } catch (e) {} try { W.hubR312th && W.hubR312th.apply(); } catch (e) {} }
 
   // ---------- hook for the asteroid colours (read by cols() in script-115) ----------
@@ -118,20 +125,22 @@
   function title() { try { var id = shop().eq.ttl, i = id && BY[id]; return i ? i.t : ''; } catch (e) { return ''; } }
 
   // ---------- UI ----------
-  var ov = null, tab = 'looks', sig = '', rf = '';
+  var ov = null, tab = 'looks', sig = '', rf = '', cat = 'ast', co = false;   // R337: category first (asteroids, rockets ...), rarity inside, crate-only items hidden unless asked
+  function fxOf(i) { var h = 0, k; for (k = 0; k < i.id.length; k++) h = (h * 31 + i.id.charCodeAt(k)) >>> 0; return i.r === 'm' ? ' fx m a' + (h % 4) : i.r === 'l' ? ' fx l a' + (h % 3) : ''; }   // legendary and mythic icons move, each in its own way
+  function vis(i) { var c = i.c || [200, 200, 210]; return '<div class="r312-v' + fxOf(i) + '" style="--c:' + c.join(',') + '">' + (i.s === 'ast' ? orb(i) : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + c.join(',') + '"></span>' : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>') + '</div>'; }
   function orb(i) { var c = i.c || [200, 200, 210], a = 'rgb(' + mix(c, [255, 255, 255], 0.45).join(',') + ')', b = 'rgb(' + c.join(',') + ')', d = 'rgb(' + mix(c, [0, 0, 0], 0.6).join(',') + ')'; return '<span class="r312-orb" style="background:radial-gradient(circle at 34% 30%,' + a + ',' + b + ' 48%,' + d + ')"></span>'; }
   function ring(f) { var C = 2 * Math.PI * 9, o = C * (1 - Math.max(0, Math.min(1, f))); return '<svg viewBox="0 0 24 24" width="22" height="22" class="r312-ring"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + o.toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>'; }
   function card(i, s, bal) {
     var own = s.own[i.id], eq = i.s === 'abl' ? eqAll('abl').indexOf(i.id) >= 0 : s.eq[i.s] === i.id, rr = RAR[i.r], p = i.p ? priceOf(i) : 0, deal = i.p && weekDeal() && weekDeal().id === i.id, w = s.wish.indexOf(i.id) >= 0, h = '';
-    var vis = i.s === 'ast' ? orb(i) : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + i.c.join(',') + '"></span>' : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>';
+    var canView = i.s !== 'ttl' && i.s !== 'abl' && (i.c || i.s === 'thm');
     if (own) {
       var left = undoMs() - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
       if (left > 0) h += '<button class="r312-b" data-a="undo" data-i="' + i.id + '">Undo ' + Math.ceil(left / 60000) + ' min</button>';
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
     } else if (!inSeason(i)) h += '<span class="r312-lock">Not in season</span>';
-    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
-    return '<div class="r312-c r118-box" style="--rc:' + rr[1] + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20% this week</em>' : '') + '</div><div class="r312-r">' + rr[0] + ' · ' + SLOTS[i.s] + '</div><div class="r312-l">' + esc(i.lore) + '</div><div class="r312-a">' + h + '</div></div>';
+    else { h += '<button class="r312-b r312-pr" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (canView) h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
+    return '<div class="r312-c r312-k r118-box" style="--rc:' + rr[1] + '" title="' + esc(i.lore || '') + '">' + vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20%</em>' : '') + '</div><div class="r312-r">' + rr[0] + '</div><div class="r312-a">' + h + '</div></div>';
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
   var TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'], TS = ['', 'a warm tail', 'a dust ring', 'bigger, steady fire', 'a companion rock', 'two-tone flame and a hum', 'a shock ring', 'a crown of fragments', 'white-hot gold comet'];
@@ -149,20 +158,25 @@
     return h + '<div class="r312-l" style="padding:12px 0 4px">Last 30 days (brighter = higher tier)</div><div class="r312-tl">' + cells + '</div>';
   }
   function html() {
-    var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><svg viewBox="0 0 120 56" width="120" height="56" aria-hidden="true"><path d="M8 50h104M60 50V30M44 50l16-20 16 20M30 28l46-16 8 14-46 16z" fill="none" stroke="rgba(var(--t2-rgb,255,200,205),.8)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="96" cy="8" r="1.6" fill="#fff"/><circle cx="104" cy="18" r="1.1" fill="#fff"/><circle cx="14" cy="12" r="1.2" fill="#fff"/></svg><div><b class="r312-ti">Observatory</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div></div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
+    var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><b class="r312-ti">Shop</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
     h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['daily', 'Daily'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
     if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier, +1 for a day with 50 entries or 5 tickets, +2 more for 100 entries or 8 tickets, and every hour that reaches your goal gives a quarter point (0.25) (from 19 Dec 2026).</span></div>';
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
     if (tab === 'daily' && W.hubR336d) return h + W.hubR336d.html() + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
-    var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
-    var d = weekDeal(), RO = 'cremlx', SO = ['ast', 'ttl', 'thm', 'liv', 'abl'];
-    if (rf) list = list.filter(function (i) { return i.r === rf; });
+    var base = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
+    if (tab === 'looks' && !co) base = base.filter(function (i) { return !i.crate || s.own[i.id]; });
+    var d = weekDeal(), RO = 'cremlx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
+    if (!all && !CATS.some(function (c) { return c[0] === cat; }) && CATS.length) cat = CATS[0][0];
+    var inCat = all && cat === 'all' || !CATS.length ? base : base.filter(function (i) { return i.s === cat; });
+    if (all && cat !== 'all' && !CATS.some(function (c) { return c[0] === cat; })) inCat = base;
+    var list = rf ? inCat.filter(function (i) { return i.r === rf; }) : inCat;
+    var SO = ['ast', 'liv', 'thm', 'ttl', 'abl'];
     list.sort(function (a, b) { return SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || RO.indexOf(a.r) - RO.indexOf(b.r) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
     if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
-    h += '<div class="r312-flt">' + Object.keys(RAR).map(function (k) { return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + '</button>'; }).join('') + '</div>';
-    var PL = { ast: 'Asteroids', ttl: 'Titles', thm: 'Themes', liv: 'Liveries', abl: 'Abilities' }, lastS = '';
-    h += list.length ? list.map(function (i) { var hd = ''; if (i.s !== lastS) { lastS = i.s; hd = '<div class="r312-sec"><b>' + PL[i.s] + '</b><span>' + list.filter(function (q) { return q.s === i.s; }).length + '</span></div>'; } return hd + card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
+    h += '<div class="r312-cat">' + (all ? '<button class="r312-ct' + (cat === 'all' ? ' on' : '') + '" data-a="cat" data-i="all">All <span>' + base.length + '</span></button>' : '') + CATS.map(function (c) { return '<button class="r312-ct' + (cat === c[0] ? ' on' : '') + '" data-a="cat" data-i="' + c[0] + '">' + c[1] + ' <span>' + base.filter(function (i) { return i.s === c[0]; }).length + '</span></button>'; }).join('') + (tab === 'looks' ? '<button class="r312-ct r312-co' + (co ? ' on' : '') + '" data-a="co" data-i="1">Crate only</button>' : '') + '</div>';
+    h += '<div class="r312-flt"><button class="r312-fc' + (rf ? '' : ' on') + '" style="--rc:var(--t2-rgb,255,200,205)" data-a="rf" data-i="">All</button>' + Object.keys(RAR).map(function (k) { var n = inCat.filter(function (i) { return i.r === k; }).length; return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + ' <span>' + n + '</span></button>'; }).join('') + '</div>';
+    h += list.length ? '<div class="r312-cg">' + list.map(function (i) { return card(i, s, bal); }).join('') + '</div>' : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
   }
@@ -170,7 +184,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -213,5 +227,5 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();

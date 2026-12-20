@@ -2114,7 +2114,14 @@
   function wish(id) { var s = shop(), a = s.wish.indexOf(id); if (a >= 0) s.wish.splice(a, 1); else if (s.wish.length < 12) s.wish.push(id); wr(KS, s); }
   var prev = null;   // live preview {id, until}
   function eqId(slot) { if (prev && prev.until > Date.now() && BY[prev.id] && BY[prev.id].s === slot) return prev.id; return shop().eq[slot] || null; }
-  function preview(id) { prev = { id: id, until: Date.now() + PREV }; flushCols(); render(); clearTimeout(preview.t); preview.t = setTimeout(function () { prev = null; flushCols(); render(); }, PREV + 50); }
+  function preview(id) {   // R337: the shop covers the whole page, so a view closes it for 10 s, shows the item live and brings the shop back
+    var it = BY[id]; if (!it) return; prev = { id: id, until: Date.now() + PREV }; if (it.s === 'ast' || it.s === 'liv') { try { W.hubShow && W.hubShow('day'); } catch (e) {} }
+    var wasOpen = ov && !ov.hidden; if (wasOpen) { ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
+    flushCols(); var bar = D.getElementById('r337Pv'); if (bar) bar.remove(); bar = D.createElement('div'); bar.id = 'r337Pv';
+    bar.innerHTML = '<span>Viewing <b>' + esc(it.n) + '</b> · <i>10</i> s</span><button type="button">Back to shop</button>'; D.body.appendChild(bar);
+    var end = function () { clearInterval(preview.i); clearTimeout(preview.t); prev = null; if (bar.parentNode) bar.remove(); flushCols(); if (wasOpen) open(); };
+    bar.querySelector('button').addEventListener('click', end); clearInterval(preview.i); preview.i = setInterval(function () { var l = Math.max(0, Math.ceil((prev ? prev.until - Date.now() : 0) / 1000)); var e = bar.querySelector('i'); if (e) e.textContent = l; }, 250); clearTimeout(preview.t); preview.t = setTimeout(end, PREV);
+  }
   function flushCols() { try { var w = W.hubR269a; if (w && w.recolor) w.recolor(); } catch (e) {} try { W.hubR312th && W.hubR312th.apply(); } catch (e) {} }
 
   // ---------- hook for the asteroid colours (read by cols() in script-115) ----------
@@ -2126,20 +2133,22 @@
   function title() { try { var id = shop().eq.ttl, i = id && BY[id]; return i ? i.t : ''; } catch (e) { return ''; } }
 
   // ---------- UI ----------
-  var ov = null, tab = 'looks', sig = '', rf = '';
+  var ov = null, tab = 'looks', sig = '', rf = '', cat = 'ast', co = false;   // R337: category first (asteroids, rockets ...), rarity inside, crate-only items hidden unless asked
+  function fxOf(i) { var h = 0, k; for (k = 0; k < i.id.length; k++) h = (h * 31 + i.id.charCodeAt(k)) >>> 0; return i.r === 'm' ? ' fx m a' + (h % 4) : i.r === 'l' ? ' fx l a' + (h % 3) : ''; }   // legendary and mythic icons move, each in its own way
+  function vis(i) { var c = i.c || [200, 200, 210]; return '<div class="r312-v' + fxOf(i) + '" style="--c:' + c.join(',') + '">' + (i.s === 'ast' ? orb(i) : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + c.join(',') + '"></span>' : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>') + '</div>'; }
   function orb(i) { var c = i.c || [200, 200, 210], a = 'rgb(' + mix(c, [255, 255, 255], 0.45).join(',') + ')', b = 'rgb(' + c.join(',') + ')', d = 'rgb(' + mix(c, [0, 0, 0], 0.6).join(',') + ')'; return '<span class="r312-orb" style="background:radial-gradient(circle at 34% 30%,' + a + ',' + b + ' 48%,' + d + ')"></span>'; }
   function ring(f) { var C = 2 * Math.PI * 9, o = C * (1 - Math.max(0, Math.min(1, f))); return '<svg viewBox="0 0 24 24" width="22" height="22" class="r312-ring"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + o.toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>'; }
   function card(i, s, bal) {
     var own = s.own[i.id], eq = i.s === 'abl' ? eqAll('abl').indexOf(i.id) >= 0 : s.eq[i.s] === i.id, rr = RAR[i.r], p = i.p ? priceOf(i) : 0, deal = i.p && weekDeal() && weekDeal().id === i.id, w = s.wish.indexOf(i.id) >= 0, h = '';
-    var vis = i.s === 'ast' ? orb(i) : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + i.c.join(',') + '"></span>' : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>';
+    var canView = i.s !== 'ttl' && i.s !== 'abl' && (i.c || i.s === 'thm');
     if (own) {
       var left = undoMs() - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
       if (left > 0) h += '<button class="r312-b" data-a="undo" data-i="' + i.id + '">Undo ' + Math.ceil(left / 60000) + ' min</button>';
     } else if (i.crate) { h += '<span class="r312-lock">Crate only</span>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
     } else if (!inSeason(i)) h += '<span class="r312-lock">Not in season</span>';
-    else { h += '<button class="r312-b" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (i.c || i.s === 'thm') h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">Preview 10 s</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
-    return '<div class="r312-c r118-box" style="--rc:' + rr[1] + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20% this week</em>' : '') + '</div><div class="r312-r">' + rr[0] + ' · ' + SLOTS[i.s] + '</div><div class="r312-l">' + esc(i.lore) + '</div><div class="r312-a">' + h + '</div></div>';
+    else { h += '<button class="r312-b r312-pr" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (canView) h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
+    return '<div class="r312-c r312-k r118-box" style="--rc:' + rr[1] + '" title="' + esc(i.lore || '') + '">' + vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20%</em>' : '') + '</div><div class="r312-r">' + rr[0] + '</div><div class="r312-a">' + h + '</div></div>';
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
   var TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'], TS = ['', 'a warm tail', 'a dust ring', 'bigger, steady fire', 'a companion rock', 'two-tone flame and a hum', 'a shock ring', 'a crown of fragments', 'white-hot gold comet'];
@@ -2157,20 +2166,25 @@
     return h + '<div class="r312-l" style="padding:12px 0 4px">Last 30 days (brighter = higher tier)</div><div class="r312-tl">' + cells + '</div>';
   }
   function html() {
-    var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><svg viewBox="0 0 120 56" width="120" height="56" aria-hidden="true"><path d="M8 50h104M60 50V30M44 50l16-20 16 20M30 28l46-16 8 14-46 16z" fill="none" stroke="rgba(var(--t2-rgb,255,200,205),.8)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="96" cy="8" r="1.6" fill="#fff"/><circle cx="104" cy="18" r="1.1" fill="#fff"/><circle cx="14" cy="12" r="1.2" fill="#fff"/></svg><div><b class="r312-ti">Observatory</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div></div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
+    var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><b class="r312-ti">Shop</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
     h += '<div class="r312-tabs">' + [['looks', 'Looks'], ['daily', 'Daily'], ['crates', 'Crates'], ['tree', 'Skill tree'], ['tiers', 'Tiers'], ['wish', 'Wishlist'], ['mine', 'Collection']].map(function (t) { return '<button class="r312-tb' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-i="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="r312-g' + (tab === 'tree' ? ' r312-tg' : '') + '">';
     if (tab === 'tree' && W.hubR312tree) return h + W.hubR312tree.html() + '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Skill points: 1 per 300 points earned, +1 the first time you reach each tier, +1 for a day with 50 entries or 5 tickets, +2 more for 100 entries or 8 tickets, and every hour that reaches your goal gives a quarter point (0.25) (from 19 Dec 2026).</span></div>';
     if (tab === 'tiers') return h + tiersHtml() + (W.hubR312x && W.hubR312x.tiers ? W.hubR312x.tiers() : '') + '</div>';
     if (tab === 'daily' && W.hubR336d) return h + W.hubR336d.html() + '</div>';
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
-    var list = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
-    var d = weekDeal(), RO = 'cremlx', SO = ['ast', 'ttl', 'thm', 'liv', 'abl'];
-    if (rf) list = list.filter(function (i) { return i.r === rf; });
+    var base = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
+    if (tab === 'looks' && !co) base = base.filter(function (i) { return !i.crate || s.own[i.id]; });
+    var d = weekDeal(), RO = 'cremlx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
+    if (!all && !CATS.some(function (c) { return c[0] === cat; }) && CATS.length) cat = CATS[0][0];
+    var inCat = all && cat === 'all' || !CATS.length ? base : base.filter(function (i) { return i.s === cat; });
+    if (all && cat !== 'all' && !CATS.some(function (c) { return c[0] === cat; })) inCat = base;
+    var list = rf ? inCat.filter(function (i) { return i.r === rf; }) : inCat;
+    var SO = ['ast', 'liv', 'thm', 'ttl', 'abl'];
     list.sort(function (a, b) { return SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || RO.indexOf(a.r) - RO.indexOf(b.r) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
     if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
-    h += '<div class="r312-flt">' + Object.keys(RAR).map(function (k) { return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + '</button>'; }).join('') + '</div>';
-    var PL = { ast: 'Asteroids', ttl: 'Titles', thm: 'Themes', liv: 'Liveries', abl: 'Abilities' }, lastS = '';
-    h += list.length ? list.map(function (i) { var hd = ''; if (i.s !== lastS) { lastS = i.s; hd = '<div class="r312-sec"><b>' + PL[i.s] + '</b><span>' + list.filter(function (q) { return q.s === i.s; }).length + '</span></div>'; } return hd + card(i, s, bal); }).join('') : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
+    h += '<div class="r312-cat">' + (all ? '<button class="r312-ct' + (cat === 'all' ? ' on' : '') + '" data-a="cat" data-i="all">All <span>' + base.length + '</span></button>' : '') + CATS.map(function (c) { return '<button class="r312-ct' + (cat === c[0] ? ' on' : '') + '" data-a="cat" data-i="' + c[0] + '">' + c[1] + ' <span>' + base.filter(function (i) { return i.s === c[0]; }).length + '</span></button>'; }).join('') + (tab === 'looks' ? '<button class="r312-ct r312-co' + (co ? ' on' : '') + '" data-a="co" data-i="1">Crate only</button>' : '') + '</div>';
+    h += '<div class="r312-flt"><button class="r312-fc' + (rf ? '' : ' on') + '" style="--rc:var(--t2-rgb,255,200,205)" data-a="rf" data-i="">All</button>' + Object.keys(RAR).map(function (k) { var n = inCat.filter(function (i) { return i.r === k; }).length; return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + ' <span>' + n + '</span></button>'; }).join('') + '</div>';
+    h += list.length ? '<div class="r312-cg">' + list.map(function (i) { return card(i, s, bal); }).join('') + '</div>' : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
   }
@@ -2178,7 +2192,7 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -2221,7 +2235,7 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();
 
 ;
@@ -2259,6 +2273,10 @@
     { id: 'p3', br: 'por', n: 'Cross-section', b: 1, d: ['Portal ends belong to the section where you place them.', 'Both directions between sections.', 'Pairs are kept between visits.'] },
     { id: 'p4', br: 'por', n: 'Portal storm', b: 1, d: ['Double-click a portal: 10 s of random exits.', 'More exits and asteroid teleports.', 'A small shower on each crash.'] },
     { id: 'p5', br: 'por', n: 'Exit shower', b: 1, d: ['Sparks.', 'Rocks.', 'Meteors.'] },
+    { id: 'p6', br: 'por', n: 'Stable portals', b: 1, d: ['Portals stay until you replace them, also after a reload. Room for 2 pairs.', '3 pairs.', '4 pairs.'] },
+    { id: 'p7', br: 'por', n: 'Portal chain', b: 1, d: ['A body that leaves one pair is fed into the next pair and comes out of its far end. +1 pair.', 'It travels through every pair in turn.', 'The chain closes into a loop: it comes out where it began.'] },
+    { id: 'p8', br: 'por', n: 'Mothership ring', b: 1, d: ['A portal placed on the moon or a moonlet becomes a big ring that catches bodies from far away. +1 pair.', 'Placing the ring also throws a meteor shower out of it.', 'The ring pulls nearby bodies in and sends them out of the partner at speed.'] },
+    { id: 'p9', br: 'por', n: 'Collapse', b: 1, d: ['Shoot the same place 5 times and the portal collapses into a mini black hole that pulls bodies in for 8 s. +1 pair.', 'It bursts at the end and launches everything nearby outwards.', 'Bigger reach, 12 s, and the burst also rains meteors.'] },
     { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
     { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
     { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },
@@ -2277,10 +2295,13 @@
   // R335 price rule: the first layer of a skill costs (its place in the branch + 1) points, so every skill further along costs more; layer II = 1, III = 2 (IV = 3, V = 4 for skills that get more layers). Portal gun layer I = 10.
   var POS = {}; (function () { var c = {}; N.forEach(function (n) { c[n.br] = (c[n.br] || 0) + 1; POS[n.id] = c[n.br]; }); })();
   function cost(n, l) { return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
+  // R337: skills are learned in order. A skill can only be learned when the one before it in its branch is learned (layer I at least). Things already bought stay as they are.
+  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = last[n.br] || ''; last[n.br] = n.id; }); })();
+  function need(id) { var p = PREV[id]; if (!p || W.__r337off) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
   function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }
-  function buy(id) { var n = BY[id]; if (!n || !n.b) return false; var t = rd(), l = (t[id] | 0) + 1; if (l > MAXL || cost(n, l) > free()) return false; t[id] = l; wr(t); return true; }
+  function buy(id) { var n = BY[id]; if (!n || !n.b || need(id)) return false; var t = rd(), l = (t[id] | 0) + 1; if (l > MAXL || cost(n, l) > free()) return false; t[id] = l; wr(t); return true; }
   function respec() { wr({}); }
   // ---------- constellation map: every branch is its own constellation in a night sky ----------
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -2300,16 +2321,15 @@
     var r2 = rng(hsh(brId) + 5); for (var i3 = 2; i3 < k; i3++) if (r2() < 0.4) { var d = Math.hypot(best[i3][0] - best[i3 - 2][0], best[i3][1] - best[i3 - 2][1]); if (d < R * 1.1) ed.push([i3 - 2, i3]); }
     return { p: best, e: ed };
   }
-  function layout(ph) {
-    var key = (ph ? 'p' : 'd') + N.length; if (LAY[key]) return LAY[key];
-    var W0 = ph ? 100 : 160, H0 = ph ? 150 : 90, out = { W: W0, H: H0, br: {}, sky: [] };
-    var an = ph ? [[27, 26], [73, 26], [27, 75], [73, 75], [27, 124], [73, 124]] : [[30, 27], [80, 24], [130, 27], [30, 69], [80, 72], [130, 69]], R = ph ? 21 : 16.5;
-    BR.forEach(function (b, bi) { var list = N.filter(function (n) { return n.br === b[0]; }), sh = shape(b[0], list.length, R, 0); out.br[b[0]] = { ax: an[bi][0], ay: an[bi][1], R: R, pos: sh.p.map(function (q) { return [an[bi][0] + q[0], an[bi][1] + q[1]]; }), e: sh.e, ids: list.map(function (n) { return n.id; }) }; });
+  function layout(ph, asp) {   // R337: the sky takes the shape of the free space, so the tree fills the whole section
+    var H0 = ph ? 150 : Math.max(58, Math.min(130, Math.round(160 * asp))), W0 = ph ? 100 : 160, key = (ph ? 'p' : 'd') + N.length + '_' + H0; if (LAY[key]) return LAY[key];
+    var out = { W: W0, H: H0, br: {}, sky: [] }, fx = ph ? [[.26, .19], [.74, .19], [.26, .5], [.74, .5], [.26, .81], [.74, .81]] : [[.18, .28], [.5, .28], [.82, .28], [.18, .75], [.5, .75], [.82, .75]], R = ph ? 19.5 : Math.min(W0 / 7.2, H0 / 4);
+    BR.forEach(function (b, bi) { var list = N.filter(function (n) { return n.br === b[0]; }), RR = R * (list.length > 7 ? 1.22 : 1), sh = shape(b[0], list.length, RR, 0), ax = fx[bi][0] * W0, ay = fx[bi][1] * H0; out.br[b[0]] = { ax: ax, ay: ay, R: RR, pos: sh.p.map(function (q) { return [ax + q[0], ay + q[1]]; }), e: sh.e, ids: list.map(function (n) { return n.id; }) }; });
     var r = rng(4242); for (var i = 0; i < (ph ? 120 : 190); i++) out.sky.push([r() * W0, r() * H0, 0.12 + r() * r() * 0.5, 0.25 + r() * 0.65, r() < 0.07]);
     return LAY[key] = out;
   }
   function html() {
-    var t = rd(), ph = innerWidth <= 820, Ly = layout(ph), h = '<div class="r312-trw"><div class="r312-tmap' + (ph ? ' ph' : '') + '" style="aspect-ratio:' + Ly.W + '/' + Ly.H + '">', btns = '';
+    var t = rd(), ph = innerWidth <= 820, gEl = document.querySelector('#r312Shop .r312-g'), gw = gEl && gEl.clientWidth > 200 ? gEl.clientWidth : innerWidth - 240, gh = gEl && gEl.clientHeight > 150 ? gEl.clientHeight : innerHeight - 150, mw = Math.max(300, gw - 36 - 316 - 16), mh = Math.max(240, gh - 14), Ly = layout(ph, mh / mw), h = '<div class="r312-trw"><div class="r312-tmap' + (ph ? ' ph' : '') + '" style="' + (ph ? 'aspect-ratio:' + Ly.W + '/' + Ly.H : 'height:' + Math.round(mw * Ly.H / Ly.W) + 'px') + '">', btns = '';
     var svg = '<svg viewBox="0 0 ' + Ly.W + ' ' + Ly.H + '" preserveAspectRatio="none" class="r312-tsv"><defs>' + BR.map(function (b) { return '<radialGradient id="r312g_' + b[0] + '"><stop offset="0" stop-color="rgb(' + b[2] + ')" stop-opacity=".16"/><stop offset="1" stop-color="rgb(' + b[2] + ')" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>';
     Ly.sky.forEach(function (q) { svg += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (ph ? q[2] * 0.55 : q[2] * 0.4).toFixed(2) + '" fill="#fff" opacity="' + q[3].toFixed(2) + '"/>'; if (q[4]) svg += '<path d="M' + (q[0] - 1.1) + ' ' + q[1] + 'H' + (q[0] + 1.1) + 'M' + q[0] + ' ' + (q[1] - 1.1) + 'V' + (q[1] + 1.1) + '" stroke="#fff" stroke-width=".12" opacity=".5"/>'; });
     BR.forEach(function (b) {
@@ -2318,18 +2338,19 @@
       c.e.forEach(function (e) { var A = c.pos[e[0]], B = c.pos[e[1]], on = (t[c.ids[e[0]]] | 0) && (t[c.ids[e[1]]] | 0); svg += '<line x1="' + A[0].toFixed(2) + '" y1="' + A[1].toFixed(2) + '" x2="' + B[0].toFixed(2) + '" y2="' + B[1].toFixed(2) + '" stroke="rgba(' + b[2] + ',' + (on ? 0.85 : 0.22) + ')" stroke-width="' + (on ? 0.32 : 0.18) + '"' + (on ? '' : ' stroke-dasharray=".6 .9"') + '/>'; });
       svg += '<text x="' + c.ax + '" y="' + (c.ay - c.R * 1.18).toFixed(1) + '" text-anchor="middle" class="r312-tcn" fill="rgb(' + b[2] + ')">' + b[1].toUpperCase() + ' · ' + own + '/' + c.ids.length + '</text>';
       c.ids.forEach(function (id, i) { var n = BY[id], L = t[id] | 0, x = c.pos[i][0], y = c.pos[i][1];
-        btns += '<button class="r312-nd l' + L + (sel === id ? ' sel' : '') + (n.b ? '' : ' soon') + '" style="left:' + (x / Ly.W * 100).toFixed(2) + '%;top:' + (y / Ly.H * 100).toFixed(2) + '%;--bc:' + b[2] + '" data-a="tr_sel" data-i="' + id + '" aria-label="' + esc(n.n) + (L ? ', layer ' + ['I', 'II', 'III'][L - 1] : '') + '"><i></i><span class="r312-pp">' + [1, 2, 3].map(function (q) { return '<u' + (L >= q ? ' class="on"' : '') + '></u>'; }).join('') + '</span><em>' + esc(n.n) + '</em></button>'; });
+        btns += '<button class="r312-nd l' + L + (sel === id ? ' sel' : '') + (n.b ? '' : ' soon') + (need(id) ? ' lk' : '') + '" style="left:' + (x / Ly.W * 100).toFixed(2) + '%;top:' + (y / Ly.H * 100).toFixed(2) + '%;--bc:' + b[2] + '" data-a="tr_sel" data-i="' + id + '" aria-label="' + esc(n.n) + (L ? ', layer ' + ['I', 'II', 'III'][L - 1] : '') + '"><i></i><span class="r312-pp">' + [1, 2, 3].map(function (q) { return '<u' + (L >= q ? ' class="on"' : '') + '></u>'; }).join('') + '</span><em>' + esc(n.n) + '</em></button>'; });
     });
     h += svg + '</svg>' + btns + '</div>';
     var n = BY[sel], L = lv(sel), br = BR.filter(function (b) { return b[0] === n.br; })[0];
     h += '<div class="r312-tp r118-box" style="--rc:' + br[2] + '"><div class="r312-tpb">' + br[1] + '</div><b class="r312-tpn">' + esc(n.n) + '</b>' + (n.b ? '' : '<em class="r312-soon">Planned, not built yet</em>');
     h += '<ol>' + n.d.map(function (d, i) { return '<li class="' + (L > i ? 'on' : '') + '"><span>' + ['I', 'II', 'III'][i] + ' · ' + cost(n, i + 1) + ' sp</span>' + esc(d) + '</li>'; }).join('') + '</ol>';
-    h += L >= MAXL ? '<span class="r312-lock">Maxed</span>' : '<button class="r312-b" data-a="tr_buy" data-i="' + sel + '"' + (!n.b || cost(n, L + 1) > free() ? ' disabled' : '') + '>Learn layer ' + ['I', 'II', 'III'][L] + ' (' + cost(n, L + 1) + ' skill points)</button>';
+    var nd = need(sel); if (nd) h += '<em class="r312-soon">Locked: learn ' + esc(BY[nd].n) + ' first</em>';
+    h += L >= MAXL ? '<span class="r312-lock">Maxed</span>' : '<button class="r312-b" data-a="tr_buy" data-i="' + sel + '"' + (!n.b || nd || cost(n, L + 1) > free() ? ' disabled' : '') + '>Learn layer ' + ['I', 'II', 'III'][L] + ' (' + cost(n, L + 1) + ' skill points)</button>';
     h += ' <button class="r312-b" data-a="tr_respec">Free respec</button><div class="r312-l">Skill points free: <b>' + (Math.round(free() * 100) / 100) + '</b></div></div></div>';
     return h;
   }
   function act(a, i) { if (a === 'tr_sel') sel = i; else if (a === 'tr_buy') buy(i); else if (a === 'tr_respec') respec(); }
-  W.hubR312tree = { html: html, act: act, spent: spent, lv: lv, buy: buy, respec: respec, nodes: N, byId: BY, cost: cost, sel: function (i) { sel = i; } };
+  W.hubR312tree = { html: html, act: act, spent: spent, lv: lv, buy: buy, respec: respec, nodes: N, byId: BY, need: need, cost: cost, sel: function (i) { sel = i; } };
 })();
 
 ;
@@ -2445,44 +2466,79 @@
 (function () {
   var W = window, D = document; if (W.hubR312po) return; var KE = 'hub_r312_pg', pairs = [], cv = null, cx = null, raf = 0, btn = null, nextC = 'o', cool = new WeakMap();
   function lv(i) { try { return W.hubR312tree ? W.hubR312tree.lv(i) : 0; } catch (e) { return 0; } }
-  function maxPairs() { var l = lv('p1'); return l >= 3 ? 5 : l >= 2 ? 2 : l >= 1 ? 1 : 0; }
+  function maxPairs() { var l = lv('p1'); if (!l) return 0; var b = l >= 3 ? 5 : l >= 2 ? 2 : 1, st = lv('p6'); if (st) b = Math.max(b, st + 1); return Math.min(8, b + (lv('p7') ? 1 : 0) + (lv('p8') ? 1 : 0) + (lv('p9') ? 1 : 0)); }   // R337: Stable portals gives 2 / 3 / 4 pairs, every other portal skill adds one
   function on() { try { return localStorage.getItem(KE) === '1' && maxPairs() > 0; } catch (e) { return false; } }
   function setOn(v) { try { localStorage.setItem(KE, v ? '1' : '0'); } catch (e) {} paint(); if (!v) nextC = 'o'; }
-  function R() { return 34; }
+  function R(q) { return q && q.big ? 34 * 2.2 : 34; }
+  function moonAt(x, y) {   // is the point on the big moon or a moonlet?
+    try { var els = [].slice.call(D.querySelectorAll('#r191Moon,.r270-ml')), f = D.getElementById('fDay'), fr0 = f && f.getBoundingClientRect(), cw = f && f.contentDocument && f.contentDocument.getElementById('countdownWrap');
+      if (cw) { var c = cw.getBoundingClientRect(); els.push({ getBoundingClientRect: function () { return { left: c.left + fr0.left, top: c.top + fr0.top, right: c.right + fr0.left, bottom: c.bottom + fr0.top, width: c.width, height: c.height }; } }); }
+      return els.some(function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10; }); } catch (e) { return false; }
+  }
+  function bigFx(x, y) { pulse({ x: x, y: y }); if (lv('p8') >= 2) { try { W.hubR312mt && W.hubR312mt.shower(x, y - 30, 8, false); } catch (e) {} } }
   function sec() { try { var t = D.querySelector('#bar .tab.active'); return t ? t.getAttribute('data-t') || '' : ''; } catch (e) { return ''; } }
   function vis(q) { return !lv('p3') || !q.s || q.s === sec(); }
-  function save() { try { if (lv('p3') >= 3) localStorage.setItem('hub_r312_pp', JSON.stringify(pairs.map(function (p) { var o = {}; ['o', 'b'].forEach(function (c) { if (p[c]) o[c] = { x: p[c].x, y: p[c].y, s: p[c].s || '', pend: p[c].pend | 0 }; }); return o; }))); } catch (e) {} }
-  function load() { try { if (lv('p3') >= 3 && !pairs.length) { var a = JSON.parse(localStorage.getItem('hub_r312_pp') || '[]'); a.forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c]) p[c].t = 0; }); }); pairs = a.filter(function (p) { return p.o || p.b; }); if (pairs.length) start(); } } catch (e) {} }
+  function save() { try { if (lv('p3') >= 3 || lv('p6')) localStorage.setItem('hub_r312_pp', JSON.stringify(pairs.map(function (p) { var o = {}; ['o', 'b'].forEach(function (c) { if (p[c]) o[c] = { x: p[c].x, y: p[c].y, s: p[c].s || '', pend: p[c].pend | 0 }; }); return o; }))); } catch (e) {} }
+  function load() { try { if ((lv('p3') >= 3 || lv('p6')) && !pairs.length) { var a = JSON.parse(localStorage.getItem('hub_r312_pp') || '[]'); a.forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c]) p[c].t = 0; }); }); pairs = a.filter(function (p) { return p.o || p.b; }); if (pairs.length) start(); } } catch (e) {} }
   function place(c, x, y) {
     var P = maxPairs(); if (!P) return false; var p = null, i;
     for (i = 0; i < pairs.length; i++) if (!pairs[i][c]) { p = pairs[i]; break; }
-    if (!p) { if (pairs.length < P) { p = {}; pairs.push(p); } else p = pairs[0]; }
-    p[c] = { x: x, y: y, t: performance.now(), s: sec() }; save(); if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
+    if (!p) { if (pairs.length < P) { p = {}; pairs.push(p); } else { var t0 = 1e18; pairs.forEach(function (q) { if (q[c] && q[c].t < t0) { t0 = q[c].t; p = q; } }); p = p || pairs[0]; } }   // R337: shooting a colour again moves that colour's oldest portal
+    var big = lv('p8') && moonAt(x, y); p[c] = { x: x, y: y, t: performance.now(), s: sec(), big: big ? 1 : 0 }; if (big) bigFx(x, y); save(); if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
     start(); return true;
   }
-  function remove(x, y) { for (var i = 0; i < pairs.length; i++) ['o', 'b'].forEach(function (c) { var q = pairs[i][c]; if (q && Math.hypot(q.x - x, q.y - y) < R() + 6) { delete pairs[i][c]; } }); pairs = pairs.filter(function (p) { return p.o || p.b; }); save(); start(); }
-  function hitPortal(x, y) { return pairs.some(function (p) { return ['o', 'b'].some(function (c) { return p[c] && vis(p[c]) && Math.hypot(p[c].x - x, p[c].y - y) < R() + 6; }); }); }
+  function remove(x, y) { for (var i = 0; i < pairs.length; i++) ['o', 'b'].forEach(function (c) { var q = pairs[i][c]; if (q && Math.hypot(q.x - x, q.y - y) < R(q) + 6) { delete pairs[i][c]; } }); pairs = pairs.filter(function (p) { return p.o || p.b; }); save(); start(); }
+  function hitPortal(x, y) { return pairs.some(function (p) { return ['o', 'b'].some(function (c) { return p[c] && vis(p[c]) && Math.hypot(p[c].x - x, p[c].y - y) < R(p[c]) + 6; }); }); }
   function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r312Po'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:8'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(); W.addEventListener('resize', sz); }
   function sz() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
   function start() { ensure(); if (!raf) raf = requestAnimationFrame(draw); }
   function draw(now) {
-    raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); var n = 0;
-    pairs.forEach(function (p) { ['o', 'b'].forEach(function (c) { var q = p[c]; if (!q || !vis(q)) return; n++; var rgb = c === 'o' ? '255,140,40' : '70,160,255', age = Math.min(1, (now - q.t) / 260), r = R() * (0.4 + 0.6 * age), w = 0.88 + 0.06 * Math.sin(now / 160 + q.x);
+    raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); var n = 0; holeTick(now); drawHoles(now); n += holes.length;
+    pairs.forEach(function (p) { ['o', 'b'].forEach(function (c) { var q = p[c]; if (!q || !vis(q)) return; n++; var rgb = c === 'o' ? '255,140,40' : '70,160,255', age = Math.min(1, (now - q.t) / 260), r = R(q) * (0.4 + 0.6 * age), w = 0.88 + 0.06 * Math.sin(now / 160 + q.x);
       cx.save(); cx.translate(q.x, q.y); cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 18; cx.strokeStyle = 'rgba(' + rgb + ',.95)'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(0, 0, r * 0.62 * w, r, 0, 0, 6.283); cx.stroke(); cx.shadowBlur = 0; cx.fillStyle = 'rgba(' + rgb + ',.16)'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(0, 0, r * 0.4 * w, r * 0.7, 0, 0, 6.283); cx.stroke(); cx.restore(); }); });
     if (n) raf = requestAnimationFrame(draw); else cx.clearRect(0, 0, innerWidth, innerHeight);
   }
   // body hook: called from script-115 after stepBody for the asteroid (and moonlets with p2 layer II)
   function step(b, dt) {
     try {
-      if (!pairs.length || b.mode !== 'fly') return; if (b.kind !== 'ast' && lv('p2') < 2) return; if (!lv('p2') && b.kind === 'ast') { /* p2 not learned: still lets the asteroid through the gun's own portals */ }
+      if (b.mode !== 'fly') return; if (holes.length) holeStep(b, performance.now()); if (!pairs.length) return; if (b.kind !== 'ast' && lv('p2') < 2) return; if (!lv('p2') && b.kind === 'ast') { /* p2 not learned: still lets the asteroid through the gun's own portals */ }
       var now = performance.now(), cd = cool.get(b); if (cd && now - cd < 450) return;
       for (var i = 0; i < pairs.length; i++) { var p = pairs[i]; if (!p.o || !p.b) continue;
         var ends = [[p.o, p.b], [p.b, p.o]];
-        for (var k = 0; k < 2; k++) { var a = ends[k][0], z = ends[k][1], rr = (b.rr || 14) * 0.5; if (!vis(a)) continue; if (Math.hypot(b.x - a.x, b.y - a.y) < R() * 0.8 + rr) {
+        for (var k = 0; k < 2; k++) { var a = ends[k][0], z = ends[k][1], rr = (b.rr || 14) * 0.5; if (!vis(a)) continue; if (Math.hypot(b.x - a.x, b.y - a.y) < R(a) * 0.8 + rr) {
           if (lv('p3') && z.s && z.s !== sec()) { if (lv('p3') < 2 && k === 1) continue; z.pend = Math.min(3, (z.pend | 0) + 1); cool.set(b, now); pulse(a); try { W.hubR312mt && W.hubR312mt.fx(a.x, a.y, 20, false); W.hubR269a.toReturn(b, 0.9); } catch (e1) {} save(); return; }
-          var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R() + rr + 6;
+          var z0 = z; z = chainEnd(i, z, a); var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R(z) + rr + 6; if (z !== z0) pulse(z0);
           b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
+  }
+  // R337: portal chain (p7): the body goes on through the next pairs; level III closes the loop and it comes out where it began
+  function chainEnd(i, z, a) {
+    var l = lv('p7'); if (!l) return z; var full = []; pairs.forEach(function (p, k) { if (p.o && p.b) full.push(k); }); var pos = full.indexOf(i); if (full.length < 2 || pos < 0) return z;
+    var n = l >= 2 ? full.length - 1 : 1, cur = z; for (var h = 0; h < n; h++) { pos = (pos + 1) % full.length; cur = pairs[full[pos]].b; pulse(cur); }
+    return l >= 3 ? a : cur;
+  }
+  // R337: collapse (p9): the same place 5 times = a mini black hole
+  var holes = [], hit5 = { x: -999, y: -999, n: 0 }, hcool = new WeakMap();
+  function bump(x, y) { if (Math.hypot(x - hit5.x, y - hit5.y) < 40) hit5.n++; else hit5 = { x: x, y: y, n: 1 }; if (lv('p9') && hit5.n >= 5) { hit5 = { x: -999, y: -999, n: 0 }; collapse(x, y); return true; } return false; }
+  function collapse(x, y) {
+    pairs.forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c] && Math.hypot(p[c].x - x, p[c].y - y) < 60) delete p[c]; }); }); pairs = pairs.filter(function (p) { return p.o || p.b; }); save();
+    var l = lv('p9'); holes.push({ x: x, y: y, t: performance.now(), dur: l >= 3 ? 12000 : 8000, reach: l >= 3 ? 420 : 280, l: l, done: false }); pulse({ x: x, y: y }); start();
+  }
+  function holeStep(b, now) {
+    holes.forEach(function (h) {
+      var dx = h.x - b.x, dy = h.y - b.y, d = Math.hypot(dx, dy) || 1;
+      if (h.done) { if (h.burstAt && now - h.burstAt < 900 && d < h.reach * 1.4 && !(hcool.get(b) === h)) { hcool.set(b, h); var sp = 1500; b.vx = -dx / d * sp; b.vy = -dy / d * sp; } return; }
+      if (d < h.reach) { var k = 2600 * (1 - d / h.reach) + 400; b.vx += dx / d * k * 0.016; b.vy += dy / d * k * 0.016; var v = Math.hypot(b.vx, b.vy); if (v > 1100) { b.vx *= 1100 / v; b.vy *= 1100 / v; } }
+    });
+  }
+  function holeTick(now) {
+    holes.forEach(function (h) { if (!h.done && now - h.t > h.dur) { h.done = true; if (h.l >= 2) { h.burstAt = now; pulse(h); try { W.hubR312mt && W.hubR312mt.fx(h.x, h.y, 26, true); if (h.l >= 3) W.hubR312mt.shower(h.x, h.y - 30, 12, false); } catch (e) {} } else h.gone = true; } if (h.done && (!h.burstAt || now - h.burstAt > 1100)) h.gone = true; });
+    holes = holes.filter(function (h) { return !h.gone; });
+  }
+  function drawHoles(now) {
+    holes.forEach(function (h) { var age = Math.max(0, Math.min(1, (now - h.t) / 400)), r = (h.done ? 26 * Math.max(0, 1 - (now - (h.burstAt || now - 300)) / 300) : 26 * age) + 2;
+      cx.save(); cx.translate(h.x, h.y); var g = cx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 3.2); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,.9)'); g.addColorStop(0.4, 'rgba(255,170,90,.55)'); g.addColorStop(1, 'rgba(255,120,40,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r * 3.2, 0, 6.283); cx.fill();
+      cx.rotate(now / 380); cx.strokeStyle = 'rgba(255,190,120,.75)'; cx.lineWidth = 2; cx.shadowColor = 'rgba(255,150,60,.9)'; cx.shadowBlur = 14; cx.beginPath(); cx.ellipse(0, 0, r * 1.9, r * 0.7, 0, 0, 6.283); cx.stroke(); cx.restore(); });
   }
   var pulses = [];
   function pulse(q) { pulses.push({ x: q.x, y: q.y, t: performance.now() }); start(); }
@@ -2491,23 +2547,29 @@
   function ownBody(t) { return t && t.closest && t.closest('#r269Ast,.r270-ml,#r270Lay'); }
   function off(doc) { try { var f = doc.defaultView.frameElement; if (!f) return [0, 0]; var r = f.getBoundingClientRect(); return [r.left, r.top]; } catch (e) { return [0, 0]; } }
   function wire(doc) {
-    if (doc.__r312po) return; doc.__r312po = 1;
-    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); if (hitPortal(x, y)) remove(x, y); else place(e.shiftKey ? 'b' : 'o', x, y); }, true);
+    if (doc.__r312po) return; doc.__r312po = 1; doc.addEventListener('keydown', keyH, true);
+    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); if (bump(x, y)) return; if (hitPortal(x, y)) remove(x, y); else place(e.shiftKey ? 'b' : 'o', x, y); }, true);
     doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; }, true);
-    doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; if (hitPortal(x, y)) remove(x, y); else { place(nextC, x, y); nextC = nextC === 'o' ? 'b' : 'o'; } }, true);
+    doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; if (bump(x, y)) return; if (hitPortal(x, y)) remove(x, y); else { place(nextC, x, y); nextC = nextC === 'o' ? 'b' : 'o'; } }, true);
     doc.addEventListener('click', function (e) { if (Date.now() < swallow && !inUi(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
   var tp = null, swallow = 0, o;
   function wireAll() { wire(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && f.contentDocument.body) wire(f.contentDocument); } catch (e) {} }); } catch (e) {} }
   wireAll(); setInterval(wireAll, 2000);
-  // equip icon
+  // R337: equip = Shift + 1 on a computer ("tool 1"), a Tool button in the side menu on the phone. The small icon only shows while the gun is equipped: tap it to switch the colour (orange / blue).
   function paint() {
-    var m = maxPairs(); if (!btn) { if (!m) return; btn = D.createElement('button'); btn.id = 'r312Pg'; btn.type = 'button'; btn.setAttribute('aria-label', 'Portal gun'); btn.title = 'Portal gun: equip / unequip'; btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2"><ellipse cx="8" cy="12" rx="3.2" ry="6" stroke="#ff8c28"/><ellipse cx="16" cy="12" rx="3.2" ry="6" stroke="#46a0ff"/></svg>'; btn.addEventListener('click', function () { setOn(!on()); }); D.body.appendChild(btn); }
-    btn.style.display = m ? 'flex' : 'none'; btn.classList.toggle('on', on());
+    var m = maxPairs(), e = on(); if (!btn) { if (!m) return; btn = D.createElement('button'); btn.id = 'r312Pg'; btn.type = 'button'; btn.setAttribute('aria-label', 'Portal colour'); btn.title = 'Next portal colour'; btn.addEventListener('click', function () { nextC = nextC === 'o' ? 'b' : 'o'; paint(); }); D.body.appendChild(btn); }
+    btn.style.display = m && e ? 'flex' : 'none'; btn.classList.toggle('on', e);
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2.4"><ellipse cx="12" cy="12" rx="5" ry="9" stroke="' + (nextC === 'o' ? '#ff8c28' : '#46a0ff') + '"/></svg>';
+    var dr = D.getElementById('navDrawer'), t = dr && dr.querySelector('.r337-tool');
+    if (dr && m && !t) { t = D.createElement('button'); t.type = 'button'; t.className = 'nv-i r337-tool'; t.addEventListener('click', function (ev) { ev.stopPropagation(); setOn(!on()); paint(); }); var f = dr.querySelector('.nv-f'); if (f) f.parentNode.insertBefore(t, f); else dr.appendChild(t); }
+    if (t) { t.style.display = m ? '' : 'none'; t.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><ellipse cx="8" cy="12" rx="3.2" ry="6" stroke="#ff8c28"/><ellipse cx="16" cy="12" rx="3.2" ry="6" stroke="#46a0ff"/></svg><span>Tool 1: Portal gun' + (e ? ' (on)' : '') + '</span>'; t.classList.toggle('on', e); }
   }
+  function keyH(e) { if (!e.shiftKey || e.code !== 'Digit1' || !maxPairs()) return; var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t && t.isContentEditable) return; e.preventDefault(); setOn(!on()); paint(); }
+  try { new MutationObserver(function () { if (maxPairs()) paint(); }).observe(D.body, { childList: true, subtree: false }); } catch (e) {}
   setInterval(paint, 1500); setTimeout(paint, 3000); W.addEventListener('storage', paint);
   var seen = sec(); setInterval(function () { var c = sec(); if (c === seen) return; seen = c; pairs.forEach(function (p) { ['o', 'b'].forEach(function (k) { var q = p[k]; if (q && q.pend && q.s === c) { var n = q.pend; q.pend = 0; try { W.hubR312mt && W.hubR312mt.exit(q.x, q.y); W.hubR312mt && W.hubR312mt.shower(q.x, q.y - 20, 4 + 2 * n, false); } catch (e) {} pulse(q); } }); }); start(); save(); }, 400); setTimeout(load, 1500);
-  W.hubR312po = { hit: hitPortal, step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; save(); }, sec: sec, seenSec: function () { return seen; }, repaint: paint };
+  W.hubR312po = { colour: function () { return nextC; }, holes: function () { return holes; }, collapse: collapse, bump: bump, moonAt: moonAt, hit: hitPortal, step: step, place: place, pairs: function () { return pairs; }, on: on, setOn: setOn, max: maxPairs, clear: function () { pairs = []; save(); }, sec: sec, seenSec: function () { return seen; }, repaint: paint };
 })();
 
 ;
@@ -3279,7 +3341,7 @@
 (function () {
   var W = window; if (W.hubR336d) return; var K = 'hub_r336_daily', RK = ['c', 'r', 'e', 'l', 'm'];
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RC = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
-  var PR = { c: 180, r: 650, e: 1900, l: 5500, m: 14000 }, CP = { r: 900, e: 2500, l: 8000, m: 20000 }, W8 = [38, 30, 20, 9, 3], SLOTS = 6;
+  var PR = { c: 180, r: 650, e: 1900 }, CP = { r: 900, e: 2500, l: 10000, m: 20000 }, W8 = [55, 30, 15, 0, 0], SLOTS = 6, MUL = { c: 2, r: 5, e: 7 }, MIN = { c: 60, r: 150, e: 300 };   // R337: common = 2 average days of points, rare 5, epic 7; legendary and mythic things are crate only (the crates cost 10,000 / 20,000)
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rd() { try { var o = JSON.parse(localStorage.getItem(K) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function wr(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
@@ -3289,14 +3351,22 @@
   function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function items() { try { return W.hubR312.items || []; } catch (e) { return []; } }
+  var avC = null, avAt = 0;
+  function avgDay() {   // average points of a day with entries over the last 30 days before today (stable through the whole shop day)
+    if (avC !== null && Date.now() - avAt < 600000) return avC;
+    var t = 0, n = 0; try { var f = document.getElementById('fDay'), w = f && f.contentWindow, r3 = w && w.__r300, ds = w && (w.days || w.eval('typeof days !== "undefined" ? days : null')), today = dayKey(), c = new Date(); if (r3 && ds) for (var i = 1; i <= 30; i++) { c = new Date(Date.now() - (i + 0) * 86400000); var k = c.getFullYear() + '-' + pad(c.getMonth() + 1) + '-' + pad(c.getDate()); if (k >= today || !ds[k]) continue; var p = (r3.dayInfo(k).pts || 0); if (p > 0) { t += p; n++; } } } catch (e) {}
+    avC = n ? t / n : 0; avAt = Date.now(); return avC;
+  }
+  function priceFor(r) { var a = avgDay(); return a > 0 ? Math.max(MIN[r], Math.round(a * MUL[r] / 10) * 10) : PR[r]; }
+  function crateFor(k) { if (k === 'l' || k === 'm') return CP[k]; var a = avgDay(); return a > 0 ? Math.max(k === 'r' ? 400 : 1200, Math.round(a * (k === 'r' ? 4 : 9) / 10) * 10) : CP[k]; }
   function offers(key) {   // same list for the whole shop day, on every device (seeded by the day key); owned items are skipped at draw time
-    var R = rng(hsh('daily|' + key)), all = items().filter(function (i) { return i.s !== 'thm' && i.s !== 'abl' && !i.earn && !i.seas; }), out = [], used = {};
+    var R = rng(hsh('daily|' + key)), all = items().filter(function (i) { return i.s !== 'thm' && i.s !== 'abl' && !i.earn && !i.seas && !i.crate && (i.r === 'c' || i.r === 'r' || i.r === 'e'); }), out = [], used = {};
     for (var n = 0; n < SLOTS; n++) {
-      var x = R() * 100, r = 'c', a = 0; for (var j = 0; j < 5; j++) { a += W8[j]; if (x < a) { r = RK[j]; break; } }
+      var x = R() * 100, r = 'c', a = 0; for (var j = 0; j < 3; j++) { a += W8[j]; if (x < a) { r = RK[j]; break; } }
       var pool = [], rr = RK.indexOf(r); for (var t = rr; t >= 0 && !pool.length; t--) pool = all.filter(function (i) { return i.r === RK[t] && !used[i.id]; });
-      if (!pool.length) continue; var it = pool[Math.floor(R() * pool.length)]; used[it.id] = 1; out.push({ id: it.id, r: it.r, p: PR[it.r] });
+      if (!pool.length) continue; var it = pool[Math.floor(R() * pool.length)]; used[it.id] = 1; out.push({ id: it.id, r: it.r, p: priceFor(it.r) });
     }
-    var cr = [{ k: 'r', p: CP.r, lim: 0 }, { k: 'e', p: CP.e, lim: 0 }]; if (R() < 0.35) cr.push({ k: 'l', p: CP.l, lim: 1 }); if (R() < 0.10) cr.push({ k: 'm', p: CP.m, lim: 1 });
+    var cr = [{ k: 'r', p: crateFor('r'), lim: 0 }, { k: 'e', p: crateFor('e'), lim: 0 }]; if (R() < 0.35) cr.push({ k: 'l', p: CP.l, lim: 1 }); if (R() < 0.10) cr.push({ k: 'm', p: CP.m, lim: 1 });
     return { items: out, crates: cr };
   }
   function state() { var o = rd(), k = dayKey(); if (o.day !== k) o = { day: k, b: {}, c: {} }; o.b = o.b || {}; o.c = o.c || {}; return o; }
@@ -3311,21 +3381,21 @@
   function left() { var m = Math.max(0, nextReset() - Date.now()), h = Math.floor(m / 3600000), mi = Math.floor(m % 3600000 / 60000); return h + ' h ' + mi + ' min'; }
   function html() {
     var o = state(), of = offers(o.day), h = W.hubR312, bal = h.balance(), s = h.shop(), BY = h.byId;
-    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). Rarities change with the day.</div><div class="r312-g">';
+    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). Prices follow your average day. Legendary and mythic things come from crates only.</div><div class="r312-cg">';
     of.items.forEach(function (q) {
-      var i = BY[q.id]; if (!i) return; var own = !!s.own[i.id], rc = RC[i.r], vis = i.s === 'ast' ? '<span class="r312-orb" style="background:radial-gradient(circle at 34% 30%,rgb(' + (i.c || [200, 200, 210]).join(',') + '),#111)"></span>' : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + i.c.join(',') + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>';
-      g += '<div class="r312-c r118-box" style="--rc:' + rc + '"><div class="r312-v">' + vis + '</div><div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-l">' + esc(i.lore || '') + '</div><div class="r312-a">' +
-        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
+      var i = BY[q.id]; if (!i) return; var own = !!s.own[i.id], rc = RC[i.r], cv = i.s !== 'ttl' && (i.c || i.s === 'thm');
+      g += '<div class="r312-c r312-k r118-box" style="--rc:' + rc + '" title="' + esc(i.lore || '') + '">' + h.vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-a">' +
+        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b r312-pr" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>' + (cv ? '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>' : '')) + '</div></div>';
     });
     of.crates.forEach(function (q) {
       var sold = q.lim && o.c[q.k];
-      g += '<div class="r312-c r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v"><span class="r312-crb"></span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
+      g += '<div class="r312-c r312-k r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v' + (q.k === 'l' ? ' fx l a1' : q.k === 'm' ? ' fx m a0' : '') + '" style="--c:' + RC[q.k] + '"><span class="r312-crb"></span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
         (sold ? '<span class="r312-lock">Sold today</span>' : '<button class="r312-b" data-a="dl_crate" data-i="' + q.k + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
     });
     return g + '</div></div>';
   }
   function act(a, i) { if (a === 'dl_item') return buyItem(i); if (a === 'dl_crate') return buyCrate(i); return false; }
-  W.hubR336d = { html: html, act: act, offers: offers, dayKey: dayKey, nextReset: nextReset, state: state, price: PR, crates: CP };
+  W.hubR336d = { html: html, act: act, offers: offers, dayKey: dayKey, nextReset: nextReset, state: state, price: PR, crates: CP, avg: avgDay, priceFor: priceFor, crateFor: crateFor };
 })();
 
 ;

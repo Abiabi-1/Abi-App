@@ -30,7 +30,7 @@ const seed = JSON.stringify({ v: 6, days: { [k]: { date: k, shiftStart: '00:00',
     });
     ck(tag + 'shop day changes at 9:00 (08:59 is still yesterday)', d.before === '2026-12-19' && d.at === '2026-12-20' && d.nrH === '9:20' && d.nr2 === '9:21', d);
     ck(tag + 'same day = same stock; next day = different stock', d.same && d.diff, d);
-    ck(tag + 'all rarities appear, commons most, mythic rarest', d.cnt.c > d.cnt.r && d.cnt.r > d.cnt.e && d.cnt.e > d.cnt.l && d.cnt.l >= d.cnt.m && d.cnt.m > 0, d.cnt);
+    ck(tag + 'R337: only common / rare / epic things (commons most); legendary + mythic are crate only', d.cnt.c > d.cnt.r && d.cnt.r > d.cnt.e && d.cnt.e > 0 && d.cnt.l === 0 && d.cnt.m === 0, d.cnt);
     ck(tag + 'Rare + Epic crates every day, Legendary ~35 % of days, Mythic ~10 %', d.R === d.N && d.E === d.N && d.L > d.N * 0.25 && d.L < d.N * 0.45 && d.M > d.N * 0.03 && d.M < d.N * 0.18, d);
     ck(tag + 'at least 5 item offers a day', d.short === 0, d);
     await p.evaluate(() => { const h = hubR312, s = h.shop(); s.x = -100000; h.shopSave(s); });
@@ -38,15 +38,15 @@ const seed = JSON.stringify({ v: 6, days: { [k]: { date: k, shiftStart: '00:00',
       const h = hubR312, D = hubR336d, o = D.offers(D.dayKey()), it = o.items.filter(q => !h.shop().own[q.id])[0], b0 = h.balance();
       const stB = JSON.parse(localStorage.getItem('hub_r312_pc2') || '{}'); const inv0 = (stB.inv && stB.inv.r) || 0;
       D.act('dl_item', it.id); const b1 = h.balance(), own = !!h.shop().own[it.id]; D.act('dl_item', it.id); const b2 = h.balance();
-      D.act('dl_crate', 'r'); const inv1 = (JSON.parse(localStorage.getItem('hub_r312_pc2') || '{}').inv || {}).r || 0, b3 = h.balance();
+      D.act('dl_crate', 'r'); const hubPriceR0 = hubR336d.crateFor('r'); const inv1 = (JSON.parse(localStorage.getItem('hub_r312_pc2') || '{}').inv || {}).r || 0, b3 = h.balance();
       const lim = o.crates.filter(c => c.lim)[0]; let lt = null; if (lim) { D.act('dl_crate', lim.k); const b4 = h.balance(); D.act('dl_crate', lim.k); lt = [b4 - h.balance()]; }
-      return { p: it.p, d1: b0 - b1, own, again: b1 - b2, cr: inv1 - inv0, crP: b1 - b3, lt };
+      return { hubPriceR0, p: it.p, d1: b0 - b1, own, again: b1 - b2, cr: inv1 - inv0, crP: b1 - b3, lt };
     });
     ck(tag + 'buy an offer: points drop by its price, item owned, cannot be bought twice', r.own && r.d1 === r.p && r.again === 0, r);
-    ck(tag + 'buy a Rare crate: +1 in the crate inventory for 900', r.cr === 1 && r.crP === 900, r);
+    ck(tag + 'buy a Rare crate: +1 in the crate inventory for its price', r.cr === 1 && r.crP === r.hubPriceR0, r);
     ck(tag + 'limited crate (Legendary/Mythic) can be bought once a day', !r.lt || r.lt[0] === 0, r);
     await p.evaluate(() => { hubR312.open(); hubR312.tab('daily'); }); await p.waitForTimeout(900);
-    const ui = await p.evaluate(() => { const ov = document.querySelector('.r312-dw .r312-g'); const cards = document.querySelectorAll('.r312-dw .r312-g .r312-c').length; const r = ov.getBoundingClientRect(); return { cards, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, txt: /9:00/.test(document.body.innerText), tabs: [...document.querySelectorAll('.r312-tb')].map(x => x.textContent).join(',') }; });
+    const ui = await p.evaluate(() => { const ov = document.querySelector('.r312-dw .r312-cg'); const cards = document.querySelectorAll('.r312-dw .r312-cg .r312-c').length; const r = ov.getBoundingClientRect(); return { cards, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, txt: /9:00/.test(document.body.innerText), tabs: [...document.querySelectorAll('.r312-tb')].map(x => x.textContent).join(',') }; });
     ck(tag + 'Daily tab shows offers + crates, reset text, no sideways overflow', ui.cards >= 7 && ui.txt && ui.sw <= ui.cw + 1 && /Daily/.test(ui.tabs), ui);
     ck(tag + 'no page errors', p.__e.length === 0, p.__e);
     await ctx.close();

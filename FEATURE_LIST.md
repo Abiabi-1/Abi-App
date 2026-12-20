@@ -1354,3 +1354,6 @@ Skill price = place in branch + 1 (II = 1, III = 2, portal gun 10), 0.25 point p
 
 ### R336 - Daily shop, ticket-hour shards
 Daily tab (9:00 reset, rarity by day, crates for sale), ticket hours give 0.25 skill points, suggestions U1/U3/U4/U8/U10 and questions. See `FEATURES_V336_DAILY_SHOP_SHARDS_AND_SUGGESTIONS.md`.
+
+## R337 – Shop layout, skill order, portal gun upgrades, daily shop prices
+See FEATURES_V337_SHOP_LAYOUT_TREE_ORDER_PORTALS.md. Built: shop rail + categories + rarity filter + small cards, moving legendary/mythic icons, working View, full-size skill tree, skill order, portal colour replace + Shift+1 + side-menu tool, Stable portals / Portal chain / Mothership ring / Collapse, daily shop prices by average day. Test r337.
