@@ -1377,3 +1377,6 @@ NOTED ONLY: gun look options 1-4 + improvements G1-G10, explanations of R9 / R14
 
 ## R343 - Portal repair plan + gun image (notes only)
 Read-only check of the portal code against her repair plan; findings, conflicts and build order A-D in `FEATURES_V343_PORTAL_REPAIR_PLAN_AND_GUN_IMAGE_NOTES.md`. Nothing built.
+
+## R344 - Portal repair, new gun, G5, mythics (built)
+Swept both-sided directional portals, Event Horizon rings, original black gun, G5 colour switch, Pulsar / Seed moonlet / Mirror gate. See `FEATURES_V344_PORTAL_REPAIR_GUN_MYTHICS.md`.

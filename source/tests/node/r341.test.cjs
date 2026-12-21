@@ -27,7 +27,7 @@ let ptG = null;
     // second shot = blue
     await p.evaluate(() => window.hubR312po.fire('b', 800 > innerWidth - 20 ? innerWidth - 60 : 800, 400)); await p.waitForTimeout(700);
     // reverse flow
-    const rv = await p.evaluate(() => { const q = window.hubR312po.pairs()[0], body = { mode: 'fly', kind: 'ast', x: q.o.x, y: q.o.y, vx: 600, vy: 0, rr: 20 }; window.hubR312po.step(body, 0.016); return { vx: body.vx, onRight: body.x > q.b.x }; });
+    const rv = await p.evaluate(() => { const q = window.hubR312po.pairs()[0]; q.o.ang = 0; q.b.ang = Math.PI; const body = { mode: 'fly', kind: 'ast', x: q.o.x - 30, y: q.o.y, vx: 0, vy: 0, rr: 20 }; window.hubR312po.step(body, 0.016); body.x = q.o.x + 10; body.vx = 600; window.hubR312po.step(body, 0.016); return { vx: body.vx, onRight: body.x > q.b.x }; });
     ck(t + 'Reverse flow: comes out flowing back (vx negative) on the far side', rv.vx < 0 && rv.vx > -700 && !rv.onRight, rv);
     // mirror: unpaired end bounces
     const mi = await p.evaluate(() => { const g = window.hubR312po; g.clear(); g.place('o', 300, 300, 0); const q = g.pairs()[0].o, body = { mode: 'fly', kind: 'ast', x: q.x - 20, y: q.y, vx: 500, vy: 0, rr: 20 }; g.step(body, 0.016); return { vx: body.vx, left: body.x < q.x }; });
