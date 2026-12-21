@@ -1438,3 +1438,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R362 – compare with default look, crate-only items openable
 `hub/script-159-r362-default-compare.js`, test `r362`. See `FEATURES_V362_DEFAULT_COMPARE_AND_CRATE_VIEW.md`.
+
+## R363 – portal pair manager + map
+`hub/script-160-r363-pair-manager.js`, test `r363`. See `FEATURES_V363_PORTAL_PAIR_MANAGER.md`.

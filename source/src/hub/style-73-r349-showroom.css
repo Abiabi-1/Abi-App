@@ -75,3 +75,5 @@ html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none
 .r361-w{margin:10px 0}.r361-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 /* R362 compare with default */
 .r362-x{margin:10px 0}.r362-c{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.r362-c canvas{border-radius:12px;background:#04040a;max-width:48%}
+/* R363 portal pair manager */
+.r363-w{margin:10px 0}.r363-map{position:relative;height:110px;margin:8px 0;border-radius:12px;background:#04040a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.r363-d{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;font:600 10px/18px system-ui;text-align:center;font-style:normal;color:#000}.r363-d.o{background:#ff9a3c;box-shadow:0 0 8px #ff9a3c}.r363-d.b{background:#4aa8ff;box-shadow:0 0 8px #4aa8ff}.r363-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:4px 0;font-size:13px}
