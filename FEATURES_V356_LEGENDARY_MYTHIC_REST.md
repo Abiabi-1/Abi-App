@@ -43,6 +43,6 @@ Asteroid ids `sr_void`, `sr_sentinel`, `sr_foundry`, `sr_forge`, `sr_titan`, `sr
 ## Status
 - Done and tested (`r356`): 23 items registered (shop + crates), every stage of every item paints in normal and lean mode, rocket hull/flame/trail and portal hooks run, no page errors. Regression run: r351l, r354, r349, r349rt, r312, r312portal, r343 all OK (r312 one timing check failed once, passed on rerun).
 - Viewed: a frame sheet (stage 1 and top stage of every item) was rendered and looked at in a simulated viewport.
-- NOT decided (brief item 18): the unlock currency / price for stages 2+. Nothing invented: stages 2+ stay locked, preview only.
+- Unlock (owner, 22 Dec 2026): entries while equipped, 200 per stage (stage 2 = 200, 3 = 400, 4 = 600, 5 = 800). Done in R357.
 - NOT built: tier overlays (R354) on the new rockets and portals (their own painters replace the older hull / flame / portal art); the brief's refinement items 35-200 beyond the shared improvements above (per-item fine detail, showroom scenes, replay for every stage, actual-size preview, compare with default). Mythic reaction details are simplified against the brief.
 - NOT tested on a real iPhone or PC mouse; sounds not heard; live in-app flight of every new rocket not watched.

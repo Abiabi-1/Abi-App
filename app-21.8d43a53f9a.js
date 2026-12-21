@@ -5146,7 +5146,7 @@
 // ===== Round 352: entry-based stage progress. A saved NEW entry counts once for every equipped Legendary / Mythic item (asteroid, rocket, moonlet, portal skin). Counts are kept per item (hub_r312_shop.ep, synced with the shop key), stay when the item is unequipped and resume when it is equipped again. Stages unlock for good at fixed totals. Nothing is paid, nothing is deducted. Edits, imports, reloads, sync retries and duplicate calls never count: each entry is counted by its own id (hour + section + save time) kept in hub_r312_shop.epl (last 300). No credit for entries saved before this build. Deleting an entry never lowers a count or takes a stage away. =====
 (function () {
   var W = window, D = document; if (W.hubR352p) return;
-  var TH = { l: [0, 25, 75], m: [0, 35, 85, 160, 275] };   // owner table: cumulative entries while equipped, stage 1 = when obtained
+  var TH = { l: [0, 200, 400], m: [0, 200, 400, 600, 800] };   // owner table (22 Dec 2026): cumulative entries while equipped, stage 1 = when obtained, +200 per stage
   var SLOTS = ['ast', 'mlt', 'liv', 'gate'];
   function H() { return W.hubR312; }
   function by(id) { return H() && H().byId && H().byId[id]; }
