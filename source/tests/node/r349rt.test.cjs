@@ -42,8 +42,8 @@ const INIT = { fn: a => { if (localStorage.getItem('__s')) return; localStorage.
       ck(tag + 'portal skin ' + id + ' draws', r.sk === id && r.n > 100, r);
     }
     // old looks: unequip everything -> default rock back, no overlay classes
-    const o = await p.evaluate(async () => { const h = hubR312; ['ast', 'liv', 'mlt', 'gate'].forEach(s => { try { const id = h.eqId(s); id && h.unequip(s); } catch (e) {} }); const s = h.shop(); ['ast', 'liv', 'mlt', 'gate'].forEach(k => delete s.eq[k]); h.shopSave(s); localStorage.setItem('hub_r352_def', '0'); await new Promise(r => setTimeout(r, 2200)); return { c: hubR349.runtime.cls(), cl: document.documentElement.className.indexOf('r349-') }; });   // R352: the new default looks are switched off here, this checks the OLD default
-    ck(tag + 'after unequip, with the new default looks off, the old default look returns (no skin classes)', !o.c.ast && !o.c.mlt && o.cl < 0, o);
+    const o = await p.evaluate(async () => { const h = hubR312; ['ast', 'liv', 'mlt', 'gate'].forEach(s => { try { const id = h.eqId(s); id && h.unequip(s); } catch (e) {} }); const s = h.shop(); ['ast', 'liv', 'mlt', 'gate'].forEach(k => delete s.eq[k]); h.shopSave(s); await new Promise(r => setTimeout(r, 2200)); return { c: hubR349.runtime.cls(), cl: document.documentElement.className.indexOf('r349-') }; });   // R352: the new default looks are switched off here, this checks the OLD default
+    ck(tag + 'after unequip, the new default looks return (default asteroid painted by the app itself, default moonlet overlay)', !o.c.ast && o.c.mlt, o);
     // lean mode: panel still works
     ck(tag + 'no page errors', p.__e.length === 0, p.__e);
     await ctx.close();

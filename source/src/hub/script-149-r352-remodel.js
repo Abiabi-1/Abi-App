@@ -144,7 +144,8 @@
       var S = { x: x, cx: cx, cy: cy, R: R, t: t, rot: rot, P: P, id: item.id, rx: rx, k: (hs(item.id) % 7), fast: 1.3 };
       var orb = function (front) { sp.post.forEach(function (q) { if (q[0] === 'orbit') Pf.orbit(S, q[1], q[2], q[3], front, q[4]); }); };
       if (sp.post.some(function (q) { return q[0] === 'orbitB'; })) orb(false);
-      rockCore(x, cx, cy, R, rot, P, function (spf) { S.sp = spf; sp.over.forEach(function (q) { var f = F[q[0]]; if (f) f.apply(null, [S].concat(q.slice(1))); }); }, o);
+      rockCore(x, cx, cy, R, rot, P, function (spf) { S.sp = spf; sp.over.forEach(function (q) { var f = F[q[0]]; if (f) f.apply(null, [S].concat(q.slice(1))); });
+        if ((o.T | 0) >= 3) { var GL = { cracks: 1, veins: 1, core: 1, pockets: 1, glints: 1, facets: 1, ice: 1, patches: 1, edge: 1, petals: 1, bands: 1, plates: 1 }, tb = Math.min(0.55, ((o.T | 0) - 2) * 0.085); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = tb; sp.over.forEach(function (q) { var f = GL[q[0]] && F[q[0]]; if (f) f.apply(null, [S].concat(q.slice(1))); }); x.restore(); } }, o);
       sp.post.forEach(function (q) { var f = Pf[q[0]]; if (q[0] === 'orbit' || q[0] === 'orbitB' || !f) return; S.sp = function (lo, la) { return A.sph(lo, la, R, rot, 0.38); }; f.apply(null, [S].concat(q.slice(1))); });
       if (sp.post.some(function (q) { return q[0] === 'orbitB'; })) orb(true);
       impact(S, o, sp.d);
@@ -240,13 +241,14 @@
     }
 
     // ---------- default portal ----------
-    function defPortal(x, L, th, t, al, e, rx, rp) {
+    function defPortal(x, L, th, t, al, e, rx, rp, col) {
+      var K = col || [160, 180, 255], K2 = mix(K, [255, 255, 255], 0.62), K3 = mix(K, [255, 255, 255], 0.78); function kc(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
       al = al == null ? 1 : al; e = e == null ? 1 : e; L *= Math.max(0.1, e); th *= Math.max(0.2, e); x.save(); x.beginPath(); x.ellipse(0, 0, L, th, 0, 0, TAU); x.clip();
       var g = x.createRadialGradient(0, 0, 0, 0, 0, L); g.addColorStop(0, 'rgb(2,3,10)'); g.addColorStop(1, 'rgb(10,14,34)'); x.fillStyle = g; x.fillRect(-L, -th, 2 * L, 2 * th);
-      x.strokeStyle = 'rgba(170,190,255,.22)'; x.lineWidth = Math.max(0.8, th * 0.05); for (var i = 0; i < 4; i++) { x.beginPath(); x.ellipse(0, 0, L * (0.3 + 0.17 * ((i + t * 0.25) % 4) / 1), th * (0.3 + 0.17 * ((i + t * 0.25) % 4) / 1), 0, 0, TAU); x.stroke(); }
-      x.restore(); x.shadowColor = 'rgba(160,180,255,.9)'; x.shadowBlur = 12 * al; x.strokeStyle = 'rgba(215,225,255,' + (0.95 * al) + ')'; x.lineWidth = Math.max(2, th * 0.12); x.beginPath(); x.ellipse(0, 0, L, th, 0, 0, TAU); x.stroke(); x.shadowBlur = 0; x.strokeStyle = 'rgba(140,160,240,' + (0.5 * al) + ')'; x.lineWidth = Math.max(1, th * 0.05); x.beginPath(); x.ellipse(0, 0, L * 0.93, th * 0.9, 0, 0, TAU); x.stroke();
-      (rp || []).forEach(function (q) { var u = cl(q, 0, 1); if (u <= 0 || u >= 1) return; x.strokeStyle = 'rgba(200,215,255,' + (0.8 * (1 - u)) + ')'; x.lineWidth = Math.max(1, th * 0.06); x.beginPath(); x.ellipse(0, 0, L * (1 + 0.3 * u), th * (1 + 0.3 * u), 0, 0, TAU); x.stroke(); });
-      if (rx > 0.05) { x.strokeStyle = 'rgba(230,238,255,' + (0.7 * rx) + ')'; x.lineWidth = Math.max(1, th * 0.08); x.beginPath(); x.ellipse(0, 0, L * (1 + 0.1 * rx), th * (1 + 0.1 * rx), 0, 0, TAU); x.stroke(); }
+      x.strokeStyle = kc(K, 0.26); x.lineWidth = Math.max(0.8, th * 0.05); for (var i = 0; i < 4; i++) { x.beginPath(); x.ellipse(0, 0, L * (0.3 + 0.17 * ((i + t * 0.25) % 4) / 1), th * (0.3 + 0.17 * ((i + t * 0.25) % 4) / 1), 0, 0, TAU); x.stroke(); }
+      x.restore(); x.shadowColor = kc(K, 0.9); x.shadowBlur = 12 * al; x.strokeStyle = kc(K2, 0.95 * al); x.lineWidth = Math.max(2, th * 0.12); x.beginPath(); x.ellipse(0, 0, L, th, 0, 0, TAU); x.stroke(); x.shadowBlur = 0; x.strokeStyle = 'rgba(140,160,240,' + (0.5 * al) + ')'; x.lineWidth = Math.max(1, th * 0.05); x.beginPath(); x.ellipse(0, 0, L * 0.93, th * 0.9, 0, 0, TAU); x.stroke();
+      (rp || []).forEach(function (q) { var u = cl(q, 0, 1); if (u <= 0 || u >= 1) return; x.strokeStyle = kc(K2, 0.8 * (1 - u)); x.lineWidth = Math.max(1, th * 0.06); x.beginPath(); x.ellipse(0, 0, L * (1 + 0.3 * u), th * (1 + 0.3 * u), 0, 0, TAU); x.stroke(); });
+      if (rx > 0.05) { x.strokeStyle = kc(K3, 0.7 * rx); x.lineWidth = Math.max(1, th * 0.08); x.beginPath(); x.ellipse(0, 0, L * (1 + 0.1 * rx), th * (1 + 0.1 * rx), 0, 0, TAU); x.stroke(); }
     }
 
     // ---------- titles, abilities, themes: small icons ----------
@@ -369,19 +371,19 @@
     A.hull = function (x, id, t, o) { if (RKS[id]) return rocketHull(x, id, t, o); return HULL0.apply(this, arguments); };
     A.flame = function (x, id, fl, t, o) { if (RKS[id]) return rocketFlame(x, id, fl, t, o); return FLAME0.apply(this, arguments); };
     A.trail = function (x, id, pts, t, H, o) { if (RKS[id]) return rocketTrail(x, id, pts, t, H, o); return TRAIL0.apply(this, arguments); };
-    A.portal = function (x, id, L, th, t, al, e, sd, c, rx, rp) { if (id === 'def_gate') return defPortal(x, L, th, t, al, e, rx, rp); return PORTAL0.apply(this, arguments); };
+    A.portal = function (x, id, L, th, t, al, e, sd, c, rx, rp) { if (id === 'def_gate') return defPortal(x, L, th, t, al, e, rx, rp, Array.isArray(c) ? c : null); return PORTAL0.apply(this, arguments); };
     // trail bits for the live asteroid (read by trailFor in script-146) and the impact colour
     A.L.trail = A.L.trail || {}; A.L.spec = specFor; A.L.mat = M; A.L.old = isOld;
     var iv = setInterval(function () { var h = W.hubR312; if (!h) return; clearInterval(iv); h.items.forEach(function (i) { if (isOld(i)) { var sp = specFor(i), t = sp.t || {}; A.L.trail[i.id] = Object.assign({}, A.L.trail[i.id] || {}, { col: t.col, sh: t.sh, spark: sp.d && sp.d.c }); } }); }, 400);
-    // ---------- R352 live default looks (switch hub_r352_def, default on; '0' = old art) ----------
+    // ---------- R352 live default looks (no switch: always on when nothing is equipped) ----------
     var defAt = 0, defV = true;
-    function defOn() { var n = performance.now(); if (n - defAt > 500) { defAt = n; try { defV = localStorage.getItem('hub_r352_def') !== '0' && !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId('ast')); } catch (e) { defV = true; } } return defV; }
+    function defOn() { var n = performance.now(); if (n - defAt > 500) { defAt = n; try { defV = !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId('ast')); } catch (e) { defV = true; } } return defV; }
     var slotAt = {}, slotV = {};
-    function defSlot(slot) { var n = performance.now(); if (!slotAt[slot] || n - slotAt[slot] > 500) { slotAt[slot] = n; try { slotV[slot] = localStorage.getItem('hub_r352_def') !== '0' && !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId(slot)); } catch (e) { slotV[slot] = true; } } return slotV[slot]; }
+    function defSlot(slot) { var n = performance.now(); if (!slotAt[slot] || n - slotAt[slot] > 500) { slotAt[slot] = n; try { slotV[slot] = !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId(slot)); } catch (e) { slotV[slot] = true; } } return slotV[slot]; }
     // the default asteroid: new material painter inside the old rock canvas (same size, same tier glow, heat and fast-edge glow)
     function defPaint(x, p) {
       var C = p.C, R = 22, t = Date.now() / 1000;
-      drawRock(x, { id: 'def_ast', r: 'c', n: 'Default' }, 0, 0, R, t, { spec: M.def, rot: p.tum || 0, react: 0 });
+      drawRock(x, { id: 'def_ast', r: 'c', n: 'Default' }, 0, 0, R, t, { spec: M.def, rot: p.tum || 0, react: 0, T: p.TT | 0 });
       var lp = function (k) { A.lump(x, 0, 0, R * k, A.hs('def_ast'), ((p.tum || 0) + t * 0.42) * 0.2); };
       x.save(); lp(1); x.clip(); x.globalCompositeOperation = 'lighter';
       var tt = p.TT || 0, g = Math.min(1, (tt >= 2 ? 0.2 + 0.05 * tt : 0.05) + 0.3 * (p.heat || 0) + 0.2 * (p.hot || 0) + (p.crack ? 0.25 * p.pu : 0));

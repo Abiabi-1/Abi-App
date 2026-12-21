@@ -41,3 +41,11 @@ html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #r312Shop .r312-g .r3
 html.r349-ast #r269Ast canvas{opacity:0!important}
 html.r349-ast #r269Ast b{opacity:0!important}
 html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none!important;filter:none!important}
+/* R354 tier preview row (atoms reused: .r312-b buttons) */
+.r354-tr{margin:8px 0 2px;display:flex;flex-direction:column;gap:6px}
+.r354-tr>div{display:flex;flex-wrap:wrap;gap:4px}
+.r354-tr small{opacity:.7}
+.r354-tr .r312-b{min-width:34px;padding:4px 8px}
+.r354-sm{display:flex;align-items:center;gap:8px}
+.r354-smc{width:120px;height:80px;background:transparent}
+.r354-nt{opacity:.75}

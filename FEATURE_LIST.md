@@ -1414,3 +1414,6 @@ See FEATURES_V351_LEGENDARY_MYTHIC_PART1.md: stage system + 3 asteroids; unlock 
 
 ## R353 - New default looks (asteroid, moonlets, rocket)
 Built behind switch `hub_r352_def` (Settings > Rocket). Default portal not switched. See `FEATURES_V353_DEFAULT_LOOKS.md`.
+
+## R354 skin tiers
+Per-skin T0-T8 engine (`hubR354`), default looks switch removed, default portal new look, showroom tier preview. See FEATURES_V354_SKIN_TIERS.md. Not tested on a real device.
