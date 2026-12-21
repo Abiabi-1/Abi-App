@@ -60,3 +60,10 @@ html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none
 .r355-card canvas{display:block;border-radius:12px;max-width:100%}
 .r355-card select{background:#000;color:inherit;border:0;padding:4px 6px;border-radius:8px}
 .r355-n{font-size:11px;opacity:.7;margin:6px 0 0}
+/* R356 stage extras */
+.r356-x{margin-top:8px;font-size:12px}
+.r356-nx{margin:4px 0;opacity:.85}
+.r356-cmp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.r356-cmp select{background:#000;color:inherit;border:0;padding:4px 6px;border-radius:8px}
+.r356-cv{display:flex;gap:6px;width:100%}
+.r356-cv canvas{border-radius:10px;max-width:48%}

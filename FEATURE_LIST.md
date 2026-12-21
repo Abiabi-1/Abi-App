@@ -1420,3 +1420,6 @@ Per-skin T0-T8 engine (`hubR354`), default looks switch removed, default portal 
 
 ## R355 skill tree remodel (first slice)
 Per-skill on/off, rebindable Magnet key, skill guide + overview + history, practice window (30 skills), skin-wearing pieces, Boost III wake. Most of items 1-250 not built; see FEATURES_V355_SKILL_TREE_REMODEL.md.
+
+## R356 – remaining 23 Legendary / Mythic items
+Items 3-5, 7-10, 19-34 as staged crate items (3 / 5 stages), next-stage text, stage compare, Collection line, item sounds. Script `hub/script-155-r356-legendary2.js`, test `r356`. Stage unlock price undecided (stages 2+ locked). Not tested on a real device. See `FEATURES_V356_LEGENDARY_MYTHIC_REST.md`.
