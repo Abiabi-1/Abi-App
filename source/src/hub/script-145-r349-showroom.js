@@ -22,7 +22,7 @@
   }
 
   // ---------- painting ----------
-  var CS = { ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
+  var CS = { ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
   function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
     var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
