@@ -1444,3 +1444,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R364 – wingmen formation + missile side
 `hub/script-161-r364-rocket-choices.js`, test `r364`. See `FEATURES_V364_WINGMEN_FORMATION_MISSILE_SIDE.md`.
+
+## R365 - Legendary / Mythic audit
+Audit + test r365; tier overlays for moonlet/rocket/portal not built.
