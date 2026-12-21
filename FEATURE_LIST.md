@@ -1423,3 +1423,6 @@ Per-skill on/off, rebindable Magnet key, skill guide + overview + history, pract
 
 ## R356 – remaining 23 Legendary / Mythic items
 Items 3-5, 7-10, 19-34 as staged crate items (3 / 5 stages), next-stage text, stage compare, Collection line, item sounds. Script `hub/script-155-r356-legendary2.js`, test `r356`. Stage unlock price undecided (stages 2+ locked). Not tested on a real device. See `FEATURES_V356_LEGENDARY_MYTHIC_REST.md`.
+
+## R358 – skill tree Economy / Collection previews
+Read-only panels in the tree for e1-e6, f1-f4 (odds, prices, undo list, forge, reroll, layaway, slots, shelf, loadout names + preview). `hub/script-156-r358-tree-info.js`, test `r358`. Most live-engine skill items still not built. See `FEATURES_V358_TREE_ECONOMY_COLLECTION_PREVIEWS.md`.
