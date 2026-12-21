@@ -1,7 +1,7 @@
 // ===== Round 351: Legendary / Mythic looks, part 1. Stage system + three asteroids: Solar Reliquary (Legendary, 3 stages), Abyssal Crown (Legendary, 3 stages), The World Within (Mythic, 5 stages). Cosmetic only. The stage UNLOCK economy is undecided (brief item 18): stage 1 belongs to owning the item, stages 2+ stay locked and can only be previewed (nothing is charged, nothing is spent). The selected unlocked stage is kept per item in hub_r312_shop.st (already synced). Painted through the same hubR349 painter entry the Common / Rare / Epic looks use, so the showroom, the equipped asteroid and the 10 s preview all show the same art. =====
 (function () {
   var W = window, D = document, A = W.hubR349; if (!A || W.hubR351l) return;
-  var TAU = Math.PI * 2, view = {}, NS = { sr_solar: 3, sr_abyss: 3, sr_world: 5 };
+  var TAU = Math.PI * 2, view = {}, cutOn = false, NS = { sr_solar: 3, sr_abyss: 3, sr_world: 5 };
   var DEF = [
     { id: 'sr_solar', s: 'ast', n: 'Solar Reliquary', r: 'l', crate: 1, c: [255, 190, 80], lore: 'A dark core with a small sun behind moving shutters, inside broken golden rings.' },
     { id: 'sr_abyss', s: 'ast', n: 'Abyssal Crown', r: 'l', crate: 1, c: [70, 140, 255], lore: 'A deep-blue stone core with floating dark spires and light moving between them.' },
@@ -26,7 +26,8 @@
     glow(x, X, Y, R * 0.95, [255, 170, 60], 0.3 * warm);
     x.save(); x.beginPath(); x.arc(X, Y, R * 0.78, 0, TAU); x.clip();   // the sun
     sph(x, X, Y, R * 0.34, 'rgb(255,' + Math.round(220 - 40 * (1 - warm)) + ',140)', 'rgb(255,120,30)');
-    if (st >= 3) { for (var i = 0; i < 6; i++) { var a = rot * 0.5 + i * TAU / 6, sh = R * (0.8 - 0.62 * open); x.fillStyle = 'rgb(18,14,16)'; x.beginPath(); x.moveTo(X, Y); x.arc(X, Y, R * 0.8, a, a + TAU / 6 * (1 - 0.82 * open)); x.closePath(); x.fill(); x.strokeStyle = rgba([255, 200, 120], 0.35 + 0.4 * open); x.lineWidth = Math.max(0.6, R * 0.02); x.stroke(); } }   // shutters: leaves that open on impact
+    if (st >= 3) { var sc = R * 0.34, ri = sc * (0.1 + 0.95 * open); for (var i = 0; i < 6; i++) { var a = rot * 0.5 + i * TAU / 6, w = TAU / 6 * (1 - 0.8 * open); x.fillStyle = 'rgb(18,14,16)'; x.beginPath(); x.arc(X, Y, R * 0.8, a, a + w); x.arc(X, Y, ri, a + w, a, true); x.closePath(); x.fill();   // curved leaf: outer edge on the shell, inner edge on the sun disc
+        x.strokeStyle = rgba([255, 214, 140], 0.3 + 0.55 * open); x.lineWidth = Math.max(0.6, R * 0.025); x.beginPath(); x.arc(X, Y, ri * 1.02, a + w, a, true); x.stroke(); if (open > 0.1) { x.strokeStyle = rgba([255, 230, 170], 0.5 * open); x.beginPath(); x.moveTo(X + Math.cos(a + w) * ri, Y + Math.sin(a + w) * ri); x.lineTo(X + Math.cos(a + w) * R * 0.8, Y + Math.sin(a + w) * R * 0.8); x.stroke(); } } }   // lit inner edges; the sun is shown evenly as the leaves open
     else { x.strokeStyle = rgba([255, 120, 40], 0.5 * warm); x.lineWidth = Math.max(0.7, R * 0.03); for (var k = 0; k < 6; k++) { var b = rot + k * 1.05; x.beginPath(); x.moveTo(X + Math.cos(b) * R * 0.2, Y + Math.sin(b) * R * 0.2); x.lineTo(X + Math.cos(b + 0.2) * R * 0.78, Y + Math.sin(b + 0.15) * R * 0.78); x.stroke(); } }
     x.restore();
     var sep = 1 + 0.14 * (st >= 3 ? rx : 0), gold = [235, 180, 70], tilt = 0.7;
@@ -41,7 +42,7 @@
   }
 
   function abyss(x, X, Y, R, t, o, st) {
-    var rx = o.react || 0, lean = o.lean, rot = (o.rot || 0) + t * 0.2, N = 8, pull = st >= 3 ? Math.sin(Math.min(1, rx * 1.2) * Math.PI) : 0, push = st >= 3 ? rx : 0;
+    var rx = o.react || 0, lean = o.lean, rot = (o.rot || 0) + t * 0.2, N = 8, age = o.age == null ? 9 : o.age, ca = o.ca, pull = st >= 3 ? Math.sin(Math.min(1, rx * 1.2) * Math.PI) : 0, push = st >= 3 ? rx : 0;
     sph(x, X, Y, R * 0.62, 'rgb(22,36,70)', 'rgb(4,8,20)'); glow(x, X, Y, R * 0.9, [60, 120, 255], 0.22 + 0.2 * rx);
     if (st >= 2) { x.save(); x.beginPath(); x.arc(X, Y, R * 0.6, 0, TAU); x.clip(); for (var q = 0; q < 3; q++) { var qa = t * (0.8 + q * 0.3) + q * 2.1; glow(x, X + Math.cos(qa) * R * 0.3, Y + Math.sin(qa) * R * 0.3, R * 0.45, [90, 170, 255], 0.35); } x.restore(); }
     var tips = [];
@@ -49,7 +50,8 @@
       var h = 0.45 + 0.4 * sn(i + 3), ph = st >= 2 ? Math.sin(t * (0.9 + 0.2 * sn(i)) + i * 1.7) * 0.18 : 0, a = rot + i * TAU / N, base = R * (0.62 + 0.18 * pull * -1 + 0.2 * push + 0.04), len = R * (h + ph) * (1 - 0.25 * pull + 0.2 * push);
       var bx = X + Math.cos(a) * base, by = Y + Math.sin(a) * base, tx = X + Math.cos(a) * (base + len), ty = Y + Math.sin(a) * (base + len), nx = -Math.sin(a), ny = Math.cos(a), w = R * (0.1 + 0.05 * sn(i + 9));
       x.fillStyle = 'rgb(10,14,28)'; x.strokeStyle = rgba([110, 170, 255], 0.6 + 0.3 * rx); x.lineWidth = Math.max(0.6, R * 0.025); x.beginPath(); x.moveTo(bx + nx * w, by + ny * w); x.lineTo(tx, ty); x.lineTo(bx - nx * w, by - ny * w); x.closePath(); x.fill(); x.stroke();
-      if (rx > 0.1 && st >= 3) { x.strokeStyle = rgba([120, 190, 255], 0.7 * rx); x.beginPath(); x.moveTo(bx, by); x.lineTo(tx, ty); x.stroke(); }   // channels fill with light on impact
+      var seq = rx; if (st >= 3 && ca != null && age < 1.6) { var dA = Math.abs(Math.atan2(Math.sin(a - ca), Math.cos(a - ca))) / Math.PI; var q = (age - dA * 0.5) / 0.45; seq = q < 0 ? 0 : Math.max(0, 1 - Math.abs(q - 0.5) * 1.6); }   // the response starts at the spire nearest the contact and runs around to the far side
+      if (seq > 0.05 && st >= 3) { x.strokeStyle = rgba([120, 190, 255], 0.9 * seq); x.beginPath(); x.moveTo(bx, by); x.lineTo(tx, ty); x.stroke(); }   // channels fill with light on impact
       tips.push([tx, ty]);
     }
     x.strokeStyle = rgba([90, 160, 255], 0.45); x.lineWidth = Math.max(0.5, R * 0.015); x.beginPath(); for (var j = 0; j <= N; j++) { var p = tips[j % N]; if (j) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); } x.stroke();
@@ -59,7 +61,7 @@
 
   function world(x, X, Y, R, t, o, st) {
     var rx = o.react || 0, sp = spd(o), lean = o.lean, rot = (o.rot || 0) + t * 0.25;
-    var open = [0, 0.18, 0.26, 0.26 + 0.4 * sp, 0.26 + 0.4 * sp][st - 1] || 0;
+    var open = [0, 0.18, 0.26, 0.26 + 0.4 * sp, 0.26 + 0.4 * sp][st - 1] || 0; if (o.cut) open = Math.max(open, 0.95);   // showroom cutaway: shell fully open
     if (st >= 5) open = Math.max(open, rx > 0.3 ? 0.9 * Math.min(1, (rx - 0.3) / 0.4) : 0); var contract = st >= 5 && rx > 0.6 ? -0.2 * (rx - 0.6) / 0.4 : 0;   // impact: contract, then burst open
     var wr = R * 0.62;
     sph(x, X, Y, wr, 'rgb(40,90,150)', 'rgb(6,18,40)');   // the world
@@ -75,6 +77,7 @@
     if (st >= 3 && !lean) for (var p = 0; p < 8; p++) { var pa = t * (0.5 + 0.1 * p) + p; x.fillStyle = rgba([170, 220, 255], 0.7); x.fillRect(X + Math.cos(pa) * R * (1.05 + 0.1 * (p % 3)), Y + Math.sin(pa) * R * (1.05 + 0.1 * (p % 3)), R * 0.05, R * 0.05); }
     if (st >= 5 && rx > 0.05) { x.strokeStyle = rgba([200, 235, 255], 0.6 * rx); x.lineWidth = Math.max(1, R * 0.06 * rx); x.beginPath(); x.arc(X, Y, R * (0.8 + 1.7 * (1 - rx)), 0, TAU); x.stroke(); }
   }
+  var TRL = { sr_solar: { ember: 1 }, sr_abyss: { dark: 1 }, sr_world: {} };
   var PAINT = { sr_solar: solar, sr_abyss: abyss, sr_world: world };
 
   // ---- state: unlocked stage per item (1 = owning the item; 2+ wait for the unlock decision), selected stage per item ----
@@ -86,6 +89,8 @@
     var n = NS[i.id]; if (!n) return ''; var u = unlocked(i.id), c = cur(i.id), v = vw(i.id), eq = W.hubR312.eqId(i.s) === i.id, h = '<div class="r351-stg" role="group" aria-label="Stages">';
     for (var k = 1; k <= n; k++) h += '<button type="button" class="r312-b r351-sc' + (k === v ? ' on' : '') + (k > u ? ' lock' : '') + '" data-a="r351_stage" data-i="' + i.id + '" data-n="' + k + '"><b>' + k + '</b><small>' + (k > u ? 'Locked · preview' : k === c && eq ? 'Equipped' : k === c ? 'Selected' : 'Unlocked') + '</small></button>';
     h += '</div><p class="r351-sd">' + (v > u ? 'Preview only: stage ' + v + ' cannot be unlocked yet (how it is earned is not decided). ' : '') + 'Stage ' + v + ': ' + STAGES[i.id][v - 1] + '</p>';
+    if (i.id === 'sr_world') h += '<button type="button" class="r312-b' + (cutOn ? ' on' : '') + '" data-a="r351_cut">' + (cutOn ? 'Close shell' : 'Open shell') + '</button>';
+    if (v > u) h += '<button type="button" class="r312-b" disabled aria-disabled="true">Unlock stage ' + v + ': awaiting requirements</button>';
     if (v <= u && v !== c) h += '<button type="button" class="r312-b" data-a="r351_use" data-i="' + i.id + '" data-n="' + v + '">Use stage ' + v + '</button>'; return h;
   }
   // ---- hook the shared painter ----
@@ -97,8 +102,9 @@
   };
   A.isNew = function (id) { return !!PAINT[id] || NEW0(id); };
   A.has = function (i) { return !!i && (!!PAINT[i.id] || HAS0(i)); };
-  A.L = { paint: PAINT, view: vw, cur: cur };
+  A.L = { paint: PAINT, view: vw, cur: cur, trail: TRL, cut: function () { return cutOn; } };
   W.hubR351l = { items: DEF, stages: STAGES, count: NS, unlocked: unlocked, cur: cur, setStage: setStage, view: vw, setView: function (id, n) { if (NS[id] && n >= 1 && n <= NS[id]) view[id] = n; }, gallery: gallery, paint: PAINT,
+    cut: function (on) { cutOn = on == null ? !cutOn : !!on; return cutOn; }, cutOn: function () { return cutOn; }, trail: TRL,
     _unlockForTest: function (id, n) { var s = W.hubR312.shop(); s.us = s.us || {}; s.us[id] = n; W.hubR312.shopSave(s); } };
   (function reg() { if (W.hubR312 && W.hubR312.addItems) W.hubR312.addItems(DEF); else setTimeout(reg, 300); })();
 })();

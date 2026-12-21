@@ -1404,3 +1404,5 @@ See FEATURES_V351_SHOP_EFFECTS_IMPROVEMENTS.md: Stormheart alignment fix, previe
 
 ## R351b - Legendary / Mythic part 1
 See FEATURES_V351_LEGENDARY_MYTHIC_PART1.md: stage system + 3 asteroids; unlock economy undecided; most of the brief not built.
+
+- R351 part 3: first slice of items 201-280 (Solar shutters, Abyssal sequence + fragments, World cutaway, locked unlock label). See FEATURES_V351_ITEM_QUALITY_201_280.md. Most of 201-280 NOT built.

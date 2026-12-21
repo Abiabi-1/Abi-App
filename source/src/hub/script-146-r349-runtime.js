@@ -21,11 +21,15 @@
   // fed by script-115 right after it moved the asteroid / a moonlet
   A.feedAst = function (o) { ast = o; ast.at = performance.now(); };
   A.feedMl = function (el, x, y, sc, op, i) { ml.set(el, { x: x, y: y, sc: sc, op: op, i: i, at: performance.now() }); };
-  function trailFor(x, y, R, c, now) {
+  function trailFor(x, y, R, c, now, id, k0) {
+    var ST = A.L && A.L.trail && A.L.trail[id]; k0 = k0 == null ? 1 : k0;
     var h = hist, n = h.length; if (n < 3) return; var t1 = h[n - 1];
     for (var i = n - 2, k = 0; i >= 1 && k < 26; i--, k++) {   // newest first: starts at the rock edge, smaller and dimmer further behind
       var p = h[i], u = (now - p.t) / 420; if (u >= 1) break; var d = Math.hypot(p.x - x, p.y - y); if (d < R * 0.8) continue;
       var r = R * 0.62 * (1 - u) * (1 - u * 0.4), g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, r)); g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (0.5 * (1 - u)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, Math.max(1, r), 0, 6.2832); cx.fill();
+      if (ST && k % 2 === 0) { var sd = Math.sin((p.t % 997) * 12.9898 + k * 78.233) * 43758.5453, rr = sd - Math.floor(sd), ox = (rr - 0.5) * R * 0.9 * (0.3 + u), oy = (((rr * 7) % 1) - 0.5) * R * 0.9 * (0.3 + u);   // R351: item trail bits (embers / dark fragments) stay joined to the path
+        if (ST.ember) { cx.fillStyle = 'rgba(255,' + Math.round(200 - 90 * u) + ',90,' + (0.85 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + ox, p.y + oy, Math.max(0.7, R * 0.07 * (1 - u)), 0, 6.2832); cx.fill(); }
+        if (ST.dark) { cx.fillStyle = 'rgba(6,10,26,' + (0.9 * (1 - u)).toFixed(3) + ')'; cx.strokeStyle = 'rgba(90,150,255,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = 0.6; cx.fillRect(p.x + ox, p.y + oy, Math.max(1, R * 0.12 * (1 - u)), Math.max(1, R * 0.12 * (1 - u))); cx.strokeRect(p.x + ox, p.y + oy, Math.max(1, R * 0.12 * (1 - u)), Math.max(1, R * 0.12 * (1 - u))); } }
     }
   }
   A.frame = function (now) {
@@ -39,10 +43,10 @@
         if (!last || Math.hypot(X - last.x, Y - last.y) > 0.3) hist.push({ x: X, y: Y, t: now }); while (hist.length && now - hist[0].t > 450) hist.shift();
         var sp = hist.length > 2 ? Math.hypot(X - hist[0].x, Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0, k0 = Math.min(1, sp / 500);
         lag.x += ((hist.length > 2 ? (X - hist[0].x) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.x) * 0.18; lag.y += ((hist.length > 2 ? (Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.y) * 0.18;
-        cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean()) trailFor(X, Y, R, c0, now);
+        cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean()) trailFor(X, Y, R, c0, now, ia, k0);
         var r1 = rx('ast', now), pr = react['astP'] ? Math.min(1, r1 * 1.1) : 0, sq = 0;   // brief jolt: squash along the contact direction, settle smoothly
         cx.save(); if (react.astX != null && r1 > 0.05 && react.astP) { var an = Math.atan2(Y - react.astY, X - react.astX); sq = 0.16 * r1; cx.translate(X, Y); cx.rotate(an); cx.scale(1 - sq, 1 + sq * 0.6); cx.rotate(-an); cx.translate(-X, -Y); }
-        A.paint(cx, A.by[ia], X, Y, R, t, { react: r1, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
+        A.paint(cx, A.by[ia], X, Y, R, t, { react: r1, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
         if (react.astP && react.astX != null && r1 > 0.02) { var g = cx.createRadialGradient(react.astX, react.astY, 0, react.astX, react.astY, R * 1.3); g.addColorStop(0, 'rgba(255,255,255,' + (0.55 * r1).toFixed(3) + ')'); g.addColorStop(0.4, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.35 * r1).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',0)'); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(react.astX, react.astY, R * 1.3, 0, 6.2832); cx.fill(); cx.globalCompositeOperation = 'source-over'; }   // flash at the REAL contact point, even when the moon is partly off screen
         for (var si = sparks.length - 1; si >= 0; si--) { var s = sparks[si], u = (now - s.t0) / 600; if (u >= 1) { sparks.splice(si, 1); continue; } cx.fillStyle = 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(s.x + Math.cos(s.a) * s.v * u, s.y + Math.sin(s.a) * s.v * u + 20 * u * u, Math.max(0.6, R * 0.08 * (1 - u)), 0, 6.2832); cx.fill(); }
         if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
