@@ -1429,3 +1429,6 @@ Read-only panels in the tree for e1-e6, f1-f4 (odds, prices, undo list, forge, r
 
 ## R359 – Legendary / Mythic items visible in the shop
 Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): all Legendary / Mythic items show with a "Crate only" label and can be previewed. The "Crate only" button still toggles them off. Test `r337` updated on purpose.
+
+## R360 – Collection set map, shelf arrange, showcase picture
+`hub/script-157-r360-collection.js`, test `r360`. See `FEATURES_V360_COLLECTION_SET_MAP_SHELF_SHOWCASE.md`.
