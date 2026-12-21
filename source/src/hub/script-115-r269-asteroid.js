@@ -357,7 +357,7 @@
   function moonHit(b, nx, ny, dsc) {   // soft = bounce, medium = small impact, hard (asteroid only) = fireball
     var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = Math.max(spd, 0.8 * (b.pk || 0)) * (b.kind === 'ast' ? 1 : 0.5), tier = P < MT() ? 0 : P < HT() ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
     if ((b.cd || 0) >= 3) tier = 0; if (tier === 2 && (b.cd || 0) > 0 && now - hardAt < 3500) tier = 1;   // R295: pushed bodies only bounce; a knocked asteroid crashes at most once per 3.5 s
-    try { if (window.hubR349 && window.hubR349.hit) window.hubR349.hit(b.kind === 'ast' ? 'ast' : 'mlt', tier); } catch (e9) {}
+    try { if (window.hubR349 && window.hubR349.hit) window.hubR349.hit(b.kind === 'ast' ? 'ast' : 'mlt', tier, 0, px, py); } catch (e9) {}
     if (pend) return; try { if (tier >= 1 && b.kind === 'ast' && window.hubR312sk) window.hubR312sk.hit(px, py, nx, ny, P, dsc, b.vx, b.vy); } catch (e0) {} combo(); scatterCrown(); cx2 = Math.max(1, comboN); var cen = tier >= 1 && spd > 0 && -vn / spd > 0.95;
     if (tier < 2) { var e = tier ? 0.4 : 0.55; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
     if (tier === 0) { spark(px, py, 6 + cx2 * 2); hap(4); sfx('clink', 0.5); addFlare(px, py, 0.14, 1.2); return; }
@@ -679,7 +679,7 @@
       m.x = x; m.y = y; m.d = d; m.vis = vis;
       if (m.lab) { if (now - 0 > 0 && performance.now() - m.labT > 1500) m.lab.classList.remove('on'); m.lab.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - 22).toFixed(1) + 'px) translateX(-50%)'; }
       if (spin > 0.3 && vis > 0.5) spawn(x, y, 0, 0, 1, 0.8, 0.45, i % 2);
-      m.el.style.transform = 'translate(' + (x - 7.5).toFixed(1) + 'px,' + (y - 7.5).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; m.gold = hI.r >= 2 || hperf; m.el.classList.toggle('gold', m.gold); m.el.classList.toggle('tkp', !!hI.tk); m.el.style.opacity = String((0.55 + 0.45 * k) * vis); m.el.classList.toggle('big', big); mlLook(m, i, hI, keys, tops); m.el.style.pointerEvents = vis < 0.5 ? 'none' : '';
+      m.el.style.transform = 'translate(' + (x - 7.5).toFixed(1) + 'px,' + (y - 7.5).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; m.gold = hI.r >= 2 || hperf; m.el.classList.toggle('gold', m.gold); m.el.classList.toggle('tkp', !!hI.tk); m.el.style.opacity = String((0.55 + 0.45 * k) * vis); try { if (window.hubR349 && window.hubR349.feedMl) window.hubR349.feedMl(m.el, x, y, sc, (0.55 + 0.45 * k) * vis, i); } catch (e8) {} m.el.classList.toggle('big', big); mlLook(m, i, hI, keys, tops); m.el.style.pointerEvents = vis < 0.5 ? 'none' : '';
       // near miss with the asteroid (same front pass, close): spark + wobble; a fast asteroid also kicks the moonlet (chain reaction)
       if (ai && ai.vis > 0.5 && vis > 0.5 && d > 0 && ai.d > 0 && !gone && m.mode === 'orbit' && !ai.free) {
         var dx = x - ai.x, dy = y - ai.y, dd = Math.hypot(dx, dy);
@@ -754,11 +754,13 @@
       if (onFire) { frAcc += dt * 70; while (frAcc > 1) { frAcc -= 1; emit('fire', x, y, AB.vx, AB.vy, 1); } } else if (chg > 0.35) { smAcc += dt * (14 + 30 * chg); while (smAcc > 1) { smAcc -= 1; emit('smoke', x, y, 0, 0, 1); } }
     }
     ast.style.transform = 'translate(' + (x - 30).toFixed(1) + 'px,' + (y - 30).toFixed(1) + 'px) scale(' + (sc * AB.s * szK()).toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
+    try { if (window.hubR349 && window.hubR349.feedAst) window.hubR349.feedAst({ x: x, y: y, S: sc * AB.s * szK(), op: gone ? 0 : (0.5 + 0.5 * k) * vis, gone: gone, txt: (ast.querySelector('b') || {}).textContent || '' }); } catch (e8) {}
     moonlets(N, ln, w, dtS, { x: x, y: y, d: d, vis: gone ? 0 : vis, om: om, free: AB.mode !== 'orbit' });
     collide([AB].concat(mls));
     trk(AB, AB.x, AB.y, (AB.mode === 'fly' && sp0 > 600) || (TI.T >= 3 && AB.mode === 'orbit' && vis > 0.5 && !gone)); mls.forEach(function (m) { trk(m, m.x, m.y, (m.mode === 'fly' && Math.hypot(m.vx || 0, m.vy || 0) > 200) || (TI.T >= 3 && m.mode === 'orbit' && m.vis > 0.5)); });
     if (respawn && performance.now() > respawn) { respawn = 0; gone = false; if (ast) ast.classList.remove('ra-gone'); var Wd = lw(), Hd = lh(); if (DKS.on && DKS.box) { AB.x = AB.x0 = DKS.box.r - 14; AB.y = AB.y0 = DKS.box.t + (DKS.box.b - DKS.box.t) * (0.2 + 0.5 * Math.random()); } else { AB.x = AB.x0 = Math.random() < 0.5 ? -50 : Wd + 50; AB.y = AB.y0 = Hd * (0.08 + 0.25 * Math.random()); } AB.mode = 'return'; AB.retT = 0; AB.retD = 1.0; AB.vx = AB.vy = 0; AB.s = 1; AB.charge = 0; AB.fire = 0; AB.px = AB.x; AB.py = AB.y; AB.tr = []; sfx('whoosh', 0.7, 'up'); hap([4, 30, 6]); }
     drawFx(performance.now(), ln);
+    try { if (window.hubR349 && window.hubR349.frame) window.hubR349.frame(performance.now()); } catch (e8) {}
     if (cmbEl) { if (Date.now() - comboAt < 1300 && comboN >= 2) cmbEl.style.transform = 'translate(' + (x + 14 * AB.s).toFixed(1) + 'px,' + (y - 26 * Math.max(1, AB.s)).toFixed(1) + 'px)'; }
     if (now - lastTxtAt > 800) { lastTxtAt = now; try { var ml3 = w.__r293 && w.__r293.ms ? w.__r293.ms() : []; if (msSeen < 0) msSeen = ml3.length; else { if (ml3.length > msSeen) msHub(); msSeen = ml3.length; } msTicks(ml3); } catch (e) {} try { var t = w.document.querySelector('.rk-count').textContent; if (t !== lastTxt) { lastTxt = t; num.textContent = t; } } catch (e) {} }
     if (isOpen) place();

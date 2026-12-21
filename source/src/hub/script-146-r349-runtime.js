@@ -1,26 +1,58 @@
-// ===== Round 349: runtime looks. The equipped asteroid / moonlet / rocket / portal skin is drawn by the SAME painters as the showroom. Asteroid and moonlets: an overlay canvas at their real positions (the old rock is hidden while a skin is on); rockets and portals: hooks in fDay/script-34, fDay/script-29 and hub/script-120. Reactions come from moonHit / launch (script-115) and portal traversal (script-120). =====
+// ===== Round 349 / 351: runtime looks. The equipped asteroid / moonlet / rocket / portal skin is drawn by the SAME painters as the showroom. Asteroid and moonlets: an overlay canvas, drawn from the asteroid's own tick (script-115 calls hubR349.frame / .feedAst / .feedMl right after it moved the elements), so the skin, trail, counter and effects always use the position of THIS frame (R351: before, the overlay read element rectangles in its own animation frame, one frame behind a fast body, and was sized with 100vw/100vh, which is not innerWidth/innerHeight on a phone with a moving toolbar). Rockets and portals: hooks in fDay/script-34, fDay/script-29 and hub/script-120. =====
 (function () {
   var W = window, D = document, A = W.hubR349; if (!A || A.runtime) return;
-  var cv = null, cx = null, raf = 0, cls = { ast: 0, mlt: 0 }, react = { ast: 0, mlt: 0 }, rkC = null, rkAt = 0, gtC = null, gtAt = 0;
+  var cv = null, cx = null, raf = 0, cls = { ast: 0, mlt: 0 }, react = {}, rkC = null, rkAt = 0, gtC = null, gtAt = 0, dpr = 1, vw = 0, vh = 0, lastFrame = 0;
+  var ast = null, hist = [], rotA = 0, lag = { x: 0, y: 0 }, cw = 60, cwAt = 0, ml = new Map(), con = [], sparks = [];
   function eqSlot(s) { try { var id = W.hubR312 && W.hubR312.eqId(s); return id && A.isNew(id) ? id : null; } catch (e) { return null; } }
   A.rkSkin = function () { var n = performance.now(); if (n - rkAt > 300) { rkAt = n; rkC = eqSlot('liv'); } return rkC; };
   A.gateSkin = function () { var n = performance.now(); if (n - gtAt > 300) { gtAt = n; gtC = eqSlot('gate'); } return gtC; };
-  A.hit = function (kind, tier, launch) { var n = performance.now(); react[kind] = Math.max(react[kind] || 0, 0) ; react[kind + 'T'] = n; react[kind + 'S'] = launch ? 0.55 : tier >= 2 ? 1 : tier === 1 ? 0.8 : 0.5; };
-  function rx(kind, now) { var t0 = react[kind + 'T']; if (!t0) return 0; var u = (now - t0) / 1500; return u >= 1 ? 0 : (react[kind + 'S'] || 0.5) * (1 - u) * (0.7 + 0.3 * Math.sin(u * 9)); }
-  function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r349Fx'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(); W.addEventListener('resize', sz); }
-  function sz() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
+  // an impact: a clear start, a short peak and a smooth fade; a second hit inside the fade restarts the peak, it does not add up (R351 item 112)
+  A.hit = function (kind, tier, launch, px, py) {
+    var n = performance.now(), s = launch ? 0.55 : tier >= 2 ? 1 : tier === 1 ? 0.8 : 0.5, cur = rx(kind, n);
+    react[kind + 'T'] = n; react[kind + 'S'] = Math.min(1, Math.max(s, cur * 0.6)); if (px != null) { react[kind + 'X'] = px; react[kind + 'Y'] = py; react[kind + 'P'] = 1; } else react[kind + 'P'] = 0;
+    if (kind === 'ast' && !launch && !lean()) { for (var i = 0; i < 7; i++) sparks.push({ t0: n, a: (i / 7) * 6.283 + Math.random() * 0.8, v: 40 + Math.random() * 80 * s, x: px, y: py }); if (sparks.length > 40) sparks.splice(0, sparks.length - 40); }
+  };
+  function lean() { return !!W.__r348lean; }
+  function rx(kind, now) { var t0 = react[kind + 'T']; if (!t0) return 0; var u = (now - t0) / 1500; if (u >= 1) return 0; var up = Math.min(1, (now - t0) / 70); return (react[kind + 'S'] || 0.5) * up * (1 - u) * (1 - u * 0.3) * (0.82 + 0.18 * Math.sin(u * 9)); }
+  function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r349Fx'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(true); W.addEventListener('resize', function () { sz(); }); try { if (W.visualViewport) W.visualViewport.addEventListener('resize', function () { sz(); }); } catch (e) {} }
+  // sized in CSS pixels from innerWidth / innerHeight (the same box the asteroid layer is placed in), re-read when the toolbar moves
+  function sz(f) { if (!cv) return; var w = W.innerWidth, h = W.innerHeight, d = Math.min(lean() ? 1 : 2, W.devicePixelRatio || 1); if (!f && w === vw && h === vh && d === dpr) return; vw = w; vh = h; dpr = d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0); }
   function setCls(k, on) { if (cls[k] === on) return; cls[k] = on; D.documentElement.classList.toggle('r349-' + k, !!on); }
-  function frame(now) {
-    raf = 0; var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
-    if (!ia && !im) { if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); return; }
-    cx.clearRect(0, 0, innerWidth, innerHeight); var t = now / 1000;
-    try {
-      if (ia) { var el = D.getElementById('r269Ast'), c0 = el && el.querySelector('canvas'); if (el && c0 && !el.classList.contains('ra-gone') && getComputedStyle(el).display !== 'none') { var r = c0.getBoundingClientRect(), op = parseFloat(getComputedStyle(el).opacity); if (r.width > 4 && !(op < 0.02)) { var R = r.width * 0.3667, X = r.left + r.width / 2, Y = r.top + r.height / 2; cx.save(); cx.globalAlpha = isNaN(op) ? 1 : op; A.paint(cx, A.by[ia], X, Y, R, t, { react: rx('ast', now), c: A.by[ia].c }); var b = el.querySelector('b'); if (b && b.textContent) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.shadowColor = '#000'; cx.shadowBlur = 4; cx.fillStyle = '#fff'; cx.fillText(b.textContent, X, Y); } cx.restore(); } } }
-      if (im) { var ms = D.querySelectorAll('.r270-ml'); for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.classList.contains('more')) continue; var q = m.getBoundingClientRect(); if (q.width < 4) continue; var o = parseFloat(getComputedStyle(m).opacity); if (o < 0.02) continue; cx.save(); cx.globalAlpha = isNaN(o) ? 1 : o; A.paint(cx, A.by[im], q.left + q.width / 2, q.top + q.height / 2, q.width * 0.5, t + i * 1.7, { react: rx('mlt', now), rot: i, align: rx('mlt', now) * 1.2 + i * 0.3, c: A.by[im].c }); cx.restore(); } }
-    } catch (e) {}
-    raf = requestAnimationFrame(frame);
+  // fed by script-115 right after it moved the asteroid / a moonlet
+  A.feedAst = function (o) { ast = o; ast.at = performance.now(); };
+  A.feedMl = function (el, x, y, sc, op, i) { ml.set(el, { x: x, y: y, sc: sc, op: op, i: i, at: performance.now() }); };
+  function trailFor(x, y, R, c, now) {
+    var h = hist, n = h.length; if (n < 3) return; var t1 = h[n - 1];
+    for (var i = n - 2, k = 0; i >= 1 && k < 26; i--, k++) {   // newest first: starts at the rock edge, smaller and dimmer further behind
+      var p = h[i], u = (now - p.t) / 420; if (u >= 1) break; var d = Math.hypot(p.x - x, p.y - y); if (d < R * 0.8) continue;
+      var r = R * 0.62 * (1 - u) * (1 - u * 0.4), g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, r)); g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (0.5 * (1 - u)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, Math.max(1, r), 0, 6.2832); cx.fill();
+    }
   }
-  function kick() { if (raf) return; if (!(eqSlot('ast') || eqSlot('mlt')) && !(cls.ast || cls.mlt)) return; ensure(); raf = requestAnimationFrame(frame); }
+  A.frame = function (now) {
+    now = now || performance.now(); var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
+    if (!ia && !im) { if (cx && cv) cx.clearRect(0, 0, vw, vh); hist.length = 0; return; }
+    ensure(); sz(); cx.clearRect(0, 0, vw, vh); lastFrame = now; var t = now / 1000;
+    try {
+      if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
+        var c0 = A.by[ia].c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];
+        if (last) { var dd = Math.hypot(X - last.x, Y - last.y); if (dd > 150 || now - last.t > 200) { hist.length = 0; } else if (dd > 0.3) { rotA += (dd / Math.max(8, R)) * (X >= last.x ? 0.55 : -0.55); } }   // a jump (teleport, respawn, off-screen return) breaks the trail; spin follows the travelled distance
+        if (!last || Math.hypot(X - last.x, Y - last.y) > 0.3) hist.push({ x: X, y: Y, t: now }); while (hist.length && now - hist[0].t > 450) hist.shift();
+        var sp = hist.length > 2 ? Math.hypot(X - hist[0].x, Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0, k0 = Math.min(1, sp / 500);
+        lag.x += ((hist.length > 2 ? (X - hist[0].x) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.x) * 0.18; lag.y += ((hist.length > 2 ? (Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.y) * 0.18;
+        cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean()) trailFor(X, Y, R, c0, now);
+        var r1 = rx('ast', now), pr = react['astP'] ? Math.min(1, r1 * 1.1) : 0, sq = 0;   // brief jolt: squash along the contact direction, settle smoothly
+        cx.save(); if (react.astX != null && r1 > 0.05 && react.astP) { var an = Math.atan2(Y - react.astY, X - react.astX); sq = 0.16 * r1; cx.translate(X, Y); cx.rotate(an); cx.scale(1 - sq, 1 + sq * 0.6); cx.rotate(-an); cx.translate(-X, -Y); }
+        A.paint(cx, A.by[ia], X, Y, R, t, { react: r1, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
+        if (react.astP && react.astX != null && r1 > 0.02) { var g = cx.createRadialGradient(react.astX, react.astY, 0, react.astX, react.astY, R * 1.3); g.addColorStop(0, 'rgba(255,255,255,' + (0.55 * r1).toFixed(3) + ')'); g.addColorStop(0.4, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.35 * r1).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',0)'); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(react.astX, react.astY, R * 1.3, 0, 6.2832); cx.fill(); cx.globalCompositeOperation = 'source-over'; }   // flash at the REAL contact point, even when the moon is partly off screen
+        for (var si = sparks.length - 1; si >= 0; si--) { var s = sparks[si], u = (now - s.t0) / 600; if (u >= 1) { sparks.splice(si, 1); continue; } cx.fillStyle = 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(s.x + Math.cos(s.a) * s.v * u, s.y + Math.sin(s.a) * s.v * u + 20 * u * u, Math.max(0.6, R * 0.08 * (1 - u)), 0, 6.2832); cx.fill(); }
+        if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
+        cx.restore();
+      } else if (hist.length) hist.length = 0;
+      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); cx.save(); cx.globalAlpha = m.op; A.paint(cx, A.by[im], m.x, m.y, Math.max(3, r), t + m.i * 1.7, { react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: A.by[im].c }); cx.restore(); }); }
+    } catch (e) {}
+  };
+  // fallback when the asteroid loop is not running (other section, hidden): clear the canvas, nothing else
+  function kick() { if (!cv && !(eqSlot('ast') || eqSlot('mlt'))) return; var now = performance.now(); if (now - lastFrame > 400) A.frame(now); }
   setInterval(kick, 1000); setTimeout(kick, 1500);
-  A.runtime = { kick: kick, running: function () { return !!raf; }, react: function (k) { A.hit(k, 2); }, cls: function () { return { ast: cls.ast, mlt: cls.mlt }; } };
+  A.runtime = { kick: function () { A.frame(); }, running: function () { return performance.now() - lastFrame < 1500 && !!cv; }, react: function (k) { A.hit(k, 2); }, cls: function () { return { ast: cls.ast, mlt: cls.mlt }; }, last: function () { return ast ? { x: ast.x, y: ast.y, S: ast.S } : null; } };
 })();

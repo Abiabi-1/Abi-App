@@ -3,6 +3,8 @@
   var W = window, D = document; if (W.hubR349s) return;
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
   var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability' };
+  var cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
+  var FXD = { sr_basalt: 'Changes the asteroid. Dark rock with faint red cracks; the cracks warm when it hits the moon.', sr_froststone: 'Changes the asteroid. Pale mineral patches and cool dust; shows best while it turns.', sr_ironstone: 'Changes the asteroid. Metallic flecks that catch the light as it rotates.', sr_dusttrail: 'Changes the rocket. Matte hull with a soft glowing dust trail.', sr_surveyor: 'Changes the rocket. Slim survey hull with a steady engine light.', sr_quiet: 'Changes the moonlets. Smooth grey bodies with craters of different sizes.', sr_glacier: 'Changes the asteroid. Blue-white ice seams over dark rock with a cold glow.', sr_emberforge: 'Changes the asteroid. Molten cracks and rising embers; brighter on impact.', sr_verdant: 'Changes the asteroid. Branching green veins with small fragments near them.', sr_comet: 'Changes the rocket. Swept fins and a narrow comet streak that widens behind it.', sr_twinflare: 'Changes the rocket. Two separate engines with two twisting trails.', sr_halo: 'Changes the moonlets. A thin broken ring around each one.', sr_tidal: 'Changes the portal. Slow idle ripples; a stronger wave when something crosses.', sr_eclipse: 'Changes the asteroid. Dark core with arches around it; the arches light up on impact.', sr_storm: 'Changes the asteroid. Fragments around a bright core with arcs between them; it brightens on impact and the fragments lag when it speeds up.', sr_bloom: 'Changes the asteroid. Blades that open around the core on impact.', sr_cathedral: 'Changes the rocket. Gothic hull with rings around the engine.', sr_phantom: 'Changes the rocket. A translucent echo behind the hull that ends in a star trail.', sr_orrery: 'Changes the moonlets. Small rings turning at different angles and speeds.', sr_horizon: 'Changes the portal. Fragments drift around the opening and spread when something crosses.' };
   var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
   function A() { return W.hubR349; } function H() { return W.hubR312; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -21,7 +23,7 @@
 
   // ---------- painting ----------
   var CS = { ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
-  function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = big ? b.d : b.c; if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
+  function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
     var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
     if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 1500); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
@@ -53,8 +55,8 @@
   function panel(i) {
     var card = cardOf(i.id), acts = card ? (card.querySelector('.r312-a') || {}).innerHTML || '' : '', e2 = cmp ? eqFor(i) : null, cd = drawable(i);
     var d = D.createElement('section'); d.className = 'r349-disp r118-box'; d.setAttribute('data-r349d', i.id); d.style.setProperty('--rc', RCOL[i.r] || '200,200,210');
-    var stage = cd ? '<div class="r349-stage' + (cmp ? ' two' : '') + '"><div class="r349-pane"><canvas class="r349-big" width="' + (cmp ? 260 : 340) + '" height="250"></canvas><small>' + (cmp ? 'Selected' : 'Drag to turn') + '</small></div>' + (cmp ? '<div class="r349-pane"><canvas class="r349-big2" width="260" height="250"></canvas><small>' + (e2 ? 'Equipped: ' + esc(e2.n) : 'Nothing equipped') + '</small></div>' : '') + '</div>' : '<div class="r349-stage flat">' + (card ? (card.querySelector('.r312-v') || {}).outerHTML || '' : '') + '</div>';
-    d.innerHTML = stage + '<div class="r349-meta"><b>' + esc(i.n) + '</b><em>' + (RN[i.r] || '') + ' · ' + (CN[i.s] || '') + '</em><span class="r349-st">' + esc(status(i)) + '</span><p>' + esc(i.lore || '') + '</p><p class="r349-sum">' + esc(summary(i)) + '</p></div><div class="r349-act">' + acts + (cd ? '<button class="r312-b" data-a="r349_try">Try effect</button><button class="r312-b' + (cmp ? ' on' : '') + '" data-a="r349_cmp">Compare</button>' : '') + '</div>';
+    var stage = cd ? '<div class="r349-stage' + (cmp ? ' two' : '') + '"><div class="r349-pane"><canvas class="r349-big" tabindex="0" aria-label="Item view: arrow keys turn, plus and minus zoom, 0 resets" width="' + (cmp ? 260 : 340) + '" height="250"></canvas><small>' + (cmp ? 'Selected' : 'Drag to turn') + '</small></div>' + (cmp ? '<div class="r349-pane"><canvas class="r349-big2" width="260" height="250"></canvas><small>' + (e2 ? 'Equipped: ' + esc(e2.n) : 'Nothing equipped') + '</small></div>' : '') + '</div>' : '<div class="r349-stage flat">' + (card ? (card.querySelector('.r312-v') || {}).outerHTML || '' : '') + '</div>';
+    d.innerHTML = stage + '<div class="r349-meta"><b>' + esc(i.n) + '</b><em>' + (RN[i.r] || '') + ' · ' + (CN[i.s] || '') + '</em><span class="r349-st">' + esc(status(i)) + '</span><p>' + esc(i.lore || '') + '</p>' + (FXD[i.id] ? '<p class="r349-fx">' + esc(FXD[i.id]) + '</p>' : '') + '<p class="r349-sum">' + esc(summary(i)) + '</p></div><div class="r349-act">' + acts + (cd ? '<div class="r349-ctl"><button class="r312-b" data-a="r349_zout" aria-label="Zoom out">−</button><button class="r312-b" data-a="r349_zin" aria-label="Zoom in">+</button><button class="r312-b' + (pz ? ' on' : '') + '" data-a="r349_pause">' + (pz ? 'Resume' : 'Pause') + '</button><button class="r312-b' + (spd < 1 ? ' on' : '') + '" data-a="r349_slow">Slow</button><button class="r312-b" data-a="r349_reset">Reset view</button></div><button class="r312-b" data-a="r349_try">Try effect</button><button class="r312-b' + (cmp ? ' on' : '') + '" data-a="r349_cmp">Compare</button>' : '') + '</div>';
     return d;
   }
   function select(id, fresh) {
@@ -85,12 +87,12 @@
   // ---------- loop ----------
   function visible(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < (W.innerHeight || 800) && r.width > 0; }
   function frame(now) {
-    raf = 0; if (!ov || ov.hidden) return; var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
+    raf = 0; if (!ov || ov.hidden || D.hidden) { if (ov && !ov.hidden) raf = requestAnimationFrame(frame); return; } var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
     try {
       if (now - skyAt > (lean() ? 4000 : 250)) { skyAt = now; drawSky(t); }
-      var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); if (big && i0) paintOne(big, i0, t, true, trans);
-      var b2 = ov.querySelector('.r349-big2'); if (b2) { var e = eqFor(i0); if (e) paintOne(b2, e, t, false ? false : true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
-      var cs = ov.querySelectorAll('canvas.r349-cv'); for (var k = 0; k < cs.length; k++) { var c = cs[k]; if (!visible(c)) continue; var it = item(c.getAttribute('data-r349c')); if (it) paintOne(c, it, t, false, null); }
+      bt += Math.min(0.1, dt / 1000) * (pz ? 0 : spd); var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); if (big && i0) paintOne(big, i0, bt, true, trans);
+      var b2 = ov.querySelector('.r349-big2'); if (b2) { var e = eqFor(i0); if (e) paintOne(b2, e, bt, true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
+      cf++; var cs = (cf % 3 === 0 || !lean() && cf < 4) ? ov.querySelectorAll('canvas.r349-cv') : []; for (var k = 0; k < cs.length; k++) { var c = cs[k]; if (!visible(c)) continue; var it = item(c.getAttribute('data-r349c')); if (it) paintOne(c, it, t, false, null); }
     } catch (e3) {}
     raf = requestAnimationFrame(frame);
   }
@@ -101,7 +103,7 @@
   function wire() {
     ov.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-a]');
-      if (b && /^r349_/.test(b.getAttribute('data-a'))) { e.stopPropagation(); var a = b.getAttribute('data-a'); if (a === 'r349_try') { tReact = performance.now(); } else if (a === 'r349_cmp') { cmp = !cmp; select(sel, false); } kick(); return; }
+      if (b && /^r349_/.test(b.getAttribute('data-a'))) { e.stopPropagation(); var a = b.getAttribute('data-a'); if (a === 'r349_try') { tReact = performance.now(); } else if (a === 'r349_cmp') { cmp = !cmp; select(sel, false); } else if (a === 'r349_zin') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; } else if (a === 'r349_zout') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; } else if (a === 'r349_pause') { pz = pz ? 0 : 1; b.classList.toggle('on', !!pz); b.textContent = pz ? 'Resume' : 'Pause'; } else if (a === 'r349_slow') { spd = spd < 1 ? 1 : 0.25; b.classList.toggle('on', spd < 1); } else if (a === 'r349_reset') { zoom = 1; spd = 1; pz = 0; if (sel) rotOff[sel] = 0; select(sel, false); } kick(); return; }
       if (b) { var an = b.getAttribute('data-a'), id0 = b.getAttribute('data-i'), i0 = id0 && item(id0);
         if (an === 'eq' && i0 && drawable(i0)) setTimeout(function () { try { if (H().eqId(i0.s) === i0.id) { sel = i0.id; trans = { id: i0.id, t0: performance.now() }; kick(); } } catch (x) {} }, 0);
         return; }
@@ -110,7 +112,7 @@
     ov.addEventListener('pointerdown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; drag = { x: e.clientX, id: sel, p: e.pointerId, cv: cv }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
     ov.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.p) return; var dx = e.clientX - drag.x; drag.x = e.clientX; rotOff[drag.id] = (rotOff[drag.id] || 0) + dx * 0.012; kick(); });
     function up(e) { if (drag && e.pointerId === drag.p) drag = null; } ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', up);
-    ov.addEventListener('keydown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; if (e.key === 'ArrowLeft') { rotOff[sel] = (rotOff[sel] || 0) - 0.2; e.preventDefault(); } else if (e.key === 'ArrowRight') { rotOff[sel] = (rotOff[sel] || 0) + 0.2; e.preventDefault(); } });
+    ov.addEventListener('keydown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; if (e.key === '+' || e.key === '=') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; e.preventDefault(); } else if (e.key === '-') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; e.preventDefault(); } else if (e.key === '0') { zoom = 1; spd = 1; pz = 0; rotOff[sel] = 0; e.preventDefault(); } else if (e.key === 'ArrowLeft') { rotOff[sel] = (rotOff[sel] || 0) - 0.2; e.preventDefault(); } else if (e.key === 'ArrowRight') { rotOff[sel] = (rotOff[sel] || 0) + 0.2; e.preventDefault(); } });
     obs = new MutationObserver(function () { if (busy) return; busy = true; var done = function () { busy = false; decorate(); }; Promise.resolve().then(done); });
     obs.observe(ov, { childList: true });
     var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });

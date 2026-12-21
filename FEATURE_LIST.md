@@ -1398,3 +1398,6 @@ Windows of 820 px or less on a PC keep the 350 px side Quick Add (own panel and 
 
 ## R349 - Shop showroom + 20 new looks
 Showroom screen (starfield, big item view, real-item cards, Compare, rotate, Try effect, equip transition, Collection markers), 6 Common / 7 Rare / 7 Epic looks (asteroids, rockets, moonlets, portal skins) drawn by one shared painter library and used in the app (asteroid / moonlet overlay, rocket hull / flame / trail, portal surface) with impact / launch / traversal reactions. Details and honest status: `FEATURES_V349_SHOP_SHOWROOM.md`. Tests `r349`, `r349rt`. Not tested on a real device.
+
+## R351 - Shop and rarity improvements (part 1)
+See FEATURES_V351_SHOP_EFFECTS_IMPROVEMENTS.md: Stormheart alignment fix, preview Pause / +10 s / Back, sort, zoom / pause / slow / reset, descriptions, Daily countdown, remembered selection, frame-budget tests. 120 of 170 items not built.

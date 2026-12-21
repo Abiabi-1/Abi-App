@@ -110,9 +110,15 @@
     var it = BY[id]; if (!it) return; prev = { id: id, until: Date.now() + PREV }; if (it.s === 'ast' || it.s === 'liv') { try { W.hubShow && W.hubShow('day'); } catch (e) {} }
     var wasOpen = ov && !ov.hidden; if (wasOpen) { ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
     flushCols(); var bar = D.getElementById('r337Pv'); if (bar) bar.remove(); bar = D.createElement('div'); bar.id = 'r337Pv';
-    bar.innerHTML = '<span>Viewing <b>' + esc(it.n) + '</b> · <i>10</i> s</span><button type="button">Back to shop</button>'; D.body.appendChild(bar);
-    var end = function () { clearInterval(preview.i); clearTimeout(preview.t); prev = null; if (bar.parentNode) bar.remove(); flushCols(); if (wasOpen) open(); };
-    bar.querySelector('button').addEventListener('click', end); clearInterval(preview.i); preview.i = setInterval(function () { var l = Math.max(0, Math.ceil((prev ? prev.until - Date.now() : 0) / 1000)); var e = bar.querySelector('i'); if (e) e.textContent = l; }, 250); clearTimeout(preview.t); preview.t = setTimeout(end, PREV);
+    var st = ov ? ov.scrollTop : 0, fr = ov && ov.querySelector('.r312-g'), st2 = fr ? fr.scrollTop : 0, paused = 0, rem = 0;   // R351: pause / +10 s / back, scroll position kept
+    bar.innerHTML = '<span>Previewing <b>' + esc(it.n) + '</b> · <i>10</i> s · saved look unchanged</span><button type="button" data-pv="p">Pause</button><button type="button" data-pv="x">+10 s</button><button type="button" data-pv="b">Back to shop</button>'; D.body.appendChild(bar);
+    var end = function () { clearInterval(preview.i); clearTimeout(preview.t); prev = null; if (bar.parentNode) bar.remove(); flushCols(); if (wasOpen) { open(); try { var o2 = ov; setTimeout(function () { if (o2) o2.scrollTop = st; var g2 = o2 && o2.querySelector('.r312-g'); if (g2) g2.scrollTop = st2; }, 60); } catch (e) {} } };
+    var arm = function () { clearTimeout(preview.t); preview.t = setTimeout(end, Math.max(200, prev ? prev.until - Date.now() : 0)); };
+    bar.addEventListener('click', function (ev) { var bt = ev.target.closest && ev.target.closest('button'); if (!bt || !prev) return; var k = bt.getAttribute('data-pv');
+      if (k === 'b') return end();
+      if (k === 'x') { prev.until += PREV; if (!paused) arm(); return; }
+      if (k === 'p') { if (!paused) { paused = 1; rem = Math.max(1000, prev.until - Date.now()); prev.until = Date.now() + 36e5; clearTimeout(preview.t); bt.textContent = 'Resume'; } else { paused = 0; prev.until = Date.now() + rem; arm(); bt.textContent = 'Pause'; } } });
+    clearInterval(preview.i); preview.i = setInterval(function () { var e = bar.querySelector('i'); if (e) e.textContent = paused ? 'paused' : Math.max(0, Math.ceil((prev ? prev.until - Date.now() : 0) / 1000)); }, 250); arm();
   }
   function flushCols() { try { var w = W.hubR269a; if (w && w.recolor) w.recolor(); } catch (e) {} try { W.hubR312th && W.hubR312th.apply(); } catch (e) {} }
 

@@ -1,0 +1,12 @@
+/* R351: shop usability. Slim preview bar (top on phones so it never covers the item or the Add button), sort box, empty message, showroom controls, phone landscape. */
+#r337Pv{gap:8px;padding:6px 8px 6px 14px;font-size:.78rem;max-width:calc(100vw - 16px);flex-wrap:nowrap;white-space:nowrap}
+#r337Pv span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#r337Pv button{padding:5px 10px;font-size:.76rem}
+@media (max-width:820px){#r337Pv{bottom:auto;top:calc(6px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}#r337Pv span{max-width:38vw}}
+.r351-sort{font:inherit;font-size:.78rem;color:inherit;background:#000;border:0;border-radius:99px;padding:6px 12px;margin-left:auto;box-shadow:0 0 12px rgba(var(--t2-rgb,255,200,205),.22);max-width:100%}
+.r351-empty{grid-column:1/-1;padding:22px 12px;text-align:center;opacity:.85;display:flex;flex-direction:column;gap:10px;align-items:center}
+.r349-ctl{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-bottom:6px}
+.r349-ctl .r312-b{padding:5px 10px;min-width:34px}
+.r349-fx{font-size:.8rem;opacity:.9}
+.r351-cd{font-variant-numeric:tabular-nums;display:inline-block;min-width:4.6em}
+@media (orientation:landscape) and (max-height:520px){#r312Shop .r349-disp{position:sticky;top:0;max-height:calc(100vh - 20px);overflow:auto}#r312Shop .r349-stage canvas.r349-big{max-height:42vh;width:auto}}
