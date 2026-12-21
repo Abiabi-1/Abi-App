@@ -1,0 +1,16 @@
+/* ===== R347: approved UI improvements, stage 1 (menu glow, menu groups, saved-setting tick). Press feedback CSS is injected by script-141 into the hub and both pages. ===== */
+/* 17: moving glow behind the selected menu item */
+#navDrawer .nv-b{position:relative}
+.r347-gl{position:absolute;left:10px;right:10px;top:0;height:40px;border-radius:12px;pointer-events:none;background:rgba(var(--accent-rgb),.16) linear-gradient(var(--accent),var(--accent)) left 0 top 9px/3px calc(100% - 18px) no-repeat;box-shadow:0 0 18px rgba(var(--accent-rgb),.28);opacity:0}
+.r347-mv .r347-gl{opacity:1}
+#navDrawer .r347-mv .nv-i.on{background:transparent!important}#navDrawer .r347-mv .nv-i.on::before{opacity:0}
+/* 5 / 16: collapsible menu groups */
+#navDrawer .nv-g.r347-gh{display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:8px;transition:opacity .16s,color .16s}
+#navDrawer .nv-g.r347-gh:hover,#navDrawer .nv-g.r347-gh:focus-visible{opacity:.95;outline:none}
+#navDrawer .nv-g.r347-gh svg{flex:none;width:12px;height:12px;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+#navDrawer .nv-g.r347-gh[aria-expanded="true"] svg{transform:rotate(90deg)}
+#navDrawer .nv-g.r347-gh::after{content:attr(data-n);margin-left:auto;font-size:.62rem;opacity:.7;letter-spacing:0;text-transform:none}
+#navDrawer .nv-gb.r347-c>*:not(.r347-keep){display:none}
+/* 24: saved-setting tick */
+.r347-tick{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--accent);font:700 .8rem system-ui,sans-serif;text-shadow:0 0 10px rgba(var(--accent-rgb),.9);animation:r347Tick 1.6s cubic-bezier(.22,1,.36,1) both;pointer-events:none;vertical-align:middle}
+@keyframes r347Tick{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.12)}26%{transform:scale(1)}72%{opacity:1}100%{opacity:0}}

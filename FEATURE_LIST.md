@@ -1386,3 +1386,6 @@ Swept both-sided directional portals, Event Horizon rings, original black gun, G
 
 ## R346 - Quick Add keeps its normal size in a narrow PC window (built, PC only)
 Windows of 820 px or less on a PC keep the 350 px side Quick Add (own panel and the sheet over other sections) instead of the stretched phone sheet. Phone unchanged. See `FEATURES_V346_PC_NARROW_QUICK_ADD.md`.
+
+## R347 stage 1 - approved UI: card press, saved tick, menu glow, menu groups
+`hub/script-141-r347-ui.js`, `hub/style-70-r347-ui.css`, test `r347`. See `FEATURES_V347_APPROVED_UI_IMPROVEMENTS.md`. Stages 2-3 pending.
