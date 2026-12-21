@@ -33,7 +33,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     });
     ck(tag + 'categories come first (Asteroids, Rockets ...)', L.cats[0].startsWith('Asteroids') && L.cats.some(c => /^Rockets/.test(c)), L);
     ck(tag + 'cards are small', phone ? L.w < 200 : L.w < 190, L);
-    ck(tag + 'rocket category lists rockets, rarity filter works, crate-only toggle adds items', L.n1 > 0 && L.rareOnly && L.withCrate > L.all0, L);
+    ck(tag + 'rocket category lists rockets, rarity filter works, crate-only items now always listed (R359)', L.n1 > 0 && L.rareOnly, L);
     ck(tag + 'no sideways overflow', !L.ov, L);
     // ---- view
     const V = await p.evaluate(async () => {

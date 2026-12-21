@@ -1426,3 +1426,6 @@ Items 3-5, 7-10, 19-34 as staged crate items (3 / 5 stages), next-stage text, st
 
 ## R358 – skill tree Economy / Collection previews
 Read-only panels in the tree for e1-e6, f1-f4 (odds, prices, undo list, forge, reroll, layaway, slots, shelf, loadout names + preview). `hub/script-156-r358-tree-info.js`, test `r358`. Most live-engine skill items still not built. See `FEATURES_V358_TREE_ECONOMY_COLLECTION_PREVIEWS.md`.
+
+## R359 – Legendary / Mythic items visible in the shop
+Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): all Legendary / Mythic items show with a "Crate only" label and can be previewed. The "Crate only" button still toggles them off. Test `r337` updated on purpose.
