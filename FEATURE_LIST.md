@@ -1417,3 +1417,6 @@ Built behind switch `hub_r352_def` (Settings > Rocket). Default portal not switc
 
 ## R354 skin tiers
 Per-skin T0-T8 engine (`hubR354`), default looks switch removed, default portal new look, showroom tier preview. See FEATURES_V354_SKIN_TIERS.md. Not tested on a real device.
+
+## R355 skill tree remodel (first slice)
+Per-skill on/off, rebindable Magnet key, skill guide + overview + history, practice window (30 skills), skin-wearing pieces, Boost III wake. Most of items 1-250 not built; see FEATURES_V355_SKILL_TREE_REMODEL.md.

@@ -44,7 +44,7 @@
   function boost(x, y) {
     var m = U.moon(), l = U.lv('r2'); ring(x, y, 70); spark(x, y, 14, false); try { navigator.vibrate && navigator.vibrate(14); } catch (e) {} boostUntil = performance.now() + 600;
     if (l >= 2) { var a = U.ast(), d = U.disc(); if (a && d) { var dx = a.x - d.x, dy = a.y - d.y, dd = Math.hypot(dx, dy) || 1; if (a.mode === 'fly') { a.vx += dx / dd * 700; a.vy += dy / dd * 700; } else { try { W.hubR269a.launch(a, dx / dd * 900, dy / dd * 900, 0, false); } catch (e) {} } ring(a.x, a.y, 60); } }
-    if (l >= 3 && m) { var pts = []; for (var i = 0; i <= 14; i++) pts.push({ x: x + (m.x - x) * i / 14, y: y + (m.y - y) * i / 14 }); follow(pts, 1400, true); try { W.hubR312wl && W.hubR312wl.damage(x, y, 2); } catch (e) {} }
+    if (l >= 3 && m) { var pts = []; for (var i = 0; i <= 14; i++) pts.push({ x: x + (m.x - x) * i / 14, y: y + (m.y - y) * i / 14 }); follow(pts, 1400, true); try { W.hubR355 && W.hubR355.wake(pts, 1500); } catch (e) {} }   // R355 (159): boost wake replaces the cracked-box effect
   }
   // ---- dock (r3) ----
   function undock(v) {

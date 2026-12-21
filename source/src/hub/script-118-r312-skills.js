@@ -36,6 +36,7 @@
       if (p.fire) { trails.push({ x: p.x, y: p.y, t: now }); }
       var al = Math.min(1, (p.life - age) / 900);
       cx.globalAlpha = al; var g = cx.createRadialGradient(p.x - p.r * 0.3, p.y - p.r * 0.3, 1, p.x, p.y, p.r); g.addColorStop(0, 'rgb(' + Math.min(255, c[0] + 90) + ',' + Math.min(255, c[1] + 90) + ',' + Math.min(255, c[2] + 90) + ')'); g.addColorStop(1, 'rgb(' + (c[0] * 0.5 | 0) + ',' + (c[1] * 0.5 | 0) + ',' + (c[2] * 0.5 | 0) + ')');
+      if (W.hubR355 && W.hubR355.drawPiece(cx, p, c, now)) continue;   // R355: pieces wear the equipped look
       cx.fillStyle = g; cx.shadowColor = 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',.7)'; cx.shadowBlur = 8; cx.beginPath(); cx.ellipse(p.x, p.y, p.r * 1.2, p.r, Math.atan2(p.vy, p.vx), 0, 6.283); cx.fill();
     }
     cx.shadowBlur = 0; for (var k = trails.length - 1; k >= 0; k--) { var tr = trails[k], ta = 1 - (now - tr.t) / 1200; if (ta <= 0) { trails.splice(k, 1); continue; } cx.globalAlpha = ta * 0.7; cx.fillStyle = 'rgb(255,' + (150 + ta * 60 | 0) + ',60)'; cx.fillRect(tr.x - 1.5, tr.y - 1.5, 3, 3); }

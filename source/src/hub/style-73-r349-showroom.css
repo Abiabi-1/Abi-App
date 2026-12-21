@@ -49,3 +49,14 @@ html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none
 .r354-sm{display:flex;align-items:center;gap:8px}
 .r354-smc{width:120px;height:80px;background:transparent}
 .r354-nt{opacity:.75}
+/* R355 skill guide + practice */
+.r355-w{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.r355-g,.r355-ov{padding:10px;border-radius:14px}
+.r355-c{margin:4px 0;font-size:12px;opacity:.85}
+.r355-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.r355-pr{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:8px}
+.r355-card{padding:10px;border-radius:18px;background:#000;max-width:100%}
+.r355-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.r355-card canvas{display:block;border-radius:12px;max-width:100%}
+.r355-card select{background:#000;color:inherit;border:0;padding:4px 6px;border-radius:8px}
+.r355-n{font-size:11px;opacity:.7;margin:6px 0 0}
