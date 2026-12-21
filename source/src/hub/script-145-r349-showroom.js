@@ -2,7 +2,7 @@
 (function () {
   var W = window, D = document; if (W.hubR349s) return;
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
-  var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability' };
+  var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability', gun: 'Gun skin' };
   var cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
   var FXD = { sr_basalt: 'Changes the asteroid. Dark rock with faint red cracks; the cracks warm when it hits the moon.', sr_froststone: 'Changes the asteroid. Pale mineral patches and cool dust; shows best while it turns.', sr_ironstone: 'Changes the asteroid. Metallic flecks that catch the light as it rotates.', sr_dusttrail: 'Changes the rocket. Matte hull with a soft glowing dust trail.', sr_surveyor: 'Changes the rocket. Slim survey hull with a steady engine light.', sr_quiet: 'Changes the moonlets. Smooth grey bodies with craters of different sizes.', sr_glacier: 'Changes the asteroid. Blue-white ice seams over dark rock with a cold glow.', sr_emberforge: 'Changes the asteroid. Molten cracks and rising embers; brighter on impact.', sr_verdant: 'Changes the asteroid. Branching green veins with small fragments near them.', sr_comet: 'Changes the rocket. Swept fins and a narrow comet streak that widens behind it.', sr_twinflare: 'Changes the rocket. Two separate engines with two twisting trails.', sr_halo: 'Changes the moonlets. A thin broken ring around each one.', sr_tidal: 'Changes the portal. Slow idle ripples; a stronger wave when something crosses.', sr_eclipse: 'Changes the asteroid. Dark core with arches around it; the arches light up on impact.', sr_storm: 'Changes the asteroid. Fragments around a bright core with arcs between them; it brightens on impact and the fragments lag when it speeds up.', sr_bloom: 'Changes the asteroid. Blades that open around the core on impact.', sr_cathedral: 'Changes the rocket. Gothic hull with rings around the engine.', sr_phantom: 'Changes the rocket. A translucent echo behind the hull that ends in a star trail.', sr_orrery: 'Changes the moonlets. Small rings turning at different angles and speeds.', sr_horizon: 'Changes the portal. Fragments drift around the opening and spread when something crosses.' };
   var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
@@ -22,7 +22,7 @@
   }
 
   // ---------- painting ----------
-  var CS = { ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
+  var CS = { gun: { c: 26, d: 90 }, ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
   function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
     var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));

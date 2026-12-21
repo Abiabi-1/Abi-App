@@ -729,6 +729,7 @@ function addEntry(btn) {
     arr.push(entry); atSet(ensureHourSlot(hk), sk, arr.length - 1, nowMs);
     lastAddedEntry = { hk, sk };
     try { if (window.__r126Launch) window.__r126Launch(sk, btn); } catch (e) {}   // Round 126: the rocket leaves from the Add button that was pressed
+    try { var __p = window.parent && window.parent.hubR352p; if (__p) __p.entry(hk + '|' + sk + '|' + (typeof entry === 'object' && entry.at || nowMs)); } catch (e) {}   // Round 352: stage progress
   }
   inputs.forEach(inp => inp.value = '');
   if (inputs[0]) inputs[0].focus();

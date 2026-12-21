@@ -67,7 +67,9 @@
   }
   // R341: the gun is visible while equipped: a small gun at the bottom centre, a dotted aim line to the pointer / finger and a bolt that flies to the aimed point, where the portal opens
   var aim = { x: 0, y: 0, vis: false, hideAt: 0 }, shots = [];
-  function gunPos() { var ph = innerWidth <= 820; return { x: innerWidth / 2, y: innerHeight - (ph ? 96 : 52) }; }
+  function gunSaved() { try { var o = JSON.parse(localStorage.getItem('hub_r352_gun') || 'null'); return o && isFinite(o.fx) && isFinite(o.fy) ? o : null; } catch (e) { return null; } }   // R352 G3: position of the gun, per device (local only, not synced)
+  function gunPos() { var ph = innerWidth <= 820, o = gunSaved(); if (o) return { x: Math.max(40, Math.min(innerWidth - 40, o.fx * innerWidth)), y: Math.max(40, Math.min(innerHeight - (ph ? 70 : 30), o.fy * innerHeight)) }; return { x: innerWidth / 2, y: innerHeight - (ph ? 96 : 52) }; }
+  function gunSet(x, y) { try { localStorage.setItem('hub_r352_gun', JSON.stringify({ fx: x / innerWidth, fy: y / innerHeight })); } catch (e) {} start(); }
   // R343: the gun is original: a pitch-black curved shell with graphite bevels and a crescent engraving, a glowing chamber in the next colour, two colour lights (G5: the next one bright, the other dim) and a floating ring muzzle held by claw prongs. It turns on its pivot towards the aim; the muzzle is where the dotted line and the bolt start.
   function gsc() { return innerWidth <= 820 ? 0.85 : 1.15; }
   function muzzle(g, ang) { var m = 46 * gsc(); return { x: g.x + Math.cos(ang) * m, y: g.y + Math.sin(ang) * m }; }
@@ -75,6 +77,7 @@
   function swapC() { nextC = nextC === 'o' ? 'b' : 'o'; paint(); start(); }
   function gunBody(now, rgb, rgb2, flash) {
     var k = Math.max(0, 1 - (now - kt) / 200), kick = 7 * k * k; cx.translate(-kick, 0);
+    if (W.hubR352g) { W.hubR352g.body(cx, now, rgb.split(',').map(Number), flash, W.hubR352g.skin()); return; }   // R352: Crescent cannon + skins
     cx.shadowBlur = 0; cx.fillStyle = '#090a10'; cx.strokeStyle = '#252832'; cx.lineWidth = 2;
     cx.beginPath(); cx.moveTo(-28, 0); cx.bezierCurveTo(-28, -17, -4, -24, 16, -17); cx.lineTo(32, -10); cx.lineTo(32, 10); cx.lineTo(16, 17); cx.bezierCurveTo(-4, 24, -28, 17, -28, 0); cx.closePath(); cx.fill(); cx.stroke();
     cx.strokeStyle = 'rgba(160,168,196,.28)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-22, -9); cx.bezierCurveTo(-14, -18, 4, -18, 16, -12); cx.stroke();
@@ -98,6 +101,8 @@
       cx.beginPath(); cx.moveTo(mz.x, mz.y); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]); cx.shadowBlur = 0;
       cx.translate(tx, ty); cx.rotate(a2 - Math.PI / 2); cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + rgb + ',.7)'; cx.beginPath(); cx.ellipse(0, 0, 30 * (0.95 + 0.05 * Math.sin(now / 120)), 9, 0, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(' + rgb + ',.12)'; cx.fill(); cx.restore();
     }
+    try { var P = maxPairs(), open = 0, half = 0; pairs.forEach(function (p) { if (p.o && p.b) open++; else if (p.o || p.b) half++; }); if (P) { cx.save(); for (var di = 0; di < P; di++) { var dx = g.x + (di - (P - 1) / 2) * 11, dy = g.y + 34 * s; cx.beginPath(); cx.arc(dx, dy, 3.2, 0, 6.283); if (di < open) { cx.fillStyle = 'rgba(210,225,255,.95)'; cx.shadowColor = 'rgba(160,190,255,.9)'; cx.shadowBlur = 8; cx.fill(); } else if (di < open + half) { cx.strokeStyle = 'rgba(210,225,255,.9)'; cx.lineWidth = 1.5; cx.stroke(); cx.fillStyle = 'rgba(210,225,255,.35)'; cx.fill(); } else { cx.strokeStyle = 'rgba(150,160,190,.45)'; cx.lineWidth = 1.2; cx.stroke(); } } cx.restore(); } } catch (e5) {}   // R352 G6: one dot per portal pair (filled = both ends open, half = one end)
+    if (aim.vis) { try { var oc = nextC === 'o' ? 'b' : 'o', pr = null; for (var pi = 0; pi < pairs.length; pi++) if (pairs[pi][oc] && vis(pairs[pi][oc])) { pr = pairs[pi][oc]; break; } if (pr) { var nn = nrm(pr), ax = nn ? -nn.x : 0, ay = nn ? -nn.y : -1, ocr = oc === 'o' ? '255,140,40' : '70,160,255'; cx.save(); cx.strokeStyle = 'rgba(' + ocr + ',.85)'; cx.fillStyle = 'rgba(' + ocr + ',.85)'; cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.shadowColor = 'rgba(' + ocr + ',.9)'; cx.shadowBlur = 8; var x0 = pr.x + ax * (R(pr) + 6), y0 = pr.y + ay * (R(pr) + 6), x1 = x0 + ax * 34, y1 = y0 + ay * 34; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.beginPath(); cx.moveTo(x1 + ax * 8, y1 + ay * 8); cx.lineTo(x1 - ay * 6, y1 + ax * 6); cx.lineTo(x1 + ay * 6, y1 - ax * 6); cx.closePath(); cx.fill(); cx.restore(); } } catch (e6) {} }   // R352 G9: where the partner portal will send the body out
     cx.save(); cx.translate(g.x, g.y); cx.rotate(ang); cx.scale(s, s); gunBody(now, rgb, null, Math.max(0, 1 - (now - kt) / 85) * (kt ? 1 : 0)); cx.restore();
     var k = 0; shots = shots.filter(function (s) {
       var f = Math.min(1, (now - s.t) / s.dur), x = s.x0 + (s.x1 - s.x0) * f, y = s.y0 + (s.y1 - s.y0) * f, c2 = s.c === 'o' ? '255,140,40' : '70,160,255';
@@ -108,8 +113,11 @@
   }
   function fire(c, x, y) {
     if (!on()) return false; var g = gunPos(); if (bump(x, y)) return true; if (hitPortal(x, y)) { remove(x, y); return true; }
-    var d = Math.hypot(x - g.x, y - g.y), mz = muzzle(g, Math.atan2(y - g.y, x - g.x)); kt = performance.now(); shots.push({ c: c, x0: mz.x, y0: mz.y, x1: x, y1: y, t: kt, dur: Math.max(140, Math.min(380, d * 0.55)) }); start(); return true;
+    var d = Math.hypot(x - g.x, y - g.y), mz = muzzle(g, Math.atan2(y - g.y, x - g.x)); kt = performance.now(); try { gunFx(); } catch (e7) {} shots.push({ c: c, x0: mz.x, y0: mz.y, x1: x, y1: y, t: kt, dur: Math.max(140, Math.min(380, d * 0.55)) }); start(); return true;
   }
+  var __au = null; function gunFx() { var cfg = {}; try { cfg = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; } catch (e) {}   // R352 G4: soft sound (follows the sound setting) + a short haptic on phones
+    if (cfg.sound !== false && cfg.sound !== 0) { try { var AC = W.AudioContext || W.webkitAudioContext; if (AC) { __au = __au || new AC(); if (__au.state === 'suspended') __au.resume(); var t0 = __au.currentTime, o = __au.createOscillator(), g2 = __au.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, t0); o.frequency.exponentialRampToValueAtTime(190, t0 + 0.13); g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime(0.05, t0 + 0.012); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16); o.connect(g2); g2.connect(__au.destination); o.start(t0); o.stop(t0 + 0.18); } } catch (e) {} }
+    try { if (W.matchMedia && W.matchMedia('(pointer:coarse)').matches && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
   function aimAt(x, y, hold) { aim.x = x; aim.y = y; aim.vis = true; aim.hideAt = hold ? performance.now() + hold : 0; if (on()) start(); }
   // body hook: called from script-115 after stepBody for the asteroid (and moonlets with p2 layer II)
   function stepOld(b, dt) {
@@ -200,6 +208,12 @@
   function off(doc) { try { var f = doc.defaultView.frameElement; if (!f) return [0, 0]; var r = f.getBoundingClientRect(); return [r.left, r.top]; } catch (e) { return [0, 0]; } }
   function wire(doc) {
     if (doc.__r312po) return; doc.__r312po = 1; doc.addEventListener('keydown', keyH, true);
+    // R352 G3: drag the gun to move it (mouse: press on it and move; touch: hold it 0.45 s, then drag). The new place is remembered on this device.
+    doc.addEventListener('pointerdown', function (e) { if (!on()) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (!gunHit(x, y)) return; gd = { x: x, y: y, t: Date.now(), touch: e.pointerType !== 'mouse', moved: false, g: gunPos() }; }, true);
+    doc.addEventListener('pointermove', function (e) { if (!gd) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1], d = Math.hypot(x - gd.x, y - gd.y); if (!gd.moved && d > 8 && (!gd.touch || Date.now() - gd.t >= 450)) gd.moved = true; if (gd.moved) { e.stopImmediatePropagation(); e.preventDefault(); gunSet(gd.g.x + x - gd.x, gd.g.y + y - gd.y); } }, true);
+    doc.addEventListener('pointerup', function (e) { if (!gd) return; var m = gd.moved; gd = null; if (m) { gsw = Date.now() + 400; swallow = gsw; e.stopImmediatePropagation(); } }, true);
+    // R352 G1: Alt + left click shoots on a computer even over a button or panel (plain left click already shoots)
+    doc.addEventListener('click', function (e) { if (!on() || !e.altKey || e.button !== 0 || e.pointerType === 'touch') return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (gunHit(x, y)) return; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); paint(); }, true);
     doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); fire(e.shiftKey ? 'b' : 'o', x, y); }, true);
     doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; if (tp.ok) aimAt(tp.x, tp.y, 1500); }, true);
     doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (Math.hypot(x - q.x, y - q.y) <= 9 && Date.now() - q.t <= 320 && gunHit(x, y)) { swallow = Date.now() + 400; gsw = swallow; swapC(); return; } if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; aimAt(x, y, 700); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); }, true);
@@ -210,7 +224,7 @@
     doc.addEventListener('keydown', function (e) { if (e.key !== 'q' && e.key !== 'Q' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !on()) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; swapC(); }, true);
     doc.addEventListener('click', function (e) { if (Date.now() < gsw || Date.now() < swallow && !inUi(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
-  var tp = null, swallow = 0, gsw = 0, o;
+  var tp = null, swallow = 0, gsw = 0, o, gd = null;
   function wireAll() { wire(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && f.contentDocument.body) wire(f.contentDocument); } catch (e) {} }); } catch (e) {} }
   wireAll(); setInterval(wireAll, 2000);
   // R337: equip = Shift + 1 on a computer ("tool 1"), a Tool button in the side menu on the phone. The small icon only shows while the gun is equipped: tap it to switch the colour (orange / blue).

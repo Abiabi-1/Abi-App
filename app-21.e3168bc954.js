@@ -2190,12 +2190,12 @@
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var base = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks' && !co) base = base.filter(function (i) { return !i.crate || s.own[i.id]; });
-    var d = weekDeal(), RO = 'cremlx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities'], ['mlt', 'Moonlets'], ['gate', 'Portal skins']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
+    var d = weekDeal(), RO = 'cremlx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities'], ['mlt', 'Moonlets'], ['gate', 'Portal skins'], ['gun', 'Gun skins']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
     if (!all && !CATS.some(function (c) { return c[0] === cat; }) && CATS.length) cat = CATS[0][0];
     var inCat = all && cat === 'all' || !CATS.length ? base : base.filter(function (i) { return i.s === cat; });
     if (all && cat !== 'all' && !CATS.some(function (c) { return c[0] === cat; })) inCat = base;
     var list = rf ? inCat.filter(function (i) { return i.r === rf; }) : inCat;
-    var SO = ['ast', 'liv', 'thm', 'ttl', 'abl', 'mlt', 'gate'];
+    var SO = ['ast', 'liv', 'thm', 'ttl', 'abl', 'mlt', 'gate', 'gun'];
     list.sort(function (a, b) { return SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || RO.indexOf(a.r) - RO.indexOf(b.r) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
     if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
     h += '<div class="r312-cat">' + (all ? '<button class="r312-ct' + (cat === 'all' ? ' on' : '') + '" data-a="cat" data-i="all">All <span>' + base.length + '</span></button>' : '') + CATS.map(function (c) { return '<button class="r312-ct' + (cat === c[0] ? ' on' : '') + '" data-a="cat" data-i="' + c[0] + '">' + c[1] + ' <span>' + base.filter(function (i) { return i.s === c[0]; }).length + '</span></button>'; }).join('') + (tab === 'looks' ? '<button class="r312-ct r312-co' + (co ? ' on' : '') + '" data-a="co" data-i="1">Crate only</button>' : '') + '</div>';
@@ -2549,7 +2549,9 @@
   }
   // R341: the gun is visible while equipped: a small gun at the bottom centre, a dotted aim line to the pointer / finger and a bolt that flies to the aimed point, where the portal opens
   var aim = { x: 0, y: 0, vis: false, hideAt: 0 }, shots = [];
-  function gunPos() { var ph = innerWidth <= 820; return { x: innerWidth / 2, y: innerHeight - (ph ? 96 : 52) }; }
+  function gunSaved() { try { var o = JSON.parse(localStorage.getItem('hub_r352_gun') || 'null'); return o && isFinite(o.fx) && isFinite(o.fy) ? o : null; } catch (e) { return null; } }   // R352 G3: position of the gun, per device (local only, not synced)
+  function gunPos() { var ph = innerWidth <= 820, o = gunSaved(); if (o) return { x: Math.max(40, Math.min(innerWidth - 40, o.fx * innerWidth)), y: Math.max(40, Math.min(innerHeight - (ph ? 70 : 30), o.fy * innerHeight)) }; return { x: innerWidth / 2, y: innerHeight - (ph ? 96 : 52) }; }
+  function gunSet(x, y) { try { localStorage.setItem('hub_r352_gun', JSON.stringify({ fx: x / innerWidth, fy: y / innerHeight })); } catch (e) {} start(); }
   // R343: the gun is original: a pitch-black curved shell with graphite bevels and a crescent engraving, a glowing chamber in the next colour, two colour lights (G5: the next one bright, the other dim) and a floating ring muzzle held by claw prongs. It turns on its pivot towards the aim; the muzzle is where the dotted line and the bolt start.
   function gsc() { return innerWidth <= 820 ? 0.85 : 1.15; }
   function muzzle(g, ang) { var m = 46 * gsc(); return { x: g.x + Math.cos(ang) * m, y: g.y + Math.sin(ang) * m }; }
@@ -2557,6 +2559,7 @@
   function swapC() { nextC = nextC === 'o' ? 'b' : 'o'; paint(); start(); }
   function gunBody(now, rgb, rgb2, flash) {
     var k = Math.max(0, 1 - (now - kt) / 200), kick = 7 * k * k; cx.translate(-kick, 0);
+    if (W.hubR352g) { W.hubR352g.body(cx, now, rgb.split(',').map(Number), flash, W.hubR352g.skin()); return; }   // R352: Crescent cannon + skins
     cx.shadowBlur = 0; cx.fillStyle = '#090a10'; cx.strokeStyle = '#252832'; cx.lineWidth = 2;
     cx.beginPath(); cx.moveTo(-28, 0); cx.bezierCurveTo(-28, -17, -4, -24, 16, -17); cx.lineTo(32, -10); cx.lineTo(32, 10); cx.lineTo(16, 17); cx.bezierCurveTo(-4, 24, -28, 17, -28, 0); cx.closePath(); cx.fill(); cx.stroke();
     cx.strokeStyle = 'rgba(160,168,196,.28)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-22, -9); cx.bezierCurveTo(-14, -18, 4, -18, 16, -12); cx.stroke();
@@ -2580,6 +2583,8 @@
       cx.beginPath(); cx.moveTo(mz.x, mz.y); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]); cx.shadowBlur = 0;
       cx.translate(tx, ty); cx.rotate(a2 - Math.PI / 2); cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + rgb + ',.7)'; cx.beginPath(); cx.ellipse(0, 0, 30 * (0.95 + 0.05 * Math.sin(now / 120)), 9, 0, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(' + rgb + ',.12)'; cx.fill(); cx.restore();
     }
+    try { var P = maxPairs(), open = 0, half = 0; pairs.forEach(function (p) { if (p.o && p.b) open++; else if (p.o || p.b) half++; }); if (P) { cx.save(); for (var di = 0; di < P; di++) { var dx = g.x + (di - (P - 1) / 2) * 11, dy = g.y + 34 * s; cx.beginPath(); cx.arc(dx, dy, 3.2, 0, 6.283); if (di < open) { cx.fillStyle = 'rgba(210,225,255,.95)'; cx.shadowColor = 'rgba(160,190,255,.9)'; cx.shadowBlur = 8; cx.fill(); } else if (di < open + half) { cx.strokeStyle = 'rgba(210,225,255,.9)'; cx.lineWidth = 1.5; cx.stroke(); cx.fillStyle = 'rgba(210,225,255,.35)'; cx.fill(); } else { cx.strokeStyle = 'rgba(150,160,190,.45)'; cx.lineWidth = 1.2; cx.stroke(); } } cx.restore(); } } catch (e5) {}   // R352 G6: one dot per portal pair (filled = both ends open, half = one end)
+    if (aim.vis) { try { var oc = nextC === 'o' ? 'b' : 'o', pr = null; for (var pi = 0; pi < pairs.length; pi++) if (pairs[pi][oc] && vis(pairs[pi][oc])) { pr = pairs[pi][oc]; break; } if (pr) { var nn = nrm(pr), ax = nn ? -nn.x : 0, ay = nn ? -nn.y : -1, ocr = oc === 'o' ? '255,140,40' : '70,160,255'; cx.save(); cx.strokeStyle = 'rgba(' + ocr + ',.85)'; cx.fillStyle = 'rgba(' + ocr + ',.85)'; cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.shadowColor = 'rgba(' + ocr + ',.9)'; cx.shadowBlur = 8; var x0 = pr.x + ax * (R(pr) + 6), y0 = pr.y + ay * (R(pr) + 6), x1 = x0 + ax * 34, y1 = y0 + ay * 34; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.beginPath(); cx.moveTo(x1 + ax * 8, y1 + ay * 8); cx.lineTo(x1 - ay * 6, y1 + ax * 6); cx.lineTo(x1 + ay * 6, y1 - ax * 6); cx.closePath(); cx.fill(); cx.restore(); } } catch (e6) {} }   // R352 G9: where the partner portal will send the body out
     cx.save(); cx.translate(g.x, g.y); cx.rotate(ang); cx.scale(s, s); gunBody(now, rgb, null, Math.max(0, 1 - (now - kt) / 85) * (kt ? 1 : 0)); cx.restore();
     var k = 0; shots = shots.filter(function (s) {
       var f = Math.min(1, (now - s.t) / s.dur), x = s.x0 + (s.x1 - s.x0) * f, y = s.y0 + (s.y1 - s.y0) * f, c2 = s.c === 'o' ? '255,140,40' : '70,160,255';
@@ -2590,8 +2595,11 @@
   }
   function fire(c, x, y) {
     if (!on()) return false; var g = gunPos(); if (bump(x, y)) return true; if (hitPortal(x, y)) { remove(x, y); return true; }
-    var d = Math.hypot(x - g.x, y - g.y), mz = muzzle(g, Math.atan2(y - g.y, x - g.x)); kt = performance.now(); shots.push({ c: c, x0: mz.x, y0: mz.y, x1: x, y1: y, t: kt, dur: Math.max(140, Math.min(380, d * 0.55)) }); start(); return true;
+    var d = Math.hypot(x - g.x, y - g.y), mz = muzzle(g, Math.atan2(y - g.y, x - g.x)); kt = performance.now(); try { gunFx(); } catch (e7) {} shots.push({ c: c, x0: mz.x, y0: mz.y, x1: x, y1: y, t: kt, dur: Math.max(140, Math.min(380, d * 0.55)) }); start(); return true;
   }
+  var __au = null; function gunFx() { var cfg = {}; try { cfg = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; } catch (e) {}   // R352 G4: soft sound (follows the sound setting) + a short haptic on phones
+    if (cfg.sound !== false && cfg.sound !== 0) { try { var AC = W.AudioContext || W.webkitAudioContext; if (AC) { __au = __au || new AC(); if (__au.state === 'suspended') __au.resume(); var t0 = __au.currentTime, o = __au.createOscillator(), g2 = __au.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, t0); o.frequency.exponentialRampToValueAtTime(190, t0 + 0.13); g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime(0.05, t0 + 0.012); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16); o.connect(g2); g2.connect(__au.destination); o.start(t0); o.stop(t0 + 0.18); } } catch (e) {} }
+    try { if (W.matchMedia && W.matchMedia('(pointer:coarse)').matches && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
   function aimAt(x, y, hold) { aim.x = x; aim.y = y; aim.vis = true; aim.hideAt = hold ? performance.now() + hold : 0; if (on()) start(); }
   // body hook: called from script-115 after stepBody for the asteroid (and moonlets with p2 layer II)
   function stepOld(b, dt) {
@@ -2682,6 +2690,12 @@
   function off(doc) { try { var f = doc.defaultView.frameElement; if (!f) return [0, 0]; var r = f.getBoundingClientRect(); return [r.left, r.top]; } catch (e) { return [0, 0]; } }
   function wire(doc) {
     if (doc.__r312po) return; doc.__r312po = 1; doc.addEventListener('keydown', keyH, true);
+    // R352 G3: drag the gun to move it (mouse: press on it and move; touch: hold it 0.45 s, then drag). The new place is remembered on this device.
+    doc.addEventListener('pointerdown', function (e) { if (!on()) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (!gunHit(x, y)) return; gd = { x: x, y: y, t: Date.now(), touch: e.pointerType !== 'mouse', moved: false, g: gunPos() }; }, true);
+    doc.addEventListener('pointermove', function (e) { if (!gd) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1], d = Math.hypot(x - gd.x, y - gd.y); if (!gd.moved && d > 8 && (!gd.touch || Date.now() - gd.t >= 450)) gd.moved = true; if (gd.moved) { e.stopImmediatePropagation(); e.preventDefault(); gunSet(gd.g.x + x - gd.x, gd.g.y + y - gd.y); } }, true);
+    doc.addEventListener('pointerup', function (e) { if (!gd) return; var m = gd.moved; gd = null; if (m) { gsw = Date.now() + 400; swallow = gsw; e.stopImmediatePropagation(); } }, true);
+    // R352 G1: Alt + left click shoots on a computer even over a button or panel (plain left click already shoots)
+    doc.addEventListener('click', function (e) { if (!on() || !e.altKey || e.button !== 0 || e.pointerType === 'touch') return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (gunHit(x, y)) return; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); paint(); }, true);
     doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); fire(e.shiftKey ? 'b' : 'o', x, y); }, true);
     doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; if (tp.ok) aimAt(tp.x, tp.y, 1500); }, true);
     doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (Math.hypot(x - q.x, y - q.y) <= 9 && Date.now() - q.t <= 320 && gunHit(x, y)) { swallow = Date.now() + 400; gsw = swallow; swapC(); return; } if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; aimAt(x, y, 700); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); }, true);
@@ -2692,7 +2706,7 @@
     doc.addEventListener('keydown', function (e) { if (e.key !== 'q' && e.key !== 'Q' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !on()) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; swapC(); }, true);
     doc.addEventListener('click', function (e) { if (Date.now() < gsw || Date.now() < swallow && !inUi(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
-  var tp = null, swallow = 0, gsw = 0, o;
+  var tp = null, swallow = 0, gsw = 0, o, gd = null;
   function wireAll() { wire(D); try { [].forEach.call(D.querySelectorAll('iframe'), function (f) { try { if (f.contentDocument && f.contentDocument.body) wire(f.contentDocument); } catch (e) {} }); } catch (e) {} }
   wireAll(); setInterval(wireAll, 2000);
   // R337: equip = Shift + 1 on a computer ("tool 1"), a Tool button in the side menu on the phone. The small icon only shows while the gun is equipped: tap it to switch the colour (orange / blue).
@@ -4412,7 +4426,7 @@
 (function () {
   var W = window, D = document; if (W.hubR349s) return;
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
-  var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability' };
+  var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability', gun: 'Gun skin' };
   var cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
   var FXD = { sr_basalt: 'Changes the asteroid. Dark rock with faint red cracks; the cracks warm when it hits the moon.', sr_froststone: 'Changes the asteroid. Pale mineral patches and cool dust; shows best while it turns.', sr_ironstone: 'Changes the asteroid. Metallic flecks that catch the light as it rotates.', sr_dusttrail: 'Changes the rocket. Matte hull with a soft glowing dust trail.', sr_surveyor: 'Changes the rocket. Slim survey hull with a steady engine light.', sr_quiet: 'Changes the moonlets. Smooth grey bodies with craters of different sizes.', sr_glacier: 'Changes the asteroid. Blue-white ice seams over dark rock with a cold glow.', sr_emberforge: 'Changes the asteroid. Molten cracks and rising embers; brighter on impact.', sr_verdant: 'Changes the asteroid. Branching green veins with small fragments near them.', sr_comet: 'Changes the rocket. Swept fins and a narrow comet streak that widens behind it.', sr_twinflare: 'Changes the rocket. Two separate engines with two twisting trails.', sr_halo: 'Changes the moonlets. A thin broken ring around each one.', sr_tidal: 'Changes the portal. Slow idle ripples; a stronger wave when something crosses.', sr_eclipse: 'Changes the asteroid. Dark core with arches around it; the arches light up on impact.', sr_storm: 'Changes the asteroid. Fragments around a bright core with arcs between them; it brightens on impact and the fragments lag when it speeds up.', sr_bloom: 'Changes the asteroid. Blades that open around the core on impact.', sr_cathedral: 'Changes the rocket. Gothic hull with rings around the engine.', sr_phantom: 'Changes the rocket. A translucent echo behind the hull that ends in a star trail.', sr_orrery: 'Changes the moonlets. Small rings turning at different angles and speeds.', sr_horizon: 'Changes the portal. Fragments drift around the opening and spread when something crosses.' };
   var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
@@ -4432,7 +4446,7 @@
   }
 
   // ---------- painting ----------
-  var CS = { ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
+  var CS = { gun: { c: 26, d: 90 }, ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
   function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
     var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
@@ -5090,6 +5104,132 @@
     A.L.trail = A.L.trail || {}; A.L.spec = specFor; A.L.mat = M; A.L.old = isOld;
     var iv = setInterval(function () { var h = W.hubR312; if (!h) return; clearInterval(iv); h.items.forEach(function (i) { if (isOld(i)) { var sp = specFor(i), t = sp.t || {}; A.L.trail[i.id] = Object.assign({}, A.L.trail[i.id] || {}, { col: t.col, sh: t.sh, spark: sp.d && sp.d.c }); } }); }, 400);
     W.hubR352 = { items: DEFS, mats: M, spec: specFor, named: NAMED, drawRock: drawRock, isOld: isOld, mine: mine, virt: VIRT, version: 1 };
+  }
+  boot();
+})();
+
+;
+// ===== Round 352: entry-based stage progress. A saved NEW entry counts once for every equipped Legendary / Mythic item (asteroid, rocket, moonlet, portal skin). Counts are kept per item (hub_r312_shop.ep, synced with the shop key), stay when the item is unequipped and resume when it is equipped again. Stages unlock for good at fixed totals. Nothing is paid, nothing is deducted. Edits, imports, reloads, sync retries and duplicate calls never count: each entry is counted by its own id (hour + section + save time) kept in hub_r312_shop.epl (last 300). No credit for entries saved before this build. Deleting an entry never lowers a count or takes a stage away. =====
+(function () {
+  var W = window, D = document; if (W.hubR352p) return;
+  var TH = { l: [0, 25, 75], m: [0, 35, 85, 160, 275] };   // owner table: cumulative entries while equipped, stage 1 = when obtained
+  var SLOTS = ['ast', 'mlt', 'liv', 'gate'];
+  function H() { return W.hubR312; }
+  function by(id) { return H() && H().byId && H().byId[id]; }
+  function th(item) { return item && TH[item.r] ? TH[item.r] : null; }
+  function count(id) { var s = H().shop(); return (s.ep && s.ep[id]) || 0; }
+  function stageFor(item, n) { var t = th(item); if (!t) return 1; var st = 1; for (var i = 0; i < t.length; i++) if (n >= t[i]) st = i + 1; return st; }
+  function maxStage(item) { var k = W.hubR351l && W.hubR351l.count[item.id]; var t = th(item); return Math.min(k || 1, t ? t.length : 1); }
+  function next(item) { var t = th(item), n = count(item.id), st = stageFor(item, n), mx = maxStage(item); if (!t || st >= mx) return null; return { stage: st + 1, at: t[st], left: t[st] - n }; }
+  function need(id, v) { var it = by(id), t = it && th(it); return t && t[v - 1] != null ? t[v - 1] : null; }
+  function equipped() { var out = []; SLOTS.forEach(function (sl) { var id = H().eqId(sl), it = id && by(id); if (it && th(it)) out.push(it); }); return out; }
+  var pend = [];   // unlock reveals waiting to be shown
+  // the one place that counts: called once per NEW saved entry
+  function entry(eid) {
+    try {
+      if (!H() || !H().shop) return 0; var s = H().shop(); s.epl = s.epl || []; var key = String(eid || ('t' + Date.now()));
+      if (s.epl.indexOf(key) >= 0) return 0;   // duplicate delivery / retry
+      var eq = equipped(); s.epl.push(key); if (s.epl.length > 300) s.epl = s.epl.slice(-300);
+      if (!eq.length) { H().shopSave(s); return 0; }
+      s.ep = s.ep || {}; s.us = s.us || {}; var notes = [];
+      eq.forEach(function (it) { var before = s.ep[it.id] || 0; s.ep[it.id] = before + 1; var st = Math.min(stageFor(it, s.ep[it.id]), maxStage(it)), u = Math.max(1, s.us[it.id] || 1); if (st > u) { s.us[it.id] = st; pend.push({ id: it.id, stage: st }); } notes.push(it); });
+      H().shopSave(s); chip(notes); reveal(); return eq.length;
+    } catch (e) { return 0; }
+  }
+  // ---- small progress update after a save (top right, never over a control, no pointer events)
+  function chip(items) {
+    var c = D.getElementById('r352Chip'); if (!c) { c = D.createElement('div'); c.id = 'r352Chip'; c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'polite'); D.body.appendChild(c); }
+    c.innerHTML = items.map(function (it) { var n = count(it.id), nx = next(it); return '<div><b>' + esc(it.n) + '</b> ' + (nx ? n + ' / ' + nx.at + ' for stage ' + nx.stage : n + ' entries · final stage') + '</div>'; }).join('');
+    c.classList.add('on'); clearTimeout(c.__t); c.__t = setTimeout(function () { c.classList.remove('on'); }, 2400);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // ---- reveal card: assembles the new stage; Equip new stage / Keep current stage; skippable; replayable from the item
+  var cur = null, raf = 0;
+  function reveal(replay) {
+    if (cur && !replay) return; var q = replay || pend.shift(); if (!q) return; var it = by(q.id); if (!it) return reveal();
+    var A = W.hubR349, el = D.createElement('div'); el.id = 'r352Rv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'New stage unlocked');
+    var keep = W.hubR351l ? W.hubR351l.cur(q.id) : 1;
+    el.innerHTML = '<canvas width="240" height="170"></canvas><div class="r352-t"><small>' + (it.r === 'm' ? 'Mythic' : 'Legendary') + '</small><b>' + esc(it.n) + ' · stage ' + q.stage + '</b><span>' + esc((W.hubR351l && W.hubR351l.stages[q.id] && W.hubR351l.stages[q.id][q.stage - 1]) || '') + '</span></div><div class="r352-b"><button type="button" class="r312-b" data-r="eq">Equip new stage</button><button type="button" class="r312-b" data-r="keep">Keep current stage (' + keep + ')</button><button type="button" class="r312-b" data-r="skip" aria-label="Skip">Skip</button></div>';
+    D.body.appendChild(el); cur = el; var cv = el.querySelector('canvas'), x = cv.getContext('2d'), t0 = performance.now();
+    function frame(now) { var t = (now - t0) / 1000, a = Math.min(1, t / (it.r === 'm' ? 2.6 : 1.8)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);
+      var f = (it.r === 'm' ? 0.55 : 0.4) * Math.max(0, 1 - a); if (f > 0) { var g = x.createRadialGradient(120, 85, 0, 120, 85, 110); var c = it.c || [200, 220, 255]; g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + f + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 240, 170); }
+      try { if (A) A.paint(x, it, 120, 85, 52 * (it.r === 'm' ? 1.0 : 0.95), t, { stage: q.stage, asm: a, react: a < 1 ? 0.25 * (1 - a) : 0, lean: !!W.__r348lean }); } catch (e) {}
+      raf = requestAnimationFrame(frame); }
+    raf = requestAnimationFrame(frame);
+    function done() { cancelAnimationFrame(raf); if (el.parentNode) el.parentNode.removeChild(el); cur = null; if (!replay) setTimeout(reveal, 250); }
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (!b) return; var k = b.getAttribute('data-r'); if (k === 'eq' && W.hubR351l) { W.hubR351l.setStage(q.id, q.stage); try { H().rerender && H().rerender(); } catch (er) {} } done(); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
+    setTimeout(function () { var b = el.querySelector('[data-r=keep]'); if (b) b.focus({ preventScroll: true }); }, 50);
+    return el;
+  }
+  // ---- progress block (shop showroom panel + Collection card)
+  function block(i) {
+    var t = th(i); if (!t) return ''; var n = count(i.id), st = Math.min(stageFor(i, n), maxStage(i)), nx = next(i), mx = maxStage(i), pct = nx ? Math.max(0, Math.min(100, Math.round(100 * (n - t[st - 1]) / (nx.at - t[st - 1])))) : 100, eq = H().eqId(i.s) === i.id;
+    var h = '<div class="r352-pg"><div class="r352-pt"><b>Stage progress</b><span>' + (eq ? 'Counting now' : 'Paused · equip to count') + '</span></div><div class="r352-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + (nx ? nx.at : n) + '" aria-valuenow="' + n + '"><i style="width:' + pct + '%"></i></div><p>' + n + ' entr' + (n === 1 ? 'y' : 'ies') + ' saved while equipped · ' + (nx ? nx.left + ' more for stage ' + nx.stage + ' (' + nx.at + ' total)' : 'final stage unlocked') + '</p><p class="r352-ls">';
+    h += t.slice(0, mx).map(function (v, k) { return 'Stage ' + (k + 1) + ': ' + (v ? v + ' entries' : 'when obtained') + (n >= v ? ' ✓' : ''); }).join(' · ') + '</p>';
+    if (st > 1) h += '<button type="button" class="r312-b" data-a="r352_replay" data-i="' + i.id + '">Replay stage ' + st + ' reveal</button>';
+    return h + '</div>';
+  }
+  function acquire(i) { var cr = i.crate || (i.p == null && !i.earn); return cr ? 'Crate only' : (i.p != null ? 'In the shop' : 'Earned'); }
+  W.hubR352p = { entry: entry, count: count, stageFor: stageFor, next: next, need: need, block: block, replay: function (id) { var it = by(id); if (!it) return; reveal({ id: id, stage: Math.min(stageFor(it, count(id)), maxStage(it)) }); }, reveal: reveal, pending: function () { return pend.length; }, thresholds: TH, acquire: acquire, equipped: equipped };
+  // wrap the stage gallery: real thresholds instead of 'awaiting requirements', plus the progress block
+  (function wrap() { var G = W.hubR351l; if (!G) return setTimeout(wrap, 300); var g0 = G.gallery; G.gallery = function (i) { var h = g0.apply(this, arguments); try { h = h.replace(/Preview only: stage (\d) cannot be unlocked yet \(how it is earned is not decided\)\. /, function (m, v) { var nd = need(i.id, +v); return 'Preview only: stage ' + v + ' unlocks after ' + nd + ' entries saved while this item is equipped. '; }).replace(/Unlock stage (\d): awaiting requirements/, function (m, v) { return 'Stage ' + v + ' unlocks at ' + need(i.id, +v) + ' entries'; }); h += block(i); } catch (e) {} return h; }; })();
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a=r352_replay]'); if (b) { e.preventDefault(); W.hubR352p.replay(b.getAttribute('data-i')); } }, true);
+  // tiny style
+  var st = D.createElement('style'); st.id = 'hubR352pst'; st.textContent = '#r352Chip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483000;max-width:min(78vw,320px);padding:8px 12px;border-radius:14px;background:#000;color:#cfd6ea;font:12px/1.35 Sora,system-ui,sans-serif;box-shadow:0 0 16px rgba(120,140,220,.25);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}#r352Chip.on{opacity:1;transform:none}#r352Chip b{color:#fff}' +
+    '#r352Rv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483100;width:min(92vw,300px);padding:12px;border-radius:22px;background:#000;box-shadow:0 0 28px rgba(140,160,255,.35);text-align:center;color:#dfe5f5;font:13px/1.4 Sora,system-ui,sans-serif}#r352Rv canvas{width:100%;height:auto;border-radius:16px;display:block}#r352Rv .r352-t{margin:8px 0}#r352Rv .r352-t small{display:block;opacity:.65;letter-spacing:.1em;text-transform:uppercase;font-size:10px}#r352Rv .r352-t b{display:block;font-size:15px}#r352Rv .r352-t span{display:block;opacity:.75;font-size:12px}#r352Rv .r352-b{display:flex;flex-direction:column;gap:6px}' +
+    '.r352-pg{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.03)}.r352-pt{display:flex;justify-content:space-between;gap:8px;font-size:12px}.r352-pt span{opacity:.7}.r352-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:8px 0;overflow:hidden}.r352-bar i{display:block;height:100%;background:linear-gradient(90deg,#7f9bff,#c4a3ff);box-shadow:0 0 10px rgba(150,160,255,.6);border-radius:6px}.r352-pg p{margin:4px 0;font-size:12px}.r352-ls{opacity:.7}';
+  D.head.appendChild(st);
+})();
+
+;
+// ===== Round 352: Crescent cannon (portal gun look) + gun skins. Body is drawn in the gun's local coordinates (pivot 0,0, muzzle ring at x = 46) so aiming, the dotted line and the bolt keep working. The glow shows the NEXT portal colour. Skins are a shop slot (gun): Common to Mythic. =====
+(function () {
+  var W = window, D = document; if (W.hubR352g) return; var TAU = Math.PI * 2;
+  var SK = {
+    gn_slate: { n: 'Slate cannon', r: 'c', p: 280, tr: [150, 160, 182], ac: [190, 200, 220], lore: 'The plain crescent in matte graphite with a thin silver edge.', k: 'plain' },
+    gn_copper: { n: 'Copper cannon', r: 'r', p: 820, tr: [200, 120, 70], ac: [236, 160, 100], lore: 'Dark crescent with copper trim, three cooling vents and a warm barrel ring.', k: 'vents' },
+    gn_frost: { n: 'Frost cannon', r: 'e', p: 2100, tr: [150, 200, 245], ac: [200, 232, 255], lore: 'Crescent set with cut frost crystals; the muzzle ring sheds cold mist.', k: 'crystal' },
+    gn_solar: { n: 'Solar cannon', r: 'l', crate: 1, tr: [255, 190, 80], ac: [255, 220, 130], lore: 'Gold petal fins open around the core and ember sparks drift off the horns.', k: 'petal' },
+    gn_void: { n: 'Void cannon', r: 'm', crate: 1, tr: [160, 110, 255], ac: [200, 170, 255], lore: 'A hollow crescent with broken dark fragments orbiting the core and a split muzzle ring.', k: 'void' }
+  };
+  var DEFS = Object.keys(SK).map(function (id) { var s = SK[id], o = { id: id, s: 'gun', n: s.n, r: s.r, c: s.ac, lore: s.lore, from: '2026-12-22', nofx: 1 }; if (s.crate) o.crate = 1; else o.p = s.p; return o; });
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function skinId() { try { var h = W.hubR312; return h && h.eqId ? h.eqId('gun') : ''; } catch (e) { return ''; } }
+  // x = context in gun space; col = next-portal colour [r,g,b]; flash 0..1; kick handled by caller; t seconds
+  function body(x, now, col, flash, sid) {
+    var sk = SK[sid] || null, t = now / 1000, trim = sk ? sk.tr : [120, 128, 150], ac = sk ? sk.ac : [190, 198, 220], kind = sk ? sk.k : 'base', s = 1;
+    x.save(); x.shadowBlur = 0;
+    // outer horns (back glow)
+    x.fillStyle = '#0b0d14'; x.strokeStyle = rgba(trim, 0.6); x.lineWidth = 1.6; x.lineJoin = 'round';
+    x.beginPath(); x.arc(-8, 0, 25, Math.PI * 0.5 - 0.0, Math.PI * 1.5 + 0.0, false); x.arc(2, 0, 17, Math.PI * 1.5 - 0.4, Math.PI * 0.5 + 0.4, true); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(190,198,224,.22)'; x.lineWidth = 1; x.beginPath(); x.arc(-8, 0, 21.5, Math.PI * 0.62, Math.PI * 1.38); x.stroke();
+    // recessed core in the inner curve
+    var g = x.createRadialGradient(-2, 0, 0, -2, 0, 12); g.addColorStop(0, rgba([255, 255, 255], 0.95)); g.addColorStop(0.3, rgba(col, 0.95)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = '#020306'; x.beginPath(); x.arc(-2, 0, 8.6, 0, TAU); x.fill(); x.strokeStyle = rgba(trim, 0.7); x.lineWidth = 1.2; x.stroke();
+    x.shadowColor = rgba(col, 0.95); x.shadowBlur = 16; x.fillStyle = g; x.beginPath(); x.arc(-2, 0, 7 + 0.7 * Math.sin(t * 4), 0, TAU); x.fill(); x.shadowBlur = 0;
+    // short barrel from the core to the muzzle ring
+    x.fillStyle = '#0a0b11'; x.strokeStyle = rgba(trim, 0.6); x.lineWidth = 1.2; x.beginPath(); x.moveTo(5, -4.6); x.lineTo(36, -3.4); x.lineTo(36, 3.4); x.lineTo(5, 4.6); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = rgba(col, 0.7); x.lineWidth = 1.4; x.shadowColor = rgba(col, 0.9); x.shadowBlur = 8; x.beginPath(); x.moveTo(8, 0); x.lineTo(34, 0); x.stroke(); x.shadowBlur = 0;
+    // muzzle ring (the bolt and dotted line start here)
+    x.strokeStyle = rgba(col, 0.95); x.lineWidth = 2.4; x.shadowColor = rgba(col, 0.95); x.shadowBlur = 12; x.beginPath(); x.arc(46, 0, 7.5 + 0.5 * Math.sin(t * 5), 0, TAU); x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = rgba(trim, 0.8); x.lineWidth = 2.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(36, -3); x.quadraticCurveTo(42, -9, 46, -9); x.moveTo(36, 3); x.quadraticCurveTo(42, 9, 46, 9); x.stroke();
+    // skin details
+    if (kind === 'vents') { x.strokeStyle = rgba(ac, 0.85); x.lineWidth = 1.6; for (var i = -1; i <= 1; i++) { x.beginPath(); x.moveTo(-26 - Math.abs(i) * 1.5, i * 6); x.lineTo(-20 - Math.abs(i), i * 6); x.stroke(); } x.strokeStyle = rgba(ac, 0.7); x.lineWidth = 2; x.beginPath(); x.arc(46, 0, 11, -0.5, 0.5); x.stroke(); }
+    if (kind === 'crystal') { for (var c = 0; c < 5; c++) { var a = Math.PI * (0.62 + 0.19 * c), px = -8 + Math.cos(a) * 25, py = Math.sin(a) * 25, L = 7 + (c % 2) * 3; x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = rgba(ac, 0.85); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(0, -2.2); x.lineTo(L, 0); x.lineTo(0, 2.2); x.closePath(); x.fill(); x.stroke(); x.restore(); } x.globalCompositeOperation = 'lighter'; for (var m = 0; m < 4; m++) { var ph = (t * 0.7 + m * 0.25) % 1; x.fillStyle = rgba([210, 235, 255], 0.5 * (1 - ph)); x.beginPath(); x.arc(46 + ph * 14, (m % 2 ? 1 : -1) * ph * 8, 2.4 * (1 - ph) + 0.6, 0, TAU); x.fill(); } x.globalCompositeOperation = 'source-over'; }
+    if (kind === 'petal') { var open = 0.5 + 0.5 * Math.sin(t * 1.1); for (var p = 0; p < 6; p++) { var an = -Math.PI * 0.62 + p * 0.5 * (Math.PI / 3) - 0.15; x.save(); x.translate(-2, 0); x.rotate((p - 2.5) * (0.42 + 0.12 * open)); x.fillStyle = rgba(ac, 0.9); x.strokeStyle = 'rgba(255,240,200,.8)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(10, 0); x.quadraticCurveTo(20, -5, 30 + 4 * open, 0); x.quadraticCurveTo(20, 5, 10, 0); x.fill(); x.stroke(); x.restore(); } x.globalCompositeOperation = 'lighter'; for (var e = 0; e < 7; e++) { var q = (t * 0.5 + e * 0.15) % 1, sx = -20 + Math.cos(e * 1.9) * 12, sy = (e % 2 ? 1 : -1) * 20; x.fillStyle = rgba([255, 170, 70], 0.8 * (1 - q)); x.beginPath(); x.arc(sx - q * 8, sy + (e % 2 ? 1 : -1) * q * 10, 1.8 * (1 - q) + 0.4, 0, TAU); x.fill(); } x.globalCompositeOperation = 'source-over'; }
+    if (kind === 'void') { for (var f = 0; f < 5; f++) { var aa = t * (0.6 + f * 0.12) + f * 1.3, fr = 17 + (f % 3) * 4, fx = -2 + Math.cos(aa) * fr, fy = Math.sin(aa) * fr * 0.75; x.save(); x.translate(fx, fy); x.rotate(aa * 2); x.fillStyle = '#0b0714'; x.strokeStyle = rgba(ac, 0.9); x.lineWidth = 1; x.beginPath(); x.moveTo(0, -3.4); x.lineTo(3, 2.6); x.lineTo(-3, 2.6); x.closePath(); x.fill(); x.stroke(); x.restore(); } x.strokeStyle = rgba(ac, 0.8); x.lineWidth = 1.6; x.setLineDash([5, 4]); x.lineDashOffset = -t * 10; x.beginPath(); x.arc(46, 0, 11.5, 0, TAU); x.stroke(); x.setLineDash([]); }
+    if (flash) { var f2 = flash; var fg = x.createRadialGradient(46, 0, 0, 46, 0, 32 * f2); fg.addColorStop(0, 'rgba(255,255,255,' + f2 + ')'); fg.addColorStop(0.4, rgba(col, 0.7 * f2)); fg.addColorStop(1, rgba(col, 0)); x.fillStyle = fg; x.beginPath(); x.arc(46, 0, 32 * f2, 0, TAU); x.fill(); }
+    x.restore();
+  }
+  // card / showroom painter for the shop slot (gun in its own canvas, aimed right)
+  function paint(x, item, cx, cy, size, t, o) { x.save(); var k = size / 26 * 0.9; x.translate(cx - 12 * k, cy); x.scale(k, k); body(x, t * 1000, (o && o.col) || [255, 140, 40], o && o.react ? Math.min(1, o.react) : 0, item.id); x.restore(); }
+  W.hubR352g = { body: body, skins: SK, items: DEFS, skin: skinId, paint: paint };
+  function boot() {
+    var A = W.hubR349, h = W.hubR312; if (!A || !A.L || !h || !h.addItems) return setTimeout(boot, 300);
+    DEFS.forEach(function (d) { A.by[d.id] = d; }); h.addItems(DEFS);
+    var P0 = A.paint, N0 = A.isNew, H0 = A.has;
+    A.paint = function (x, item, cx, cy, size, t, o) { if (item && item.s === 'gun') return paint(x, item, cx, cy, size, t, o || {}); return P0.apply(this, arguments); };
+    A.isNew = function (id) { return !!SK[id] || N0(id); }; A.has = function (i) { return !!i && (i.s === 'gun' || H0(i)); };
   }
   boot();
 })();

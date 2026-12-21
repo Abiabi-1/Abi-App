@@ -38,7 +38,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     // ---- view
     const V = await p.evaluate(async () => {
       const s = document.getElementById('r312Shop'); const bt = [...s.querySelectorAll('[data-a=pv]')][0]; if (!bt) return { none: 1 }; bt.click(); await new Promise(r => setTimeout(r, 400));
-      const hid = s.hidden, bar = !!document.getElementById('r337Pv'); document.querySelector('#r337Pv button').click(); await new Promise(r => setTimeout(r, 400));
+      const hid = s.hidden, bar = !!document.getElementById('r337Pv'); document.querySelector('#r337Pv [data-pv=b]').click(); await new Promise(r => setTimeout(r, 400));
       return { hid, bar, back: !s.hidden, gone: !document.getElementById('r337Pv') };
     });
     ck(tag + 'View hides the shop, shows the item, Back brings the shop back', V.hid && V.bar && V.back && V.gone, V);
