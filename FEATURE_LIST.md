@@ -1441,3 +1441,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R363 – portal pair manager + map
 `hub/script-160-r363-pair-manager.js`, test `r363`. See `FEATURES_V363_PORTAL_PAIR_MANAGER.md`.
+
+## R364 – wingmen formation + missile side
+`hub/script-161-r364-rocket-choices.js`, test `r364`. See `FEATURES_V364_WINGMEN_FORMATION_MISSILE_SIDE.md`.

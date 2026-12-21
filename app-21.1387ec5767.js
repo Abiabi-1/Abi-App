@@ -2867,11 +2867,14 @@
   function kick() { ensure(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
   function moonPt() { try { var f = D.getElementById('fDay'), d = f.contentDocument, e = d.getElementById('countdownWrap') || d.getElementById('moonCv'), r = e.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.width < 5) return null; var x = fr.left + r.left + r.width / 2, y = fr.top + r.top + r.height / 2; if (y < -50 || y > innerHeight + 50) return null; return { x: x, y: y, R: Math.min(r.width, r.height) / 2 }; } catch (e) { return null; } }
   function toHub(p) { try { var f = D.getElementById('fDay').getBoundingClientRect(); return { x: f.left + p.x, y: f.top + p.y }; } catch (e) { return p; } }
+  function ck() { try { var o = JSON.parse(localStorage.getItem('hub_r364_cfg') || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }   // R364: wingman formation + missile side (device-local); defaults = the original behaviour
   function wing(from, mp, n, dur) {
-    for (var i = 0; i < n && A.length < CAP; i++) { var off = (i - (n - 1) / 2) * 34; A.push({ k: 'w', x0: from.x, y0: from.y, tx: mp.x, ty: mp.y, o: off, t: 0, T: dur, tr: [] }); }
+    var fm = ck().form || 'line';
+    for (var i = 0; i < n && A.length < CAP; i++) { var c0 = (i - (n - 1) / 2), off = c0 * 34, dl = 0; if (fm === 'vee') dl = Math.abs(c0) * 0.14; else if (fm === 'file') { off = 0; dl = i * 0.16; } else if (fm === 'wide') off = c0 * 68; A.push({ k: 'w', x0: from.x, y0: from.y, tx: mp.x, ty: mp.y, o: off, t: -dl, T: dur, tr: [] }); }
   }
   function missiles(mp, n) {
-    for (var i = 0; i < n && A.length < CAP; i++) { var left = i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4); A.push({ k: 'm', x: x0, y: y0, vx: left ? 340 : -340, vy: -240, tx: mp.x, ty: mp.y, R: mp.R, w: i * 0.09, tr: [], L: 0 }); }
+    var sd = ck().side || 'both';
+    for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: mp.x, ty: mp.y, R: mp.R, w: i * 0.09, tr: [], L: 0 }); }
   }
   function boom(x, y, n) { for (var i = 0; i < n && F.length < 140; i++) { var a = Math.random() * 6.283, s = 60 + Math.random() * 240; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0, L: .4 + Math.random() * .5, r: 1 + Math.random() * 1.6 }); } }
   function flag(mp) { var a = -2.2 + Math.random() * 0.5; FL = { x: mp.x + Math.cos(a) * mp.R, y: mp.y + Math.sin(a) * mp.R, a: a, t0: performance.now(), pulse: 0 }; kick(); }
@@ -2879,7 +2882,7 @@
     var dt = Math.min(.05, (now - last) / 1000); last = now; if (dt * 1000 > 28) slow++; else slow = Math.max(0, slow - 1); if (slow > 20) { CAP = 24; A.length = Math.min(A.length, 12); F.length = Math.min(F.length, 30); slow = 0; }
     var c = col(); cx.clearRect(0, 0, innerWidth, innerHeight);
     for (var i = A.length - 1; i >= 0; i--) { var p = A[i];
-      if (p.k === 'w') { p.t += dt; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), nx = -Math.sin(an) * p.o * (1 - u * .6), ny = Math.cos(an) * p.o * (1 - u * .6); x += nx; y += ny;
+      if (p.k === 'w') { p.t += dt; if (p.t < 0) continue; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), nx = -Math.sin(an) * p.o * (1 - u * .6), ny = Math.cos(an) * p.o * (1 - u * .6); x += nx; y += ny;
         p.tr.push(x, y); if (p.tr.length > 18) p.tr.splice(0, 2); trail(p.tr, c, 2); glyph(x, y, an, c, .55); if (u >= 1) { boom(x, y, 6); A.splice(i, 1); } }
       else { if (p.w > 0) { p.w -= dt; continue; } p.L += dt; var dx2 = p.tx - p.x, dy2 = p.ty - p.y, d = Math.hypot(dx2, dy2) || 1, sp = Math.hypot(p.vx, p.vy), want = Math.min(900, 360 + p.L * 500), ax = dx2 / d * want, ay = dy2 / d * want; p.vx += (ax - p.vx) * Math.min(1, dt * 3); p.vy += (ay - p.vy) * Math.min(1, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.tr.push(p.x, p.y); if (p.tr.length > 22) p.tr.splice(0, 2); trail(p.tr, c, 2.4); glyph(p.x, p.y, Math.atan2(p.vy, p.vx), c, .8);
         if (d < p.R * .92 || p.L > 4) { boom(p.x, p.y, 9); A.splice(i, 1); } } }
@@ -6272,6 +6275,29 @@
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r363]'); if (!b || !po()) return; e.stopPropagation(); var a = po().pairs(), t = b.getAttribute('data-r363'); if (t === 'del') { a.splice(b.getAttribute('data-i') | 0, 1); persist(a); } else if (t === 'clr') { po().clear(); persist([]); } try { po().repaint(); } catch (x) {} decorate(); }, true);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r363) { r.__r363 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); } catch (e) {} }, 700);
   W.hubR363 = { html: html, persist: persist, version: 1 };
+})();
+
+;
+// ===== Round 364: wingmen formation (Wingmen) and missile launch side (Missiles) chosen in the tree panel. Key hub_r364_cfg (local); read by script-125 at every launch. =====
+(function () {
+  var W = window, D = document; if (W.hubR364) return;
+  var KC = 'hub_r364_cfg', FORM = [['line', 'Line'], ['vee', 'V shape'], ['file', 'Single file'], ['wide', 'Wide line']], SIDE = [['both', 'Both sides'], ['left', 'Left'], ['right', 'Right'], ['bottom', 'From below']];
+  function cfg() { try { var o = JSON.parse(localStorage.getItem(KC) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function set(k, v) { var o = cfg(); o[k] = v; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (e) {} }
+  function lv(i) { try { return W.hubR312tree.rawLv ? W.hubR312tree.rawLv(i) : W.hubR312tree.lv(i); } catch (e) { return 0; } }
+  function html(sel) {
+    var c = cfg(), L = lv(sel); if (!L) return '';
+    if (sel === 'r4') { if (L < 2) return '<div class="r364-w r355-ov r118-box"><b>Formation</b> <span>With layer II (3 wingmen) you can choose the formation.</span></div>'; return '<div class="r364-w r355-ov r118-box"><b>Formation</b> <span>How the wingmen fly beside the rocket.</span><div class="r361-b">' + FORM.map(function (f) { return '<button class="r312-b' + ((c.form || 'line') === f[0] ? ' on' : '') + '" data-r364="form" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>'; }
+    if (sel === 'r5') return '<div class="r364-w r355-ov r118-box"><b>Launch side</b> <span>Where the missiles come from.</span><div class="r361-b">' + SIDE.map(function (f) { return '<button class="r312-b' + ((c.side || 'both') === f[0] ? ' on' : '') + '" data-r364="side" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+    return '';
+  }
+  function decorate() {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : ''; var old = tp.querySelector('.r364-w');
+    var c = cfg(), key = sel + '|' + lv(sel) + '|' + c.form + '|' + c.side; if (old && old.getAttribute('data-k') === key) return; if (old) old.remove(); if (sel !== 'r4' && sel !== 'r5') return; var h = html(sel); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; var el = w.firstChild; el.setAttribute('data-k', key); tp.appendChild(el);
+  }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r364]'); if (!b) return; e.stopPropagation(); set(b.getAttribute('data-r364'), b.getAttribute('data-v')); decorate(); }, true);
+  setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r364) { r.__r364 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); } catch (e) {} }, 700);
+  W.hubR364 = { cfg: cfg, set: set, FORM: FORM, SIDE: SIDE, version: 1 };
 })();
 
 ;

@@ -1,0 +1,13 @@
+const dist = process.argv[2]; process.env.LEGACY_DIST = dist; const H = require('./_h.cjs');
+let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x))); if (!c) fails++; };
+(async () => {
+  const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1366, height: 800 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300)));
+  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {}); await p.waitForTimeout(6500);
+  await p.evaluate(() => { window.hubShow('day'); document.getElementById('fDay').contentWindow.__r300.points = () => ({ total: 60000 }); }); await p.waitForTimeout(1500);
+  const r = await p.evaluate(async () => { const t = hubR312tree, k = hubR312rk, o = {}; ['r4', 'r5', 'r4', 'r5', 'r4', 'r5'].forEach(i => t.buy(i)); o.lv = [t.lv('r4'), t.lv('r5')]; o.res = {};
+    for (const [fm, sd] of [['line', 'both'], ['vee', 'left'], ['file', 'right'], ['wide', 'bottom']]) { hubR364.set('form', fm); hubR364.set('side', sd); k.launched({ from: { x: 120, y: 500 } }); const n = k.count(); await new Promise(s => setTimeout(s, 2300)); o.res[fm + '/' + sd] = [n, k.count()]; }
+    hubR312.open(); await new Promise(s => setTimeout(s, 500)); hubR312.tab('tree'); await new Promise(s => setTimeout(s, 800)); document.querySelector('#r312Shop [data-a="tr_sel"][data-i="r4"]').click(); await new Promise(s => setTimeout(s, 1800)); o.f = document.querySelectorAll('#r312Shop [data-r364="form"]').length; document.querySelector('#r312Shop [data-r364="form"][data-v="vee"]').click(); await new Promise(s => setTimeout(s, 300)); o.form = hubR364.cfg().form;
+    document.querySelector('#r312Shop [data-a="tr_sel"][data-i="r5"]').click(); await new Promise(s => setTimeout(s, 1800)); o.s = document.querySelectorAll('#r312Shop [data-r364="side"]').length; document.querySelector('#r312Shop [data-r364="side"][data-v="bottom"]').click(); await new Promise(s => setTimeout(s, 300)); o.side = hubR364.cfg().side; return o; });
+  ok(r.lv[0] >= 2 && r.lv[1] >= 2, 'skills bought', r.lv); ok(Object.values(r.res).every(v => v[0] >= 5 && v[1] < v[0]), 'every formation / side spawns actors that finish', r.res); ok(r.f === 4 && r.form === 'vee' && r.s === 4 && r.side === 'bottom', 'panel buttons set choices', r);
+  ok(errs.length === 0, 'no page errors', errs.slice(0, 3)); await b.close(); console.log(fails ? fails + ' FAIL' : 'ALL OK'); process.exit(fails ? 1 : 0);
+})();
