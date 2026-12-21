@@ -1,0 +1,122 @@
+// ===== Round 349: shop showroom. Wraps the existing shop screen (script-116) without changing its actions: starfield, big item view, real-item cards, compare, rotate, try effect, equip transition, collection markers. Everything is added after each render of #r312Shop. =====
+(function () {
+  var W = window, D = document; if (W.hubR349s) return;
+  var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
+  var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability' };
+  var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
+  function A() { return W.hubR349; } function H() { return W.hubR312; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lean() { return !!W.__r348lean; }
+  function item(id) { var h = H(); return h && h.byId ? h.byId[id] : null; }
+  function drawable(i) { return !!i && A() && A().has(i); }
+  function curTab() { var b = ov && ov.querySelector('.r312-tb.on'); return b ? b.getAttribute('data-i') : ''; }
+
+  // ---------- starfield ----------
+  function mkStars() { var r = 7, a = []; for (var i = 0; i < 170; i++) { r = (r * 1664525 + 1013904223) >>> 0; var x = r / 4294967296; r = (r * 1664525 + 1013904223) >>> 0; var y = r / 4294967296; r = (r * 1664525 + 1013904223) >>> 0; var z = r / 4294967296; a.push([x, y, 0.4 + z * 1.1, z, i % 7 === 0]); } return a; }
+  function drawSky(t) {
+    if (!sky || !sky.isConnected) return; var w = sky.clientWidth, h = sky.clientHeight; if (!w || !h) return; if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
+    var x = sky.getContext('2d'); x.clearRect(0, 0, w, h); stars = stars || mkStars(); var tc = (getComputedStyle(ov).getPropertyValue('--t2-rgb') || '255,200,205').split(',').map(function (n) { return parseInt(n, 10) || 200; });
+    stars.forEach(function (s, i) { var tw = lean() ? 0.8 : 0.55 + 0.45 * Math.sin(t * (0.4 + s[3]) + i); x.fillStyle = s[4] ? 'rgba(' + tc.join(',') + ',' + (0.75 * tw) + ')' : 'rgba(235,238,255,' + (0.18 + 0.6 * s[3] * tw) + ')'; x.beginPath(); x.arc(s[0] * w, s[1] * h, s[2] * 0.8, 0, 6.2832); x.fill(); });
+  }
+
+  // ---------- painting ----------
+  var CS = { ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
+  function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = big ? b.d : b.c; if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
+  function opts(i, t, big) {
+    var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
+    if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 1500); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
+    if (i.s === 'liv') { o.fl = 0.62; if (big) o.rot = (rotOff[i.id] || 0) * 0.35; if (o.age == null) o.age = 99; }
+    if (i.s === 'gate') o.rot = big ? -0.3 + (rotOff[i.id] || 0) * 0.3 : -0.25;
+    if (i.s === 'mlt') o.align = rx * 1.2 + (rotOff[i.id] || 0) * 0.4;
+    return o;
+  }
+  function isNew(i) { return !!(A() && A().isNew(i.id)); }
+  function paintOne(cv, i, t, big, tr) {
+    var x = cv.getContext('2d'), w = cv.width, h = cv.height; x.clearRect(0, 0, w, h); var o = opts(i, t, big), s = sizeFor(i, big), cx = w / 2, cy = h / 2;
+    if (tr && big && i.id === tr.id) { var u = Math.min(1, (performance.now() - tr.t0) / 1300), e = 1 - Math.pow(1 - u, 3);
+      if (i.s === 'ast') { cx = w * 0.5 + (1 - e) * w * 0.55; cy = h * 0.5 - (1 - e) * h * 0.35; o.rot = (o.rot || 0) + (1 - e) * 3; }
+      else if (i.s === 'liv') { o.fl = 0.5 + 0.9 * Math.sin(u * 3.1); o.age = u * 1.4; cy = h * 0.5 - Math.sin(u * 1.57) * h * 0.08 * (u > 0.6 ? 1 : 0) - (u > 0.55 ? (u - 0.55) * (u - 0.55) * h * 2.2 : 0); }
+      else if (i.s === 'mlt') { cx = w * 0.5 + (1 - e) * w * 0.4; s *= 0.5 + 0.5 * e; }
+      else if (i.s === 'gate') { o.open = e; }
+      x.save(); x.globalAlpha = 1; var g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.5); g.addColorStop(0, 'rgba(' + RCOL[i.r] + ',' + (0.25 * (1 - u)) + ')'); g.addColorStop(1, 'rgba(' + RCOL[i.r] + ',0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore(); if (u >= 1) trans = null; }
+    if (i.s === 'liv' && A() && big) { var pts = [], k, H2 = s; for (k = 0; k < 30; k++) { var u2 = k / 30; pts.push({ x: cx + Math.sin(u2 * 5 - t * 2.2) * H2 * 0.05 * (0.3 + u2), y: cy + H2 * 0.44 + k * H2 * 0.045 }); } A().trail(x, i.id, pts, t, H2, { c: i.c }); }
+    else if (i.s === 'liv' && A()) { var p2 = [], k2; for (k2 = 0; k2 < 20; k2++) p2.push({ x: cx + Math.sin(k2 * 0.4 - t * 2) * 1.5, y: cy + s * 0.46 + k2 * 2 }); A().trail(x, i.id, p2, t, s, { c: i.c }); }
+    if (o.open != null && i.s === 'gate') { x.save(); x.translate(cx, cy); x.rotate(o.rot); A().portal(x, i.id, s, s * 0.62, t, 1, o.open, 0, i.c, o.react, o.rp); x.restore(); }
+    else A().paint(x, i, cx, cy, s, t, o);
+  }
+
+  // ---------- panel ----------
+  function cardOf(id) { var q = ov.querySelectorAll('.r312-c[data-r349="' + id + '"]'); return q[0] || null; }
+  function eqFor(i) { var h = H(); if (!h || !i) return null; try { var id = i.s === 'abl' ? (h.eqAll('abl')[0] || '') : h.eqId(i.s); return id ? item(id) : null; } catch (e) { return null; } }
+  function summary(i) { var h = H(), s = h.shop(), all = h.items.filter(function (x) { return x.s === i.s; }), own = all.filter(function (x) { return s.own[x.id]; }).length; return 'Owned ' + own + ' of ' + all.length + ' ' + (CN[i.s] || 'items').toLowerCase() + ' looks'; }
+  function status(i) { var h = H(), s = h.shop(), own = s.own[i.id], eq = i.s === 'abl' ? h.eqAll('abl').indexOf(i.id) >= 0 : s.eq[i.s] === i.id; return eq ? 'Equipped' : own ? 'Owned' : i.crate ? 'Crate only' : i.earn ? 'Earned: ' + i.txt : 'Not owned'; }
+  function panel(i) {
+    var card = cardOf(i.id), acts = card ? (card.querySelector('.r312-a') || {}).innerHTML || '' : '', e2 = cmp ? eqFor(i) : null, cd = drawable(i);
+    var d = D.createElement('section'); d.className = 'r349-disp r118-box'; d.setAttribute('data-r349d', i.id); d.style.setProperty('--rc', RCOL[i.r] || '200,200,210');
+    var stage = cd ? '<div class="r349-stage' + (cmp ? ' two' : '') + '"><div class="r349-pane"><canvas class="r349-big" width="' + (cmp ? 260 : 340) + '" height="250"></canvas><small>' + (cmp ? 'Selected' : 'Drag to turn') + '</small></div>' + (cmp ? '<div class="r349-pane"><canvas class="r349-big2" width="260" height="250"></canvas><small>' + (e2 ? 'Equipped: ' + esc(e2.n) : 'Nothing equipped') + '</small></div>' : '') + '</div>' : '<div class="r349-stage flat">' + (card ? (card.querySelector('.r312-v') || {}).outerHTML || '' : '') + '</div>';
+    d.innerHTML = stage + '<div class="r349-meta"><b>' + esc(i.n) + '</b><em>' + (RN[i.r] || '') + ' · ' + (CN[i.s] || '') + '</em><span class="r349-st">' + esc(status(i)) + '</span><p>' + esc(i.lore || '') + '</p><p class="r349-sum">' + esc(summary(i)) + '</p></div><div class="r349-act">' + acts + (cd ? '<button class="r312-b" data-a="r349_try">Try effect</button><button class="r312-b' + (cmp ? ' on' : '') + '" data-a="r349_cmp">Compare</button>' : '') + '</div>';
+    return d;
+  }
+  function select(id, fresh) {
+    var i = item(id); if (!i) return; if (fresh || sel !== id) { sel = id; asmT0 = performance.now(); tReact = 0; }
+    busy = true; try { var g = ov.querySelector('.r312-g'), old = ov.querySelector('.r349-disp'); if (!g) return; var p = panel(i); if (old) old.replaceWith(p); else g.insertBefore(p, g.firstChild); g.classList.add('r349-on');
+      ov.querySelectorAll('.r312-c.r349-sel').forEach(function (c) { c.classList.remove('r349-sel'); }); var c2 = cardOf(id); if (c2) c2.classList.add('r349-sel'); } finally { busy = false; }
+    kick();
+  }
+
+  // ---------- decorate after each render ----------
+  function decorate() {
+    if (!ov || ov.hidden || !H()) return; busy = true;
+    try {
+      if (!ov.querySelector('#r349Sky')) { sky = D.createElement('canvas'); sky.id = 'r349Sky'; ov.insertBefore(sky, ov.firstChild); } else sky = ov.querySelector('#r349Sky');
+      var g = ov.querySelector('.r312-g'), cards = g ? g.querySelectorAll('.r312-c') : [], first = null, mine = null, h = H(), s = h.shop();
+      Array.prototype.forEach.call(cards, function (c) {
+        var b = c.querySelector('.r312-a [data-i]') || c.querySelector('[data-i]'), id = b && b.getAttribute('data-i'), i = id && item(id); if (!i) return; c.setAttribute('data-r349', id); if (!first && (drawable(i) || true)) first = id;
+        var eq = i.s === 'abl' ? h.eqAll('abl').indexOf(id) >= 0 : s.eq[i.s] === id; if (eq) c.classList.add('r349-eqm'); if (s.own[id]) c.classList.add('r349-own');
+        if (isNew(i)) { var v = c.querySelector('.r312-v'); if (v && !v.querySelector('canvas')) { v.className = 'r312-v r349-v'; v.innerHTML = '<canvas class="r349-cv" width="150" height="64" data-r349c="' + id + '"></canvas>'; } }
+        if (id === sel) mine = id;
+      });
+      if (g && cards.length) { var pick = mine || first; if (pick) { var i2 = item(pick); var old = ov.querySelector('.r349-disp'); if (old) old.remove(); var p = panel(i2); g.insertBefore(p, g.firstChild); g.classList.add('r349-on'); if (sel !== pick) { sel = pick; asmT0 = performance.now(); tReact = 0; } var c3 = cardOf(pick); if (c3) c3.classList.add('r349-sel'); } }
+      else if (g) g.classList.remove('r349-on');
+    } finally { busy = false; }
+    drawSky(performance.now() / 1000); kick();
+  }
+
+  // ---------- loop ----------
+  function visible(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < (W.innerHeight || 800) && r.width > 0; }
+  function frame(now) {
+    raf = 0; if (!ov || ov.hidden) return; var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
+    try {
+      if (now - skyAt > (lean() ? 4000 : 250)) { skyAt = now; drawSky(t); }
+      var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); if (big && i0) paintOne(big, i0, t, true, trans);
+      var b2 = ov.querySelector('.r349-big2'); if (b2) { var e = eqFor(i0); if (e) paintOne(b2, e, t, false ? false : true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
+      var cs = ov.querySelectorAll('canvas.r349-cv'); for (var k = 0; k < cs.length; k++) { var c = cs[k]; if (!visible(c)) continue; var it = item(c.getAttribute('data-r349c')); if (it) paintOne(c, it, t, false, null); }
+    } catch (e3) {}
+    raf = requestAnimationFrame(frame);
+  }
+  function kick() { if (!raf && ov && !ov.hidden) raf = requestAnimationFrame(frame); }
+
+  // ---------- events ----------
+  var drag = null;
+  function wire() {
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-a]');
+      if (b && /^r349_/.test(b.getAttribute('data-a'))) { e.stopPropagation(); var a = b.getAttribute('data-a'); if (a === 'r349_try') { tReact = performance.now(); } else if (a === 'r349_cmp') { cmp = !cmp; select(sel, false); } kick(); return; }
+      if (b) { var an = b.getAttribute('data-a'), id0 = b.getAttribute('data-i'), i0 = id0 && item(id0);
+        if (an === 'eq' && i0 && drawable(i0)) setTimeout(function () { try { if (H().eqId(i0.s) === i0.id) { sel = i0.id; trans = { id: i0.id, t0: performance.now() }; kick(); } } catch (x) {} }, 0);
+        return; }
+      var c = e.target.closest && e.target.closest('.r312-c[data-r349]'); if (c && !e.target.closest('.r349-disp')) { select(c.getAttribute('data-r349'), true); if (W.matchMedia && W.matchMedia('(max-width:820px)').matches) { var g = ov.querySelector('.r312-g'); if (g) g.scrollTop = 0; } }
+    }, true);
+    ov.addEventListener('pointerdown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; drag = { x: e.clientX, id: sel, p: e.pointerId, cv: cv }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    ov.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.p) return; var dx = e.clientX - drag.x; drag.x = e.clientX; rotOff[drag.id] = (rotOff[drag.id] || 0) + dx * 0.012; kick(); });
+    function up(e) { if (drag && e.pointerId === drag.p) drag = null; } ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', up);
+    ov.addEventListener('keydown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; if (e.key === 'ArrowLeft') { rotOff[sel] = (rotOff[sel] || 0) - 0.2; e.preventDefault(); } else if (e.key === 'ArrowRight') { rotOff[sel] = (rotOff[sel] || 0) + 0.2; e.preventDefault(); } });
+    obs = new MutationObserver(function () { if (busy) return; busy = true; var done = function () { busy = false; decorate(); }; Promise.resolve().then(done); });
+    obs.observe(ov, { childList: true });
+    var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    decorate();
+  }
+  function find() { var o = D.getElementById('r312Shop'); if (o) { if (ov !== o) { ov = o; wire(); } } else setTimeout(find, 500); }
+  find();
+  W.hubR349s = { select: function (id) { if (ov) select(id, true); }, sel: function () { return sel; }, compare: function (on) { cmp = on == null ? !cmp : !!on; if (sel && ov) select(sel, false); }, tryFx: function () { tReact = performance.now(); kick(); }, decorate: decorate, paint: paintOne };
+})();

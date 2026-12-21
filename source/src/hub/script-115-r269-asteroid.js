@@ -219,7 +219,7 @@
   function lh() { if (DKS.on) return window.innerHeight; lwh(); return lhC; }
   function tg(t) { try { return performance.now() > t; } catch (e) { return true; } }
   function toReturn(b, dur) { b.cd = 0; b.br = null; b.bn = null; b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
-  function launch(b, vx, vy, fire, passive) { b.cd = passive ? 9 : 0; if (b.kind === 'ast' && TI.T >= 7) TI.crX = performance.now(); b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
+  function launch(b, vx, vy, fire, passive) { try { if (window.hubR349 && window.hubR349.hit) window.hubR349.hit(b.kind === 'ast' ? 'ast' : 'mlt', 0, 1); } catch (e9) {} b.cd = passive ? 9 : 0; if (b.kind === 'ast' && TI.T >= 7) TI.crX = performance.now(); b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }
   // ===== Round 282: asteroid tiers T0..T8 (= hours today at the goal, same count as the rocket tiers). State + helpers; effects are in paintRock / drawTail / drawTier / moonHit / hitMl.
   var EMB = [], emAt = 0, conGold = false, cmpClink = 0, edgeAt = 0, msSeen = -1, msSig = '', TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'];
   var TI = { T: 0, init: false, cmpIn: 0, hum: 0, shk: 0, chain: [], conA: 0, rktA: 0, crX: 0, dsc: null, upEl: null }, TK = [0, 0.5, 0.6, 1, 1, 1, 1, 1, 1];
@@ -357,6 +357,7 @@
   function moonHit(b, nx, ny, dsc) {   // soft = bounce, medium = small impact, hard (asteroid only) = fireball
     var now = performance.now(), spd = Math.hypot(b.vx, b.vy), P = Math.max(spd, 0.8 * (b.pk || 0)) * (b.kind === 'ast' ? 1 : 0.5), tier = P < MT() ? 0 : P < HT() ? 1 : (b.kind === 'ast' ? 2 : 1), px = dsc.x + nx * dsc.R, py = dsc.y + ny * dsc.R, vn = b.vx * nx + b.vy * ny, cx2;
     if ((b.cd || 0) >= 3) tier = 0; if (tier === 2 && (b.cd || 0) > 0 && now - hardAt < 3500) tier = 1;   // R295: pushed bodies only bounce; a knocked asteroid crashes at most once per 3.5 s
+    try { if (window.hubR349 && window.hubR349.hit) window.hubR349.hit(b.kind === 'ast' ? 'ast' : 'mlt', tier); } catch (e9) {}
     if (pend) return; try { if (tier >= 1 && b.kind === 'ast' && window.hubR312sk) window.hubR312sk.hit(px, py, nx, ny, P, dsc, b.vx, b.vy); } catch (e0) {} combo(); scatterCrown(); cx2 = Math.max(1, comboN); var cen = tier >= 1 && spd > 0 && -vn / spd > 0.95;
     if (tier < 2) { var e = tier ? 0.4 : 0.55; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
     if (tier === 0) { spark(px, py, 6 + cx2 * 2); hap(4); sfx('clink', 0.5); addFlare(px, py, 0.14, 1.2); return; }

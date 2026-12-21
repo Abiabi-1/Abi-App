@@ -1,0 +1,43 @@
+/* R349 shop showroom */
+#r312Shop #r349Sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#r312Shop>.r312-h,#r312Shop>.r312-tabs,#r312Shop>.r312-g,#r312Shop>.r312-f{position:relative;z-index:1}
+#r312Shop .r349-v{height:62px}
+#r312Shop .r349-cv{width:100%;height:100%;display:block;pointer-events:none}
+#r312Shop .r312-g.r349-on>*{grid-column:1/-1!important}
+#r312Shop .r349-disp{grid-column:1/-1!important;order:-1;display:grid;gap:8px;padding:12px;border-radius:22px;background:#02030a;box-shadow:0 0 26px rgba(var(--rc),.34),inset 0 0 26px rgba(var(--rc),.07);min-width:0}
+#r312Shop .r349-stage{position:relative;border-radius:16px;background:radial-gradient(ellipse at 50% 55%,rgba(var(--rc),.1),rgba(0,0,0,0) 70%);display:flex;gap:6px;justify-content:center;align-items:center;min-height:190px;overflow:hidden}
+#r312Shop .r349-stage.flat{min-height:90px}
+#r312Shop .r349-pane{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+#r312Shop .r349-pane small{opacity:.55;font-size:.7rem;margin-top:2px}
+#r312Shop .r349-big,#r312Shop .r349-big2{width:100%;max-width:340px;height:auto;aspect-ratio:340/250;touch-action:none;cursor:grab;display:block}
+#r312Shop .r349-meta{display:grid;gap:2px;min-width:0}
+#r312Shop .r349-meta b{font-size:1.05rem;text-shadow:0 0 12px rgba(var(--rc),.7)}
+#r312Shop .r349-meta em{font-style:normal;opacity:.75;font-size:.8rem}
+#r312Shop .r349-st{font-size:.78rem;color:rgb(var(--rc))}
+#r312Shop .r349-meta p{margin:4px 0 0;font-size:.8rem;opacity:.72;line-height:1.35}
+#r312Shop .r349-meta .r349-sum{opacity:.5;font-size:.72rem}
+#r312Shop .r349-act{display:flex;flex-wrap:wrap;gap:6px}
+#r312Shop .r349-act .r312-b{flex:0 1 auto}
+#r312Shop .r312-c.r349-sel:not(#a):not(#b){--sel:1}
+html:root:not(#r91a):not(#r91b):not(#r91c):not(#r91d) body #r312Shop .r312-g .r312-c.r349-sel.r312-c:not(#r173a){box-shadow:0 0 38px rgba(var(--rc),.85),inset 0 0 28px rgba(var(--rc),.2)!important}
+#r312Shop .r312-c{cursor:pointer}
+#r312Shop .r312-c.r349-eqm{position:relative}
+#r312Shop .r312-c.r349-eqm::after{content:"Equipped";position:absolute;top:6px;right:8px;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:rgb(var(--rc));text-shadow:0 0 8px rgba(var(--rc),.8);pointer-events:none}
+#r312Shop .r312-fc{box-shadow:0 0 10px rgba(var(--rc),.18)}
+#r312Shop .r312-fc.on{box-shadow:0 0 18px rgba(var(--rc),.5)}
+@media (min-width:821px){
+  #r312Shop .r312-g.r349-on{grid-template-columns:minmax(0,1fr) 360px!important}
+  #r312Shop .r312-g.r349-on>*{grid-column:1!important}
+  #r312Shop .r312-g.r349-on>.r349-disp{grid-column:2!important;grid-row:1/span 40;order:0;position:sticky;top:0;align-self:start}
+}
+@media (max-width:820px){
+  #r312Shop .r349-stage{min-height:120px}
+  #r312Shop .r349-big,#r312Shop .r349-big2{max-width:220px}
+  #r312Shop .r349-pane small{display:none}
+  #r312Shop .r349-disp{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){#r312Shop .r312-k{animation:none}}
+/* equipped asteroid / moonlet skins: the old rock is hidden while the skin overlay draws it (tier rings, counter, taps stay) */
+html.r349-ast #r269Ast canvas{opacity:0!important}
+html.r349-ast #r269Ast b{opacity:0!important}
+html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none!important;filter:none!important}

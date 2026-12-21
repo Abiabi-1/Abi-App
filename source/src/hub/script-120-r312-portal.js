@@ -39,6 +39,8 @@
   function drawPortal(q, c, paired, now, open) {
     var rgb = gateOn() ? '215,225,255' : c === 'o' ? '255,140,40' : '70,160,255', age = Math.max(0, Math.min(1, (now - q.t) / 240)), e = (1 - Math.pow(1 - age, 3)) * Math.max(0, open), N = nrm(q), rot = N ? Math.atan2(N.x, -N.y) : Math.PI / 2;
     var L = halfL(q) * (0.12 + 0.88 * e), th = R(q) * 0.3 * (0.3 + 0.7 * e), i, al = paired ? 1 : 0.55, sd = q.x * 0.013 + q.y * 0.007;
+    var SKG = W.hubR349 && W.hubR349.gateSkin ? W.hubR349.gateSkin() : null;   // R349: portal skin (Tidal / Shattered Horizon): same opening, direction and physics, new surface
+    if (SKG) { try { var ag = Math.max(0, (now - (q.r349 || -1e9)) / 1000), rxg = Math.max(0, 1 - ag / 1.5); cx.save(); cx.translate(q.x, q.y); cx.rotate(rot); W.hubR349.portal(cx, SKG, L, th, now / 1000, al, 1, sd, null, rxg, [ag / 1.3, ag / 1.3 - 0.25]); cx.restore(); return; } catch (eg) { try { cx.restore(); } catch (e2) {} } }
     cx.save(); cx.translate(q.x, q.y); cx.rotate(rot);
     cx.beginPath(); cx.ellipse(0, 0, L, th, 0, 0, 6.283); cx.save(); cx.clip();
     var g = cx.createRadialGradient(0, 0, 0, 0, 0, L); g.addColorStop(0, 'rgba(1,2,10,.96)'); g.addColorStop(0.7, 'rgba(3,5,16,.9)'); g.addColorStop(1, 'rgba(' + rgb + ',.28)'); cx.fillStyle = g; cx.fillRect(-L, -th, 2 * L, 2 * th);
@@ -191,7 +193,7 @@
       cx.rotate(now / 380); cx.strokeStyle = 'rgba(255,190,120,.75)'; cx.lineWidth = 2; cx.shadowColor = 'rgba(255,150,60,.9)'; cx.shadowBlur = 14; cx.beginPath(); cx.ellipse(0, 0, r * 1.9, r * 0.7, 0, 0, 6.283); cx.stroke(); cx.restore(); });
   }
   var pulses = [];
-  function pulse(q) { pulses.push({ x: q.x, y: q.y, t: performance.now() }); start(); }
+  function pulse(q) { q.r349 = performance.now(); pulses.push({ x: q.x, y: q.y, t: performance.now() }); start(); }
   // placing
   function inUi(t) { return t && t.closest && t.closest('#r312Shop,#r312Pg,#navDrawer,#bar,button,a,input,select,textarea,[role=dialog]'); }
   function ownBody(t) { return t && t.closest && t.closest('#r269Ast,.r270-ml,#r270Lay'); }
