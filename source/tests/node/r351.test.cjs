@@ -50,7 +50,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     ck(tag + 'preview bar: slim, in view, pause / +10 s / back, saved look unchanged', !P.api ? true : P.bar && P.h <= 52 && P.inView && P.paused === 'paused' && P.secs > 10 && P.gone && P.shop, P);
     // Daily countdown
     await p.evaluate(() => { hubR312.open(); hubR312.tab('daily'); }); await p.waitForTimeout(1200);
-    const Dy = await p.evaluate(async () => { const el = document.querySelector('#r312Shop .r351-cd'); if (!el) return { cd: false }; const a = el.textContent; await new Promise(r => setTimeout(r, 2200)); return { cd: true, a, b: el.textContent, ok: /^\d+:\d\d:\d\d$/.test(el.textContent) }; });
+    const Dy = await p.evaluate(async () => { const el = document.querySelector('#r312Shop .r351-cd'); if (!el) return { cd: false }; const a = el.textContent; await new Promise(r => setTimeout(r, 2200)); const e2 = document.querySelector('#r312Shop .r351-cd') || el; return { cd: true, a, b: e2.textContent, ok: /^\d+:\d\d:\d\d$/.test(e2.textContent) }; });
     ck(tag + 'Daily refresh countdown ticks live', Dy.cd && Dy.ok && Dy.a !== Dy.b, Dy);
     // lag / freeze: frame times while the showroom is open and while a skinned asteroid + moonlets run
     await p.evaluate(() => { hubR312.open(); hubR312.tab('looks'); }); await p.waitForTimeout(800);

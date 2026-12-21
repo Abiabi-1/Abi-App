@@ -1401,3 +1401,6 @@ Showroom screen (starfield, big item view, real-item cards, Compare, rotate, Try
 
 ## R351 - Shop and rarity improvements (part 1)
 See FEATURES_V351_SHOP_EFFECTS_IMPROVEMENTS.md: Stormheart alignment fix, preview Pause / +10 s / Back, sort, zoom / pause / slow / reset, descriptions, Daily countdown, remembered selection, frame-budget tests. 120 of 170 items not built.
+
+## R351b - Legendary / Mythic part 1
+See FEATURES_V351_LEGENDARY_MYTHIC_PART1.md: stage system + 3 asteroids; unlock economy undecided; most of the brief not built.

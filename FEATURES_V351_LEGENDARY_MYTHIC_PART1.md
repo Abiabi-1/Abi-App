@@ -1,0 +1,224 @@
+# R351 part 2 - Legendary and Mythic looks (brief items 1-200)
+
+## What was asked
+Implement 26 Legendary / Mythic concepts (Legendary = 3 stages, Mythic = 5 stages), shared stage / upgrade / presentation ideas and improvements 35-200, cosmetic only. Unlock economy (item 18) is undecided.
+
+## Honest summary
+Only a first slice is built: the shared stage system and three asteroids (Solar Reliquary, Abyssal Crown, The World Within). 23 of the 26 concepts and most of the 200 improvements are NOT built. Nothing here is a claim that the brief is done.
+
+## What exists
+- `hub/script-148-r351-legendary.js` (script id `hubR351l`): items `sr_solar`, `sr_abyss` (Legendary) and `sr_world` (Mythic), registered as crate-only (assumption: base items follow the existing crate convention; this means they join the crate pools of their rarity). Painters for every stage, drawn through the same `hubR349.paint` entry, so the showroom, cards, the equipped asteroid and the 10 s preview use the same art.
+- Stage state in `hub_r312_shop`: `us` = unlocked stage (nothing writes it except a test helper), `st` = selected stage per item. Old saves are unaffected (new optional fields).
+- Showroom: a stage gallery under the description (Locked - preview / Unlocked / Selected / Equipped), the big view shows the viewed stage, "Use stage n" for unlocked stages. Previewing writes nothing and spends nothing.
+- Item 18: no currency, requirement or price was introduced. Stages 2+ cannot be earned yet and are labelled "preview only".
+- Lean mode keeps the core and main effect, with fewer particles / clouds.
+
+## Tests
+- `tests/node/r351l.test.cjs`: registration, stages paint (normal + lean), stages differ, locked stage cannot be selected, preview writes nothing, stage choice saved per item, equipped Legendary draws in the app (phone + PC).
+- Regression results are in the final message.
+- NOT tested: a real iPhone / Windows window / real cloud, sync across two devices, reload of the saved stage, sounds (none exist), portal / rocket / moonlet items (none built), flight / impact visuals of the new stages in the live app beyond a draw check. I looked at one still sheet of all 11 stage drawings; the moving look was not reviewed.
+
+## Checklist (B = built, not fully tested; P = partly built; N = not built)
+- 1: P - Solar Reliquary: 3 stages painted (sun, two broken rings, shutters, sequential markings, orbiting fragments, impact wave); trail, entrance, sound NOT built; shutters do not follow the core curvature
+- 2: P - Abyssal Crown: 3 stages painted (spires, circulating light, impact pull-in / push-out wave); blue particle trail, entrance, sound NOT built
+- 3: N - not built
+- 4: N - not built
+- 5: N - not built
+- 6: P - The World Within: 5 stages painted (shell, hovering sections, moon, clouds, wider shell in flight, impact contract and burst); layered trail, entrance, pause / open cutaway NOT built
+- 7: N - not built
+- 8: N - not built
+- 9: N - not built
+- 10: N - not built
+- 11: P - stage gallery in the item panel: every stage previewable, locked / unlocked / selected / equipped labels, any unlocked stage selectable (only for the 3 built items)
+- 12: P - stage gallery in the item panel: every stage previewable, locked / unlocked / selected / equipped labels, any unlocked stage selectable (only for the 3 built items)
+- 13: P - stage gallery in the item panel: every stage previewable, locked / unlocked / selected / equipped labels, any unlocked stage selectable (only for the 3 built items)
+- 14: N
+- 15: N
+- 16: N
+- 17: B - lean mode: fewer particles and clouds, same core, rings, spires, shell and impact; every stage paints in lean mode (test)
+- 18: B - NOT decided: no unlock currency, no price. Stage 1 comes with owning the item, stages 2+ stay locked and preview-only. A test helper can unlock a stage; no screen does
+- 19: N - not built
+- 20: N - not built
+- 21: N - not built
+- 22: N - not built
+- 23: N - not built
+- 24: N - not built
+- 25: N - not built
+- 26: N - not built
+- 27: N - not built
+- 28: N - not built
+- 29: N - not built
+- 30: N - not built
+- 31: N - not built
+- 32: N - not built
+- 33: N - not built
+- 34: N - not built
+- 35: N
+- 36: B - core warms with speed in Solar stage 2+ (cooling on return follows the speed smoothing)
+- 37: B - Abyssal spires have different heights / widths, stable by index
+- 38: B - impact wave is a ring from the core, not yet sequenced through the spires from the contact side
+- 39: N
+- 40: N
+- 41: N
+- 42: N
+- 43: N
+- 44: N
+- 45: N
+- 46: N
+- 47: N
+- 48: N
+- 49: N
+- 50: N
+- 51: N
+- 52: N
+- 53: N
+- 54: N
+- 55: N
+- 56: N
+- 57: N
+- 58: N
+- 59: N
+- 60: N
+- 61: N
+- 62: N
+- 63: N
+- 64: N
+- 65: N
+- 66: N
+- 67: N
+- 68: N
+- 69: N
+- 70: N
+- 71: N
+- 72: N
+- 73: N
+- 74: N
+- 75: N
+- 76: N
+- 77: N
+- 78: N
+- 79: N
+- 80: N
+- 81: N
+- 82: N
+- 83: B - selected stage kept per item in hub_r312_shop.st (synced with the shop state); tested save + read, not tested across reload or two devices
+- 84: N
+- 85: N
+- 86: N
+- 87: N
+- 88: N
+- 89: P - drawn by the existing asteroid overlay, so alignment, counter and layering are the R351 ones; Legendary / Mythic counter handling through shell transforms not specially checked
+- 90: B - lean mode: fewer particles and clouds, same core, rings, spires, shell and impact; every stage paints in lean mode (test)
+- 91: N
+- 92: N
+- 93: N
+- 94: N
+- 95: P - drawn by the existing asteroid overlay, so alignment, counter and layering are the R351 ones; Legendary / Mythic counter handling through shell transforms not specially checked
+- 96: N
+- 97: N
+- 98: N
+- 99: N
+- 100: B - spire edges light on impact
+- 101: N
+- 102: N
+- 103: N
+- 104: N
+- 105: N
+- 106: N
+- 107: N
+- 108: N
+- 109: N
+- 110: N
+- 111: N
+- 112: N
+- 113: N
+- 114: N
+- 115: N
+- 116: N
+- 117: N
+- 118: N
+- 119: N
+- 120: N
+- 121: N
+- 122: N
+- 123: N
+- 124: N
+- 125: N
+- 126: N
+- 127: N
+- 128: N
+- 129: N
+- 130: N
+- 131: N
+- 132: N
+- 133: N
+- 134: N
+- 135: N
+- 136: N
+- 137: N
+- 138: N
+- 139: N
+- 140: N
+- 141: N
+- 142: N
+- 143: N
+- 144: N
+- 145: N
+- 146: N
+- 147: N
+- 148: N
+- 149: B - selected stage kept per item in hub_r312_shop.st (synced with the shop state); tested save + read, not tested across reload or two devices
+- 150: N
+- 151: N
+- 152: N
+- 153: N
+- 154: N
+- 155: N
+- 156: N
+- 157: N
+- 158: N
+- 159: N
+- 160: N
+- 161: N
+- 162: N
+- 163: N
+- 164: N
+- 165: N
+- 166: N
+- 167: N
+- 168: N
+- 169: N
+- 170: N
+- 171: N
+- 172: N
+- 173: N
+- 174: N
+- 175: N
+- 176: N
+- 177: N
+- 178: N
+- 179: N
+- 180: N
+- 181: N
+- 182: N
+- 183: N
+- 184: N
+- 185: N
+- 186: N
+- 187: N
+- 188: N
+- 189: N
+- 190: N
+- 191: P - stage gallery in the item panel: every stage previewable, locked / unlocked / selected / equipped labels, any unlocked stage selectable (only for the 3 built items)
+- 192: N
+- 193: N
+- 194: N
+- 195: N
+- 196: P - text for the viewed stage in the gallery
+- 197: P - stage gallery in the item panel: every stage previewable, locked / unlocked / selected / equipped labels, any unlocked stage selectable (only for the 3 built items)
+- 198: N
+- 199: N
+- 200: N
+
+## Status
+See above. Items marked N were not started. Sounds, trails, entrances, pause / cutaway, upgrade page with progress, Collection stage summary and the other 23 concepts are all still to do.

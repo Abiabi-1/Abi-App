@@ -202,5 +202,5 @@
     if (item.s === 'liv') return drawRk(x, id, cx, cy, size, t, Object.assign({ c: c }, o));
     if (item.s === 'gate') { x.save(); x.translate(cx, cy); x.rotate(o.rot || -0.3); portal(x, id, size, size * 0.62, t, 1, 1, 0, c, o.react, o.rp); x.restore(); return; }
   }
-  W.hubR349 = { items: DEF, by: BYID, paint: paint, ast: drawAst, mlt: drawMlt, rk: drawRk, hull: hull, flame: flame, trail: trail, portal: portal, sph: sph, glow: glowDot, rgba: rgba, mix: mix, ease: ease, from: FROM, has: function (i) { return !!i && (i.s === 'ast' || i.s === 'liv' || i.s === 'mlt' || i.s === 'gate'); }, isNew: function (id) { return !!BYID[id]; } };
+  W.hubR349 = { L: null, items: DEF, by: BYID, paint: paint, ast: drawAst, mlt: drawMlt, rk: drawRk, hull: hull, flame: flame, trail: trail, portal: portal, sph: sph, glow: glowDot, rgba: rgba, mix: mix, ease: ease, from: FROM, has: function (i) { return !!i && (i.s === 'ast' || i.s === 'liv' || i.s === 'mlt' || i.s === 'gate'); }, isNew: function (id) { return !!BYID[id]; } };
 })();

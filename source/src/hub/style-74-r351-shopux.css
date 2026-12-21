@@ -10,3 +10,9 @@
 .r349-fx{font-size:.8rem;opacity:.9}
 .r351-cd{font-variant-numeric:tabular-nums;display:inline-block;min-width:4.6em}
 @media (orientation:landscape) and (max-height:520px){#r312Shop .r349-disp{position:sticky;top:0;max-height:calc(100vh - 20px);overflow:auto}#r312Shop .r349-stage canvas.r349-big{max-height:42vh;width:auto}}
+.r351-stg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px;width:100%}
+.r351-sc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 10px;min-width:64px}
+.r351-sc small{font-size:.64rem;opacity:.8}
+.r351-sc.on{box-shadow:0 0 14px rgba(var(--rc,255,200,205),.6)}
+.r351-sc.lock{opacity:.7}
+.r351-sd{font-size:.8rem;opacity:.92}
