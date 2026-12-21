@@ -1370,3 +1370,7 @@ See FEATURES_V340_DISCUSSION_ANSWERS_AND_RARE_UPGRADES.md. Workflow not run yet.
 
 ## R341 (21 Dec 2026)
 Portal gun visible + dotted aim line + bolt, Reverse flow and Mirror (tree p10 / p11), shop Sky tab: Singularity (live collapse + badge), Day replay (30 s film), Expedition (50 points, 30 min), Raid defence (n + n x n foes). Details and not-built list: FEATURES_V341_PORTAL_GUN_AIM_SKY_RAIDS.md. Test r341.
+
+
+## R342 (21 Dec 2026)
+NOTED ONLY: gun look options 1-4 + improvements G1-G10, explanations of R9 / R14 / R15, open discussions. FEATURES_V342_GUN_LOOKS_IMPROVEMENTS_AND_NOTES.md.
