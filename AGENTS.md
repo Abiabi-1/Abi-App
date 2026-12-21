@@ -28,3 +28,9 @@ cd source && python3 tools/build.py --deploy /tmp/dcodex
 cd tests/node && node <name>.test.cjs /tmp/dcodex
 ```
 Run tests one at a time. Do not copy the build output into the repo root.
+
+## Item art rules (shop looks)
+- Every item needs its own shape, material, colour and motion; a plain coloured ball or a name-only change is not accepted.
+- One painter per item, called through `hubR349.paint`: the card, the big view, the 10 s preview, the equipped object, the Daily shop and the Collection must show the same design.
+- Do not change ids, names, rarity, price, ownership or equipment when remodelling. Add new items only with a stated price / acquisition and `from` date.
+- Check every look at phone size and PC size, idle / flight / impact, and in lean mode (`?lean=1`). Review pictures, not only "canvas is not empty".
