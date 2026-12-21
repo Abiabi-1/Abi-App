@@ -16,7 +16,7 @@
   }
   function missiles(mp, n) {
     var sd = ck().side || 'both';
-    for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: mp.x, ty: mp.y, R: mp.R, w: i * 0.09, tr: [], L: 0 }); }
+    for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } var tg = mp; if (ck().tgt === 'moonlets') { try { var ml = W.hubR312u.mls(); if (ml && ml.length) { var q = ml[i % ml.length]; tg = { x: q.x, y: q.y, R: 18 }; } } catch (e9) {} } A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: tg.x, ty: tg.y, R: tg.R, w: i * 0.09, tr: [], L: 0 }); }
   }
   function boom(x, y, n) { for (var i = 0; i < n && F.length < 140; i++) { var a = Math.random() * 6.283, s = 60 + Math.random() * 240; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0, L: .4 + Math.random() * .5, r: 1 + Math.random() * 1.6 }); } }
   function flag(mp) { var a = -2.2 + Math.random() * 0.5; FL = { x: mp.x + Math.cos(a) * mp.R, y: mp.y + Math.sin(a) * mp.R, a: a, t0: performance.now(), pulse: 0 }; kick(); }
