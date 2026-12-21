@@ -1383,3 +1383,6 @@ Swept both-sided directional portals, Event Horizon rings, original black gun, G
 
 ## R345 - Codex + Claude working together (docs only)
 `AGENTS.md` (rules for Codex, points to CLAUDE.md), `CODEX_SETUP.md`, `CODEX_FIRST_TASK.md`. Branch rules: Codex only on `codex/*`, never `main`; only Claude builds and deploys. No app code changed.
+
+## R346 - Quick Add keeps its normal size in a narrow PC window (built, PC only)
+Windows of 820 px or less on a PC keep the 350 px side Quick Add (own panel and the sheet over other sections) instead of the stretched phone sheet. Phone unchanged. See `FEATURES_V346_PC_NARROW_QUICK_ADD.md`.

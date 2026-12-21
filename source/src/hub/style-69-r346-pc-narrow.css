@@ -1,0 +1,3 @@
+/* ===== R346: PC only (html.r346pc). The Day End Quick Add sheet over another section is a right-hand column of the normal width, not a full-width / bottom sheet; the page beside it shrinks like in a big window. ===== */
+html.r346pc body #fDay.qa-sheet:not(#r346a):not(#r346b){left:auto!important;right:0!important;width:min(350px,100vw)!important}
+html.r346pc body.r99-dock :is(#bar,#noticeBar,#frames){right:var(--r99w,0px)!important}

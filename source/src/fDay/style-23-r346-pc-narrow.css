@@ -1,0 +1,18 @@
+/* ===== R346: PC only (html.r346pc = a PC window of 820 px or less, never a phone). The Quick Add keeps the normal side panel, same width as in a big window, and does not stretch to fill the window. ===== */
+html.r346pc:not(#r346a):not(#r346b) .qa-tab{display:block!important}
+html.r346pc:not(#r346a):not(#r346b) .qa-panel{width:var(--qa-w)!important;max-width:var(--qa-w)!important;left:auto!important;right:0!important;border-radius:0!important;transform:translateX(105%)!important;transition:transform .35s var(--ease,ease),visibility 0s linear .35s!important}
+html.r346pc:not(#r346a):not(#r346b) .qa-panel.open{transform:none!important;transition:transform .35s var(--ease,ease)!important}
+html.r346pc:not(#r346a):not(#r346b) body.qa-open{padding-right:calc(var(--qa-w) + 20px)!important}
+html.r346pc:not(#r346a):not(#r346b) .qa-foot{box-shadow:none}
+/* opened as a sheet over another section: no pull tab, full height */
+html.r346pc.qa-only:not(#r346a):not(#r346b) #qaTab{display:none!important}
+html.r346pc.qa-only:not(#r346a):not(#r346b) #qaPanel{top:0!important;height:100%!important}
+/* the same inner sizes as in a big window (the touch sizes of the phone sheet are not used on a PC); not for the sheet over another section, which already matches the big-window sheet */
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qa-body{padding-bottom:10px!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qa-foot{padding:8px 16px 10px!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qa-chip,html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qa-type{min-height:auto}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .input-row{gap:8px!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qn-chip{min-height:auto!important;padding:3px 8px!important;font-size:.68rem!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qn-chip.qn-ed{padding:3px 7px!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qn-chip.qn-ed2{min-height:0!important}
+html.r346pc:not(.qa-only):not(#r346a):not(#r346b) #qaPanel .qa-foot .qa-submit{min-height:0!important;font-size:.85rem!important}

@@ -308,6 +308,8 @@
         "plain",
         "plain",
         "plain",
+        "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -509,6 +511,14 @@
         },
         {
           "path": "fDay/script-35-r300-power.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-23-r346-pc-narrow.css",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/script-36-r346-pc-narrow.js",
           "mode": "plain"
         }
       ]
