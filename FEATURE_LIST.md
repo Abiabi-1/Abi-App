@@ -1380,3 +1380,6 @@ Read-only check of the portal code against her repair plan; findings, conflicts 
 
 ## R344 - Portal repair, new gun, G5, mythics (built)
 Swept both-sided directional portals, Event Horizon rings, original black gun, G5 colour switch, Pulsar / Seed moonlet / Mirror gate. See `FEATURES_V344_PORTAL_REPAIR_GUN_MYTHICS.md`.
+
+## R345 - Codex + Claude working together (docs only)
+`AGENTS.md` (rules for Codex, points to CLAUDE.md), `CODEX_SETUP.md`, `CODEX_FIRST_TASK.md`. Branch rules: Codex only on `codex/*`, never `main`; only Claude builds and deploys. No app code changed.
