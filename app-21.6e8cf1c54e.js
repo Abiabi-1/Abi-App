@@ -5773,7 +5773,7 @@
     return h;
   }
   function decorate() {
-    var r = D.getElementById('r312Shop'); if (!r || !tree() || !rawLv) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var sel = (tp.querySelector('[data-i]') || {}).getAttribute ? tp.querySelector('[data-i]').getAttribute('data-i') : ''; if (!sel) return;
+    var r = D.getElementById('r312Shop'); if (!r || !tree() || !rawLv) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : ((tp.querySelector('[data-i]') || {}).getAttribute ? tp.querySelector('[data-i]').getAttribute('data-i') : ''); if (!sel) return;
     var old = tp.querySelector('.r355-w'); var want = sel + '|' + (rawLv(sel) | 0) + '|' + off(sel) + '|' + key('mag'); if (old && old.getAttribute('data-k') === want) return; if (old) old.remove();
     var w = D.createElement('div'); w.className = 'r355-w'; w.setAttribute('data-k', want); w.innerHTML = guide(sel) + overview(); tp.appendChild(w);
   }
@@ -6119,7 +6119,7 @@
   function f4() { var s = H().shop(), L = lvl('f4'), c = cfg(), lo = s.lo || [], h = '<b>Loadouts</b>', n = LON[L]; for (var k = 0; k < n; k++) { var q = lo[k], nm = (c.lonm && c.lonm[k]) || ''; h += '<div class="r355-row"><span>Loadout ' + (k + 1) + '</span><input data-r358="nm" data-i="' + k + '" value="' + esc(nm) + '" maxlength="16" placeholder="Name" aria-label="Loadout name"></div>'; if (q) { var parts = ['ast', 'liv', 'mlt', 'gate'].map(function (sl) { var id = q[sl], it = id && H().byId[id]; return it ? esc(it.n) : '—'; }); var ab = Object.keys(q).filter(function (x) { return /^abl/.test(x); }).map(function (x) { var it = H().byId[q[x]]; return it ? esc(it.n) : ''; }).filter(Boolean); h += pe('Asteroid ' + parts[0] + ' · Rocket ' + parts[1] + ' · Moonlet ' + parts[2] + ' · Portal ' + parts[3] + (ab.length ? ' · Abilities ' + ab.join(', ') : '')); } else h += pe('Empty.'); } return h; }
   var PAN = { e1: e1, e2: e2, e3: e3, e4: e4, e5: e5, e6: e6, f1: slots, f3: slots, f2: f2, f4: f4 };
   function decorate() {
-    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var el = tp.querySelector('[data-i]'), sel = el ? el.getAttribute('data-i') : ''; var old = tp.querySelector('.r358-w');
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), el = tp.querySelector('[data-i]'), sel = nd ? nd.getAttribute('data-i') : (el ? el.getAttribute('data-i') : ''); var old = tp.querySelector('.r358-w');
     if (!sel || !PAN[sel]) { if (old) old.remove(); return; }
     var html = '<div class="r358-w r355-ov r118-box" data-s="' + sel + '">' + PAN[sel]() + '<p class="r355-c">Preview only. Nothing is bought, spent or changed here.</p></div>'; if (old && old.getAttribute('data-s') === sel && old.innerHTML === html.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '')) return; if (old) old.remove(); var w = D.createElement('div'); w.innerHTML = html; tp.appendChild(w.firstChild);
   }
@@ -6182,6 +6182,35 @@
   }, true);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r360) { r.__r360 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); } catch (e) {} }, 700);
   W.hubR360 = { data: data, cfg: cfg, cap: cap, exportPng: exportPng, build: build, version: 1 };
+})();
+
+;
+// ===== Round 361: choose which learned layer is active per skill (use layer I / II / III of what you own). Wraps hubR312tree.lv after R355's switch; purchases still use the real stored level. Key hub_r361_cfg (local). =====
+(function () {
+  var W = window, D = document; if (W.hubR361) return;
+  var KC = 'hub_r361_cfg';
+  function cfg() { try { var o = JSON.parse(localStorage.getItem(KC) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KC, JSON.stringify(o)); } catch (e) {} }
+  function tree() { return W.hubR312tree; }
+  function raw(id) { var t = tree(); return t ? ((t.rawLv || t.lv)(id) | 0) : 0; }
+  function cap(id) { var c = cfg().cap; var v = c && c[id]; return v ? v | 0 : 0; }
+  function setCap(id, v) { var o = cfg(); o.cap = o.cap || {}; if (!v || v >= raw(id)) delete o.cap[id]; else o.cap[id] = v; save(o); }
+  var done = 0;
+  function install() { var t = tree(); if (!t || !t.rawLv || done) return !!done; var prev = t.lv; t.lv = function (id) { var l = prev(id), c = cap(id); return c && l > c ? c : l; }; done = 1; return true; }
+  var RN = ['I', 'II', 'III'];
+  function block(id) {
+    var L = raw(id), c = cap(id), act = c && c < L ? c : L; if (L < 2) return '';
+    var h = '<div class="r361-w r355-ov r118-box" data-r361w="' + id + '"><b>Active layer</b> <span>You own layer ' + RN[L - 1] + '. Choose which layer works in the app; nothing is lost.</span><div class="r361-b">';
+    for (var k = 1; k <= L; k++) h += '<button class="r312-b' + (act === k ? ' on' : '') + '" data-r361="set" data-i="' + id + '" data-v="' + k + '">Layer ' + RN[k - 1] + (k === L ? ' (highest)' : '') + '</button>';
+    return h + '</div></div>';
+  }
+  function decorate() {
+    var r = D.getElementById('r312Shop'); if (!r || !install()) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), e = tp.querySelector('[data-i]'); var sel = nd ? nd.getAttribute('data-i') : (e ? e.getAttribute('data-i') : ''); var old = tp.querySelector('.r361-w'); var want = sel + '|' + raw(sel) + '|' + cap(sel);
+    if (old && old.getAttribute('data-k') === want) return; if (old) old.remove(); if (!sel || !tree().byId[sel]) return; var h = block(sel); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; var el = w.firstChild; el.setAttribute('data-k', want); tp.appendChild(el);
+  }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r361]'); if (!b) return; e.stopPropagation(); setCap(b.getAttribute('data-i'), b.getAttribute('data-v') | 0); decorate(); }, true);
+  setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r361) { r.__r361 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } install(); decorate(); } catch (e) {} }, 700);
+  W.hubR361 = { cap: cap, setCap: setCap, raw: raw, active: function (id) { return tree() ? tree().lv(id) : 0; }, version: 1 };
 })();
 
 ;

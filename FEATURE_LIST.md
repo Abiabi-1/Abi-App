@@ -1432,3 +1432,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R360 – Collection set map, shelf arrange, showcase picture
 `hub/script-157-r360-collection.js`, test `r360`. See `FEATURES_V360_COLLECTION_SET_MAP_SHELF_SHOWCASE.md`.
+
+## R361 – active layer choice per skill + tree panel fix
+`hub/script-158-r361-layers.js`, test `r361`. See `FEATURES_V361_SKILL_LAYER_CHOICE.md`.

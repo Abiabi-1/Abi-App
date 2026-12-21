@@ -149,7 +149,7 @@
     return h;
   }
   function decorate() {
-    var r = D.getElementById('r312Shop'); if (!r || !tree() || !rawLv) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var sel = (tp.querySelector('[data-i]') || {}).getAttribute ? tp.querySelector('[data-i]').getAttribute('data-i') : ''; if (!sel) return;
+    var r = D.getElementById('r312Shop'); if (!r || !tree() || !rawLv) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : ((tp.querySelector('[data-i]') || {}).getAttribute ? tp.querySelector('[data-i]').getAttribute('data-i') : ''); if (!sel) return;
     var old = tp.querySelector('.r355-w'); var want = sel + '|' + (rawLv(sel) | 0) + '|' + off(sel) + '|' + key('mag'); if (old && old.getAttribute('data-k') === want) return; if (old) old.remove();
     var w = D.createElement('div'); w.className = 'r355-w'; w.setAttribute('data-k', want); w.innerHTML = guide(sel) + overview(); tp.appendChild(w);
   }
