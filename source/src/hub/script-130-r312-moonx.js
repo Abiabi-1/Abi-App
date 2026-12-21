@@ -41,7 +41,7 @@
   }
   setInterval(paintBtns, 1000);
   function toward(b, x, y, sp) { var dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy) || 1; try { W.hubR269a.launch(b, dx / d * sp, dy / d * sp, 0, false); } catch (e) {} }
-  function fling() { var l = U.lv('m4'), n = [0, 1, 2, 99][l], d = U.disc(), ms = orb(); if (!l || !d) return 0; ms.slice(0, n).forEach(function (m, i) { toward(m, d.x, d.y, 900 + i * 120); }); return Math.min(n, ms.length); }
+  function fling() { var l = U.lv('m4'), n = [0, 1, 2, 99][l], d = U.disc(), ms = orb(); if (!l || !d) return 0; var fo = ''; try { fo = (JSON.parse(localStorage.getItem('hub_r364_cfg') || '{}') || {}).fo || ''; } catch (e) {} if (fo) ms = ms.slice(), fo === 'near' ? ms.sort(function (p, q) { return Math.hypot(p.x - d.x, p.y - d.y) - Math.hypot(q.x - d.x, q.y - d.y); }) : fo === 'far' ? ms.sort(function (p, q) { return Math.hypot(q.x - d.x, q.y - d.y) - Math.hypot(p.x - d.x, p.y - d.y); }) : fo === 'rand' && ms.sort(function () { return Math.random() - .5; }); ms.slice(0, n).forEach(function (m, i) { toward(m, d.x, d.y, 900 + i * 120); }); return Math.min(n, ms.length); }
   // lasso gesture (capture phase so the slingshot / portal listeners do not see it)
   function inPoly(p, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function endLasso() {
