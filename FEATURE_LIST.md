@@ -1389,3 +1389,6 @@ Windows of 820 px or less on a PC keep the 350 px side Quick Add (own panel and 
 
 ## R347 stage 1 - approved UI: card press, saved tick, menu glow, menu groups
 `hub/script-141-r347-ui.js`, `hub/style-70-r347-ui.css`, test `r347`. See `FEATURES_V347_APPROVED_UI_IMPROVEMENTS.md`. Stages 2-3 pending.
+
+## R347 stages 2-3 - approved UI: toolbar More, phone mini header, section strip, card open/close/rearrange, transitions, swipe follows finger, tab streak, stars, rocket loader
+`hub/script-142`, `script-143`, `style-71`, `style-72`, `fDay/script-37`, tests `r347b`, `r347c`. See `FEATURES_V347_APPROVED_UI_IMPROVEMENTS.md`.
