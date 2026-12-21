@@ -373,7 +373,28 @@
     // trail bits for the live asteroid (read by trailFor in script-146) and the impact colour
     A.L.trail = A.L.trail || {}; A.L.spec = specFor; A.L.mat = M; A.L.old = isOld;
     var iv = setInterval(function () { var h = W.hubR312; if (!h) return; clearInterval(iv); h.items.forEach(function (i) { if (isOld(i)) { var sp = specFor(i), t = sp.t || {}; A.L.trail[i.id] = Object.assign({}, A.L.trail[i.id] || {}, { col: t.col, sh: t.sh, spark: sp.d && sp.d.c }); } }); }, 400);
-    W.hubR352 = { items: DEFS, mats: M, spec: specFor, named: NAMED, drawRock: drawRock, isOld: isOld, mine: mine, virt: VIRT, version: 1 };
+    // ---------- R352 live default looks (switch hub_r352_def, default on; '0' = old art) ----------
+    var defAt = 0, defV = true;
+    function defOn() { var n = performance.now(); if (n - defAt > 500) { defAt = n; try { defV = localStorage.getItem('hub_r352_def') !== '0' && !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId('ast')); } catch (e) { defV = true; } } return defV; }
+    var slotAt = {}, slotV = {};
+    function defSlot(slot) { var n = performance.now(); if (!slotAt[slot] || n - slotAt[slot] > 500) { slotAt[slot] = n; try { slotV[slot] = localStorage.getItem('hub_r352_def') !== '0' && !(W.hubR312 && W.hubR312.eqId && W.hubR312.eqId(slot)); } catch (e) { slotV[slot] = true; } } return slotV[slot]; }
+    // the default asteroid: new material painter inside the old rock canvas (same size, same tier glow, heat and fast-edge glow)
+    function defPaint(x, p) {
+      var C = p.C, R = 22, t = Date.now() / 1000;
+      drawRock(x, { id: 'def_ast', r: 'c', n: 'Default' }, 0, 0, R, t, { spec: M.def, rot: p.tum || 0, react: 0 });
+      var lp = function (k) { A.lump(x, 0, 0, R * k, A.hs('def_ast'), ((p.tum || 0) + t * 0.42) * 0.2); };
+      x.save(); lp(1); x.clip(); x.globalCompositeOperation = 'lighter';
+      var tt = p.TT || 0, g = Math.min(1, (tt >= 2 ? 0.2 + 0.05 * tt : 0.05) + 0.3 * (p.heat || 0) + 0.2 * (p.hot || 0) + (p.crack ? 0.25 * p.pu : 0));
+      if (g > 0.03) { var gr = x.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.05); gr.addColorStop(0, 'rgba(' + C.t2[0] + ',' + C.t2[1] + ',' + C.t2[2] + ',' + (0.1 * g).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + C.t2[0] + ',' + C.t2[1] + ',' + C.t2[2] + ',' + (0.42 * g).toFixed(3) + ')'); x.fillStyle = gr; x.fillRect(-R, -R, 2 * R, 2 * R); }
+      if (tt >= 1) { var pu = p.pu == null ? 0.5 : p.pu; x.strokeStyle = 'rgba(' + C.t4[0] + ',' + C.t4[1] + ',' + C.t4[2] + ',' + (Math.min(1, 0.25 + 0.08 * tt) * (0.7 + 0.3 * pu)).toFixed(3) + ')'; x.lineWidth = 1.2; lp(0.97); x.stroke(); }
+      if ((p.hot || 0) > 0.02) { var hx = p.mx * R * 1.05, hy = p.my * R * 1.05, hg = x.createRadialGradient(hx, hy, 0, hx, hy, R * 1.25); hg.addColorStop(0, 'rgba(' + C.t4[0] + ',' + C.t4[1] + ',' + C.t4[2] + ',' + (0.8 * p.hot).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(' + C.t2[0] + ',' + C.t2[1] + ',' + C.t2[2] + ',0)'); x.fillStyle = hg; x.fillRect(-R * 2, -R * 2, 4 * R, 4 * R); }
+      x.restore();
+    }
+    // the default rocket takes the app colour as its accent
+    var accAt = 0;
+    function defAcc() { var n = performance.now(); if (n - accAt < 2000) return; accAt = n; try { var v = (getComputedStyle(D.documentElement).getPropertyValue('--t4-rgb') || '').trim().split(',').map(parseFloat); if (v.length >= 3 && v.every(function (q) { return q === q; })) { RKS.def_liv.acc = [Math.round(v[0] * 0.5 + 100), Math.round(v[1] * 0.5 + 100), Math.round(v[2] * 0.5 + 100)]; RKS.def_liv.eng = [Math.min(255, v[0] + 20), Math.min(255, v[1] + 60), Math.min(255, v[2] + 80)]; } } catch (e) {} }
+    var HULLd = A.hull; A.hull = function (x, id, t, o) { if (id === 'def_liv') defAcc(); return HULLd.apply(this, arguments); };
+    W.hubR352 = { defOn: defOn, defSlot: defSlot, defPaint: defPaint, items: DEFS, mats: M, spec: specFor, named: NAMED, drawRock: drawRock, isOld: isOld, mine: mine, virt: VIRT, version: 1 };
   }
   boot();
 })();

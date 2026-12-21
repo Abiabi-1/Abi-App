@@ -2,8 +2,8 @@
 (function () {
   var W = window, D = document, A = W.hubR349; if (!A || A.runtime) return;
   var cv = null, cx = null, raf = 0, cls = { ast: 0, mlt: 0 }, react = {}, rkC = null, rkAt = 0, gtC = null, gtAt = 0, dpr = 1, vw = 0, vh = 0, lastFrame = 0;
-  var ast = null, hist = [], rotA = 0, lag = { x: 0, y: 0 }, cw = 60, cwAt = 0, ml = new Map(), con = [], sparks = [];
-  function eqSlot(s) { try { var id = W.hubR312 && W.hubR312.eqId(s); return id && A.isNew(id) ? id : null; } catch (e) { return null; } }
+  var dbox = null, fullNext = true, ast = null, hist = [], rotA = 0, lag = { x: 0, y: 0 }, cw = 60, cwAt = 0, ml = new Map(), con = [], sparks = [];
+  function eqSlot(s) { try { var id = W.hubR312 && W.hubR312.eqId(s); if (id && A.isNew(id)) return id; if ((s === 'mlt' || s === 'liv') && W.hubR352 && W.hubR352.defSlot && W.hubR352.defSlot(s)) return s === 'mlt' ? 'def_mlt' : 'def_liv'; return null; } catch (e) { return null; } }
   A.rkSkin = function () { var n = performance.now(); if (n - rkAt > 300) { rkAt = n; rkC = eqSlot('liv'); } return rkC; };
   A.gateSkin = function () { var n = performance.now(); if (n - gtAt > 300) { gtAt = n; gtC = eqSlot('gate'); } return gtC; };
   // an impact: a clear start, a short peak and a smooth fade; a second hit inside the fade restarts the peak, it does not add up (R351 item 112)
@@ -38,7 +38,7 @@
   A.frame = function (now) {
     now = now || performance.now(); var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
     if (!ia && !im) { if (cx && cv) cx.clearRect(0, 0, vw, vh); hist.length = 0; return; }
-    ensure(); sz(); cx.clearRect(0, 0, vw, vh); lastFrame = now; var t = now / 1000;
+    /* R353: with only moonlets drawn, clear just last frame's box (cheaper for the always-on default look) */ ensure(); sz(); if (!ia && dbox && !fullNext) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
     try {
       if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
         var c0 = A.by[ia].c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];
@@ -55,7 +55,7 @@
         if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
         cx.restore();
       } else if (hist.length) hist.length = 0;
-      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); cx.save(); cx.globalAlpha = m.op; A.paint(cx, A.by[im], m.x, m.y, Math.max(3, r), t + m.i * 1.7, { react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: A.by[im].c }); cx.restore(); }); }
+      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, A.by[im], m.x, m.y, Math.max(3, r), t + m.i * 1.7, { react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: A.by[im].c }); cx.restore(); }); }
     } catch (e) {}
   };
   // fallback when the asteroid loop is not running (other section, hidden): clear the canvas, nothing else

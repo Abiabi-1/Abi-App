@@ -1411,3 +1411,6 @@ See FEATURES_V351_LEGENDARY_MYTHIC_PART1.md: stage system + 3 asteroids; unlock 
 
 ## R352 (Round 352)
 - Remodel of all old asteroid / rocket / moonlet / portal / title / ability / theme looks, 8 new looks, entry-based stage progress, Crescent cannon + skins. See FEATURES_V352_REMODEL_PROGRESS_GUN.md (status lists what is not done).
+
+## R353 - New default looks (asteroid, moonlets, rocket)
+Built behind switch `hub_r352_def` (Settings > Rocket). Default portal not switched. See `FEATURES_V353_DEFAULT_LOOKS.md`.

@@ -35,6 +35,15 @@ const H = require('./_h.cjs'); let fails = 0; const ok = (c, m, x) => { console.
   ok(saved !== 'clicked' || after === before + 1, 'a real Day End Add counts once (' + saved + ')', { before, after, saved });
   const ex = await p.evaluate(() => { const o = { ph: !!hubR312.byId.sr_phoenix && hubR349.has(hubR312.byId.sr_phoenix), gun: ['gn_slate','gn_copper','gn_frost','gn_solar','gn_void'].every(i => !!hubR312.byId[i]) }; hubR352x.loadout(); o.lo = !!document.getElementById('r352Lo') && document.querySelectorAll('#r352Lo canvas').length === 5; const before = JSON.stringify(hubR312.shop().eq); document.querySelector('#r352Lo [data-lo=x]').click(); o.same = before === JSON.stringify(hubR312.shop().eq); o.gone = !document.getElementById('r352Lo'); return o; });
   ok(ex.ph && ex.gun, 'Phoenix and gun skins registered', ex); ok(ex.lo && ex.same && ex.gone, 'loadout preview opens with 5 views, changes nothing, closes', ex);
+  // R353 default looks
+  const dl = await p.evaluate(async () => { const h = hubR312, s = h.shop(); delete s.eq.ast; delete s.eq.mlt; delete s.eq.liv; h.shopSave(s); localStorage.removeItem('hub_r352_def'); await new Promise(r => setTimeout(r, 900));
+    const o = { on: hubR352.defOn(), rk: hubR349.rkSkin(), c: document.documentElement.className.indexOf('r349-mlt') >= 0 };
+    const c = document.createElement('canvas'); c.width = 180; c.height = 180; const x = c.getContext('2d'); x.setTransform(3, 0, 0, 3, 90, 90); hubR352.defPaint(x, { C: { t2: [254, 89, 104], t3: [134, 10, 26], t4: [255, 135, 145] }, TT: 2, heat: 0.4, hot: 0.2, crack: 0, pu: 0.5, mx: 1, my: 0, tum: 1 }); const d = x.getImageData(0, 0, 180, 180).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 30) n++; o.px = n;
+    h.shopSave(Object.assign(h.shop(), { eq: Object.assign(h.shop().eq, { ast: 'sr_solar' }) })); await new Promise(r => setTimeout(r, 800)); o.eqOn = hubR352.defOn(); const s2 = h.shop(); delete s2.eq.ast; h.shopSave(s2);
+    localStorage.setItem('hub_r352_def', '0'); await new Promise(r => setTimeout(r, 900)); o.off = hubR352.defOn(); o.offRk = hubR349.rkSkin(); o.offC = document.documentElement.className.indexOf('r349-mlt') >= 0; localStorage.removeItem('hub_r352_def'); return o; });
+  ok(dl.on === true && dl.rk === 'def_liv' && dl.c && dl.px > 800, 'default looks on: asteroid painted, default rocket and moonlet overlay active', dl);
+  ok(dl.eqOn === false, 'an equipped asteroid wins over the default', dl);
+  ok(dl.off === false && !dl.offRk && !dl.offC, 'switch hub_r352_def=0 brings the old art back', dl);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 3));
   await b.close(); console.log(fails ? fails + ' FAIL' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

@@ -596,6 +596,7 @@
   function paintRock(lx, ly, crack, mx, my, hot) {   // R274: a round meteor = rolling sphere. (lx, ly) = unit vector towards the moon (light), (mx, my) = direction of travel, hot 0..1 = how fast
     var x = rcx, C = tcol(cols()), TT = TI.T, R = 22, tl = 0.35 + 0.12 * Math.sin(tum), pu = 0.5 + 0.5 * Math.sin(Date.now() / 260);
     x.setTransform(3, 0, 0, 3, 90, 90); x.clearRect(-30, -30, 60, 60);
+    try { var h52 = window.hubR352; if (h52 && h52.defOn()) { h52.defPaint(x, { C: C, TT: TT, heat: heat, hot: hot, crack: crack, pu: pu, mx: mx, my: my, tum: tum }); return; } } catch (e52) {}   // R352: new default look (switch hub_r352_def)
     lump(x, R, 0.05); x.fillStyle = 'rgb(' + Math.round(C.t3[0] * 0.26 + 22) + ',' + Math.round(C.t3[1] * 0.26 + 19) + ',' + Math.round(C.t3[2] * 0.26 + 20) + ')'; x.fill();
     x.save(); lump(x, R, 0.05); x.clip();
     // craters on the rolling sphere: squashed toward the edge, hidden behind it
