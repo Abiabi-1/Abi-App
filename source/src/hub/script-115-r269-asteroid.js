@@ -212,8 +212,11 @@
   // ===== Round 273: free drag / flick anywhere, slingshot, gravity, bounce, moon hits (3 tiers), moonlet hits + chain + overload, combo, debris, scar. Each of the asteroid and the moonlets is a "body": orbit | held | fly | return. =====
   var AB = { kind: 'ast', id: 0, mode: 'orbit', x: 0, y: 0, vx: 0, vy: 0, cvx: 0, cvy: 0, px: 0, py: 0, s: 1, t: 0, idle: 0, retT: 0, retD: 1, x0: 0, y0: 0, tx: 0, ty: 0, ax: 0, ay: 0, rr: 22, mass: 3, vis: 1, charge: 0, fire: 0, cz: 0 };
   var fxc = null, fxx = null, fxHad = false, FX = { rings: [], flares: [], scars: [], balls: [], chips: [], pulses: [], edges: [], halo: [] }, conAt = 0, pfEl = null, aim = null, comboN = 0, comboAt = 0, cmbEl = null, pend = null, hardAt = 0, knocks = [], ovlAt = 0, respawn = 0, pcool = {}, fxLast = 0, smAcc = 0, frAcc = 0, tum = Math.random() * 6.283;
-  function lw() { return DKS.on ? window.innerWidth : (lay ? (lay.clientWidth || 390) : 390); }
-  function lh() { return DKS.on ? window.innerHeight : (lay ? (lay.clientHeight || 800) : 800); }
+  // R348: lw()/lh() are called many times per frame; clientWidth/clientHeight force layout. Cached for 150 ms, dropped on resize.
+  var lwC = 0, lhC = 0, lwT = 0; try { window.addEventListener('resize', function () { lwT = 0; }); } catch (e) {}
+  function lwh() { var n = performance.now(); if (n - lwT > 150) { lwT = n; lwC = lay ? (lay.clientWidth || 390) : 390; lhC = lay ? (lay.clientHeight || 800) : 800; } }
+  function lw() { if (DKS.on) return window.innerWidth; lwh(); return lwC; }
+  function lh() { if (DKS.on) return window.innerHeight; lwh(); return lhC; }
   function tg(t) { try { return performance.now() > t; } catch (e) { return true; } }
   function toReturn(b, dur) { b.cd = 0; b.br = null; b.bn = null; b.mode = 'return'; b.x0 = b.x; b.y0 = b.y; b.retT = 0; b.retD = dur || 1.1; b.vx = b.vy = 0; b.charge = 0; b.fire = 0; }
   function launch(b, vx, vy, fire, passive) { b.cd = passive ? 9 : 0; if (b.kind === 'ast' && TI.T >= 7) TI.crX = performance.now(); b.br = null; b.bn = null; b.uAt = performance.now(); var s = Math.hypot(vx, vy), c = 3300; if (s > c) { vx *= c / s; vy *= c / s; } b.mode = 'fly'; b.vx = vx; b.vy = vy; b.pk = 0; b.t = 0; b.idle = 0; b.charge = 0; b.fire = fire ? 1 : 0; comboN = 0; comboAt = 0; }

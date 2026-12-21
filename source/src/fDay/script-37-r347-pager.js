@@ -3,7 +3,7 @@
   'use strict';
   if (window.__r347p) return; window.__r347p = true;
   var D = document, H = D.documentElement, REDUCED = false, EASE = 'cubic-bezier(.22,1,.36,1)';
-  try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.parent && window.parent.__r348lean); } catch (e) {}
   function on() { return H.classList.contains('r191d'); }
   function target() { var t = D.querySelector('.qa-body') || D.getElementById('qaPanel'); if (H.classList.contains('r191-bd')) t = D.getElementById('statsCard') || t; else if (H.classList.contains('r191-hrs')) t = D.getElementById('r215Chart') || t; else if (H.classList.contains('r191-log')) t = D.getElementById('blocks') || t; else if (H.classList.contains('r191-rep')) t = D.querySelector('.wrap') || t; return t; }
   function pgNow() { try { return window.__r191go.cur(); } catch (e) { return -1; } }

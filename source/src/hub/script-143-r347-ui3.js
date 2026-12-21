@@ -3,7 +3,7 @@
   'use strict';
   if (window.__r347c) return; window.__r347c = true;
   var D = document, $ = function (i) { return D.getElementById(i); }, REDUCED = false, EASE = 'cubic-bezier(.22,1,.36,1)';
-  try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || !!window.__r348lean; } catch (e) {}
   function phoneShell() { return D.documentElement.classList.contains('r191w'); }
   function sec() { try { return window.current || 'day'; } catch (e) { return 'day'; } }
 
@@ -38,7 +38,7 @@
   window.addEventListener('pointermove', onPtr, { passive: true }); window.addEventListener('pointerdown', onPtr, { passive: true });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { window.addEventListener(n, offPtr, { passive: true }); }); window.addEventListener('blur', offPtr);
   function doDrift(dir) { if (REDUCED) return; if (!layer) mkStars(); drift = dir; clearTimeout(driftT); kick(); driftT = setTimeout(function () { drift = 0; kick(); }, 420); }
-  setTimeout(mkStars, 1500);
+  if (!window.__r348lean) setTimeout(mkStars, 1500);
 
   /* ---------- 3A: directional section transition ---------- */
   var ORD = ['day', 'dashboard', 'tasks', 'dealboard', 'tickets', 'deals', 'analytics', 'reports', 'crm', 'lost'];
@@ -153,4 +153,8 @@
     ldPoll = setInterval(function () { if (!ld) { clearInterval(ldPoll); return; } if (ready(v) || v.style.display === 'none') endLd(true); else if (Date.now() - ldStart > 9000) endLd(true); }, 80);
   }
   window.hubR347c = { drift: doDrift, loader: function (v) { v = v || visEl(); if (v) showLoader(v); }, endLoader: function () { endLd(true); }, stars: function () { return stars.length; }, active: function () { return !!ld; } };
+  // R348: after the page was closed by the phone while it was open (crash / out of memory), the next open is "lighter" for that browser tab:
+  // static star sky, no extra stars, no rocket loader, no streak / follow motion. The boot script in the page head sets window.__r348lean.
+  window.hubR348 = { lean: function () { return !!window.__r348lean; }, log: function () { try { return JSON.parse(localStorage.getItem('hub_r348_log') || '[]'); } catch (e) { return []; } }, reset: function () { try { sessionStorage.removeItem('hub_r348_crash'); } catch (e) {} } };
+  if (window.__r348lean) setTimeout(function () { try { var t = D.createElement('div'); t.id = 'r348Note'; t.setAttribute('role', 'status'); t.textContent = 'The page was closed unexpectedly, so some motion is off for now.'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483000;max-width:86vw;padding:9px 14px;border-radius:14px;background:#000;color:#fff;font:500 12.5px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 0 14px rgba(var(--t2-rgb,255,200,208),.35);opacity:0;transition:opacity .4s'; D.body.appendChild(t); requestAnimationFrame(function () { t.style.opacity = '1'; }); setTimeout(function () { t.style.opacity = '0'; setTimeout(function () { t.remove(); }, 500); }, 7000); } catch (e) {} }, 4000);
 })();

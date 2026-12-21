@@ -12,7 +12,7 @@
   var $ = function (i) { return D.getElementById(i); };
   function el(t, c, h) { var n = D.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function hap(p) { try { if (window.hubHaptic) window.hubHaptic(p); } catch (e) {} }
-  var stillAt = 0, stillV = false; function still() { var n = Date.now(); if (n - stillAt < 2000) return stillV; stillAt = n; try { stillV = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { stillV = false; } return stillV; }
+  var stillAt = 0, stillV = false; function still() { var n = Date.now(); if (n - stillAt < 2000) return stillV; stillAt = n; try { stillV = matchMedia('(prefers-reduced-motion:reduce)').matches || !!window.__r348lean; } catch (e) { stillV = false; } return stillV; }
   var SRC = '@@MOONSRC@@', HM = 150, built = false, sky = null, moonBtn = null, cv = null, pill = null, menuBtn = null, lf = null, srBtn = null, secT = null, secN = '';
   // ---------- sky: one canvas (one layer), ~260 stars with their own twinkle, tint and size; more of them the fuller the moon is ----------
   var SK = [], dustCv = null, skyCv = null, skyX = null, skyW = 0, skyH = 0, skyDpr = 1, skyLast = 0, skyRaf = 0, burstUntil = 0, SPR = {}, skyLit = 0.3, skyT0 = Date.now();
@@ -142,7 +142,10 @@
     SURF = big; SURFK = key; return big;
   }
   var MR = 250, MB = 144;   // R200: big orb, its lower half shows at the top; MB = lowest point of the orb below the status bar
-  function geo() { var W = H.clientWidth || 390, top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; var R = Math.min(MR, Math.max(190, W * 0.64)); return { W: W, R: R, cy: top + MB - R, hm: HM + top, top: top }; }
+  // R348: geo() runs on every animation frame (moon, rings, asteroid); reading clientWidth + getComputedStyle each time forced a style recalculation per frame
+  // (about 11 % of the main thread when idle). Kept for 200 ms, and dropped on resize / rotation. Same numbers as before.
+  var geoC = null, geoT = 0; try { window.addEventListener('resize', function () { geoC = null; }); window.addEventListener('orientationchange', function () { geoC = null; }); } catch (e) {}
+  function geo() { var n = performance.now(); if (geoC && n - geoT < 200) return { W: geoC.W, R: geoC.R, cy: geoC.cy, hm: geoC.hm, top: geoC.top }; var W = H.clientWidth || 390, top = parseFloat(getComputedStyle(H).getPropertyValue('--r191-safe')) || 0; var R = Math.min(MR, Math.max(190, W * 0.64)); geoC = { W: W, R: R, cy: top + MB - R, hm: HM + top, top: top }; geoT = n; return { W: W, R: R, cy: geoC.cy, hm: geoC.hm, top: top }; }
   function draw(f) {
     if (!cv) return; var g = geo(), dpr = Math.min(2.5, window.devicePixelRatio || 1), ch = Math.round(g.cy + g.R / 0.62);
     cv.style.width = g.W + 'px'; cv.style.height = ch + 'px'; var w = Math.round(g.W * dpr), h = Math.round(ch * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }

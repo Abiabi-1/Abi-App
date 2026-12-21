@@ -1392,3 +1392,6 @@ Windows of 820 px or less on a PC keep the 350 px side Quick Add (own panel and 
 
 ## R347 stages 2-3 - approved UI: toolbar More, phone mini header, section strip, card open/close/rearrange, transitions, swipe follows finger, tab streak, stars, rocket loader
 `hub/script-142`, `script-143`, `style-71`, `style-72`, `fDay/script-37`, tests `r347b`, `r347c`. See `FEATURES_V347_APPROVED_UI_IMPROVEMENTS.md`.
+
+## R348 - crash net + idle load (`FEATURES_V348_CRASH_NET_AND_IDLE_LOAD.md`)
+- `geo()` / `lw()` / `lh()` cached (no per-frame forced style recalculation); lighter mode after a detected crash (`hub_r348_log`, `hubR348`); test `r348`. Crash cause not confirmed; not tested on a real iPhone.

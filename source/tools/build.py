@@ -119,6 +119,11 @@ HEAD_ADD = (
     '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n'
     '<meta name="apple-mobile-web-app-title" content="Day End"><link rel="apple-touch-icon" href="icon-180.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3"><link rel="shortcut icon" href="favicon.ico?v=3">\n'
     '<meta name="app-build" content="@@BUILD@@">\n'
+    '<script data-boot>(function(){try{var ss=window.sessionStorage,ls=window.localStorage,d=document.documentElement,run=ss.getItem("hub_r348_run"),cr=+(ss.getItem("hub_r348_crash")||0);'
+    'if(run){cr++;ss.setItem("hub_r348_crash",String(cr));try{var L=JSON.parse(ls.getItem("hub_r348_log")||"[]");L.push({t:Date.now(),up:Date.now()-(+run||0),n:cr});ls.setItem("hub_r348_log",JSON.stringify(L.slice(-10)))}catch(e){}}'
+    'var on=function(){try{ss.setItem("hub_r348_run",String(Date.now()))}catch(e){}},off=function(){try{ss.removeItem("hub_r348_run")}catch(e){}};on();'
+    'addEventListener("pagehide",off);document.addEventListener("visibilitychange",function(){if(document.hidden)off();else on()});'
+    'if(cr>=1){window.__r348lean=1;d.classList.add("r348lean")}}catch(e){}})();</script>\n'
     '<style id="r128Splash">' + R152_CSS + '</style>\n'
     '<script data-boot>(function(){if(location.protocol==="file:")return;var d=document.documentElement,w=document.createElement("div"),q=String.fromCharCode(34);w.id="r170ld";w.setAttribute("aria-hidden","true");var sd=170,r=function(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296},h="";for(var i=0;i<90;i++){var z=1.4+r()*2.2,a=r()*6.2832,ds=60+Math.pow(r(),.8)*Math.max(innerWidth,innerHeight)*.55,x=50+Math.cos(a)*ds/innerWidth*100,y=46+Math.sin(a)*ds/innerHeight*100;if(x<0||x>100||y<0||y>100){x=r()*100;y=r()*100}h+="<i style="+q+"left:"+x.toFixed(1)+"%;top:"+y.toFixed(1)+"%;width:"+z.toFixed(1)+"px;height:"+z.toFixed(1)+"px;--k:"+(i<24?0:(r()*.9)).toFixed(2)+q+"><b style="+q+"--d:"+(2.2+r()*4).toFixed(1)+"s;--l:-"+(r()*5).toFixed(1)+"s"+q+"></b></i>"}w.innerHTML=h;d.appendChild(w)})();</script>\n'
 
