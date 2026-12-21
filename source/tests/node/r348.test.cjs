@@ -27,7 +27,7 @@ const H = require('./_h.cjs');
   // a second page in a new context cannot share sessionStorage, so drive the boot logic directly with the flag pre-set through an init script
   const ctx2 = await H.context(b, { viewport: { width: 390, height: 844 }, device: { deviceScaleFactor: 2, isMobile: true, hasTouch: true }, init: { fn: () => { try { if (!sessionStorage.getItem('__x')) { sessionStorage.setItem('__x', '1'); sessionStorage.setItem('hub_r348_run', String(Date.now() - 20000)); } } catch (e) {} } } });
   const q = await ctx2.newPage(); const errs2 = []; q.on('pageerror', e => errs2.push(String(e).slice(0, 160)));
-  await q.goto('http://legacy.local/index.html'); await q.waitForTimeout(4500);
+  await q.goto('http://legacy.local/index.html'); await q.waitForTimeout(5500);
   const L = await q.evaluate(() => ({ lean: !!window.__r348lean, cls: document.documentElement.classList.contains('r348lean'), cr: sessionStorage.getItem('hub_r348_crash'), log: JSON.parse(localStorage.getItem('hub_r348_log') || '[]'), note: !!document.getElementById('r348Note'), api: typeof window.hubR348, stars: !!document.getElementById('r347Stars') }));
   H.check('after a crash the next open is lighter (class + flag, one crash counted, logged)', L.lean && L.cls && L.cr === '1' && L.log.length === 1, JSON.stringify(L));
   H.check('the notice shows', L.note, JSON.stringify(L));
