@@ -73,3 +73,5 @@ html.r349-mlt .r270-ml:not(.tkp){background:none!important;background-image:none
 @media (max-width:820px){.r360-r{grid-template-columns:84px repeat(5,1fr);font-size:11px}}
 /* R361 layer chooser */
 .r361-w{margin:10px 0}.r361-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* R362 compare with default */
+.r362-x{margin:10px 0}.r362-c{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.r362-c canvas{border-radius:12px;background:#04040a;max-width:48%}

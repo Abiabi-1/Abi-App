@@ -1435,3 +1435,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R361 – active layer choice per skill + tree panel fix
 `hub/script-158-r361-layers.js`, test `r361`. See `FEATURES_V361_SKILL_LAYER_CHOICE.md`.
+
+## R362 – compare with default look, crate-only items openable
+`hub/script-159-r362-default-compare.js`, test `r362`. See `FEATURES_V362_DEFAULT_COMPARE_AND_CRATE_VIEW.md`.
