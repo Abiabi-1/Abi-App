@@ -1573,3 +1573,6 @@ Brief 55, 79, 84, 87, 109, 110, 156. `hub/script-200-r403-orbit-polish.js`. See 
 
 ## R404 – skill-tree batch 1 markers
 Ricochet bounce markers, Pin brackets, Meteor call hold ring + landing mark (`script-202`, `hubR404`). See `FEATURES_V404_SKILL_MARKS.md`. Test `r404`.
+
+## R404b-f – Link marks, Gravity / Magnet field, Deflector marks, portal chain + Collapse marks, Boost timing arc
+Scripts 203-207 (`hubR404l/p/d/o/b`). See `FEATURES_V404_SKILL_MARKS.md` and `SKILL_TREE_CHECKLIST_1_250.md`. Tests `r404l`, `r404p`, `r404d`, `r404o`, `r404b`.

@@ -37,3 +37,8 @@ Not done in the portal group: stable pair number art (already has pair dots from
 
 ## Audit of previously skipped shop items (from code, not live)
 17 assembly entrances: Epic helper `asm` exists (R349); the three named looks not individually viewed. 22 Add-flight trail: built in R351. 23 trails react to speed: R351 real-path trail, partly. 24 two-colour themes: not tested for the shop painters. 37 replays: R395. 52 / 53 default asteroid shading and fire: R353 / R354, partly. 54 depth order: not checked. 59 Halo / Orrery: overlays removed in R397 because the existing art already draws them, centring not verified. 62: overlay canvases are fixed on the hub, so they follow across sections (by construction). 124 light direction: only the default asteroid points to the moon (R271). 147 / 148 / 149: R402 trail trim and R296 edge push cover part; touch-feedback alignment not checked. None of these was reimplemented in this round.
+
+## Batch 6: Boost timing arc (109) – `script-207-r404-boost-window.js` (`hubR404b`, id `hubR404bt`, canvas `#r404Bw`, `off` flag)
+One small additive export in `script-132`: `hubR312fx.boostLeft()`. While the Boost tap window (3.2 s after launch) is open, a thin arc round the moon shrinks with the time left. Visual only: no stronger reward for a well-timed tap was added because the brief says not to invent a numeric reward. Test `r404b`.
+Regression note: `r312skills2` failed once during this batch run and passed on rerun on both this build and the previous one (intermittent, cause not found). `r379`, `r355` ok.
+The per-item checklist is `SKILL_TREE_CHECKLIST_1_250.md`.

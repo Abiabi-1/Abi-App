@@ -3188,7 +3188,7 @@
   function onLand() { if (!U.lv('r3')) return; var m = U.moon(); if (!m) return; dock = { a: (W.hubR367 && W.hubR367.dockA() != null) ? W.hubR367.dockA() : 1.0 + Math.random() * .6, until: performance.now() + 12000 }; kick(); }
   function hook() { try { var ab = W.hubR312ab; if (!ab || ab.__fx) return; ab.__fx = 1; var ev0 = ab.ev; ab.ev = function (k, x, y) { ev0.apply(this, arguments); try { if (k === 'launch') onLaunch(); else if (k === 'land') onLand(); else if (k === 'hit' && storm && U.lv('p4') >= 3) W.hubR312mt.shower(x, y, 3, false); } catch (e) {} }; } catch (e) {} }
   hook(); setInterval(hook, 800);
-  W.hubR312fx = { startStorm: startStorm, launch: onLaunch, land: onLand, boost: boost, follow: follow, active: function () { return { r: R.length, f: F.length, dock: !!dock, storm: !!storm, draw: drawWin > performance.now() }; }, dockOn: function () { return dock; }, undock: undock, loopPath: loopPath, setDraw: function () { drawWin = performance.now() + 4000; } };
+  W.hubR312fx = { boostLeft: function () { return Math.max(0, boostUntil - performance.now()); }, startStorm: startStorm, launch: onLaunch, land: onLand, boost: boost, follow: follow, active: function () { return { r: R.length, f: F.length, dock: !!dock, storm: !!storm, draw: drawWin > performance.now() }; }, dockOn: function () { return dock; }, undock: undock, loopPath: loopPath, setDraw: function () { drawWin = performance.now() + 4000; } };
 })();
 
 ;
@@ -8764,6 +8764,21 @@
     var ch = !api.off && U.lv('p7') && pairs.filter(function (p) { return p && p.o && p.b; }).length >= 2, hh = !api.off && U.lv('p9') && hs.length;
     if (!ch && !hh) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; }
     ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1; if (ch) chain(cx, pairs); if (hh) holes(cx, hs, performance.now()); return true;
+  });
+})();
+
+;
+// ===== Round 404f: Boost timing marker (109). While the Boost tap window is open after a launch (3.2 s, `hubR312fx.boostLeft()`), a thin arc round the moon shrinks with the time left. Visual only: no reward or rule is added. Own canvas #r404Bw. =====
+(function () {
+  var W = window, U = W.hubR312u; if (W.hubR404b || !U || !W.hubR312fx || !W.hubR312fx.boostLeft) return;
+  var cv = null, cx = null, api = W.hubR404b = { off: false }, was = 0, WIN = 3200;
+  function ensure() { if (!cv) { cv = U.canvas('r404Bw', 7); cx = cv.getContext('2d'); } }
+  function draw(c, m, left) { if (api.off || !m || left <= 0) return 0; var f = Math.min(1, left / WIN), r = (m.R || 80) + 14; c.strokeStyle = 'rgba(' + U.col() + ',.22)'; c.lineWidth = 1.2; c.beginPath(); c.arc(m.x, m.y, r, 0, 6.2832); c.stroke(); c.strokeStyle = 'rgba(255,240,225,' + (.5 + .4 * f) + ')'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.arc(m.x, m.y, r, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); return 1; }
+  api.draw = draw;
+  U.add(function () {
+    var left = 0; try { left = !api.off && U.lv('r2') ? W.hubR312fx.boostLeft() : 0; } catch (e) {}
+    if (left <= 0) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; }
+    var m = U.moon(); ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1; draw(cx, m, left); return true;
   });
 })();
 
