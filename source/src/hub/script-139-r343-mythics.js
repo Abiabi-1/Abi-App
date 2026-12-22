@@ -36,6 +36,7 @@
       if (n2) { cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -tl); cx.stroke(); }
       for (var j = 0; j < n2; j++) { var t = (j + 1) / (n2 + 1), y = -tl * t, sg = j % 2 ? 1 : -1, L = 8 + (n2 - j) * 0.4; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(sg * L * 0.77, y - L * 0.64); cx.stroke(); cx.fillStyle = 'rgba(255,248,200,' + gl + ')'; cx.beginPath(); cx.arc(sg * L * 0.77, y - L * 0.64, 1.6, 0, 6.283); cx.fill(); }
       cx.fillStyle = 'rgba(255,248,200,' + gl + ')'; cx.beginPath(); cx.arc(0, 0, 3 + (n2 ? 0 : 1), 0, 6.283); cx.fill(); cx.restore(); } }
+    try { if (W.hubR383) { if (pu) { var a3 = rects('#r269Ast', 1)[0]; if (a3) W.hubR383.pulsar(cx, a3.x, a3.y, Math.max(12, a3.r * 0.6), now / 1000, W.hubR351l.cur('my_pulsar') || 1); } if (sd) { var m3 = rects('.r270-ml', 1)[0]; if (m3) W.hubR383.seed(cx, m3.x, m3.y, m3.r, now / 1000, W.hubR351l.cur('my_seed') || 1); } } } catch (e3) {}   /* R383: stages 4 and 5 */
     raf = requestAnimationFrame(frame);
   }
   function kick() { if ((eq('ast') === 'my_pulsar' || eq('mlt') === 'my_seed') && !raf) { ensure(); raf = requestAnimationFrame(frame); } }

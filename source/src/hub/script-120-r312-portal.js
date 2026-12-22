@@ -40,7 +40,7 @@
     var rgb = gateOn() ? '215,225,255' : c === 'o' ? '255,140,40' : '70,160,255', age = Math.max(0, Math.min(1, (now - q.t) / 240)), e = (1 - Math.pow(1 - age, 3)) * Math.max(0, open), N = nrm(q), rot = N ? Math.atan2(N.x, -N.y) : Math.PI / 2;
     var L = halfL(q) * (0.12 + 0.88 * e), th = R(q) * 0.3 * (0.3 + 0.7 * e), i, al = paired ? 1 : 0.55, sd = q.x * 0.013 + q.y * 0.007;
     var SKG = W.hubR349 && W.hubR349.gateSkin ? W.hubR349.gateSkin() : null;   // R349: portal skin (Tidal / Shattered Horizon): same opening, direction and physics, new surface
-    if (SKG) { try { var ag = Math.max(0, (now - (q.r349 || -1e9)) / 1000), rxg = Math.max(0, 1 - ag / 1.5); cx.save(); cx.translate(q.x, q.y); cx.rotate(rot); W.hubR349.portal(cx, SKG, L, th, now / 1000, al, 1, sd, SKG === 'def_gate' ? (c === 'o' ? [255, 140, 40] : [70, 160, 255]) : null, rxg, [ag / 1.3, ag / 1.3 - 0.25], W.hubR269a && W.hubR269a.tier ? W.hubR269a.tier() : 0); cx.restore(); pdots(); return; } catch (eg) { try { cx.restore(); } catch (e2) {} } }
+    if (SKG) { try { var ag = Math.max(0, (now - (q.r349 || -1e9)) / 1000), rxg = Math.max(0, 1 - ag / 1.5); W.__r383side = ag < 1.6 ? (q.r349r || '') : ''; cx.save(); cx.translate(q.x, q.y); cx.rotate(rot); W.hubR349.portal(cx, SKG, L, th, now / 1000, al, 1, sd, SKG === 'def_gate' ? (c === 'o' ? [255, 140, 40] : [70, 160, 255]) : null, rxg, [ag / 1.3, ag / 1.3 - 0.25], W.hubR269a && W.hubR269a.tier ? W.hubR269a.tier() : 0); W.__r383side = ''; cx.restore(); pdots(); return; } catch (eg) { try { cx.restore(); } catch (e2) {} } }
     function pdots() { if (pairs.length > 1 && e > 0.6) { var pi = pairIdx(q); cx.save(); cx.fillStyle = 'rgba(' + rgb + ',.9)'; for (var i = 0; i <= pi; i++) { cx.beginPath(); cx.arc(q.x - pi * 4 + i * 8, q.y - R(q) - 8, 1.8, 0, 6.283); cx.fill(); } cx.restore(); } }
     cx.save(); cx.translate(q.x, q.y); cx.rotate(rot);
     cx.beginPath(); cx.ellipse(0, 0, L, th, 0, 0, 6.283); cx.save(); cx.clip();
@@ -132,7 +132,7 @@
           if (lv('p3') && z.s && z.s !== sec()) { if (lv('p3') < 2 && k === 1) continue; z.pend = Math.min(3, (z.pend | 0) + 1); cool.set(b, now); pulse(a); try { W.hubR312mt && W.hubR312mt.fx(a.x, a.y, 20, false); W.hubR269a.toReturn(b, 0.9); } catch (e1) {} save(); return; }
           var z0 = z; z = chainEnd(i, z, a); var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R(z) + rr + 6; if (z !== z0) pulse(z0);
           var rv = lv('p10'); if (rv) { ux = -ux; uy = -uy; b.vx = -b.vx; b.vy = -b.vy; if (rv >= 2) { keep *= 1.15; } if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: the body comes out flowing back the way it came
-          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
+          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); a.r349r = 'n'; z.r349r = 'x'; try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
   }
   // R343: swept crossing. The body's path since the last step (px,py -> b.x,b.y) is tested against every portal opening, so a fast body can no longer jump over a portal between two frames. Either side works: the body leaves the partner on the side it entered
@@ -157,7 +157,7 @@
     var rv = lv('p10'); if (rv) { vox = -vox; voy = -voy; side = -side; if (rv >= 2) keep *= 1.15; if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: comes out flowing back the way it came
     var lim = Math.max(0, halfL(z) - rr * 0.5), uo = Math.max(-lim, Math.min(lim, -best.u)), ext = rr + 6, rem = (1 - best.f) * dt;
     b.x = z.x + uo * Tz.x + side * ext * Nz.x + vox * keep * rem; b.y = z.y + uo * Tz.y + side * ext * Nz.y + voy * keep * rem; b.vx = vox * keep; b.vy = voy * keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; }
-    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
+    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); a2.r349r = 'n'; z.r349r = 'x';   /* R383: which side of the crossing this portal is */ try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
     return true;
   }
   function step(b, dt) {

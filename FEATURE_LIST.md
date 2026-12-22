@@ -1505,3 +1505,7 @@ Full not-done list and build order in `FEATURES_V381_NOT_DONE_LIST_AND_ORDER.md`
 
 ## R382: Mythic trails + Legendary card effects
 5 Mythic asteroids get their own flight trail (`hub/script-177`, hook `ST.fn` in `script-146`); 13 Legendary shop cards get their own effect (`hub/script-178`). Tests `r382`, `r382l`. See `FEATURES_V382_MYTHIC_TRAILS.md`.
+
+
+## R383 – Mythic completion
+- Every one of the 17 Mythics now shows something new at every stage 2-5 (checked by pixel comparison in several states); Mythic rocket and gate cards show their stage layers; flight forms for the five Mythic asteroids; Pulsar, Seed and Mirror have five stages; Infinite Observatory entry and exit waves. Details and honest not-done list: `FEATURES_V383_MYTHIC_COMPLETION.md`.

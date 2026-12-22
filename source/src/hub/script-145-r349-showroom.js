@@ -28,7 +28,8 @@
   function opts(i, t, big) {
     var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
     if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 1500); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
-    if (A().L && A().L.paint[i.id]) { o.stage = big && i.id === sel ? A().L.view(i.id) : A().L.cur(i.id); o.cut = big && i.id === sel && A().L.cut(); }
+    if (A().L && (A().L.paint[i.id] || (W.hubR351l && W.hubR351l.count && W.hubR351l.count[i.id]))) {   /* R383: Pulsar / Seed / Mirror previews follow the chosen stage too */ o.stage = big && i.id === sel ? A().L.view(i.id) : A().L.cur(i.id); o.cut = big && i.id === sel && A().L.cut(); }
+    if (i.s === 'ast') o.fv = big && i.id === sel ? (trans && trans.id === i.id ? Math.max(0, 1 - Math.min(1, (performance.now() - trans.t0) / 1300)) : 0.5 + 0.5 * Math.sin(t * 1.3)) : 0.55;   // R383: flight form (stage 4+) is shown in the showroom as a slow swell
     if (i.s === 'liv') { o.fl = 0.62; if (big) o.rot = (rotOff[i.id] || 0) * 0.35; if (o.age == null) o.age = 99; }
     if (i.s === 'gate') o.rot = big ? -0.3 + (rotOff[i.id] || 0) * 0.3 : -0.25;
     if (i.s === 'mlt') o.align = rx * 1.2 + (rotOff[i.id] || 0) * 0.4;
