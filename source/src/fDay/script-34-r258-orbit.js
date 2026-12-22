@@ -200,7 +200,7 @@
       [-1, 1].forEach(function (sg) { var Ls = L * (0.42 + Math.random() * 0.28), jt = (Math.random() - 0.5) * 3; cx.beginPath(); cx.moveTo(23 + sg * 2, 72); cx.quadraticCurveTo(23 + sg * 11, 72 + Ls * 0.7, 23 + sg * 7 + jt, 72 + Ls); cx.quadraticCurveTo(23 + sg * 4, 72 + Ls * 0.45, 23 + sg * 9, 72); cx.closePath(); cx.fill(); });   // R262 ember flame: centre tongue + two flickering licks
       var hg = cx.createRadialGradient(23, 74, 0, 23, 74, 34); hg.addColorStop(0, rgbA(P.t2, 0.35 * flame)); hg.addColorStop(1, rgbA(P.t1, 0)); cx.fillStyle = hg; cx.fillRect(-12, 40, 70, 70); cx.globalCompositeOperation = 'source-over';
     }
-    if (SK) { try { window.parent.hubR349.hull(cx, SK, performance.now() / 1000, { c: P.t1 }); } catch (e) { cx.drawImage(sprite(P), -10, 0, 66, 84); } } else cx.drawImage(sprite(P), -10, 0, 66, 84);
+    if (SK) { try { window.parent.hubR349.hull(cx, SK, performance.now() / 1000, { c: P.t1, fl: flame });   /* R384: flame fades at flight end = items fold back */ } catch (e) { cx.drawImage(sprite(P), -10, 0, 66, 84); } } else cx.drawImage(sprite(P), -10, 0, 66, 84);
     if (T >= 3) {   // two booster pods
       [-1, 1].forEach(function (sg) {
         var bx = 23 + sg * 23;   // R263 pod: dark tinted stone, soft glow, no outline

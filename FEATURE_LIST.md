@@ -1509,3 +1509,7 @@ Full not-done list and build order in `FEATURES_V381_NOT_DONE_LIST_AND_ORDER.md`
 
 ## R383 – Mythic completion
 - Every one of the 17 Mythics now shows something new at every stage 2-5 (checked by pixel comparison in several states); Mythic rocket and gate cards show their stage layers; flight forms for the five Mythic asteroids; Pulsar, Seed and Mirror have five stages; Infinite Observatory entry and exit waves. Details and honest not-done list: `FEATURES_V383_MYTHIC_COMPLETION.md`.
+
+
+## R384 – Mythic fold and travel
+- Mythic rockets fold back at flight end (stage 5); Mythic moonlets have stage 4 travel forms. See `FEATURES_V384_MYTHIC_FOLD_AND_TRAVEL.md`.
