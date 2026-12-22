@@ -24,7 +24,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
       await p.evaluate(() => { const o = document.getElementById('r312Shop'); const s = o.querySelector('.r312-grid, .r312-g') || o; o.scrollTop = o.scrollHeight; window.scrollTo(0, 99999); o.querySelectorAll('*').forEach(e => { if (e.scrollHeight > e.clientHeight + 50 && getComputedStyle(e).overflowY !== 'visible') e.scrollTop = e.scrollHeight; }); }); await p.waitForTimeout(700);
       const on = await p.evaluate(() => { const e = document.getElementById('r396Strip'); return e && e.classList.contains('on') && e.textContent; });
       ok(!!on && /Epic/.test(on), t + 'strip shows name and rarity when the view is scrolled away', on);
-      await p.locator('#r396Strip [data-r396="back"]').click({ force: true }).catch(() => {}); await p.waitForTimeout(900);
+      await p.locator('#r396Strip [data-r396="back"]').click({ force: true }).catch(() => {}); await p.waitForFunction(() => !document.getElementById('r396Strip').classList.contains('on'), null, { timeout: 3500 }).catch(() => {});
       ok(await p.evaluate(() => !document.getElementById('r396Strip').classList.contains('on')), t + 'Back to view hides the strip');
     } else ok(await p.evaluate(() => !document.getElementById('r396Strip') || !document.getElementById('r396Strip').classList.contains('on')), t + 'no strip on PC');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), t + 'no sideways overflow');

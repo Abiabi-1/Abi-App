@@ -1552,3 +1552,6 @@ Truthful buy / equip / undo / wishlist feedback, reasons next to locked actions,
 
 ## R397 - Item art and motion overlays (round 4 of shop effects brief)
 Overlays for 9 asteroid looks, 3 rocket looks, Tidal / Horizon gates and a crossing-point glow. `hub/script-192-r397-item-art.js`. Test `r397`. See FEATURES_V397_ITEM_ART_ROUND4.md. Not tested on a real device.
+
+## R398 - Showroom polish (round 5 of shop effects brief)
+Long names fit on small screens, loading indicator in the showroom display, Collection inspection and phone-size tier review checked. `hub/script-193-r398-showroom-polish.js`. Test `r398`. See FEATURES_V398_SHOWROOM_POLISH.md.
