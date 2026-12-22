@@ -1555,3 +1555,6 @@ Overlays for 9 asteroid looks, 3 rocket looks, Tidal / Horizon gates and a cross
 
 ## R398 - Showroom polish (round 5 of shop effects brief)
 Long names fit on small screens, loading indicator in the showroom display, Collection inspection and phone-size tier review checked. `hub/script-193-r398-showroom-polish.js`. Test `r398`. See FEATURES_V398_SHOWROOM_POLISH.md.
+
+## R399 - Meeting glow (round 6 of shop effects brief)
+Item 86 plus an `A.post` hook in script-146. `hub/script-194-r399-meeting-glow.js`. Test `r399`. See FEATURES_V399_MEETING_GLOW.md.

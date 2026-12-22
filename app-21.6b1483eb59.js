@@ -4629,6 +4629,7 @@
         cx.restore();
       } else if (hist.length) hist.length = 0;
       if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, itm(im), m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: itm(im).c }); cx.restore(); }); }
+      try { if (A.post && cx) A.post(cx, ast, ml, now, now - (ast ? ast.at : 0) < 150 ? (cw || 60) * ast.S * 0.3667 : 0); } catch (ep) {}   /* R399: extra layers drawn by later scripts (asteroid / moonlet meeting glow) */
     } catch (e) {}
   };
   // fallback when the asteroid loop is not running (other section, hidden): clear the canvas, nothing else
@@ -8402,6 +8403,25 @@
   function start() { var ov = D.getElementById('r312Shop'); if (!ov) return setTimeout(start, 700); new MutationObserver(function () { Promise.resolve().then(check); }).observe(ov, { childList: true, subtree: true }); check(); }
   start();
   W.hubR398 = { shown: function () { return n; } };
+})();
+
+;
+// ===== Round 399: shop effects brief 86: a subtle, brief mutual glow when the asteroid passes a moonlet (drawing only, no physics).
+(function () {
+  var W = window; if (W.hubR399) return; var A = W.hubR349; if (!A) return;
+  var api = { off: false, last: 0 };
+  A.post = function (cx, ast, ml, now, R) {
+    if (api.off || !ast || !R || ast.op < 0.05 || ast.gone || !ml || !ml.size) return;
+    ml.forEach(function (m, el) {
+      if (m.op < 0.05 || (el.classList && el.classList.contains('more'))) return;
+      var d = Math.hypot(m.x - ast.x, m.y - ast.y), reach = R * 2.8; if (d > reach || d < 1) return;
+      var k = 1 - d / reach; k = k * k * 0.32; var c = (A.itm && A.itm(0)) || null;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      [[ast.x, ast.y, R * 1.5], [m.x, m.y, 7.5 * m.sc * 2.4]].forEach(function (g) { var gr = cx.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); gr.addColorStop(0, 'rgba(255,225,200,' + k.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,225,200,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(g[0], g[1], g[2], 0, 6.2832); cx.fill(); });
+      cx.restore(); api.last = now;
+    });
+  };
+  W.hubR399 = api;
 })();
 
 ;

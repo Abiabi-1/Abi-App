@@ -61,6 +61,7 @@
         cx.restore();
       } else if (hist.length) hist.length = 0;
       if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, itm(im), m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: itm(im).c }); cx.restore(); }); }
+      try { if (A.post && cx) A.post(cx, ast, ml, now, now - (ast ? ast.at : 0) < 150 ? (cw || 60) * ast.S * 0.3667 : 0); } catch (ep) {}   /* R399: extra layers drawn by later scripts (asteroid / moonlet meeting glow) */
     } catch (e) {}
   };
   // fallback when the asteroid loop is not running (other section, hidden): clear the canvas, nothing else
