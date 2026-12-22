@@ -1460,3 +1460,7 @@ Engine choices (route, dock side, storm focus, chain order) + timed item sounds,
 
 ## R369 - Narrow PC bar + Quick Add
 - Bottom bar slides with whole labels, Quick Add full width <= 620 px in a PC window. See `FEATURES_V369_NARROW_PC_BAR_AND_PANEL.md`.
+
+
+## R370 - Mythic depth layer
+New `hub/script-170-r370-mythic-depth.js`: extra per-part brief items for all 14 Mythic looks. See `FEATURES_V370_MYTHIC_DEPTH.md`. Test `r370`.
