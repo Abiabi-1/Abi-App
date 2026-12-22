@@ -100,5 +100,5 @@
   };
   var PT0 = A.portal;
   A.portal = function (x, id, L0, th, t, al, e, sd, c, rx) { var r = PT0.apply(this, arguments); var f = !M.off && GATE[id]; if (f) { try { x.save(); x.globalAlpha *= al == null ? 1 : al; f(x, L0, th, t || 0, MX(0, MN(1, rx || 0)), stg(id)); } catch (e1) {} try { x.restore(); } catch (e2) {} } return r; };
-  M.parts = Object.keys(BODY).concat(Object.keys(GATE)); M.themes = Object.keys(THEME); W.hubR385 = M;
+  M.drawScene = scene; M.parts = Object.keys(BODY).concat(Object.keys(GATE)); M.themes = Object.keys(THEME); W.hubR385 = M;
 })();
