@@ -1468,3 +1468,7 @@ New `hub/script-170-r370-mythic-depth.js`: extra per-part brief items for all 14
 
 ## R371 - Legendary depth + R343 Mythics
 New `hub/script-171-r371-legendary-depth.js`. See `FEATURES_V371_LEGENDARY_DEPTH_AND_R343.md`. Test `r371`.
+
+
+## R372 - Item quality 201-280: card stage chip + status
+New `hub/script-172-r372-card-stage.js`. See `FEATURES_V372_ITEM_QUALITY_201_280_STATUS.md`. Test `r372`.
