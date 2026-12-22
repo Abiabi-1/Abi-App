@@ -4584,6 +4584,8 @@
   function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r349Fx'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(true); W.addEventListener('resize', function () { sz(); }); try { if (W.visualViewport) W.visualViewport.addEventListener('resize', function () { sz(); }); } catch (e) {} }
   // sized in CSS pixels from innerWidth / innerHeight (the same box the asteroid layer is placed in), re-read when the toolbar moves
   function sz(f) { if (!cv) return; var w = W.innerWidth, h = W.innerHeight, d = Math.min(lean() ? 1 : 2, W.devicePixelRatio || 1); if (!f && w === vw && h === vh && d === dpr) return; vw = w; vh = h; dpr = d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0); }
+  // R379: older looks (iron, aurora, ice ... ~64 of them) are painted through the R352 materials and are not in A.by: look them up in the shop registry too (before, the lookup threw, the old rock was already hidden and the asteroid was invisible)
+  function itm(id) { return A.by[id] || (W.hubR312 && W.hubR312.byId && W.hubR312.byId[id]) || null; }
   function setCls(k, on) { if (cls[k] === on) return; cls[k] = on; D.documentElement.classList.toggle('r349-' + k, !!on); }
   // fed by script-115 right after it moved the asteroid / a moonlet
   A.feedAst = function (o) { ast = o; ast.at = performance.now(); };
@@ -4608,7 +4610,7 @@
     /* R353: with only moonlets drawn, clear just last frame's box (cheaper for the always-on default look) */ ensure(); sz(); if (!ia && dbox && !fullNext) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
     try {
       if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
-        var c0 = A.by[ia].c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];
+        var c0 = itm(ia).c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];
         if (last) { var dd = Math.hypot(X - last.x, Y - last.y); if (dd > 150 || now - last.t > 200) { hist.length = 0; } else if (dd > 0.3) { rotA += (dd / Math.max(8, R)) * (X >= last.x ? 0.55 : -0.55); } }   // a jump (teleport, respawn, off-screen return) breaks the trail; spin follows the travelled distance
         if (!last || Math.hypot(X - last.x, Y - last.y) > 0.3) hist.push({ x: X, y: Y, t: now }); while (hist.length && now - hist[0].t > 450) hist.shift();
         var sp = hist.length > 2 ? Math.hypot(X - hist[0].x, Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0, k0 = Math.min(1, sp / 500);
@@ -4616,13 +4618,13 @@
         cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean()) trailFor(X, Y, R, c0, now, ia, k0);
         var r1 = rx('ast', now), pr = react['astP'] ? Math.min(1, r1 * 1.1) : 0, sq = 0;   // brief jolt: squash along the contact direction, settle smoothly
         cx.save(); if (react.astX != null && r1 > 0.05 && react.astP) { var an = Math.atan2(Y - react.astY, X - react.astX); sq = 0.16 * r1; cx.translate(X, Y); cx.rotate(an); cx.scale(1 - sq, 1 + sq * 0.6); cx.rotate(-an); cx.translate(-X, -Y); }
-        A.paint(cx, A.by[ia], X, Y, R, t, { T: tierNow(), react: r1, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
+        A.paint(cx, itm(ia), X, Y, R, t, { T: tierNow(), react: r1, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
         if (react.astP && react.astX != null && r1 > 0.02) { var g = cx.createRadialGradient(react.astX, react.astY, 0, react.astX, react.astY, R * 1.3); g.addColorStop(0, 'rgba(255,255,255,' + (0.55 * r1).toFixed(3) + ')'); g.addColorStop(0.4, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.35 * r1).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',0)'); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(react.astX, react.astY, R * 1.3, 0, 6.2832); cx.fill(); cx.globalCompositeOperation = 'source-over'; }   // flash at the REAL contact point, even when the moon is partly off screen
         for (var si = sparks.length - 1; si >= 0; si--) { var s = sparks[si], u = (now - s.t0) / 600; if (u >= 1) { sparks.splice(si, 1); continue; } var scl = (A.L && A.L.trail && A.L.trail[ia] && A.L.trail[ia].spark) || c0; cx.fillStyle = 'rgba(' + scl[0] + ',' + scl[1] + ',' + scl[2] + ',' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(s.x + Math.cos(s.a) * s.v * u, s.y + Math.sin(s.a) * s.v * u + 20 * u * u, Math.max(0.6, R * 0.08 * (1 - u)), 0, 6.2832); cx.fill(); }
         if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
         cx.restore();
       } else if (hist.length) hist.length = 0;
-      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, A.by[im], m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: A.by[im].c }); cx.restore(); }); }
+      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, itm(im), m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: itm(im).c }); cx.restore(); }); }
     } catch (e) {}
   };
   // fallback when the asteroid loop is not running (other section, hidden): clear the canvas, nothing else
@@ -7123,6 +7125,42 @@
     AN.prototype.connect = function (t, a, b) { try { if (t instanceof AD && !(this instanceof DC) && this.__r376 !== 1) { var m = master(t); if (m !== t) return oc.call(this, m, a, b); } } catch (e) {} return oc.apply(this, arguments); };
     W.hubR376s = { masters: function () { return made; }, version: 1 };
   } catch (e) {}
+})();
+
+;
+// ===== Round 380: very dark rocks stay visible on the pitch-black page. Rocks whose lit side is almost black (Basalt, Pine, Rust ...) get a faint halo and a thin rim light in their own colour. Rocks that are already bright are not touched. Applies to the shop picture, the showroom and the app (same painter). =====
+(function () {
+  'use strict';
+  var W = window, A = W.hubR349; if (!A || !A.paint) return;
+  var P0 = A.paint, D = document, cache = {}, tmp = null;
+  function lum(d, i) { return 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; }
+  // how dark is the rock: 90th percentile of the brightness of its opaque pixels, painted once at a fixed size
+  function darkness(it) {
+    if (cache[it.id] != null) return cache[it.id];
+    var k = 0;
+    try {
+      var c = D.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d'); P0.call(A, x, it, 48, 48, 28, 2.0, { c: it.c, T: 0, rot: 0 });
+      var d = x.getImageData(0, 0, 96, 96).data, ls = []; for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 200) ls.push(lum(d, i));
+      if (ls.length > 200) { ls.sort(function (a, b) { return a - b; }); var p90 = ls[Math.floor(ls.length * 0.9)]; k = p90 < 48 ? Math.max(0.3, Math.min(0.85, (48 - p90) / 30)) : 0; }
+    } catch (e) { k = 0; }
+    cache[it.id] = k; return k;
+  }
+  function rim(x, it, cx, cy, s, t, o, k) {
+    var m = Math.ceil(s * 4.4); if (!tmp) tmp = D.createElement('canvas'); if (tmp.width !== m || tmp.height !== m) { tmp.width = m; tmp.height = m; }
+    var y = tmp.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-over'; y.globalAlpha = 1; y.clearRect(0, 0, m, m);
+    P0.call(A, y, it, m / 2, m / 2, s, t, o);
+    var c = it.c || [200, 200, 210], L = c.map(function (v) { return Math.round(v + (255 - v) * 0.5); }), rgb = L.join(',');
+    y.globalCompositeOperation = 'source-atop'; var g = y.createRadialGradient(m / 2, m / 2, s * 0.35, m / 2, m / 2, s * 1.02);
+    g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(0.62, 'rgba(' + rgb + ',' + (0.06 * k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',' + (0.5 * k).toFixed(3) + ')');
+    y.fillStyle = g; y.fillRect(0, 0, m, m); y.globalCompositeOperation = 'source-over';
+    x.save(); var h = x.createRadialGradient(cx, cy, s * 0.5, cx, cy, s * 1.55); h.addColorStop(0, 'rgba(' + c.join(',') + ',' + (0.2 * k).toFixed(3) + ')'); h.addColorStop(1, 'rgba(' + c.join(',') + ',0)'); x.fillStyle = h; x.beginPath(); x.arc(cx, cy, s * 1.55, 0, 6.2832); x.fill(); x.restore();
+    x.drawImage(tmp, cx - m / 2, cy - m / 2);
+  }
+  A.paint = function (x, it, cx, cy, s, t, o) {
+    if (it && it.s === 'ast' && s >= 6) { var k = darkness(it); if (k > 0) { try { rim(x, it, cx, cy, s, t, o || {}, k); return; } catch (e) {} } }
+    return P0.apply(this, arguments);
+  };
+  A.darkRock = function (id) { var it = W.hubR312 && W.hubR312.byId && W.hubR312.byId[id]; return it ? darkness(it) : 0; };
 })();
 
 ;

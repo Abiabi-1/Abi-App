@@ -1496,3 +1496,6 @@ Item 275: all 122 shop looks keep shape and colour in lean mode (test r378, no c
 
 ## R379: lag and freeze fixes
 Looks tab freeze 2.9 s -> 0.6 s at 4x slowdown (card animation + content-visibility), Daily 1.6 -> 0.3 s, hub sky pauses while the shop is open, one resize per section switch. Test r379. Section switches to Tickets / Analytics still about 1.2 s (page layout). See FEATURES_V379_LAG_AND_FREEZE_FIXES.md.
+
+## R380: invisible asteroids fixed
+About 64 older asteroid looks (Aurora, Ice, Basalt ...) vanished in the app when equipped since R352 (runtime lookup missed them). Fixed in `hub/script-146`; 22 very dark rocks get a faint rim light (`hub/script-175`). Test r380. See FEATURES_V380_INVISIBLE_ASTEROIDS_AND_LAG.md.
