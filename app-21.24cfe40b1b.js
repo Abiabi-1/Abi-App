@@ -904,6 +904,7 @@
   function skyFrame(now) {
     skyRaf = 0; if (!skyX || D.hidden || !H.classList.contains('r191')) return;
     if (hrOpen()) { setTimeout(skyGo, 600); return; }   // R208: the HR page covers the sky: no drawing while it is open
+    var r379 = D.getElementById('r312Shop'); if (r379 && !r379.hidden) { setTimeout(skyGo, 600); return; }   // R379: the open shop covers the sky: no drawing meanwhile
     var calm = still(); if (!calm && now - skyLast < 40) { skyRaf = requestAnimationFrame(skyFrame); return; } skyLast = now;
     var W = H.clientWidth || 390, Hh = H.clientHeight || 800, dpr = Math.min(2, window.devicePixelRatio || 1); if (W !== skyW || Hh !== skyH || dpr !== skyDpr) { skyW = W; skyH = Hh; skyDpr = dpr; skyCv.width = Math.round(W * dpr); skyCv.height = Math.round(Hh * dpr); skyCv.style.width = W + 'px'; skyCv.style.height = Hh + 'px'; dust(W, Hh, dpr); }
     var x = skyX, tt = (Date.now() - skyT0) / 1000, bu = Date.now() < burstUntil, lit = 0.34 + 0.66 * Math.max(0, Math.min(1, skyLit)); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
@@ -4449,9 +4450,10 @@
 
   // ---------- starfield ----------
   function mkStars() { var r = 7, a = []; for (var i = 0; i < 170; i++) { r = (r * 1664525 + 1013904223) >>> 0; var x = r / 4294967296; r = (r * 1664525 + 1013904223) >>> 0; var y = r / 4294967296; r = (r * 1664525 + 1013904223) >>> 0; var z = r / 4294967296; a.push([x, y, 0.4 + z * 1.1, z, i % 7 === 0]); } return a; }
+  var skyG = null;
   function drawSky(t) {
-    if (!sky || !sky.isConnected) return; var w = sky.clientWidth, h = sky.clientHeight; if (!w || !h) return; if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
-    var x = sky.getContext('2d'); x.clearRect(0, 0, w, h); stars = stars || mkStars(); var tc = (getComputedStyle(ov).getPropertyValue('--t2-rgb') || '255,200,205').split(',').map(function (n) { return parseInt(n, 10) || 200; });
+    if (!sky || !sky.isConnected) return; var nw = performance.now(); if (!skyG || skyG.e !== sky || nw - skyG.t > 1500) { skyG = { e: sky, t: nw, w: sky.clientWidth, h: sky.clientHeight, c: (getComputedStyle(ov).getPropertyValue('--t2-rgb') || '255,200,205').split(',').map(function (n) { return parseInt(n, 10) || 200; }) }; } var w = skyG.w, h = skyG.h; if (!w || !h) return; if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
+    var x = sky.getContext('2d'); x.clearRect(0, 0, w, h); stars = stars || mkStars(); var tc = skyG.c;
     stars.forEach(function (s, i) { var tw = lean() ? 0.8 : 0.55 + 0.45 * Math.sin(t * (0.4 + s[3]) + i); x.fillStyle = s[4] ? 'rgba(' + tc.join(',') + ',' + (0.75 * tw) + ')' : 'rgba(235,238,255,' + (0.18 + 0.6 * s[3] * tw) + ')'; x.beginPath(); x.arc(s[0] * w, s[1] * h, s[2] * 0.8, 0, 6.2832); x.fill(); });
   }
 
@@ -4526,7 +4528,7 @@
   function frame(now) {
     raf = 0; if (!ov || ov.hidden || D.hidden) { if (ov && !ov.hidden) raf = requestAnimationFrame(frame); return; } var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
     try {
-      if (now - skyAt > (lean() ? 4000 : 250)) { skyAt = now; drawSky(t); }
+      if (now - skyAt > (lean() ? 4000 : 500)) { skyAt = now; drawSky(t); }
       bt += Math.min(0.1, dt / 1000) * (pz ? 0 : spd); var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); if (big && i0) paintOne(big, i0, bt, true, trans);
       try { if (W.hubR354) W.hubR354.tick(ov, i0); } catch (e5) {} var b2 = ov.querySelector('.r349-big2'); if (b2) { var e = eqFor(i0); if (e) paintOne(b2, e, bt, true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
       cf++; var cs = (cf % 3 === 0 || !lean() && cf < 4) ? ov.querySelectorAll('canvas.r349-cv') : []; for (var k = 0; k < cs.length; k++) { var c = cs[k]; if (!visible(c)) continue; var it = item(c.getAttribute('data-r349c')); if (it) paintOne(c, it, t, false, null); }

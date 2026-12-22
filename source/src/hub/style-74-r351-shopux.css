@@ -19,3 +19,8 @@
 
 /* R376 item 273: on the Black palette the wishlist star took a near-black colour from --t2-rgb and vanished on the dark cards. */
 html[data-pal="mono"] #r312Shop .r312-w{color:#f4eded}
+
+/* R379: only the first screenful of shop cards plays the entrance animation (78 animated cards froze the Looks tab for ~2 s at 4x slowdown) */
+#r312Shop .r312-k:nth-child(n+13){animation:none}
+/* R379: cards outside the screen are not laid out or painted until they scroll near (Looks tab click 2.0 s -> 0.7 s at 4x slowdown); measured card height 143-169 px */
+#r312Shop .r312-k{content-visibility:auto;contain-intrinsic-size:auto 160px}

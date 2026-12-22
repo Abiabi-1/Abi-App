@@ -5720,6 +5720,7 @@ function installScrollNav(win, doc, getScroller) {
   var $ = function (i) { return document.getElementById(i); };
   var CHILD = { crm: 1, tickets: 1, deals: 1, lost: 1 };
   var TRAIL = { deals: 'Won Deals', lost: 'Lost Deals' };
+  var quiet = false;   // R379: hubShow runs mark + trail together and sends ONE resize (each resize wakes ~45 listeners)
   function trail(cur) {
     var nb = $('noticeBar');
     if (!nb) { var bar = $('bar'); if (!bar) return; nb = document.createElement('div'); nb.id = 'noticeBar'; bar.parentNode.insertBefore(nb, bar.nextSibling); }
@@ -5731,17 +5732,17 @@ function installScrollNav(win, doc, getScroller) {
       t.innerHTML = '<button type="button" class="hb-back" data-sub="dealboard" aria-label="Back to Deals">‹ Deals</button><span class="hb-sep"></span>' +
         '<button type="button" data-sub="deals" class="' + (cur === 'deals' ? 'on' : '') + '">Won Deals</button><button type="button" data-sub="lost" class="' + (cur === 'lost' ? 'on' : '') + '">Lost Deals</button>';
     }
-    window.dispatchEvent(new Event('resize'));
+    if (!quiet) window.dispatchEvent(new Event('resize'));
   }
   function mark(cur) {
     var d = document.querySelector('#tabScroll .tab[data-t="dealboard"]');
     Array.prototype.forEach.call(document.querySelectorAll('#tabScroll .tab'), function (x) { if (CHILD[x.dataset.t]) x.classList.remove('active'); });
     if (d && CHILD[cur]) d.classList.add('active');
-    window.dispatchEvent(new Event('resize'));
+    if (!quiet) window.dispatchEvent(new Event('resize'));
   }
   function init() {
     var prev = window.hubShow; if (typeof prev !== 'function') return;
-    window.hubShow = function (w) { var r = prev.apply(this, arguments); var c = window.current || w; try { mark(c); trail(c); } catch (e) {} return r; };
+    window.hubShow = function (w) { var r = prev.apply(this, arguments); var c = window.current || w; quiet = true; try { mark(c); trail(c); } catch (e) {} quiet = false; try { window.dispatchEvent(new Event('resize')); } catch (e) {} return r; };
     var s = document.createElement('style'); s.id = 'subnavStyle';
     s.textContent = '#bar .tab[data-t="crm"],#bar .tab[data-t="tickets"],#bar .tab[data-t="deals"],#bar .tab[data-t="lost"]{display:none!important}' +
       '.hl-rec{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}.hl-rec span{font:600 .66rem var(--dv-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--text3,var(--text2));margin-right:4px}' +

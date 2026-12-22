@@ -1,0 +1,33 @@
+// R379: lag budget with a 4x CPU slowdown: Looks / Daily tab clicks and opening the shop have no freeze above the limit; the hub sky stops drawing while the shop covers it and resumes after; the section switch sends one resize per hubShow from the sub-navigation script.
+const dist = process.argv[2]; process.env.LEGACY_DIST = dist; const H = require('./_h.cjs');
+let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x))); if (!c) fails++; };
+(async () => {
+  const b = await H.chromium.launch(); const errs = [];
+  const ctx = await H.context(b, { viewport: { width: 390, height: 900 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
+  await p.addInitScript(() => { window.__lt = []; try { new PerformanceObserver(l => l.getEntries().forEach(x => window.__lt.push(Math.round(x.duration)))).observe({ entryTypes: ['longtask'] }); } catch (e) {} });
+  await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
+  await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(3000);
+  await p.evaluate(() => { document.querySelector('#fDay').contentWindow.__r300.points = () => ({ total: 100000 }); });
+  const hash = () => p.evaluate(() => { const c = document.querySelector('#r191Sky canvas:last-child'); if (!c) return 'none'; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return String(h); });
+  const sky0 = await hash(); await p.waitForTimeout(700); const sky1 = await hash();
+  ok(sky0 === 'none' || sky0 !== sky1, 'sky draws while the shop is closed', [sky0, sky1]);
+  await p.evaluate(() => hubR312.open()); await p.waitForTimeout(2500);
+  const a = await hash(); await p.waitForTimeout(1800); const c2 = await hash();
+  ok(a === c2, 'sky is paused while the shop is open', [a, c2]);
+  const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const max = async (fn, arg) => { await p.evaluate(() => { window.__lt.length = 0; }); await p.evaluate(fn, arg); await p.waitForTimeout(2500); const lt = await p.evaluate(() => window.__lt.slice()); return lt.length ? Math.max(...lt) : 0; };
+  const tab = t => max(t2 => document.querySelector('#r312Shop .r312-tb[data-i="' + t2 + '"]').click(), t);
+  const mLooks = await tab('looks'); ok(mLooks < 1500, 'Looks tab click: longest freeze under 1500 ms at 4x (was 2900)', mLooks);
+  const mDaily = await tab('crates'); const mDaily2 = await tab('daily'); ok(mDaily2 < 1200, 'Daily tab click: longest freeze under 1200 ms at 4x (was 1600)', mDaily2);
+  const card = await p.evaluate(() => getComputedStyle(document.querySelector('#r312Shop .r312-k')).contentVisibility); ok(card === 'auto', 'cards use content-visibility auto', card);
+  const anim = await p.evaluate(() => { const k = document.querySelectorAll('#r312Shop .r312-k'); return [getComputedStyle(k[0]).animationName, k[20] ? getComputedStyle(k[20]).animationName : 'none']; });
+  ok(anim[0] !== 'none' && anim[1] === 'none', 'first cards keep the entrance animation, later ones have none', anim);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await p.evaluate(() => hubR312.close()); await p.waitForTimeout(2500);
+  const d0 = await hash(); await p.waitForTimeout(700); const d1 = await hash();
+  ok(d0 === 'none' || d0 !== d1, 'sky draws again after the shop closes', [d0, d1]);
+  const rs = await p.evaluate(async () => { let n = 0; const f = () => n++; window.addEventListener('resize', f); window.hubShow('dashboard'); await new Promise(r => setTimeout(r, 1200)); const a = n; n = 0; window.hubShow('tickets'); await new Promise(r => setTimeout(r, 1200)); window.removeEventListener('resize', f); return [a, n]; });
+  ok(rs[0] <= 3 && rs[1] <= 3, 'section switches send few resize events', rs);
+  ok(errs.length === 0, 'no page errors', errs.slice(0, 2));
+  console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
+})();

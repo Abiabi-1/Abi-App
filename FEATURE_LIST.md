@@ -1493,3 +1493,6 @@ Item 244: all hub sounds that go straight to the speakers pass one soft limiter 
 
 ## R378: lean-mode icon check
 Item 275: all 122 shop looks keep shape and colour in lean mode (test r378, no code change). See FEATURES_V378_LEAN_ICON_CHECK.md.
+
+## R379: lag and freeze fixes
+Looks tab freeze 2.9 s -> 0.6 s at 4x slowdown (card animation + content-visibility), Daily 1.6 -> 0.3 s, hub sky pauses while the shop is open, one resize per section switch. Test r379. Section switches to Tickets / Analytics still about 1.2 s (page layout). See FEATURES_V379_LAG_AND_FREEZE_FIXES.md.
