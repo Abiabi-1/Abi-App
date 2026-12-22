@@ -28,6 +28,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (2 Dec 2026, Rounds 66–132)
+- R365d: item motion layer `hub/script-165-r365-item-motion.js` (`hubR365e`, id `hubR365et`), 24 looks.
 - R365c: item detail layer `hub/script-164-r365-item-details.js` (`hubR365d`, id `hubR365dt`), 26 looks, one overlay each.
 - R365b: Pulsar / Seed / Mirror staged (`hub/script-163-r365-mythic-stages.js`, `hubR365m`, id `hubR365mt`).
 - R365: tier parts for L/M rockets + portals in `hub/script-162-r365-tier-parts.js` (`hubR365`, id `hubR365t`); AUDIT (`FEATURES_V365_LEGENDARY_MYTHIC_AUDIT.md`, test `r365`): all 26 staged items paint every stage, 40/40 L/M items reachable from crates, equip runs with 0 errors. Tier overlays exist for asteroids only (all skins); R343 mythics not staged.
