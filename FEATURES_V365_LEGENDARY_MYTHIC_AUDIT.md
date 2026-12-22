@@ -7,3 +7,7 @@
 - NOT DONE: the three R343 mythics (Pulsar, Seed moonlet, Mirror gate) are not staged.
 - NOT DONE: brief items 35-200 art details not checked one by one.
 - NOT TESTED on a real iPhone / PC mouse; sounds never heard; new rockets in real flight not watched.
+
+## Round 2 (22 Dec, later)
+- DONE + TESTED: Pulsar, Seed moonlet, Mirror gate now have 3 stages each (`hub/script-163-r365-mythic-stages.js`, `hubR365m`; stage runtime in `script-139`: Pulsar extra ring at stage 2, Seed branch longer). Unlock = entries while equipped like all L/M items. Tests r365 r356 r351l r349 r337 r343 OK. Mirror gate stage art checked by code only (stage 1 pixel count equal at stage 1 by design).
+- STILL NOT BUILT: engine-level skill choices (routes, dock direction, storm focus, chain order); brief items 35-200 art detail; real-device checks.
