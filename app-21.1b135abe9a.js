@@ -7719,13 +7719,13 @@
     st.raf = requestAnimationFrame(draw);
   }
   function block(id) {
-    var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>Mythic tools</b><div class="r386-mm">';
+    var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>' + (it.r === 'l' ? 'Legendary' : 'Mythic') + ' tools</b><div class="r386-mm">';
     moms(it).forEach(function (m) { h += '<button type="button" class="r312-b' + (st.mom === m[0] ? ' on' : '') + '" data-r386="mom" data-v="' + m[0] + '">' + m[1] + '</button>'; });
     h += '<button type="button" class="r312-b" data-r386="mom" data-v="show">Play showcase</button></div><div class="r386-mm">';
     [['whole', 'Whole'], ['core', 'Core'], ['parts', 'Outer parts'], ['detail', 'Detail']].forEach(function (s) { h += '<button type="button" class="r312-b' + (st.spot === s[0] ? ' on' : '') + '" data-r386="spot" data-v="' + s[0] + '">' + s[1] + '</button>'; });
     h += '</div><canvas data-r386="mom" width="300" height="190" aria-label="Moment preview"></canvas><div class="r386-sp">';
     for (var i = 1; i <= n; i++) h += '<figure style="opacity:' + (i <= u ? 1 : 0.45) + '"><canvas data-r386="st" data-n="' + i + '" width="90" height="70"></canvas><figcaption>Stage ' + i + (i > u ? ' · locked' : '') + '</figcaption></figure>';
-    h += '</div><div class="r386-mm"><label><input type="checkbox" data-r386="light"' + (W.hubR385 && W.hubR385.scene === false ? '' : ' checked') + '> Themed lighting</label><button type="button" class="r312-b" data-r386="snd">Hear it</button></div></div>';
+    h += '</div><div class="r386-mm">' + (W.hubR385 && W.hubR385.themes && W.hubR385.themes.indexOf(id) < 0 ? '' : '<label><input type="checkbox" data-r386="light"' + (W.hubR385 && W.hubR385.scene === false ? '' : ' checked') + '> Themed lighting</label>') + '<button type="button" class="r312-b" data-r386="snd">Hear it</button></div></div>';
     return h;
   }
   function decorate() {
@@ -7824,7 +7824,21 @@
     if (!item) return; var f = FLY[item.id];
     if (f && o && o.fv > 0.02) { var st2 = stOf(item.id, o); if (st2 >= 3) { try { x.save(); f(x, cx, cy, size, t, o, MX(0, MN(1, o.fv)), back(o, t)); } catch (e3) {} try { x.restore(); } catch (e4) {} } }
   };
-  W.hubR387 = { rockets: LGR, gates: LGG, fly: FLY, version: 1 };
+  // ---------- own trails in the app for the four Legendary asteroids + two moonlets (hook ST.fn of trailFor, script-146) ----------
+  function rnd(a, b) { var q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); }
+  var TF = {
+    sr_solar: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 997, k); cx.fillStyle = 'rgba(255,' + Math.round(210 - 90 * u) + ',90,' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + (r - 0.5) * R * 0.5, p.y + (rnd(k, p.t % 31) - 0.5) * R * 0.5, MX(0.8, R * 0.12 * (1 - u * 0.5)), 0, TAU); cx.fill(); if (k % 6 === 0) { cx.strokeStyle = 'rgba(255,225,150,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = MX(0.6, R * 0.05); cx.beginPath(); cx.arc(p.x, p.y, R * (0.4 + u), 0, TAU); cx.stroke(); } },
+    sr_abyss: function (cx, p, k, u, R) { if (k % 3) return; var oy = S(k * 0.7 + p.t / 120) * R * 0.5; cx.fillStyle = 'rgba(25,15,55,' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.moveTo(p.x, p.y + oy - R * 0.25); cx.lineTo(p.x + R * 0.1, p.y + oy + R * 0.2); cx.lineTo(p.x - R * 0.1, p.y + oy + R * 0.2); cx.closePath(); cx.fill(); cx.strokeStyle = 'rgba(90,160,255,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = 0.7; cx.stroke(); },
+    sr_sentinel: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 983, k), s = MX(1.2, R * 0.2 * (1 - u * 0.6)), ox = (r - 0.5) * R * 0.6; cx.fillStyle = 'rgba(200,235,255,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.moveTo(p.x + ox, p.y - s); cx.lineTo(p.x + ox + s * 0.6, p.y); cx.lineTo(p.x + ox, p.y + s); cx.lineTo(p.x + ox - s * 0.6, p.y); cx.closePath(); cx.fill(); },
+    sr_foundry: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 991, k), oy = u * u * R * 2; cx.fillStyle = 'rgba(255,' + Math.round(150 - 90 * u) + ',40,' + (0.9 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.ellipse(p.x + (r - 0.5) * R * 0.5, p.y + oy, MX(0.8, R * 0.09), MX(1, R * 0.15 * (1 + u)), 0, 0, TAU); cx.fill(); if (k % 5 === 0) { cx.fillStyle = 'rgba(60,50,48,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.fillRect(p.x + (r - 0.5) * R, p.y + oy * 0.6, R * 0.14, R * 0.12); } },
+    lg_clockwork: function (cx, p, k, u, R) { if (k % 4) return; cx.strokeStyle = 'rgba(240,195,90,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = MX(0.6, R * 0.05 * (1 - u)); cx.beginPath(); cx.arc(p.x, p.y, R * (0.5 + u * 0.9), k, k + 1.6); cx.stroke(); },
+    lg_halo: function (cx, p, k, u, R) { if (k % 2) return; var a = k * 0.9; cx.fillStyle = 'rgba(200,235,255,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + C(a) * R * 0.5, p.y + S(a) * R * 0.5, MX(0.7, R * 0.09 * (1 - u)), 0, TAU); cx.fill(); }
+  };
+  function putTrails() { if (!A.L || !A.L.trail) return false; Object.keys(TF).forEach(function (id) { A.L.trail[id] = Object.assign({}, A.L.trail[id] || {}, { fn: TF[id] }); }); return true; }
+  if (!putTrails()) { var tn = 0, tiv = setInterval(function () { if (putTrails() || ++tn > 40) clearInterval(tiv); }, 250); }
+  // the Legendary showroom gets the same tools block as the Mythics (R386)
+  (function () { var T = W.hubR386 && W.hubR386.mythics; if (T) ['sr_solar', 'sr_abyss', 'sr_sentinel', 'sr_foundry', 'lg_harrier', 'lg_starbreaker', 'lg_emberphoenix', 'lg_clockwork', 'lg_halo', 'lg_gilded', 'lg_ashen', 'lg_frost'].forEach(function (i) { if (T.indexOf(i) < 0) T.push(i); }); })();
+  W.hubR387 = { rockets: LGR, gates: LGG, fly: FLY, trails: TF, version: 2 };
 })();
 
 ;

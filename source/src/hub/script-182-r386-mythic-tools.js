@@ -39,13 +39,13 @@
     st.raf = requestAnimationFrame(draw);
   }
   function block(id) {
-    var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>Mythic tools</b><div class="r386-mm">';
+    var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>' + (it.r === 'l' ? 'Legendary' : 'Mythic') + ' tools</b><div class="r386-mm">';
     moms(it).forEach(function (m) { h += '<button type="button" class="r312-b' + (st.mom === m[0] ? ' on' : '') + '" data-r386="mom" data-v="' + m[0] + '">' + m[1] + '</button>'; });
     h += '<button type="button" class="r312-b" data-r386="mom" data-v="show">Play showcase</button></div><div class="r386-mm">';
     [['whole', 'Whole'], ['core', 'Core'], ['parts', 'Outer parts'], ['detail', 'Detail']].forEach(function (s) { h += '<button type="button" class="r312-b' + (st.spot === s[0] ? ' on' : '') + '" data-r386="spot" data-v="' + s[0] + '">' + s[1] + '</button>'; });
     h += '</div><canvas data-r386="mom" width="300" height="190" aria-label="Moment preview"></canvas><div class="r386-sp">';
     for (var i = 1; i <= n; i++) h += '<figure style="opacity:' + (i <= u ? 1 : 0.45) + '"><canvas data-r386="st" data-n="' + i + '" width="90" height="70"></canvas><figcaption>Stage ' + i + (i > u ? ' · locked' : '') + '</figcaption></figure>';
-    h += '</div><div class="r386-mm"><label><input type="checkbox" data-r386="light"' + (W.hubR385 && W.hubR385.scene === false ? '' : ' checked') + '> Themed lighting</label><button type="button" class="r312-b" data-r386="snd">Hear it</button></div></div>';
+    h += '</div><div class="r386-mm">' + (W.hubR385 && W.hubR385.themes && W.hubR385.themes.indexOf(id) < 0 ? '' : '<label><input type="checkbox" data-r386="light"' + (W.hubR385 && W.hubR385.scene === false ? '' : ' checked') + '> Themed lighting</label>') + '<button type="button" class="r312-b" data-r386="snd">Hear it</button></div></div>';
     return h;
   }
   function decorate() {

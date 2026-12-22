@@ -28,5 +28,9 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   Object.entries(R.stages).forEach(([id, v]) => ok(v.slice(1).every(n => n >= 25), id + ': stages 2..3 each differ from the one before', v));
   Object.entries(R.fly).forEach(([id, v]) => ok(v[0] < 5 && v[1] > 100, id + ': flight form only from stage 3 (stage 2 / stage 3 px)', v));
   ok(R.rk < 400, 'Legendary rocket card paint is close to the layered hull path', R.rk);
+  await p.evaluate(() => { const s = hubR312.shop(); s.us.sr_foundry = 3; hubR312.shopSave(s); hubR312.open && hubR312.open(); });
+  await p.waitForTimeout(800);
+  const sh2 = await p.evaluate(async () => { const r = document.getElementById('r312Shop'); if (!r) return { err: 'no shop' }; try { hubR349s.select('sr_foundry'); } catch (e) { return { err: String(e) }; } await new Promise(k => setTimeout(k, 1800)); const x = r.querySelector('.r386-x'); return { has: !!x, strip: x ? x.querySelectorAll('canvas[data-r386=st]').length : 0, title: x ? x.querySelector('b').textContent : '', light: x ? !!x.querySelector('input[data-r386=light]') : null, trails: ['sr_solar','sr_abyss','sr_sentinel','sr_foundry','lg_clockwork','lg_halo'].every(i => typeof hubR349.L.trail[i].fn === 'function') }; });
+  ok(sh2.has && sh2.strip === 3 && sh2.title === 'Legendary tools' && sh2.light === false && sh2.trails, 'Legendary showroom: tools block, 3 stages, no lighting switch, own trails', sh2);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 3)); await b.close(); console.log(fails ? fails + ' FAIL' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();
