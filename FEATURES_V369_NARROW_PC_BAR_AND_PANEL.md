@@ -1,12 +1,12 @@
-# R369 - Narrow PC window: bottom bar + Quick Add
+# R369 - Narrow PC window: bottom row removed, Quick Add back to 350 px (revised)
 
-Owner photo (22 Dec 2026): in a narrow PC window the bottom bar words were cut ("Ticket", "Dashb", "Day E", "Repor") and the Day End page was squeezed to a few clipped pixels beside the Quick Add panel (moon "12:34 LEF", "SHIFT STAR").
+Owner (22 Dec 2026): the first R369 (full-width Quick Add, sliding bar) made it worse. She wants it as before, the Quick Add the same size, and the bottom bar removed on desktop only.
 
 ## Build
-- `hub/style-75-r369-pc-bar.css` (`hubR369st`) + `hub/script-169-r369-pc-bar.js` (`hubR369`, `hubR369t`): under `html.r346pc` the bottom bar keeps every label whole and slides sideways (scroll bar hidden); the open section's tab is kept in view.
-- `fDay/style-24-r369-pc-narrow-full.css` (`hubR369Day`, registered in manifest + one gap mode): PC window of 620 px or less = the Quick Add panel takes the full width (page is not squeezed), the overlapping "Close" pull tab is hidden (the panel has its own x). The sheet over another section does the same (`hub` css).
-- Above 620 px nothing changes (350 px side panel). Phone untouched (`html.r346pc` is never set on a phone).
+- Full-width Quick Add rules REMOVED (`fDay/style-24-r369-pc-narrow-full.css` is now an empty comment, the hub sheet rule is gone): the panel is 350 px again (R346) at every PC width.
+- `hub/style-75-r369-pc-bar.css`: in a PC window of 820 px or less (`html.r346pc`) the row of section names at the bottom is hidden; the + / menu / search buttons stay (the menu button is the way to other sections). Wide PC windows never had the bar; phones untouched.
+- `hub/script-169-r369-pc-bar.js` stays but does nothing now (no row to scroll).
 
 ## Status
-- DONE + TESTED: `r369` (new: 780 px and 440 px, no cut label, bar slides, panel width, no page errors), `r346` (widths changed from 600 to 660 on purpose; at 600 the panel is now full width). Checked on screenshots at 440 / 560 / 780 px.
-- NOT TESTED: a real Windows window / real monitor scaling.
+- DONE + TESTED: `r369` (780 / 560 / 440 px: row hidden, buttons kept, panel 350 px, no errors), `r346` (widths 780 / 600). Screenshot at 560 px checked.
+- NOT TESTED: a real Windows window. If she wants the + / menu / search buttons gone too, say so.

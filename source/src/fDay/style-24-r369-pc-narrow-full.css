@@ -1,6 +1,1 @@
-/* ===== R369: PC window of 620 px or less: the Quick Add panel takes the full width, the page is not squeezed to a few pixels. ===== */
-@media (max-width:620px){
-  html.r346pc:not(#r369a):not(#r369b):not(#r369ca):not(#r369b) .qa-panel{width:100%!important;max-width:100%!important}
-  html.r346pc:not(#r369a):not(#r369b):not(#r369ca):not(#r369b) body.qa-open{padding-right:0!important}
-  html.r346pc:not(#r369a):not(#r369b):not(#r369d):not(#r369e) .qa-tab[aria-expanded=true]{display:none!important}
-}
+/* R369 (revised): empty on purpose. The Quick Add keeps the R346 size (350 px) in a narrow PC window. */

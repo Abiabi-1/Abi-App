@@ -1,9 +1,3 @@
-/* ===== R369: narrow PC window (html.r346pc). The bottom bar keeps every label whole and slides sideways instead of cutting the words; below 620 px the Quick Add sheet takes the full width (the squeezed page was cut off to a few pixels). ===== */
-html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-sc{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;justify-content:flex-start!important;scroll-behavior:smooth}
-html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-sc::-webkit-scrollbar{display:none}
-html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-s{flex:0 0 auto!important;min-width:max-content!important;padding-left:10px!important;padding-right:10px!important;overflow:visible!important}
-html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-s span,html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-s .dk-lb{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important}
-@media (max-width:620px){
-  html.r346pc:not(#r369a):not(#r369b) body #fDay.qa-sheet{width:100vw!important}
-  html.r346pc:not(#r369a):not(#r369b) body.r99-dock :is(#bar,#noticeBar,#frames){right:0!important}
-}
+/* ===== R369 (revised): PC window of 820 px or less (html.r346pc): the bottom row of section names is removed (the + / menu / search buttons stay). The Quick Add keeps the normal 350 px size (R346); the full-width version of the first R369 was taken out. ===== */
+html.r346pc:not(#r369a):not(#r369b) #dock49 .dk-sc{display:none!important}
+html.r346pc:not(#r369a):not(#r369b) #dock49{justify-content:flex-end!important}
