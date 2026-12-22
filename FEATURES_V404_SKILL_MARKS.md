@@ -15,7 +15,8 @@ Script `source/src/hub/script-202-r404-skill-marks.js` (`hubR404`, id `hubR404t`
 | 14, 69 | built, automated test |
 | 4, 58 | built (hold ring + landing mark), automated test |
 | 154 | partly: only the first landing is marked; the chained second landing is not marked |
-| 15, 70, 71, 115, 165 (Link pulses / cage) | NOT built |
+| 15, 70, 71 (Link chevrons + cage sweep) | built in `script-203-r404-link-marks.js` (`hubR404l`, id `hubR404lt`, canvas `#r404Lk`, `off` flag): a chevron on every link in the same order as the cage, a sweep that lights links one after another, then fills the closed shape at level III. Automated test `r404l`. |
+| 115, 165 (tap sends pulse round the cage, clockwise choice) | NOT built (needs a tap handler on moonlets, which the slingshot also uses) |
 
 ## Checks
 `r404` (1366 and 390 px: marker counts, off flag, live hold with real pointer events), `r379` lag test: ALL OK. Checked by automated assertions only. Not watched, not tested on a real device.
