@@ -1476,3 +1476,7 @@ New `hub/script-172-r372-card-stage.js`. See `FEATURES_V372_ITEM_QUALITY_201_280
 
 ## R373 - Item quality 201-280 round 2: card states, default-look line, full names
 New `hub/script-173-r373-card-states.js`. See `FEATURES_V373_ITEM_QUALITY_ROUND2.md`. Test `r373`.
+
+
+## R374 - Showroom stage buttons fix (item quality round 3)
+Stage chips / Use / Open shell in the Legendary and Mythic showroom did nothing on a real click (handler only accepted `r349_`); now accepts `r349_` and `r351_` in `hub/script-145-r349-showroom.js`. See `FEATURES_V374_SHOWROOM_STAGE_BUTTONS_FIX.md`. Test `r374`.
