@@ -1549,3 +1549,6 @@ Truthful buy / equip / undo / wishlist feedback, reasons next to locked actions,
 
 ## R396 - Shop effects brief round 3: showroom keys, strip, reset
 `hub/script-191-r396-showroom-keys.js` (`hubR396`). Test `r396`. See `FEATURES_V396_SHOWROOM_KEYS_STRIP.md`. Not tested on a real device.
+
+## R397 - Item art and motion overlays (round 4 of shop effects brief)
+Overlays for 9 asteroid looks, 3 rocket looks, Tidal / Horizon gates and a crossing-point glow. `hub/script-192-r397-item-art.js`. Test `r397`. See FEATURES_V397_ITEM_ART_ROUND4.md. Not tested on a real device.

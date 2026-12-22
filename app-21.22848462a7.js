@@ -8329,6 +8329,56 @@
 })();
 
 ;
+// ===== Round 397: shop effects brief round 4 (items 18-21, 30-36, 61, 76-78, 113-123): restrained extra layers on the Common / Rare / Epic looks. Drawn on top of the existing painters (wraps hubR349.paint / flame / portal). Reactions use o.react 0..1, age o.age, rotation o.rot + t * 0.42. Lean mode skips the particles. =====
+(function () {
+  var W = window, A = W.hubR349; if (!A || W.hubR397) return;
+  var TAU = Math.PI * 2, off = false, lean = function () { return !!W.__r348lean; };
+  function dot(x, px, py, r, c) { x.fillStyle = c; x.beginPath(); x.arc(px, py, Math.max(0.4, r), 0, TAU); x.fill(); }
+  function ln(x, a, b, c, d, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
+  function arc(x, cx, cy, rx, ry, c, w, a0, a1) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, a0, a1); x.stroke(); }
+  function rr(o) { return Math.max(0, Math.min(1, (o && o.react) || 0)); }
+  function clip(x, cx, cy, r) { x.beginPath(); x.arc(cx, cy, r * 0.97, 0, TAU); x.clip(); }
+  function sd(n) { var s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+  var BODY = {
+    // 116 / 18 Basalt: cracks warm on impact, back to faint red
+    sr_basalt: function (x, cx, cy, r, t, o, rot) { var k = rr(o); x.save(); clip(x, cx, cy, r); for (var i = 0; i < 5; i++) { var a = rot + i * 1.26 + sd(i) * 0.5, l = r * (0.35 + sd(i + 9) * 0.5); ln(x, cx + Math.cos(a) * r * 0.15, cy + Math.sin(a) * r * 0.15, cx + Math.cos(a + 0.2) * l, cy + Math.sin(a + 0.2) * l, 'rgba(255,' + (90 + k * 90 | 0) + ',50,' + (0.16 + k * 0.6) + ')', Math.max(0.7, r * 0.045)); } x.restore(); },
+    // 18 / 115 Froststone: mineral patches turning with the rock, cool dust that follows movement
+    sr_froststone: function (x, cx, cy, r, t, o, rot) { x.save(); clip(x, cx, cy, r); for (var i = 0; i < 4; i++) { var a = rot + i * 1.6 + sd(i) * 0.6, d = r * (0.3 + sd(i + 4) * 0.45), vis = Math.cos(a - rot * 0 - 1.2); if (Math.cos(a) < -0.2) continue; dot(x, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, r * (0.05 + sd(i + 2) * 0.05), 'rgba(190,225,255,.3)'); } x.restore(); if (!lean()) { var vx = (o && o.lx) || 0, vy = (o && o.ly) || 0, sp = Math.min(1, Math.hypot(vx, vy) / (r * 0.5)); for (var j = 0; j < 6; j++) { var u = ((t * 0.9 + j / 6) % 1); dot(x, cx - vx * (1 + u * 2.5) + Math.sin(j * 5) * r * 0.2, cy - vy * (1 + u * 2.5) + Math.cos(j * 3) * r * 0.2, r * 0.05 * (1 - u), 'rgba(200,230,255,' + 0.45 * sp * (1 - u) + ')'); } } },
+    // 18 / 114 Ironstone: metallic flecks that flash individually as it turns
+    sr_ironstone: function (x, cx, cy, r, t, o, rot) { x.save(); clip(x, cx, cy, r); for (var i = 0; i < 9; i++) { var a = rot * (0.9 + sd(i) * 0.4) + i * 0.7, d = r * (0.2 + sd(i + 3) * 0.7); var f = Math.max(0, Math.sin(a * 2 + i * 2.1)); if (Math.cos(a) < -0.3 || f < 0.35) continue; dot(x, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, r * 0.045, 'rgba(235,240,255,' + (0.25 + f * 0.55) + ')'); } x.restore(); },
+    // 19 / 32 Glacier: layered blue-white seams, light travelling along them
+    sr_glacier: function (x, cx, cy, r, t, o, rot) { x.save(); clip(x, cx, cy, r); for (var i = 0; i < 4; i++) { var a = rot + i * 1.57 + sd(i + 20) * 0.9, x0 = cx + Math.cos(a) * r * 0.1, y0 = cy + Math.sin(a) * r * 0.1, x1 = cx + Math.cos(a + 0.25) * r * (0.6 + sd(i + 30) * 0.4), y1 = cy + Math.sin(a + 0.25) * r * (0.6 + sd(i + 30) * 0.4); ln(x, x0, y0, x1, y1, 'rgba(10,25,60,.55)', Math.max(1.4, r * 0.09)); ln(x, x0, y0, x1, y1, 'rgba(150,215,255,.5)', Math.max(0.8, r * 0.04)); var u = (t * 0.5 + i * 0.27) % 1; dot(x, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r * 0.07, 'rgba(235,250,255,' + 0.85 * Math.sin(u * Math.PI) + ')'); } x.restore(); },
+    // 19 / 33 / 113 / 116 Emberforge: each crack its own brightness, embers rise from the hottest
+    sr_emberforge: function (x, cx, cy, r, t, o, rot) { var k = rr(o), hot = -1, hv = 0; x.save(); clip(x, cx, cy, r); for (var i = 0; i < 5; i++) { var br = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (0.9 + sd(i) * 1.2) + i * 2)) + k * 0.4, a = rot + i * 1.25 + sd(i + 8), L = r * (0.45 + sd(i + 1) * 0.45); ln(x, cx, cy, cx + Math.cos(a) * L, cy + Math.sin(a) * L, 'rgba(255,' + (80 + br * 100 | 0) + ',30,' + Math.min(1, br * 0.7) + ')', Math.max(0.8, r * 0.05)); if (br > hv) { hv = br; hot = [cx + Math.cos(a) * L * 0.8, cy + Math.sin(a) * L * 0.8]; } } if (k > 0.02) { var eg = x.createRadialGradient(cx, cy, 0, cx, cy, r * 0.8); eg.addColorStop(0, 'rgba(255,140,50,' + k * 0.45 + ')'); eg.addColorStop(1, 'rgba(255,140,50,0)'); x.fillStyle = eg; x.fillRect(cx - r, cy - r, r * 2, r * 2); } x.restore(); if (hot && !lean()) for (var j = 0; j < 4; j++) { var u = (t * 0.7 + j / 4) % 1; dot(x, hot[0] + Math.sin(j * 3 + t) * r * 0.12, hot[1] - u * r * 0.7, r * 0.04 * (1 - u), 'rgba(255,170,70,' + 0.8 * (1 - u) + ')'); } },
+    // 19 / 34 Verdant: light runs along branching veins from the centre outward, small orbiting fragments
+    sr_verdant: function (x, cx, cy, r, t, o, rot) { x.save(); clip(x, cx, cy, r); for (var i = 0; i < 4; i++) { var a = rot + i * 1.57, mx = cx + Math.cos(a) * r * 0.5, my = cy + Math.sin(a) * r * 0.5; ln(x, cx, cy, mx, my, 'rgba(60,200,130,.35)', Math.max(0.7, r * 0.04)); for (var b = -1; b <= 1; b += 2) ln(x, mx, my, mx + Math.cos(a + b * 0.7) * r * 0.4, my + Math.sin(a + b * 0.7) * r * 0.4, 'rgba(60,200,130,.28)', Math.max(0.6, r * 0.03)); var u = (t * 0.45 + i * 0.25) % 1; dot(x, cx + Math.cos(a) * r * 0.9 * u, cy + Math.sin(a) * r * 0.9 * u, r * 0.06, 'rgba(200,255,225,' + 0.8 * (1 - u) + ')'); } x.restore(); for (var j = 0; j < 3; j++) { var q = t * 0.8 + j * 2.1; dot(x, cx + Math.cos(q) * r * 1.3, cy + Math.sin(q) * r * 1.3 * 0.8, r * 0.05, 'rgba(160,255,200,.7)'); } },
+    // 20 / 78 Stormheart: front fragment darkens the core a little
+    sr_storm: function (x, cx, cy, r, t, o, rot) { var q = t * 0.9; if (Math.sin(q) > 0) { x.save(); clip(x, cx, cy, r); var g = x.createRadialGradient(cx + Math.cos(q) * r * 0.5, cy, 0, cx + Math.cos(q) * r * 0.5, cy, r * 0.7); g.addColorStop(0, 'rgba(0,0,10,.28)'); g.addColorStop(1, 'rgba(0,0,10,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore(); } },
+    // 20 / 31 / 113 Astral Bloom: blades open one after another on impact, particles between blades
+    sr_bloom: function (x, cx, cy, r, t, o, rot) { var k = rr(o); if (k < 0.03) return; for (var i = 0; i < 6; i++) { var on = Math.max(0, Math.min(1, k * 1.8 - i * 0.12)), a = rot * 0.3 + i * TAU / 6; if (on < 0.02) continue; ln(x, cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5, cx + Math.cos(a) * r * (0.6 + on * 0.8), cy + Math.sin(a) * r * (0.6 + on * 0.8), 'rgba(225,175,255,' + on * 0.8 + ')', Math.max(1, r * 0.1 * on)); if (!lean()) dot(x, cx + Math.cos(a + 0.5) * r * (0.8 + on * 0.6), cy + Math.sin(a + 0.5) * r * (0.8 + on * 0.6), r * 0.04, 'rgba(255,230,255,' + on * 0.7 + ')'); } },
+    // 117 Quiet Orbit: crater sizes vary, soft lit rims
+    sr_quiet: function (x, cx, cy, r, t, o, rot) { x.save(); clip(x, cx, cy, r); for (var i = 0; i < 5; i++) { var a = rot + i * 1.3, d = r * (0.2 + sd(i + 6) * 0.55), cr = r * (0.07 + sd(i + 1) * 0.12); if (Math.cos(a) < -0.3) continue; var px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.9; arc(x, px, py, cr, cr, 'rgba(0,0,0,.22)', Math.max(0.8, cr * 0.5), 0, TAU); arc(x, px, py, cr, cr, 'rgba(255,255,255,.2)', Math.max(0.5, cr * 0.2), 3.6, 5.3); } x.restore(); }
+  };
+  var P0 = A.paint;
+  A.paint = function (x, item, cx, cy, size, t, o) { P0.apply(this, arguments); if (off) return; var f = item && BODY[item.id]; if (f) { try { x.save(); f(x, cx, cy, size, t, o || {}, ((o && o.rot) || 0) + t * 0.42); } catch (e) {} try { x.restore(); } catch (e2) {} } };
+  // rockets: 35 launch variants (growing flame from the engine, 60) drawn over the flame
+  var F0 = A.flame;
+  A.flame = function (x, id, fl, t, o) { var r = F0.apply(this, arguments); if (off) return r; try { x.save(); x.globalCompositeOperation = 'lighter'; o = o || {}; var age = o.age != null ? o.age : null;
+    if (id === 'sr_dusttrail' && !lean()) for (var i = 0; i < 5; i++) { var u = (t * 0.8 + i / 5) % 1; dot(x, 23 + Math.sin(i * 4 + t) * 5 * u, 76 + u * fl * 0.5, 2 + u * 5, 'rgba(214,170,120,' + 0.18 * (1 - u) + ')'); }
+    if (id === 'sr_comet') { var g = x.createLinearGradient(0, 74, 0, 74 + fl * 1.5); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(140,235,255,0)'); x.strokeStyle = g; x.lineWidth = 1.1; x.beginPath(); x.moveTo(23, 74); x.lineTo(23, 74 + fl * 1.5); x.stroke(); }
+    if (id === 'sr_twinflare' && age != null) { var a2 = Math.max(0, Math.min(1, age * 3 - 0.5)); dot(x, 31, 76, 3 + a2 * 4, 'rgba(70,225,255,' + 0.5 * a2 + ')'); dot(x, 15, 76, 3 + (age > 0.05 ? 4 : 0), 'rgba(255,150,90,.5)'); }
+  } catch (e) {} try { x.restore(); } catch (e2) {} return r; };
+  // gates: 36 crossing point brightens along the portal's own axis, 61 / 120 Tidal slow idle depth + stronger wave, Horizon fragments spread then settle
+  var PT0 = A.portal;
+  A.portal = function (x, id, L0, th, t, al, e, sd2, c, rx, rp) { var r = PT0.apply(this, arguments); if (off) return r; try { x.save(); x.globalAlpha *= al == null ? 1 : al; var k = Math.max(0, Math.min(1, rx || 0));
+    if (k > 0.02) { var gr = x.createRadialGradient(0, 0, 0, 0, 0, L0 * 0.7); gr.addColorStop(0, 'rgba(255,255,255,' + 0.55 * k + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.beginPath(); x.ellipse(0, 0, L0 * 0.7, th * 1.2, 0, 0, TAU); x.fill(); }
+    if (id === 'sr_tidal') { for (var i = 0; i < 2; i++) arc(x, 0, 0, L0 * (0.35 + i * 0.25 + 0.05 * Math.sin(t * 0.4 + i)), th * (0.35 + i * 0.25), 'rgba(120,200,255,' + (0.18 + 0.4 * k) + ')', 1.2, 0, TAU); if (k > 0.02) arc(x, 0, 0, L0 * (0.3 + k * 0.6), th * (0.3 + k * 0.6), 'rgba(200,235,255,' + 0.6 * (1 - k) + ')', 1.6, 0, TAU); }
+    if (id === 'sr_horizon') for (var j = 0; j < 6; j++) { var a = j * TAU / 6 + t * 0.15, d = 1 + 0.25 * k; dot(x, Math.cos(a) * L0 * d, Math.sin(a) * th * d * 1.0, 1.4, 'rgba(60,40,110,.9)'); }
+  } catch (e3) {} try { x.restore(); } catch (e4) {} return r; };
+  W.hubR397 = { body: Object.keys(BODY), get off() { return off; }, set off(v) { off = !!v; }, version: 1 };
+})();
+
+;
 // ===== Round 351: shop usability on top of the showroom (script-145). Sorting, empty-filter message with a way back, last category / rarity / selected item per category remembered for the visit, live Daily refresh countdown. Only reads and reorders the existing cards; purchase, equip, prices and ownership are untouched. =====
 (function () {
   var W = window, D = document; if (W.hubR351ux) return;
