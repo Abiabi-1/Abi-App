@@ -1528,3 +1528,6 @@ Rocket flight / flight-end parts, Frost / Ashen crossing, entrance assembly for 
 
 ## R389 – Legendary engine items
 Contact-point waves, Gilded entry/exit side, Phoenix rocket 3 stages. See FEATURES_V389_LEGENDARY_ENGINES.md. Not tested on a real device.
+
+## R390 - the rest of the Legendary items
+The last 13 Legendary-rarity items (6 rocks, Violet livery, Solar cannon, Crown fall, Hard hitter, Gothic theme, 2 titles) now have 3 stages with own layers. See FEATURES_V390_LEGENDARY_REST.md. Test r390.
