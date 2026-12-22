@@ -23,7 +23,7 @@
   }
   // ---- portal storm ----
   function stormEnds() { var o = []; try { W.hubR312po.pairs().forEach(function (p) { ['o', 'b'].forEach(function (k) { if (p[k]) o.push(p[k]); }); }); } catch (e) {} return o; }
-  function stormTick() { var ends = stormEnds(); if (!ends.length) return; var e = ends[Math.floor(Math.random() * ends.length)], l = U.lv('p4'); try { W.hubR312mt.exit(e.x, e.y); if (l >= 2) W.hubR312mt.shower(Math.random() * innerWidth, 80 + Math.random() * innerHeight * .5, 3, false); } catch (x) {} spark(e.x, e.y, 6, l >= 2); }
+  function stormTick() { var ends = stormEnds(); try { if (W.hubR367) ends = W.hubR367.pick(ends, U.moon()); } catch (e0) {} if (!ends.length) return; var e = ends[Math.floor(Math.random() * ends.length)], l = U.lv('p4'); try { W.hubR312mt.exit(e.x, e.y); if (l >= 2) W.hubR312mt.shower(Math.random() * innerWidth, 80 + Math.random() * innerHeight * .5, 3, false); } catch (x) {} spark(e.x, e.y, 6, l >= 2); }
   function startStorm() { var l = U.lv('p4'); if (!l || !stormEnds().length) return false; storm = { until: performance.now() + 10000, rate: [0, 2, 4, 4][l], t: 0, tp: 1 }; kick(); return true; }
   // double click / double tap on a portal starts the storm
   var lastTap = { t: 0, x: 0, y: 0 };
@@ -54,11 +54,11 @@
   }
   // ---- events ----
   function onLaunch() {
-    var m = U.moon(); if (!m) return; var l = U.lv('r1'); if (l >= 1) follow(l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
+    var m = U.moon(); if (!m) return; var l = U.lv('r1'); var rt = W.hubR367 ? W.hubR367.route() : ''; if (l >= 1) follow(rt === 'comet' ? cometPath(m) : rt === 'eight' ? eightPath(m) : rt === 'loop' ? loopPath(m) : l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
     if (U.lv('r2')) boostUntil = performance.now() + 3200; if (l >= 3) { drawWin = performance.now() + 4000; showHint(); }
   }
   function showHint() { if (hint) hint.remove(); hint = D.createElement('div'); hint.textContent = 'Draw a path for a rocket'; hint.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:14px;background:#050505;color:rgba(var(--t2-rgb,255,200,205),.95);font:12px system-ui;box-shadow:0 0 16px rgba(var(--t2-rgb,255,200,205),.4);pointer-events:none'; D.body.appendChild(hint); setTimeout(function () { if (hint) { hint.remove(); hint = null; } }, 4000); }
-  function onLand() { if (!U.lv('r3')) return; var m = U.moon(); if (!m) return; dock = { a: 1.0 + Math.random() * .6, until: performance.now() + 12000 }; kick(); }
+  function onLand() { if (!U.lv('r3')) return; var m = U.moon(); if (!m) return; dock = { a: (W.hubR367 && W.hubR367.dockA() != null) ? W.hubR367.dockA() : 1.0 + Math.random() * .6, until: performance.now() + 12000 }; kick(); }
   function hook() { try { var ab = W.hubR312ab; if (!ab || ab.__fx) return; ab.__fx = 1; var ev0 = ab.ev; ab.ev = function (k, x, y) { ev0.apply(this, arguments); try { if (k === 'launch') onLaunch(); else if (k === 'land') onLand(); else if (k === 'hit' && storm && U.lv('p4') >= 3) W.hubR312mt.shower(x, y, 3, false); } catch (e) {} }; } catch (e) {} }
   hook(); setInterval(hook, 800);
   W.hubR312fx = { startStorm: startStorm, launch: onLaunch, land: onLand, boost: boost, follow: follow, active: function () { return { r: R.length, f: F.length, dock: !!dock, storm: !!storm, draw: drawWin > performance.now() }; }, dockOn: function () { return dock; }, undock: undock, loopPath: loopPath, setDraw: function () { drawWin = performance.now() + 4000; } };

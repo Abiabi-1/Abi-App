@@ -2663,7 +2663,7 @@
   // R337: portal chain (p7): the body goes on through the next pairs; level III closes the loop and it comes out where it began
   function chainEnd(i, z, a) {
     var l = lv('p7'); if (!l) return z; var full = []; pairs.forEach(function (p, k) { if (p.o && p.b) full.push(k); }); var pos = full.indexOf(i); if (full.length < 2 || pos < 0) return z;
-    var n = l >= 2 ? full.length - 1 : 1, cur = z; for (var h = 0; h < n; h++) { pos = (pos + 1) % full.length; cur = pairs[full[pos]].b; pulse(cur); }
+    try { if (window.hubR367) full = window.hubR367.order(full, i, pairs); } catch (e0) {} pos = full.indexOf(i); var n = l >= 2 ? full.length - 1 : 1, cur = z; for (var h = 0; h < n; h++) { pos = (pos + 1) % full.length; cur = pairs[full[pos]].b; pulse(cur); }
     return l >= 3 ? a : cur;
   }
   // R337: collapse (p9): the same place 5 times = a mini black hole
@@ -3149,7 +3149,7 @@
   }
   // ---- portal storm ----
   function stormEnds() { var o = []; try { W.hubR312po.pairs().forEach(function (p) { ['o', 'b'].forEach(function (k) { if (p[k]) o.push(p[k]); }); }); } catch (e) {} return o; }
-  function stormTick() { var ends = stormEnds(); if (!ends.length) return; var e = ends[Math.floor(Math.random() * ends.length)], l = U.lv('p4'); try { W.hubR312mt.exit(e.x, e.y); if (l >= 2) W.hubR312mt.shower(Math.random() * innerWidth, 80 + Math.random() * innerHeight * .5, 3, false); } catch (x) {} spark(e.x, e.y, 6, l >= 2); }
+  function stormTick() { var ends = stormEnds(); try { if (W.hubR367) ends = W.hubR367.pick(ends, U.moon()); } catch (e0) {} if (!ends.length) return; var e = ends[Math.floor(Math.random() * ends.length)], l = U.lv('p4'); try { W.hubR312mt.exit(e.x, e.y); if (l >= 2) W.hubR312mt.shower(Math.random() * innerWidth, 80 + Math.random() * innerHeight * .5, 3, false); } catch (x) {} spark(e.x, e.y, 6, l >= 2); }
   function startStorm() { var l = U.lv('p4'); if (!l || !stormEnds().length) return false; storm = { until: performance.now() + 10000, rate: [0, 2, 4, 4][l], t: 0, tp: 1 }; kick(); return true; }
   // double click / double tap on a portal starts the storm
   var lastTap = { t: 0, x: 0, y: 0 };
@@ -3180,11 +3180,11 @@
   }
   // ---- events ----
   function onLaunch() {
-    var m = U.moon(); if (!m) return; var l = U.lv('r1'); if (l >= 1) follow(l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
+    var m = U.moon(); if (!m) return; var l = U.lv('r1'); var rt = W.hubR367 ? W.hubR367.route() : ''; if (l >= 1) follow(rt === 'comet' ? cometPath(m) : rt === 'eight' ? eightPath(m) : rt === 'loop' ? loopPath(m) : l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
     if (U.lv('r2')) boostUntil = performance.now() + 3200; if (l >= 3) { drawWin = performance.now() + 4000; showHint(); }
   }
   function showHint() { if (hint) hint.remove(); hint = D.createElement('div'); hint.textContent = 'Draw a path for a rocket'; hint.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:14px;background:#050505;color:rgba(var(--t2-rgb,255,200,205),.95);font:12px system-ui;box-shadow:0 0 16px rgba(var(--t2-rgb,255,200,205),.4);pointer-events:none'; D.body.appendChild(hint); setTimeout(function () { if (hint) { hint.remove(); hint = null; } }, 4000); }
-  function onLand() { if (!U.lv('r3')) return; var m = U.moon(); if (!m) return; dock = { a: 1.0 + Math.random() * .6, until: performance.now() + 12000 }; kick(); }
+  function onLand() { if (!U.lv('r3')) return; var m = U.moon(); if (!m) return; dock = { a: (W.hubR367 && W.hubR367.dockA() != null) ? W.hubR367.dockA() : 1.0 + Math.random() * .6, until: performance.now() + 12000 }; kick(); }
   function hook() { try { var ab = W.hubR312ab; if (!ab || ab.__fx) return; ab.__fx = 1; var ev0 = ab.ev; ab.ev = function (k, x, y) { ev0.apply(this, arguments); try { if (k === 'launch') onLaunch(); else if (k === 'land') onLand(); else if (k === 'hit' && storm && U.lv('p4') >= 3) W.hubR312mt.shower(x, y, 3, false); } catch (e) {} }; } catch (e) {} }
   hook(); setInterval(hook, 800);
   W.hubR312fx = { startStorm: startStorm, launch: onLaunch, land: onLand, boost: boost, follow: follow, active: function () { return { r: R.length, f: F.length, dock: !!dock, storm: !!storm, draw: drawWin > performance.now() }; }, dockOn: function () { return dock; }, undock: undock, loopPath: loopPath, setDraw: function () { drawWin = performance.now() + 4000; } };
@@ -6068,7 +6068,7 @@
   var ac = null;
   function sndOn() { try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; return c.sound !== false; } catch (e) { return true; } }
   function sfx(id, kind) {
-    if (!sndOn()) return; try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); var d = DEF.filter(function (q) { return q.id === id; })[0], base = 240 + (d ? (d.id.length * 37) % 200 : 0) * (d && d.s === 'gate' ? 0.8 : d && d.s === 'liv' ? 1.3 : 1), t0 = ac.currentTime, g = ac.createGain(), o = ac.createOscillator(); o.type = d && d.r === 'm' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(base * (kind === 'use' ? 1.5 : 1), t0); o.frequency.exponentialRampToValueAtTime(base * (kind === 'try' ? 0.7 : 1.25), t0 + 0.16); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.24); } catch (e) {}
+    if (!sndOn()) return; try { if (W.hubR367 && W.hubR367.snd(id, kind)) return; } catch (e0) {} try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); var d = DEF.filter(function (q) { return q.id === id; })[0], base = 240 + (d ? (d.id.length * 37) % 200 : 0) * (d && d.s === 'gate' ? 0.8 : d && d.s === 'liv' ? 1.3 : 1), t0 = ac.currentTime, g = ac.createGain(), o = ac.createOscillator(); o.type = d && d.r === 'm' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(base * (kind === 'use' ? 1.5 : 1), t0); o.frequency.exponentialRampToValueAtTime(base * (kind === 'try' ? 0.7 : 1.25), t0 + 0.16); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.24); } catch (e) {}
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a="r351_stage"],[data-a="r351_use"],[data-a="r349_try"]'); if (!b) return; var a = b.getAttribute('data-a'), id = b.getAttribute('data-i') || (W.hubR349s && W.hubR349s.sel && W.hubR349s.sel()); if (id && NS[id] && DEF.some(function (q) { return q.id === id; })) sfx(id, a === 'r351_use' ? 'use' : a === 'r349_try' ? 'try' : 'pick'); }, true);
   // ---------- showroom extras: what the next stage adds (81), compare two stages in the same impact (82), Collection stage line (96) ----------
@@ -6550,6 +6550,75 @@
   var H0 = A.hull, R = { lg_emberphoenix: phoenix, lg_starbreaker: starbreaker, my_eclipse: eclipse };
   A.hull = function (x, id, t, o) { var r = H0.apply(this, arguments); var f = R[id]; if (f) { try { x.save(); f(x, t, o); } catch (e) {} try { x.restore(); } catch (e2) {} } return r; };
   W.hubR366 = { parts: ['lg_emberphoenix', 'lg_starbreaker', 'my_eclipse', 'sr_titan', 'my_crown'], version: 1 };
+})();
+
+;
+// ===== Round 367: engine-level skill choices (flight route r1, dock side r3, storm focus p4, chain order p7) and item sounds timed to the animation. Key hub_r367_cfg (local). Defaults = old behaviour. Read by hooks in script-132 (route / dock / storm), script-120 (chain order) and script-155 (sound). =====
+(function () {
+  var W = window, D = document; if (W.hubR367) return;
+  var KC = 'hub_r367_cfg';
+  var OPT = {
+    route: ['r1', 'Flight route', 'Which path the launched rocket flies round the moon.', [['', 'Default'], ['loop', 'Loop'], ['eight', 'Figure eight'], ['comet', 'Comet sweep']]],
+    dock: ['r3', 'Dock side', 'Where on the moon rim the rocket docks.', [['', 'Random'], ['top', 'Top'], ['right', 'Right'], ['left', 'Left'], ['bottom', 'Bottom']]],
+    storm: ['p4', 'Storm focus', 'Which portal ends the storm uses.', [['', 'All ends'], ['near', 'Nearest the moon'], ['last', 'Last placed pair'], ['left', 'Left half'], ['right', 'Right half']]],
+    chain: ['p7', 'Chain order', 'The order a body travels through the pairs.', [['', 'Order placed'], ['rev', 'Reverse'], ['near', 'Nearest next']]]
+  };
+  function cfg() { try { var o = JSON.parse(localStorage.getItem(KC) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function set(k, v) { var o = cfg(); o[k] = v; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (e) {} }
+  function lv(i) { try { return W.hubR312tree.rawLv ? W.hubR312tree.rawLv(i) : W.hubR312tree.lv(i); } catch (e) { return 0; } }
+  // ---- hooks ----
+  function route() { return lv('r1') ? (cfg().route || '') : ''; }
+  var DA = { top: -Math.PI / 2, right: 0, left: Math.PI, bottom: Math.PI / 2 };
+  function dockA() { var d = lv('r3') ? cfg().dock : ''; return d && DA[d] != null ? DA[d] : null; }
+  function pick(ends, moon) {
+    var f = lv('p4') ? cfg().storm : ''; if (!f || !ends.length) return ends; var o;
+    if (f === 'near' && moon) { o = ends.slice().sort(function (a, b) { return Math.hypot(a.x - moon.x, a.y - moon.y) - Math.hypot(b.x - moon.x, b.y - moon.y); }); return o.slice(0, Math.max(1, Math.ceil(o.length / 2))); }
+    if (f === 'last') return ends.slice(-2);
+    if (f === 'left' || f === 'right') { var half = innerWidth / 2; o = ends.filter(function (e) { return f === 'left' ? e.x < half : e.x >= half; }); return o.length ? o : ends; }
+    return ends;
+  }
+  function order(full, i, pairs) {
+    var m = lv('p7') ? cfg().chain : ''; if (!m || full.length < 3) return full;
+    if (m === 'rev') return full.slice().reverse();
+    if (m === 'near') {
+      var left = full.filter(function (k) { return k !== i; }), out = [i], cur = pairs[i];
+      while (left.length) { var best = 0, bd = 1e9; left.forEach(function (k, n) { var a = cur.b || cur.o, b = pairs[k].o || pairs[k].b, d = a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 1e9; if (d < bd) { bd = d; best = n; } }); cur = pairs[left[best]]; out.push(left.splice(best, 1)[0]); }
+      return out;
+    }
+    return full;
+  }
+  // ---- sound timed to the animation: the stage open ramp is 0.9 s, so a rising sweep ends on a soft peak at 0.9 s; a stage tick per stage reached ----
+  var ac = null;
+  function sndOn() { try { var c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; return c.sound !== false && cfg().snd !== '0'; } catch (e) { return true; } }
+  function snd(id, kind) {
+    if (!sndOn()) return false; var L = W.hubR351l, def = W.hubR356l && W.hubR356l.def && W.hubR356l.def.filter(function (q) { return q.id === id; })[0]; if (!def) return false;
+    try {
+      ac = ac || new (W.AudioContext || W.webkitAudioContext)(); var t0 = ac.currentTime, n = (L && L.count && L.count[id]) || 1, st = (L && L.cur && L.cur(id)) || 1;
+      var base = 220 + (id.length * 37) % 180, mult = def.s === 'gate' ? 0.8 : def.s === 'liv' ? 1.3 : 1, f0 = base * mult, dur = kind === 'try' ? 0.55 : 0.9;
+      var g = ac.createGain(), o = ac.createOscillator(); o.type = def.r === 'm' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f0 * (kind === 'use' ? 1.8 : 1.5), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.045, t0 + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.15);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.2);
+      for (var k = 1; k <= Math.min(st, n); k++) { var tk = ac.createOscillator(), tg = ac.createGain(), at = t0 + dur * (k / Math.max(1, st)) * 0.85; tk.type = 'sine'; tk.frequency.setValueAtTime(f0 * 2 * (1 + k * 0.12), at); tg.gain.setValueAtTime(0.0001, at); tg.gain.exponentialRampToValueAtTime(0.03, at + 0.01); tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.12); tk.connect(tg); tg.connect(ac.destination); tk.start(at); tk.stop(at + 0.14); }
+      return true;
+    } catch (e) { return false; }
+  }
+  // ---- panel ----
+  function html(key) {
+    var o = OPT[key], c = cfg(), L = lv(o[0]); if (!L) return '';
+    return '<div class="r364-w r355-ov r118-box"><b>' + o[1] + '</b> <span>' + o[2] + '</span><div class="r361-b">' + o[3].map(function (f) { return '<button class="r312-b' + ((c[key] || '') === f[0] ? ' on' : '') + '" data-r367="' + key + '" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  function decorate() {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', old = tp.querySelector('.r367-w');
+    var key = ''; Object.keys(OPT).forEach(function (k) { if (OPT[k][0] === sel) key = k; });
+    var c = cfg(), kk = sel + '|' + lv(sel) + '|' + (key ? c[key] : ''); if (old && old.getAttribute('data-k') === kk) return; if (old) old.remove(); if (!key) return;
+    var h = html(key); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; var el = w.firstChild; el.setAttribute('data-k', kk); el.classList.add('r367-w'); tp.appendChild(el);
+  }
+  function sndBox() { var on = cfg().snd !== '0'; return '<div class="r364-ln r367-sn r355-ov r118-box" data-k="' + on + '"><b>Item sounds</b> <span>' + (on ? 'Timed to the stage animation.' : 'Short original blips.') + '</span> <button class="r312-b' + (on ? ' on' : '') + '" data-r367="snd" data-v="' + (on ? '0' : '1') + '">' + (on ? 'Timed: on' : 'Timed: off') + '</button></div>'; }
+  function decSnd() { var r = D.getElementById('r312Shop'); if (!r) return; var old = r.querySelector('.r367-sn'), tr = r.querySelector('.r312-tp') || r.querySelector('.r312-sky, .r312-tree'); if (!tr) return; var want = String(cfg().snd !== '0'); if (old && old.getAttribute('data-k') === want) return; if (old) old.remove(); var w = D.createElement('div'); w.innerHTML = sndBox(); tr.parentNode.appendChild(w.firstChild); }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r367]'); if (!b) return; e.stopPropagation(); set(b.getAttribute('data-r367'), b.getAttribute('data-v')); decorate(); decSnd(); }, true);
+  setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r367) { r.__r367 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); decSnd(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); decSnd(); } catch (e) {} }, 700);
+  W.hubR367 = { cfg: cfg, set: set, route: route, dockA: dockA, pick: pick, order: order, snd: snd, OPT: OPT, version: 1 };
 })();
 
 ;

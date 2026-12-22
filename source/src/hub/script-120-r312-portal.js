@@ -175,7 +175,7 @@
   // R337: portal chain (p7): the body goes on through the next pairs; level III closes the loop and it comes out where it began
   function chainEnd(i, z, a) {
     var l = lv('p7'); if (!l) return z; var full = []; pairs.forEach(function (p, k) { if (p.o && p.b) full.push(k); }); var pos = full.indexOf(i); if (full.length < 2 || pos < 0) return z;
-    var n = l >= 2 ? full.length - 1 : 1, cur = z; for (var h = 0; h < n; h++) { pos = (pos + 1) % full.length; cur = pairs[full[pos]].b; pulse(cur); }
+    try { if (window.hubR367) full = window.hubR367.order(full, i, pairs); } catch (e0) {} pos = full.indexOf(i); var n = l >= 2 ? full.length - 1 : 1, cur = z; for (var h = 0; h < n; h++) { pos = (pos + 1) % full.length; cur = pairs[full[pos]].b; pulse(cur); }
     return l >= 3 ? a : cur;
   }
   // R337: collapse (p9): the same place 5 times = a mini black hole

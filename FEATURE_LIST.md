@@ -1450,3 +1450,6 @@ Audit + test r365; tier overlays for moonlet/rocket/portal not built.
 
 ## R365b-R366
 R365b mythic stages (script-163), R365c item details (164), R365d item motion (165), R366 exact parts for Phoenix / Starbreaker / Eclipse / Titan / Crown (166). See FEATURES_V365_LEGENDARY_MYTHIC_AUDIT.md.
+
+## R367
+Engine choices (route, dock side, storm focus, chain order) + timed item sounds, script-167. See FEATURES_V367_ENGINE_CHOICES_AND_SOUND.md.
