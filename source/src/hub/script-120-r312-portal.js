@@ -157,7 +157,7 @@
     var rv = lv('p10'); if (rv) { vox = -vox; voy = -voy; side = -side; if (rv >= 2) keep *= 1.15; if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: comes out flowing back the way it came
     var lim = Math.max(0, halfL(z) - rr * 0.5), uo = Math.max(-lim, Math.min(lim, -best.u)), ext = rr + 6, rem = (1 - best.f) * dt;
     b.x = z.x + uo * Tz.x + side * ext * Nz.x + vox * keep * rem; b.y = z.y + uo * Tz.y + side * ext * Nz.y + voy * keep * rem; b.vx = vox * keep; b.vy = voy * keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; }
-    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f }; pulse(a2); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
+    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
     return true;
   }
   function step(b, dt) {

@@ -83,15 +83,15 @@
   function localDir(q, vx, vy) { var po = W.hubR312po, N = po && po.nrm(q); if (!N) return { x: 0, y: 1 }; var rot = Math.atan2(N.x, -N.y), c = Math.cos(rot), s = Math.sin(rot), m = Math.hypot(vx, vy) || 1; return { x: (vx * c + vy * s) / m, y: (-vx * s + vy * c) / m }; }
   function hookExit() {
     var mt = W.hubR312mt; if (!mt || !mt.exit || mt.__r368) return; var e0 = mt.exit; mt.__r368 = 1;
-    mt.exit = function (x, y) { try { var l = W.hubR312po.trav().last; if (l && l.to && Math.hypot(l.to.x - x, l.to.y - y) < 2) EV[key(l.to)] = { t: performance.now(), d: localDir(l.to, l.vx, l.vy) }; } catch (e) {} return e0.apply(this, arguments); };
+    mt.exit = function (x, y) { try { var l = W.hubR312po.trav().last; if (l && l.to && Math.hypot(l.to.x - x, l.to.y - y) < 2) { EV[key(l.to)] = { t: performance.now(), d: localDir(l.to, l.vx, l.vy) }; if (l.from && l.side) EV[key(l.from)] = { t: performance.now(), d: { x: 0, y: l.side > 0 ? 1 : -1 }, inn: 1 }; } } catch (e) {} return e0.apply(this, arguments); };
   }
   hookExit();
   function cosmos(x, L0, th, t, rx, sd) {
     var ev = EV[Math.round(sd * 1e4)], age = ev ? (performance.now() - ev.t) / 1200 : (rx > 0.05 ? (1 - rx) : 9), d = ev ? ev.d : { x: 0, y: 1 };
-    if (age >= 1) return; var n = lean() ? 4 : 8, e = 1 - Math.pow(1 - age, 3), px = -d.y, py = d.x, i;
+    if (age >= 1) return; var n = lean() ? 4 : 8, e = ev && ev.inn ? -(1 - Math.pow(1 - age, 3)) : 1 - Math.pow(1 - age, 3), px = -d.y, py = d.x, i;
     for (i = 0; i < n; i++) {
       var u = (i / (n - 1) - 0.5) * 2, sp = u * 0.07, dx = d.x + px * sp, dy = d.y + py * sp, s0 = e * L0 * 1.7, ln0 = L0 * 0.28 * (1 - age);
-      var bx = px * u * L0 * 0.7 + dx * s0, by = py * u * L0 * 0.7 + dy * s0 * (th / L0 + 0.4);
+      if (ev && ev.inn) s0 = (1 - age) * L0 * 1.2 * -1; var bx = px * u * L0 * 0.7 * (ev && ev.inn ? 1 - age : 1) + dx * s0, by = py * u * L0 * 0.7 + dy * s0 * (th / L0 + 0.4);
       ln(x, bx, by, bx - dx * ln0, by - dy * ln0, 'rgba(215,190,255,' + (1 - age) * 0.9 + ')', 1.6);
       dot(x, bx, by, 1.2, 'rgba(255,255,255,' + (1 - age) + ')');
     }

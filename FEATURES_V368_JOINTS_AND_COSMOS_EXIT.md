@@ -16,5 +16,6 @@ Brief items still missing after R367: exact articulated joints, Cosmos exit-dire
 
 ## Status
 - DONE + TESTED (draw check, 0 page errors; pixel counts change with time / reaction; r365 r356 r312portal r349 OK): all six jointed looks and the Cosmos shards. Cosmos: a simulated exit with velocity along the portal's axis sent the shards the same way in the portal's frame (centre moved from y 25 to 85, gone after 1.5 s).
-- NOT DONE: shards entering the portal on the way IN (entry velocity is not stored by the engine); the other brief items 35-200 stay simplified overlays.
+- DONE + TESTED (added later): shards also converge into the entry gate from the approach side (`side` added to `trav.last` in script-120); entry shards started at the approach side and moved in, exit shards moved out. r312portal r365 r343 OK.
+- NOT DONE: the other brief items 35-200 stay simplified overlays.
 - NOT TESTED: a real iPhone / PC mouse, a real body flying through a Cosmos gate in the app, timing by eye.
