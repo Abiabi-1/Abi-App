@@ -1487,3 +1487,6 @@ Test `r375` clicks every main shop button with a real mouse; card title now incl
 
 ## R376: shop real-click check part 2 + palette contrast
 Test r376 (Daily, crates, tier chips, skill tree by real clicks, no dead buttons) and r376b (text contrast on all palettes). Fixed the invisible wishlist star on the Black palette. See FEATURES_V376_SHOP_CLICKS_AND_CONTRAST.md.
+
+## R377: shared sound limiter
+Item 244: all hub sounds that go straight to the speakers pass one soft limiter (`hub/script-174`). Test r377. See FEATURES_V377_SOUND_LIMITER.md.
