@@ -1546,3 +1546,6 @@ Truthful buy / equip / undo / wishlist feedback, reasons next to locked actions,
 
 ## R395 - Shop effects brief round 2: showroom and inspection
 `hub/script-190-r395-showroom-tools.js` (`hubR395`), accessors `turn` / `view` on `hubR349s` (script-145). Details line, named comparison, backdrops, replays, momentum, full screen. Test `r395`. See `FEATURES_V395_SHOWROOM_INSPECTION.md`. Not tested on a real device.
+
+## R396 - Shop effects brief round 3: showroom keys, strip, reset
+`hub/script-191-r396-showroom-keys.js` (`hubR396`). Test `r396`. See `FEATURES_V396_SHOWROOM_KEYS_STRIP.md`. Not tested on a real device.
