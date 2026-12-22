@@ -1540,3 +1540,6 @@ Orange / blue rim on every non-default gate skin so portal pairs can be told apa
 
 ## R393 - item quality brief: rockets, moonlets, phone check
 Real-app look at 7 Legendary / Mythic rockets in flight, 6 moonlets in orbit and the shop at 390 px; nothing needed fixing, docs only. See FEATURES_V393_ROCKETS_MOONLETS_PHONE_CHECK.md.
+
+## R394 - shop effects brief, round 1
+Truthful buy / equip / undo / wishlist feedback, reasons next to locked actions, Wishlist and Daily marks, Show in Collection, gentle grid change. See FEATURES_V394_SHOP_ACTIONS_AND_STATES.md. Test r394.
