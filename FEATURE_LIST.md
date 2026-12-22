@@ -1453,3 +1453,7 @@ R365b mythic stages (script-163), R365c item details (164), R365d item motion (1
 
 ## R367
 Engine choices (route, dock side, storm focus, chain order) + timed item sounds, script-167. See FEATURES_V367_ENGINE_CHOICES_AND_SOUND.md.
+
+
+## R368 - Jointed parts + Cosmos exit direction
+- `hub/script-168-r368-joints.js` (`hubR368`): two-segment jointed parts for Harrier, Weaver, Sovereign (rockets), Forge, Garden, Clockwork (bodies); Cosmos shards fly along the real exit direction. See `FEATURES_V368_JOINTS_AND_COSMOS_EXIT.md`.
