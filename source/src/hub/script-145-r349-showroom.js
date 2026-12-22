@@ -126,5 +126,5 @@
   }
   function find() { var o = D.getElementById('r312Shop'); if (o) { if (ov !== o) { ov = o; wire(); } } else setTimeout(find, 500); }
   find();
-  W.hubR349s = { select: function (id) { if (ov) select(id, true); }, sel: function () { return sel; }, compare: function (on) { cmp = on == null ? !cmp : !!on; if (sel && ov) select(sel, false); }, tryFx: function () { tReact = performance.now(); kick(); }, decorate: decorate, paint: paintOne };
+  W.hubR349s = { select: function (id) { if (ov) select(id, true); }, sel: function () { return sel; }, compare: function (on) { cmp = on == null ? !cmp : !!on; if (sel && ov) select(sel, false); }, tryFx: function () { tReact = performance.now(); kick(); }, decorate: decorate, paint: paintOne, turn: function (d) { if (sel) { rotOff[sel] = (rotOff[sel] || 0) + d; kick(); } }, view: function () { return { zoom: zoom, spd: spd, pz: pz, rot: sel ? (rotOff[sel] || 0) : 0, cmp: cmp }; } };
 })();

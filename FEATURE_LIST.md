@@ -1543,3 +1543,6 @@ Real-app look at 7 Legendary / Mythic rockets in flight, 6 moonlets in orbit and
 
 ## R394 - shop effects brief, round 1
 Truthful buy / equip / undo / wishlist feedback, reasons next to locked actions, Wishlist and Daily marks, Show in Collection, gentle grid change. See FEATURES_V394_SHOP_ACTIONS_AND_STATES.md. Test r394.
+
+## R395 - Shop effects brief round 2: showroom and inspection
+`hub/script-190-r395-showroom-tools.js` (`hubR395`), accessors `turn` / `view` on `hubR349s` (script-145). Details line, named comparison, backdrops, replays, momentum, full screen. Test `r395`. See `FEATURES_V395_SHOWROOM_INSPECTION.md`. Not tested on a real device.
