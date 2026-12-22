@@ -1490,3 +1490,6 @@ Test r376 (Daily, crates, tier chips, skill tree by real clicks, no dead buttons
 
 ## R377: shared sound limiter
 Item 244: all hub sounds that go straight to the speakers pass one soft limiter (`hub/script-174`). Test r377. See FEATURES_V377_SOUND_LIMITER.md.
+
+## R378: lean-mode icon check
+Item 275: all 122 shop looks keep shape and colour in lean mode (test r378, no code change). See FEATURES_V378_LEAN_ICON_CHECK.md.
