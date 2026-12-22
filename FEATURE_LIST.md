@@ -1472,3 +1472,7 @@ New `hub/script-171-r371-legendary-depth.js`. See `FEATURES_V371_LEGENDARY_DEPTH
 
 ## R372 - Item quality 201-280: card stage chip + status
 New `hub/script-172-r372-card-stage.js`. See `FEATURES_V372_ITEM_QUALITY_201_280_STATUS.md`. Test `r372`.
+
+
+## R373 - Item quality 201-280 round 2: card states, default-look line, full names
+New `hub/script-173-r373-card-states.js`. See `FEATURES_V373_ITEM_QUALITY_ROUND2.md`. Test `r373`.
