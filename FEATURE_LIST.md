@@ -1502,3 +1502,6 @@ About 64 older asteroid looks (Aurora, Ice, Basalt ...) vanished in the app when
 
 ## R381: not-done list + Mythic card effects
 Full not-done list and build order in `FEATURES_V381_NOT_DONE_LIST_AND_ORDER.md`. All 17 Mythic shop cards get their own moving effect (`hub/script-176`). Test `r381`.
+
+## R382: Mythic trails + Legendary card effects
+5 Mythic asteroids get their own flight trail (`hub/script-177`, hook `ST.fn` in `script-146`); 13 Legendary shop cards get their own effect (`hub/script-178`). Tests `r382`, `r382l`. See `FEATURES_V382_MYTHIC_TRAILS.md`.

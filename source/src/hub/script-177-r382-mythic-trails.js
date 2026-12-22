@@ -1,0 +1,15 @@
+// ===== Round 382: Mythic asteroids each leave their OWN trail in the app. Uses the item trail hook `ST.fn(cx, p, k, u, R, x, y, now)` of trailFor in script-146 (p = a past point {x,y,t}, k = steps back, u = age 0..1). Cosmetic only. =====
+(function () {
+  var W = window, A = W.hubR349; if (!A || W.hubR382) return;
+  function rnd(a, b) { var s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }
+  var FN = {
+    sr_world: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 997, k), ox = (r - 0.5) * R * 0.7, oy = (rnd(k, p.t % 31) - 0.5) * R * 0.7 - u * R * 0.4; cx.fillStyle = 'rgba(225,240,255,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + ox, p.y + oy, Math.max(0.8, R * 0.2 * (1 - u * 0.5)), 0, 6.2832); cx.fill(); if (k % 6 === 0) { cx.fillStyle = 'rgba(120,230,150,' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x - ox, p.y + oy, Math.max(0.7, R * 0.07), 0, 6.2832); cx.fill(); } },
+    sr_void: function (cx, p, k, u, R) { if (k % 4) return; var rr = R * (0.35 + u * 1.5); cx.strokeStyle = 'rgba(160,120,255,' + (0.55 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = Math.max(0.6, R * 0.07 * (1 - u)); cx.beginPath(); cx.arc(p.x, p.y, rr, 0.4 + k, 2.2 + k); cx.stroke(); cx.strokeStyle = 'rgba(0,0,0,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y, rr * 0.8, 3.6 + k, 5.2 + k); cx.stroke(); },
+    sr_forge: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 991, k), ox = (r - 0.5) * R * 0.6, oy = u * u * R * 2.2; cx.fillStyle = 'rgba(255,' + Math.round(210 - 130 * u) + ',60,' + (0.9 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.ellipse(p.x + ox, p.y + oy, Math.max(0.8, R * 0.1), Math.max(1, R * 0.17 * (1 + u)), 0, 0, 6.2832); cx.fill(); if (k % 4 === 0) { cx.fillStyle = 'rgba(255,245,200,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y, Math.max(0.7, R * 0.06), 0, 6.2832); cx.fill(); } },
+    sr_titan: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 983, k), ox = (r - 0.5) * R * 0.5, oy = u * R * 1.1, s = Math.max(1.6, R * 0.36 * (1 - u * 0.5)); cx.fillStyle = 'rgba(150,132,118,' + (1 - u * 0.7).toFixed(3) + ')'; cx.fillRect(p.x + ox, p.y + oy, s, s * 0.8); cx.strokeStyle = 'rgba(255,200,130,' + (0.6 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = 0.7; cx.beginPath(); cx.moveTo(p.x + ox, p.y + oy); cx.lineTo(p.x + ox + s, p.y + oy + s * 0.8); cx.stroke(); },
+    sr_prism: function (cx, p, k, u, R) { if (k % 2) return; var hue = (k * 28 + (p.t / 8)) % 360, oy = Math.sin(k * 0.8 + p.t / 90) * R * 0.45; cx.fillStyle = 'hsla(' + hue.toFixed(0) + ',90%,65%,' + (0.85 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y + oy, Math.max(0.8, R * 0.13 * (1 - u * 0.5)), 0, 6.2832); cx.fill(); }
+  };
+  function put() { if (!A.L || !A.L.trail) return false; Object.keys(FN).forEach(function (id) { A.L.trail[id] = { fn: FN[id] }; }); return true; }
+  if (!put()) { var n = 0, iv = setInterval(function () { if (put() || ++n > 40) clearInterval(iv); }, 250); }
+  W.hubR382 = { ids: Object.keys(FN), put: put, version: 1 };
+})();
