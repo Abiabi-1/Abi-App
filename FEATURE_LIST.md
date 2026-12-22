@@ -1537,3 +1537,6 @@ Real-app look at 10 Legendary asteroids; Nova / Solar / Pulsar rocks got a glowi
 
 ## R392 - portal colour rim
 Orange / blue rim on every non-default gate skin so portal pairs can be told apart; Ashen Door visible. See FEATURES_V392_PORTAL_GATE_COLOUR.md. Test r392.
+
+## R393 - item quality brief: rockets, moonlets, phone check
+Real-app look at 7 Legendary / Mythic rockets in flight, 6 moonlets in orbit and the shop at 390 px; nothing needed fixing, docs only. See FEATURES_V393_ROCKETS_MOONLETS_PHONE_CHECK.md.
