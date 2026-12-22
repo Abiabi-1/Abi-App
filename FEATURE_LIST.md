@@ -1480,3 +1480,7 @@ New `hub/script-173-r373-card-states.js`. See `FEATURES_V373_ITEM_QUALITY_ROUND2
 
 ## R374 - Showroom stage buttons fix (item quality round 3)
 Stage chips / Use / Open shell in the Legendary and Mythic showroom did nothing on a real click (handler only accepted `r349_`); now accepts `r349_` and `r351_` in `hub/script-145-r349-showroom.js`. See `FEATURES_V374_SHOWROOM_STAGE_BUTTONS_FIX.md`. Test `r374`.
+
+
+## R375 - Real-click check of the shop + kind in card labels
+Test `r375` clicks every main shop button with a real mouse; card title now includes the kind. See `FEATURES_V375_SHOP_REAL_CLICK_CHECK.md`.

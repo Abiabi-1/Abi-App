@@ -21,7 +21,7 @@
       if (c.querySelector('.r372-st')) continue; /* staged cards: R372 writes their title */
       var fl = c.getAttribute('data-r373fl'); if (fl === null) { fl = c.getAttribute('title') || ''; c.setAttribute('data-r373fl', fl); }
       var nm = ((c.querySelector('.r312-t b') || c.querySelector('.r312-t') || {}).textContent || c.getAttribute('data-r349'));
-      var lab = nm + ', ' + (r.textContent || '').replace(/\s+/g, ' ').trim();
+      var it = W.hubR312 && W.hubR312.byId && W.hubR312.byId[c.getAttribute('data-r349')], kd = it && KIND[it.s] ? KIND[it.s] + ', ' : '', lab = nm + ', ' + kd + (r.textContent || '').replace(/\s+/g, ' ').trim();
       if (c.getAttribute('aria-label') !== lab) { c.setAttribute('aria-label', lab); c.setAttribute('title', fl ? lab + '. ' + fl : lab); }
     }
   }
