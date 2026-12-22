@@ -16,3 +16,6 @@
 .r351-sc.on{box-shadow:0 0 14px rgba(var(--rc,255,200,205),.6)}
 .r351-sc.lock{opacity:.7}
 .r351-sd{font-size:.8rem;opacity:.92}
+
+/* R376 item 273: on the Black palette the wishlist star took a near-black colour from --t2-rgb and vanished on the dark cards. */
+html[data-pal="mono"] #r312Shop .r312-w{color:#f4eded}

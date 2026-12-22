@@ -1484,3 +1484,6 @@ Stage chips / Use / Open shell in the Legendary and Mythic showroom did nothing 
 
 ## R375 - Real-click check of the shop + kind in card labels
 Test `r375` clicks every main shop button with a real mouse; card title now includes the kind. See `FEATURES_V375_SHOP_REAL_CLICK_CHECK.md`.
+
+## R376: shop real-click check part 2 + palette contrast
+Test r376 (Daily, crates, tier chips, skill tree by real clicks, no dead buttons) and r376b (text contrast on all palettes). Fixed the invisible wishlist star on the Black palette. See FEATURES_V376_SHOP_CLICKS_AND_CONTRAST.md.
