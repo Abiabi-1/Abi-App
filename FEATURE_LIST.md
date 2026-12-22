@@ -1513,3 +1513,6 @@ Full not-done list and build order in `FEATURES_V381_NOT_DONE_LIST_AND_ORDER.md`
 
 ## R384 – Mythic fold and travel
 - Mythic rockets fold back at flight end (stage 5); Mythic moonlets have stage 4 travel forms. See `FEATURES_V384_MYTHIC_FOLD_AND_TRAVEL.md`.
+
+## R385 – Mythic layers: remaining parts (22 Dec 2026)
+New `hub/script-181-r385-mythic-remaining.js` (`hubR385`): World day / night band + atmosphere, Void front / behind shards + idle streaks + rim pulse + impact hold, Forge cooling edge, Garden base-to-tip light + varied branches + returning particles, Crown jewel + curved paths, Timekeeper hands, themed showroom scene for all 17 Mythics. Test `r385`. See `FEATURES_V385_MYTHIC_REMAINING_PARTS.md`. Not tested on a real device.
