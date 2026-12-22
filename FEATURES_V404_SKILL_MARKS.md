@@ -1,0 +1,21 @@
+# R404 – skill-tree batch 1: Ricochet, Pin, Meteor call markers
+
+Script `source/src/hub/script-202-r404-skill-marks.js` (`hubR404`, id `hubR404t`, `off` flag), own canvas `#r404Ov`. Read-only: it draws, it never changes game state, points, equipment or saves. Levels come from `hubR312u.lv`, so the per-skill off switch (R355) also hides these marks.
+
+## Decisions (brief left details open)
+- Ricochet (5, 59, 155): origin dot + ring at the real asteroid centre (`hubR269a.aimv()`), bounce k = ring with k pips, endpoint = double ring with a cross. Uses the engine's own `hubR312tw.path`, so the marks sit exactly on the existing dotted guide. Colour = livery / app colour.
+- Pin (14, 69): four corner brackets round each pinned moonlet (first N moonlets, the same rule the engine uses to pin them); slow breathing, none in lean mode.
+- Meteor call (4, 58, 154): ring that fills during the 0.7 s hold at the real press point (frames' offset applied), cancels on move > 12 px / release / scroll; an X mark with a ring fades for 1 s at the landing spot; level III marks it with order number 1.
+
+## Status
+| Item | State |
+|---|---|
+| 5, 59 | built, automated test (`r404`), no picture viewed |
+| 155 | partly: markers for 1-3 bounces. On a wide window the existing guide stops at its 900 px estimated range, so the third bounce is often cut off. Range not changed. |
+| 14, 69 | built, automated test |
+| 4, 58 | built (hold ring + landing mark), automated test |
+| 154 | partly: only the first landing is marked; the chained second landing is not marked |
+| 15, 70, 71, 115, 165 (Link pulses / cage) | NOT built |
+
+## Checks
+`r404` (1366 and 390 px: marker counts, off flag, live hold with real pointer events), `r379` lag test: ALL OK. Checked by automated assertions only. Not watched, not tested on a real device.

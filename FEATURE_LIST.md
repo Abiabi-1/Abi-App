@@ -1570,3 +1570,6 @@ Brief items 81, 82. `hub/script-197-r402-trail-settle.js`. See `FEATURES_V402_TR
 
 ## R403 - Orbit polish
 Brief 55, 79, 84, 87, 109, 110, 156. `hub/script-200-r403-orbit-polish.js`. See `FEATURES_V403_ORBIT_POLISH.md`. Not tested on a real device.
+
+## R404 – skill-tree batch 1 markers
+Ricochet bounce markers, Pin brackets, Meteor call hold ring + landing mark (`script-202`, `hubR404`). See `FEATURES_V404_SKILL_MARKS.md`. Test `r404`.
