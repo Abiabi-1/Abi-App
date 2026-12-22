@@ -1519,3 +1519,6 @@ New `hub/script-181-r385-mythic-remaining.js` (`hubR385`): World day / night ban
 
 ## R386 – Mythic showroom tools (22 Dec 2026)
 New `hub/script-182-r386-mythic-tools.js` (`hubR386`): replay single moments, spotlights, stage strip, showcase, themed-lighting switch, sound button for the 17 Mythics, plus Sleeping Titan plate lift. Test `r386`. See `FEATURES_V386_MYTHIC_SHOWROOM_TOOLS.md`. Not tested on a real device.
+
+## R387 – Legendary completion (first slice)
+Legendary rockets and gates drawn through the layered painters; Ember Phoenix stage 2 flame; stage 3 flight forms for 4 Legendary asteroids + 2 moonlets. See FEATURES_V387_LEGENDARY_COMPLETION.md. Not tested on a real device.
