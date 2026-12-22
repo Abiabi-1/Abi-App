@@ -23,3 +23,17 @@ Script `source/src/hub/script-202-r404-skill-marks.js` (`hubR404`, id `hubR404t`
 
 ## Batch 3: Gravity touch + Magnet field marks (16, 72, 60, 106, 116, 156, 166)
 `script-204-r404-pull-field.js` (`hubR404p`, id `hubR404pt`, canvas `#r404Pl`, `off` flag). While a finger / mouse is held for Gravity touch (or Alt-Magnet is on): dashed reach ring at the pointer (same reach numbers as script-128), line + ring on the real asteroid once it is inside the reach, swirl arcs for Magnet II+, arrow for the push the release will give (Gravity II+, Magnet III) using the same release numbers. Test `r404p` (both viewports), `r379` ok. Not done: movable field / round-vs-narrow field choice (216), Magnet orbit adjust (206). Release arrow is a read-out of the existing numbers, no new mechanic.
+
+## Batch 4: Deflector marks (19, 75, 119, 169) – `script-205-r404-deflect-marks.js` (`hubR404d`, id `hubR404dt`, canvas `#r404Df`, `off` flag)
+Wraps `hubR269a.ringMl` read-only: when it is called for a moonlet within 70 px of the flying asteroid and Deflector (m6) is learned, a flash ring appears at the real contact point (midpoint), plus a line along the asteroid's new velocity (outgoing direction) and two spread lines (not in lean mode), fading in 0.7 s. Test `r404d`. Not done: prediction before contact (119, 169, 219).
+
+## Batch 5: Portal marks (81, 126, 226, 83, 128, 178) – `script-206-r404-portal-marks.js` (`hubR404o`, id `hubR404ot`, canvas `#r404Po`, `off` flag)
+- Chain (p7): numerals 1..n under both ends of every complete pair (n>=2), in pair order. Does not follow a custom chain order set through R367 (`hubR367.order`).
+- Collapse (p9): countdown ring (fills down over the hole's life) + dashed reach circle round each live hole. Test `r404o`.
+Not done in the portal group: stable pair number art (already has pair dots from script-120), cross-section map labels (R363 pair manager exists), Reverse flow lines, Mirror contact flash, Mothership host marker, Carry-through trail restart, Storm focus boundary, Exit shower formation, portal-gun pair selector.
+
+## Checks (all batches)
+`r379` (lag) + `r404`, `r404l`, `r404p`, `r404d`, `r404o` pass sequentially on the final build. Checked by automated assertions only: no picture or recording was viewed, nothing on a real device, nothing against the real cloud (fake-cloud harness only), no sound involved. Frame-time baseline comparison and lean-mode screenshots were not taken.
+
+## Audit of previously skipped shop items (from code, not live)
+17 assembly entrances: Epic helper `asm` exists (R349); the three named looks not individually viewed. 22 Add-flight trail: built in R351. 23 trails react to speed: R351 real-path trail, partly. 24 two-colour themes: not tested for the shop painters. 37 replays: R395. 52 / 53 default asteroid shading and fire: R353 / R354, partly. 54 depth order: not checked. 59 Halo / Orrery: overlays removed in R397 because the existing art already draws them, centring not verified. 62: overlay canvases are fixed on the hub, so they follow across sections (by construction). 124 light direction: only the default asteroid points to the moon (R271). 147 / 148 / 149: R402 trail trim and R296 edge push cover part; touch-feedback alignment not checked. None of these was reimplemented in this round.

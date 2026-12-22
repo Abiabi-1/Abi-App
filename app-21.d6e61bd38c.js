@@ -8717,6 +8717,57 @@
 })();
 
 ;
+// ===== Round 404d: Deflector contact + reflection marks (19, 75, 119, 169). When the engine rings a moonlet because the flying asteroid was deflected, a flash is drawn at the real contact point and a short line follows the outgoing direction (the asteroid's new velocity). Wraps hubR269a.ringMl read-only. Own canvas #r404Df. =====
+(function () {
+  var W = window, U = W.hubR312u; if (W.hubR404d || !U || !W.hubR269a || !W.hubR269a.ringMl) return;
+  var cv = null, cx = null, api = W.hubR404d = { off: false, n: 0 }, hits = [], run = false;
+  function ensure() { if (!cv) { cv = U.canvas('r404Df', 7); cx = cv.getContext('2d'); } }
+  function lean() { return !!(W.__r348lean || document.documentElement.classList.contains('r348lean')); }
+  function draw(c, h, age) {
+    var a = 1 - age; if (a <= 0 || api.off) return 0; var col = U.col(), nx = h.cx - h.mx, ny = h.cy - h.my, d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+    c.strokeStyle = 'rgba(255,240,225,' + a * .9 + ')'; c.lineWidth = 2; c.beginPath(); c.arc(h.px, h.py, 8 + age * 22, 0, 6.2832); c.stroke();
+    c.strokeStyle = 'rgba(' + col + ',' + a * .8 + ')'; c.lineWidth = 2.4; c.lineCap = 'round'; var L = Math.hypot(h.vx, h.vy) || 1, ox = h.vx / L, oy = h.vy / L, len = 40 + age * 70;
+    c.beginPath(); c.moveTo(h.px + ox * 10, h.py + oy * 10); c.lineTo(h.px + ox * (10 + len), h.py + oy * (10 + len)); c.stroke();
+    if (!lean()) for (var k = -1; k <= 1; k += 2) { var an = Math.atan2(oy, ox) + k * .5; c.strokeStyle = 'rgba(' + col + ',' + a * .6 + ')'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(h.px, h.py); c.lineTo(h.px + Math.cos(an) * (14 + age * 26), h.py + Math.sin(an) * (14 + age * 26)); c.stroke(); }
+    return 1;
+  }
+  api.draw = draw; api.add = function (h) { hits.push(h); if (hits.length > 8) hits.shift(); api.n++; kick(); };
+  var prev = W.hubR269a.ringMl;
+  W.hubR269a.ringMl = function (m) {
+    try { if (!api.off && U.lv('m6')) { var a = U.ast(); if (a && a.mode === 'fly' && m && isFinite(m.x) && isFinite(m.y) && Math.hypot(a.x - m.x, a.y - m.y) < 70) api.add({ t: performance.now(), px: (a.x + m.x) / 2, py: (a.y + m.y) / 2, cx: a.x, cy: a.y, mx: m.x, my: m.y, vx: a.vx, vy: a.vy }); } } catch (e) {}
+    return prev.apply(this, arguments);
+  };
+  function kick() { if (run) return; run = true; U.add(function () { var now = performance.now(); hits = hits.filter(function (h) { return now - h.t < 700; }); ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); hits.forEach(function (h) { draw(cx, h, (now - h.t) / 700); }); if (!hits.length) { run = false; return false; } return true; }); }
+})();
+
+;
+// ===== Round 404e: portal marks. Chain order numerals on both ends of every complete pair while Portal chain (p7) is learned (81, 126, 226); Collapse (p9) countdown ring + dashed reach circle round each black hole (83, 128, 178). Read-only, own canvas #r404Po. =====
+(function () {
+  var W = window, U = W.hubR312u; if (W.hubR404o || !U || !W.hubR312po) return;
+  var cv = null, cx = null, api = W.hubR404o = { off: false }, was = 0;
+  function ensure() { if (!cv) { cv = U.canvas('r404Po', 7); cx = cv.getContext('2d'); } }
+  function chain(c, pairs) {
+    if (api.off) return 0; var full = [], n = 0; pairs.forEach(function (p, k) { if (p && p.o && p.b) full.push(k); }); if (full.length < 2) return 0; var col = U.col();
+    c.font = '700 11px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    full.forEach(function (k, i) { ['o', 'b'].forEach(function (s) { var q = pairs[k][s]; if (!q || !isFinite(q.x)) return; var y = q.y + 34; c.fillStyle = 'rgba(0,0,0,.7)'; c.beginPath(); c.arc(q.x, y, 8, 0, 6.2832); c.fill(); c.strokeStyle = 'rgba(' + col + ',.85)'; c.lineWidth = 1.4; c.stroke(); c.fillStyle = 'rgba(255,240,225,.95)'; c.fillText(String(i + 1), q.x, y + .5); n++; }); });
+    return n;
+  }
+  function holes(c, hs, now) {
+    if (api.off) return 0; var n = 0, col = U.col(); hs.forEach(function (h) { if (!h || h.done) return; var f = Math.max(0, Math.min(1, 1 - (now - h.t) / (h.dur || 8000))); if (f <= 0) return;
+      c.setLineDash([3, 9]); c.strokeStyle = 'rgba(' + col + ',.35)'; c.lineWidth = 1.2; c.beginPath(); c.arc(h.x, h.y, h.reach || 280, 0, 6.2832); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = 'rgba(255,240,225,.85)'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.arc(h.x, h.y, 30, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); n++; });
+    return n;
+  }
+  api.chain = chain; api.holes = holes;
+  U.add(function (dt, now) {
+    var po = W.hubR312po, pairs = [], hs = []; try { pairs = po.pairs() || []; hs = po.holes() || []; } catch (e) {}
+    var ch = !api.off && U.lv('p7') && pairs.filter(function (p) { return p && p.o && p.b; }).length >= 2, hh = !api.off && U.lv('p9') && hs.length;
+    if (!ch && !hh) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; }
+    ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1; if (ch) chain(cx, pairs); if (hh) holes(cx, hs, performance.now()); return true;
+  });
+})();
+
+;
 // ===== Round 351: shop usability on top of the showroom (script-145). Sorting, empty-filter message with a way back, last category / rarity / selected item per category remembered for the visit, live Daily refresh countdown. Only reads and reorders the existing cards; purchase, equip, prices and ownership are untouched. =====
 (function () {
   var W = window, D = document; if (W.hubR351ux) return;
