@@ -1531,3 +1531,6 @@ Contact-point waves, Gilded entry/exit side, Phoenix rocket 3 stages. See FEATUR
 
 ## R390 - the rest of the Legendary items
 The last 13 Legendary-rarity items (6 rocks, Violet livery, Solar cannon, Crown fall, Hard hitter, Gothic theme, 2 titles) now have 3 stages with own layers. See FEATURES_V390_LEGENDARY_REST.md. Test r390.
+
+## R391 - item quality brief: real-app check
+Real-app look at 10 Legendary asteroids; Nova / Solar / Pulsar rocks got a glowing core or rim. See FEATURES_V391_ITEM_REAL_APP_CHECK.md. Test r391.
