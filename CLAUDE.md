@@ -28,6 +28,7 @@ One single-file web app (a hub + two embedded pages: Day End Report `fDay`, Won 
 `source/tests/node/*.test.cjs` (Playwright, fake Supabase in `_h.cjs`; **never point a test at the real project** `xlogoqrnnqhxeuufpeqc.supabase.co`). Usage: `node tests/node/<name>.test.cjs <deploy dir>`. Main ones: `sync.test`, `sync2.test`, `fuzz.test` (random two-device stress; ≤ 3 in parallel), `hourly.test`, `check.test`, `session.test`, `appupdate.test` (takes ~2.5 min). Older Python feature tests: `source/tests/run_py.py`. Known: `sync.test` "no page reload (fix 4)" is an intended baseline failure (feature not brought back).
 
 ## State (2 Dec 2026, Rounds 66–132)
+- R366: BUILT (in `FEATURES_V365_LEGENDARY_MYTHIC_AUDIT.md` Round 5, test `r365`): `hub/script-166-r366-exact-parts.js` (`hubR366`, id `hubR366t`) = Phoenix feathers, Starbreaker nose plates, Eclipse reverse closing, Titan curl, Crown curved paths. Sound retiming + engine-level skill choices still NOT built. Not watched live or on a real device.
 - R365d: item motion layer `hub/script-165-r365-item-motion.js` (`hubR365e`, id `hubR365et`), 24 looks.
 - R365c: item detail layer `hub/script-164-r365-item-details.js` (`hubR365d`, id `hubR365dt`), 26 looks, one overlay each.
 - R365b: Pulsar / Seed / Mirror staged (`hub/script-163-r365-mythic-stages.js`, `hubR365m`, id `hubR365mt`).

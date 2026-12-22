@@ -1447,3 +1447,6 @@ Looks tab no longer hides crate-only items (`co = true` in `hub/script-116`): al
 
 ## R365 - Legendary / Mythic audit
 Audit + test r365; tier overlays for moonlet/rocket/portal not built.
+
+## R365b-R366
+R365b mythic stages (script-163), R365c item details (164), R365d item motion (165), R366 exact parts for Phoenix / Starbreaker / Eclipse / Titan / Crown (166). See FEATURES_V365_LEGENDARY_MYTHIC_AUDIT.md.
