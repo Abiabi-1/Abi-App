@@ -2004,7 +2004,7 @@
       if (onFire) { frAcc += dt * 70; while (frAcc > 1) { frAcc -= 1; emit('fire', x, y, AB.vx, AB.vy, 1); } } else if (chg > 0.35) { smAcc += dt * (14 + 30 * chg); while (smAcc > 1) { smAcc -= 1; emit('smoke', x, y, 0, 0, 1); } }
     }
     ast.style.transform = 'translate(' + (x - 30).toFixed(1) + 'px,' + (y - 30).toFixed(1) + 'px) scale(' + (sc * AB.s * szK()).toFixed(3) + ')'; ast.style.opacity = gone ? '0' : String((0.5 + 0.5 * k) * vis); ast.style.pointerEvents = vis < 0.5 ? 'none' : '';
-    try { if (window.hubR349 && window.hubR349.feedAst) window.hubR349.feedAst({ x: x, y: y, S: sc * AB.s * szK(), op: gone ? 0 : (0.5 + 0.5 * k) * vis, gone: gone, txt: (ast.querySelector('b') || {}).textContent || '' }); } catch (e8) {}
+    try { if (window.hubR349 && window.hubR349.feedAst) window.hubR349.feedAst({ x: x, y: y, S: sc * AB.s * szK(), op: gone ? 0 : (0.5 + 0.5 * k) * vis, gone: gone, md: AB.mode, txt: (ast.querySelector('b') || {}).textContent || '' }); } catch (e8) {}
     moonlets(N, ln, w, dtS, { x: x, y: y, d: d, vis: gone ? 0 : vis, om: om, free: AB.mode !== 'orbit' });
     collide([AB].concat(mls));
     trk(AB, AB.x, AB.y, (AB.mode === 'fly' && sp0 > 600) || (TI.T >= 3 && AB.mode === 'orbit' && vis > 0.5 && !gone)); mls.forEach(function (m) { trk(m, m.x, m.y, (m.mode === 'fly' && Math.hypot(m.vx || 0, m.vy || 0) > 200) || (TI.T >= 3 && m.mode === 'orbit' && m.vis > 0.5)); });
@@ -4591,6 +4591,7 @@
   function itm(id) { return A.by[id] || (W.hubR312 && W.hubR312.byId && W.hubR312.byId[id]) || null; }
   function setCls(k, on) { if (cls[k] === on) return; cls[k] = on; D.documentElement.classList.toggle('r349-' + k, !!on); }
   // fed by script-115 right after it moved the asteroid / a moonlet
+  A.trim = function (ms) { var n = performance.now(); while (hist.length && n - hist[0].t > ms) hist.shift(); };   /* R402: later scripts shorten the trail (return to orbit, held) */
   A.feedAst = function (o) { ast = o; ast.at = performance.now(); };
   A.feedMl = function (el, x, y, sc, op, i) { ml.set(el, { x: x, y: y, sc: sc, op: op, i: i, at: performance.now() }); };
   function trailFor(x, y, R, c, now, id, k0) {
@@ -8463,6 +8464,18 @@
     try { if (!api.off && kind === 'ast' && !launch && px != null && !(W.hubR312 && W.hubR312.eqId('ast'))) burst(px, py, tier | 0); } catch (e) {}
   };
   W.hubR401 = api; api.P = function () { return P.length; };
+})();
+
+;
+// ===== Round 402: shop effects brief 81 (the trail shortens smoothly while the asteroid returns to orbit), 82 (no trail / glow trail while it is held for aiming, so the aim path stays visible). Only trims the trail history of the equipped shop asteroid look; nothing else changes.
+(function () {
+  var W = window; if (W.hubR402) return; var A = W.hubR349; if (!A || !A.feedAst || !A.trim) return;
+  var api = { off: false, n: 0 }, old = A.feedAst;
+  A.feedAst = function (o) {
+    old.apply(this, arguments);
+    try { if (api.off || !o) return; if (o.md === 'return') { A.trim(140); api.n++; } else if (o.md === 'held') { A.trim(0); api.n++; } } catch (e) {}
+  };
+  W.hubR402 = api;
 })();
 
 ;

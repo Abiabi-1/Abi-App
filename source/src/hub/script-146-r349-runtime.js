@@ -23,6 +23,7 @@
   function itm(id) { return A.by[id] || (W.hubR312 && W.hubR312.byId && W.hubR312.byId[id]) || null; }
   function setCls(k, on) { if (cls[k] === on) return; cls[k] = on; D.documentElement.classList.toggle('r349-' + k, !!on); }
   // fed by script-115 right after it moved the asteroid / a moonlet
+  A.trim = function (ms) { var n = performance.now(); while (hist.length && n - hist[0].t > ms) hist.shift(); };   /* R402: later scripts shorten the trail (return to orbit, held) */
   A.feedAst = function (o) { ast = o; ast.at = performance.now(); };
   A.feedMl = function (el, x, y, sc, op, i) { ml.set(el, { x: x, y: y, sc: sc, op: op, i: i, at: performance.now() }); };
   function trailFor(x, y, R, c, now, id, k0) {

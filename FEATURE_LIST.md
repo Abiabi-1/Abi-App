@@ -1564,3 +1564,6 @@ Items 56 and 85 through the A.post hook. `hub/script-195-r400-edge-and-pips.js`.
 
 ## R401 - Rock dust and readable badge (round 8 of shop effects brief)
 Items 80, 57, 58. `hub/script-196-r401-dust-and-badge.js`. Test `r401`. See FEATURES_V401_DUST_AND_BADGE.md.
+
+## R402 - Trail settle on return / clear while aiming
+Brief items 81, 82. `hub/script-197-r402-trail-settle.js`. See `FEATURES_V402_TRAIL_SETTLE.md`. Not tested on a real device.
