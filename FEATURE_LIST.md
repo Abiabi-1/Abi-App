@@ -1558,3 +1558,6 @@ Long names fit on small screens, loading indicator in the showroom display, Coll
 
 ## R399 - Meeting glow (round 6 of shop effects brief)
 Item 86 plus an `A.post` hook in script-146. `hub/script-194-r399-meeting-glow.js`. Test `r399`. See FEATURES_V399_MEETING_GLOW.md.
+
+## R400 - Edge light and moonlet pips (round 7 of shop effects brief)
+Items 56 and 85 through the A.post hook. `hub/script-195-r400-edge-and-pips.js`. Test `r400`. See FEATURES_V400_EDGE_LIGHT_PIPS.md.
