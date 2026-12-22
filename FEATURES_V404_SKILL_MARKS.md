@@ -20,3 +20,6 @@ Script `source/src/hub/script-202-r404-skill-marks.js` (`hubR404`, id `hubR404t`
 
 ## Checks
 `r404` (1366 and 390 px: marker counts, off flag, live hold with real pointer events), `r379` lag test: ALL OK. Checked by automated assertions only. Not watched, not tested on a real device.
+
+## Batch 3: Gravity touch + Magnet field marks (16, 72, 60, 106, 116, 156, 166)
+`script-204-r404-pull-field.js` (`hubR404p`, id `hubR404pt`, canvas `#r404Pl`, `off` flag). While a finger / mouse is held for Gravity touch (or Alt-Magnet is on): dashed reach ring at the pointer (same reach numbers as script-128), line + ring on the real asteroid once it is inside the reach, swirl arcs for Magnet II+, arrow for the push the release will give (Gravity II+, Magnet III) using the same release numbers. Test `r404p` (both viewports), `r379` ok. Not done: movable field / round-vs-narrow field choice (216), Magnet orbit adjust (206). Release arrow is a read-out of the existing numbers, no new mechanic.
