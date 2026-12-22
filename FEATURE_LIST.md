@@ -1499,3 +1499,6 @@ Looks tab freeze 2.9 s -> 0.6 s at 4x slowdown (card animation + content-visibil
 
 ## R380: invisible asteroids fixed
 About 64 older asteroid looks (Aurora, Ice, Basalt ...) vanished in the app when equipped since R352 (runtime lookup missed them). Fixed in `hub/script-146`; 22 very dark rocks get a faint rim light (`hub/script-175`). Test r380. See FEATURES_V380_INVISIBLE_ASTEROIDS_AND_LAG.md.
+
+## R381: not-done list + Mythic card effects
+Full not-done list and build order in `FEATURES_V381_NOT_DONE_LIST_AND_ORDER.md`. All 17 Mythic shop cards get their own moving effect (`hub/script-176`). Test `r381`.
