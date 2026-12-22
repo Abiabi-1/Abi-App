@@ -14,3 +14,7 @@
 
 ## Addition (same round): item 88 portal rim
 `hub/script-198-r402-portal-rim.js` (`hubR402p`, id `hubR402pt`, `off` flag): dark outline just outside every gate look plus a pale hairline on its edge, so the rim stays visible on bright glows and on the dark page. Test `r402p` passes (with `r402`, `r392`, `r379`). Not watched live, not tested on a real device. Items 17, 22-24, 37, 52-55, 59, 62, 79, 84, 87, 109-110, 124, 147-156, replays and the skill tree are still not built.
+
+## Addition (same round): items 150-155 look motion
+`hub/script-199-r402-look-motion.js` (`hubR402m`, id `hubR402mt`, `off` flag): Stormheart extra arcs with changing destinations (150), Eclipse Citadel arches of different size and tilt (151), Astral Bloom blade edges lit in sequence (152), Glacier crystal dust (153, Emberforge embers and Verdant fragments were already in R397), Twinflare engines kept apart (154), Comet Lance narrow start widening behind (155). Test `r402m` (each look draws more with the layer on) passes, with `r397` and `r379` (lag). Only pixel counts were checked: I did not look at the pictures, and the motion was not watched live or on a real device.
+Still not built: 17, 22-24, 37, 52-55, 59, 62, 79, 84, 87, 109-110, 124, 147-149, 156, replays, skill tree.
