@@ -1522,3 +1522,6 @@ New `hub/script-182-r386-mythic-tools.js` (`hubR386`): replay single moments, sp
 
 ## R387 – Legendary completion (first slice)
 Legendary rockets and gates drawn through the layered painters; Ember Phoenix stage 2 flame; stage 3 flight forms for 4 Legendary asteroids + 2 moonlets. See FEATURES_V387_LEGENDARY_COMPLETION.md. Not tested on a real device.
+
+## R388 – Legendary layers part 2
+Rocket flight / flight-end parts, Frost / Ashen crossing, entrance assembly for the 12 Legendaries. See FEATURES_V388_LEGENDARY_LAYERS_2.md. Not tested on a real device.
