@@ -1525,3 +1525,6 @@ Legendary rockets and gates drawn through the layered painters; Ember Phoenix st
 
 ## R388 – Legendary layers part 2
 Rocket flight / flight-end parts, Frost / Ashen crossing, entrance assembly for the 12 Legendaries. See FEATURES_V388_LEGENDARY_LAYERS_2.md. Not tested on a real device.
+
+## R389 – Legendary engine items
+Contact-point waves, Gilded entry/exit side, Phoenix rocket 3 stages. See FEATURES_V389_LEGENDARY_ENGINES.md. Not tested on a real device.
