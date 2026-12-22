@@ -311,6 +311,7 @@
         "plain",
         "plain",
         "plain",
+        "plain",
         "plain"
       ],
       "blocks": [
@@ -524,6 +525,10 @@
         },
         {
           "path": "fDay/script-37-r347-pager.js",
+          "mode": "plain"
+        },
+        {
+          "path": "fDay/style-24-r369-pc-narrow-full.css",
           "mode": "plain"
         }
       ]

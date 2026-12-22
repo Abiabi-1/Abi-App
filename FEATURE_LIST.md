@@ -1457,3 +1457,6 @@ Engine choices (route, dock side, storm focus, chain order) + timed item sounds,
 
 ## R368 - Jointed parts + Cosmos exit direction
 - `hub/script-168-r368-joints.js` (`hubR368`): two-segment jointed parts for Harrier, Weaver, Sovereign (rockets), Forge, Garden, Clockwork (bodies); Cosmos shards fly along the real exit direction. See `FEATURES_V368_JOINTS_AND_COSMOS_EXIT.md`.
+
+## R369 - Narrow PC bar + Quick Add
+- Bottom bar slides with whole labels, Quick Add full width <= 620 px in a PC window. See `FEATURES_V369_NARROW_PC_BAR_AND_PANEL.md`.

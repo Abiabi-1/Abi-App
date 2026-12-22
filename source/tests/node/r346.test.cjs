@@ -20,7 +20,7 @@ let fails = 0; const check = (n, ok, info) => { console.log((ok ? 'ok   ' : 'FAI
   check('1366 px (reference): side panel 350 px, no r346pc', wide.open && wide.pw === 350 && !wide.hub && !wide.fr, JSON.stringify(wide));
   await ctx.close();
   // PC narrow
-  for (const w of [780, 600]) {
+  for (const w of [780, 660]) {
     ({ ctx, p } = await page(w, { desktopNarrow: true }));
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(1200);
     let g = await G(p);
