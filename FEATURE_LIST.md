@@ -1534,3 +1534,6 @@ The last 13 Legendary-rarity items (6 rocks, Violet livery, Solar cannon, Crown 
 
 ## R391 - item quality brief: real-app check
 Real-app look at 10 Legendary asteroids; Nova / Solar / Pulsar rocks got a glowing core or rim. See FEATURES_V391_ITEM_REAL_APP_CHECK.md. Test r391.
+
+## R392 - portal colour rim
+Orange / blue rim on every non-default gate skin so portal pairs can be told apart; Ashen Door visible. See FEATURES_V392_PORTAL_GATE_COLOUR.md. Test r392.

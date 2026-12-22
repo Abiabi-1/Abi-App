@@ -2529,7 +2529,7 @@
     var rgb = gateOn() ? '215,225,255' : c === 'o' ? '255,140,40' : '70,160,255', age = Math.max(0, Math.min(1, (now - q.t) / 240)), e = (1 - Math.pow(1 - age, 3)) * Math.max(0, open), N = nrm(q), rot = N ? Math.atan2(N.x, -N.y) : Math.PI / 2;
     var L = halfL(q) * (0.12 + 0.88 * e), th = R(q) * 0.3 * (0.3 + 0.7 * e), i, al = paired ? 1 : 0.55, sd = q.x * 0.013 + q.y * 0.007;
     var SKG = W.hubR349 && W.hubR349.gateSkin ? W.hubR349.gateSkin() : null;   // R349: portal skin (Tidal / Shattered Horizon): same opening, direction and physics, new surface
-    if (SKG) { try { var ag = Math.max(0, (now - (q.r349 || -1e9)) / 1000), rxg = Math.max(0, 1 - ag / 1.5); W.__r383side = ag < 1.6 ? (q.r349r || '') : ''; cx.save(); cx.translate(q.x, q.y); cx.rotate(rot); W.hubR349.portal(cx, SKG, L, th, now / 1000, al, 1, sd, SKG === 'def_gate' ? (c === 'o' ? [255, 140, 40] : [70, 160, 255]) : null, rxg, [ag / 1.3, ag / 1.3 - 0.25], W.hubR269a && W.hubR269a.tier ? W.hubR269a.tier() : 0); W.__r383side = ''; cx.restore(); pdots(); return; } catch (eg) { try { cx.restore(); } catch (e2) {} } }
+    if (SKG) { try { var ag = Math.max(0, (now - (q.r349 || -1e9)) / 1000), rxg = Math.max(0, 1 - ag / 1.5); W.__r383side = ag < 1.6 ? (q.r349r || '') : ''; W.__r392c = c; cx.save(); cx.translate(q.x, q.y); cx.rotate(rot); W.hubR349.portal(cx, SKG, L, th, now / 1000, al, 1, sd, SKG === 'def_gate' ? (c === 'o' ? [255, 140, 40] : [70, 160, 255]) : null, rxg, [ag / 1.3, ag / 1.3 - 0.25], W.hubR269a && W.hubR269a.tier ? W.hubR269a.tier() : 0); W.__r383side = ''; W.__r392c = ''; cx.restore(); pdots(); return; } catch (eg) { try { cx.restore(); } catch (e2) {} } }
     function pdots() { if (pairs.length > 1 && e > 0.6) { var pi = pairIdx(q); cx.save(); cx.fillStyle = 'rgba(' + rgb + ',.9)'; for (var i = 0; i <= pi; i++) { cx.beginPath(); cx.arc(q.x - pi * 4 + i * 8, q.y - R(q) - 8, 1.8, 0, 6.283); cx.fill(); } cx.restore(); } }
     cx.save(); cx.translate(q.x, q.y); cx.rotate(rot);
     cx.beginPath(); cx.ellipse(0, 0, L, th, 0, 0, 6.283); cx.save(); cx.clip();
@@ -8095,6 +8095,27 @@
     try { x.save(); x.globalCompositeOperation = 'lighter'; f(x, cx, cy, size, t, o && o.asm != null ? MX(0, MN(1, o.asm)) : 1); } catch (e) {} try { x.restore(); } catch (e2) {}
   };
   W.hubR391 = { ids: Object.keys(L), off: false, version: 1 };
+})();
+
+;
+// ===== Round 392: gate colour rim. In the real app the orange and the blue portal of a pair looked identical for every gate skin except the default one (the engine only told the default gate its colour), and the very dark Ashen Door nearly vanished on the black page. script-120 now sets W.__r392c = 'o' | 'b' while a gate skin is drawn; this thin additive rim in that colour (orange / blue) marks which portal is which and keeps dark gates visible. Only adds.
+(function () {
+  var W = window, A = W.hubR349; if (!A || W.hubR392) return;
+  var COL = { o: '255,140,40', b: '70,160,255' };
+  var P0 = A.portal;
+  A.portal = function (x, id, L0, th, t, al, e, sd, c, rx, rp, T) {
+    var r = P0.apply(this, arguments); var k = W.__r392c;
+    if (W.hubR392.off || !k || !COL[k] || id === 'def_gate') return r;
+    try {
+      var ee = e == null ? 1 : MxMn(e); x.save(); x.globalAlpha *= (al == null ? 1 : al) * ee; x.globalCompositeOperation = 'lighter';
+      x.strokeStyle = 'rgba(' + COL[k] + ',0.22)'; x.lineWidth = Math.max(2, th * 0.16); x.beginPath(); x.ellipse(0, 0, L0 * 1.1, th * 1.1, 0, 0, Math.PI * 2); x.stroke();
+      x.strokeStyle = 'rgba(' + COL[k] + ',0.7)'; x.lineWidth = Math.max(1, th * 0.05); x.beginPath(); x.ellipse(0, 0, L0 * 1.08, th * 1.08, 0, 0, Math.PI * 2); x.stroke();
+      x.restore();
+    } catch (e1) { try { x.restore(); } catch (e2) {} }
+    return r;
+  };
+  function MxMn(v) { return Math.max(0, Math.min(1, v)); }
+  W.hubR392 = { off: false, version: 1 };
 })();
 
 ;
