@@ -12,6 +12,16 @@
   function set(k, v) { var o = cfg(); o[k] = v; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (e) {} }
   function lv(i) { try { return W.hubR312tree.rawLv ? W.hubR312tree.rawLv(i) : W.hubR312tree.lv(i); } catch (e) { return 0; } }
   // ---- hooks ----
+  // saved drawn routes (brief 108): up to 6, stored relative to the moon (x, y in moon radii), newest first; the drawn path is also kept when the same shape is drawn again
+  var KR = 'hub_r367_routes';
+  function routes() { try { var a = JSON.parse(localStorage.getItem(KR) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function putRoutes(a) { try { localStorage.setItem(KR, JSON.stringify(a.slice(0, 6))); } catch (e) {} }
+  function saveRoute(pts, m) {
+    if (!m || !pts || pts.length < 7 || !(m.R > 0)) return; var step = Math.max(1, Math.floor(pts.length / 60)), q = [];
+    for (var i = 0; i < pts.length; i += step) q.push([Math.round((pts[i].x - m.x) / m.R * 100) / 100, Math.round((pts[i].y - m.y) / m.R * 100) / 100]);
+    var a = routes(); a.unshift({ id: Date.now().toString(36), n: 'Route ' + (a.length + 1), p: q }); putRoutes(a); try { decorate(); } catch (e) {}
+  }
+  function routePts(rt, m) { var r = routes().filter(function (q) { return 's' + q.id === rt; })[0]; if (!r || !m) return null; return r.p.map(function (u) { return { x: m.x + u[0] * m.R, y: m.y + u[1] * m.R }; }); }
   function route() { return lv('r1') ? (cfg().route || '') : ''; }
   var DA = { top: -Math.PI / 2, right: 0, left: Math.PI, bottom: Math.PI / 2 };
   function dockA() { var d = lv('r3') ? cfg().dock : ''; return d && DA[d] != null ? DA[d] : null; }
@@ -51,17 +61,18 @@
   // ---- panel ----
   function html(key) {
     var o = OPT[key], c = cfg(), L = lv(o[0]); if (!L) return '';
-    return '<div class="r364-w r355-ov r118-box"><b>' + o[1] + '</b> <span>' + o[2] + '</span><div class="r361-b">' + o[3].map(function (f) { return '<button class="r312-b' + ((c[key] || '') === f[0] ? ' on' : '') + '" data-r367="' + key + '" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+    var extra = ''; if (key === 'route' && L >= 3) { var rs = routes(); extra = rs.length ? '<div class="r361-b">' + rs.map(function (q) { return '<button class="r312-b' + ((c.route || '') === 's' + q.id ? ' on' : '') + '" data-r367="route" data-v="s' + q.id + '">' + q.n + '</button><button class="r312-b" data-r367="delroute" data-v="' + q.id + '" aria-label="Delete ' + q.n + '">x</button>'; }).join('') + '</div>' : '<span>Draw a path with layer III after a launch to save it here.</span>'; }
+    return '<div class="r364-w r355-ov r118-box"><b>' + o[1] + '</b> <span>' + o[2] + '</span><div class="r361-b">' + o[3].map(function (f) { return '<button class="r312-b' + ((c[key] || '') === f[0] ? ' on' : '') + '" data-r367="' + key + '" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' + extra + '</div>';
   }
   function decorate() {
     var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', old = tp.querySelector('.r367-w');
     var key = ''; Object.keys(OPT).forEach(function (k) { if (OPT[k][0] === sel) key = k; });
-    var c = cfg(), kk = sel + '|' + lv(sel) + '|' + (key ? c[key] : ''); if (old && old.getAttribute('data-k') === kk) return; if (old) old.remove(); if (!key) return;
+    var c = cfg(), kk = sel + '|' + lv(sel) + '|' + (key ? c[key] : '') + '|' + (key === 'route' ? routes().map(function (q) { return q.id; }).join() : ''); if (old && old.getAttribute('data-k') === kk) return; if (old) old.remove(); if (!key) return;
     var h = html(key); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; var el = w.firstChild; el.setAttribute('data-k', kk); el.classList.add('r367-w'); tp.appendChild(el);
   }
   function sndBox() { var on = cfg().snd !== '0'; return '<div class="r364-ln r367-sn r355-ov r118-box" data-k="' + on + '"><b>Item sounds</b> <span>' + (on ? 'Timed to the stage animation.' : 'Short original blips.') + '</span> <button class="r312-b' + (on ? ' on' : '') + '" data-r367="snd" data-v="' + (on ? '0' : '1') + '">' + (on ? 'Timed: on' : 'Timed: off') + '</button></div>'; }
   function decSnd() { var r = D.getElementById('r312Shop'); if (!r) return; var old = r.querySelector('.r367-sn'), tr = r.querySelector('.r312-tp') || r.querySelector('.r312-sky, .r312-tree'); if (!tr) return; var want = String(cfg().snd !== '0'); if (old && old.getAttribute('data-k') === want) return; if (old) old.remove(); var w = D.createElement('div'); w.innerHTML = sndBox(); tr.parentNode.appendChild(w.firstChild); }
-  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r367]'); if (!b) return; e.stopPropagation(); set(b.getAttribute('data-r367'), b.getAttribute('data-v')); decorate(); decSnd(); }, true);
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r367]'); if (!b) return; e.stopPropagation(); var t = b.getAttribute('data-r367'), v = b.getAttribute('data-v'); if (t === 'delroute') { putRoutes(routes().filter(function (q) { return q.id !== v; })); if (cfg().route === 's' + v) set('route', ''); } else set(t, v); decorate(); decSnd(); }, true);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r367) { r.__r367 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); decSnd(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); decSnd(); } catch (e) {} }, 700);
-  W.hubR367 = { cfg: cfg, set: set, route: route, dockA: dockA, pick: pick, order: order, snd: snd, OPT: OPT, version: 1 };
+  W.hubR367 = { routes: routes, saveRoute: saveRoute, routePts: routePts, cfg: cfg, set: set, route: route, dockA: dockA, pick: pick, order: order, snd: snd, OPT: OPT, version: 1 };
 })();

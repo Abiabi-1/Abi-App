@@ -37,7 +37,7 @@
     doc.addEventListener('pointermove', function (e) { var o = ofs(), x = e.clientX + o[0], y = e.clientY + o[1]; if (dock && dock.pull) { dock.px = x; dock.py = y; } if (draw && draw.pts.length < 400) draw.pts.push({ x: x, y: y }); }, true);
     ['pointerup', 'pointercancel'].forEach(function (nm) { doc.addEventListener(nm, function (e) { var o = ofs(), x = e.clientX + o[0], y = e.clientY + o[1];
       if (dock && dock.pull) { var d = dock; d.pull = 0; if (Math.hypot(x - d.x, y - d.y) < 8) { undock(null); } else undock({ x: d.x - x, y: d.y - y }); }
-      if (draw) { var p = draw; draw = null; if (p.pts.length > 6) { var m = U.moon(); follow(p.pts, 640, true); drawWin = 0; if (hint) { hint.remove(); hint = null; } } } }, true); });
+      if (draw) { var p = draw; draw = null; if (p.pts.length > 6) { var m = U.moon(); try { if (W.hubR367) W.hubR367.saveRoute(p.pts, m); } catch (e0) {} follow(p.pts, 640, true); drawWin = 0; if (hint) { hint.remove(); hint = null; } } } }, true); });
     doc.addEventListener('click', function (e) { if (!dock || U.lv('r3') !== 1) return; var o = ofs(), x = e.clientX + o[0], y = e.clientY + o[1]; if (Math.hypot(x - dock.x, y - dock.y) < 30) undock(null); }, true);
   });
   // ---- boost (r2) ----
@@ -54,7 +54,7 @@
   }
   // ---- events ----
   function onLaunch() {
-    var m = U.moon(); if (!m) return; var l = U.lv('r1'); var rt = W.hubR367 ? W.hubR367.route() : ''; if (l >= 1) follow(rt === 'comet' ? cometPath(m) : rt === 'eight' ? eightPath(m) : rt === 'loop' ? loopPath(m) : l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
+    var m = U.moon(); if (!m) return; var l = U.lv('r1'); var rt = W.hubR367 ? W.hubR367.route() : '', sp = rt && rt.charAt(0) === 's' && W.hubR367 ? W.hubR367.routePts(rt, m) : null; if (l >= 1) follow(sp ? sp : rt === 'comet' ? cometPath(m) : rt === 'eight' ? eightPath(m) : rt === 'loop' ? loopPath(m) : l >= 2 ? eightPath(m) : loopPath(m), 560, true); if (l >= 2) setTimeout(function () { var mm = U.moon(); if (mm) follow(cometPath(mm), 820, true); }, 900);
     if (U.lv('r2')) boostUntil = performance.now() + 3200; if (l >= 3) { drawWin = performance.now() + 4000; showHint(); }
   }
   function showHint() { if (hint) hint.remove(); hint = D.createElement('div'); hint.textContent = 'Draw a path for a rocket'; hint.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:14px;background:#050505;color:rgba(var(--t2-rgb,255,200,205),.95);font:12px system-ui;box-shadow:0 0 16px rgba(var(--t2-rgb,255,200,205),.4);pointer-events:none'; D.body.appendChild(hint); setTimeout(function () { if (hint) { hint.remove(); hint = null; } }, 4000); }
