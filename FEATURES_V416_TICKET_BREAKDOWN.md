@@ -4,3 +4,5 @@ Replaces the "Ticket time" section of the Day End report and period exports: num
 
 ## Status
 Done. Tested: r411, r181 (fake cloud). Not tested on a real iPhone or the real cloud.
+
+Fix: the report drawn at app start had no Ticket Breakdown until something changed; it is now redrawn once the ticket code has loaded (test r416b).

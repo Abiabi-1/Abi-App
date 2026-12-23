@@ -433,4 +433,7 @@
   };
   window.__r181 = { tick: tick, strip: strip, all: all, fmt: fmtSel, name: nameOf, dur: dur, mins: tmins };   // R264: minutes of ticket time inside one hour
   ensureUI();
+  // R416: the report was first drawn before this file loaded, so draw it again with the Ticket Breakdown
+  try { renderReport(); } catch (e) {}
+  try { renderPeriod(); } catch (e) {}
 })();
