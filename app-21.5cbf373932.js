@@ -9719,7 +9719,8 @@
   api.sync = function () {
     var w = lv('a9') > 0, h = lv('p12') > 0, key = (w ? 'w' : '') + (h ? 'g' : '');
     if (bar && bar.__k !== key) { bar.remove(); bar = null; }
-    if (!bar && key) { bar = D.createElement('div'); bar.id = 'r406Bar'; bar.__k = key; bar.style.cssText = 'position:fixed;left:max(8px,env(safe-area-inset-left));top:45%;z-index:2147483100;display:flex;flex-direction:column;gap:8px'; if (w) bar.appendChild(chip('Well', function (c) { placing = !placing; c.style.boxShadow = placing ? '0 0 16px rgba(255,255,255,.7)' : '0 0 10px rgba(255,255,255,.2)'; })); if (h) bar.appendChild(chip('Gate', function () { api.toggle(); })); D.body.appendChild(bar); }
+    if (!bar && key) { bar = D.createElement('div'); bar.id = 'r406Bar'; bar.__k = key; bar.style.cssText = 'position:fixed;z-index:2147483100;display:flex;gap:8px;' + (innerWidth <= 820 ? 'left:8px;top:calc(env(safe-area-inset-top) + 56px)' : 'right:14px;bottom:96px'); if (w) bar.appendChild(chip('Well', function (c) { placing = !placing; c.style.boxShadow = placing ? '0 0 16px rgba(255,255,255,.7)' : '0 0 10px rgba(255,255,255,.2)'; })); if (h) bar.appendChild(chip('Gate', function () { api.toggle(); })); D.body.appendChild(bar); }
+    if (bar) { var ae = D.activeElement; try { if (ae && ae.tagName === 'IFRAME') ae = ae.contentDocument.activeElement; } catch (e) {} bar.style.visibility = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? 'hidden' : ''; }   // never over a box being typed in
     if (h && api.gate()) run();
   };
   setInterval(function () { try { api.sync(); } catch (e) {} }, 1000);
