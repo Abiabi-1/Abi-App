@@ -1610,7 +1610,7 @@ See FEATURES_V409_WELL_GATE_ECHO.md.
 ## R406 Bounty board and Time capsule
 See FEATURES_V410_BOUNTY_CAPSULE.md.
 
-## R407 (not deployed)
+## R407
 Wingmen wear the rocket trail; Split and reform; loadouts keep dragged pin places; rocket skills draw on phones.
 
 ## R408
