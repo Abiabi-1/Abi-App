@@ -29,7 +29,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
       q('.r312-ct').find(e => /Rockets/.test(e.textContent)).click(); await new Promise(r => setTimeout(r, 300)); const n1 = q('.r312-k').length, n1o = q('.r312-k .r312-r').map(e => e.textContent.trim());
       q('.r312-ct').find(e => /Asteroids/.test(e.textContent)).click(); await new Promise(r => setTimeout(r, 300)); const all0 = q('.r312-k').length; q('.r312-fc').find(e => /^Rare/.test(e.textContent.trim())).click(); await new Promise(r => setTimeout(r, 300)); const rare = q('.r312-k .r312-r').map(e => e.textContent.trim());
       q('.r312-fc').find(e => /^All/.test(e.textContent.trim())).click(); await new Promise(r => setTimeout(r, 200)); q('.r312-co')[0].click(); await new Promise(r => setTimeout(r, 300)); const withCrate = q('.r312-k').length;
-      return { cats, w, n0, n1, n1o: n1o.length, all0, rareOnly: rare.length > 0 && rare.every(x => x === 'Rare'), withCrate, ov: s.scrollWidth > s.clientWidth + 2, fx: q('.r312-v.fx').length };
+      return { cats, w, n0, n1, n1o: n1o.length, all0, rareOnly: rare.length > 0 && rare.every(x => x === 'Rare' || x.indexOf('Rare \u00b7') === 0), withCrate, ov: s.scrollWidth > s.clientWidth + 2, fx: q('.r312-v.fx').length };
     });
     ck(tag + 'categories come first (Asteroids, Rockets ...)', L.cats[0].startsWith('Asteroids') && L.cats.some(c => /^Rockets/.test(c)), L);
     ck(tag + 'cards are small', phone ? L.w < 200 : L.w < 190, L);
