@@ -2621,7 +2621,7 @@
           if (lv('p3') && z.s && z.s !== sec()) { if (lv('p3') < 2 && k === 1) continue; z.pend = Math.min(3, (z.pend | 0) + 1); cool.set(b, now); pulse(a); try { W.hubR312mt && W.hubR312mt.fx(a.x, a.y, 20, false); W.hubR269a.toReturn(b, 0.9); } catch (e1) {} save(); return; }
           var z0 = z; z = chainEnd(i, z, a); var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R(z) + rr + 6; if (z !== z0) pulse(z0);
           var rv = lv('p10'); if (rv) { ux = -ux; uy = -uy; b.vx = -b.vx; b.vy = -b.vy; if (rv >= 2) { keep *= 1.15; } if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: the body comes out flowing back the way it came
-          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); a.r349r = 'n'; z.r349r = 'x'; try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
+          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); a.r349r = 'n'; z.r349r = 'x'; try { W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
   }
   // R343: swept crossing. The body's path since the last step (px,py -> b.x,b.y) is tested against every portal opening, so a fast body can no longer jump over a portal between two frames. Either side works: the body leaves the partner on the side it entered
@@ -2646,7 +2646,7 @@
     var rv = lv('p10'); if (rv) { vox = -vox; voy = -voy; side = -side; if (rv >= 2) keep *= 1.15; if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: comes out flowing back the way it came
     var lim = Math.max(0, halfL(z) - rr * 0.5), uo = Math.max(-lim, Math.min(lim, -best.u)), ext = rr + 6, rem = (1 - best.f) * dt;
     b.x = z.x + uo * Tz.x + side * ext * Nz.x + vox * keep * rem; b.y = z.y + uo * Tz.y + side * ext * Nz.y + voy * keep * rem; b.vx = vox * keep; b.vy = voy * keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; }
-    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); a2.r349r = 'n'; z.r349r = 'x';   /* R383: which side of the crossing this portal is */ try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
+    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); a2.r349r = 'n'; z.r349r = 'x';   /* R383: which side of the crossing this portal is */ try { W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
     return true;
   }
   function step(b, dt) {
@@ -4612,7 +4612,7 @@
   A.frame = function (now) {
     now = now || performance.now(); var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
     if (!ia && !im) { if (cx && cv) cx.clearRect(0, 0, vw, vh); hist.length = 0; return; }
-    /* R353: with only moonlets drawn, clear just last frame's box (cheaper for the always-on default look) */ ensure(); sz(); if (!ia && dbox && !fullNext) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
+    /* Post-draw effects can extend beyond the moonlet bounds and must also be cleared. */ ensure(); sz(); if (!ia && dbox && !fullNext && !A.post) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
     try {
       if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
         var c0 = itm(ia).c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];
@@ -8527,7 +8527,12 @@
 // ===== Round 403: shop effects brief 55 / 84 (visible object and effects settle together: opacity eased on entering / leaving / returning to orbit and re-fading in after the page was hidden or the shop was open), 79 (impact debris in the equipped look's own colour from the real contact point), 87 / 109 / 110 / 156 (after a portal jump the old trail is never joined to the new spot: a fresh streak starts at the exit pointing along the outgoing direction, and a soft ring marks the crossing at the exit opening). Drawn through A.post / A.hit / A.feedAst chaining. `off` flag switches all.
 (function () {
   var W = window, A = W.hubR349; if (!A || !A.feedAst || W.hubR403) return;
-  var api = { off: false, jumps: 0, deb: 0 }, sm = null, lastT = 0, lastP = null, exit = null, deb = [];
+  var api = { off: false, jumps: 0, deb: 0 }, sm = null, lastT = 0, exit = null, deb = [];
+  api.portalExit = function (body, portal) {
+    if (api.off || !body || body.kind !== 'ast' || !portal) return;
+    exit = { x: portal.x, y: portal.y, t: performance.now(), dx: body.vx || 0, dy: body.vy || 0, got: 1 };
+    api.jumps++;
+  };
   function eqc(slot) { try { var id = W.hubR312 && W.hubR312.eqId(slot), i = id && W.hubR312.byId[id]; return i && i.c || null; } catch (e) { return null; } }
   var F0 = A.feedAst;
   A.feedAst = function (o) {
@@ -8536,8 +8541,6 @@
         var n = performance.now(), gap = n - lastT; lastT = n;
         if (sm == null || gap > 300) sm = 0;   // 84: fade in again after a pause (shop open, section hidden)
         var tgt = o.op || 0; sm += (tgt - sm) * 0.3; if (Math.abs(tgt - sm) < 0.01) sm = tgt; o.op = sm;   // 55: effects follow the eased opacity
-        if (lastP && gap < 300) { var dx = o.x - lastP.x, dy = o.y - lastP.y; if (Math.hypot(dx, dy) > 150) { exit = { x: o.x, y: o.y, t: n, dx: 0, dy: 0, got: 0, px: lastP.x, py: lastP.y, ox: lastP.dx || 0, oy: lastP.dy || 0 }; api.jumps++; } else if (exit && !exit.got && Math.hypot(dx, dy) > 0.5) { exit.dx = dx; exit.dy = dy; exit.got = 1; } }
-        lastP = { x: o.x, y: o.y, dx: lastP ? o.x - lastP.x : 0, dy: lastP ? o.y - lastP.y : 0 };
       }
     } catch (e) {}
     return F0.apply(this, arguments);
