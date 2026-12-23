@@ -40,5 +40,5 @@
     else if (W.__r312aimOn) { W.__r312aimOn = 0; if (cx && !T.length) cx.clearRect(0, 0, innerWidth, innerHeight); }
     var m = a ? a.mode : 'orbit'; if (m === 'fly' && was !== 'fly') twinSpawn(); was = m; return true;
   });
-  W.hubR312tw = { spawn: twinSpawn, count: function () { return T.length; }, path: aimPath };
+  W.hubR312tw = { list: function () { return T; }, spawn: twinSpawn, count: function () { return T.length; }, path: aimPath };
 })();

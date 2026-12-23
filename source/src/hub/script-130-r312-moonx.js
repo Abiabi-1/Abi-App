@@ -54,5 +54,5 @@
     doc.addEventListener('pointermove', function (e) { if (!lasso) return; var o = ofs(); lasso.pts.push({ x: e.clientX + o[0], y: e.clientY + o[1] }); if (lasso.pts.length > 300) lasso.pts.shift(); e.stopPropagation(); }, true);
     ['pointerup', 'pointercancel'].forEach(function (n) { doc.addEventListener(n, function (e) { if (lasso) { e.stopPropagation(); endLasso(); } }, true); });
   });
-  W.hubR312mx = { fling: fling, lasso: function (poly) { lasso = { pts: poly }; return endLasso(); }, links: function () { return orb().length; }, deflect: function () { var a = U.ast(); if (a) deflect(a, orb(), performance.now(), U.lv('m6')); } };
+  W.hubR312mx = { lassoPts: function () { return lasso && lasso.pts ? lasso.pts : null; }, fling: fling, lasso: function (poly) { lasso = { pts: poly }; return endLasso(); }, links: function () { return orb().length; }, deflect: function () { var a = U.ast(); if (a) deflect(a, orb(), performance.now(), U.lv('m6')); } };
 })();

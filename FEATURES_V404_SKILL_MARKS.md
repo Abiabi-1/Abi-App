@@ -42,3 +42,8 @@ Not done in the portal group: stable pair number art (already has pair dots from
 One small additive export in `script-132`: `hubR312fx.boostLeft()`. While the Boost tap window (3.2 s after launch) is open, a thin arc round the moon shrinks with the time left. Visual only: no stronger reward for a well-timed tap was added because the brief says not to invent a numeric reward. Test `r404b`.
 Regression note: `r312skills2` failed once during this batch run and passed on rerun on both this build and the previous one (intermittent, cause not found). `r379`, `r355` ok.
 The per-item checklist is `SKILL_TREE_CHECKLIST_1_250.md`.
+
+## Batch 7: world marks (22, 77, 222, 85, 130, 84, 129, 229, 82, 227, 74, 168, 61, 157, 207) – `script-208-r404-world-marks.js` (`hubR404w`, id `hubR404wt`, canvas `#r404Wm`, `off` flag)
+- Cross-section (p3): the section name of each portal end above it. Mirror (p11): a bright reflective bar with hatch ticks on each unpaired portal, along its angle. Reverse flow (p10): a dashed incoming line and a solid arrow going out on every end of a complete pair (which side counts as "out" follows the engine's `nrm`, sign not checked against live traversals). Mothership (p8): dashed ring round a portal that sits on a moon. Lasso (m5): ring round each orbiting moonlet inside the loop while it is being drawn. Twin (a7): dashed link asteroid to each twin with a meeting dot at the middle (the real swap point is not computed, middle only).
+- Additive exports: `hubR312mx.lassoPts()` (script-130), `hubR312tw.list()` (script-131).
+- Test `r404w` (both viewports), `r379`, `r312portal`, `r312batch2`, `r363` ok. Not seen, not on a device.
