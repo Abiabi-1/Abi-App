@@ -1576,3 +1576,11 @@ Ricochet bounce markers, Pin brackets, Meteor call hold ring + landing mark (`sc
 
 ## R404b-f – Link marks, Gravity / Magnet field, Deflector marks, portal chain + Collapse marks, Boost timing arc
 Scripts 203-207 (`hubR404l/p/d/o/b`). See `FEATURES_V404_SKILL_MARKS.md` and `SKILL_TREE_CHECKLIST_1_250.md`. Tests `r404l`, `r404p`, `r404d`, `r404o`, `r404b`.
+
+## R404g-R404k (23 Dec 2026): skill tree marks, batches 6-11
+- R404g `script-208` cross-section labels, Mirror bar, Reverse flow lines, Mothership ring, Lasso rings, Twin links (test `r404w`).
+- R404h `script-209` Dock arc, flag ring, missile crosshairs, wingmen lines (test `r404r`).
+- R404i `script-210` piece rings + Shatter III chain hint (test `r404c`).
+- R404j `script-211` Pin orbit choice, real mechanic (test `r404n`).
+- R404k `script-212` Link III tap pulse + direction choice (test `r404t`).
+Details and honest status: `FEATURES_V404_SKILL_MARKS.md`. Automated checks only; not tested on a real device.
