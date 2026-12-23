@@ -1593,3 +1593,7 @@ Meteor call III chained landing choice (R404l), flight route preview + library (
 - Fixed false portal-exit marks during large ordinary asteroid movements and stale post-effect pixels outside the default moonlet overlay's partial clear. Real same-section asteroid portal exits retain their streak.
 - Headless browser checks passed for `r403`, `r312portal` and `r343`. The performance check failed on both baseline and changed builds under load. The reported photo has not been reproduced on a real device.
 - Details and limitations are recorded in `FEATURES_V405_METEOR_PORTAL_MARKS.md`.
+
+## R405 (23 Dec 2026)
+- R405: meteor false portal-exit ring fix + full-canvas clear (codex branch, deployed).
+- R405b-d: Link I/II tap pulse, missile tap target + spread, wingmen in-flight formation, pinned moonlet placement. See FEATURES_V406_LINK_WING_MISSILE_PIN.md.

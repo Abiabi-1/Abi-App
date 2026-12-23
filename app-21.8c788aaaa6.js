@@ -1917,8 +1917,8 @@
       if (!m.txk || (tkey && m.txk !== tkey)) mkTex(m);
       m.la += (m.li - m.la) * Math.min(1, dt * 1.4); var hI = hrs[i] || { r: 1, tk: false }, A = ln.desk ? dsc.R * (1.22 + 0.05 * m.la) : 146 + 6 * m.la, B = ln.desk ? A * 0.34 : 34 + 9 * m.la, f = Math.sin(m.th), sp = (0.36 - 0.035 * m.la) * (1 + 0.22 * f) * (1 + 0.05 * Math.min(6, Math.max(0, (hI.r || 1) - 1))), spin = Math.min(1, Math.abs(m.bo) / 1.5);
       m.bo *= Math.exp(-dt / 1.6); if (Math.abs(m.bo) < 0.02) m.bo = 0;
-      if (now - pinAt > 1000) { pinAt = now; try { pinN = window.hubR312tree ? [0, 1, 3, 99][window.hubR312tree.lv('m1')] : 0; } catch (e0) { pinN = 0; } } if (window.hubR404pin ? window.hubR404pin.is(i, pinN) : i < pinN) { m.bo = 0; if (m.mode !== 'orbit') m.mode = 'orbit'; }   // tree m1 Pin orbit (level read once a second)
-      var df = m.rev > performance.now() ? -1.4 : 1; m.dirf += (df - m.dirf) * Math.min(1, dt * 4); if (!reduced()) m.th += (sp * m.dirf + m.bo) * dt; else m.th += m.bo * dt;
+      if (now - pinAt > 1000) { pinAt = now; try { pinN = window.hubR312tree ? [0, 1, 3, 99][window.hubR312tree.lv('m1')] : 0; } catch (e0) { pinN = 0; } } m.pin = !!(window.hubR404pin ? window.hubR404pin.is(i, pinN) : i < pinN); if (m.pin) { m.bo = 0; if (m.mode !== 'orbit') m.mode = 'orbit'; }   // tree m1 Pin orbit (level read once a second)
+      var df = m.rev > performance.now() ? -1.4 : 1; m.dirf += (df - m.dirf) * Math.min(1, dt * 4); var pth = null; if (m.pin) { try { pth = window.hubR405p ? window.hubR405p.step(m, i, ln, A, B, PHI2) : null; } catch (e5) {} }   /* R405: a pinned moonlet dragged / placed by hand keeps the angle it was given */ if (pth != null) m.th = pth; else if (!reduced()) m.th += (sp * m.dirf + m.bo) * dt; else m.th += m.bo * dt;
       var d = Math.sin(m.th), lx0 = A * Math.cos(m.th), ly0 = B * d, x = ln.cx + (ln.desk ? lx0 * Math.cos(PHI2) - ly0 * Math.sin(PHI2) : lx0), y = ln.cy + (ln.desk ? lx0 * Math.sin(PHI2) + ly0 * Math.cos(PHI2) : ly0), k = (d + 1) / 2, big = hI.r >= 2, sc = (0.62 + 0.5 * k) * (i === 5 && n > 6 ? 1.35 : 1) * (big ? 1.15 : 1), vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 6)) / 12));
       if (m.chip) { var ce = Math.min(1, (now - m.chip) / 9000); if (ce >= 1) m.chip = 0; else sc *= 0.6 + 0.4 * ce * ce * (3 - 2 * ce); } var age = m.born ? (now - m.born) / 1200 : 1; if (age < 1) { var ee = 1 - Math.pow(1 - age, 3); x = ln.cx + (x - ln.cx) * ee; y = ln.cy + (y - ln.cy) * ee; vis = 1; sc *= 0.5 + 0.5 * ee; } else if (m.born) { m.born = 0; spark(x, y, 8); FX.pulses.push({ x: x, y: y, t0: performance.now() }); sfx('ring', 0.5); }
       if (m.wob) { var t = (now - m.wob.t) / 1000; if (t > 1.2) m.wob = null; else { var w2 = 5 * Math.exp(-t / 0.3) * Math.cos(t * 16); x += m.wob.dx * w2; y += m.wob.dy * w2; } }
@@ -2871,11 +2871,11 @@
   function ck() { try { var o = JSON.parse(localStorage.getItem('hub_r364_cfg') || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }   // R364: wingman formation + missile side (device-local); defaults = the original behaviour
   function wing(from, mp, n, dur) {
     var fm = ck().form || 'line';
-    for (var i = 0; i < n && A.length < CAP; i++) { var c0 = (i - (n - 1) / 2), off = c0 * 34, dl = 0; if (fm === 'vee') dl = Math.abs(c0) * 0.14; else if (fm === 'file') { off = 0; dl = i * 0.16; } else if (fm === 'wide') off = c0 * 68; A.push({ k: 'w', x0: from.x, y0: from.y, tx: mp.x, ty: mp.y, o: off, t: -dl, T: dur, tr: [] }); }
+    for (var i = 0; i < n && A.length < CAP; i++) { var c0 = (i - (n - 1) / 2), off = c0 * 34, dl = 0; if (fm === 'vee') dl = Math.abs(c0) * 0.14; else if (fm === 'file') { off = 0; dl = i * 0.16; } else if (fm === 'wide') off = c0 * 68; var o2 = null; try { o2 = W.hubR405 ? W.hubR405.form2(c0, i, n) : null; } catch (e5) {} A.push({ k: 'w', x0: from.x, y0: from.y, tx: mp.x, ty: mp.y, o: off, o2: o2, t: -dl, T: dur, tr: [] }); }   /* R405: o2 = second in-flight formation */
   }
   function missiles(mp, n) {
     var sd = ck().side || 'both';
-    for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } var tg = mp; if (ck().tgt === 'moonlets') { try { var ml = W.hubR312u.mls(); if (ml && ml.length) { var q = ml[i % ml.length]; tg = { x: q.x, y: q.y, R: 18 }; } } catch (e9) {} } A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: tg.x, ty: tg.y, R: tg.R, w: i * 0.09, tr: [], L: 0 }); }
+    for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } var tg = mp; if (ck().tgt === 'moonlets') { try { var ml = W.hubR312u.mls(); if (ml && ml.length) { var q = ml[i % ml.length]; tg = { x: q.x, y: q.y, R: 18 }; } } catch (e9) {} } try { var q5 = W.hubR405 ? W.hubR405.aim(tg, i, n) : null; if (q5) tg = q5; } catch (e6) {}   /* R405: tapped target + converge / spread */ A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: tg.x, ty: tg.y, R: tg.R, w: i * 0.09, tr: [], L: 0 }); }
   }
   function boom(x, y, n) { for (var i = 0; i < n && F.length < 140; i++) { var a = Math.random() * 6.283, s = 60 + Math.random() * 240; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0, L: .4 + Math.random() * .5, r: 1 + Math.random() * 1.6 }); } }
   function flag(mp) { var a = -2.2 + Math.random() * 0.5; FL = { x: mp.x + Math.cos(a) * mp.R, y: mp.y + Math.sin(a) * mp.R, a: a, t0: performance.now(), pulse: 0 }; kick(); }
@@ -2883,7 +2883,7 @@
     var dt = Math.min(.05, (now - last) / 1000); last = now; if (dt * 1000 > 28) slow++; else slow = Math.max(0, slow - 1); if (slow > 20) { CAP = 24; A.length = Math.min(A.length, 12); F.length = Math.min(F.length, 30); slow = 0; }
     var c = col(); cx.clearRect(0, 0, innerWidth, innerHeight);
     for (var i = A.length - 1; i >= 0; i--) { var p = A[i];
-      if (p.k === 'w') { p.t += dt; if (p.t < 0) continue; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), nx = -Math.sin(an) * p.o * (1 - u * .6), ny = Math.cos(an) * p.o * (1 - u * .6); x += nx; y += ny;
+      if (p.k === 'w') { p.t += dt; if (p.t < 0) continue; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var oo, dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), oo = p.o2 == null ? p.o : p.o + (p.o2 - p.o) * Math.max(0, Math.min(1, (u - .4) / .3)), nx = -Math.sin(an) * oo * (1 - u * .6), ny = Math.cos(an) * oo * (1 - u * .6); x += nx; y += ny;
         p.tr.push(x, y); if (p.tr.length > 18) p.tr.splice(0, 2); trail(p.tr, c, 2); glyph(x, y, an, c, .55); if (u >= 1) { boom(x, y, 6); A.splice(i, 1); } }
       else { if (p.w > 0) { p.w -= dt; continue; } p.L += dt; var dx2 = p.tx - p.x, dy2 = p.ty - p.y, d = Math.hypot(dx2, dy2) || 1, sp = Math.hypot(p.vx, p.vy), want = Math.min(900, 360 + p.L * 500), ax = dx2 / d * want, ay = dy2 / d * want; p.vx += (ax - p.vx) * Math.min(1, dt * 3); p.vy += (ay - p.vy) * Math.min(1, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.tr.push(p.x, p.y); if (p.tr.length > 22) p.tr.splice(0, 2); trail(p.tr, c, 2.4); glyph(p.x, p.y, Math.atan2(p.vy, p.vx), c, .8);
         if (d < p.R * .92 || p.L > 4) { boom(p.x, p.y, 9); A.splice(i, 1); } } }
@@ -8928,8 +8928,10 @@
   api.setDir = function (d) { try { if (d === 'acw') localStorage.setItem(K, 'acw'); else localStorage.removeItem(K); } catch (e) {} };
   function live() { return U.mls().filter(function (m) { return m && m.mode === 'orbit' && m.vis > .5 && isFinite(m.x) && isFinite(m.y); }); }
   // route: points start -> ... -> start, in the chosen direction
-  api.route = function (ms, from, dir) { var s = L.order(ms), n = s.length, i0 = s.indexOf(from); if (i0 < 0 || n < 2) return null; var r = []; for (var k = 0; k <= n; k++) { var j = dir === 'acw' ? (i0 - k + n * 2) % n : (i0 + k) % n; r.push(s[j]); } return r; };
-  api.start = function (from, now) { if (api.off || U.lv('m2') < 3) return 0; var ms = live(); if (ms.length < 2) return 0; var r = api.route(ms, from, api.dir()); if (!r) return 0; run = { r: r, t0: now || performance.now(), dur: 1500 }; return r.length; };
+  api.route = function (ms, from, dir, open) { var s = L.order(ms), n = s.length, i0 = s.indexOf(from); if (i0 < 0 || n < 2) return null; var r = [], k, j;
+    if (open) { /* Link I / II: the cage is an open chain, the pulse runs from the tapped moonlet to the end of the chain in the chosen direction and back */ var st = dir === 'acw' ? -1 : 1; if ((st > 0 && i0 === n - 1) || (st < 0 && i0 === 0)) st = -st; for (j = i0; j >= 0 && j < n; j += st) r.push(s[j]); for (j = r.length - 2; j >= 0; j--) r.push(r[j]); return r; }
+    for (k = 0; k <= n; k++) { j = dir === 'acw' ? (i0 - k + n * 2) % n : (i0 + k) % n; r.push(s[j]); } return r; };
+  api.start = function (from, now) { if (api.off || U.lv('m2') < 1) return 0; var ms = live(); if (ms.length < 2) return 0; var r = api.route(ms, from, api.dir(), U.lv('m2') < 3); if (!r) return 0; run = { r: r, t0: now || performance.now(), dur: 1500 }; return r.length; };
   // draw pulse at fraction p of the route; returns number of segments touched
   api.draw = function (c, pts, p) {
     var n = pts.length - 1, tot = 0, Ls = [], i; for (i = 0; i < n; i++) { var d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); Ls.push(d); tot += d; } if (tot < 1) return 0;
@@ -8941,19 +8943,19 @@
     if (!run) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; }
     var p = (now - run.t0) / run.dur; ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1; if (p >= 1.25) { run = null; return true; }
     // the route is rebuilt each frame from live positions so it follows the orbit
-    var ms = live(), r = api.route(ms, ms.filter(function (m) { return m === run.r[0]; })[0], api.dir()); if (!r) { run = null; return true; }
+    var ms = live(), r = api.route(ms, ms.filter(function (m) { return m === run.r[0]; })[0], api.dir(), U.lv('m2') < 3); if (!r) { run = null; return true; }
     cx.globalAlpha = p > 1 ? Math.max(0, 1 - (p - 1) / .25) : 1; api.draw(cx, r, Math.min(1, p)); cx.globalAlpha = 1; return true;
   });
   // tap = down + up within 300 ms and 10 px, within 40 px of an orbiting moonlet
   var d0 = null;
   function down(e) { d0 = { x: e.clientX, y: e.clientY, t: performance.now() }; }
-  function up(e, o) { if (!d0) return; var d = d0; d0 = null; if (performance.now() - d.t > 300 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; if (api.off || U.lv('m2') < 3) return;
+  function up(e, o) { if (!d0) return; var d = d0; d0 = null; if (performance.now() - d.t > 300 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; if (api.off || U.lv('m2') < 1) return;
     var ox = o && o.x || 0, oy = o && o.y || 0, x = e.clientX + ox, y = e.clientY + oy, best = null, bd = 40; live().forEach(function (m) { var dd = Math.hypot(m.x - x, m.y - y); if (dd < bd) { bd = dd; best = m; } }); if (best) api.start(best); }
   try { U.wire(function (doc, ofs) { doc.addEventListener('pointerdown', function (e) { down(e); }, true); doc.addEventListener('pointerup', function (e) { up(e, ofs ? ofs() : null); }, true); }); } catch (e) {}
   // direction choice in the Link lines panel (node m2, level III)
   function decorate() {
     var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), old = tp.querySelector('.r404-ld');
-    if (!nd || nd.getAttribute('data-i') !== 'm2' || !W.hubR312tree || (W.hubR312tree.lv('m2') | 0) < 3) { if (old) old.remove(); return; }
+    if (!nd || nd.getAttribute('data-i') !== 'm2' || !W.hubR312tree || (W.hubR312tree.lv('m2') | 0) < 1) { if (old) old.remove(); return; }
     var d = api.dir(); if (old && old.getAttribute('data-d') === d) return; if (old) old.remove();
     var el = D.createElement('div'); el.className = 'r404-pin r118-box r404-ld'; el.setAttribute('data-d', d);
     el.innerHTML = '<b>Pulse direction</b><p>A tap on a moonlet sends a pulse round the cage.</p><div class="r404-pr"><button type="button" class="r404-pb' + (d === 'cw' ? ' on' : '') + '" data-ld="cw">Clockwise</button><button type="button" class="r404-pb' + (d === 'acw' ? ' on' : '') + '" data-ld="acw">Anticlockwise</button></div>';
@@ -9462,6 +9464,89 @@
   }
   var tm = 0; setInterval(function () { var r = D.getElementById('r312Shop'); if (r && !r.__r404sp) { r.__r404sp = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 120); }).observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } }, 600);
   api.decorate = decorate; api.html = html;
+})();
+
+;
+// ===== Round 405c: Missiles III tap-the-moon target + convergence / spread (112, 162, 212) and Wingmen III second in-flight formation (211). Key hub_r405_cfg (device-local). script-125 asks hubR405.form2(c0, i, n) for each wingman and hubR405.aim(target, i, n) for each missile; both return null when nothing is chosen, so the old flight stays the default. A target is set by arming 'Tap the moon' in the Missiles panel and then tapping the moon once (Esc, Cancel or a tap elsewhere cancels; nothing else is intercepted). =====
+(function () {
+  var W = window, D = document, U = W.hubR312u; if (W.hubR405 || !U) return;
+  var K = 'hub_r405_cfg', armed = false, api = W.hubR405 = { off: false };
+  var F2 = [['', 'Same as start'], ['line', 'Line'], ['vee', 'Wider V'], ['file', 'Single file'], ['wide', 'Wide line']];
+  function cfg() { try { var o = JSON.parse(localStorage.getItem(K) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function put(k, v) { var o = cfg(); if (v === '' || v == null) delete o[k]; else o[k] = v; try { if (Object.keys(o).length) localStorage.setItem(K, JSON.stringify(o)); else localStorage.removeItem(K); } catch (e) {} }
+  function lv(id) { try { return W.hubR312tree.lv(id) | 0; } catch (e) { return 0; } }
+  api.cfg = cfg; api.set = put; api.armed = function () { return armed; };
+  api.moon = function () { try { var f = D.getElementById('fDay'), d = f.contentDocument, e = d.getElementById('countdownWrap') || d.getElementById('moonCv'), r = e.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.width < 5) return null; return { x: fr.left + r.left + r.width / 2, y: fr.top + r.top + r.height / 2, R: Math.min(r.width, r.height) / 2 }; } catch (e) { return null; } };
+  // wingmen: sideways offset in the second formation (null = keep the start formation)
+  api.form2 = function (c0, i, n) { if (api.off || lv('r4') < 3) return null; var f = cfg().form2; if (!f) return null; return f === 'file' ? 0 : f === 'wide' ? c0 * 68 : f === 'vee' ? c0 * 52 : c0 * 34; };
+  // missiles: tapped point on the moon (stored as a fraction of the radius, so it follows moon size) + converge / spread
+  api.aim = function (tg, i, n) {
+    if (api.off || lv('r5') < 3) return null; var c = cfg(), mp = api.moon() || tg, x = tg.x, y = tg.y, R = tg.R, ch = false;
+    if (c.mtx != null && c.tmode === 'pick' && !(W.hubR364 && W.hubR364.cfg().tgt === 'moonlets')) { x = mp.x + c.mtx * mp.R; y = mp.y + c.mty * mp.R; ch = true; }
+    if (c.spread && n > 1) { var an = i / n * 6.2832, r = Math.max(10, (tg.R || 20) * .55); x += Math.cos(an) * r; y += Math.sin(an) * r; ch = true; }
+    return ch ? { x: x, y: y, R: Math.max(8, (tg.R || 20) * (c.spread ? .3 : .5)) } : null;
+  };
+  api.pick = function (px, py) { var m = api.moon(); if (!m) return false; var dx = (px - m.x) / m.R, dy = (py - m.y) / m.R; if (Math.hypot(dx, dy) > 1) return false; put('mtx', Math.round(dx * 100) / 100); put('mty', Math.round(dy * 100) / 100); put('tmode', 'pick'); return true; };
+  function disarm() { if (armed) { armed = false; decorate(true); } }
+  try { U.wire(function (doc, ofs) {
+    doc.addEventListener('pointerup', function (e) { if (!armed) return; var o = ofs ? ofs() : null, x = e.clientX + (o && o.x || 0), y = e.clientY + (o && o.y || 0); if (e.target && e.target.closest && e.target.closest('#r312Shop')) return; if (api.pick(x, y)) { e.stopPropagation(); e.preventDefault(); armed = false; decorate(true); } else disarm(); }, true);
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') disarm(); }, true);
+  }); } catch (e) {}
+  function btns(attr, list, cur) { return list.map(function (f) { return '<button type="button" class="r404-pb' + (cur === f[0] ? ' on' : '') + '" ' + attr + '="' + f[0] + '">' + f[1] + '</button>'; }).join(''); }
+  function decorate(force) {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', old = tp.querySelector('.r405-wm');
+    if ((sel !== 'r4' && sel !== 'r5') || lv(sel) < 3) { if (old) old.remove(); return; }
+    var c = cfg(), key = sel + '|' + (c.form2 || '') + '|' + c.tmode + '|' + c.mtx + '|' + c.mty + '|' + (c.spread ? 1 : 0) + '|' + (armed ? 1 : 0); if (old && !force && old.getAttribute('data-k') === key) return; if (old) old.remove();
+    var el = D.createElement('div'); el.className = 'r404-pin r118-box r405-wm'; el.setAttribute('data-k', key);
+    if (sel === 'r4') el.innerHTML = '<b>In-flight formation</b><p>The wingmen change to this shape part-way to the moon.</p><div class="r404-pr">' + btns('data-w2', F2, c.form2 || '') + '</div>';
+    else el.innerHTML = '<b>Missile target</b><p>' + (c.tmode === 'pick' ? 'Aimed at the point you tapped on the moon.' : 'Aimed at the middle of the moon (default).') + '</p><div class="r404-pr"><button type="button" class="r404-pb' + (armed ? ' on' : '') + '" data-mt="arm">' + (armed ? 'Tap the moon now (cancel)' : 'Tap the moon') + '</button><button type="button" class="r404-pb' + (c.tmode === 'pick' ? '' : ' on') + '" data-mt="centre">Moon centre</button></div><div class="r404-pr"><button type="button" class="r404-pb' + (c.spread ? '' : ' on') + '" data-mt="conv">All on one point</button><button type="button" class="r404-pb' + (c.spread ? ' on' : '') + '" data-mt="spread">Spread round it</button></div>';
+    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; e.stopPropagation();
+      if (b.hasAttribute('data-w2')) put('form2', b.getAttribute('data-w2'));
+      else { var m = b.getAttribute('data-mt'); if (m === 'arm') armed = !armed; else if (m === 'centre') { armed = false; put('tmode', ''); put('mtx', ''); put('mty', ''); } else if (m === 'conv') put('spread', ''); else if (m === 'spread') put('spread', 1); }
+      decorate(true); });
+    tp.appendChild(el);
+  }
+  var tm = 0; api.decorate = decorate;
+  setInterval(function () { var r = D.getElementById('r312Shop'); if (r && !r.__r405) { r.__r405 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 90); }).observe(r, { childList: true, subtree: true }); } }, 700);
+})();
+
+;
+// ===== Round 405d: Pin orbit III (164): drag a pinned moonlet along its own orbit by hand; where you let go it stays (a stable arrangement) until freed. The engine (script-115) asks hubR405p.step(m, i, ln, A, B, PHI2) for every pinned moonlet and uses the returned angle; null = keep orbiting as before. Only pinned moonlets (m.pin) are touched; scrolling and every other moonlet stay as they are. Angles per moonlet index are saved in hub_r405_pins (device-local). =====
+(function () {
+  var W = window, D = document, U = W.hubR312u; if (W.hubR405p || !U) return;
+  var K = 'hub_r405_pins', drag = null, ptr = { x: 0, y: 0 }, api = W.hubR405p = { off: false };
+  function load() { try { var o = JSON.parse(localStorage.getItem(K) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  var pins = load();
+  function save() { try { if (Object.keys(pins).length) localStorage.setItem(K, JSON.stringify(pins)); else localStorage.removeItem(K); } catch (e) {} }
+  function lv() { try { return W.hubR312tree.lv('m1') | 0; } catch (e) { return 0; } }
+  api.placed = function () { return Object.keys(pins).length; };
+  api.free = function () { pins = {}; save(); try { decorate(true); } catch (e) {} };
+  // angle on the (possibly rotated) orbit ellipse for a screen point
+  api.angle = function (x, y, ln, A, B, PHI2) { var dx = x - ln.cx, dy = y - ln.cy, c = Math.cos(PHI2), s = Math.sin(PHI2), lx = ln.desk ? dx * c + dy * s : dx, ly = ln.desk ? -dx * s + dy * c : dy; return Math.atan2(ly / (B || 1), lx / (A || 1)); };
+  api.step = function (m, i, ln, A, B, PHI2) {
+    if (api.off || lv() < 3) return null;
+    if (drag && drag.m === m) { var th = api.angle(ptr.x, ptr.y, ln, A, B, PHI2); pins[i] = Math.round(th * 1000) / 1000; drag.i = i; return th; }
+    return pins[i] != null ? pins[i] : null;
+  };
+  function near(x, y) { var best = null, bd = 26; U.mls().forEach(function (m) { if (!m || !m.pin || m.mode !== 'orbit' || !(m.vis > .3) || !isFinite(m.x)) return; var d = Math.hypot(m.x - x, m.y - y); if (d < bd) { bd = d; best = m; } }); return best; }
+  try { U.wire(function (doc, ofs) {
+    function pt(e) { var o = ofs ? ofs() : null; return { x: e.clientX + (o && o.x || 0), y: e.clientY + (o && o.y || 0) }; }
+    doc.addEventListener('pointerdown', function (e) { if (api.off || lv() < 3 || e.button) return; var p = pt(e), m = near(p.x, p.y); if (!m) return; drag = { m: m, id: e.pointerId, x0: p.x, y0: p.y, moved: 0 }; ptr = p; }, true);
+    doc.addEventListener('pointermove', function (e) { if (!drag) return; var p = pt(e); ptr = p; drag.moved = Math.max(drag.moved, Math.hypot(p.x - drag.x0, p.y - drag.y0)); if (drag.moved > 6) { e.stopPropagation(); } }, true);
+    function end() { if (!drag) return; var d = drag; drag = null; if (d.moved <= 6) { /* a plain tap on a pinned moonlet: not a placement */ var k = d.i; if (k != null && pins[k] != null && !d.keep) { /* nothing placed by a tap */ } } else save(); try { decorate(true); } catch (e) {} }
+    doc.addEventListener('pointerup', end, true); doc.addEventListener('pointercancel', end, true);
+  }); } catch (e) {}
+  function decorate(force) {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), old = tp.querySelector('.r405-pd');
+    if (!nd || nd.getAttribute('data-i') !== 'm1' || lv() < 3) { if (old) old.remove(); return; }
+    var n = api.placed(); if (old && !force && old.getAttribute('data-n') === String(n)) return; if (old) old.remove();
+    var el = D.createElement('div'); el.className = 'r404-pin r118-box r405-pd'; el.setAttribute('data-n', n);
+    el.innerHTML = '<b>Place by hand</b><p>Drag a pinned moonlet along its orbit and let go: it stays there. ' + (n ? n + ' placed.' : 'None placed yet.') + '</p><div class="r404-pr"><button type="button" class="r404-pb" data-pd="free"' + (n ? '' : ' disabled') + '>Free all placed</button></div>';
+    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pd]'); if (!b || b.disabled) return; e.stopPropagation(); api.free(); });
+    tp.appendChild(el);
+  }
+  api.decorate = decorate; var tm = 0;
+  setInterval(function () { var r = D.getElementById('r312Shop'); if (r && !r.__r405p) { r.__r405p = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 90); }).observe(r, { childList: true, subtree: true }); } }, 700);
 })();
 
 ;
