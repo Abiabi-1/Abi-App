@@ -16,7 +16,7 @@
     var cap = (m ? [3, 5, 8][m - 1] : 0) + (s ? s + 1 : 0), alive = P.filter(function (p) { return p.gen === 0; }).length; if (alive >= cap) return;
     var n = Math.min(cap - alive, s + (m ? 1 : 0)), sp = Math.max(420, Math.min(1500, Math.hypot(vx, vy) * 0.8)), vn = vx * nx + vy * ny, rx = vx - 2 * vn * nx, ry = vy - 2 * vn * ny, a0 = Math.atan2(ry, rx);
     if (Math.hypot(rx, ry) < 1) { a0 = Math.atan2(ny, nx); }
-    for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * 0.55 + (Math.random() - 0.5) * 0.25; add({ x: px + nx * 26, y: py + ny * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7 + Math.random() * 2, gen: 0, life: 6000 }); }
+    for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * 0.55 + (Math.random() - 0.5) * 0.25; try { var pa = W.hubR404pat && W.hubR404pat.angle(i, n, a0, px, py, s, m); if (pa !== null && pa !== undefined) a = pa; } catch (e1) {} add({ x: px + nx * 26, y: py + ny * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7 + Math.random() * 2, gen: 0, life: 6000 }); }
   }
   function shards(p, d) {
     var sh = lv('a3'); if (!sh || p.gen > (sh >= 3 ? 1 : 0) || p.r < 4) return false;

@@ -2396,7 +2396,7 @@
     var cap = (m ? [3, 5, 8][m - 1] : 0) + (s ? s + 1 : 0), alive = P.filter(function (p) { return p.gen === 0; }).length; if (alive >= cap) return;
     var n = Math.min(cap - alive, s + (m ? 1 : 0)), sp = Math.max(420, Math.min(1500, Math.hypot(vx, vy) * 0.8)), vn = vx * nx + vy * ny, rx = vx - 2 * vn * nx, ry = vy - 2 * vn * ny, a0 = Math.atan2(ry, rx);
     if (Math.hypot(rx, ry) < 1) { a0 = Math.atan2(ny, nx); }
-    for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * 0.55 + (Math.random() - 0.5) * 0.25; add({ x: px + nx * 26, y: py + ny * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7 + Math.random() * 2, gen: 0, life: 6000 }); }
+    for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * 0.55 + (Math.random() - 0.5) * 0.25; try { var pa = W.hubR404pat && W.hubR404pat.angle(i, n, a0, px, py, s, m); if (pa !== null && pa !== undefined) a = pa; } catch (e1) {} add({ x: px + nx * 26, y: py + ny * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7 + Math.random() * 2, gen: 0, life: 6000 }); }
   }
   function shards(p, d) {
     var sh = lv('a3'); if (!sh || p.gen > (sh >= 3 ? 1 : 0) || p.r < 4) return false;
@@ -9070,6 +9070,35 @@
     var now = performance.now(); ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1;
     for (var i = E.length - 1; i >= 0; i--) { var age = now - E[i].t; if (age > 1600) { E.splice(i, 1); continue; } api.draw(cx, E[i], age); } return true;
   });
+})();
+
+;
+// ===== Round 404o: Split III / Multiply III patterns (152, 201, 202). Split III (four pieces): fan (as before), cross (four directions at right angles) or same path / different angle (narrow fan). Multiply III: spread (as before) or converge (pieces aim at the moon). Choice in the tree panel, key hub_r404_pat (device-local). Hook: `hubR404pat.angle(...)` in script-118; null = old angle. =====
+(function () {
+  var W = window, D = document, U = W.hubR312u; if (W.hubR404pat || !U) return; var K = 'hub_r404_pat', api = W.hubR404pat = { off: false };
+  function cfg() { try { var o = JSON.parse(localStorage.getItem(K) || '{}') || {}; return { sp: ['cross', 'same'].indexOf(o.sp) >= 0 ? o.sp : '', mu: o.mu === 'conv' ? 'conv' : '' }; } catch (e) { return { sp: '', mu: '' }; } }
+  function save(c) { try { if (!c.sp && !c.mu) localStorage.removeItem(K); else localStorage.setItem(K, JSON.stringify(c)); } catch (e) {} }
+  api.cfg = cfg; api.set = function (o) { var c = cfg(); if (o.sp !== undefined) c.sp = o.sp; if (o.mu !== undefined) c.mu = o.mu; save(c); };
+  // i = piece index, n = piece count, a0 = old centre angle, px,py = impact point, s = Split level, m = Multiply level; returns an angle or null
+  api.angle = function (i, n, a0, px, py, s, m) {
+    if (api.off) return null; var c = cfg();
+    if (m >= 3 && c.mu === 'conv') { var d = U.disc(); if (d) { var base = Math.atan2(d.y - py, d.x - px); return base + (i - (n - 1) / 2) * 0.18; } }
+    if (s >= 3 && c.sp === 'cross') return a0 + i * 1.5708;
+    if (s >= 3 && c.sp === 'same') return a0 + (i - (n - 1) / 2) * 0.14;
+    return null;
+  };
+  function decorate() {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), old = tp.querySelector('.r404-sp'), id = nd && nd.getAttribute('data-i'), T = W.hubR312tree;
+    if (api.off || !T || (id !== 'a1' && id !== 'a2') || (T.lv(id) | 0) < 3) { if (old) old.remove(); return; }
+    var c = cfg(), key = id + c.sp + c.mu; if (old && old.getAttribute('data-k') === key) return; if (old) old.remove();
+    function b(v, t, on) { return '<button type="button" class="r404-pb' + (on ? ' on' : '') + '" data-sp="' + v + '">' + t + '</button>'; }
+    var el = D.createElement('div'); el.className = 'r404-pin r118-box r404-sp'; el.setAttribute('data-k', key);
+    el.innerHTML = id === 'a1' ? '<b>Split pattern</b><p>How the four pieces leave.</p><div class="r404-pr">' + b('sp:', 'Fan', !c.sp) + b('sp:cross', 'Cross', c.sp === 'cross') + b('sp:same', 'Same path', c.sp === 'same') + '</div>' : '<b>Multiply pattern</b><p>Where the copies head.</p><div class="r404-pr">' + b('mu:', 'Spread', !c.mu) + b('mu:conv', 'Converge on the moon', c.mu === 'conv') + '</div>';
+    el.addEventListener('click', function (e) { var bt = e.target.closest && e.target.closest('[data-sp]'); if (!bt) return; e.stopPropagation(); var p = bt.getAttribute('data-sp').split(':'), o = {}; o[p[0]] = p[1]; api.set(o); decorate(); });
+    tp.appendChild(el);
+  }
+  var tm = 0; setInterval(function () { var r = D.getElementById('r312Shop'); if (r && !r.__r404sp) { r.__r404sp = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } }, 500);
+  api.decorate = decorate;
 })();
 
 ;

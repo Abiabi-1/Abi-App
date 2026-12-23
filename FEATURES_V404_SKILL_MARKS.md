@@ -68,3 +68,6 @@ In the Flight route panel (node r1): a small picture of the chosen path round th
 
 ## Batch 14: Boost origin ring (64) and passing glow (209) – `script-215-r404-boost-glow.js` (`hubR404bo`, id `hubR404bot`, canvas `#r404Bo`)
 A Boost tap now shows two spreading rings at the tap point (the second not in lean mode); at Boost II+ a glow travels from the tap to the moon over 1.4 s. Engine hook: one `hubR404bo.hit(x, y, level)` call at the start of `boost()` in `script-132` (in try/catch). Visual only. Test `r404g` (1366 / 390), `r379`, `r404b`, `r312batch2` ok. Not watched, not tested on a real device.
+
+## Batch 15: Split III / Multiply III patterns (152, 201, 202) – `script-216-r404-split-pattern.js` (`hubR404pat`, id `hubR404patt`, key `hub_r404_pat`)
+Split III: fan (as before) / cross (right angles) / same path (narrow fan). Multiply III: spread (as before) / converge on the moon. Chosen in the tree panel. Engine hook: one line in `script-118` asks `hubR404pat.angle(...)` (null = old angle). Test `r404s`, `r379`, `r312`, `r404c` ok. Not done: "separates at a selected point" while travelling (202) beyond aiming at the moon; the original rock is not given its own marker beyond the R404i ring. Not watched, not tested on a real device.
