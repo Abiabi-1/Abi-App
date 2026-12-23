@@ -25,7 +25,7 @@
   function load() { try { if ((lv('p3') >= 3 || lv('p6')) && !pairs.length) { var a = JSON.parse(localStorage.getItem('hub_r312_pp') || '[]'); a.forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c]) p[c].t = 0; }); }); pairs = a.filter(function (p) { return p.o || p.b; }); if (pairs.length) start(); } } catch (e) {} }
   function place(c, x, y, ang) {
     var P = maxPairs(); if (!P) return false; var p = null, i;
-    for (i = 0; i < pairs.length; i++) if (!pairs[i][c]) { p = pairs[i]; break; }
+    try { p = W.hubR404pp ? W.hubR404pp.target(c, pairs) : null; } catch (e1) { p = null; } if (!p) for (i = 0; i < pairs.length; i++) if (!pairs[i][c]) { p = pairs[i]; break; }
     if (!p) { if (pairs.length < P) { p = {}; pairs.push(p); } else { var t0 = 1e18; pairs.forEach(function (q) { if (q[c] && q[c].t < t0) { t0 = q[c].t; p = q; } }); p = p || pairs[0]; } }   // R337: shooting a colour again moves that colour's oldest portal
     var big = lv('p8') && moonAt(x, y); if (p[c]) closing.push({ q: p[c], c: c, t: performance.now() }); p[c] = { x: x, y: y, t: performance.now(), s: sec(), big: big ? 1 : 0, ang: ang == null ? null : ang }; if (big) bigFx(x, y); save(); if (p === pairs[0] && pairs.length >= P && p.o && p.b && false) {}
     start(); return true;

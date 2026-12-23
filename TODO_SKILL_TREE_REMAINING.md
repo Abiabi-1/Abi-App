@@ -2,7 +2,7 @@
 
 **Instruction from the owner (23 Dec 2026): build ALL of this in one go. Do NOT stop, do NOT report, do NOT ask questions until every item below is implemented, tested and deployed. Only report once completely done, or if truly blocked (then say exactly what blocks).**
 
-Per round: small hook, new script after `hubR404t2t` in `index.template.html` (next free number 220), `off` flag, test `r404<x>.test.cjs` (1366 + 390 px), run `r379` + the regression for the touched script, update `FEATURES_V404_SKILL_MARKS.md`, `FEATURE_LIST.md`, `CLAUDE.md` R404 line and `SKILL_TREE_CHECKLIST_1_250.md`, commit, deploy to `main`. Rules: only add / fix, never change what is not named; privacy; phone + PC; honest status (automated checks only unless viewed on a real device); fake cloud only.
+Per round: small hook, new script after `hubR404t2t` in `index.template.html` (next free number 221), `off` flag, test `r404<x>.test.cjs` (1366 + 390 px), run `r379` + the regression for the touched script, update `FEATURES_V404_SKILL_MARKS.md`, `FEATURE_LIST.md`, `CLAUDE.md` R404 line and `SKILL_TREE_CHECKLIST_1_250.md`, commit, deploy to `main`. Rules: only add / fix, never change what is not named; privacy; phone + PC; honest status (automated checks only unless viewed on a real device); fake cloud only.
 
 ## Open items (tick when deployed)
 - [x] Meteor call: chained second landing and saved landing pattern (154, 204)
@@ -14,7 +14,7 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [x] Gravity / Magnet field shape choice (216) (Gravity only)
 - [x] Lasso direction by drag (118, 218)
 - [x] Deflector path prediction (119, 169, 219) (flying asteroid only)
-- [ ] Portal gun pair selector (120, 170, 220)
+- [x] Portal gun pair selector (120, 170, 220)
 - [ ] Storm focus boundary (123, 173, 223)
 - [ ] Exit shower formation and angle (124, 174, 224)
 - [ ] Stable pair labels (125, 175, 225)
