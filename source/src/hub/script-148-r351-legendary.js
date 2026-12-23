@@ -81,16 +81,19 @@
   var PAINT = { sr_solar: solar, sr_abyss: abyss, sr_world: world };
 
   // ---- state: unlocked stage per item (1 = owning the item; 2+ wait for the unlock decision), selected stage per item ----
-  function unlocked(id) { var s = W.hubR312.shop(), u = (s.us && s.us[id]) || 1; return Math.max(1, Math.min(NS[id] || 1, u)); }   // hub_r312_shop.us = unlocked stage; nothing writes it yet except the test helper
+  function unlocked(id) { var s = W.hubR312.shop(), u = (s.us && s.us[id]) || 1; var item = W.hubR312.byId[id];
+    // Reconcile previous capped registrations and synced saves without changing the worn stage.
+    if (item && W.hubR352p) u = Math.max(u, W.hubR352p.stageFor(item, (s.ep && s.ep[id]) || 0));
+    return Math.max(1, Math.min(NS[id] || 1, u)); }   // hub_r312_shop.us = unlocked stage; nothing writes it yet except the test helper
   function cur(id) { var s = W.hubR312.shop(), c = (s.st && s.st[id]) || 1, u = unlocked(id); return Math.max(1, Math.min(u, c)); }
-  function setStage(id, n) { n = Math.round(n); if (!NS[id] || n < 1 || n > unlocked(id)) return false; var s = W.hubR312.shop(); s.st = s.st || {}; s.st[id] = n; W.hubR312.shopSave(s); return true; }   // changes only the chosen stage, never points or equipment
+  function setStage(id, n) { n = Math.round(n); if (!Number.isFinite(n) || !NS[id] || n < 1 || n > unlocked(id)) return false; var s = W.hubR312.shop(); s.st = s.st || {}; s.st[id] = n; W.hubR312.shopSave(s); return true; }   // changes only the chosen stage, never points or equipment
   function vw(id) { return view[id] || cur(id); }
   function gallery(i) {
-    var n = NS[i.id]; if (!n) return ''; var u = unlocked(i.id), c = cur(i.id), v = vw(i.id), eq = W.hubR312.eqId(i.s) === i.id, h = '<div class="r351-stg" role="group" aria-label="Stages">';
-    for (var k = 1; k <= n; k++) h += '<button type="button" class="r312-b r351-sc' + (k === v ? ' on' : '') + (k > u ? ' lock' : '') + '" data-a="r351_stage" data-i="' + i.id + '" data-n="' + k + '"><b>' + k + '</b><small>' + (k > u ? 'Locked · preview' : k === c && eq ? 'Equipped' : k === c ? 'Selected' : 'Unlocked') + '</small></button>';
-    h += '</div><p class="r351-sd">' + (v > u ? 'Preview only: stage ' + v + ' cannot be unlocked yet (how it is earned is not decided). ' : '') + 'Stage ' + v + ': ' + STAGES[i.id][v - 1] + '</p>';
+    var n = NS[i.id]; if (!n) return ''; var own = !!W.hubR312.shop().own[i.id], u = own ? unlocked(i.id) : 0, c = cur(i.id), v = vw(i.id), eq = W.hubR312.eqAll(i.s).includes(i.id), h = '<div class="r351-stg" role="group" aria-label="Stages">';
+    for (var k = 1; k <= n; k++) h += '<button type="button" class="r312-b r351-sc' + (k === v ? ' on' : '') + (k > u ? ' lock' : '') + '" data-a="r351_stage" data-i="' + i.id + '" data-n="' + k + '"><b>' + ['','I','II','III','IV','V'][k] + '</b><small>' + (k > u ? 'Preview' : k === c && eq ? 'Equipped' : k === c ? 'Selected' : 'Unlocked') + '</small></button>';
+    h += '</div><p class="r351-sd">' + (!own ? 'Preview only. ' : v > u ? 'Preview only: stage ' + v + ' cannot be unlocked yet (how it is earned is not decided). ' : '') + 'Stage ' + v + ': ' + STAGES[i.id][v - 1] + '</p>';
     if (i.id === 'sr_world') h += '<button type="button" class="r312-b' + (cutOn ? ' on' : '') + '" data-a="r351_cut">' + (cutOn ? 'Close shell' : 'Open shell') + '</button>';
-    if (v > u) h += '<button type="button" class="r312-b" disabled aria-disabled="true">Unlock stage ' + v + ': awaiting requirements</button>';
+    if (own && v > u) h += '<button type="button" class="r312-b" disabled aria-disabled="true">Unlock stage ' + v + ': awaiting requirements</button>';
     if (v <= u && v !== c) h += '<button type="button" class="r312-b" data-a="r351_use" data-i="' + i.id + '" data-n="' + v + '">Use stage ' + v + '</button>'; return h;
   }
   // ---- hook the shared painter ----

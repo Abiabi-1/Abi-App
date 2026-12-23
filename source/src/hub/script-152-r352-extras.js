@@ -15,7 +15,7 @@
       if (it.r !== 'c') { var o = au.createOscillator(), g2 = au.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(base, t0); o.frequency.exponentialRampToValueAtTime(base * (it.r === 'r' ? 1.1 : 1.5), t0 + len); g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime(0.018, t0 + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + len + 0.1); o.connect(g2); g2.connect(au.destination); o.start(t0); o.stop(t0 + len + 0.12); } } catch (e) {}
   }
   // ---- Phoenix rocket (whole animated phoenix; local rocket coordinates 46 x 84, tip up)
-  var PH = { id: 'sr_phoenix', s: 'liv', n: 'Phoenix', r: 'l', crate: 1, c: [255, 150, 50], lore: 'A whole phoenix in flight: wings beat, a feather tail streams ember light and the trail is a river of fire.', from: '2026-12-22', nofx: 1 };
+  var PH = { id: 'sr_phoenix', s: 'liv', n: 'Phoenix', r: 'm', crate: 1, c: [255, 150, 50], lore: 'A whole phoenix in flight: wings beat, a feather tail streams ember light and the trail is a river of fire.', from: '2026-12-22', nofx: 1 };
   function phoenix(x, t, o) {
     var fl = Math.sin(t * 6), wing = 0.55 + 0.45 * fl, col = [255, 150, 50];
     x.save(); x.lineJoin = 'round';
