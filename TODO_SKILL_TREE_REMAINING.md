@@ -17,7 +17,7 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [x] Portal gun pair selector (120, 170, 220)
 - [x] Storm focus boundary (123, 173, 223)
 - [ ] Exit shower formation and angle (124, 174, 224)
-- [ ] Stable pair labels (125, 175, 225)
+- [ ] Stable pair labels (125, 175, 225) (DONE R404v)
 - [ ] Chain order editing (176, 226)
 - [ ] Collapse burst-direction preview (228)
 - [ ] Economy / collection per-item previews beyond R358 / R360
