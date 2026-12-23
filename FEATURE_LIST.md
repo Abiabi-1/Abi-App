@@ -1663,3 +1663,6 @@ See `FEATURES_V424_ITEMS_AND_OPENING_SCENES.md`.
 
 ## R425: Elite and Legend day ladders
 See `FEATURES_V425_ELITE_LEGEND_LADDERS.md`.
+
+## R426: rocket types, mythic asteroids and moonlets
+See `FEATURES_V426_ROCKETS_MYTHICS.md`.

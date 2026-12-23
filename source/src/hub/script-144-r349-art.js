@@ -72,6 +72,7 @@
   };
   function genP(id, c) { c = c || [160, 160, 170]; return { id: id, b: mix(c, [0, 0, 0], 0.7), l: mix(c, [255, 255, 255], 0.1), seed: hs(id), cr: 9, rim: mix(c, [255, 255, 255], 0.4) }; }
   function drawAst(x, id, cx, cy, R, t, o) {
+    if (XT[id] && XT[id].art) return XT[id].art(x, cx, cy, R, t, o || {});
     o = o || {}; var P = AP[id] ? Object.assign({ id: id }, AP[id]) : genP(id, o.c), rot = (o.rot || 0) + t * 0.42, rx = o.react || 0, f;
     if (id === 'sr_shard') { var sc = o.c || [150, 210, 255]; glowDot(x, cx, cy, R * 1.15, sc, 0.3 + 0.25 * rx); for (var q = 0; q < 9; q++) { var a = rot + q * TAU / 9, d = R * (0.45 + 0.12 * Math.sin(t * 2 + q) + 0.2 * rx), ln = R * (0.5 + 0.18 * (q % 3)), w = R * 0.17, c0 = Math.cos(a), s0 = Math.sin(a), px = cx + c0 * d * 0.6, py = cy + s0 * d * 0.6; x.beginPath(); x.moveTo(px + c0 * ln, py + s0 * ln); x.lineTo(px - s0 * w, py + c0 * w); x.lineTo(px - c0 * w, py - s0 * w); x.lineTo(px + s0 * w, py - c0 * w); x.closePath(); x.fillStyle = rgba(mix(sc, q % 2 ? [255, 255, 255] : [20, 30, 60], 0.4), 0.92); x.fill(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(0.5, R * 0.025); x.stroke(); } glowDot(x, cx, cy, R * 0.45, [255, 255, 255], 0.85); return; }
     if (id === 'sr_basalt') return rockCore(x, cx, cy, R, rot, P, function (sp) { f = feat(id, 'k', function (r) { var a = []; for (var i = 0; i < 7; i++) a.push(walk(r, 8, r() * TAU, (r() - 0.5) * 1.6, 0.2)); return a; });
@@ -114,6 +115,7 @@
   function moonBase(x, cx, cy, R, rot, c, seed, rim) { var P = { id: 'm' + seed, b: mix(c, [0, 0, 0], 0.72), l: mix(c, [255, 255, 255], 0.05), seed: seed, cr: 6, rim: rim || mix(c, [255, 255, 255], 0.5) }; rockCore(x, cx, cy, R, rot, P, null); x.save(); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.clip(); x.restore(); }
   function ringArc(x, cx, cy, rx, ry, tilt, a0, a1, front, w, col, al) { x.save(); x.translate(cx, cy); x.rotate(tilt); x.beginPath(); var n = 28; for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n, s = Math.sin(a); if ((s >= 0) !== front) { if (i) x.moveTo(rx * Math.cos(a1), ry * Math.sin(a1)); continue; } var px = Math.cos(a) * rx, py = s * ry; if (!i || (Math.sin(a0 + (a1 - a0) * (i - 1) / n) >= 0) !== front) x.moveTo(px, py); else x.lineTo(px, py); } x.strokeStyle = rgba(col, al); x.lineWidth = w; x.lineCap = 'round'; x.stroke(); x.restore(); }
   function drawMlt(x, id, cx, cy, R, t, o) {
+    if (XT[id] && XT[id].art) return XT[id].art(x, cx, cy, R, t, o || {});
     o = o || {}; var rot = (o.rot || 0) + t * 0.3, rx = o.react || 0;
     if (id === 'sr_halo') { var tl = -0.4 + 0.25 * Math.sin(t * 0.3), rr = R * 1.75, ry = rr * 0.34, col = [190, 225, 255], segs = [[0, 1.3], [1.9, 3.4], [4.0, 5.2]];
       segs.forEach(function (s) { var sh = t * 0.9; ringArc(x, cx, cy, rr, ry, tl, s[0] + sh, s[1] + sh, false, Math.max(1, R * 0.09), col, 0.55); }); moonBase(x, cx, cy, R, rot, [120, 150, 190], 5, [190, 225, 255]);
@@ -129,6 +131,7 @@
   function P2(d) { return new Path2D(d); }
   function hullFill(x, path, a, b, glow) { var g = x.createLinearGradient(8, 0, 38, 0); g.addColorStop(0, rgba(a, 1)); g.addColorStop(1, rgba(b, 1)); x.save(); if (glow) { x.shadowColor = rgba(glow, 0.7); x.shadowBlur = 7; } x.fillStyle = g; x.fill(path); x.restore(); }
   function hull(x, id, t, o) {
+    if (XT[id] && XT[id].hull) return XT[id].hull(x, t, o || {});
     o = o || {}; var c = o.c || RC[id] || [150, 160, 180], k;
     if (id === 'sr_origami') { var fold = function (d, col) { x.fillStyle = col; x.fill(P2(d)); x.strokeStyle = 'rgba(90,86,76,.8)'; x.lineWidth = 0.7; x.stroke(P2(d)); }; fold('M23 0L23 72L8 72Z', 'rgb(246,243,232)'); fold('M23 0L38 72L23 72Z', 'rgb(208,203,188)'); fold('M15 38L0 76L13 70Z', 'rgb(226,222,208)'); fold('M31 38L46 76L33 70Z', 'rgb(186,181,166)'); fold('M23 22L29 50L23 58L17 50Z', 'rgb(232,120,100)'); return; }
     if (id === 'sr_dusttrail') { x.fillStyle = 'rgb(40,38,44)'; x.fill(P2('M12 56L3 74 12 70Z')); x.fill(P2('M34 56L43 74 34 70Z')); hullFill(x, P2('M23 6C33 18 35 42 34 70H12C11 42 13 18 23 6Z'), [34, 33, 40], [62, 60, 68]); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(14, 64, 18, 6); x.fillStyle = rgba(mix(c, [0, 0, 0], 0.4), 0.9); x.beginPath(); x.arc(23, 33, 3.2, 0, TAU); x.fill(); x.fillStyle = 'rgba(255,225,190,.22)'; x.beginPath(); x.arc(22.2, 32.2, 1.3, 0, TAU); x.fill(); x.fillStyle = 'rgb(24,22,28)'; x.fill(P2('M16 70H30L28 75H18Z')); return; }
@@ -145,6 +148,7 @@
   }
   function flameP(x, X, L, w, col, core) { var g = x.createLinearGradient(0, 72, 0, 72 + L); g.addColorStop(0, rgba(core || [255, 255, 255], 0.95)); g.addColorStop(0.35, rgba(col, 0.9)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.beginPath(); x.moveTo(X - w, 72); x.quadraticCurveTo(X + (Math.random() - 0.5) * 2, 72 + L * 1.1, X + w, 72); x.closePath(); x.fill(); }
   function flame(x, id, fl, t, o) {   // local coordinates, fl = flame length in local units (about 14..40)
+    if (XT[id] && XT[id].flame) { x.save(); x.globalCompositeOperation = 'lighter'; XT[id].flame(x, fl, t, o || {}, flameP, glowDot); x.restore(); return; }
     o = o || {}; x.save(); x.globalCompositeOperation = 'lighter';
     if (id === 'sr_dusttrail') { flameP(x, 23, fl * 0.8, 5.5, [255, 170, 90]); glowDot(x, 23, 76, 9, [255, 190, 120], 0.35); }
     else if (id === 'sr_surveyor') { flameP(x, 23, fl * 0.7, 3.2, [120, 200, 255], [220, 245, 255]); glowDot(x, 23, 76, 7, [150, 210, 255], 0.35); }
@@ -157,6 +161,7 @@
   }
   // trail in world coordinates; pts = newest first [{x,y}], H = rocket height in px
   function trail(x, id, pts, t, H, o) {
+    if (XT[id] && XT[id].trail) { if (!pts || pts.length < 3) return; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; XT[id].trail(x, pts, t, H, o || {}, glowDot); x.restore(); return; }
     if (!pts || pts.length < 3) return; var n = pts.length, c = (o && o.c) || RC[id] || [255, 200, 150];
     function dir(i) { var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = a.x - b.x, dy = a.y - b.y, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; }
     x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
@@ -206,5 +211,6 @@
     if (item.s === 'liv') return drawRk(x, id, cx, cy, size, t, Object.assign({ c: c }, o));
     if (item.s === 'gate') { x.save(); x.translate(cx, cy); x.rotate(o.rot || -0.3); portal(x, id, size, size * 0.62, t, 1, 1, 0, c, o.react, o.rp); x.restore(); return; }
   }
-  W.hubR349 = { rockCore: rockCore, lump: lump, rngf: rngf, hs: hs, feat: feat, walk: walk, strokeS: strokeS, cl: cl, moonBase: moonBase, ringArc: ringArc, L: null, items: DEF, by: BYID, paint: paint, ast: drawAst, mlt: drawMlt, rk: drawRk, hull: hull, flame: flame, trail: trail, portal: portal, sph: sph, glow: glowDot, rgba: rgba, mix: mix, ease: ease, from: FROM, has: function (i) { return !!i && (i.s === 'ast' || i.s === 'liv' || i.s === 'mlt' || i.s === 'gate'); }, isNew: function (id) { return !!BYID[id]; } };
+  var XT = {};   // R426: items added by later scripts bring their own painters
+  W.hubR349 = { x: XT, rockCore: rockCore, lump: lump, rngf: rngf, hs: hs, feat: feat, walk: walk, strokeS: strokeS, cl: cl, moonBase: moonBase, ringArc: ringArc, L: null, items: DEF, by: BYID, paint: paint, ast: drawAst, mlt: drawMlt, rk: drawRk, hull: hull, flame: flame, trail: trail, portal: portal, sph: sph, glow: glowDot, rgba: rgba, mix: mix, ease: ease, from: FROM, has: function (i) { return !!i && (i.s === 'ast' || i.s === 'liv' || i.s === 'mlt' || i.s === 'gate'); }, isNew: function (id) { return !!BYID[id]; } };
 })();
