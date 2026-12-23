@@ -1675,3 +1675,6 @@ See `FEATURES_V428_NINE_TRAITS.md`.
 
 ## R429: older leftovers
 See `FEATURES_V429_OLDER_LEFTOVERS.md`.
+
+## R430: skill check 1-250, gaps, Mythic asteroid art fix
+See `FEATURES_V430_SKILL_CHECK_1_250.md`.
