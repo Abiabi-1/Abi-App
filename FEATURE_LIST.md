@@ -1618,3 +1618,6 @@ White-hot streak, ricochet boost, orbit sparks, idle wobble, gold/ice meteor, li
 
 ## R409
 Five skills: Wish pledge, Contract, Mining, Album, Collection quests.
+
+## R410
+Supernova, Observatory, Museum, Rarity market.

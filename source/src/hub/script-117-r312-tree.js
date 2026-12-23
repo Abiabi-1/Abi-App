@@ -29,6 +29,7 @@
     { id: 'm4', br: 'moon', n: 'Moonlet fling', b: 1, d: ['Button: fling one moonlet at the moon.', 'Fling two.', 'Fling all.'] },
     { id: 'm5', br: 'moon', n: 'Lasso', b: 1, d: ['Button: draw a loop to lasso one moonlet and fling it.', 'Lasso a squad of three.', 'Lasso them all.'] },
     { id: 'm6', br: 'moon', n: 'Deflector', b: 1, d: ['Orbiting moonlets deflect the flying asteroid.', 'Reflects 25 % faster.', 'Reflects with fire and sparks.'] },
+    { id: 'm7', br: 'moon', n: 'Supernova', b: 1, d: ['A charge fills with 20 entries: release it and the moonlets line up and burst.', 'Full at 15.', 'Full at 10, bigger burst.'] },
     { id: 'p1', br: 'por', n: 'Portal gun', b: 1, d: ['Orange and blue portals: right click = orange, Shift + right click = blue (phone: tap, alternating). The third placement replaces the first. Equip with the small icon.', '2 pairs.', '5 pairs.'] },
     { id: 'p2', br: 'por', n: 'Carry-through', b: 1, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
     { id: 'p3', br: 'por', n: 'Cross-section', b: 1, d: ['Portal ends belong to the section where you place them.', 'Both directions between sections.', 'Pairs are kept between visits.'] },
@@ -51,6 +52,7 @@
     { id: 'e7', br: 'eco', n: 'Bounty board', b: 1, d: ['3 small goals a day, 15 points each (Shop, Daily tab).', 'Change one goal for a harder one that pays 30.', 'All three on 3 days in a row give a Rare crate.'] },
     { id: 'e8', br: 'eco', n: 'Time capsule', b: 1, d: ['Lock points for 7 days and get 10 % on top (Shop, Daily tab).', 'Or 14 days for 25 %.', 'Open early and lose 10 %.'] },
     { id: 'e9', br: 'eco', n: 'Wish pledge', b: 1, d: ['Pledge a wishlist item: 40 % cheaper, delivered after 7 days.', '50 % cheaper.', 'Two pledges at once.'] },
+    { id: 'e13', br: 'eco', n: 'Rarity market', b: 1, d: ['Shop prices move every day, with history.', 'Alerts for cheap wishlist items.', 'Sell items back for half.'] },
     { id: 'e11', br: 'eco', j: ['eco', 'rkt'], n: 'Contract', b: 1, d: ['Joint with Rocket. Stake 50: 5 tickets before 5 pm pays 100, once a week.', 'Three a week.', 'A failed one refunds half.'] },
     { id: 'e12', br: 'eco', j: ['eco', 'ast'], n: 'Mining', b: 1, d: ['Joint with Asteroid. Hard moon hits mine a shard, max 5 a day.', 'Medium hits too.', 'Soft hits too.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
@@ -60,7 +62,9 @@
     { id: 'f5', br: 'col', n: 'Set unlocks', b: 1, d: ['Own all starter asteroid looks: a bonus look.', 'Also all starter titles: a second look.', 'Own 12 items: a third look.'] },
     { id: 'f6', br: 'col', n: 'Showcase card', b: 1, d: ['Showcase card in the Collection tab and a View card button.', 'The card shimmers.', 'Save the card as an image.'] },
     { id: 'f7', br: 'col', n: 'Album', b: 1, d: ['A page per rarity with a reward for a full page.', 'Page art.', 'Shows what is missing.'] },
-    { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] }
+    { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] },
+    { id: 'f9', br: 'col', n: 'Observatory', b: 1, d: ['Equipped items orbit as satellites.', 'With names.', 'With trails.'] },
+    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] }
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
