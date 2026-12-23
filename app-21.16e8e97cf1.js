@@ -2107,7 +2107,7 @@
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
     if (!list.length) return null; var rr = s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0, it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; try { if (W.hubR410) p = Math.max(1, Math.round(p * W.hubR410.factor(i))); } catch (e) {} var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
@@ -2292,6 +2292,7 @@
     { id: 'm4', br: 'moon', n: 'Moonlet fling', b: 1, d: ['Button: fling one moonlet at the moon.', 'Fling two.', 'Fling all.'] },
     { id: 'm5', br: 'moon', n: 'Lasso', b: 1, d: ['Button: draw a loop to lasso one moonlet and fling it.', 'Lasso a squad of three.', 'Lasso them all.'] },
     { id: 'm6', br: 'moon', n: 'Deflector', b: 1, d: ['Orbiting moonlets deflect the flying asteroid.', 'Reflects 25 % faster.', 'Reflects with fire and sparks.'] },
+    { id: 'm7', br: 'moon', n: 'Supernova', b: 1, d: ['A charge fills with 20 entries: release it and the moonlets line up and burst.', 'Full at 15.', 'Full at 10, bigger burst.'] },
     { id: 'p1', br: 'por', n: 'Portal gun', b: 1, d: ['Orange and blue portals: right click = orange, Shift + right click = blue (phone: tap, alternating). The third placement replaces the first. Equip with the small icon.', '2 pairs.', '5 pairs.'] },
     { id: 'p2', br: 'por', n: 'Carry-through', b: 1, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
     { id: 'p3', br: 'por', n: 'Cross-section', b: 1, d: ['Portal ends belong to the section where you place them.', 'Both directions between sections.', 'Pairs are kept between visits.'] },
@@ -2313,21 +2314,29 @@
     { id: 'e6', br: 'eco', n: 'Layaway', b: 1, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
     { id: 'e7', br: 'eco', n: 'Bounty board', b: 1, d: ['3 small goals a day, 15 points each (Shop, Daily tab).', 'Change one goal for a harder one that pays 30.', 'All three on 3 days in a row give a Rare crate.'] },
     { id: 'e8', br: 'eco', n: 'Time capsule', b: 1, d: ['Lock points for 7 days and get 10 % on top (Shop, Daily tab).', 'Or 14 days for 25 %.', 'Open early and lose 10 %.'] },
+    { id: 'e9', br: 'eco', n: 'Wish pledge', b: 1, d: ['Pledge a wishlist item: 40 % cheaper, delivered after 7 days.', '50 % cheaper.', 'Two pledges at once.'] },
+    { id: 'e13', br: 'eco', n: 'Rarity market', b: 1, d: ['Shop prices move every day, with history.', 'Alerts for cheap wishlist items.', 'Sell items back for half.'] },
+    { id: 'e11', br: 'eco', j: ['eco', 'rkt'], n: 'Contract', b: 1, d: ['Joint with Rocket. Stake 50: 5 tickets before 5 pm pays 100, once a week.', 'Three a week.', 'A failed one refunds half.'] },
+    { id: 'e12', br: 'eco', j: ['eco', 'ast'], n: 'Mining', b: 1, d: ['Joint with Asteroid. Hard moon hits mine a shard, max 5 a day.', 'Medium hits too.', 'Soft hits too.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
     { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 1, d: ['An extra ability slot for every 10 items you own.', 'Every 7 items.', 'Every 5 items. Total slots never exceed 6.'] },
     { id: 'f4', br: 'col', n: 'Loadouts', b: 1, d: ['2 loadouts.', '4.', '6.'] },
     { id: 'f5', br: 'col', n: 'Set unlocks', b: 1, d: ['Own all starter asteroid looks: a bonus look.', 'Also all starter titles: a second look.', 'Own 12 items: a third look.'] },
-    { id: 'f6', br: 'col', n: 'Showcase card', b: 1, d: ['Showcase card in the Collection tab and a View card button.', 'The card shimmers.', 'Save the card as an image.'] }
+    { id: 'f6', br: 'col', n: 'Showcase card', b: 1, d: ['Showcase card in the Collection tab and a View card button.', 'The card shimmers.', 'Save the card as an image.'] },
+    { id: 'f7', br: 'col', n: 'Album', b: 1, d: ['A page per rarity with a reward for a full page.', 'Page art.', 'Shows what is missing.'] },
+    { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] },
+    { id: 'f9', br: 'col', n: 'Observatory', b: 1, d: ['Equipped items orbit as satellites.', 'With names.', 'With trails.'] },
+    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] }
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
   // R335 price rule: the first layer of a skill costs (its place in the branch + 1) points, so every skill further along costs more; layer II = 1, III = 2 (IV = 3, V = 4 for skills that get more layers). Portal gun layer I = 10.
   var POS = {}; (function () { var c = {}; N.forEach(function (n) { c[n.br] = (c[n.br] || 0) + 1; POS[n.id] = c[n.br]; }); })();
-  function cost(n, l) { return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
+  function cost(n, l) { if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
   // R337: skills are learned in order. A skill can only be learned when the one before it in its branch is learned (layer I at least). Things already bought stay as they are.
-  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = last[n.br] || ''; last[n.br] = n.id; }); })();
-  function need(id) { var p = PREV[id]; if (!p || W.__r337off) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
+  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j ? '' : last[n.br] || ''; if (!n.j) last[n.br] = n.id; }); })();
+  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
   function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }
@@ -2489,7 +2498,7 @@
   var FORGE = { c: 60, r: 150, e: 400, l: 1000, m: 2500 };
   function forgeCost(it) { var l = 0; try { l = W.hubR312tree.lv('e4'); } catch (e) {} return l ? Math.round(FORGE[it.r] * [1, 1, .8, .6][l]) : 0; }
   function forge(id) { var it = IT.filter(function (q) { return q.id === id; })[0], c = it && forgeCost(it), o = rd(); if (!it || !c || o.sh < c || W.hubR312.shop().own[id]) return false; o.sh -= c; wr(o); W.hubR312.grant(id); return true; }
-  W.hubR312crates = { give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+  W.hubR312crates = { addShards: function (n) { var o = rd(); o.sh += n; wr(o); }, give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
 })();
 
 ;
@@ -9835,6 +9844,177 @@
   A.feedAst = function (o) { feed.apply(this, arguments); if (api.off) { clear(); return; } try { api.tick(o, performance.now()); } catch (e) {} };
   A.hit = function (kind, tier, launch) { var r = hit.apply(this, arguments); if (!api.off) try { api.hit(kind, tier, launch, performance.now()); } catch (e) {} return r; };
   setInterval(function () { if (performance.now() - drawnAt > 500) { clear(); sp.length = 0; } }, 600);   // section changed: nothing feeds, leave no pixels behind
+})();
+
+;
+// ===== Round 409: Wish pledge (e9), Contract (e11), Mining (e12), Album (f7), Collection quests (f8). State lives in the shop record so it syncs with it; points move only through hubR312.spend. =====
+(function () {
+  var W = window, D = document; if (W.hubR409) return; var api = W.hubR409 = { off: false, now: function () { return new Date(); } };
+  function lv(id) { try { return api.off ? 0 : W.hubR312tree.lv(id); } catch (e) { return 0; } }
+  function H() { return W.hubR312; }
+  function shop() { return H().shop(); }
+  function put(k, v) { var s = shop(); s[k] = v; H().shopSave(s); }
+  function day() { var d = api.now(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function tickets() { try { return D.getElementById('fDay').contentWindow.__r300.dayInfo(day()).tk | 0; } catch (e) { return 0; } }
+  // Wish pledge
+  api.pledgePrice = function (i) { return Math.max(1, Math.round(i.p * (lv('e9') >= 2 ? 0.5 : 0.6))); };
+  api.pledge = function (id) {
+    var i = H().byId[id], l = shop().pl || [], s = shop(); if (!lv('e9') || !i || !i.p || s.own[id] || s.wish.indexOf(id) < 0 || l.length >= (lv('e9') >= 3 ? 2 : 1) || l.some(function (p) { return p.id === id; })) return false;
+    var n = api.pledgePrice(i); if (!H().spend(n)) return false; l.push({ id: id, n: n, due: api.now().getTime() + 7 * 864e5 }); put('pl', l); return true;
+  };
+  api.pledgeEnd = function (id) {   // cancel before the date (full refund) or collect after it
+    var l = shop().pl || [], p = l.filter(function (x) { return x.id === id; })[0]; if (!p) return false;
+    put('pl', l.filter(function (x) { return x !== p; })); var got = api.now().getTime() >= p.due && !shop().own[id]; if (got) H().grant(id); else H().spend(-p.n); return got ? 'item' : 'refund';
+  };
+  // Contract
+  function week() { return Math.floor((api.now().getTime() + 3 * 864e5) / 6048e5); }
+  api.contract = function () { return shop().co || {}; };
+  api.takeContract = function () {
+    var c = api.contract(), used = c.wk === week() ? c.used | 0 : 0; if (!lv('e11') || c.on || used >= (lv('e11') >= 2 ? 3 : 1) || api.now().getHours() >= 17 || tickets() >= 5 || (W.hubOff && W.hubOff.isOff && W.hubOff.isOff(api.now()))) return false;
+    if (!H().spend(50)) return false; put('co', { wk: week(), used: used + 1, on: day(), last: c.last }); return true;
+  };
+  api.resolve = function () {
+    var c = api.contract(); if (!c.on) return ''; var today = c.on === day(), inTime = today && api.now().getHours() < 17, res = '';
+    if (inTime && tickets() >= 5) { res = 'won'; H().spend(-100); } else if (!inTime) { res = 'lost'; if (lv('e11') >= 3) H().spend(-25); } else return '';
+    put('co', { wk: c.wk, used: c.used, last: res }); return res;
+  };
+  // Mining
+  api.mined = function () { var m = shop().mn || {}; return m.d === day() ? m.n | 0 : 0; };
+  api.mine = function (tier) {
+    var l = lv('e12'); if (!l || tier < 3 - l || api.mined() >= 5 || !W.hubR312crates.addShards) return false;
+    put('mn', { d: day(), n: api.mined() + 1 }); W.hubR312crates.addShards(1); return true;
+  };
+  // Album
+  var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RW = { c: 200, r: 400, e: 800, l: 1500, m: 3000 };
+  api.page = function (r) { var own = shop().own, all = H().items.filter(function (i) { return i.r === r && !i.earn && !i.seas; }); return { all: all, have: all.filter(function (i) { return own[i.id]; }).length, got: !!(shop().al || {})[r] }; };
+  api.claimPage = function (r) { var p = api.page(r); if (!lv('f7') || !RW[r] || p.got || !p.all.length || p.have < p.all.length) return false; var a = shop().al || {}; a[r] = 1; put('al', a); H().spend(-RW[r]); return true; };
+  // Collection quests
+  function count(f) { var own = shop().own; return Object.keys(own).filter(function (k) { var i = H().byId[k]; return i && f(i); }).length; }
+  var Q = [['q5', 'Own 5 items', 5, 20, function () { return 1; }], ['qa', 'Own 3 asteroid looks', 3, 15, function (i) { return i.s === 'ast'; }], ['qr', 'Own 3 rocket looks', 3, 15, function (i) { return i.s === 'liv'; }], ['qx', 'Own 2 Rare or better', 2, 25, function (i) { return i.r !== 'c'; }], ['q10', 'Own 10 items', 10, 40, function () { return 1; }], ['qt', 'Own 5 titles', 5, 30, function (i) { return i.s === 'ttl'; }], ['ql', 'Own a Legendary or Mythic', 1, 60, function (i) { return i.r === 'l' || i.r === 'm'; }]];
+  api.quests = function () { var got = shop().qs || {}; return Q.slice(0, [0, 3, 5, 7][lv('f8')]).map(function (q) { return { id: q[0], t: q[1], need: q[2], p: q[3], have: Math.min(q[2], count(q[4])), got: !!got[q[0]] }; }); };
+  api.claimQuest = function (id) { var q = api.quests().filter(function (x) { return x.id === id; })[0]; if (!q || q.got || q.have < q.need || !W.hubR312crates.addShards) return false; var g = shop().qs || {}; g[id] = 1; put('qs', g); W.hubR312crates.addShards(q.p); return true; };
+  // shop blocks
+  function el(t, cls, txt) { var e = D.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+  function row(box, txt, btns) { var r = el('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0'; var s = el('span', '', txt); s.style.cssText = 'flex:1;min-width:140px'; r.appendChild(s); (btns || []).forEach(function (b) { r.appendChild(b); }); box.appendChild(r); }
+  function btn(t, fn, dis) { var b = el('button', 'r404-pb r312-b', t); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); decorate(true); }); return b; }
+  function build(tab) {
+    var box = el('div', 'r404-pin r118-box'); box.id = 'r409Box'; box.style.cssText = 'grid-column:1/-1;padding:12px';
+    if (tab === 'Wishlist' && lv('e9')) {
+      box.appendChild(el('b', '', 'Wish pledge')); var s = shop(), pl = s.pl || [];
+      pl.forEach(function (p) { var i = H().byId[p.id], left = Math.ceil((p.due - api.now().getTime()) / 864e5); row(box, (i ? i.n : p.id) + ' · ' + (left > 0 ? left + ' days left' : 'ready'), [btn(left > 0 ? 'Cancel (refund ' + p.n + ')' : 'Collect', function () { api.pledgeEnd(p.id); })]); });
+      s.wish.forEach(function (id) { var i = H().byId[id]; if (!i || !i.p || s.own[id] || pl.some(function (p) { return p.id === id; })) return; var n = api.pledgePrice(i); row(box, i.n, [btn('Pledge ' + n + ' pts', function () { api.pledge(id); }, pl.length >= (lv('e9') >= 3 ? 2 : 1) || H().balance() < n)]); });
+    }
+    if (tab === 'Daily' && lv('e11')) {
+      var c = api.contract(); box.appendChild(el('b', '', 'Contract'));
+      row(box, c.on ? 'Running: ' + tickets() + ' / 5 tickets before 5 pm' : '5 tickets before 5 pm: stake 50, get 100' + (c.last ? ' · last one ' + c.last : ''), c.on ? [] : [btn('Sign (50 pts)', function () { api.takeContract(); }, api.now().getHours() >= 17 || tickets() >= 5 || H().balance() < 50 || (c.wk === week() && c.used >= (lv('e11') >= 2 ? 3 : 1)))]);
+    }
+    if (tab === 'Daily' && lv('e12')) { box.appendChild(el('b', '', 'Mining')); row(box, api.mined() + ' / 5 shards mined today · hit the moon with the asteroid'); }
+    if (tab === 'Collection' && lv('f7')) {
+      box.appendChild(el('b', '', 'Album'));
+      Object.keys(RN).forEach(function (r) {
+        var p = api.page(r); row(box, RN[r] + ' page · ' + p.have + ' / ' + p.all.length, [btn(p.got ? 'Claimed' : 'Claim ' + RW[r], function () { api.claimPage(r); }, p.got || p.have < p.all.length)]);
+        if (lv('f7') >= 2) { var art = el('div'); art.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px'; p.all.forEach(function (i) { var d = el('i'), c = i.c && i.c.length === 3 ? i.c.join(',') : '255,255,255'; d.title = i.n; d.style.cssText = 'width:10px;height:10px;border-radius:50%;background:rgba(' + c + ',' + (shop().own[i.id] ? 1 : 0.15) + ')'; art.appendChild(d); }); box.appendChild(art); }
+        if (lv('f7') >= 3 && p.have < p.all.length) { var m = el('details'), own = shop().own; m.appendChild(el('summary', '', 'Missing')); m.appendChild(el('div', '', p.all.filter(function (i) { return !own[i.id]; }).map(function (i) { return i.n; }).join(', '))); box.appendChild(m); }
+      });
+    }
+    if (tab === 'Collection' && lv('f8')) { box.appendChild(el('b', '', 'Collection quests')); api.quests().forEach(function (q) { row(box, q.t + ' · ' + q.have + ' / ' + q.need + ' · ' + q.p + ' shards', [btn(q.got ? 'Claimed' : 'Claim', function () { api.claimQuest(q.id); }, q.got || q.have < q.need)]); }); }
+    return box.firstChild ? box : null;
+  }
+  function decorate(force) {
+    var root = D.getElementById('r312Shop'); if (!root) return; var on = root.querySelector('.r312-tb.on'), g = root.querySelector('.r312-g'), old = root.querySelector('#r409Box');
+    var tab = on ? on.textContent : ''; if (old && !force && old.getAttribute('data-tab') === tab) return; if (old) old.remove();
+    var box = g && build(tab); if (box) { box.setAttribute('data-tab', tab); g.appendChild(box); }
+  }
+  api.decorate = decorate;
+  var tm = 0, A = W.hubR349;
+  if (A && A.hit) { var hit = A.hit; A.hit = function (kind, tier, launch) { var r = hit.apply(this, arguments); if (kind === 'ast' && !launch) try { api.mine(tier | 0); } catch (e) {} return r; }; }
+  setInterval(function () { try { if (H()) api.resolve(); var r = D.getElementById('r312Shop'); if (r && !r.__r409) { r.__r409 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 800);
+})();
+
+;
+// ===== Round 410: Supernova (m7), Observatory (f9), Museum (f10), Rarity market (e13). State in the shop record; prices move through hubR410.factor, read by priceOf in script-116. =====
+(function () {
+  var W = window, D = document; if (W.hubR410) return; var api = W.hubR410 = { off: false, now: function () { return new Date(); } };
+  function lv(id) { try { return api.off ? 0 : W.hubR312tree.lv(id); } catch (e) { return 0; } }
+  function H() { return W.hubR312; }
+  function shop() { return H().shop(); }
+  function put(k, v) { var s = shop(); s[k] = v; H().shopSave(s); }
+  function day() { var d = api.now(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // Rarity market: same price on every device (seeded by day and item)
+  function f(id, d) { return (80 + hsh(d + id) % 41) / 100; }
+  api.factor = function (i) { return lv('e13') ? f(i.id, day()) : 1; };
+  api.history = function (id) { var out = [], n = api.now().getTime(); for (var k = 13; k >= 0; k--) { var d = new Date(n - k * 864e5); out.push(Math.round(100 * f(id, d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)))); } return out; };
+  api.sell = function (id) {
+    var s = shop(), o = s.own[id]; if (lv('e13') < 3 || !o || !(o.p > 0)) return false; var back = Math.floor(o.p / 2); delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); s.x = (s.x || 0) + (o.p - back); H().shopSave(s); return back;
+  };
+  // Supernova
+  function entries() { try { return D.getElementById('fDay').contentWindow.__r300.dayInfo(day()).n | 0; } catch (e) { return 0; } }
+  api.charge = function () { var s = shop().sn || {}, used = s.d === day() ? s.u | 0 : 0, need = [0, 20, 15, 10][lv('m7')]; return { have: Math.max(0, Math.min(need, entries() - used)), need: need }; };
+  api.release = function () { var c = api.charge(), s = shop().sn || {}; if (!c.need || c.have < c.need) return false; put('sn', { d: day(), u: (s.d === day() ? s.u | 0 : 0) + c.need }); burst(lv('m7')); return true; };
+  function burst(l) {
+    var cv = D.createElement('canvas'); cv.id = 'r410Nova'; cv.width = W.innerWidth; cv.height = W.innerHeight; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000'; D.body.appendChild(cv);
+    var x = cv.getContext('2d'), t0 = performance.now(), cx = cv.width / 2, cy = cv.height / 3, n = 6 + 2 * l, R = Math.min(cv.width, cv.height) * (0.25 + 0.08 * l);
+    (function step() {
+      var u = (performance.now() - t0) / 2200; if (u >= 1) { cv.remove(); return; } x.clearRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < n; i++) { var a = i / n * 6.2832, line = (i - (n - 1) / 2) * R * 2 / n, p = Math.min(1, u / 0.45), out = Math.max(0, (u - 0.5) / 0.5);
+        var px = cx + Math.cos(a) * R * (1 - p) + line * p + Math.cos(a) * out * R * 2.4, py = cy + Math.sin(a) * R * (1 - p) + Math.sin(a) * out * R * 2.4;
+        x.fillStyle = 'rgba(255,225,190,' + (0.9 * (1 - out)).toFixed(3) + ')'; x.beginPath(); x.arc(px, py, 5 + 2 * l * (1 - out), 0, 6.2832); x.fill(); }
+      if (u > 0.45 && u < 0.85) { var k = (u - 0.45) / 0.4, g = x.createRadialGradient(cx, cy, 0, cx, cy, R * (0.6 + 2 * k)); g.addColorStop(0, 'rgba(255,240,210,' + (0.6 * (1 - k)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,160,90,0)'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height); }
+      requestAnimationFrame(step);
+    })();
+  }
+  // Observatory and Museum pictures
+  function rgb(i) { return i.c && i.c.length === 3 && typeof i.c[0] === 'number' ? i.c.join(',') : ['190,190,200', '110,160,255', '200,120,255', '255,200,80', '255,100,120'][Math.max(0, 'crelm'.indexOf(i.r))]; }
+  function worn() { var s = shop(); return Object.keys(s.eq).map(function (k) { return H().byId[s.eq[k]]; }).filter(Boolean); }
+  function rare(f2) { var own = shop().own; return Object.keys(own).map(function (k) { return H().byId[k]; }).filter(function (i) { return i && (!f2 || f2(i, own[i.id])); }).sort(function (a, b) { return 'mlerc'.indexOf(a.r) - 'mlerc'.indexOf(b.r); }).slice(0, 8); }
+  function dot(x, i, px, py, r) { var c = rgb(i), g = x.createRadialGradient(px, py, 0, px, py, r * 2); g.addColorStop(0, 'rgba(' + c + ',1)'); g.addColorStop(0.45, 'rgba(' + c + ',0.8)'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 2, 0, 6.2832); x.fill(); }
+  api.drawSky = function (cv, t) {
+    var x = cv.getContext('2d'), w = cv.width, h = cv.height, l = lv('f9'), list = worn(); x.clearRect(0, 0, w, h); dot(x, { c: [225, 225, 235] }, w / 2, h / 2, 22);
+    list.forEach(function (i, k) { var R = 55 + k * 18, a = k * 2.4 + t / (2600 + k * 500), px = w / 2 + Math.cos(a) * R * 1.5, py = h / 2 + Math.sin(a) * R * 0.55;
+      if (l >= 3) for (var j = 8; j > 0; j--) { x.fillStyle = 'rgba(' + rgb(i) + ',' + (0.05 * (9 - j)).toFixed(2) + ')'; x.beginPath(); x.arc(w / 2 + Math.cos(a - j * 0.07) * R * 1.5, h / 2 + Math.sin(a - j * 0.07) * R * 0.55, 2, 0, 6.2832); x.fill(); }
+      dot(x, i, px, py, 5); if (l >= 2) { x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '10px system-ui'; x.textAlign = 'center'; x.fillText(i.n, px, py - 12); } });
+  };
+  api.picture = function (ids, title) {
+    var cv = D.createElement('canvas'); cv.width = 640; cv.height = 400; var x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 640, 400); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 20px system-ui'; x.fillText(title, 320, 40);
+    ids.map(function (id) { return H().byId[id]; }).filter(Boolean).slice(0, 8).forEach(function (i, k) { var px = 100 + (k % 4) * 147, py = 130 + Math.floor(k / 4) * 150; dot(x, i, px, py, 22); x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '13px system-ui'; x.fillText(i.n, px, py + 62); });
+    return cv;
+  };
+  api.exhibit = function () { var ids = worn().map(function (i) { return i.id; }); rare().forEach(function (i) { if (ids.length < 8 && ids.indexOf(i.id) < 0) ids.push(i.id); }); return ids.slice(0, 8); };
+  api.yearIds = function () { var y = api.now().getFullYear(); return rare(function (i, o) { return o.t && new Date(o.t).getFullYear() === y; }).map(function (i) { return i.id; }); };
+  api.save = function () { var ids = api.exhibit(); if (lv('f10') < 2 || !ids.length) return false; var m = shop().mu || []; m.unshift({ d: day(), ids: ids }); put('mu', m.slice(0, 6)); return true; };
+  function el(t, cls, txt) { var e = D.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+  function row(box, txt, btns) { var r = el('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0'; var s = el('span', '', txt); s.style.cssText = 'flex:1;min-width:140px'; r.appendChild(s); (btns || []).forEach(function (b) { r.appendChild(b); }); box.appendChild(r); }
+  function btn(t, fn, dis) { var b = el('button', 'r404-pb r312-b', t); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); decorate(true); }); return b; }
+  function show(box, cv) { cv.style.cssText = 'display:block;width:100%;max-width:640px;height:auto;margin:6px 0'; box.appendChild(cv); }
+  function download(cv) { var a = el('a'); a.href = cv.toDataURL('image/png'); a.download = 'museum-' + day() + '.png'; D.body.appendChild(a); a.click(); a.remove(); }
+  function build(tab) {
+    var box = el('div', 'r404-pin r118-box'); box.id = 'r410Box'; box.style.cssText = 'grid-column:1/-1;padding:12px';
+    if (tab === 'Sky' && lv('m7')) { var c = api.charge(); box.appendChild(el('b', '', 'Supernova')); row(box, 'Charge ' + c.have + ' / ' + c.need + ' entries', [btn('Release', function () { if (api.release()) H().close(); }, c.have < c.need)]); }
+    if (tab === 'Collection' && lv('f9')) { box.appendChild(el('b', '', 'Observatory')); var cv = el('canvas'); cv.id = 'r410Sky'; cv.width = 360; cv.height = 240; show(box, cv); api.drawSky(cv, performance.now()); }
+    if (tab === 'Collection' && lv('f10')) {
+      box.appendChild(el('b', '', 'Museum')); var pic = api.picture(api.exhibit(), 'My museum'); show(box, pic);
+      if (lv('f10') >= 2) { row(box, 'Pictures', [btn('Save', function () { api.save(); }), btn('Download', function () { download(pic); })]); (shop().mu || []).forEach(function (m) { show(box, api.picture(m.ids, 'Saved ' + m.d)); }); }
+      if (lv('f10') >= 3) show(box, api.picture(api.yearIds(), 'This year, ' + api.now().getFullYear()));
+    }
+    var e = lv('e13');
+    if (e && (tab === 'Wishlist' || tab === 'Daily')) {
+      var s = shop(), ids = s.wish.filter(function (id) { var i = H().byId[id]; return i && i.p && !s.own[id]; });
+      if (tab === 'Wishlist') { box.appendChild(el('b', '', 'Rarity market')); ids.forEach(function (id) { var h = api.history(id); row(box, H().byId[id].n + ' · today ' + h[13] + ' % · 14 days ' + Math.min.apply(null, h) + '–' + Math.max.apply(null, h) + ' %'); }); }
+      if (e >= 2) ids.filter(function (id) { return f(id, day()) <= 0.88; }).forEach(function (id) { if (!box.firstChild) box.appendChild(el('b', '', 'Rarity market')); row(box, 'Cheap today: ' + H().byId[id].n + ' (' + Math.round(100 * f(id, day())) + ' %)'); });
+    }
+    if (e >= 3 && tab === 'Collection') { var own = shop().own, paid = Object.keys(own).filter(function (k) { return own[k].p > 0 && H().byId[k]; }); if (paid.length) { var det = el('details'); det.appendChild(el('summary', '', 'Sell back (half price)')); paid.forEach(function (k) { row(det, H().byId[k].n, [btn('Sell for ' + Math.floor(own[k].p / 2), function () { api.sell(k); })]); }); box.appendChild(det); } }
+    return box.firstChild ? box : null;
+  }
+  function decorate(force) {
+    var root = D.getElementById('r312Shop'); if (!root) return; var on = root.querySelector('.r312-tb.on'), g = root.querySelector('.r312-g'), old = root.querySelector('#r410Box');
+    var tab = on ? on.textContent : ''; if (old && !force && old.getAttribute('data-tab') === tab) return; if (old) old.remove();
+    var box = g && build(tab); if (box) { box.setAttribute('data-tab', tab); g.appendChild(box); }
+  }
+  api.decorate = decorate;
+  var tm = 0;
+  setInterval(function () { var cv = D.getElementById('r410Sky'); if (cv && cv.getClientRects().length && !W.__r348lean) api.drawSky(cv, performance.now()); }, 90);
+  setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r410) { r.__r410 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 800);
 })();
 
 ;
