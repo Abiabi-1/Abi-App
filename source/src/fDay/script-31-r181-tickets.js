@@ -399,12 +399,12 @@
           var a = s.s, b = endOf(s, now);
           do {   // a part that runs past midnight is split by day
             var d = new Date(a), nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), e = Math.min(b, nx), k = dKey(a);
-            if (set[k]) { parts.push({ k: k, a: a, e: e, run: s.e == null && e === b, ms: Math.max(0, e - a) }); tot += Math.max(0, e - a); }
+            if (set[k]) { parts.push({ lost: s.lost, k: k, a: a, e: e, run: s.e == null && e === b, ms: Math.max(0, e - a) }); tot += Math.max(0, e - a); }
             a = e;
           } while (a < b);
         });
         if (!parts.length) return;
-        var lines = parts.map(function (x) { return day(x.k) + clock(x.a) + ' – ' + (x.run ? 'now' : clock(x.e)) + ' · ' + long(x.ms); });
+        var lines = parts.map(function (x) { if (x.lost) return day(x.k) + clock(x.a) + ' – finish time not recovered'; return day(x.k) + clock(x.a) + ' – ' + (x.run ? 'now' : clock(x.e)) + ' · ' + long(x.ms); });
         if (parts.length > 1) lines.push('Total: ' + long(tot));
         if (total(t, now) - tot >= 60000) lines.push('All days total: ' + long(total(t, now)));   // ticket also worked on other days
         sum += tot;
@@ -419,7 +419,8 @@
             if (e && typeof e === 'object' && e.tid && A[e.tid]) return;
             var key = tkKey(e); if (seen[key]) return; seen[key] = 1;
             var lg = atGet(slot, 'tickets', i, e);
-            items.push({ at: lg || at(k, hk), name: (e && typeof e === 'object' && e.deal) || entryText('tickets', e), st: 'No timer', lines: [day(k) + (lg ? 'Logged ' + clock(lg) : 'Time not recorded')] });
+            var gone = e && typeof e === 'object' && e.tt;   // timed ticket whose times were lost: only the start survives (on the entry)
+            items.push({ at: lg || at(k, hk), name: (e && typeof e === 'object' && e.deal) || entryText('tickets', e), st: gone ? 'Times lost' : 'No timer', lines: [day(k) + (gone ? (lg ? 'Started ' + clock(lg) + ' · finish time lost' : 'Start and finish time lost') : (lg ? 'Logged ' + clock(lg) : 'Time not recorded'))] });
           });
         });
       });
