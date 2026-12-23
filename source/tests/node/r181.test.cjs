@@ -108,9 +108,9 @@ let fails = 0; const ck = (n, ok, x) => { console.log((ok ? 'ok   ' : 'FAIL ') +
 
   // 13. report: Ticket time, multi-day with per-day + total
   const rep = await fe(() => { const t = Object.values(window.__r181.all())[0]; const d0 = new Date(); d0.setDate(d0.getDate() - 1); d0.setHours(10, 0, 0, 0); const a = d0.getTime(); t.s = [{ s: a, e: a + 3600000 }, { s: a + 86400000, e: a + 86400000 + 1800000 }]; const k0 = dKeyT(a), k1 = dKeyT(a + 86400000); function dKeyT(ms) { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } return { L: window.ticketTimeLines([k1]), k0 }; });
-  ck('report has a Ticket time section with each day and the total', rep.L[0] === 'Ticket time' && /total 1h 30m over 2 days/.test(rep.L[1]) && rep.L.length === 4 && /1h 00m/.test(rep.L[2]) && /30m/.test(rep.L[3]), rep);
+  ck('report has a Ticket Breakdown with the day part and the all-days total', rep.L[0] === 'Ticket Breakdown' && rep.L.some(x => /– .* · 30m/.test(x)) && rep.L.some(x => /All days total: 1h 30m/.test(x)), rep);
   const rp = await fe(() => { renderReport(); return document.getElementById('reportPreview').textContent; });
-  ck('Day End report text contains the Ticket time section', /Ticket time\n  • \[Online Demo\] Abi/.test(rp), rp.slice(-300));
+  ck('Day End report text contains the Ticket Breakdown', /Ticket Breakdown\n\n1\. \[Online Demo\] Abi/.test(rp), rp.slice(-300));
 
   // 14. normal Add: type picked -> entry named with the deal name
   await set('deal', '[SIGNUP] Zed'); await set('type', '[Support]'); await set('desc', 'Printer issue'); await fe(() => document.querySelector('#qaAdd').click()); await wait(500);

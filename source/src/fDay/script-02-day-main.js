@@ -40,6 +40,8 @@ function cleanDay(x) {
     });
     if (s.at && typeof s.at === 'object') d.hours[hk].at = s.at;   // exact time (epoch ms) of each entry, parallel to the arrays
   });
+  // R417: keep everything else stored on the day. Dropping it here lost the ticket timer (day.tt: start / finish times) on every app start.
+  Object.keys((x && typeof x === 'object') ? x : {}).forEach(k => { if (!(k in d)) d[k] = x[k]; });
   return d;
 }
 
@@ -799,6 +801,8 @@ function renderReport() {
   const al = activityLines(actStats([selDay]));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
   { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines([selDay]) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
+  lines.push('');
+  lines.push('Total Entries: ' + (totals.tasks + totals.calls + totals.wa + totals.tickets + totals.other));
   document.getElementById('reportPreview').textContent = lines.join('\n');
   renderExtras();
 }
@@ -1440,6 +1444,8 @@ function periodReportText() {
   const al = activityLines(actStats(dk));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
   { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines(dk) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
+  lines.push('');
+  lines.push('Total Entries: ' + (tot.tasks + tot.calls + tot.wa + tot.tickets + tot.other));
   return lines.join('\n');
 }
 function renderPeriod() {

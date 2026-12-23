@@ -386,19 +386,55 @@
     } catch (e) {}
   };
 
-  // ---------- report: Ticket time ----------
+  // ---------- report: Ticket Breakdown (R416: start, end and total per ticket) ----------
   window.ticketTimeLines = function (keys) {
     try {
-      var A = all(), now = Date.now(), set = {}, out = []; (keys || []).forEach(function (k) { set[k] = 1; });
-      Object.keys(A).map(function (id) { return A[id]; }).sort(function (a, b) { return (a.s[0].s || 0) - (b.s[0].s || 0); }).forEach(function (t) {
-        var pd = perDay(t, now), ks = Object.keys(pd).sort(); if (!ks.some(function (k) { return set[k]; })) return;
-        var st = t.st === 'open' ? 'running' : t.st === 'paused' ? 'paused' : 'closed';
-        if (ks.length === 1) out.push('  • ' + t.name + ' — ' + dur(pd[ks[0]]) + ' (' + st + ')');
-        else { out.push('  • ' + t.name + ' — total ' + dur(total(t, now)) + ' over ' + ks.length + ' days (' + st + ')'); ks.forEach(function (k) { out.push('      ' + fmtDay(k, true) + ': ' + dur(pd[k])); }); }
+      var A = all(), now = Date.now(), set = {}, items = [], sum = 0, many = keys && keys.length > 1; (keys || []).forEach(function (k) { set[k] = 1; });
+      function clock(ms) { var d = new Date(ms), h = d.getHours(); return (h % 12 || 12) + ':' + P(d.getMinutes()) + (h >= 12 ? ' PM' : ' AM'); }
+      function long(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + P(m % 60) + 'm'; }
+      function day(k) { return many ? fmtDay(k, true) + ': ' : ''; }
+      Object.keys(A).forEach(function (id) {
+        var t = A[id], parts = [], tot = 0;
+        (t.s || []).forEach(function (s) {
+          var a = s.s, b = endOf(s, now);
+          do {   // a part that runs past midnight is split by day
+            var d = new Date(a), nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), e = Math.min(b, nx), k = dKey(a);
+            if (set[k]) { parts.push({ lost: s.lost, k: k, a: a, e: e, run: s.e == null && e === b, ms: Math.max(0, e - a) }); tot += Math.max(0, e - a); }
+            a = e;
+          } while (a < b);
+        });
+        if (!parts.length) return;
+        var lines = parts.map(function (x) { if (x.lost) return day(x.k) + clock(x.a) + ' – finish time not recovered'; return day(x.k) + clock(x.a) + ' – ' + (x.run ? 'now' : clock(x.e)) + ' · ' + long(x.ms); });
+        if (parts.length > 1) lines.push('Total: ' + long(tot));
+        if (total(t, now) - tot >= 60000) lines.push('All days total: ' + long(total(t, now)));   // ticket also worked on other days
+        sum += tot;
+        items.push({ at: parts[0].a, name: t.name, st: t.st === 'open' ? 'Running' : t.st === 'paused' ? 'Paused' : 'Closed', lines: lines });
       });
-      return out.length ? ['Ticket time'].concat(out) : [];
+      // tickets added with the plain Add button have no timer: only the time they were logged
+      (keys || []).forEach(function (k) {
+        var d = days[k], seen = {};
+        Object.keys((d && d.hours) || {}).sort().forEach(function (hk) {
+          var slot = d.hours[hk] || {};
+          (slot.tickets || []).forEach(function (e, i) {
+            if (e && typeof e === 'object' && e.tid && A[e.tid]) return;
+            var key = tkKey(e); if (seen[key]) return; seen[key] = 1;
+            var lg = atGet(slot, 'tickets', i, e);
+            var gone = e && typeof e === 'object' && e.tt;   // timed ticket whose times were lost: only the start survives (on the entry)
+            items.push({ at: lg || at(k, hk), name: (e && typeof e === 'object' && e.deal) || entryText('tickets', e), st: gone ? 'Times lost' : 'No timer', lines: [day(k) + (gone ? (lg ? 'Started ' + clock(lg) + ' · finish time lost' : 'Start and finish time lost') : (lg ? 'Logged ' + clock(lg) : 'Time not recorded'))] });
+          });
+        });
+      });
+      if (!items.length) return [];
+      items.sort(function (x, y) { return x.at - y.at; });
+      var out = ['Ticket Breakdown'];
+      items.forEach(function (it, i) { out.push(''); out.push((i + 1) + '. ' + it.name + ' — ' + it.st); it.lines.forEach(function (l) { out.push('   ' + l); }); });
+      out.push(''); out.push('Tickets: ' + items.length + ' · Total time: ' + long(sum));
+      return out;
     } catch (e) { return []; }
   };
   window.__r181 = { tick: tick, strip: strip, all: all, fmt: fmtSel, name: nameOf, dur: dur, mins: tmins };   // R264: minutes of ticket time inside one hour
   ensureUI();
+  // R416: the report was first drawn before this file loaded, so draw it again with the Ticket Breakdown
+  try { renderReport(); } catch (e) {}
+  try { renderPeriod(); } catch (e) {}
 })();

@@ -8,5 +8,5 @@
 
 ## Status
 - Built: all three (`hub/script-239`; tree nodes a10, m8, m9).
-- Tested: automated r411, r410, r312, r337, r406w, r406t. r273 fails now and then on this and on the previous build.
+- Tested: automated r411s, r410, r312, r337, r406w, r406t. r273 fails now and then on this and on the previous build.
 - Not tested: not watched in motion, not on a real iPhone or PC.
