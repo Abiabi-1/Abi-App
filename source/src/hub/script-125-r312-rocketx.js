@@ -50,5 +50,5 @@
       r.go = function (o) { var ok = g.apply(this, arguments); if (ok) { try { launched(o); setTimeout(landed, 2800); } catch (e) {} } return ok; }; } catch (e) {}
   }
   hook(); setInterval(hook, 2000);
-  W.hubR312rk = { launched: launched, landed: landed, count: function () { return A.length; }, flag: function () { return !!FL; }, hook: hook };
+  W.hubR312rk = { flagAt: function () { return FL; }, bodies: function () { return A; }, launched: launched, landed: landed, count: function () { return A.length; }, flag: function () { return !!FL; }, hook: hook };
 })();
