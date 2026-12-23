@@ -1621,3 +1621,6 @@ Five skills: Wish pledge, Contract, Mining, Album, Collection quests.
 
 ## R410
 Supernova, Observatory, Museum, Rarity market.
+
+## R415
+Day End report: Ticket time also lists tickets that had no timer.

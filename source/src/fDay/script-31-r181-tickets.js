@@ -396,6 +396,19 @@
         if (ks.length === 1) out.push('  • ' + t.name + ' — ' + dur(pd[ks[0]]) + ' (' + st + ')');
         else { out.push('  • ' + t.name + ' — total ' + dur(total(t, now)) + ' over ' + ks.length + ' days (' + st + ')'); ks.forEach(function (k) { out.push('      ' + fmtDay(k, true) + ': ' + dur(pd[k])); }); }
       });
+      // tickets added with the plain Add button have no timer: list them with the time they were logged (day report only)
+      if (keys && keys.length === 1) {
+        var d = days[keys[0]], seen = {};
+        Object.keys((d && d.hours) || {}).sort().forEach(function (hk) {
+          var slot = d.hours[hk] || {};
+          (slot.tickets || []).forEach(function (e, i) {
+            if (e && typeof e === 'object' && e.tid && A[e.tid]) return;
+            var key = tkKey(e); if (seen[key]) return; seen[key] = 1;
+            var at = atGet(slot, 'tickets', i, e);
+            out.push('  • ' + ((e && typeof e === 'object' && e.deal) || entryText('tickets', e)) + ' — no timer' + (at ? ', logged ' + xTime(at) : ''));
+          });
+        });
+      }
       return out.length ? ['Ticket time'].concat(out) : [];
     } catch (e) { return []; }
   };
