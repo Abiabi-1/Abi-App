@@ -1626,7 +1626,7 @@
     var m = b.mode; if (m === 'held' || m === 'fly') { b.qx = b.x; b.qy = b.y; } else b.qx = null;
     if (m === 'orbit') { b.sw = null; b.x = ox; b.y = oy; return false; }
     if (m === 'held') { var k = Math.min(1, dt * 20), nx = b.x + (b.tx - b.x) * k, ny = b.y + (b.ty - b.y) * k; if (dt > 0) { b.vx = (nx - b.x) / dt * 0.5 + b.vx * 0.5; b.vy = (ny - b.y) / dt * 0.5 + b.vy * 0.5; } b.x = nx; b.y = ny; if (DKS.on && DKS.view) { if (!b.sw) b.sw = { box: DKS.box ? inR(DKS.box, b.x, b.y, 50) : true, qa: false }; var hv = DKS.view, rh = b.rr || 10; b.tx = cl(b.tx, hv.l + rh, hv.r - rh); b.ty = cl(b.ty, hv.t + rh, hv.b - rh); dkWalls(b, Math.hypot(b.vx, b.vy)); } return true; }
-    if (m === 'return') { b.sw = null; b.retT += dt / b.retD; var e = b.retT >= 1 ? 1 : 1 - Math.pow(1 - b.retT, 3); if (b.kind === 'ml' && b.retT < 1) { var u0 = b.retT - 1; e = 1 + 2.4 * u0 * u0 * u0 + 1.4 * u0 * u0; } b.x = b.x0 + (ox - b.x0) * e; b.y = b.y0 + (oy - b.y0) * e; b.vx = b.vy = 0; if (b.retT >= 1) { b.mode = 'orbit'; b.s = 1; if (b.kind === 'ml') ringMl(b); return false; } return true; }
+    if (m === 'return') { b.sw = null; if (window.hubR406wg && window.hubR406wg.leg(b, dt)) return true; b.retT += dt / b.retD; var e = b.retT >= 1 ? 1 : 1 - Math.pow(1 - b.retT, 3); if (b.kind === 'ml' && b.retT < 1) { var u0 = b.retT - 1; e = 1 + 2.4 * u0 * u0 * u0 + 1.4 * u0 * u0; } b.x = b.x0 + (ox - b.x0) * e; b.y = b.y0 + (oy - b.y0) * e; b.vx = b.vy = 0; if (b.retT >= 1) { b.mode = 'orbit'; b.s = 1; if (b.kind === 'ml') ringMl(b); return false; } return true; }
     if (dt <= 0) return true;
     if (DKS.on && !b.sw) { b.sw = { box: DKS.box ? inR(DKS.box, b.x, b.y, 50) : true, qa: false }; if (!b.uAt) b.uAt = performance.now(); }
     var dkO = dkOut(b);   // R285: outside the moon box = no pull from the moon, a slow drift
@@ -2279,6 +2279,7 @@
     { id: 'a6', br: 'ast', n: 'Magnet (PC)', b: 1, d: ['Hold Alt and move the mouse: a free asteroid is pulled to it.', 'It also swirls around the cursor.', 'On release of Alt a short fling pushes the asteroid away.'] },
     { id: 'a7', br: 'ast', n: 'Twin', b: 1, d: ['A mirrored twin rock flies with every throw.', 'The twin aims at the asteroid and swaps on collision.', 'A second twin.'] },
     { id: 'a8', br: 'ast', n: 'Tether', b: 1, d: ['Hold the asteroid and right click (phone: hold it and tap the moon with another finger): an elastic rope ties it to the moon for 30 s. Swipe across the rope to cut it.', 'Two ropes (a moonlet can be tied too).', 'Three ropes. Cutting a rope fires the body with its stored speed.'] },
+    { id: 'a9', br: 'ast', n: 'Gravity well', b: 1, d: ['Drop a well (Well chip, then tap a spot; PC also the W key at the pointer): free bodies curve round it for 30 s.', 'Two wells.', 'Drag a well while bodies fly.'] },
     { id: 'r1', br: 'rkt', n: 'Flight paths', b: 1, d: ['After launch the rocket loops once round the moon.', 'Figure-eight and a comet arc.', 'Draw the path within 4 s and the rocket follows it.'] },
     { id: 'r2', br: 'rkt', n: 'Boost', b: 1, d: ['Tap within 3 s of launch for a boost ring.', 'The boost knocks the asteroid.', 'A spark path that cracks the section boxes.'] },
     { id: 'r3', br: 'rkt', n: 'Dock', b: 1, d: ['After landing a mini rocket docks on the moon rim for 12 s, tap to launch a loop.', 'Drag-pull slingshot from the dock.', 'Also launches or carries the asteroid.'] },
@@ -2302,6 +2303,8 @@
     { id: 'p9', br: 'por', n: 'Collapse', b: 1, d: ['Shoot the same place 5 times and the portal collapses into a mini black hole that pulls bodies in for 8 s. +1 pair.', 'It bursts at the end and launches everything nearby outwards.', 'Bigger reach, 12 s, and the burst also rains meteors.'] },
     { id: 'p10', br: 'por', n: 'Reverse flow', b: 1, d: ['A body that goes through a portal comes out flowing back the way it came.', 'It also leaves 15 % faster.', 'And it leaves a spark burst at the exit.'] },
     { id: 'p11', br: 'por', n: 'Mirror', b: 1, d: ['A portal end with no partner bounces bodies back instead of letting them pass.', 'The mirror takes the angle of the shot that made it.', 'Every bounce adds 10 % speed and a spark.'] },
+    { id: 'p12', br: 'por', n: 'Home gate', b: 1, d: ['A permanent gate in a corner: a body that is sent home goes through it. Remove it with the Gate chip.', 'Place the gate anywhere (drag it).', 'Double tap the gate to step back through its last 3 places.'] },
+    { id: 'p13', br: 'por', n: 'Echo', b: 1, d: ['After a portal crossing a ghost copy of that throw replays once.', 'Two ghosts.', 'The ghost replays again at your next entry.'] },
     { id: 'e1', br: 'eco', n: 'Crate luck', b: 1, d: ['+1 % luck.', '+1.5 %.', '+2 %.'] },
     { id: 'e2', br: 'eco', n: 'Theme discount', b: 1, d: ['5 % cheaper themes.', '8 %.', '10 %.'] },
     { id: 'e3', br: 'eco', n: 'Longer undo', b: 1, d: ['30 min.', '2 h.', '1 day.'] },
@@ -9661,6 +9664,80 @@
       for (var i = ropes.length - 1; i >= 0; i--) { var b = ropes[i].b; if (api.crosses(sw.x, sw.y, x, y, m.x, m.y, b.x, b.y)) api.cut(i); } sw.x = x; sw.y = y;
     }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) { doc.addEventListener(t, function (e) { if (sw && e.pointerId === sw.id) sw = null; }, true); });
+  });
+})();
+
+;
+// ===== Round 406: Gravity well (tree a9), Home gate (p12), Echo (p13). Chips appear only for learned skills. =====
+(function () {
+  var W = window, D = document; if (W.hubR406wg || !W.hubR312u) return; var U = W.hubR312u, KG = 'hub_r406_gate', wells = [], echoes = [], rec = [], lastTrav = 0, saved = null, cv = null, placing = false, on = false;
+  var api = W.hubR406wg = { off: false, life: 30000, wells: function () { return wells; }, echoes: function () { return echoes; } };
+  function lv(id) { return api.off ? 0 : U.lv(id); }
+  function bodies() { var a = U.ast(); return (a ? [a] : []).concat(U.mls()); }
+  // ---- gravity well
+  api.drop = function (x, y) { var n = lv('a9'); if (!n) return false; while (wells.length >= (n >= 2 ? 2 : 1)) wells.shift(); wells.push({ x: x, y: y, t: performance.now() }); run(); return true; };
+  api.pull = function (b, w, dt) { var dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy) || 1; if (d > 240 || d < 8) return 0; var a = Math.min(1100, 9e6 / (d * d + 6000)), nx = dx / d, ny = dy / d; b.vx += (nx * a - ny * a * 0.35) * dt; b.vy += (ny * a + nx * a * 0.35) * dt; return a; };
+  // ---- home gate
+  function gates() { try { var g = JSON.parse(localStorage.getItem(KG) || 'null'); return g && typeof g === 'object' ? g : {}; } catch (e) { return {}; } }
+  function save(g) { try { localStorage.setItem(KG, JSON.stringify(g)); } catch (e) {} }
+  api.gate = function () { var g = gates(); if (!lv('p12') || g.off) return null; var f = lv('p12') >= 2 && g.p ? g.p : { fx: 0.08, fy: 0.82 }; return { x: f.fx * innerWidth, y: f.fy * innerHeight }; };
+  api.place = function (x, y) { if (lv('p12') < 2) return false; var g = gates(), h = g.h || []; if (g.p) h.unshift(g.p); g.h = h.slice(0, 3); g.p = { fx: Math.max(.04, Math.min(.96, x / innerWidth)), fy: Math.max(.08, Math.min(.92, y / innerHeight)) }; g.off = 0; save(g); run(); return true; };
+  api.back = function () { if (lv('p12') < 3) return false; var g = gates(), h = g.h || []; if (!h.length) return false; var q = h.shift(); if (g.p) h.push(g.p); g.p = q; g.h = h.slice(0, 3); save(g); return true; };
+  api.toggle = function () { var g = gates(); g.off = g.off ? 0 : 1; save(g); run(); return !g.off; };
+  // called by the engine for a body in 'return' mode: first leg to the gate, then it comes out at the moon
+  api.leg = function (b, dt) {
+    var g = api.gate(); if (!g) { b.gt = null; return false; }
+    if (b.retT === 0 && !b.gt) b.gt = { t: 0, x: b.x0, y: b.y0 };
+    if (!b.gt) return false; b.gt.t += dt / 0.45; var e = Math.min(1, b.gt.t); b.x = b.gt.x + (g.x - b.gt.x) * e * e; b.y = b.gt.y + (g.y - b.gt.y) * e * e; b.retT = 0.0001;
+    if (b.gt.t >= 1) { var m = U.disc(); b.x0 = m ? m.x : g.x; b.y0 = m ? m.y : g.y; b.x = b.x0; b.y = b.y0; b.retT = 0; b.retD = 0.6; b.gt = null; b.gtDone = performance.now(); run(); return false; }
+    return true;
+  };
+  // ---- echo of the last portal throw
+  api.ghost = function (path) { if (!lv('p13') || !path || path.length < 4) return false; saved = path.slice(); echoes = [{ p: saved, t: performance.now() + 400 }]; if (lv('p13') >= 2) echoes.push({ p: saved, t: performance.now() + 900 }); run(); return true; };
+  api.entry = function () { if (lv('p13') < 3 || !saved) return false; echoes.push({ p: saved, t: performance.now() }); run(); return true; };
+  if (U.on) U.on('launch', function () { api.entry(); });
+  var crossedAt = 0;
+  setInterval(function () {
+    var a = U.ast(); if (!a || !lv('p13')) { rec = []; return; }
+    var tv = null; try { tv = W.hubR312po && W.hubR312po.trav().last; } catch (e) {} var id = tv ? (tv.t || tv.x + tv.y) : 0; if (id && id !== lastTrav) { lastTrav = id; crossedAt = performance.now(); }
+    if (a.mode === 'fly' || a.mode === 'held') { rec.push([a.x, a.y]); if (rec.length > 90) rec.shift(); } else { if (crossedAt && performance.now() - crossedAt < 5000) api.ghost(rec); crossedAt = 0; rec = []; }
+  }, 45);
+  function ring(cx, x, y, r, col, rot) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.strokeStyle = 'rgba(' + col + ',.85)'; cx.lineWidth = 2; cx.shadowColor = 'rgba(' + col + ',.9)'; cx.shadowBlur = 12; cx.beginPath(); cx.ellipse(0, 0, r, r * 0.42, 0, 0, 6.283); cx.stroke(); cx.restore(); }
+  function step(dt, now) {
+    cv = cv || U.canvas('r406Wg', 8); var cx = cv.getContext('2d'); cx.clearRect(0, 0, innerWidth, innerHeight);
+    wells = wells.filter(function (w) { return lv('a9') && (w.drag || now - w.t < api.life); });
+    wells.forEach(function (w) { bodies().forEach(function (b) { if (b.mode === 'fly') api.pull(b, w, dt); }); var c = U.col(); ring(cx, w.x, w.y, 22, c, now / 500); ring(cx, w.x, w.y, 13, c, -now / 350); });
+    var g = api.gate(); if (g) { ring(cx, g.x, g.y, 20, '120,190,255', 0.3 + Math.sin(now / 900) * 0.2); ring(cx, g.x, g.y, 12, '255,150,60', -0.3); }
+    echoes = echoes.filter(function (e) { var i = Math.floor((now - e.t) / 45); if (i < 0) return true; if (i >= e.p.length) return false; for (var k = 0; k < 7 && i - k >= 0; k++) { var q = e.p[i - k]; cx.fillStyle = 'rgba(' + U.col() + ',' + (0.4 - k * 0.055) + ')'; cx.beginPath(); cx.arc(q[0], q[1], 11 - k, 0, 6.283); cx.fill(); } return true; });
+    if (!wells.length && !g && !echoes.length) { on = false; return false; }
+    return true;
+  }
+  function run() { if (!on) { on = true; U.add(step); } }
+  // ---- chips + gestures
+  var bar = null;
+  function chip(txt, fn) { var c = D.createElement('button'); c.type = 'button'; c.textContent = txt; c.style.cssText = 'min-width:48px;min-height:36px;border:0;border-radius:18px;background:#000;color:#fff;font:600 11px Sora,system-ui,sans-serif;box-shadow:0 0 10px rgba(255,255,255,.2)'; c.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(c); }); ['pointerdown', 'pointerup'].forEach(function (t) { c.addEventListener(t, function (e) { e.stopPropagation(); }); }); return c; }
+  api.sync = function () {
+    var w = lv('a9') > 0, h = lv('p12') > 0, key = (w ? 'w' : '') + (h ? 'g' : '');
+    if (bar && bar.__k !== key) { bar.remove(); bar = null; }
+    if (!bar && key) { bar = D.createElement('div'); bar.id = 'r406Bar'; bar.__k = key; bar.style.cssText = 'position:fixed;left:max(8px,env(safe-area-inset-left));top:45%;z-index:2147483100;display:flex;flex-direction:column;gap:8px'; if (w) bar.appendChild(chip('Well', function (c) { placing = !placing; c.style.boxShadow = placing ? '0 0 16px rgba(255,255,255,.7)' : '0 0 10px rgba(255,255,255,.2)'; })); if (h) bar.appendChild(chip('Gate', function () { api.toggle(); })); D.body.appendChild(bar); }
+    if (h && api.gate()) run();
+  };
+  setInterval(function () { try { api.sync(); } catch (e) {} }, 1000);
+  var mx = null, my = null, drag = null, lastTap = 0;
+  function near(x, y, q) { return q && Math.hypot(q.x - x, q.y - y) < 30; }
+  U.wire(function (doc, ofs) {
+    if (doc.__r406wg) return; doc.__r406wg = 1;
+    function pt(e) { var o = ofs(); return [e.clientX + o[0], e.clientY + o[1]]; }
+    doc.addEventListener('pointerdown', function (e) {
+      var q = pt(e), x = q[0], y = q[1];
+      if (placing && !U.inUi(e.target)) { e.preventDefault(); e.stopPropagation(); api.drop(x, y); placing = false; if (bar && bar.firstChild) bar.firstChild.style.boxShadow = '0 0 10px rgba(255,255,255,.2)'; return; }
+      var w = lv('a9') >= 3 && wells.filter(function (z) { return near(x, y, z); })[0]; if (w) { e.preventDefault(); e.stopPropagation(); w.drag = true; drag = { w: w, id: e.pointerId }; return; }
+      if (near(x, y, api.gate())) { e.preventDefault(); e.stopPropagation(); if (performance.now() - lastTap < 350) api.back(); lastTap = performance.now(); if (lv('p12') >= 2) drag = { gate: true, id: e.pointerId, x: x, y: y }; }
+    }, true);
+    doc.addEventListener('pointermove', function (e) { var q = pt(e); mx = q[0]; my = q[1]; if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); if (drag.w) { drag.w.x = mx; drag.w.y = my; } else drag.last = q; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (t) { doc.addEventListener(t, function (e) { if (!drag || e.pointerId !== drag.id) return; if (drag.w) { drag.w.drag = false; drag.w.t = performance.now(); } else if (drag.last && Math.hypot(drag.last[0] - drag.x, drag.last[1] - drag.y) > 8) api.place(drag.last[0], drag.last[1]); drag = null; }, true); });
+    doc.addEventListener('touchmove', function (e) { if (drag || placing) e.preventDefault(); }, { capture: true, passive: false });
+    doc.addEventListener('keydown', function (e) { if ((e.key !== 'w' && e.key !== 'W') || e.ctrlKey || e.metaKey || e.altKey || !lv('a9') || mx === null) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; api.drop(mx, my); }, true);
   });
 })();
 
