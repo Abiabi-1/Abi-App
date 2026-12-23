@@ -15,6 +15,7 @@
     { id: 'a5', br: 'ast', n: 'Ricochet aim', b: 1, d: ['Aim line shows 1 bounce off the screen edges.', '2 bounces.', '3 bounces, time slows to 30 % while aiming.'] },
     { id: 'a6', br: 'ast', n: 'Magnet (PC)', b: 1, d: ['Hold Alt and move the mouse: a free asteroid is pulled to it.', 'It also swirls around the cursor.', 'On release of Alt a short fling pushes the asteroid away.'] },
     { id: 'a7', br: 'ast', n: 'Twin', b: 1, d: ['A mirrored twin rock flies with every throw.', 'The twin aims at the asteroid and swaps on collision.', 'A second twin.'] },
+    { id: 'a8', br: 'ast', n: 'Tether', b: 1, d: ['Hold the asteroid and right click (phone: hold it and tap the moon with another finger): an elastic rope ties it to the moon for 30 s. Swipe across the rope to cut it.', 'Two ropes (a moonlet can be tied too).', 'Three ropes. Cutting a rope fires the body with its stored speed.'] },
     { id: 'r1', br: 'rkt', n: 'Flight paths', b: 1, d: ['After launch the rocket loops once round the moon.', 'Figure-eight and a comet arc.', 'Draw the path within 4 s and the rocket follows it.'] },
     { id: 'r2', br: 'rkt', n: 'Boost', b: 1, d: ['Tap within 3 s of launch for a boost ring.', 'The boost knocks the asteroid.', 'A spark path that cracks the section boxes.'] },
     { id: 'r3', br: 'rkt', n: 'Dock', b: 1, d: ['After landing a mini rocket docks on the moon rim for 12 s, tap to launch a loop.', 'Drag-pull slingshot from the dock.', 'Also launches or carries the asteroid.'] },

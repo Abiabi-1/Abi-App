@@ -1600,3 +1600,6 @@ Meteor call III chained landing choice (R404l), flight route preview + library (
 
 ## R406 Portal gun phone aiming and invalid-target line
 See FEATURES_V407_GUN_PHONE_AIM_AND_INVALID_TARGET.md.
+
+## R406 Tether skill
+See FEATURES_V408_TETHER.md.
