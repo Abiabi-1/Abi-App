@@ -43,7 +43,8 @@
     var box = D.createElement('section');
     var batch = pend.splice(0);
     cur = box;
-    box.id = 'r352Rv';
+    box.id = 'r352Rv';box.setAttribute('aria-label','Evolutions unlocked');
+    box.addEventListener('keydown',function(e){if(e.key==='Escape')box.querySelector('[data-play=skip]').click();});
     box.setAttribute('role','dialog');
     box.innerHTML = '<b>Evolutions unlocked</b><div class="r352-b">' + batch.map(function(q,k) {
       return '<button class="r312-b" data-play="'+k+'">'+esc(by(q.id).n)+' · '+q.stage+'</button>';
@@ -56,15 +57,15 @@
       else if(v !== 'skip') pend.unshift(batch[Number(v)]);
       reveal();
     };
-    D.body.appendChild(box);
+    D.body.appendChild(box);box.querySelector('[data-play=skip]').focus({preventScroll:true});
   }
   function reveal(replay) {
     if (cur) return; var q = replay || pend.shift(); if (!q) return; var it = by(q.id); if (!it) return reveal();
     var A = W.hubR349, el = D.createElement('div'); el.id = 'r352Rv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'New stage unlocked');
-    var keep = W.hubR351l ? W.hubR351l.cur(q.id) : 1;
+
     el.innerHTML = '<canvas width="240" height="170"></canvas><div class="r352-t"><small>' + (it.r === 'm' ? 'Mythic' : 'Legendary') + '</small><b>' + esc(it.n) + ' · stage ' + q.stage + '</b><span>' + esc((W.hubR351l && W.hubR351l.stages[q.id] && W.hubR351l.stages[q.id][q.stage - 1]) || '') + '</span></div><div class="r352-b"><button type="button" class="r312-b" data-r="eq">Equip new stage</button><button type="button" class="r312-b" data-r="keep">Keep current stage (' + keep + ')</button><button type="button" class="r312-b" data-r="skip" aria-label="Skip">Skip</button></div>';
     D.body.appendChild(el); cur = el; var cv = el.querySelector('canvas'), x = cv.getContext('2d'), t0 = performance.now();
-    function frame(now) { var t = (now - t0) / 1000, a = Math.min(1, t / (it.r === 'm' ? 2.5 : 1.5)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);
+    function frame(now) { var t = (now - t0) / 1000, a = W.hubMotion?.reduced()?1:Math.min(1, t / (it.r === 'm' ? 2.5 : 1.5)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);
       var f = (it.r === 'm' ? 0.55 : 0.4) * Math.max(0, 1 - a); if (f > 0) { var g = x.createRadialGradient(120, 85, 0, 120, 85, 110); var c = it.c || [200, 220, 255]; g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + f + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 240, 170); }
       try { if (A) A.paint(x, it, 120, 85, (it.s === "liv" ? 136 : 52) * (it.r === 'm' ? 1.0 : 0.95), t, { stage: q.stage, asm: a, react: a < 1 ? 0.25 * (1 - a) : 0, lean: !!W.__r348lean }); } catch (e) {}
       if (a < 1 && cur === el) raf = requestAnimationFrame(frame); }
@@ -92,7 +93,7 @@
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a=r352_replay]'); if (b) { e.preventDefault(); W.hubR352p.replay(b.getAttribute('data-i')); } }, true);
   // tiny style
   var st = D.createElement('style'); st.id = 'hubR352pst'; st.textContent = '#r352Chip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483000;max-width:min(78vw,320px);padding:8px 12px;border-radius:14px;background:#000;color:#cfd6ea;font:12px/1.35 Sora,system-ui,sans-serif;box-shadow:0 0 16px rgba(120,140,220,.25);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}#r352Chip.on{opacity:1;transform:none}#r352Chip b{color:#fff}' +
-    '#r352Rv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483100;width:min(92vw,300px);padding:12px;border-radius:22px;background:#000;box-shadow:0 0 28px rgba(140,160,255,.35);text-align:center;color:#dfe5f5;font:13px/1.4 Sora,system-ui,sans-serif}#r352Rv canvas{width:100%;height:auto;border-radius:16px;display:block}#r352Rv .r352-t{margin:8px 0}#r352Rv .r352-t small{display:block;opacity:.65;letter-spacing:.1em;text-transform:uppercase;font-size:10px}#r352Rv .r352-t b{display:block;font-size:15px}#r352Rv .r352-t span{display:block;opacity:.75;font-size:12px}#r352Rv .r352-b{display:flex;flex-direction:column;gap:6px}' +
+    '#r352Rv{position:fixed;overflow:auto;max-height:70dvh;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483100;width:min(92vw,300px);padding:12px;border-radius:22px;background:#000;box-shadow:0 0 28px rgba(140,160,255,.35);text-align:center;color:#dfe5f5;font:13px/1.4 Sora,system-ui,sans-serif}#r352Rv canvas{width:100%;height:auto;border-radius:16px;display:block}#r352Rv .r352-t{margin:8px 0}#r352Rv .r352-t small{display:block;opacity:.65;letter-spacing:.1em;text-transform:uppercase;font-size:10px}#r352Rv .r352-t b{display:block;font-size:15px}#r352Rv .r352-t span{display:block;opacity:.75;font-size:12px}#r352Rv .r352-b{display:flex;flex-direction:column;gap:6px}' +
     '.r352-pg{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.03)}.r352-pt{display:flex;justify-content:space-between;gap:8px;font-size:12px}.r352-pt span{opacity:.7}.r352-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:8px 0;overflow:hidden}.r352-bar i{display:block;height:100%;background:linear-gradient(90deg,#7f9bff,#c4a3ff);box-shadow:0 0 10px rgba(150,160,255,.6);border-radius:6px}.r352-pg p{margin:4px 0;font-size:12px}.r352-ls{opacity:.7}';
   D.head.appendChild(st);
 })();

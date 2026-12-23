@@ -71,7 +71,7 @@
       if (!own) {
         var buy = c.querySelector('[data-a="buy"],[data-a="dl_item"]'), pr = buy ? parseInt(buy.textContent, 10) : 0;
         if (buy && buy.disabled && pr) want = 'Needs ' + (pr - bal).toLocaleString() + ' more pts.';
-        else if (it.crate && !it.earn) want = 'Found in crates only.';
+        if (tab==='daily') want='';
       }
       var why = c.querySelector('.r394-why');
       if (want) { if (!why) { why = D.createElement('span'); why.className = 'r394-why'; a.parentNode.insertBefore(why, a.nextSibling); } if (why.textContent !== want) why.textContent = want; } else if (why) why.remove();

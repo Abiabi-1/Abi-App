@@ -126,7 +126,7 @@
     return {x,s:stage,t,o,small,detail,hit,wave,oval,line,shape,metal,shine,star,ball,at,radial,stone,gold,silver,clamp,sin,cos,pi,tau};
   }
   function draw(x,id,cx,cy,size,t,o={}) {
-    const st=Math.min(L.count[id]||1,Math.max(1,o.stage||o.st||L.cur(id)));
+    const st=Math.min(L.count[id]||1,Math.max(1,Math.round(o.stage||o.st||L.cur(id))));
     const reduced=prefers.matches;
     const asm=reduced||o.asm==null?1:clamp(o.asm);
     const scale=(size/50)*(.72+.28*(1-(1-asm)**3));
@@ -160,14 +160,39 @@
   A.flame=function(x,id){
     if(id!=='sr_phoenix')return flame.apply(this,arguments);
   };
+  const trail=A.trail;
+  A.trail=function(x,id,points,t,h,o={}){
+    if(id!=='sr_phoenix'&&id!=='my_weaver')return trail.apply(this,arguments);
+    if(!points?.length||M.reduced())return;
+    const s=o.stage||L.cur(id),bird=id==='sr_phoenix', n=Math.min(points.length,M.quality()?12:30);
+    const colors=bird?['#e69748','#ff5e16','#ffd763','#70bcff','#fff4ce']:['#bdeaff','#72ccff','#acd2ff','#88acff','#c8edff'];
+    const strands=M.quality()?1:s>=3?3:1;
+    x.save();
+    const alpha=x.globalAlpha;
+    x.lineCap='round';x.strokeStyle=colors[s-1];
+    for(let j=0;j<strands;j++){
+      const side=j===1?-1:j===2?1:0;
+      let prev;
+      for(let k=0;k<n;k++){
+        const a=points[k],b=points[Math.min(k+1,n-1)],u=k/n,dx=b.x-a.x,dy=b.y-a.y;
+        const section=side*h*(bird?.09:.22)*(1-u)*sin(k*.34-t*3)/Math.max(.001,Math.hypot(dx,dy));
+        const px=a.x+dy*section,py=a.y-dx*section;
+        if(prev){x.globalAlpha=alpha*(1-u)*.62;x.lineWidth=Math.max(.5,h*(bird?.028:.012)*(1-u));
+          x.beginPath();x.moveTo(prev.x,prev.y);x.lineTo(px,py);x.stroke();}
+        prev={x:px,y:py};
+      }
+    }
+    x.restore();
+  };
   const gate=A.portal;
   A.portal=function(x,id,len,th,t,alpha,open,seed,c,rx,rp,T) {
     if(!painters[id])return gate.apply(this,arguments);
+    if(!(len>0&&th>0))return;
     x.save();
     try{
-      x.globalAlpha*=alpha??1;
+      x.globalAlpha*=(alpha??1)*clamp(open??1);
       x.scale(1,Math.max(.2,th/len));
-      draw(x,id,0,0,len,t,{react:rx,side:W.__r383side,T,stage:M.gateStage});
+      draw(x,id,0,0,len,t,{react:rx,side:W.__r383side,T,stage:L.cur(id)});
     }finally{x.restore();}
   };
 })(window);

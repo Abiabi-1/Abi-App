@@ -11,7 +11,7 @@
   function shelfIds(o, d) { var cp = cap(); return o.shelf.filter(function (id) { return d.own[id] && d.by[id]; }).slice(0, cp); }
   function setMap(d) {
     var h = '<div class="r360-sm"><div class="r360-r r360-hd"><i></i>' + RK.map(function (k) { return '<b style="color:rgb(' + RC[k] + ')">' + ({c:'Com',r:'Rare',e:'Epic',l:'Leg',m:'Myth'})[k] + '</b>'; }).join('') + '</div>', to = 0, tn = 0;
-    CATS.forEach(function (c) { var m = d.map[c[0]]; h += '<div class="r360-r"><i>' + c[1] + '</i>' + RK.map(function (k) { var n = m[k], o = m['o' + k]; to += o; tn += n; return '<span class="' + (n && o === n ? 'full' : o ? 'part' : '') + '" style="--rc:' + RC[k] + '">' + (n ? o + '/' + n : '–') + '</span>'; }).join('') + '</div>'; });
+    CATS.forEach(function (c) { var m = d.map[c[0]]; h += '<div class="r360-r"><i>' + c[1] + '</i>' + RK.map(function (k) { var n = m[k], o = m['o' + k]; to += o; tn += n; return '<span '+(n?'tabindex="0" role="button" aria-label="'+RN[k]+' '+c[1]+' '+o+' of '+n+'" data-map430="'+c[0]+' '+k+'"':'')+' class="' + (n && o === n ? 'full' : o ? 'part' : '') + '" style="--rc:' + RC[k] + '">' + (n ? o + '/' + n : '–') + '</span>'; }).join('') + '</div>'; });
     return '<div class="r312-xb col r360-w" data-r360w="1"><b>Set map</b> <span>' + to + ' of ' + tn + ' owned</span>' + h + '</div></div>';
   }
   function shelfBox(d, o) {

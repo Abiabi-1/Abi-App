@@ -29,7 +29,7 @@
     return true;
   };
   api.check = function () {
-    var H = W.hubR312; if (!H || api.off) return null; var eq = H.shop().eq, ids = Array.from(new Set(Object.keys(eq).concat('abl').flatMap(function (k) { return H.eqAll(k); }))), myth = ids.filter(function (id) { var i = H.byId[id]; return i && i.r === 'm'; });
+    var H = W.hubR312; if (!H || api.off) return null; var eq = H.shop().eq, ids = Array.from(new Set(Object.keys(eq).filter(k=>!k.startsWith('abl')).concat('abl').flatMap(function (k) { return H.eqAll(k); }))), myth = ids.filter(function (id) { var i = H.byId[id]; return i && i.r === 'm'; });
     if (last === null) { last = myth; var v = seen(); myth.forEach(function (id) { if (v.indexOf(id) < 0) v.push(id); }); try { localStorage.setItem(KS, JSON.stringify(v)); } catch (e) {} return null; }   // already worn when the page opened: no scene
     var fresh = myth.filter(function (id) { return last.indexOf(id) < 0 && seen().indexOf(id) < 0; })[0]; last = myth; if (!fresh) return null;
     var s = seen(); s.push(fresh); try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) {} if(!W.hubMotion?.reduced()) api.play(H.byId[fresh]); return fresh;

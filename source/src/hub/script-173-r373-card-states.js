@@ -8,7 +8,11 @@
   function state(c) {
     if (c.querySelector('[data-a="un"]')) return ['eq', 'Equipped'];
     if (c.querySelector('[data-a="eq"]')) return ['ow', 'Owned'];
-    var b = c.querySelector('[data-a="buy"]'); if (b) return b.disabled ? ['no', 'Not enough points'] : ['av', 'Available'];
+    var b = c.querySelector('[data-a="dl_item"]');
+    if (b) { var short = parseInt(b.textContent,10)-W.hubR312.balance(); return ['daily',short>0 ? short+' short':'Daily offer']; }
+    if (c.querySelector('[data-a="claim"]')) return ['earned','Earned'];
+    if (!c.querySelector('[data-crates430]') && c.querySelector('.r312-lock')) return ['other',''];
+    b = c.querySelector('[data-a="buy"]'); if (b) return b.disabled ? ['no', 'Not enough points'] : ['av', 'Available'];
     return ['cr', 'Crate only'];
   }
   function cards() {
@@ -17,7 +21,7 @@
       var c = cs[i], r = c.querySelector('.r312-r'); if (!r) continue;
       var s = state(c), sp = r.querySelector('.r373-sv');
       if (!sp) { sp = D.createElement('span'); sp.className = 'r373-sv'; r.appendChild(sp); }
-      if (sp.getAttribute('data-s') !== s[0]) { sp.setAttribute('data-s', s[0]); sp.textContent = ' \u00b7 ' + s[1]; }
+      if (sp.getAttribute('data-s') !== s[0]) { sp.setAttribute('data-s', s[0]); sp.textContent = s[1]?' · '+s[1]:''; }
       if (c.querySelector('.r372-st')) continue; /* staged cards: R372 writes their title */
       var fl = c.getAttribute('data-r373fl'); if (fl === null) { fl = c.getAttribute('title') || ''; c.setAttribute('data-r373fl', fl); }
       var nm = ((c.querySelector('.r312-t b') || c.querySelector('.r312-t') || {}).textContent || c.getAttribute('data-r349'));

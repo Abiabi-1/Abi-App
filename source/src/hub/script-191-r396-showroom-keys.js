@@ -16,13 +16,14 @@
     strip.addEventListener('click', function (e) { var b = e.target.closest('[data-r396]'); if (!b) return; var k = b.getAttribute('data-r396'); if (k === 'cmp') click('cmp'); if (k === 'back') { var d = disp(); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
   }
   function track() {
+    if(W.hubCatalog) return; // the preview now has its own sticky header
     var d = disp(); if (!d || d === watched) return; watched = d; if (!W.IntersectionObserver) return; if (io) io.disconnect();
     io = new IntersectionObserver(function (en) { var vis = en[0].isIntersecting, ph = innerWidth <= 820, id = d.getAttribute('data-r349d'), i = id && W.hubR312 && W.hubR312.byId[id]; mkStrip(); if (i) strip.querySelector('b').textContent = i.n + ' · ' + (RN[i.r] || ''); strip.classList.toggle('on', !vis && ph && !!i && !!ov() && ov().getClientRects().length > 0); }, { threshold: 0.05 }); io.observe(d);
   }
   var tmo; function later() { clearTimeout(tmo); tmo = setTimeout(function () { if (off) return; try { chip(); track(); if (!disp() && strip) strip.classList.remove('on'); } catch (e) {} }, 120); }
   function boot() { var o = ov(); if (!o) { setTimeout(boot, 500); return; } new MutationObserver(later).observe(o, { childList: true, subtree: true }); o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r396="reset"]'); if (b) { e.stopPropagation(); resetAll(); } }, true); later(); }
   D.addEventListener('keydown', function (e) {
-    if (off || e.ctrlKey || e.metaKey || e.altKey) return; var o = ov(), t = e.target; if (!o || !o.getClientRects().length || !disp()) return; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (off || e.ctrlKey || e.metaKey || e.altKey) return; var o = ov(), t = e.target; if (!o || innerWidth<=820 && !o.classList.contains('inspect430') || !o.getClientRects().length || !disp()) return; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     var k = (e.key || '').toLowerCase(), m = { r: 'fx', e: 'asm', c: 'cmp', f: 'fs' }[k]; if (m) { click(m); e.preventDefault(); return; }
     if (k === 'b') { var cur = W.hubR395 && W.hubR395.bg(), nx = { stars: 'moon', moon: 'pal', pal: 'stars' }[cur] || 'moon'; var bb = o.querySelector('[data-r395="bg"][data-v="' + nx + '"]'); if (bb) bb.click(); e.preventDefault(); }
   });

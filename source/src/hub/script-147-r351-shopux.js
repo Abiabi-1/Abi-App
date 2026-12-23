@@ -1,15 +1,15 @@
 // ===== Round 351: shop usability on top of the showroom (script-145). Sorting, empty-filter message with a way back, last category / rarity / selected item per category remembered for the visit, live Daily refresh countdown. Only reads and reorders the existing cards; purchase, equip, prices and ownership are untouched. =====
 (function () {
   var W = window, D = document; if (W.hubR351ux) return;
-  var SK = 'r351_shop', RO = { c: 0, r: 1, e: 2, l: 3, m: 4 }, busy = false, ov = null, restored = false;
+  var SK = 'r351_shop', RO = { c: 4, r: 3, e: 2, l: 1, m: 0 }, busy = false, ov = null, restored = false;
   function H() { return W.hubR312; }
   function ld() { try { return JSON.parse(sessionStorage.getItem(SK) || '{}'); } catch (e) { return {}; } }
   function sv(o) { try { sessionStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }
-  function idOf(c) { var b = c.querySelector('[data-i]'); return b && b.getAttribute('data-i'); }
+  function idOf(c) { if(c.dataset.item)return c.dataset.item; var b = c.querySelector('[data-i]'); return b && b.getAttribute('data-i'); }
   function curCat() { var b = ov && ov.querySelector('.r312-cat.on,[data-a="cat"].on'); return b ? b.getAttribute('data-i') : ''; }
   function curRf() { var b = ov && ov.querySelector('.r312-fc.on'); return b ? b.getAttribute('data-i') || '' : ''; }
   function sortCards() {
-    var g = ov.querySelector('.r312-g'); if (!g) return; var how = ld().sort || ''; if (!how) return;
+    var g = ov.querySelector('.r312-g'); if (!g || !g.querySelector('.r312-flt')) return; var how = ld().sort || ''; if (!how) how='rarity';
     var h = H(), s = h && h.shop ? h.shop() : { own: {} }, by = h && h.byId ? h.byId : {};
     var key = { rarity: function (i) { return RO[i.r] || 0; }, name: function (i) { return String(i.n || '').toLowerCase(); }, price: function (i) { return typeof i.p === 'number' ? i.p : 1e9; }, owned: function (i) { return s.own[i.id] ? 0 : 1; } }[how]; if (!key) return;
     var groups = new Map(); Array.prototype.forEach.call(g.querySelectorAll('.r312-c'), function (c) { var p = c.parentNode; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(c); });   // cards stay inside their own category block
@@ -20,12 +20,12 @@
   }
   function addSort() {
     var f = ov.querySelector('.r312-flt'); if (!f || f.querySelector('.r351-sort')) return; var sel = D.createElement('select'); sel.className = 'r351-sort'; sel.setAttribute('aria-label', 'Sort items');
-    sel.innerHTML = '<option value="">Sort: default</option><option value="rarity">Rarity</option><option value="name">Name</option><option value="price">Price</option><option value="owned">Owned first</option>'; sel.value = ld().sort || '';
+    sel.innerHTML = '<option value="">Mythic first</option><option value="rarity">Rarity</option><option value="name">Name</option><option value="price">Price</option><option value="owned">Owned first</option>'; sel.value = ld().sort || '';
     sel.addEventListener('change', function () { var o = ld(); o.sort = sel.value; sv(o); busy = true; sortCards(); busy = false; }); f.appendChild(sel);
   }
   function empty() {
     var g = ov.querySelector('.r312-g'); if (!g) return; var n = g.querySelectorAll('.r312-c').length, e = g.querySelector('.r351-empty'), rf = curRf();
-    if (!n && rf && ov.querySelector('.r312-tb.on[data-i="looks"],.r312-tb.on')) { if (!e) { e = D.createElement('div'); e.className = 'r351-empty'; e.innerHTML = '<span>Nothing in this category at this rarity.</span> <button type="button" class="r312-b" data-a="rf" data-i="">Show all rarities</button>'; g.appendChild(e); } } else if (e) e.remove();
+    if (!n && !g.querySelector(".r312-em") && rf && ov.querySelector('.r312-tb.on[data-i="looks"],.r312-tb.on')) { if (!e) { e = D.createElement('div'); e.className = 'r351-empty'; e.innerHTML = '<span>Nothing in this category at this rarity.</span> <button type="button" class="r312-b" data-a="rf" data-i="">Show all rarities</button>'; g.appendChild(e); } } else if (e) e.remove();
   }
   function remember() {
     var o = ld(), c = curCat(); o.cat = c; o.rf = curRf(); var sel = W.hubR349s && W.hubR349s.sel && W.hubR349s.sel(); if (sel && c) { o.sel = o.sel || {}; o.sel[c] = sel; } sv(o);

@@ -26,6 +26,10 @@
       var bar = D.createElement('div'); bar.className = 'r395-bar'; var V = W.hubR349s && W.hubR349s.view ? W.hubR349s.view() : {};
       bar.innerHTML = '<button type="button" class="r395-c' + (V.cmp ? ' on' : '') + '" data-r395="cmp">Compare with equipped</button><button type="button" class="r395-c" data-r395="fx">Replay effect</button><button type="button" class="r395-c" data-r395="asm">Replay entrance</button><button type="button" class="r395-c" data-r395="fs">' + (fs ? 'Exit full screen' : 'Full screen') + '</button>' +
         '<span class="r395-l">Backdrop</span>' + [['stars', 'Stars'], ['moon', 'Moon glow'], ['pal', 'App colour']].map(function (b) { return '<button type="button" class="r395-c' + (bg === b[0] ? ' on' : '') + '" data-r395="bg" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('');
+      bar.querySelector('[data-r395="cmp"]').textContent='Compare';
+      bar.querySelector('[data-r395="fx"]').textContent='Replay';
+      var tools = d.querySelector('.tools430');
+      if(tools){var extra=D.createElement('div');extra.className='more430';while(bar.children.length>2)extra.appendChild(bar.children[2]);tools.appendChild(extra);}
       stage.parentNode.insertBefore(bar, stage.nextSibling);
       bar.title = T[1]; d.setAttribute('data-r395hint', T[1]);
     }

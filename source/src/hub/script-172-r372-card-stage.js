@@ -6,17 +6,20 @@
   (D.head || D.documentElement).appendChild(st);
   function info(id) { var L = W.hubR351l; if (!L || !L.count || !L.count[id]) return null; var n = L.count[id]; return { n: n, u: L.unlocked(id), s: L.cur(id) }; }
   function decorate() {
-    if (!ov) return; var cards = ov.querySelectorAll('.r312-c[data-r349]'), i;
+    if (!ov) return; var state=W.hubR312.shop(), cards = ov.querySelectorAll('.r312-c[data-r349]'), i;
     for (i = 0; i < cards.length; i++) {
       var c = cards[i], id = c.getAttribute('data-r349'), f = info(id); if (!f) continue;
       var nm = (c.querySelector('.r312-t') || {}).textContent || id, rar = (c.querySelector('.r312-r') || {}).textContent || '';
       var lab = nm + ', ' + rar.replace(/\s+/g, ' ').trim() + ', stage ' + f.s + ' of ' + f.n + (f.u < f.n ? ', stages ' + (f.u + 1) + ' to ' + f.n + ' locked' : '');
       c.setAttribute('title', lab); c.setAttribute('aria-label', lab);
-      var ch = c.querySelector('.r372-st'), html = '<b>Stage ' + f.s + ' of ' + f.n + '</b><span class="r372-pp">';
-      for (var k = 1; k <= f.n; k++) html += '<i class="' + (k > f.u ? 'lk' : '') + (k === f.s ? ' sl' : '') + '"></i>';
-      html += '</span>';
-      if (ch) { if (ch.getAttribute('data-k') !== f.s + '/' + f.u) { ch.innerHTML = html; ch.setAttribute('data-k', f.s + '/' + f.u); } continue; }
-      ch = D.createElement('div'); ch.className = 'r372-st'; ch.setAttribute('data-k', f.s + '/' + f.u); ch.innerHTML = html;
+      var owned=!!state.own[id], count=state.ep?.[id]||0, stage=W.hubR351l.stages[id][f.s-1].split(':')[0];
+      if(!owned) f.u=0;
+      var name=stage.length>26?'Stage '+f.s:stage;
+      var ch=c.querySelector('.r372-st'),html='<b>'+['','I','II','III','IV','V'][f.s]+' · '+name.replace(/</g,'&lt;')+'</b><span class="r372-pp">';
+      for (var k = 1; k <= f.n; k++) html += '<i class="' + (k > f.u ? 'lk' : '') + (k === f.s && owned ? ' sl' : '') + '" style="--pc:'+(k<=f.u?100:owned&&k===f.u+1?count%200/2:0)+'%"></i>';
+      html += '</span>'+(owned?'<small>'+(f.u===f.n?'Fully evolved':count+' / '+(f.u*200)+' entries')+'</small>':'');
+      if (ch) { if (ch.getAttribute('data-k') !== f.s + '/' + f.u + '/' + count) { ch.innerHTML = html; ch.setAttribute('data-k', f.s + '/' + f.u + '/' + count); } continue; }
+      ch = D.createElement('div'); ch.className = 'r372-st'; ch.setAttribute('data-k', f.s + '/' + f.u + '/' + count); ch.innerHTML = html;
       var r = c.querySelector('.r312-r'); if (r && r.parentNode) r.parentNode.insertBefore(ch, r.nextSibling);
     }
   }

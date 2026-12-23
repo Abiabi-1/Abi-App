@@ -42,16 +42,17 @@
   function left() { var m = Math.max(0, nextReset() - Date.now()), h = Math.floor(m / 3600000), mi = Math.floor(m % 3600000 / 60000); return h + ' h ' + mi + ' min'; }
   function html() {
     var o = state(), of = offers(o.day), h = W.hubR312, bal = h.balance(), s = h.shop(), BY = h.byId;
-    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). Prices follow your average day. Legendary and mythic things come from crates only.</div><div class="r312-cg">';
+    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). </div><details><summary>How pricing works</summary>Offers use your average day. Prices reset with stock at 09:00 local time.</details><div class="r312-cg">';
     of.items.forEach(function (q) {
       var i = BY[q.id]; if (!i) return; var own = !!s.own[i.id], rc = RC[i.r], cv = i.s !== 'ttl' && (i.c || i.s === 'thm');
-      g += '<div class="r312-c r312-k r118-box" style="--rc:' + rc + '" title="' + esc(i.lore || '') + '">' + h.vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-a">' +
-        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b r312-pr" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>' + (cv ? '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>' : '')) + '</div></div>';
+      g += '<div class="r312-c r312-k r118-box" data-item="' + i.id + '" data-rarity="' + i.r + '"  style="--rc:' + rc + '" title="' + esc(i.lore || '') + '">' + h.vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-a">' +
+        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b r312-pr" data-offer="' + o.day + '|' + q.p + '" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>' + (cv ? '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>' : '')) + '</div></div>';
     });
-    of.crates.forEach(function (q) {
+    g += '</div><h3>Daily crates</h3><div class="r312-cg">';
+    of.crates.slice().reverse().forEach(function (q) {
       var sold = q.lim && o.c[q.k];
-      g += '<div class="r312-c r312-k r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v' + (q.k === 'l' ? ' fx l a1' : q.k === 'm' ? ' fx m a0' : '') + '" style="--c:' + RC[q.k] + '"><span class="r312-crb"></span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
-        (sold ? '<span class="r312-lock">Sold today</span>' : '<button class="r312-b" data-a="dl_crate" data-i="' + q.k + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
+      g += '<div class="r312-c r312-k r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v' + (q.k === 'l' ? ' fx l a1' : q.k === 'm' ? ' fx m a0' : '') + '" style="--c:' + RC[q.k] + '"><span class="r312-crb" data-seal="' + q.k + '">' + ({r:'✦',e:'✧',l:'♛',m:'✹'})[q.k] + '</span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
+        (sold ? '<span class="r312-lock">Sold today</span>' : '<button class="r312-b" data-offer="' + o.day + '|' + q.p + '" data-a="dl_crate" data-i="' + q.k + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
     });
     return g + '</div></div>';
   }
