@@ -1628,3 +1628,6 @@ Day End reports end with "Total Entries: N".
 
 ## R416
 Day End report: Ticket Breakdown with start, end and total time per ticket.
+
+## R417
+Fixed: ticket start / finish times were thrown away on every app start.

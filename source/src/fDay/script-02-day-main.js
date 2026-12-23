@@ -40,6 +40,8 @@ function cleanDay(x) {
     });
     if (s.at && typeof s.at === 'object') d.hours[hk].at = s.at;   // exact time (epoch ms) of each entry, parallel to the arrays
   });
+  // R417: keep everything else stored on the day. Dropping it here lost the ticket timer (day.tt: start / finish times) on every app start.
+  Object.keys((x && typeof x === 'object') ? x : {}).forEach(k => { if (!(k in d)) d[k] = x[k]; });
   return d;
 }
 
