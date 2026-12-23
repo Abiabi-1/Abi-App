@@ -84,6 +84,8 @@
     { id: 'p14', br: 'por', n: 'Portal window', b: 1, d: ['A portal shows a live view of another section.', 'Choose what it shows.', 'Stays open between visits.'] },
     { id: 'r14', br: 'rkt', n: 'Rocket garage', b: 1, d: ['A different rocket for Tasks and Calls.', 'Also WhatsApp and Tickets.', 'Sections left on default get a random rocket you own.'] },
     { id: 'a11', br: 'ast', j: ['ast', 'col'], n: 'Trait stones', b: 1, d: ['Joint with Collection. A Legendary or Mythic item gives the asteroid a trait.', 'Two traits.', 'Traits combine.'] },
+    { id: 'p15', br: 'por', j: ['por', 'rkt'], req: ['p1'], n: 'Hyperjump', b: 1, d: ['A rocket that enters a portal comes out of the other end.', 'With a spark burst.', 'Two jumps in a row.'] },
+    { id: 'p16', br: 'por', j: ['por', 'moon'], req: ['p1'], n: 'Warp travel', b: 1, d: ['Draw a path and fly to another section.', 'Pin favourite destinations.', 'Draw a loop to go back.'] },
     { id: 'f13', br: 'col', j: ['col', 'por'], n: 'Display room', b: 1, d: ['Joint with Portals. A portal opens your trophies as a room.', '6 items.', '9 items.'] },
     { id: 'f14', br: 'col', req: ['f9', 'm9', 'f12'], n: 'Grand orrery', b: 1, d: ['Needs Observatory, Fusion, Expedition: a moving model of your equipped items.', 'Clockwork rings.', 'Shows expeditions.'] }
   ];

@@ -1654,3 +1654,6 @@ See `FEATURES_V421_RARE_ITEM_RULES.md`.
 
 ## R422: Rare item rules R2, R3, R5, R6, R11
 See `FEATURES_V422_RARE_ROCKET_RULES.md`.
+
+## R423: Hyperjump and Warp travel
+See `FEATURES_V423_HYPERJUMP_WARP.md`.
