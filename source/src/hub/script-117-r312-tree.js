@@ -48,6 +48,8 @@
     { id: 'e4', br: 'eco', n: 'Shard forge', b: 1, d: ['Shards to items.', 'Cheaper.', 'Cheapest.'] },
     { id: 'e5', br: 'eco', n: 'Deal reroll', b: 1, d: ['Reroll the weekly deal once.', 'Twice.', 'Three times.'] },
     { id: 'e6', br: 'eco', n: 'Layaway', b: 1, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
+    { id: 'e7', br: 'eco', n: 'Bounty board', b: 1, d: ['3 small goals a day, 15 points each (Shop, Daily tab).', 'Change one goal for a harder one that pays 30.', 'All three on 3 days in a row give a Rare crate.'] },
+    { id: 'e8', br: 'eco', n: 'Time capsule', b: 1, d: ['Lock points for 7 days and get 10 % on top (Shop, Daily tab).', 'Or 14 days for 25 %.', 'Open early and lose 10 %.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
     { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 1, d: ['An extra ability slot for every 10 items you own.', 'Every 7 items.', 'Every 5 items. Total slots never exceed 6.'] },

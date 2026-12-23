@@ -1606,3 +1606,6 @@ See FEATURES_V408_TETHER.md.
 
 ## R406 Gravity well, Home gate, Echo
 See FEATURES_V409_WELL_GATE_ECHO.md.
+
+## R406 Bounty board and Time capsule
+See FEATURES_V410_BOUNTY_CAPSULE.md.
