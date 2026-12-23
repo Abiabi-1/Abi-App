@@ -7,6 +7,8 @@
   function save() { try { if (Object.keys(pins).length) localStorage.setItem(K, JSON.stringify(pins)); else localStorage.removeItem(K); } catch (e) {} }
   function lv() { try { return W.hubR312tree.lv('m1') | 0; } catch (e) { return 0; } }
   api.placed = function () { return Object.keys(pins).length; };
+  api.get = function () { return JSON.parse(JSON.stringify(pins)); };
+  api.set = function (o) { pins = {}; for (var k in o || {}) if (+k >= 0 && +k < 12 && typeof o[k] === 'number' && isFinite(o[k])) pins[k] = o[k]; save(); try { decorate(true); } catch (e) {} };
   api.free = function () { pins = {}; save(); try { decorate(true); } catch (e) {} };
   // angle on the (possibly rotated) orbit ellipse for a screen point
   api.angle = function (x, y, ln, A, B, PHI2) { var dx = x - ln.cx, dy = y - ln.cy, c = Math.cos(PHI2), s = Math.sin(PHI2), lx = ln.desk ? dx * c + dy * s : dx, ly = ln.desk ? -dx * s + dy * c : dy; return Math.atan2(ly / (B || 1), lx / (A || 1)); };
