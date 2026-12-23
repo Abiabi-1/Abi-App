@@ -8,7 +8,7 @@
   function loop(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now; var b = B(), g = lv('m3'), m = lv('a6'), act = (P.held && g) || (P.alt && m);
     if (b && b.mode === 'fly' && act) { var dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, reach = P.held ? [0, 420, 520, 700][g] : 700, k = P.held ? [0, 1400, 2000, 2800][g] : [0, 900, 900, 900][m];
-      if (d < reach) { var f = k * (1 - d / reach) * dt; b.vx += dx / d * f; b.vy += dy / d * f; if (!P.held && m >= 2) { b.vx += -dy / d * 500 * dt; b.vy += dx / d * 500 * dt; } } }
+      var de = d; try { if (P.held && W.hubR404gs) de = W.hubR404gs.dist(-dx, -dy, d, P.x, P.y, g); } catch (e1) {} if (de < reach) { var f = k * (1 - de / reach) * dt; b.vx += dx / d * f; b.vy += dy / d * f; if (!P.held && m >= 2) { b.vx += -dy / d * 500 * dt; b.vy += dx / d * 500 * dt; } } }
     if (act || P.down) raf = requestAnimationFrame(loop); else raf = 0;
   }
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
