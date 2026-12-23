@@ -10,7 +10,7 @@
   function rock(tx, ty, delay, big) { if (P.length >= CAP) return; var a = -0.9 - Math.random() * 0.5, sp = 900 + Math.random() * 500, d = 520 + Math.random() * 380; P.push({ x: tx - Math.cos(a) * d * -1 * -1, y: ty - Math.sin(a) * d, tx: tx, ty: ty, vx: Math.cos(a) * -sp * -1, vy: Math.sin(a) * -sp * -1, w: delay, r: big ? 5 : 3 + Math.random() * 2, trail: [], a: a, sp: sp, d: d }); }
   function shower(x, y, n, chain) {
     for (var i = 0; i < n; i++) { var jx = x + (Math.random() - .5) * 120, jy = y + (Math.random() - .5) * 60; var ang = 1.15 + Math.random() * .3, sp = 1100 + Math.random() * 500, dist = 500 + Math.random() * 400; if (P.length < CAP) P.push({ tx: jx, ty: jy, x: jx - Math.cos(ang) * dist, y: jy - Math.sin(ang) * dist, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: i * 0.06, r: 2.5 + Math.random() * 2.5, trail: [] }); }
-    if (chain) setTimeout(function () { shower(x + (Math.random() < .5 ? -1 : 1) * 160, y - 40, Math.round(n * .6), false); }, 900);
+    if (chain) { var cp = W.hubR404mc ? W.hubR404mc.plan(x, y) : null; var nx = cp ? cp.x : x + (Math.random() < .5 ? -1 : 1) * 160, ny = cp ? cp.y : y - 40; if (W.hubR404mc) W.hubR404mc.rec(x, y, nx, ny); setTimeout(function () { shower(nx, ny, Math.round(n * .6), false); }, 900); }
     kick();
   }
   function boom(x, y, n, rocks) { for (var i = 0; i < n && F.length < 160; i++) { var a = Math.random() * 6.283, s = 80 + Math.random() * 260; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: 0, L: 0.5 + Math.random() * .5, r: rocks ? 2 + Math.random() * 2 : 1.2 + Math.random() }); } }
