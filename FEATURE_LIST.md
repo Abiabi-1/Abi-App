@@ -1584,3 +1584,6 @@ Scripts 203-207 (`hubR404l/p/d/o/b`). See `FEATURES_V404_SKILL_MARKS.md` and `SK
 - R404j `script-211` Pin orbit choice, real mechanic (test `r404n`).
 - R404k `script-212` Link III tap pulse + direction choice (test `r404t`).
 Details and honest status: `FEATURES_V404_SKILL_MARKS.md`. Automated checks only; not tested on a real device.
+
+## R404l-R404ab (skill-tree marks and choices, batches 12-28)
+Meteor call III chained landing choice (R404l), flight route preview + library (m), Boost origin ring + glow (n), Split / Multiply patterns (o), Gravity field shape (p), Lasso III aim (q), Deflector prediction (r), Portal gun pair selector (s), Storm III view (t), Exit shower formation (u), pair labels + saved arrangements (v), chain order editing (w), Collapse burst preview (x), wingmen / missile visuals (y), pin choice in loadouts (z), set unlocks preview (aa), audit + baseline (ab). Details and honest status per batch in `FEATURES_V404_SKILL_MARKS.md`. Automated checks only; no recording watched, no real device, fake cloud only.
