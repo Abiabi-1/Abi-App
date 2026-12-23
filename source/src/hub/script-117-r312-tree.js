@@ -61,6 +61,7 @@
     { id: 'e13', br: 'eco', n: 'Rarity market', b: 1, d: ['Shop prices move every day, with history.', 'Alerts for cheap wishlist items.', 'Sell items back for half.'] },
     { id: 'e11', br: 'eco', j: ['eco', 'rkt'], n: 'Contract', b: 1, d: ['Joint with Rocket. Stake 50: 5 tickets before 5 pm pays 100, once a week.', 'Three a week.', 'A failed one refunds half.'] },
     { id: 'e12', br: 'eco', j: ['eco', 'ast'], n: 'Mining', b: 1, d: ['Joint with Asteroid. Hard moon hits mine a shard, max 5 a day.', 'Medium hits too.', 'Soft hits too.'] },
+    { id: 'z1', br: 'eco', z: 1, n: 'Zenith', b: 1, d: ['Capstone: needs any 3 joint skills. A Rare crate every week.', 'Needs all 6 branches. An Epic crate.', 'A Legendary crate.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
     { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 1, d: ['An extra ability slot for every 10 items you own.', 'Every 7 items.', 'Every 5 items. Total slots never exceed 6.'] },
@@ -70,16 +71,18 @@
     { id: 'f7', br: 'col', n: 'Album', b: 1, d: ['A page per rarity with a reward for a full page.', 'Page art.', 'Shows what is missing.'] },
     { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] },
     { id: 'f9', br: 'col', n: 'Observatory', b: 1, d: ['Equipped items orbit as satellites.', 'With names.', 'With trails.'] },
-    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] }
+    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] },
+    { id: 'f11', br: 'col', n: 'Set bonus', b: 1, d: ['3 worn items of one rarity: +1 % crate luck.', '5 worn: +2 %.', 'Any mix of 5 worn: +2 %.'] },
+    { id: 'f12', br: 'col', n: 'Expedition', b: 1, d: ['Send a rocket away 30 min for 5 shards.', 'Two at once.', 'A risky route for 20 shards.'] }
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
   // R335 price rule: the first layer of a skill costs (its place in the branch + 1) points, so every skill further along costs more; layer II = 1, III = 2 (IV = 3, V = 4 for skills that get more layers). Portal gun layer I = 10.
   var POS = {}; (function () { var c = {}; N.forEach(function (n) { c[n.br] = (c[n.br] || 0) + 1; POS[n.id] = c[n.br]; }); })();
-  function cost(n, l) { if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
+  function cost(n, l) { if (n.z) return [10, 3, 4][l - 1]; if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
   // R337: skills are learned in order. A skill can only be learned when the one before it in its branch is learned (layer I at least). Things already bought stay as they are.
-  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j ? '' : last[n.br] || ''; if (!n.j) last[n.br] = n.id; }); })();
-  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
+  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j || n.z ? '' : last[n.br] || ''; if (!n.j && !n.z) last[n.br] = n.id; }); })();
+  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (BY[id] && BY[id].z) { var tz = rd(), has = function (n) { return tz[n.id] | 0; }, js = N.filter(function (n) { return n.j; }); if (js.filter(has).length < 3) return (js.filter(function (n) { return !has(n); })[0] || js[0]).id; if (tz[id] | 0) { var miss = BR.filter(function (b) { return !N.some(function (n) { return n.br === b[0] && !n.z && has(n); }); })[0]; if (miss) return N.filter(function (n) { return n.br === miss[0]; })[0].id; } return ''; } if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
   function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }

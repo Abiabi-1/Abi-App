@@ -1627,3 +1627,6 @@ Second rock, Black hole, Fusion.
 
 ## R412
 Cargo bay, Pilot, Gravity assist.
+
+## R413
+Set bonus, Expedition, Zenith.
