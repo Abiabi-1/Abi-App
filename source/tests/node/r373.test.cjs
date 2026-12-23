@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
     const s0 = await p.evaluate(() => { const H = hubR312; H.wish('ast_moss'); return JSON.stringify(H.shop()); });
     await p.evaluate(() => hubR312.open()); await p.waitForTimeout(1600);
     const a = await p.evaluate(() => { const ov = document.querySelector('#r312Shop'), cs = [...ov.querySelectorAll('.r312-c[data-r349]')]; const o = { n: cs.length, miss: cs.filter(c => !c.querySelector('.r373-sv')).length, df: (ov.querySelector('.r373-df') || {}).innerText || '' };
-      const m = ov.querySelector('.r312-c[data-r349="ast_moss"]'); o.moss = m && m.querySelector('.r373-sv').innerText; o.title = m && m.title; o.aria = m && m.getAttribute('aria-label'); o.over = document.documentElement.scrollWidth > innerWidth; o.data = JSON.stringify(hubR312.shop()); return o; });
+      const m = ov.querySelector('.r312-c[data-r349="ast_moss"]'); o.moss = m && m.querySelector('.r373-sv').textContent; o.title = m && m.title; o.aria = m && m.getAttribute('aria-label'); o.over = document.documentElement.scrollWidth > innerWidth; o.data = JSON.stringify(hubR312.shop()); return o; });
     ok(a.n >= 10 && a.miss === 0, w + 'px: every Looks card has a state word', a);
     ok(/Default looks? in use/.test(a.df), w + 'px: default look line shown with nothing equipped', a.df);
     ok(/Not enough points|Available/.test(a.moss || ''), w + 'px: unowned card states buy state', a.moss);

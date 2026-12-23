@@ -4291,6 +4291,8 @@
     { id: 'sr_eclipse', s: 'ast', n: 'Eclipse Citadel asteroid', r: 'e', p: 2200, c: [150, 90, 255], lore: 'Broken arches orbit a stone lit in deep purple.' },
     { id: 'sr_storm', s: 'ast', n: 'Stormheart asteroid', r: 'e', p: 2300, c: [140, 160, 255], lore: 'Fragments around a bright core with arcs between them.' },
     { id: 'sr_bloom', s: 'ast', n: 'Astral Bloom asteroid', r: 'e', p: 2400, c: [220, 130, 255], lore: 'A black crystal with mineral blades that unfold and close.' },
+    { id: 'sr_origami', s: 'liv', n: 'Origami rocket', r: 'e', p: 2300, c: [236, 232, 220], lore: 'Folded from one white sheet.' },
+    { id: 'sr_shard', s: 'ast', n: 'Shard asteroid', r: 'r', p: 780, c: [150, 210, 255], lore: 'Loose crystal blades around a bright core.' },
     { id: 'sr_cathedral', s: 'liv', n: 'Night Cathedral rocket', r: 'e', p: 2300, c: [185, 120, 255], lore: 'Gothic fins. The engine opens into rings of light.' },
     { id: 'sr_phantom', s: 'liv', n: 'Phantom Orbit rocket', r: 'e', p: 2300, c: [110, 225, 255], lore: 'A sharp shape with a ghost behind it. The trail ends in stars.' },
     { id: 'sr_orrery', s: 'mlt', n: 'Orrery moonlet', r: 'e', p: 2400, c: [255, 210, 130], lore: 'Delicate rings that change alignment as it travels.' },
@@ -4343,6 +4345,7 @@
   function genP(id, c) { c = c || [160, 160, 170]; return { id: id, b: mix(c, [0, 0, 0], 0.7), l: mix(c, [255, 255, 255], 0.1), seed: hs(id), cr: 9, rim: mix(c, [255, 255, 255], 0.4) }; }
   function drawAst(x, id, cx, cy, R, t, o) {
     o = o || {}; var P = AP[id] ? Object.assign({ id: id }, AP[id]) : genP(id, o.c), rot = (o.rot || 0) + t * 0.42, rx = o.react || 0, f;
+    if (id === 'sr_shard') { var sc = o.c || [150, 210, 255]; glowDot(x, cx, cy, R * 1.15, sc, 0.3 + 0.25 * rx); for (var q = 0; q < 9; q++) { var a = rot + q * TAU / 9, d = R * (0.45 + 0.12 * Math.sin(t * 2 + q) + 0.2 * rx), ln = R * (0.5 + 0.18 * (q % 3)), w = R * 0.17, c0 = Math.cos(a), s0 = Math.sin(a), px = cx + c0 * d * 0.6, py = cy + s0 * d * 0.6; x.beginPath(); x.moveTo(px + c0 * ln, py + s0 * ln); x.lineTo(px - s0 * w, py + c0 * w); x.lineTo(px - c0 * w, py - s0 * w); x.lineTo(px + s0 * w, py - c0 * w); x.closePath(); x.fillStyle = rgba(mix(sc, q % 2 ? [255, 255, 255] : [20, 30, 60], 0.4), 0.92); x.fill(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(0.5, R * 0.025); x.stroke(); } glowDot(x, cx, cy, R * 0.45, [255, 255, 255], 0.85); return; }
     if (id === 'sr_basalt') return rockCore(x, cx, cy, R, rot, P, function (sp) { f = feat(id, 'k', function (r) { var a = []; for (var i = 0; i < 7; i++) a.push(walk(r, 8, r() * TAU, (r() - 0.5) * 1.6, 0.2)); return a; });
       var w = 0.55 + 0.25 * Math.sin(t * 0.8); glowDot(x, cx, cy, R * 1.1, [200, 50, 36], 0.12 * w); x.lineCap = 'round'; x.shadowColor = 'rgba(255,70,40,.8)'; x.shadowBlur = R * 0.15; x.strokeStyle = rgba([255, 96, 64], 0.2 + 0.2 * w); x.lineWidth = Math.max(0.6, R * 0.03); f.forEach(function (ln) { strokeS(x, cx, cy, ln, sp); }); x.shadowBlur = 0; }, o);
     if (id === 'sr_froststone') return rockCore(x, cx, cy, R, rot, P, function (sp) { f = feat(id, 'p', function (r) { var a = []; for (var i = 0; i < 9; i++) a.push([r() * TAU, (r() - 0.5) * 2, 0.16 + r() * 0.18]); return a; });
@@ -4399,6 +4402,7 @@
   function hullFill(x, path, a, b, glow) { var g = x.createLinearGradient(8, 0, 38, 0); g.addColorStop(0, rgba(a, 1)); g.addColorStop(1, rgba(b, 1)); x.save(); if (glow) { x.shadowColor = rgba(glow, 0.7); x.shadowBlur = 7; } x.fillStyle = g; x.fill(path); x.restore(); }
   function hull(x, id, t, o) {
     o = o || {}; var c = o.c || RC[id] || [150, 160, 180], k;
+    if (id === 'sr_origami') { var fold = function (d, col) { x.fillStyle = col; x.fill(P2(d)); x.strokeStyle = 'rgba(90,86,76,.8)'; x.lineWidth = 0.7; x.stroke(P2(d)); }; fold('M23 0L23 72L8 72Z', 'rgb(246,243,232)'); fold('M23 0L38 72L23 72Z', 'rgb(208,203,188)'); fold('M15 38L0 76L13 70Z', 'rgb(226,222,208)'); fold('M31 38L46 76L33 70Z', 'rgb(186,181,166)'); fold('M23 22L29 50L23 58L17 50Z', 'rgb(232,120,100)'); return; }
     if (id === 'sr_dusttrail') { x.fillStyle = 'rgb(40,38,44)'; x.fill(P2('M12 56L3 74 12 70Z')); x.fill(P2('M34 56L43 74 34 70Z')); hullFill(x, P2('M23 6C33 18 35 42 34 70H12C11 42 13 18 23 6Z'), [34, 33, 40], [62, 60, 68]); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(14, 64, 18, 6); x.fillStyle = rgba(mix(c, [0, 0, 0], 0.4), 0.9); x.beginPath(); x.arc(23, 33, 3.2, 0, TAU); x.fill(); x.fillStyle = 'rgba(255,225,190,.22)'; x.beginPath(); x.arc(22.2, 32.2, 1.3, 0, TAU); x.fill(); x.fillStyle = 'rgb(24,22,28)'; x.fill(P2('M16 70H30L28 75H18Z')); return; }
     if (id === 'sr_surveyor') { x.fillStyle = 'rgb(44,48,56)'; x.fill(P2('M16 56L7 73 16 69Z')); x.fill(P2('M30 56L39 73 30 69Z')); hullFill(x, P2('M23 2C30 14 31 44 30 70H16C15 44 16 14 23 2Z'), [50, 55, 64], [92, 100, 112]); x.save(); x.clip(P2('M23 2C30 14 31 44 30 70H16C15 44 16 14 23 2Z')); x.fillStyle = 'rgba(205,214,226,.55)'; x.fillRect(14, 28, 18, 1.4); x.fillRect(14, 50, 18, 1.4); x.fillStyle = rgba([110, 190, 215], 0.8); x.fillRect(14, 38, 18, 3); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(19, 8, 1.4, 56); x.restore(); x.fillStyle = 'rgb(26,28,34)'; x.fill(P2('M18 70H28L26.5 75H19.5Z')); return; }
     if (id === 'sr_comet') { x.fillStyle = 'rgb(70,96,128)'; x.fill(P2('M19.5 46L-2 76 5 78 19.5 66Z')); x.fill(P2('M26.5 46L48 76 41 78 26.5 66Z')); x.fillStyle = 'rgba(180,235,255,.4)'; x.fill(P2('M19.5 46L-2 76 3 76 19.5 52Z')); x.fill(P2('M26.5 46L48 76 43 76 26.5 52Z')); hullFill(x, P2('M23 0C26.5 12 27.5 38 26.5 68H19.5C18.5 38 19.5 12 23 0Z'), [150, 190, 226], [232, 246, 255], [140, 225, 255]); x.fillStyle = rgba([120, 235, 255], 0.9); x.fillRect(22.4, 14, 1.2, 46); glowDot(x, 23, 72, 6, [150, 245, 255], 0.9); return; }
@@ -10653,6 +10657,41 @@
     var c = D.getElementById('r423Chip'); if (!lv('p16')) { if (c) c.remove(); api.close(); return; } if (c) return;
     c = btn('Warp', function () { api.open(); }); c.id = 'r423Chip'; c.style.cssText += ';position:fixed;z-index:2147483100;font-size:11px;' + (innerWidth <= 820 ? 'left:8px;top:calc(env(safe-area-inset-top) + 364px)' : 'right:14px;bottom:404px'); D.body.appendChild(c);
   }, 1000);
+})();
+
+;
+// ===== Round 424 (R16): the first time a Mythic item is equipped it gets a 10 s opening scene, drawn with the item's own painter. Tap or Escape skips. =====
+(function () {
+  var W = window, D = document; if (W.hubR424) return; var api = W.hubR424 = { off: false, dur: 10000 }, KS = 'hub_r424_seen', ov = null, last = null;
+  function seen() { try { var a = JSON.parse(localStorage.getItem(KS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  api.seen = seen;
+  api.close = function () { if (ov) { ov.remove(); ov = null; D.removeEventListener('keydown', esc, true); } };
+  function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); api.close(); } }
+  api.play = function (item) {
+    if (api.off || !item || !W.hubR349) return false; api.close();
+    ov = D.createElement('div'); ov.id = 'r424Scene'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', item.n + ' opening scene. Tap to skip.'); ov.style.cssText = 'position:fixed;inset:0;z-index:2147483250;background:#000';
+    var cv = D.createElement('canvas'), dpr = Math.min(2, W.devicePixelRatio || 1), w = innerWidth, h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; cv.style.cssText = 'width:100%;height:100%'; ov.appendChild(cv); var x = cv.getContext('2d'); x.scale(dpr, dpr);
+    ov.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); api.close(); }); D.addEventListener('keydown', esc, true); D.body.appendChild(ov);
+    var t0 = performance.now(), me = ov, col = (item.c && typeof item.c[0] === 'number' ? item.c : [255, 200, 120]).join(','), size = Math.min(w, h) * (item.s === 'liv' ? 0.45 : item.s === 'gate' ? 0.28 : 0.2), stars = [], i;
+    for (i = 0; i < 120; i++) stars.push({ a: i * 2.39996, d: 20 + (i * 37) % Math.max(w, h), s: 0.5 + (i % 3) * 0.6 });
+    (function frame(now) {
+      if (ov !== me) return; var u = Math.max(0, now - t0) / api.dur; if (u >= 1) { api.close(); return; } var t = now / 1000, cx = w / 2, cy = h * 0.45;
+      x.clearRect(0, 0, w, h); x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+      var gather = Math.min(1, u / 0.3); stars.forEach(function (s) { var d = s.d * (1 - gather * 0.85) + size * 0.9 * gather, a = s.a + t * 0.3 * (1 + gather); x.fillStyle = 'rgba(' + col + ',' + (0.3 + 0.6 * gather * (u < 0.35 ? 1 : 0.35)).toFixed(2) + ')'; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s.s, 0, 6.2832); x.fill(); });
+      if (u > 0.28 && u < 0.45) { var f = (u - 0.28) / 0.17; x.strokeStyle = 'rgba(' + col + ',' + (1 - f).toFixed(2) + ')'; x.lineWidth = 6 * (1 - f) + 1; x.beginPath(); x.arc(cx, cy, size * (0.5 + f * 3), 0, 6.2832); x.stroke(); }
+      if (u > 0.3) { x.save(); x.globalAlpha = Math.min(1, (u - 0.3) / 0.12); var k = 0.85 + 0.15 * Math.min(1, (u - 0.3) / 0.3); try { W.hubR349.paint(x, item, cx, cy, size * k, t, { stage: 1, react: u < 0.45 ? 1 : 0 }); } catch (e) {} x.restore(); }
+      if (u > 0.55) { x.globalAlpha = Math.min(1, (u - 0.55) / 0.1); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 ' + Math.round(Math.min(30, w / 16)) + 'px Sora,system-ui,sans-serif'; x.fillText(item.n, cx, h * 0.8, w - 32); x.font = '500 14px Sora,system-ui,sans-serif'; x.fillStyle = 'rgb(' + col + ')'; x.fillText('Mythic', cx, h * 0.8 + 26); x.globalAlpha = 1; }
+      requestAnimationFrame(frame);
+    })(t0);
+    return true;
+  };
+  api.check = function () {
+    var H = W.hubR312; if (!H || api.off) return null; var eq = H.shop().eq, ids = Object.keys(eq).map(function (k) { return eq[k]; }).filter(Boolean), myth = ids.filter(function (id) { var i = H.byId[id]; return i && i.r === 'm'; });
+    if (last === null) { last = myth; var v = seen(); myth.forEach(function (id) { if (v.indexOf(id) < 0) v.push(id); }); try { localStorage.setItem(KS, JSON.stringify(v)); } catch (e) {} return null; }   // already worn when the page opened: no scene
+    var fresh = myth.filter(function (id) { return last.indexOf(id) < 0 && seen().indexOf(id) < 0; })[0]; last = myth; if (!fresh) return null;
+    var s = seen(); s.push(fresh); try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) {} api.play(H.byId[fresh]); return fresh;
+  };
+  setInterval(function () { try { if (!D.hidden) api.check(); } catch (e) {} }, 700);
 })();
 
 ;

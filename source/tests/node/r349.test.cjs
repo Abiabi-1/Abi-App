@@ -13,7 +13,7 @@ const SHOT = process.env.SHOT || '';
     const skip = p.getByText('Use this device only for now'); if (await skip.count()) await skip.first().click().catch(() => {});
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(phone ? 8000 : 4000);
     const R = await p.evaluate(() => { const a = hubR349.items, h = hubR312; return { n: a.length, reg: a.every(i => h.byId[i.id]), by: ['c', 'r', 'e'].map(r => a.filter(i => i.r === r).length), slots: [...new Set(a.map(i => i.s))].sort() }; });
-    ck(tag + '20 new items registered (6 common, 7 rare, 7 epic; ast/liv/mlt/gate)', R.n === 20 && R.reg && R.by.join() === '6,7,7' && R.slots.join() === 'ast,gate,liv,mlt', R);
+    ck(tag + '22 items registered (6 common, 8 rare, 8 epic; ast/liv/mlt/gate; R424 added two on purpose)', R.n === 22 && R.reg && R.by.join() === '6,8,8' && R.slots.join() === 'ast,gate,liv,mlt', R);
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('hub_r312_shop') || '{}'); s.own = s.own || {}; s.eq = s.eq || {}; localStorage.setItem('hub_r312_shop', JSON.stringify(s)); hubR312.open(); hubR312.tab('looks'); }); await p.waitForTimeout(1200);
     const U = await p.evaluate(async () => {
       const s = document.getElementById('r312Shop'), q = x => [...s.querySelectorAll(x)], g = s.querySelector('.r312-g'), d = s.querySelector('.r349-disp');

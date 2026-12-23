@@ -1657,3 +1657,6 @@ See `FEATURES_V422_RARE_ROCKET_RULES.md`.
 
 ## R423: Hyperjump and Warp travel
 See `FEATURES_V423_HYPERJUMP_WARP.md`.
+
+## R424: Shard asteroid, Origami rocket, Mythic opening scenes
+See `FEATURES_V424_ITEMS_AND_OPENING_SCENES.md`.
