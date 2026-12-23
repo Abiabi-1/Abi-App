@@ -50,21 +50,26 @@
     { id: 'e6', br: 'eco', n: 'Layaway', b: 1, d: ['Hold a price 3 days.', '7 days.', '14 days.'] },
     { id: 'e7', br: 'eco', n: 'Bounty board', b: 1, d: ['3 small goals a day, 15 points each (Shop, Daily tab).', 'Change one goal for a harder one that pays 30.', 'All three on 3 days in a row give a Rare crate.'] },
     { id: 'e8', br: 'eco', n: 'Time capsule', b: 1, d: ['Lock points for 7 days and get 10 % on top (Shop, Daily tab).', 'Or 14 days for 25 %.', 'Open early and lose 10 %.'] },
+    { id: 'e9', br: 'eco', n: 'Wish pledge', b: 1, d: ['Pledge a wishlist item: 40 % cheaper, delivered after 7 days.', '50 % cheaper.', 'Two pledges at once.'] },
+    { id: 'e11', br: 'eco', j: ['eco', 'rkt'], n: 'Contract', b: 1, d: ['Joint with Rocket. Stake 50: 5 tickets before 5 pm pays 100, once a week.', 'Three a week.', 'A failed one refunds half.'] },
+    { id: 'e12', br: 'eco', j: ['eco', 'ast'], n: 'Mining', b: 1, d: ['Joint with Asteroid. Hard moon hits mine a shard, max 5 a day.', 'Medium hits too.', 'Soft hits too.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
     { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 1, d: ['An extra ability slot for every 10 items you own.', 'Every 7 items.', 'Every 5 items. Total slots never exceed 6.'] },
     { id: 'f4', br: 'col', n: 'Loadouts', b: 1, d: ['2 loadouts.', '4.', '6.'] },
     { id: 'f5', br: 'col', n: 'Set unlocks', b: 1, d: ['Own all starter asteroid looks: a bonus look.', 'Also all starter titles: a second look.', 'Own 12 items: a third look.'] },
-    { id: 'f6', br: 'col', n: 'Showcase card', b: 1, d: ['Showcase card in the Collection tab and a View card button.', 'The card shimmers.', 'Save the card as an image.'] }
+    { id: 'f6', br: 'col', n: 'Showcase card', b: 1, d: ['Showcase card in the Collection tab and a View card button.', 'The card shimmers.', 'Save the card as an image.'] },
+    { id: 'f7', br: 'col', n: 'Album', b: 1, d: ['A page per rarity with a reward for a full page.', 'Page art.', 'Shows what is missing.'] },
+    { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] }
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
   // R335 price rule: the first layer of a skill costs (its place in the branch + 1) points, so every skill further along costs more; layer II = 1, III = 2 (IV = 3, V = 4 for skills that get more layers). Portal gun layer I = 10.
   var POS = {}; (function () { var c = {}; N.forEach(function (n) { c[n.br] = (c[n.br] || 0) + 1; POS[n.id] = c[n.br]; }); })();
-  function cost(n, l) { return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
+  function cost(n, l) { if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
   // R337: skills are learned in order. A skill can only be learned when the one before it in its branch is learned (layer I at least). Things already bought stay as they are.
-  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = last[n.br] || ''; last[n.br] = n.id; }); })();
-  function need(id) { var p = PREV[id]; if (!p || W.__r337off) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
+  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j ? '' : last[n.br] || ''; if (!n.j) last[n.br] = n.id; }); })();
+  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
   function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }

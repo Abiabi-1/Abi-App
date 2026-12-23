@@ -1615,3 +1615,6 @@ Wingmen wear the rocket trail; Split and reform; loadouts keep dragged pin place
 
 ## R408
 White-hot streak, ricochet boost, orbit sparks, idle wobble, gold/ice meteor, light screen shake (R277 picks).
+
+## R409
+Five skills: Wish pledge, Contract, Mining, Album, Collection quests.
