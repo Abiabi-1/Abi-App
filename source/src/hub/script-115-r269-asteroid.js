@@ -409,6 +409,7 @@
     for (var i = 0; i < bs.length; i++) for (var j = i + 1; j < bs.length; j++) {
       var a = bs[i], b = bs[j], fa = a.mode === 'fly' || a.mode === 'held', fb = b.mode === 'fly' || b.mode === 'held';
       if (!fa && !fb) continue; if (a.mode === 'return' || b.mode === 'return' || a.vis < 0.5 || b.vis < 0.5) continue;
+      if (window.hubR419 && window.hubR419.apart(a, b)) continue;
       if (fa) sweep(a, b); if (fb) sweep(b, a);
       if ((a.cd || 0) >= 3 || (b.cd || 0) >= 3) continue;   // R295: a body that was pushed by a crash or a shock never knocks anything (breaks the endless chain)
       var dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), rs = a.rr + b.rr; if (dd >= rs || dd < 0.01) continue;

@@ -1642,3 +1642,6 @@ Fixed: ticket start / finish times were thrown away on every app start.
 
 ## R418: Market day, Display room, Grand orrery
 See `FEATURES_V418_MARKET_DAY_DISPLAY_ORRERY.md`.
+
+## R419: Assist add-ons, Singularity, Orbit lanes
+See `FEATURES_V419_ASSIST_SINGULARITY_LANES.md`.

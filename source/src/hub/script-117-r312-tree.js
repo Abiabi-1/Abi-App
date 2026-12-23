@@ -75,6 +75,12 @@
     { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] },
     { id: 'f11', br: 'col', n: 'Set bonus', b: 1, d: ['3 worn items of one rarity: +1 % crate luck.', '5 worn: +2 %.', 'Any mix of 5 worn: +2 %.'] },
     { id: 'f12', br: 'col', n: 'Expedition', b: 1, d: ['Send a rocket away 30 min for 5 shards.', 'Two at once.', 'A risky route for 20 shards.'] },
+    { id: 'r10', br: 'rkt', j: ['rkt', 'ast'], req: ['r9', 'a8'], n: 'Tether sling', b: 1, d: ['Needs Gravity assist and Tether: the rocket slings the tethered asteroid.', 'Faster.', 'Fastest.'] },
+    { id: 'r11', br: 'rkt', j: ['rkt', 'ast'], req: ['r9', 'a9'], n: 'Well orbit', b: 1, d: ['Needs Gravity assist and Well: the assist whips round your well.', 'Faster.', 'Fastest.'] },
+    { id: 'r12', br: 'rkt', j: ['rkt', 'por'], req: ['r9', 'p1'], n: 'Portal relay', b: 1, d: ['Needs Gravity assist and Portal gun: the assist goes through your portal.', 'Faster.', 'Fastest.'] },
+    { id: 'r13', br: 'rkt', j: ['rkt', 'moon'], req: ['r9'], n: 'Moonlet assist', b: 1, d: ['The rocket also flings a moonlet.', 'Two moonlets.', 'All moonlets.'] },
+    { id: 'm10', br: 'moon', z: 1, req: ['m8', 'a9', 'a8'], n: 'Singularity', b: 1, d: ['Needs Black hole, Well, Tether: a permanent black hole for the day.', 'Stronger pull.', 'Throws swallowed bodies back out.'] },
+    { id: 'm11', br: 'moon', n: 'Orbit lanes', b: 1, d: ['Two lanes: bodies in different lanes pass each other.', 'Shift which moonlet is in which lane.', 'Three lanes.'] },
     { id: 'f13', br: 'col', j: ['col', 'por'], n: 'Display room', b: 1, d: ['Joint with Portals. A portal opens your trophies as a room.', '6 items.', '9 items.'] },
     { id: 'f14', br: 'col', req: ['f9', 'm9', 'f12'], n: 'Grand orrery', b: 1, d: ['Needs Observatory, Fusion, Expedition: a moving model of your equipped items.', 'Clockwork rings.', 'Shows expeditions.'] }
   ];
