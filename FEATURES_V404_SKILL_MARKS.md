@@ -102,3 +102,7 @@ While a storm runs at Storm III: the chosen focus (R367) is outlined (left / rig
 ## Batch 24 (R404x): Collapse burst-direction preview (228)
 - `script-225-r404-collapse-burst.js` (`hubR404cb`, id `hubR404cbt`, test `r404ac`). While a Collapse II / III hole is still pulling: 8 outward arrows + dashed ring at 1.4 x pull reach (where `holeStep` throws bodies, straight away from the centre), brighter as the burst nears. Nothing at Collapse I or once done. Read-only, no engine edit.
 - Status: done; automated assertions only (`r404ac`, `r379`, `r404o`, `r312portal`). Not watched live, not tested on a real device.
+
+## Batch 25 (R404y): wingmen / missile visuals (66, 67, 111, 161, 162, 211 - the preview and hull-attached parts)
+- `script-226-r404-wing-missile.js` (`hubR404wm`, id `hubR404wmt`, test `r404ad`). Read-only overlay `#r404Wm` over `hubR312rk.bodies()`: engine flame + thin hull ring on every wingman; a visible launch-pad ring where each missile appears; at Wingmen III a dashed start-to-target path for 0.8 s; at Missiles III a dashed path of every missile for 0.9 s. Formation / target choices themselves stay R364. Not done: wingmen drawn as scaled copies of the equipped rocket look (the generic arrowhead glyph from script-125 stays), tap-the-moon target choice, second in-flight formation (211).
+- Status: partly done; automated assertions only (`r404ad`, `r379`, `r312rocket`, `r364`, `r404r`). Not watched live, not on a real device.
