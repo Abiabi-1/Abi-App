@@ -4,7 +4,12 @@
   var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO0 = 600000, PREV = 10000;
   var RAR = { c: ['Common', '154,164,178'], r: ['Rare', '90,169,255'], e: ['Epic', '179,107,255'], l: ['Legendary', '255,180,58'], m: ['Mythic', '255,90,122'] };
   function rd(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
-  function wr(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function wr(k, o) { try {
+    if (k === KS && W.hubR426) {
+      var before = shop().eq, after = o.eq || {};
+      if (before.mlt !== after.mlt || before.ast !== after.ast) W.hubR426.reset();
+    }
+    localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tdy() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   function fr() { try { var f = D.getElementById('fDay'); return f && f.contentWindow; } catch (e) { return null; } }
