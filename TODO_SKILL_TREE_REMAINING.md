@@ -18,7 +18,7 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [x] Storm focus boundary (123, 173, 223)
 - [ ] Exit shower formation and angle (124, 174, 224)
 - [ ] Stable pair labels (125, 175, 225) (DONE R404v)
-- [ ] Chain order editing (176, 226)
+- [ ] Chain order editing (176, 226) (DONE R404w)
 - [ ] Collapse burst-direction preview (228)
 - [ ] Economy / collection per-item previews beyond R358 / R360
 - [ ] Practice window: combinations, reset, Level-III moment demos
