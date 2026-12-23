@@ -2587,9 +2587,10 @@
     if (aim.hideAt && now > aim.hideAt) { aim.vis = false; aim.hideAt = 0; }
     if (aim.vis) {
       var mz = muzzle(g, ang), a2 = Math.atan2(ty - mz.y, tx - mz.x);
+      if (aim.bad) { /* R406 G7: a shot is not allowed here: short red line, no ring */ cx.save(); cx.lineCap = 'round'; cx.setLineDash([1, 10]); cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,60,60,.95)'; cx.beginPath(); cx.moveTo(mz.x, mz.y); cx.lineTo(mz.x + (tx - mz.x) * 0.4, mz.y + (ty - mz.y) * 0.4); cx.stroke(); cx.restore(); } else {
       cx.save(); cx.lineCap = 'round'; cx.setLineDash([1, 10]); cx.lineDashOffset = -now / 40; cx.lineWidth = 3; cx.strokeStyle = 'rgba(' + rgb + ',.9)'; cx.shadowColor = 'rgba(' + rgb + ',.9)'; cx.shadowBlur = 10;
       cx.beginPath(); cx.moveTo(mz.x, mz.y); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]); cx.shadowBlur = 0;
-      cx.translate(tx, ty); cx.rotate(a2 - Math.PI / 2); cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + rgb + ',.7)'; cx.beginPath(); cx.ellipse(0, 0, 30 * (0.95 + 0.05 * Math.sin(now / 120)), 9, 0, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(' + rgb + ',.12)'; cx.fill(); cx.restore();
+      cx.translate(tx, ty); cx.rotate(a2 - Math.PI / 2); cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + rgb + ',.7)'; cx.beginPath(); cx.ellipse(0, 0, 30 * (0.95 + 0.05 * Math.sin(now / 120)), 9, 0, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(' + rgb + ',.12)'; cx.fill(); cx.restore(); }
     }
     try { var P = maxPairs(), open = 0, half = 0; pairs.forEach(function (p) { if (p.o && p.b) open++; else if (p.o || p.b) half++; }); if (P) { cx.save(); for (var di = 0; di < P; di++) { var dx = g.x + (di - (P - 1) / 2) * 11, dy = g.y + 34 * s; cx.beginPath(); cx.arc(dx, dy, 3.2, 0, 6.283); if (di < open) { cx.fillStyle = 'rgba(210,225,255,.95)'; cx.shadowColor = 'rgba(160,190,255,.9)'; cx.shadowBlur = 8; cx.fill(); } else if (di < open + half) { cx.strokeStyle = 'rgba(210,225,255,.9)'; cx.lineWidth = 1.5; cx.stroke(); cx.fillStyle = 'rgba(210,225,255,.35)'; cx.fill(); } else { cx.strokeStyle = 'rgba(150,160,190,.45)'; cx.lineWidth = 1.2; cx.stroke(); } } cx.restore(); } } catch (e5) {}   // R352 G6: one dot per portal pair (filled = both ends open, half = one end)
     if (aim.vis) { try { var oc = nextC === 'o' ? 'b' : 'o', pr = null; for (var pi = 0; pi < pairs.length; pi++) if (pairs[pi][oc] && vis(pairs[pi][oc])) { pr = pairs[pi][oc]; break; } if (pr) { var nn = nrm(pr), ax = nn ? -nn.x : 0, ay = nn ? -nn.y : -1, ocr = oc === 'o' ? '255,140,40' : '70,160,255'; cx.save(); cx.strokeStyle = 'rgba(' + ocr + ',.85)'; cx.fillStyle = 'rgba(' + ocr + ',.85)'; cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.shadowColor = 'rgba(' + ocr + ',.9)'; cx.shadowBlur = 8; var x0 = pr.x + ax * (R(pr) + 6), y0 = pr.y + ay * (R(pr) + 6), x1 = x0 + ax * 34, y1 = y0 + ay * 34; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.beginPath(); cx.moveTo(x1 + ax * 8, y1 + ay * 8); cx.lineTo(x1 - ay * 6, y1 + ax * 6); cx.lineTo(x1 + ay * 6, y1 - ax * 6); cx.closePath(); cx.fill(); cx.restore(); } } catch (e6) {} }   // R352 G9: where the partner portal will send the body out
@@ -2704,10 +2705,10 @@
     doc.addEventListener('pointerup', function (e) { if (!gd) return; var m = gd.moved; gd = null; if (m) { gsw = Date.now() + 400; swallow = gsw; e.stopImmediatePropagation(); } }, true);
     // R352 G1: Alt + left click shoots on a computer even over a button or panel (plain left click already shoots)
     doc.addEventListener('click', function (e) { if (!on() || !e.altKey || e.button !== 0 || e.pointerType === 'touch') return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (gunHit(x, y)) return; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); paint(); }, true);
-    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); fire(e.shiftKey ? 'b' : 'o', x, y); }, true);
-    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; if (tp.ok) aimAt(tp.x, tp.y, 1500); }, true);
+    doc.addEventListener('contextmenu', function (e) { if (!on() || inUi(e.target)) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; e.preventDefault(); e.stopPropagation(); aimAt(x, y, 900); aim.bad = false; fire(e.shiftKey ? 'b' : 'o', x, y); }, true);
+    doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType === 'mouse') { tp = null; return; } var o = off(doc); tp = { x: e.clientX + o[0], y: e.clientY + o[1], t: Date.now(), ok: !inUi(e.target) && !ownBody(e.target) }; aim.bad = false; if (tp.ok) aimAt(tp.x, tp.y, 1500); }, true);
     doc.addEventListener('pointerup', function (e) { if (!tp || !on() || e.pointerType === 'mouse') return; var q = tp; tp = null, o = off(doc); var x = e.clientX + o[0], y = e.clientY + o[1]; if (Math.hypot(x - q.x, y - q.y) <= 9 && Date.now() - q.t <= 320 && gunHit(x, y)) { swallow = Date.now() + 400; gsw = swallow; swapC(); return; } if (!q.ok || Math.hypot(x - q.x, y - q.y) > 9 || Date.now() - q.t > 320) return; swallow = Date.now() + 400; aimAt(x, y, 700); var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); }, true);
-    doc.addEventListener('pointermove', function (e) { if (!on()) return; if (e.pointerType === 'mouse' || tp) { var o = off(doc); aimAt(e.clientX + o[0], e.clientY + o[1], e.pointerType === 'mouse' ? 0 : 1500); } }, true);
+    doc.addEventListener('pointermove', function (e) { if (!on()) return; if (e.pointerType === 'mouse' || tp) { aim.bad = !!(inUi(e.target) || ownBody(e.target)); var o = off(doc); aimAt(e.clientX + o[0], e.clientY + o[1], e.pointerType === 'mouse' ? 0 : 1500); } }, true);
     doc.addEventListener('pointerdown', function (e) { if (!on() || e.pointerType !== 'mouse') return; var o = off(doc); aimAt(e.clientX + o[0], e.clientY + o[1], 0); }, true);
     doc.addEventListener('pointerup', function (e) { if (!on() || e.pointerType !== 'mouse' || e.button !== 0) return; var o = off(doc), x = e.clientX + o[0], y = e.clientY + o[1]; if (gunHit(x, y)) { gsw = Date.now() + 400; swapC(); return; } if (inUi(e.target) || ownBody(e.target)) return; swallow = Date.now() + 300; var c0 = nextC; nextC = nextC === 'o' ? 'b' : 'o'; fire(c0, x, y); paint(); }, true);
     doc.addEventListener('wheel', function (e) { if (!on()) return; var o = off(doc); if (!gunHit(e.clientX + o[0], e.clientY + o[1])) return; e.preventDefault(); swapC(); }, { capture: true, passive: false });
@@ -9576,6 +9577,37 @@
     if (prev) prev(cx, ast, ml, now, R); if (api.off || !ast || ast.gone || !(ast.op > 0.05) || ast.lx == null || !eqId()) return;
     try { api.shade(cx, ast.x, ast.y, R, ast.lx, ast.ly, Math.min(1, ast.op)); } catch (e) {}
   };
+})();
+
+;
+// ===== Round 406: portal gun G2 phone aiming. While the gun is equipped on a touch device an 'Aim' chip sits beside it. Tapping it starts an explicit aiming mode: a full-screen layer takes the next drag (so nothing on the page scrolls or is pressed by accident), a crosshair floats 70 px above the finger so the fingertip does not hide it, lifting the finger shoots there, Cancel (or Esc) leaves without shooting. Plain tapping, the colour switch and dragging the gun are unchanged. =====
+(function () {
+  var W = window, D = document; if (W.hubR406) return; var api = W.hubR406 = { off: false }, chip = null, layer = null, pt = null, OFF = 70;
+  function po() { return W.hubR312po; }
+  function touch() { try { return W.matchMedia('(pointer:coarse)').matches || localStorage.getItem('hub_phone_force') === '1'; } catch (e) { return false; } }
+  api.point = function (x, y) { return { x: Math.max(8, Math.min(innerWidth - 8, x)), y: Math.max(8, y - OFF) }; };
+  api.shoot = function (x, y) { var P = po(); if (!P || !P.on()) return false; var q = api.point(x, y), c = P.colour(); P.fire(c, q.x, q.y); P.swap(); return q; };
+  api.stop = function () { if (!layer) return; layer.remove(); layer = null; pt = null; var P = po(); if (P) { var a = P.aim(); if (a) { a.vis = false; a.bad = false; } } };
+  api.start = function () {
+    var P = po(); if (!P || !P.on() || layer) return false;
+    layer = D.createElement('div'); layer.id = 'r406Ly'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Aim the portal gun'); layer.style.cssText = 'position:fixed;inset:0;z-index:2147483300;touch-action:none;background:transparent';
+    var h = D.createElement('div'); h.textContent = 'Drag to aim, lift to shoot'; h.style.cssText = 'position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 56px);text-align:center;color:#fff;font:600 13px Sora,system-ui,sans-serif;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none';
+    var c = D.createElement('button'); c.type = 'button'; c.textContent = 'Cancel'; c.style.cssText = 'position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);min-width:96px;min-height:44px;border:0;border-radius:22px;background:#000;color:#fff;font:600 14px Sora,system-ui,sans-serif;box-shadow:0 0 14px rgba(255,255,255,.25)';
+    c.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); c.addEventListener('click', function (e) { e.stopPropagation(); api.stop(); });
+    function move(e) { var q = api.point(e.clientX, e.clientY), a = P.aim(); a.x = q.x; a.y = q.y; a.vis = true; a.bad = false; a.hideAt = 0; P.repaint(); }
+    layer.addEventListener('pointerdown', function (e) { if (e.target === c) return; e.preventDefault(); e.stopPropagation(); pt = e.pointerId; try { layer.setPointerCapture(e.pointerId); } catch (x) {} move(e); });
+    layer.addEventListener('pointermove', function (e) { if (pt === e.pointerId) { e.preventDefault(); move(e); } });
+    layer.addEventListener('pointerup', function (e) { if (pt !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); var x = e.clientX, y = e.clientY; api.stop(); api.shoot(x, y); });
+    layer.addEventListener('pointercancel', api.stop); layer.appendChild(h); layer.appendChild(c); D.body.appendChild(layer); return true;
+  };
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') api.stop(); }, true);
+  api.sync = function () {
+    var P = po(), want = !api.off && !!P && P.on() && touch();
+    if (!want) { if (chip) { chip.remove(); chip = null; } api.stop(); return; }
+    if (!chip) { chip = D.createElement('button'); chip.type = 'button'; chip.id = 'r406Aim'; chip.textContent = 'Aim'; chip.style.cssText = 'position:fixed;z-index:2147483200;min-width:52px;min-height:40px;border:0;border-radius:20px;background:#000;color:#fff;font:600 12px Sora,system-ui,sans-serif;box-shadow:0 0 12px rgba(255,255,255,.22);touch-action:none'; chip.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); api.start(); }); ['pointerdown', 'pointerup'].forEach(function (t) { chip.addEventListener(t, function (e) { e.stopPropagation(); }); }); D.body.appendChild(chip); }
+    var g = P.gun(), left = g.x + 56 + 56 < innerWidth ? g.x + 52 : g.x - 108; chip.style.left = Math.round(left) + 'px'; chip.style.top = Math.round(g.y - 20) + 'px';
+  };
+  setInterval(function () { try { api.sync(); } catch (e) {} }, 700);
 })();
 
 ;

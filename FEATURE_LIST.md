@@ -1597,3 +1597,6 @@ Meteor call III chained landing choice (R404l), flight route preview + library (
 ## R405 (23 Dec 2026)
 - R405: meteor false portal-exit ring fix + full-canvas clear (codex branch, deployed).
 - R405b-d: Link I/II tap pulse, missile tap target + spread, wingmen in-flight formation, pinned moonlet placement. See FEATURES_V406_LINK_WING_MISSILE_PIN.md.
+
+## R406 Portal gun phone aiming and invalid-target line
+See FEATURES_V407_GUN_PHONE_AIM_AND_INVALID_TARGET.md.
