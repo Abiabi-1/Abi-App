@@ -74,3 +74,6 @@ Split III: fan (as before) / cross (right angles) / same path (narrow fan). Mult
 
 ## Batch 16: Gravity III field shape (216) – `script-217-r404-gravity-shape.js` (`hubR404gs`, id `hubR404gst`, canvas `#r404Gs`, key `hub_r404_gs`)
 At Gravity touch III the held field is round (as before) or long and narrow (reach x1.4 along the finger-to-moon line, x0.55 across), chosen in the tree panel; a dashed ellipse shows the reach while held. Hook: `script-128` asks `hubR404gs.dist` for the distance used by the pull law (try/catch, old distance as fallback). Test `r404v`, `r379`, `r312pull`, `r404p` ok. Not watched, not tested on a real device.
+
+## Batch 17: Lasso III aim (118, 218) – `script-218-r404-lasso-aim.js` (`hubR404ls`, id `hubR404lst`, canvas `#r404Ls`)
+After a loop at Lasso III the group stays ringed for 6 s: tap a ringed moonlet to take it out of the group (218); drag anywhere to choose the fling direction, speed from the drag length (118). A tap on empty page sends the group the old way. Taps on buttons / UI pass through. Engine hook: `endLasso` in `script-130` asks `hubR404ls.hold(got, toward)` at Lasso III (false = old behaviour). Test `r404a`, `r379`, `r312batch2`, `r404w` ok. Not watched, not tested on a real device or with a real finger.

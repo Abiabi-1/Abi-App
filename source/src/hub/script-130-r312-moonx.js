@@ -46,7 +46,7 @@
   function inPoly(p, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function endLasso() {
     var L = lasso; lasso = null; if (!L || L.pts.length < 8) return 0; fade.push({ pts: L.pts.slice(), a: 1 }); var cap = [0, 1, 3, 99][U.lv('m5')], got = orb().filter(function (m) { return inPoly(m, L.pts); }).slice(0, cap), a = U.ast(), d = U.disc();
-    got.forEach(function (m, i) { var tgt = a && a.mode === 'fly' ? a : d; if (tgt) toward(m, tgt.x, tgt.y, 1000 + i * 100); }); return got.length;
+    if (U.lv('m5') >= 3 && got.length && W.hubR404ls && W.hubR404ls.hold(got, toward)) return got.length; got.forEach(function (m, i) { var tgt = a && a.mode === 'fly' ? a : d; if (tgt) toward(m, tgt.x, tgt.y, 1000 + i * 100); }); return got.length;
   }
   U.wire(function (doc, ofs) {
     if (doc.__r312lsw) return; doc.__r312lsw = 1;
