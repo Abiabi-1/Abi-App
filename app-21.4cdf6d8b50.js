@@ -2108,14 +2108,15 @@
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
     if (!list.length) return null; var rr = (s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0) + (s.md && s.md.wk === wk ? s.md.n | 0 : 0), it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
-  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; try { if (W.hubR410) p = Math.max(1, Math.round(p * W.hubR410.factor(i))); } catch (e) {} var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
+  function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; try { if (W.hubR410) p = Math.max(1, Math.round(p * W.hubR410.factor(i))); } catch (e) {} var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); try { var p2 = W.hubR427s && W.hubR427s.picked(); if (p2 && p2.id === i.id) p = Math.min(p, Math.max(1, Math.round(i.p * 0.8))); } catch (e427) {} if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
   // ---------- actions ----------
   function buy(id) {
     var i = BY[id], s = shop(); if (!i || s.own[id] || !i.p || !inSeason(i)) return false; var p = priceOf(i); if (balance() < p) return false;
+    var ly = s.lay && s.lay[id]; if (ly && ly.paid) { s.x = (s.x || 0) - ly.paid; p += ly.paid; delete ly.paid; }   // R427: parts already paid count toward the price
     s.own[id] = { p: p, t: Date.now() }; wr(KS, s); return true;
   }
-  function undoMs() { var l = 0; try { l = W.hubR312tree.lv('e3'); } catch (e) {} return l ? [0, 1800000, 7200000, 86400000][l] : UNDO0; }
+  function undoMs() { var l = 0; try { l = W.hubR312tree.lv('e3'); } catch (e) {} return l ? [0, 1800000, 7200000, 604800000][l] : UNDO0; }
   function undo(id) { var s = shop(), o = s.own[id]; if (!o || Date.now() - o.t > undoMs()) return false; delete s.own[id]; Object.keys(s.eq).forEach(function (k) { if (s.eq[k] === id) delete s.eq[k]; }); wr(KS, s); return true; }
   var ASL = ['abl', 'abl2', 'abl3', 'abl4', 'abl5', 'abl6'];
   function ablN() { var f1 = 0, f3 = 0, own = Object.keys(shop().own).length; try { f1 = W.hubR312tree.lv('f1'); f3 = W.hubR312tree.lv('f3'); } catch (e) {} return Math.min(6, 1 + f1 + (f3 ? Math.floor(own / [99, 10, 7, 5][f3]) : 0)); }
@@ -2130,8 +2131,8 @@
   function wish(id) { var s = shop(), a = s.wish.indexOf(id); if (a >= 0) s.wish.splice(a, 1); else if (s.wish.length < 12) s.wish.push(id); wr(KS, s); }
   var prev = null;   // live preview {id, until}
   function eqId(slot) { if (prev && prev.until > Date.now() && BY[prev.id] && BY[prev.id].s === slot) return prev.id; return shop().eq[slot] || null; }
-  function preview(id) {   // R337: the shop covers the whole page, so a view closes it for 10 s, shows the item live and brings the shop back
-    var it = BY[id]; if (!it) return; prev = { id: id, until: Date.now() + PREV }; if (it.s === 'ast' || it.s === 'liv') { try { W.hubShow && W.hubShow('day'); } catch (e) {} }
+  function preview(id, ms) {   // R337: the shop covers the whole page, so a view closes it for 10 s, shows the item live and brings the shop back
+    var it = BY[id]; if (!it) return; prev = { id: id, until: Date.now() + (ms || PREV) }; if (it.s === 'ast' || it.s === 'liv') { try { W.hubShow && W.hubShow('day'); } catch (e) {} }
     var wasOpen = ov && !ov.hidden; if (wasOpen) { ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
     flushCols(); var bar = D.getElementById('r337Pv'); if (bar) bar.remove(); bar = D.createElement('div'); bar.id = 'r337Pv';
     var st = ov ? ov.scrollTop : 0, fr = ov && ov.querySelector('.r312-g'), st2 = fr ? fr.scrollTop : 0, paused = 0, rem = 0;   // R351: pause / +10 s / back, scroll position kept
@@ -2258,7 +2259,7 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, preview: preview, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
 })();
 
 ;
@@ -2487,16 +2488,17 @@
   ];
   function init() { if (W.hubR312) W.hubR312.addItems(IT); else setTimeout(init, 300); }
   init();
-  function pick(crate) {
+  function pick(crate, forced) {
     var o = rd(), od = ODDS[crate].slice(); o.pt.l++; o.pt.m++;
     if (o.pt.m >= 150 && crate !== 'c') od = [0, 0, 0, 0, 100]; else if (o.pt.l >= 40 && crate !== 'c' && od[3] + od[4] < 100) od = [0, 0, 0, 100, 0];   // pity
     var lk = 0; try { lk = [0, 1, 1.5, 2][W.hubR312tree.lv('e1')]; } catch (e) {} try { if (W.hubR413) lk += W.hubR413.luck(); } catch (e) {} if (lk && crate !== 'c') { var f = od.findIndex(function (v) { return v > 0; }), mv = Math.min(od[f], lk); if (f < 4 && mv > 0) { od[f] -= mv; od[f + 1] += mv; } }   // crate luck (tree e1)
     var tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, ri = 0, a = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } }
     var r = RK[ri], pool = IT.filter(function (q) { return q.r === r; }); var it = pool[Math.floor(Math.random() * pool.length)];
+    if (forced) { it = forced; r = it.r; }   // R427: the item was chosen from three closed crates
     if (r === 'l' || r === 'm') o.pt.l = 0; if (r === 'm') o.pt.m = 0;
     var dup = !!(W.hubR312.shop().own[it.id]); if (dup) o.sh += SHARD[r]; else W.hubR312.grant(it.id);
     if (crate === 'l') { try { var H = W.hubR312, ab = H.items.filter(function (q) { return q.s === 'abl' && !H.shop().own[q.id] && (q.r === 'c' || q.r === 'r' || q.r === 'e'); }); if (it.s !== 'abl' && ab.length) H.grant(ab[Math.floor(Math.random() * ab.length)].id); } catch (e) {} }   // R421 (R7): a Legendary crate always brings an ability item too
-    o.n++; wr(o); return { it: it, dup: dup, sh: dup ? SHARD[r] : 0 };
+    o.last = { c: crate, id: it.id, sh: dup ? SHARD[r] : 0, t: Date.now() }; o.n++; wr(o); return { it: it, dup: dup, sh: dup ? SHARD[r] : 0 };
   }
   var lastOpen = null;
   function wkInfo() { try { var w = D.getElementById('fDay').contentWindow, c = w.__r300.weekCard(w.eval('todayKey()')); return { key: c.day, n: c.n }; } catch (e) { return { key: '', n: 0 }; } }
@@ -2523,7 +2525,13 @@
   var FORGE = { c: 60, r: 150, e: 400, l: 1000, m: 2500 };
   function forgeCost(it) { var l = 0; try { l = W.hubR312tree.lv('e4'); } catch (e) {} return l ? Math.round(FORGE[it.r] * [1, 1, .8, .6][l]) : 0; }
   function forge(id) { var it = IT.filter(function (q) { return q.id === id; })[0], c = it && forgeCost(it), o = rd(); if (!it || !c || o.sh < c || W.hubR312.shop().own[id]) return false; o.sh -= c; wr(o); W.hubR312.grant(id); return true; }
-  W.hubR312crates = { addShards: function (n) { var o = rd(); o.sh += n; wr(o); }, give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+  function roll(c) { var od = ODDS[c], tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, a = 0, ri = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } } var pool = IT.filter(function (q) { return q.r === RK[ri]; }); return pool[Math.floor(Math.random() * pool.length)]; }
+  function pick3(c) { var o = rd(); if (!ODDS[c] || (o.inv[c] || 0) < 1) return null; if (!o.three || o.three.c !== c) { o.three = { c: c, ids: [roll(c).id, roll(c).id, roll(c).id] }; wr(o); } return o.three.ids; }   // the three are saved, so closing the shop does not reroll them
+  function take(c, n) { var o = rd(), t = o.three; if (!t || t.c !== c || (o.inv[c] || 0) < 1) return null; var it = IT.filter(function (q) { return q.id === t.ids[n]; })[0]; if (!it) return null; o.inv[c]--; delete o.three; wr(o); var res = pick(c, it); lastOpen = { c: c, r: res }; return res; }
+  function merge(c) { var o = rd(), k = RK.indexOf(c); if (k < 0 || k > 3 || (o.inv[c] || 0) < 2) return false; o.inv[c] -= 2; o.inv[RK[k + 1]] = (o.inv[RK[k + 1]] || 0) + 1; wr(o); return true; }
+  function undoOpen(ms) { var o = rd(), l = o.last, H = W.hubR312; if (!l || Date.now() - l.t > ms) return false; if (l.sh) { if (o.sh < l.sh) return false; o.sh -= l.sh; } else { var s = H.shop(); if (!s.own[l.id]) return false; delete s.own[l.id]; Object.keys(s.eq || {}).forEach(function (k) { if (s.eq[k] === l.id) delete s.eq[k]; }); H.shopSave(s); } o.inv[l.c] = (o.inv[l.c] || 0) + 1; delete o.last; lastOpen = null; wr(o); return true; }
+  function shardCrate(c) { var o = rd(), p = FORGE[c]; if (!p || o.sh < p) return false; o.sh -= p; o.inv[c] = (o.inv[c] || 0) + 1; wr(o); return true; }
+  W.hubR312crates = { pick3: pick3, take: take, merge: merge, undoOpen: undoOpen, shardCrate: shardCrate, addShards: function (n) { var o = rd(); o.sh += n; wr(o); }, give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
 })();
 
 ;
@@ -3213,6 +3221,7 @@
   });
   // ---- boost (r2) ----
   function boost(x, y) {
+    try { window.hubR427 && window.hubR427.gate(x, y); } catch (e427) {}
     var m = U.moon(), l = U.lv('r2'); try { W.hubR404bo && W.hubR404bo.hit(x, y, l); } catch (e) {} ring(x, y, 70); spark(x, y, 14, false); try { navigator.vibrate && navigator.vibrate(14); } catch (e) {} boostUntil = performance.now() + 600;
     if (l >= 2) { var a = U.ast(), d = U.disc(); if (a && d) { var dx = a.x - d.x, dy = a.y - d.y, dd = Math.hypot(dx, dy) || 1; if (a.mode === 'fly') { a.vx += dx / dd * 700; a.vy += dy / dd * 700; } else { try { W.hubR269a.launch(a, dx / dd * 900, dy / dd * 900, 0, false); } catch (e) {} } ring(a.x, a.y, 60); } }
     if (l >= 3 && m) { var pts = []; for (var i = 0; i <= 14; i++) pts.push({ x: x + (m.x - x) * i / 14, y: y + (m.y - y) * i / 14 }); follow(pts, 1400, true); try { W.hubR355 && W.hubR355.wake(pts, 1500); } catch (e) {} }   // R355 (159): boost wake replaces the cracked-box effect
@@ -10834,6 +10843,163 @@
   api.watch = function () { api.lantern(); var a = U.ast(); if (!on && !api.off && (eq('ast') || eq('mlt')) && ((a && a.mode === 'fly') || U.mls().some(function (b) { return b.mode === 'fly'; }))) { on = true; U.add(tick); } };
   setInterval(function () { try { api.watch(); } catch (e) {} }, 120);
   (function reg() { var h = W.hubR312; if (!h || !h.addItems) return setTimeout(reg, 300); h.addItems(api.items); })();
+})();
+
+;
+// ===== Round 427: older skill extras E2-E5, E6/E7, E9-E11, E14, E21-E24 (V334). =====
+(function () {
+  var W = window, D = document; if (W.hubR427 || !W.hubR312u) return; var U = W.hubR312u, api = W.hubR427 = { off: false, shot: null, marks: [], gates: [], line: null }, TAU = 6.2832, on = false, cv = null, mode = '';
+  function lv(id) { return api.off ? 0 : U.lv(id); }
+  function el(t, txt) { var e = D.createElement(t); if (txt !== undefined) e.textContent = txt; return e; }
+  function launch(b, vx, vy) { try { W.hubR269a.launch(b, vx, vy, 0, 1); } catch (e) {} }
+  function day() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  // ---- E5: Shatter III shards leave craters on the moon for the day
+  var KC = 'hub_r427_craters';
+  api.craters = function () { try { var v = JSON.parse(localStorage.getItem(KC) || 'null'); return v && v.d === day() ? v.l : []; } catch (e) { return []; } };
+  api.crater = function (ang, r) { var l = api.craters(); l.push([+ang.toFixed(2), +r.toFixed(2)]); while (l.length > 12) l.shift(); try { localStorage.setItem(KC, JSON.stringify({ d: day(), l: l })); } catch (e) {} };
+  // ---- E2: swipe across two split pieces to merge them back
+  api.swipe = function (x0, y0, x1, y1) {
+    var sk = W.hubR312sk; if (lv('a1') < 3 || !sk) return false; var ps = sk.pieces(), dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1;
+    var hit = ps.filter(function (p) { var u = Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.y - y0) * dy) / L)); return Math.hypot(p.x - x0 - u * dx, p.y - y0 - u * dy) < 34; }); if (hit.length < 2) return false;
+    var cx = 0, cy = 0; hit.forEach(function (p) { cx += p.x / hit.length; cy += p.y / hit.length; }); hit.forEach(function (p) { ps.splice(ps.indexOf(p), 1); });
+    try { W.hubR312mt.fx(cx, cy, 24, true); } catch (e) {} var a = U.ast(); if (a) launch(a, dx, dy); return true;
+  };
+  // ---- E9: replay the last shot
+  api.replay = function () { var a = U.ast(), s = api.shot; if (lv('a5') < 3 || !a || !s) return false; a.x = s.x; a.y = s.y; launch(a, s.vx, s.vy); return true; };
+  // ---- E10 / E11: magnet markers hold the asteroid; two markers make a slingshot
+  api.mark = function (x, y) { var n = lv('a6') >= 3 ? 2 : lv('a6') >= 2 ? 1 : 0; if (!n) return false; api.marks.push({ x: x, y: y, t: performance.now() }); while (api.marks.length > n) api.marks.shift(); run(); return true; };
+  // ---- E6 / E7: draw the shower shape; III chains showers along the whole line
+  api.showerLine = function (pts) {
+    var l = lv('a4'); if (l < 2 || pts.length < 2 || !W.hubR312mt) return 0; var n = l >= 3 ? 6 : 3, i; for (i = 0; i < n; i++) (function (i) { var p = pts[Math.round(i * (pts.length - 1) / (n - 1))]; setTimeout(function () { W.hubR312mt.shower(p[0], p[1], 4, false); }, l >= 3 ? i * 250 : 0); })(i); return n;
+  };
+  // ---- E14: Boost III rings stay as gates that speed up a passing rock
+  api.gate = function (x, y) { if (lv('r2') < 3 || x == null) return; api.gates.push({ x: x, y: y, t: performance.now() }); while (api.gates.length > 3) api.gates.shift(); run(); };
+  // ---- E22 / E23: drag a portal; III it sticks to a moonlet
+  function portals() { var l = []; try { W.hubR312po.pairs().forEach(function (p) { ['o', 'b'].forEach(function (c) { if (p[c]) l.push(p[c]); }); }); } catch (e) {} return l; }
+  api.portalAt = function (x, y) { return portals().filter(function (q) { return Math.hypot(q.x - x, q.y - y) < 46; })[0] || null; };
+  api.drop = function (q, x, y) {
+    q.x = x; q.y = y; q.stick = null; if (lv('p1') >= 3) U.mls().forEach(function (m) { if (!q.stick && Math.hypot(m.x - x, m.y - y) < 34) q.stick = m; }); if (q.stick) run();
+  };
+  // ---- E24: Exit shower III fires toward the last tap
+  api.tap = null;
+  function wrapExit() { var mt = W.hubR312mt; if (!mt || mt.__r427) return; mt.__r427 = 1; var g = mt.exit; mt.exit = function (x, y) { g(x, y); if (lv('p5') >= 3 && api.tap) { for (var i = 1; i <= 3; i++) (function (u) { setTimeout(function () { mt.fx(x + (api.tap[0] - x) * u, y + (api.tap[1] - y) * u, 8, true); }, u * 400); })(i / 3); } }; }
+  // ---- per step: craters, shield, copies, boomerang, markers, gates, stuck portals
+  var was = new WeakMap(), shield = 0, lastM = 0;
+  function step(dt, now) {
+    var a = U.ast(), ms = U.mls(), m = U.disc(), busy = false; if (api.off) { on = false; return false; }
+    cv = cv || U.canvas('r427Fx', 8); var x = cv.getContext('2d'); x.clearRect(0, 0, innerWidth, innerHeight);
+    var sk = W.hubR312sk, ps = sk ? sk.pieces() : [];
+    if (m && lv('a3') >= 3) { ps.forEach(function (p) { if (p.gen > 0 && !p.__cr && Math.hypot(p.x - m.x, p.y - m.y) < m.R) { p.__cr = 1; api.crater(Math.atan2(p.y - m.y, p.x - m.x), Math.hypot(p.x - m.x, p.y - m.y) / m.R); } }); var cr = api.craters(); cr.forEach(function (c) { x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.arc(m.x + Math.cos(c[0]) * c[1] * m.R, m.y + Math.sin(c[0]) * c[1] * m.R, m.R * 0.07, 0, TAU); x.fill(); x.strokeStyle = 'rgba(255,220,180,.5)'; x.lineWidth = 1; x.stroke(); }); if (cr.length) busy = true; }
+    if (m && ps.length && lv('a2') >= 2) {   // E3: copies make a 5 s shield ring that turns flying moonlets away
+      if (!shield) shield = now; if (now - shield < 5000) { x.strokeStyle = 'rgba(' + U.col() + ',' + (0.6 * (1 - (now - shield) / 5000)).toFixed(2) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(m.x, m.y, m.R * 1.35, 0, TAU); x.stroke(); ms.forEach(function (b) { if (b.mode !== 'fly') return; var dx = b.x - m.x, dy = b.y - m.y, d = Math.hypot(dx, dy) || 1; if (d < m.R * 1.35 && b.vx * dx + b.vy * dy < 0) { b.vx = dx / d * 420; b.vy = dy / d * 420; } }); busy = true; }
+    } else if (!ps.length) shield = 0;
+    if (ps.length) { busy = true; if (lv('a2') >= 3) ps.forEach(function (p) { ms.forEach(function (b) { if (!p.__hit && b.mode === 'orbit' && Math.hypot(b.x - p.x, b.y - p.y) < 24) { p.__hit = 1; launch(b, (b.x - p.x) * 14, (b.y - p.y) * 14); } }); }); }   // E4
+    if (lv('m4') >= 2) ms.forEach(function (b) { if (b.mode === 'fly' && was.get(b) !== 'fly' && !b.__boom) { b.__boom = 1; setTimeout(function () { var t = U.mls().filter(function (o) { return o !== b && o.mode === 'orbit'; })[0]; if (t) launch(b, (t.x - b.x) * 2.2, (t.y - b.y) * 2.2); setTimeout(function () { b.__boom = 0; }, 4000); }, 1100); } was.set(b, b.mode); });   // E21
+    if (a && a.mode === 'fly') { busy = true; if (was.get(a) !== 'fly') api.shot = { x: a.x, y: a.y, vx: a.vx, vy: a.vy }; } if (a) was.set(a, a.mode);
+    api.marks = api.marks.filter(function (k) { return now - k.t < 30000; });
+    api.marks.forEach(function (k, i) { busy = true; x.strokeStyle = 'rgba(' + U.col() + ',.85)'; x.lineWidth = 2; x.beginPath(); x.arc(k.x, k.y, 14 + 2 * Math.sin(now / 200), 0, TAU); x.stroke(); if (a && a.mode === 'fly' && !k.used && Math.hypot(a.x - k.x, a.y - k.y) < 60) { var o = api.marks[1 - i]; k.used = 1; if (o) { launch(a, (o.x - k.x) * 4, (o.y - k.y) * 4); o.used = 1; setTimeout(function () { k.used = o.used = 0; }, 1500); } else { a.x = k.x; a.y = k.y; a.vx *= 0.05; a.vy *= 0.05; setTimeout(function () { k.used = 0; }, 3000); } } });
+    api.gates = api.gates.filter(function (g) { return now - g.t < 45000; });
+    api.gates.forEach(function (g) { busy = true; x.strokeStyle = 'rgba(' + U.col() + ',.7)'; x.lineWidth = 3; x.beginPath(); x.ellipse(g.x, g.y, 30, 12, 0, 0, TAU); x.stroke(); if (a && a.mode === 'fly' && Math.hypot(a.x - g.x, a.y - g.y) < 34 && now - (g.used || 0) > 800) { g.used = now; a.vx *= 1.35; a.vy *= 1.35; } });
+    portals().forEach(function (q) { if (q.stick) { busy = true; if (ms.indexOf(q.stick) < 0) q.stick = null; else { q.x = q.stick.x; q.y = q.stick.y; } } });
+    if (!busy) { on = false; x.clearRect(0, 0, innerWidth, innerHeight); return false; } return true;
+  }
+  function run() { if (!on && !api.off) { on = true; U.add(step); } }
+  setInterval(function () { try { wrapExit(); var a = U.ast(), sk = W.hubR312sk; if ((a && a.mode === 'fly') || (sk && sk.count()) || (lv('a3') >= 3 && api.craters().length) || U.mls().some(function (b) { return b.mode === 'fly'; })) run(); chip(); } catch (e) {} }, 150);
+  // ---- pointer: swipe (E2), drag a portal (E22), draw / place modes, last tap (E24)
+  U.wire(function (doc, ofs) {
+    if (doc.__r427) return; doc.__r427 = 1; var st = null;
+    function pt(e) { var o = ofs(); return [e.clientX + o[0], e.clientY + o[1]]; }
+    doc.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || (e.target && e.target.closest && e.target.closest('#r427Bar,button,input,textarea,select,a,#r312Shop'))) return; var p = pt(e); api.tap = p;
+      if (mode === 'mark') { api.mark(p[0], p[1]); mode = ''; bar(); e.preventDefault(); return; }
+      st = { p: p, pts: [p], q: lv('p1') >= 2 && W.hubR312po ? api.portalAt(p[0], p[1]) : null, t: performance.now() };
+    }, true);
+    doc.addEventListener('pointermove', function (e) { if (!st) return; var p = pt(e); st.pts.push(p); if (st.q && performance.now() - st.t > 300) api.drop(st.q, p[0], p[1]); else if (mode !== 'line') api.swipe(st.pts[Math.max(0, st.pts.length - 6)][0], st.pts[Math.max(0, st.pts.length - 6)][1], p[0], p[1]); }, true);
+    doc.addEventListener('pointerup', function () { if (st && mode === 'line') { if (api.showerLine(st.pts)) { mode = ''; bar(); } } st = null; }, true);
+    doc.addEventListener('pointercancel', function () { st = null; }, true);
+  });
+  // ---- one small chip opens the extra controls
+  var open = false;
+  function items() { var l = []; if (lv('a4') >= 2) l.push(['Shower line', 'line']); if (lv('a5') >= 3) l.push(['Replay shot', 'replay']); if (lv('a6') >= 2) l.push(['Marker', 'mark']); return l; }
+  function bar() {
+    var b = D.getElementById('r427Bar'); if (!b) return; b.textContent = '';
+    function btn(t, fn) { var k = el('button', t); k.type = 'button'; k.style.cssText = 'min-height:36px;border:0;border-radius:18px;background:#000;color:#fff;font:600 11px Sora,system-ui,sans-serif;padding:0 12px;box-shadow:0 0 10px rgba(255,255,255,.2)'; k.onclick = fn; b.appendChild(k); }
+    if (open) items().forEach(function (i) { btn(i[0] + (mode === i[1] ? ' •' : ''), function () { if (i[1] === 'replay') api.replay(); else mode = mode === i[1] ? '' : i[1]; bar(); }); });
+    btn(open ? '×' : 'Moves', function () { open = !open; if (!open) mode = ''; bar(); });
+  }
+  function chip() { var b = D.getElementById('r427Bar'), has = items().length; if (!has) { if (b) b.remove(); open = false; mode = ''; return; } if (b) return; b = el('div'); b.id = 'r427Bar'; b.style.cssText = 'position:fixed;z-index:2147483100;display:flex;gap:6px;' + (innerWidth <= 820 ? 'left:8px;top:calc(env(safe-area-inset-top) + 364px)' : 'right:14px;bottom:408px'); D.body.appendChild(b); bar(); }
+})();
+
+;
+// ===== Round 427: older shop extras E25-E31 (V334). =====
+(function () {
+  var W = window, D = document; if (W.hubR427s) return; var api = W.hubR427s = { off: false }, KEY = 'hub_r427_shop', DAY = 86400000;
+  function H() { return W.hubR312; }
+  function C() { return W.hubR312crates; }
+  function lv(id) { try { return api.off ? 0 : W.hubR312tree.lv(id); } catch (e) { return 0; } }
+  function rd() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function wr(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function el(t, txt) { var e = D.createElement(t); if (txt !== undefined) e.textContent = txt; return e; }
+  var UN = [0, 1800000, 7200000, 7 * DAY];
+  // E29: the last crate can be taken back with its contents (Longer undo II+)
+  api.undoCrate = function () { return lv('e3') >= 2 && C().undoOpen(UN[lv('e3')]); };
+  // E27: a theme shown for 30 s
+  api.themes = function () { return H().items.filter(function (i) { return i.s === 'thm'; }); };
+  api.look = function (id) { if (lv('e2') < 2) return false; H().preview(id, 30000); return true; };
+  // E28: a theme per weekday
+  api.setDay = function (d, id) { var v = rd(); v.wd = v.wd || {}; if (id) v.wd[d] = id; else delete v.wd[d]; wr(v); };
+  // Loadouts II / III: worn automatically by section, then by time of day
+  api.setAuto = function (key, n) { var v = rd(); v.lo = v.lo || {}; if (n === '') delete v.lo[key]; else v.lo[key] = n | 0; wr(v); };
+  function wear(n) { var s = H().shop(), q = (s.lo || [])[n], eq = {}; if (!q) return false; Object.keys(q).forEach(function (k) { if (s.own[q[k]]) eq[k] = q[k]; }); if (JSON.stringify(eq) === JSON.stringify(s.eq)) return false; s.eq = eq; H().shopSave(s); return true; }
+  api.part = function (hour) { return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'; };
+  var lastKey = '';
+  api.auto = function (sec, date) {
+    var v = rd(), now = date || new Date(), l = lv('f4'), th = lv('e2') >= 3 && v.wd && v.wd[now.getDay()], lo = v.lo || {}, part = api.part(now.getHours()), key = sec + '|' + part + '|' + now.getDay();
+    if (key === lastKey) return false; lastKey = key; var did = false;   // only on a change, so a look picked by hand stays
+    if (l >= 3 && lo[part] !== undefined) did = wear(lo[part]); if (l >= 2 && lo[sec] !== undefined) did = wear(lo[sec]) || did; if (th && H().shop().own[th] && H().eqId('thm') !== th) did = H().equip(th) || did; return did;
+  };
+  // Layaway II: pay in parts. III: a held price drops 5 % a day. An expired hold gives the parts back.
+  api.payPart = function (id) { var s = H().shop(), y = s.lay && s.lay[id]; if (lv('e6') < 2 || !y || y.u < Date.now() || y.p < 2) return false; var part = Math.ceil(y.p / 2); if (H().balance() < part) return false; s.x = (s.x || 0) + part; y.p -= part; y.paid = (y.paid || 0) + part; H().shopSave(s); return true; };
+  api.sweep = function (now) {
+    var s = H().shop(), l = lv('e6'), ch = false, day = Math.floor((now || Date.now()) / DAY); Object.keys(s.lay || {}).forEach(function (id) {
+      var y = s.lay[id]; if (y.u < (now || Date.now())) { if (y.paid) { s.x = (s.x || 0) - y.paid; delete y.paid; ch = true; } return; }
+      if (l >= 3) { if (y.day === undefined) { y.day = day; ch = true; } else if (day > y.day) { y.p = Math.max(1, Math.round(y.p * Math.pow(0.95, day - y.day))); y.day = day; ch = true; } }
+    }); if (ch) H().shopSave(s); return ch;
+  };
+  // Deal reroll II: two deals side by side, pick one
+  api.deals = function () { var s = H().shop(), wk = Math.floor(Date.now() / 604800000), list = H().items.filter(function (i) { return i.p && !i.seas && !s.own[i.id]; }); if (lv('e5') < 2 || list.length < 2) return []; return [list[(wk * 7 + 1) % list.length], list[(wk * 7 + 2) % list.length]]; };
+  api.pickDeal = function (id) { var v = rd(); v.deal = { wk: Math.floor(Date.now() / 604800000), id: id }; wr(v); return true; };
+  api.picked = function () { var v = rd().deal, i = v && v.wk === Math.floor(Date.now() / 604800000) && H().byId[v.id]; return i && !H().shop().own[v.id] ? i : null; };
+  // ---- blocks under the shop grid
+  function sel(box, label, opts, value, fn) { var r = el('label'); r.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0'; var s = el('span', label); s.style.cssText = 'flex:1;min-width:110px'; var q = el('select'); q.style.cssText = 'flex:2;min-width:140px;background:#000;color:#fff;border:0;border-radius:10px;padding:8px'; opts.forEach(function (o) { var k = el('option', o[1]); k.value = o[0]; q.appendChild(k); }); q.value = value == null ? '' : value; q.onchange = function () { fn(q.value); render(true); }; r.appendChild(s); r.appendChild(q); box.appendChild(r); }
+  function btn(box, t, fn) { var b = el('button', t); b.type = 'button'; b.className = 'r312-b'; b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); render(true); }; box.appendChild(b); }
+  var NAMES = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' };
+  function build(tab, box) {
+    if (tab === 'Crates') {
+      var o = C().state(), ks = ['c', 'r', 'e', 'l', 'm'];
+      if (lv('e1') >= 2) ks.forEach(function (k) { if (!(o.inv[k] > 0)) return; var r = el('div'); r.appendChild(el('span', NAMES[k] + ': ')); var t = o.three && o.three.c === k; if (t) for (var n = 0; n < 3; n++) (function (n) { btn(r, 'Crate ' + (n + 1), function () { C().take(k, n); }); })(n); else btn(r, 'Show three, pick one', function () { C().pick3(k); }); if (lv('e1') >= 3 && k !== 'm' && o.inv[k] >= 2) btn(r, 'Merge two into one ' + NAMES[ks[ks.indexOf(k) + 1]], function () { C().merge(k); }); box.appendChild(r); });
+      if (lv('e3') >= 2 && o.last && Date.now() - o.last.t < UN[lv('e3')]) btn(box, 'Undo last crate', api.undoCrate);
+      if (lv('e4') >= 3) ks.forEach(function (k, i) { var p = [60, 150, 400, 1000, 2500][i]; if (o.sh >= p) btn(box, 'Forge ' + NAMES[k] + ' crate (' + p + ' shards)', function () { C().shardCrate(k); }); });
+    } else if (tab === 'Looks') {
+      if (lv('e2') >= 2) api.themes().forEach(function (t) { btn(box, 'Try ' + t.n + ' 30 s', function () { api.look(t.id); }); });
+      if (lv('e6') >= 2) { var s = H().shop(); Object.keys(s.lay || {}).forEach(function (id) { var y = s.lay[id], i = H().byId[id]; if (i && !s.own[id] && y.u > Date.now()) btn(box, 'Pay half of ' + i.n + ' (left ' + y.p + (y.paid ? ', paid ' + y.paid : '') + ')', function () { api.payPart(id); }); }); }
+      var d = api.deals(), p = api.picked(); if (d.length) { var r = el('div'); r.appendChild(el('span', p ? 'Your second deal: ' + p.n + ' ' : 'Pick a second deal (20 % off): ')); d.forEach(function (i) { btn(r, i.n, function () { api.pickDeal(i.id); }); }); box.appendChild(r); }
+      if (lv('e5') >= 3 && p) box.appendChild(el('div', 'Wanted on your shelf: ' + p.n));
+    } else if (tab === 'Collection') {
+      var v = rd(), lo = H().shop().lo || [], opts = [['', 'No change']].concat(lo.map(function (q, i) { return q ? [String(i), 'Loadout ' + (i + 1)] : null; }).filter(Boolean));
+      if (lv('f4') >= 2) { box.appendChild(el('b', 'Wear automatically')); [['day', 'Day End'], ['deals', 'Won Deals'], ['dealboard', 'Deals'], ['tickets', 'Tickets'], ['tasks', 'Tasks']].concat(lv('f4') >= 3 ? [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']] : []).forEach(function (k) { sel(box, k[1], opts, (v.lo || {})[k[0]], function (x) { api.setAuto(k[0], x); }); }); }
+      if (lv('e2') >= 3) { box.appendChild(el('b', 'Theme per weekday')); var th = [['', 'No change']].concat(api.themes().filter(function (t) { return H().shop().own[t.id]; }).map(function (t) { return [t.id, t.n]; })); ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].forEach(function (n, i) { sel(box, n, th, (v.wd || {})[i], function (x) { api.setDay(i, x); }); }); }
+    }
+  }
+  function render(force) {
+    var root = D.getElementById('r312Shop'); if (!root) return; var t = root.querySelector('.r312-tb.on'), g = root.querySelector('.r312-g'), old = root.querySelector('#r427Box'), tab = t ? t.textContent : '';
+    if (old && !force && old.getAttribute('data-tab') === tab) return; if (old) old.remove(); if (!g) return;
+    var box = el('div'); box.id = 'r427Box'; box.className = 'r404-pin r118-box'; box.setAttribute('data-tab', tab); box.style.cssText = 'grid-column:1/-1;padding:12px;display:flex;flex-direction:column;gap:6px';
+    build(tab, box); if (box.childNodes.length) g.appendChild(box);
+  }
+  api.render = render;
+  var tm = 0;
+  setInterval(function () { try { if (!H()) return; api.sweep(); api.auto(D.body.getAttribute('data-r427') || W.__r427sec || 'day'); var r = D.getElementById('r312Shop'); if (r && !r.__r427) { r.__r427 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { render(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true }); render(); } if (W.hubShow && !W.hubShow.__r427) { var g = W.hubShow, w = function (s) { W.__r427sec = s; return g.apply(this, arguments); }; for (var k in g) w[k] = g[k]; w.__r427 = 1; W.hubShow = w; } } catch (e) {} }, 900);
 })();
 
 ;

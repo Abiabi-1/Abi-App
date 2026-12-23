@@ -1666,3 +1666,6 @@ See `FEATURES_V425_ELITE_LEGEND_LADDERS.md`.
 
 ## R426: rocket types, mythic asteroids and moonlets
 See `FEATURES_V426_ROCKETS_MYTHICS.md`.
+
+## R427: older skill and shop extras
+See `FEATURES_V427_SKILL_AND_SHOP_EXTRAS.md`.

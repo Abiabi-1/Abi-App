@@ -19,16 +19,17 @@
   ];
   function init() { if (W.hubR312) W.hubR312.addItems(IT); else setTimeout(init, 300); }
   init();
-  function pick(crate) {
+  function pick(crate, forced) {
     var o = rd(), od = ODDS[crate].slice(); o.pt.l++; o.pt.m++;
     if (o.pt.m >= 150 && crate !== 'c') od = [0, 0, 0, 0, 100]; else if (o.pt.l >= 40 && crate !== 'c' && od[3] + od[4] < 100) od = [0, 0, 0, 100, 0];   // pity
     var lk = 0; try { lk = [0, 1, 1.5, 2][W.hubR312tree.lv('e1')]; } catch (e) {} try { if (W.hubR413) lk += W.hubR413.luck(); } catch (e) {} if (lk && crate !== 'c') { var f = od.findIndex(function (v) { return v > 0; }), mv = Math.min(od[f], lk); if (f < 4 && mv > 0) { od[f] -= mv; od[f + 1] += mv; } }   // crate luck (tree e1)
     var tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, ri = 0, a = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } }
     var r = RK[ri], pool = IT.filter(function (q) { return q.r === r; }); var it = pool[Math.floor(Math.random() * pool.length)];
+    if (forced) { it = forced; r = it.r; }   // R427: the item was chosen from three closed crates
     if (r === 'l' || r === 'm') o.pt.l = 0; if (r === 'm') o.pt.m = 0;
     var dup = !!(W.hubR312.shop().own[it.id]); if (dup) o.sh += SHARD[r]; else W.hubR312.grant(it.id);
     if (crate === 'l') { try { var H = W.hubR312, ab = H.items.filter(function (q) { return q.s === 'abl' && !H.shop().own[q.id] && (q.r === 'c' || q.r === 'r' || q.r === 'e'); }); if (it.s !== 'abl' && ab.length) H.grant(ab[Math.floor(Math.random() * ab.length)].id); } catch (e) {} }   // R421 (R7): a Legendary crate always brings an ability item too
-    o.n++; wr(o); return { it: it, dup: dup, sh: dup ? SHARD[r] : 0 };
+    o.last = { c: crate, id: it.id, sh: dup ? SHARD[r] : 0, t: Date.now() }; o.n++; wr(o); return { it: it, dup: dup, sh: dup ? SHARD[r] : 0 };
   }
   var lastOpen = null;
   function wkInfo() { try { var w = D.getElementById('fDay').contentWindow, c = w.__r300.weekCard(w.eval('todayKey()')); return { key: c.day, n: c.n }; } catch (e) { return { key: '', n: 0 }; } }
@@ -55,5 +56,11 @@
   var FORGE = { c: 60, r: 150, e: 400, l: 1000, m: 2500 };
   function forgeCost(it) { var l = 0; try { l = W.hubR312tree.lv('e4'); } catch (e) {} return l ? Math.round(FORGE[it.r] * [1, 1, .8, .6][l]) : 0; }
   function forge(id) { var it = IT.filter(function (q) { return q.id === id; })[0], c = it && forgeCost(it), o = rd(); if (!it || !c || o.sh < c || W.hubR312.shop().own[id]) return false; o.sh -= c; wr(o); W.hubR312.grant(id); return true; }
-  W.hubR312crates = { addShards: function (n) { var o = rd(); o.sh += n; wr(o); }, give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
+  function roll(c) { var od = ODDS[c], tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, a = 0, ri = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } } var pool = IT.filter(function (q) { return q.r === RK[ri]; }); return pool[Math.floor(Math.random() * pool.length)]; }
+  function pick3(c) { var o = rd(); if (!ODDS[c] || (o.inv[c] || 0) < 1) return null; if (!o.three || o.three.c !== c) { o.three = { c: c, ids: [roll(c).id, roll(c).id, roll(c).id] }; wr(o); } return o.three.ids; }   // the three are saved, so closing the shop does not reroll them
+  function take(c, n) { var o = rd(), t = o.three; if (!t || t.c !== c || (o.inv[c] || 0) < 1) return null; var it = IT.filter(function (q) { return q.id === t.ids[n]; })[0]; if (!it) return null; o.inv[c]--; delete o.three; wr(o); var res = pick(c, it); lastOpen = { c: c, r: res }; return res; }
+  function merge(c) { var o = rd(), k = RK.indexOf(c); if (k < 0 || k > 3 || (o.inv[c] || 0) < 2) return false; o.inv[c] -= 2; o.inv[RK[k + 1]] = (o.inv[RK[k + 1]] || 0) + 1; wr(o); return true; }
+  function undoOpen(ms) { var o = rd(), l = o.last, H = W.hubR312; if (!l || Date.now() - l.t > ms) return false; if (l.sh) { if (o.sh < l.sh) return false; o.sh -= l.sh; } else { var s = H.shop(); if (!s.own[l.id]) return false; delete s.own[l.id]; Object.keys(s.eq || {}).forEach(function (k) { if (s.eq[k] === l.id) delete s.eq[k]; }); H.shopSave(s); } o.inv[l.c] = (o.inv[l.c] || 0) + 1; delete o.last; lastOpen = null; wr(o); return true; }
+  function shardCrate(c) { var o = rd(), p = FORGE[c]; if (!p || o.sh < p) return false; o.sh -= p; o.inv[c] = (o.inv[c] || 0) + 1; wr(o); return true; }
+  W.hubR312crates = { pick3: pick3, take: take, merge: merge, undoOpen: undoOpen, shardCrate: shardCrate, addShards: function (n) { var o = rd(); o.sh += n; wr(o); }, give: function (k) { var o = rd(); o.inv[k] = (o.inv[k] || 0) + 1; wr(o); return true; }, forge: forge, forgeCost: forgeCost, shards: function () { return rd().sh; }, html: html, act: act, items: IT, state: rd, weekly: weekly, open: function (c) { return pick(c); }, odds: ODDS };
 })();
