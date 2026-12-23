@@ -799,6 +799,8 @@ function renderReport() {
   const al = activityLines(actStats([selDay]));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
   { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines([selDay]) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
+  lines.push('');
+  lines.push('Total Entries: ' + (totals.tasks + totals.calls + totals.wa + totals.tickets + totals.other));
   document.getElementById('reportPreview').textContent = lines.join('\n');
   renderExtras();
 }
@@ -1440,6 +1442,8 @@ function periodReportText() {
   const al = activityLines(actStats(dk));
   if (al.length) { lines.push(''); al.forEach(l => lines.push(l)); }
   { const tl = typeof ticketTimeLines === 'function' ? ticketTimeLines(dk) : []; if (tl.length) { lines.push(''); tl.forEach(l => lines.push(l)); } }
+  lines.push('');
+  lines.push('Total Entries: ' + (tot.tasks + tot.calls + tot.wa + tot.tickets + tot.other));
   return lines.join('\n');
 }
 function renderPeriod() {

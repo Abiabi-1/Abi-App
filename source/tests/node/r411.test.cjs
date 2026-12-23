@@ -19,6 +19,7 @@ const ck = (n, ok, x) => H.check(n, ok, JSON.stringify(x));
   const sec = txt.split('Ticket time')[1] || '';
   ck('timer ticket shows its duration', /Timed — 30m \(closed\)/.test(sec), sec);
   ck('plain ticket listed once with its logged time', (sec.match(/Plain One — no timer, logged 10:05/g) || []).length === 1 && (sec.match(/Plain One/g) || []).length === 1, sec);
+  ck('report ends with the total entry count', /\nTotal Entries: 2\s*$/.test(txt), txt.slice(-200));
   ck('no page errors', !errs.length, errs);
   await b.close(); H.done();
 })();

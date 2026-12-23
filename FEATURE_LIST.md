@@ -1624,3 +1624,4 @@ Supernova, Observatory, Museum, Rarity market.
 
 ## R415
 Day End report: Ticket time also lists tickets that had no timer.
+Day End reports end with "Total Entries: N".
