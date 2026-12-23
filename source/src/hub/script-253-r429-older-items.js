@@ -34,7 +34,10 @@
     var dir = a.x > innerWidth - 40 && a.vx > 0 ? 1 : a.x < 40 && a.vx < 0 ? -1 : 0; if (!dir) return false; last = now; var i = SECS.indexOf(W.__r427sec || 'day'), n = SECS[((i < 0 ? 0 : i) + dir + SECS.length) % SECS.length];
     W.__r427sec = n; try { W.hubShow(n); } catch (e) {} a.x = dir > 0 ? 60 : innerWidth - 60; return n;
   };
-  (function loop(now) { try { api.rules(now || 0); arm(now || 0); api.travel(now || 0); } catch (e) {} W.requestAnimationFrame(loop); })(0);
+  var going = false;   // the loop runs only while something is loose or held, so an idle page does no extra work
+  function loose() { var u = U(); if (!u) return false; var a = u.ast(); return (!!a && (a.mode === 'fly' || a.mode === 'held')) || u.mls().some(function (b) { return b.mode === 'fly'; }); }
+  function loop(now) { try { api.rules(now); arm(now); api.travel(now); } catch (e) {} if (loose()) W.requestAnimationFrame(loop); else { going = false; try { arm(now); api.rules(now); } catch (e) {} } }
+  setInterval(function () { try { if (!going && loose()) { going = true; W.requestAnimationFrame(loop); } } catch (e) {} }, 100);
   // ---- parked: the record page shows name, stage and next step first; the rest can be folded away (kept as you left it)
   var KR = 'hub_r429_rec';
   function record() {

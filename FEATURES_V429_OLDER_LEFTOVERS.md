@@ -15,4 +15,4 @@
 - Elite ringed moonlet / debris ring were built in R425.
 
 ## Status
-Tested: `r429`, `r258`, `r262`, `r126`, `r259`, `r260`, `r261`, `r425`, `r164`, `r295`, fake cloud. Failing the same way on the previous published build: `r86` (timeout on the "?" tip), `r273` ("held"), `r293` (one tier scroll check). Not tested: watched in motion, real device, the Elite twin seen in flight.
+The new checks run only while something is flying or held. Tested: `r429`, `r258`, `r262`, `r126`, `r259`, `r260`, `r261`, `r425`, `r164`, `r295`, fake cloud. Failing the same way on the previous published build: `r86` (timeout on the "?" tip), `r273` ("held"), `r293` (one tier scroll check). Not tested: watched in motion, real device, the Elite twin seen in flight.
