@@ -19,3 +19,6 @@ Owner request (23 Dec 2026): finish the missing work from `MISSING_EVERYTHING_23
 
 ## R405e: shop asteroid light direction (brief 124)
 `hub/script-231-r405-light-direction.js` (`hubR405l`, id `hubR405lt`, `off` flag, test `r405d`); `script-115` feedAst now also passes `lx` / `ly` (unit vector towards the header moon). An equipped shop asteroid gets a soft shade on the far side and a faint rim on the side facing the moon, drawn through `A.post`. Status: automated pixel check on an offscreen canvas, plus `r400`, `r399`, `r403`, `r349`, lag test `r379` pass. NOT verified: no picture or recording of the real moving asteroid was viewed, so how it looks on each of the ~64 skins is unchecked (the shade may be too strong or too weak on very dark or very bright looks); not tested on a real device.
+
+## R405f-g
+Wingmen wear the equipped rocket look (`r405h`); Missiles III "Arrive together" (`r405w`). Automated checks only; not watched, not on a real device.

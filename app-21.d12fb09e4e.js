@@ -2876,6 +2876,7 @@
   function missiles(mp, n) {
     var sd = ck().side || 'both';
     for (var i = 0; i < n && A.length < CAP; i++) { var left = sd === 'left' ? true : sd === 'right' ? false : i % 2 === 0, x0 = left ? -20 : innerWidth + 20, y0 = innerHeight * (0.55 + Math.random() * .4), vx0 = left ? 340 : -340, vy0 = -240; if (sd === 'bottom') { x0 = innerWidth * (0.2 + 0.6 * (i + 0.5) / n); y0 = innerHeight + 20; vx0 = 0; vy0 = -420; } var tg = mp; if (ck().tgt === 'moonlets') { try { var ml = W.hubR312u.mls(); if (ml && ml.length) { var q = ml[i % ml.length]; tg = { x: q.x, y: q.y, R: 18 }; } } catch (e9) {} } try { var q5 = W.hubR405 ? W.hubR405.aim(tg, i, n) : null; if (q5) tg = q5; } catch (e6) {}   /* R405: tapped target + converge / spread */ A.push({ k: 'm', x: x0, y: y0, vx: vx0, vy: vy0, tx: tg.x, ty: tg.y, R: tg.R, w: i * 0.09, tr: [], L: 0 }); }
+    try { W.hubR405 && W.hubR405.sync(A.slice(-n)); } catch (e8) {}   /* R405: coordinated arrival */
   }
   function boom(x, y, n) { for (var i = 0; i < n && F.length < 140; i++) { var a = Math.random() * 6.283, s = 60 + Math.random() * 240; F.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0, L: .4 + Math.random() * .5, r: 1 + Math.random() * 1.6 }); } }
   function flag(mp) { var a = -2.2 + Math.random() * 0.5; FL = { x: mp.x + Math.cos(a) * mp.R, y: mp.y + Math.sin(a) * mp.R, a: a, t0: performance.now(), pulse: 0 }; kick(); }
@@ -2884,7 +2885,7 @@
     var c = col(); cx.clearRect(0, 0, innerWidth, innerHeight);
     for (var i = A.length - 1; i >= 0; i--) { var p = A[i];
       if (p.k === 'w') { p.t += dt; if (p.t < 0) continue; var u = Math.min(1, p.t / p.T), e = 1 - Math.pow(1 - u, 3), mx = (p.x0 + p.tx) / 2, my = Math.min(p.y0, p.ty) - 140; var x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * my + e * e * p.ty; var oo, dx = 2 * (1 - e) * (mx - p.x0) + 2 * e * (p.tx - mx), dy = 2 * (1 - e) * (my - p.y0) + 2 * e * (p.ty - my), an = Math.atan2(dy, dx), oo = p.o2 == null ? p.o : p.o + (p.o2 - p.o) * Math.max(0, Math.min(1, (u - .4) / .3)), nx = -Math.sin(an) * oo * (1 - u * .6), ny = Math.cos(an) * oo * (1 - u * .6); x += nx; y += ny;
-        p.tr.push(x, y); if (p.tr.length > 18) p.tr.splice(0, 2); trail(p.tr, c, 2); glyph(x, y, an, c, .55); if (u >= 1) { boom(x, y, 6); A.splice(i, 1); } }
+        p.tr.push(x, y); if (p.tr.length > 18) p.tr.splice(0, 2); trail(p.tr, c, 2); var hd = false; try { hd = W.hubR405 && W.hubR405.hull(cx, x, y, an, .8, 26, p.t); } catch (e7) {} if (!hd) glyph(x, y, an, c, .55);   /* R405: wingmen wear the equipped rocket look */ if (u >= 1) { boom(x, y, 6); A.splice(i, 1); } }
       else { if (p.w > 0) { p.w -= dt; continue; } p.L += dt; var dx2 = p.tx - p.x, dy2 = p.ty - p.y, d = Math.hypot(dx2, dy2) || 1, sp = Math.hypot(p.vx, p.vy), want = Math.min(900, 360 + p.L * 500), ax = dx2 / d * want, ay = dy2 / d * want; p.vx += (ax - p.vx) * Math.min(1, dt * 3); p.vy += (ay - p.vy) * Math.min(1, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.tr.push(p.x, p.y); if (p.tr.length > 22) p.tr.splice(0, 2); trail(p.tr, c, 2.4); glyph(p.x, p.y, Math.atan2(p.vy, p.vx), c, .8);
         if (d < p.R * .92 || p.L > 4) { boom(p.x, p.y, 9); A.splice(i, 1); } } }
     for (var j = F.length - 1; j >= 0; j--) { var f = F[j]; f.l += dt; if (f.l > f.L) { F.splice(j, 1); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .96; f.vy *= .96; cx.fillStyle = 'rgba(' + c + ',' + (1 - f.l / f.L) + ')'; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
@@ -9486,6 +9487,14 @@
     if (c.spread && n > 1) { var an = i / n * 6.2832, r = Math.max(10, (tg.R || 20) * .55); x += Math.cos(an) * r; y += Math.sin(an) * r; ch = true; }
     return ch ? { x: x, y: y, R: Math.max(8, (tg.R || 20) * (c.spread ? .3 : .5)) } : null;
   };
+  // wingmen: the equipped rocket look (or the default look) drawn small, nose along the heading; false = caller draws the old arrowhead
+  api.hull = function (cx, x, y, an, al, size, t) {
+    if (api.off) return false; var A = W.hubR349; if (!A || !A.paint || lv('r4') < 1) return false; var id = null;
+    try { id = W.hubR312 && W.hubR312.eqId('liv'); var it = id && (A.by && A.by[id] || W.hubR312.byId[id]); if (!it && W.hubR352 && W.hubR352.defSlot && W.hubR352.defSlot('liv')) it = A.by && A.by.def_liv; if (!it || it.s !== 'liv') return false;
+      cx.save(); cx.globalAlpha = al; A.paint(cx, it, x, y, size, t || 0, { rot: an + 1.5708, fl: 0.7, age: 3 }); cx.restore(); api.n = (api.n || 0) + 1; return true; } catch (e) { try { cx.restore(); } catch (e2) {} return false; }
+  };
+  // missiles: with 'Arrive together' the later launches are pulled forward / earlier ones held back so all reach the target at about the same time
+  api.sync = function (ms) { if (api.off || lv('r5') < 3 || !cfg().coord || !ms || ms.length < 2) return 0; var dm = 0, i; ms = ms.filter(function (m) { return m && m.k === 'm'; }); ms.forEach(function (m) { m.__d = Math.hypot(m.tx - m.x, m.ty - m.y); if (m.__d > dm) dm = m.__d; }); ms.forEach(function (m) { m.w = Math.max(0, (dm - m.__d) / 520); }); return ms.length; };
   api.pick = function (px, py) { var m = api.moon(); if (!m) return false; var dx = (px - m.x) / m.R, dy = (py - m.y) / m.R; if (Math.hypot(dx, dy) > 1) return false; put('mtx', Math.round(dx * 100) / 100); put('mty', Math.round(dy * 100) / 100); put('tmode', 'pick'); return true; };
   function disarm() { if (armed) { armed = false; decorate(true); } }
   try { U.wire(function (doc, ofs) {
@@ -9496,13 +9505,13 @@
   function decorate(force) {
     var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', old = tp.querySelector('.r405-wm');
     if ((sel !== 'r4' && sel !== 'r5') || lv(sel) < 3) { if (old) old.remove(); return; }
-    var c = cfg(), key = sel + '|' + (c.form2 || '') + '|' + c.tmode + '|' + c.mtx + '|' + c.mty + '|' + (c.spread ? 1 : 0) + '|' + (armed ? 1 : 0); if (old && !force && old.getAttribute('data-k') === key) return; if (old) old.remove();
+    var c = cfg(), key = sel + '|' + (c.form2 || '') + '|' + c.tmode + '|' + c.mtx + '|' + c.mty + '|' + (c.spread ? 1 : 0) + (c.coord ? 'c' : '') + '|' + (armed ? 1 : 0); if (old && !force && old.getAttribute('data-k') === key) return; if (old) old.remove();
     var el = D.createElement('div'); el.className = 'r404-pin r118-box r405-wm'; el.setAttribute('data-k', key);
     if (sel === 'r4') el.innerHTML = '<b>In-flight formation</b><p>The wingmen change to this shape part-way to the moon.</p><div class="r404-pr">' + btns('data-w2', F2, c.form2 || '') + '</div>';
-    else el.innerHTML = '<b>Missile target</b><p>' + (c.tmode === 'pick' ? 'Aimed at the point you tapped on the moon.' : 'Aimed at the middle of the moon (default).') + '</p><div class="r404-pr"><button type="button" class="r404-pb' + (armed ? ' on' : '') + '" data-mt="arm">' + (armed ? 'Tap the moon now (cancel)' : 'Tap the moon') + '</button><button type="button" class="r404-pb' + (c.tmode === 'pick' ? '' : ' on') + '" data-mt="centre">Moon centre</button></div><div class="r404-pr"><button type="button" class="r404-pb' + (c.spread ? '' : ' on') + '" data-mt="conv">All on one point</button><button type="button" class="r404-pb' + (c.spread ? ' on' : '') + '" data-mt="spread">Spread round it</button></div>';
+    else el.innerHTML = '<b>Missile target</b><p>' + (c.tmode === 'pick' ? 'Aimed at the point you tapped on the moon.' : 'Aimed at the middle of the moon (default).') + '</p><div class="r404-pr"><button type="button" class="r404-pb' + (armed ? ' on' : '') + '" data-mt="arm">' + (armed ? 'Tap the moon now (cancel)' : 'Tap the moon') + '</button><button type="button" class="r404-pb' + (c.tmode === 'pick' ? '' : ' on') + '" data-mt="centre">Moon centre</button></div><div class="r404-pr"><button type="button" class="r404-pb' + (c.spread ? '' : ' on') + '" data-mt="conv">All on one point</button><button type="button" class="r404-pb' + (c.coord ? ' on' : '') + '" data-mt="coord">Arrive together</button><button type="button" class="r404-pb' + (c.spread ? ' on' : '') + '" data-mt="spread">Spread round it</button></div>';
     el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; e.stopPropagation();
       if (b.hasAttribute('data-w2')) put('form2', b.getAttribute('data-w2'));
-      else { var m = b.getAttribute('data-mt'); if (m === 'arm') armed = !armed; else if (m === 'centre') { armed = false; put('tmode', ''); put('mtx', ''); put('mty', ''); } else if (m === 'conv') put('spread', ''); else if (m === 'spread') put('spread', 1); }
+      else { var m = b.getAttribute('data-mt'); if (m === 'arm') armed = !armed; else if (m === 'centre') { armed = false; put('tmode', ''); put('mtx', ''); put('mty', ''); } else if (m === 'coord') put('coord', cfg().coord ? '' : 1); else if (m === 'conv') put('spread', ''); else if (m === 'spread') put('spread', 1); }
       decorate(true); });
     tp.appendChild(el);
   }

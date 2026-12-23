@@ -17,6 +17,14 @@
     if (c.spread && n > 1) { var an = i / n * 6.2832, r = Math.max(10, (tg.R || 20) * .55); x += Math.cos(an) * r; y += Math.sin(an) * r; ch = true; }
     return ch ? { x: x, y: y, R: Math.max(8, (tg.R || 20) * (c.spread ? .3 : .5)) } : null;
   };
+  // wingmen: the equipped rocket look (or the default look) drawn small, nose along the heading; false = caller draws the old arrowhead
+  api.hull = function (cx, x, y, an, al, size, t) {
+    if (api.off) return false; var A = W.hubR349; if (!A || !A.paint || lv('r4') < 1) return false; var id = null;
+    try { id = W.hubR312 && W.hubR312.eqId('liv'); var it = id && (A.by && A.by[id] || W.hubR312.byId[id]); if (!it && W.hubR352 && W.hubR352.defSlot && W.hubR352.defSlot('liv')) it = A.by && A.by.def_liv; if (!it || it.s !== 'liv') return false;
+      cx.save(); cx.globalAlpha = al; A.paint(cx, it, x, y, size, t || 0, { rot: an + 1.5708, fl: 0.7, age: 3 }); cx.restore(); api.n = (api.n || 0) + 1; return true; } catch (e) { try { cx.restore(); } catch (e2) {} return false; }
+  };
+  // missiles: with 'Arrive together' the later launches are pulled forward / earlier ones held back so all reach the target at about the same time
+  api.sync = function (ms) { if (api.off || lv('r5') < 3 || !cfg().coord || !ms || ms.length < 2) return 0; var dm = 0, i; ms = ms.filter(function (m) { return m && m.k === 'm'; }); ms.forEach(function (m) { m.__d = Math.hypot(m.tx - m.x, m.ty - m.y); if (m.__d > dm) dm = m.__d; }); ms.forEach(function (m) { m.w = Math.max(0, (dm - m.__d) / 520); }); return ms.length; };
   api.pick = function (px, py) { var m = api.moon(); if (!m) return false; var dx = (px - m.x) / m.R, dy = (py - m.y) / m.R; if (Math.hypot(dx, dy) > 1) return false; put('mtx', Math.round(dx * 100) / 100); put('mty', Math.round(dy * 100) / 100); put('tmode', 'pick'); return true; };
   function disarm() { if (armed) { armed = false; decorate(true); } }
   try { U.wire(function (doc, ofs) {
@@ -27,13 +35,13 @@
   function decorate(force) {
     var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', old = tp.querySelector('.r405-wm');
     if ((sel !== 'r4' && sel !== 'r5') || lv(sel) < 3) { if (old) old.remove(); return; }
-    var c = cfg(), key = sel + '|' + (c.form2 || '') + '|' + c.tmode + '|' + c.mtx + '|' + c.mty + '|' + (c.spread ? 1 : 0) + '|' + (armed ? 1 : 0); if (old && !force && old.getAttribute('data-k') === key) return; if (old) old.remove();
+    var c = cfg(), key = sel + '|' + (c.form2 || '') + '|' + c.tmode + '|' + c.mtx + '|' + c.mty + '|' + (c.spread ? 1 : 0) + (c.coord ? 'c' : '') + '|' + (armed ? 1 : 0); if (old && !force && old.getAttribute('data-k') === key) return; if (old) old.remove();
     var el = D.createElement('div'); el.className = 'r404-pin r118-box r405-wm'; el.setAttribute('data-k', key);
     if (sel === 'r4') el.innerHTML = '<b>In-flight formation</b><p>The wingmen change to this shape part-way to the moon.</p><div class="r404-pr">' + btns('data-w2', F2, c.form2 || '') + '</div>';
-    else el.innerHTML = '<b>Missile target</b><p>' + (c.tmode === 'pick' ? 'Aimed at the point you tapped on the moon.' : 'Aimed at the middle of the moon (default).') + '</p><div class="r404-pr"><button type="button" class="r404-pb' + (armed ? ' on' : '') + '" data-mt="arm">' + (armed ? 'Tap the moon now (cancel)' : 'Tap the moon') + '</button><button type="button" class="r404-pb' + (c.tmode === 'pick' ? '' : ' on') + '" data-mt="centre">Moon centre</button></div><div class="r404-pr"><button type="button" class="r404-pb' + (c.spread ? '' : ' on') + '" data-mt="conv">All on one point</button><button type="button" class="r404-pb' + (c.spread ? ' on' : '') + '" data-mt="spread">Spread round it</button></div>';
+    else el.innerHTML = '<b>Missile target</b><p>' + (c.tmode === 'pick' ? 'Aimed at the point you tapped on the moon.' : 'Aimed at the middle of the moon (default).') + '</p><div class="r404-pr"><button type="button" class="r404-pb' + (armed ? ' on' : '') + '" data-mt="arm">' + (armed ? 'Tap the moon now (cancel)' : 'Tap the moon') + '</button><button type="button" class="r404-pb' + (c.tmode === 'pick' ? '' : ' on') + '" data-mt="centre">Moon centre</button></div><div class="r404-pr"><button type="button" class="r404-pb' + (c.spread ? '' : ' on') + '" data-mt="conv">All on one point</button><button type="button" class="r404-pb' + (c.coord ? ' on' : '') + '" data-mt="coord">Arrive together</button><button type="button" class="r404-pb' + (c.spread ? ' on' : '') + '" data-mt="spread">Spread round it</button></div>';
     el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; e.stopPropagation();
       if (b.hasAttribute('data-w2')) put('form2', b.getAttribute('data-w2'));
-      else { var m = b.getAttribute('data-mt'); if (m === 'arm') armed = !armed; else if (m === 'centre') { armed = false; put('tmode', ''); put('mtx', ''); put('mty', ''); } else if (m === 'conv') put('spread', ''); else if (m === 'spread') put('spread', 1); }
+      else { var m = b.getAttribute('data-mt'); if (m === 'arm') armed = !armed; else if (m === 'centre') { armed = false; put('tmode', ''); put('mtx', ''); put('mty', ''); } else if (m === 'coord') put('coord', cfg().coord ? '' : 1); else if (m === 'conv') put('spread', ''); else if (m === 'spread') put('spread', 1); }
       decorate(true); });
     tp.appendChild(el);
   }
