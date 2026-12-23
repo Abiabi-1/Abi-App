@@ -4,6 +4,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
 (async () => {
   const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1366, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 260)));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
+    await p.evaluate(() => { if (window.hubMotion) for (const k of Object.keys(hubMotion.painters)) delete hubMotion.painters[k]; });   // R432: these check the older layered art under the new painters
   await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(3000);
   const R = await p.evaluate(() => {
     const ids = ['sr_solar','sr_abyss','sr_sentinel','sr_foundry','lg_gilded','sr_phoenix'];
@@ -27,7 +28,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   console.log(JSON.stringify(R));
   Object.entries(R.wave).forEach(([id, v]) => { ok(v[0] > 150, id + ': wave moves with the contact angle', v); ok(v[1] > 40, id + ': stage 3 wave present', v); ok(v[2] < 8 || id === 'sr_abyss', id + ': no new wave before stage 3 (Abyss already answers the contact side at stage 2)', v); });
   ok(R.side > 60 && R.sideOff < R.side - 40, 'Gilded: entry and exit side differ', [R.side, R.sideOff]);
-  ok(R.cnt === 3 && R.txt === 3, 'Phoenix rocket has 3 stages with text', [R.cnt, R.txt]);
+  ok(R.cnt === 5 && R.txt === 5, 'Phoenix rocket has 5 stages with text', [R.cnt, R.txt]);
   ok(R.phd[0] > 30 && R.phd[1] > 30 && R.phd[2] > 15, 'Phoenix rocket: each stage differs (incl. flight end)', R.phd);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 3)); await b.close(); console.log(fails ? fails + ' FAIL' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

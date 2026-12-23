@@ -289,6 +289,7 @@ function hubSetPlan(number, name, f) {
 function hubShow(which) {
   var from = current;
   if (which !== from) {
+    if (window.hubR426) window.hubR426.reset();
     syncNow(from);
     var f = document.getElementById(which === 'day' ? 'fDay' : 'fDeals');
     try { if (f.contentWindow.__hubReload) f.contentWindow.__hubReload(); } catch (e) {}

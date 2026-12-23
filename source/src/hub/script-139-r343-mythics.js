@@ -25,7 +25,7 @@
   function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r343Fx'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(); W.addEventListener('resize', sz); }
   function sz() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
   function frame(now) {
-    raf = 0; var pu = eq('ast') === 'my_pulsar', sd = eq('mlt') === 'my_seed'; if (!pu && !sd) { if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); return; }
+    raf = 0; if (W.hubMotion) { cx.clearRect(0,0,innerWidth,innerHeight); return; } var pu = eq('ast') === 'my_pulsar', sd = eq('mlt') === 'my_seed'; if (!pu && !sd) { if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); return; }
     cx.clearRect(0, 0, innerWidth, innerHeight);
     if (pu) { var a = rects('#r269Ast', 1)[0]; if (a) {
       var n = latestN(), per = 60000 / bpm(), beat = Math.floor(now / per), ph = (now % per) / per; var sgp = 1; try { sgp = W.hubR351l.cur('my_pulsar') || 1; } catch (e) {} if (beat !== lastBeat) { lastBeat = beat; if (sgp >= 2) rings.push({ t: now + 300, w: 38 + n * 2 }); rings.push({ t: now, w: 46 + n * 3 }, { t: now + 150, w: 30 + n * 2 }); if (rings.length > 8) rings.splice(0, rings.length - 8); }
@@ -39,7 +39,7 @@
     try { if (W.hubR383) { if (pu) { var a3 = rects('#r269Ast', 1)[0]; if (a3) W.hubR383.pulsar(cx, a3.x, a3.y, Math.max(12, a3.r * 0.6), now / 1000, W.hubR351l.cur('my_pulsar') || 1); } if (sd) { var m3 = rects('.r270-ml', 1)[0]; if (m3) W.hubR383.seed(cx, m3.x, m3.y, m3.r, now / 1000, W.hubR351l.cur('my_seed') || 1); } } } catch (e3) {}   /* R383: stages 4 and 5 */
     raf = requestAnimationFrame(frame);
   }
-  function kick() { if ((eq('ast') === 'my_pulsar' || eq('mlt') === 'my_seed') && !raf) { ensure(); raf = requestAnimationFrame(frame); } }
+  function kick() { if (W.hubMotion) return; if ((eq('ast') === 'my_pulsar' || eq('mlt') === 'my_seed') && !raf) { ensure(); raf = requestAnimationFrame(frame); } }
   setInterval(kick, 1200); setTimeout(kick, 2500);
   W.hubR343m = { items: ITEMS, bpm: bpm, latest: latestN, goals: goals, kick: kick, rings: function () { return rings; }, seedAt: function () { return rects('.r270-ml', 1)[0] || null; }, astAt: function () { return rects('#r269Ast', 1)[0] || null; }, running: function () { return !!raf; } };
 })();

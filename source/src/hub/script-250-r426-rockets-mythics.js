@@ -53,7 +53,7 @@
 
   // ---------- behaviour of the equipped mythic (asteroid: while flying; moonlet: all the time) ----------
   api.hits = 0;
-  var cv = null, path = [], echo = [], on = false, lastHit = null, seenHit = 0, tide = 0;
+  var cv = null, path = [], trailId, painted = false, on = false, lastHit = null, seenHit = 0, tide = 0;
   function eq(s) { try { var id = W.hubR312.eqId(s); return id && B.x[id] ? id : null; } catch (e) { return null; } }
   function push(b, dx, dy, v) { var d = Math.hypot(dx, dy) || 1; if (b.mode === 'orbit') W.hubR269a.launch(b, dx / d * v, dy / d * v, 0, 1); else if (b.mode === 'fly') { b.vx += dx / d * v; b.vy += dy / d * v; } }
   api.hit = function (a, ms) {   // one moon hit by the flying asteroid
@@ -65,27 +65,90 @@
     if (id === 'my_pearl') ms.forEach(function (b) { if (b.mode !== 'fly') return; var dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { b.vx += dx / d * 600 * dt; b.vy += dy / d * 600 * dt; } });
   };
   api.mlStep = function (ms, now) {
-    var id = eq('mlt'); if (!id) return;
-    if (id === 'ml_tide' && now - tide > 9000) { var fly = ms.filter(function (b) { return b.mode === 'fly'; }), a = U.ast(); if (fly.length || (a && a.mode === 'fly')) { tide = now; var src = ms[0]; if (src) fly.concat(a && a.mode === 'fly' ? [a] : []).forEach(function (b) { if (b !== src) { b.vx += (b.x - src.x) * 1.2; b.vy += (b.y - src.y) * 1.2; } }); } }
-    if (id === 'ml_echo' && lastHit && now - lastHit.t > 700) { ms.filter(function (b) { return b.mode === 'orbit'; }).slice(0, 1).forEach(function (b) { push(b, b.x - lastHit.x, b.y - lastHit.y, 180); }); lastHit = null; }
+    var id = eq('mlt');
+    if (id !== 'ml_echo' || (lastHit && now - lastHit.t > 1200)) lastHit = null;
+    if (!id) return;
+    if (id === 'ml_tide' && now - tide > 9000) { var fly = ms.filter(function (b) { return b.mode === 'fly'; }), a = U.ast(); if (fly.length || (a && a.mode === 'fly')) { tide = api.waveAt = now; var src = ms[0]; if (src) fly.concat(a && a.mode === 'fly' ? [a] : []).forEach(function (b) { if (b !== src) { b.vx += (b.x - src.x) * 1.2; b.vy += (b.y - src.y) * 1.2; } }); } }
+    if (id === 'ml_echo' && lastHit && now - lastHit.t >= 700) { api.echoAt = now; ms.filter(function (b) { return b.mode === 'orbit'; }).slice(0, 1).forEach(function (b) { push(b, b.x - lastHit.x, b.y - lastHit.y, 180); }); lastHit = null; }
   };
   api.lantern = function () {   // the hour bar of the current hour glows while the Lantern moonlet is worn
     try { var w = D.getElementById('fDay').contentWindow, h = ('0' + new Date().getHours()).slice(-2), lit = !api.off && eq('mlt') === 'ml_lantern'; w.document.querySelectorAll('.r215-bar').forEach(function (b) { var k = String(b.getAttribute('data-hk') || ''); b.style.filter = lit && k.indexOf(h) === 0 ? 'drop-shadow(0 0 8px rgb(255,170,80)) brightness(1.5)' : ''; }); } catch (e) {}
   };
+  // A pending Echo belongs to the loadout and section that saw the impact.
+  function erase() {
+    if (painted && cv) cv.getContext('2d').clearRect(0, 0, innerWidth, innerHeight);
+    painted = false;
+  }
+  api.reset = function () {
+    lastHit = null;
+    path.length = 0;
+    erase();
+  };
+  if (D.addEventListener) {
+    D.addEventListener('visibilitychange', api.reset);
+    W.addEventListener('resize', api.reset);
+  }
+
+  function paintTrail(a, id, fly, now) {
+    erase();
+    var keep = id === 'my_heart' ? 2500 : id === 'my_chrono' ? 980 : 0;
+    if (trailId !== id || !keep) path.length = 0;
+    trailId = id;
+    if (!keep) return;
+    var prev = path[path.length - 1];
+    if (fly && (!prev || now - prev.t >= 15)) {
+      if (prev && (now - prev.t > 140 || Math.hypot(a.x-prev.x,a.y-prev.y)>180)) path.length=0;
+      path.push({x:a.x,y:a.y,t:now});
+    }
+    while (path.length && now - path[0].t > keep) path.shift();
+    if (path.length < 2) return;
+    cv = cv || U.canvas('r426Fx', 8);
+    var x = cv.getContext('2d');
+    painted = true;
+    x.save();
+    if (id === 'my_heart') {
+      x.lineCap='round';
+      var stride = W.__r348lean || W.hubMotion?.quality() ? 5 : 2;
+      for (var i=0;i<path.length-1;i+=stride) {
+        var p=path[i], q=path[Math.min(i+stride,path.length-1)], k=1-(now-p.t)/keep;
+        x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y);
+        x.strokeStyle=rgb([255,Math.round(64+137*k),45],k*k*0.8);
+        x.lineWidth=1+10*k; x.stroke();
+      }
+    } else {
+      // Open, staggered slate profiles. Never bridge a section or portal jump.
+      [450,900].forEach(function(lag,k){
+        var at=now-lag;
+        for(var i=1;i<path.length;i++){
+          var p=path[i-1],q=path[i];
+          if(at<p.t || at>q.t) continue;
+          var w=(at-p.t)/(q.t-p.t);
+          x.save(); x.translate(p.x+w*(q.x-p.x),p.y+w*(q.y-p.y));
+          x.rotate(-0.45); x.fillStyle=rgb([130,220,255],k?0.23:0.5);
+          var r=a?.rr||18;
+          for(var j=-1;j<=1;j++) x.fillRect(-r+3*Math.abs(j),j*r*0.45,r*2-6*Math.abs(j),r*0.27);
+          x.restore(); break;
+        }
+      });
+    }
+    x.restore();
+  }
   function tick(dt, now) {
-    if (api.off) { on = false; if (cv) cv.getContext('2d').clearRect(0, 0, innerWidth, innerHeight); return false; }
+    if (api.off || D.hidden) { on = false; api.reset(); return false; }
     var a = U.ast(), ms = U.mls(), id = eq('ast'), fly = a && a.mode === 'fly';
     api.mlStep(ms, now);
-    if (fly) { api.step(a, ms, dt, now); var m = U.disc(); if (m && now - seenHit > 500 && Math.hypot(a.x - m.x, a.y - m.y) < m.R + (a.rr || 22)) { seenHit = now; api.hit(a, ms); lastHit = { x: a.x, y: a.y, t: now }; } }
-    cv = cv || U.canvas('r426Fx', 8); var x = cv.getContext('2d'); x.clearRect(0, 0, innerWidth, innerHeight);
-    var keep = id === 'my_heart' ? 2500 : id === 'my_chrono' ? 1400 : 0;
-    if (fly && keep) path.push({ x: a.x, y: a.y, t: now }); path = path.filter(function (p) { return now - p.t < keep; });
-    if (id === 'my_heart' && !W.__r348lean) path.forEach(function (p, i) { if (i % 2) return; var u = (now - p.t) / keep; dot(x, p.x, p.y - u * 8, 16 * (1 - u) + 3, [255, 120 + 100 * (1 - u) | 0, 50], 0.55 * (1 - u)); });
-    if (id === 'my_chrono') [450, 900].forEach(function (lag, k) { for (var i = 0; i < path.length; i++) if (now - path[i].t <= lag) { x.strokeStyle = 'rgba(150,230,255,' + (0.6 - k * 0.25) + ')'; x.lineWidth = 2; x.beginPath(); x.arc(path[i].x, path[i].y, a ? a.rr || 22 : 22, 0, TAU); x.stroke(); break; } });
+    if (fly) { api.step(a, ms, dt, now); var m = U.disc(); if (m && now - seenHit > 500 && Math.hypot(a.x - m.x, a.y - m.y) < m.R + (a.rr || 22)) { seenHit = now; api.hit(a, ms); lastHit = eq('mlt') === 'ml_echo' ? { x: a.x, y: a.y, t: now } : null; } }
+    paintTrail(a, id, fly, now);
     var busy = fly || path.length || ms.some(function (b) { return b.mode === 'fly'; }) || lastHit;
     if (!busy) { on = false; return false; } return true;
   }
-  api.watch = function () { api.lantern(); var a = U.ast(); if (!on && !api.off && (eq('ast') || eq('mlt')) && ((a && a.mode === 'fly') || U.mls().some(function (b) { return b.mode === 'fly'; }))) { on = true; U.add(tick); } };
+  var lanternAt = -Infinity, wasLit = false;
+  api.watch = function () {
+    if (D.hidden) return;
+    var lit = !api.off && eq('mlt') === 'ml_lantern', now = performance.now();
+    if (lit !== wasLit || (lit && now - lanternAt >= 1000)) {
+      api.lantern(); wasLit = lit; lanternAt = now;
+    } var a = U.ast(); if (!on && !api.off && (eq('ast') || eq('mlt')) && ((a && a.mode === 'fly') || U.mls().some(function (b) { return b.mode === 'fly'; }))) { on = true; U.add(tick); } };
   setInterval(function () { try { api.watch(); } catch (e) {} }, 120);
   (function reg() { var h = W.hubR312; if (!h || !h.addItems) return setTimeout(reg, 300); h.addItems(api.items); })();
 })();

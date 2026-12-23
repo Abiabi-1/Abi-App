@@ -146,13 +146,13 @@
 
   // ---------- drawing ----------
   var trH = [];
-  function drawRocket(x, y, ang, sc, flame, col, alpha, P) {
+  function drawRocket(x, y, ang, sc, flame, col, alpha, P, progress) {
     var c0 = 'rgb(' + P.t0 + ')', c1 = 'rgb(' + P.t1 + ')', c2 = 'rgb(' + P.t2 + ')', c3 = 'rgb(' + P.t3 + ')';
     try { var A9 = window.parent && window.parent.hubR349, K9 = A9 && A9.rkSkin ? A9.rkSkin() : null;   // R351: the Add flight gets the skin's own trail, attached behind the engine, broken by a jump
       if (K9 && A9.trail && flame > 0.02) { var l9 = trH[0]; if (l9 && Math.hypot(x - l9.x, y - l9.y) > 90) trH.length = 0; if (!l9 || Math.hypot(x - l9.x, y - l9.y) > 1.2) trH.unshift({ x: x, y: y }); if (trH.length > 22) trH.length = 22; if (trH.length > 3) { cx.save(); cx.globalAlpha = alpha; A9.trail(cx, K9, trH, performance.now() / 1000, 17 * sc, { c: P.t1.split ? P.t1.split(',').map(Number) : P.t1 }); cx.restore(); } } else trH.length = 0; } catch (e9) {}
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(sc, sc); cx.globalAlpha = alpha;
     var fl = 5 + 8 * flame * (0.75 + Math.random() * 0.5);
-    try { var SK = window.parent && window.parent.hubR349 && window.parent.hubR349.rkSkin ? window.parent.hubR349.rkSkin() : null; if (SK) { cx.translate(0, -2.3); cx.scale(17 / 84, 17 / 84); cx.translate(-23, -42); if (flame > 0.02) window.parent.hubR349.flame(cx, SK, 14 + 26 * flame, performance.now() / 1000, { age: 99, c: P.t1.split ? P.t1.split(',').map(Number) : P.t1 }); window.parent.hubR349.hull(cx, SK, performance.now() / 1000, {}); cx.restore(); return; } } catch (eS) {}   // R349: rocket skin on the normal Add flight
+    try { var SK = window.parent && window.parent.hubR349 && window.parent.hubR349.rkSkin ? window.parent.hubR349.rkSkin() : null; if (SK) { cx.translate(0, -2.3); cx.scale(17 / 84, 17 / 84); cx.translate(-23, -42); if (flame > 0.02) window.parent.hubR349.flame(cx, SK, 14 + 26 * flame, performance.now() / 1000, { age: 99, c: P.t1.split ? P.t1.split(',').map(Number) : P.t1 }); window.parent.hubR349.hull(cx, SK, performance.now() / 1000, {fl:flame,age:(progress??1)*1.65,fin:Math.max(0,((progress??1)-.8)*5)}); cx.restore(); return; } } catch (eS) {}   // R349: rocket skin on the normal Add flight
     if (flame > 0.02) { var gr = cx.createLinearGradient(0, 5, 0, 5 + fl); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, c2); gr.addColorStop(0.7, c1); gr.addColorStop(1, 'rgba(' + P.t1 + ',0)'); cx.fillStyle = gr; cx.shadowColor = c2; cx.shadowBlur = 11; cx.beginPath(); cx.moveTo(-2.2, 5); cx.quadraticCurveTo(0, 5 + fl * 1.15, 2.2, 5); cx.closePath(); cx.fill(); cx.shadowBlur = 0; }
     // R263: on-theme rocket: dark tinted stone, no outline, soft palette glow, blind tracery, no window or circle
     var k0 = function (c, t) { return 'rgb(' + String(c).split(',').map(function (v) { return Math.round(+v * (1 - t)); }).join(',') + ')'; };
@@ -200,7 +200,7 @@
         var tx = pos.x - Math.sin(a) * 6 * sc, ty = pos.y + Math.cos(a) * 6 * sc;
         parts.push({ x: tx + rnd(-1, 1), y: ty + rnd(-1, 1), vx: -Math.sin(a) * rnd(8, 22) + rnd(-6, 6), vy: Math.cos(a) * rnd(8, 22) + rnd(-6, 6), age: 0, life: rnd(380, 640) * (0.5 + 0.5 * flame), s: rnd(1, 2.1) * (0.6 + 0.4 * flame), col: 'rgb(' + (Math.random() < 0.7 ? r.pal.t2 : r.pal.t1) + ')' });
         if (Math.random() < 0.35 * flame) parts.push({ x: tx, y: ty, vx: rnd(-26, 26), vy: rnd(10, 38), age: 0, life: rnd(260, 480), s: rnd(0.6, 1.1), col: '#ffe9ec' });
-        drawRocket(pos.x, pos.y, a, sc, flame, r.col, 1, r.pal);
+        drawRocket(pos.x, pos.y, a, sc, flame, r.col, 1, r.pal,t);
         if (t >= 1) { r.done = true; r.fade = now; land({ col: r.col, at: { x: pos.x, y: pos.y }, out: r.out, inView: r.inView, pal: r.pal }); }
       } else {
         var f = (now - r.fade) / 260; if (f >= 1) { rockets.splice(m, 1); continue; }

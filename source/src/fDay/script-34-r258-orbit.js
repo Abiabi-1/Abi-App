@@ -189,7 +189,7 @@
     return (SPR[key] = c);
   }
   function rkSkin() { try { var h = window.parent && window.parent.hubR349; return h && h.rkSkin ? h.rkSkin() : null; } catch (e) { return null; } }   // R349: equipped rocket skin id (or null)
-  function drawRocket(x, y, ang, H, flame, alpha, P, sx, sy, T) {
+  function drawRocket(x, y, ang, H, flame, alpha, P, sx, sy, T, bank, age, touch) {
     T = T || 1; var SK = rkSkin(), k = H / 84, fl = H * (0.34 + 0.2 * flame) * (0.82 + Math.random() * 0.36) * (T >= 4 ? 1.75 : T >= 3 ? 1.5 : T >= 2 ? 1.25 : 1);
     cx.save(); cx.translate(x, y); cx.rotate(ang); cx.scale(k * (sx || 1), k * (sy || 1)); cx.translate(-23, -42); cx.globalAlpha = alpha;
     { var bh = cx.createRadialGradient(23, 42, 6, 23, 42, 62); bh.addColorStop(0, rgbA(P.t2, 0.2)); bh.addColorStop(1, rgbA(P.t1, 0)); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = bh; cx.fillRect(-40, -22, 126, 128); cx.globalCompositeOperation = 'source-over'; }   // R295: soft halo so the dark hull always reads against the black sky
@@ -200,7 +200,7 @@
       [-1, 1].forEach(function (sg) { var Ls = L * (0.42 + Math.random() * 0.28), jt = (Math.random() - 0.5) * 3; cx.beginPath(); cx.moveTo(23 + sg * 2, 72); cx.quadraticCurveTo(23 + sg * 11, 72 + Ls * 0.7, 23 + sg * 7 + jt, 72 + Ls); cx.quadraticCurveTo(23 + sg * 4, 72 + Ls * 0.45, 23 + sg * 9, 72); cx.closePath(); cx.fill(); });   // R262 ember flame: centre tongue + two flickering licks
       var hg = cx.createRadialGradient(23, 74, 0, 23, 74, 34); hg.addColorStop(0, rgbA(P.t2, 0.35 * flame)); hg.addColorStop(1, rgbA(P.t1, 0)); cx.fillStyle = hg; cx.fillRect(-12, 40, 70, 70); cx.globalCompositeOperation = 'source-over';
     }
-    if (SK) { try { window.parent.hubR349.hull(cx, SK, performance.now() / 1000, { c: P.t1, fl: flame });   /* R384: flame fades at flight end = items fold back */ } catch (e) { cx.drawImage(sprite(P), -10, 0, 66, 84); } } else cx.drawImage(sprite(P), -10, 0, 66, 84);
+    if (SK) { try { window.parent.hubR349.hull(cx, SK, performance.now() / 1000, { c: P.t1, fl: flame, bank:bank, age:age, fin:touch?1:undefined, T:T });   /* R384: flame fades at flight end = items fold back */ } catch (e) { cx.drawImage(sprite(P), -10, 0, 66, 84); } } else cx.drawImage(sprite(P), -10, 0, 66, 84);
     if (T >= 2 && flame > 0.03 && !SK) { cx.globalCompositeOperation = 'lighter'; var cg = cx.createRadialGradient(23, 74, 0, 23, 74, 10); cg.addColorStop(0, 'rgba(255,255,255,.95)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = cg; cx.fillRect(13, 64, 20, 20);   // R292: T2 hot core
       if (T >= 3) [-1, 1].forEach(function (sg) { var sl = 9 + 6 * Math.random(); cx.strokeStyle = rgbA(P.t2, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(23 + sg * 11, 58); cx.lineTo(23 + sg * (11 + sl), 62); cx.stroke(); }); cx.globalCompositeOperation = 'source-over'; }   // R292: T3 side jets
     if (!SK) { cx.strokeStyle = 'rgba(255,255,255,' + (0.18 + 0.04 * T) + ')'; cx.lineWidth = 0.8; cx.beginPath(); cx.moveTo(14, 66); cx.quadraticCurveTo(10, 30, 23, 1); cx.quadraticCurveTo(36, 30, 32, 66); cx.stroke(); }   // R295 11: thin rim light on the hull
@@ -614,7 +614,10 @@
         var SK2 = rkSkin(); if (SK2) { var hh = a.h349 = a.h349 || [], l0 = hh[0], dn = a.H * 0.05, nowm = performance.now(); if (!a.t349) a.t349 = nowm; if (!l0 || Math.hypot(p.x - l0.x, p.y - l0.y) > dn) { hh.unshift({ x: p.x, y: p.y }); if (hh.length > 40) hh.pop(); } else if (hh.length > 3) hh.pop(); window.__r349age = (nowm - a.t349) / 1000; if (front && p.al > 0.05) { try { cx.save(); cx.globalAlpha = p.al; window.parent.hubR349.trail(cx, SK2, hh, nowm / 1000, a.H * p.sc, { c: a.P.t1, T: a.T || (window.parent.hubR269a && window.parent.hubR269a.tier ? window.parent.hubR269a.tier() : 0) }); cx.restore(); } catch (e) { try { cx.restore(); } catch (e2) {} } } }   // R349: skin trail from the position history
         var hj = null; try { var h23 = !a.esc && window.parent.hubR423; hj = h23 && h23.jump(p.x, p.y, cx.canvas, a); } catch (e23) {}   /* R423: hyperjump */
         if (hj) { p = Object.assign({}, p, { x: p.x + hj.dx, y: p.y + hj.dy }); }
-        drawRocket(p.x, p.y, p.ang, a.H * p.sc * (front ? 1 : 0.94), p.flame, p.al, a.P, sx, sy, a.T);
+        var delta = p.ang - (a.heading430 ?? p.ang);
+        a.heading430=p.ang;
+        a.bank430=(a.bank430||0)*.8+Math.max(-.13,Math.min(.13,Math.sin(delta)*1.5));
+        drawRocket(p.x, p.y, p.ang, a.H * p.sc * (front ? 1 : 0.94), p.flame, p.al, a.P, sx, sy, a.T, a.bank430, window.__r349age, p.touch);
         try { if (!a.esc && p.al > 0.2 && !p.touch) { var h22 = window.parent.hubR422; h22 && h22.pos(p.x, p.y, cx.canvas, a); } } catch (e22) {}   /* R422: rare rocket rules */
       });
     }

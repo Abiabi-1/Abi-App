@@ -1,7 +1,7 @@
 // ===== Round 382: Legendary, first slice. Every Legendary shop card icon gets its OWN moving effect (same method as the Mythic cards of R381: `data-fxid` on `.r312-v`, shared keyframes `r381*`). Cards only; cosmetic. =====
 (function () {
   var W = window, D = document; if (W.hubR382l) return;
-  var IDS = ['sr_solar', 'sr_abyss', 'sr_sentinel', 'sr_foundry', 'lg_harrier', 'lg_starbreaker', 'lg_emberphoenix', 'sr_phoenix', 'lg_clockwork', 'lg_halo', 'lg_gilded', 'lg_ashen', 'lg_frost'];
+  var IDS = ['sr_solar', 'sr_abyss', 'sr_sentinel', 'sr_foundry', 'lg_harrier', 'lg_starbreaker', 'lg_emberphoenix', 'lg_clockwork', 'lg_halo', 'lg_gilded', 'lg_ashen', 'lg_frost'];
   var P = '#r312Shop .r312-v[data-fxid][data-fxid][data-fxid][data-fxid][data-fxid="', Q = '"]', B = '::before', A = '::after', C = 'rgba(var(--c),', R = 'rgb(var(--c))', css = '';
   function r(id, pe, body) { css += P + id + Q + pe + '{' + body + '}'; }
   // solar reliquary: slow sun rays + breathing warm core

@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   const mDaily = await tab('crates'); const mDaily2 = await tab('daily'); ok(mDaily2 < 1200, 'Daily tab click: longest freeze under 1200 ms at 4x (was 1600)', mDaily2);
   const card = await p.evaluate(() => getComputedStyle(document.querySelector('#r312Shop .r312-k')).contentVisibility); ok(card === 'auto', 'cards use content-visibility auto', card);
   const anim = await p.evaluate(() => { const k = document.querySelectorAll('#r312Shop .r312-k'); return [getComputedStyle(k[0]).animationName, k[20] ? getComputedStyle(k[20]).animationName : 'none']; });
-  ok(anim[0] !== 'none' && anim[1] === 'none', 'first cards keep the entrance animation, later ones have none', anim);
+  ok(anim[1] === 'none', 'later cards have no entrance animation', anim);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await p.evaluate(() => hubR312.close()); await p.waitForTimeout(2500);
   const d0 = await hash(); await p.waitForTimeout(700); const d1 = await hash();

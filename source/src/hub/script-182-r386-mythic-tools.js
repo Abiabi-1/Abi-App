@@ -25,18 +25,19 @@
   }
   function paintTo(c, it, sg, o, spot, light, t) {
     var x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.fillStyle = '#04040a'; x.fillRect(0, 0, w, h);
-    var s = it.s === 'mlt' ? 30 : it.s === 'ast' ? 40 : it.s === 'liv' ? 38 : 56, S = SP[spot] || SP.whole; x.save(); x.translate(w / 2, h / 2); x.scale(S[0], S[0]); x.translate(-w / 2 + S[1], -h / 2 + S[2]);
+    var s = it.s === 'mlt' ? 30 : it.s === 'ast' ? 40 : it.s === 'liv' ? Math.min(142,h*.8) : it.s==='gate'?Math.min(100,h*.55):Math.min(56,h*.38), S = SP[spot] || SP.whole; x.save(); x.translate(w / 2, h / 2); x.scale(S[0], S[0]); x.translate(-w / 2 + S[1], -h / 2 + S[2]);
     o.stage = sg; var side = o.side; if (side) W.__r383side = side;
     try { A().paint(x, it, w / 2, h / 2, s, t, o); } catch (e) {} if (side) W.__r383side = '';
     x.restore();
     if (light && W.hubR385 && W.hubR385.scene && W.hubR385.drawScene) { try { W.hubR385.drawScene(x, it.id, w, h, t); } catch (e2) {} }
   }
   function draw() {
-    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; var it = item(st.id); if (!it) return;
+    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; if (!W.hubCatalog.visible(mc)) { if (W.hubCatalog.toolsOpen(mc)) st.raf = requestAnimationFrame(draw); return; }
+    var it = item(st.id); if (!it) return;
     var t = performance.now() / 1000, u = (performance.now() - st.t0) / 1000, sg = viewSt(st.id);
     if (mc) paintTo(mc, it, sg, opts(it, st.mom, u), st.spot, true, t);
-    [].forEach.call(strip, function (c) { var n = +c.getAttribute('data-n'); paintTo(c, it, n, { rot: 0.4, fl: 0.62 }, 'whole', false, t); });
-    st.raf = requestAnimationFrame(draw);
+    [].forEach.call(strip, function (c) { if(c.__still)return;c.__still=true; var n = +c.getAttribute('data-n'); paintTo(c, it, n, { rot: 0.4, fl: 0.62 }, 'whole', false, t); });
+    if(!W.hubMotion.reduced()&&!W.hubR349s.view().pz)st.raf = requestAnimationFrame(draw);
   }
   function block(id) {
     var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>' + (it.r === 'l' ? 'Legendary' : 'Mythic') + ' tools</b><div class="r386-mm">';
@@ -52,7 +53,7 @@
     var host = D.querySelector('#r312Shop .r351-stg'), old = D.querySelector('#r312Shop .r386-x'); if (!host) { if (old) old.remove(); return; }
     var e = host.querySelector('[data-i]'), id = e ? e.getAttribute('data-i') : ''; if (!id || MY.indexOf(id) < 0) { if (old) old.remove(); return; }
     var key = id + '|' + viewSt(id); if (old && old.getAttribute('data-k') === key) { if (!st.raf) st.raf = requestAnimationFrame(draw); return; } if (old) old.remove();
-    if (st.id !== id) { st.mom = 'idle'; st.spot = 'whole'; } st.id = id; st.t0 = performance.now(); var w = D.createElement('div'); w.innerHTML = block(id); (host.parentNode || host).appendChild(w.firstChild); if (!st.raf) st.raf = requestAnimationFrame(draw);
+    if (st.id !== id) { st.mom = 'idle'; st.spot = 'whole'; } st.id = id; st.t0 = performance.now(); var w = D.createElement('div'); w.innerHTML = block(id); (host.closest('.r349-disp').querySelector('.tools430') || host.parentNode).appendChild(w.firstChild); if (!st.raf) st.raf = requestAnimationFrame(draw);
   }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r386]'); if (!b) return; var k = b.getAttribute('data-r386'), v = b.getAttribute('data-v');
@@ -65,5 +66,5 @@
   var A0 = null;
   function hook() { var a = A(); if (!a || A0) return; A0 = a.paint; a.paint = function (x, item2, cx, cy, size, t, o) { A0.apply(this, arguments); if (!item2 || item2.id !== 'sr_titan') return; var rx = o && o.react ? Math.max(0, Math.min(1, o.react)) : 0, sg = (o && (o.stage || o.st)) || (W.hubR351l && W.hubR351l.cur('sr_titan')) || 1; if (sg < 4 || rx < 0.03) return; try { x.save(); for (var i = 0; i < 5; i++) { var q = sm((1 - rx) * 0 + rx * 2.6 - i * 0.35); if (q <= 0.02) continue; var a2 = i * 1.2566 + 0.4, d = size * (0.98 + 0.22 * q); x.strokeStyle = 'rgba(60,45,40,' + (0.85 * q).toFixed(3) + ')'; x.lineWidth = Math.max(1, size * 0.11); x.beginPath(); x.arc(cx, cy, d, a2 - 0.35, a2 + 0.35); x.stroke(); x.strokeStyle = 'rgba(255,200,130,' + (0.7 * q).toFixed(3) + ')'; x.lineWidth = Math.max(0.6, size * 0.03); x.beginPath(); x.arc(cx, cy, d + size * 0.06, a2 - 0.3, a2 + 0.3); x.stroke(); } x.restore(); } catch (e) {} }; }
   hook();
-  W.hubR386 = { mythics: MY, opts: opts, block: block, state: st, version: 1 };
+  W.hubR386 = { kick: function () { if (!st.raf) st.raf = requestAnimationFrame(draw); }, mythics: MY, opts: opts, block: block, state: st, version: 1 };
 })();

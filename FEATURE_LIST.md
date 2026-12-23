@@ -1681,3 +1681,6 @@ See `FEATURES_V430_SKILL_CHECK_1_250.md`.
 
 ## R431: level III ideas (noted only)
 See `FEATURES_V431_LEVEL3_IDEAS_NOTED.md`.
+
+## R432: Codex Mythic motion, reviewed and merged
+See `FEATURES_V432_CODEX_MYTHIC_MOTION_REVIEW.md`.

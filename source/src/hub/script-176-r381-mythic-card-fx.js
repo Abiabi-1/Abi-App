@@ -68,7 +68,7 @@
   var ov = null, busy = false;
   function run() {
     if (!ov) return; var vs = ov.querySelectorAll('.r312-c[data-r349] .r312-v'), i;
-    for (i = 0; i < vs.length; i++) { var c = vs[i].closest('.r312-c'), id = c && c.getAttribute('data-r349'); if (id && IDS.indexOf(id) >= 0 && vs[i].getAttribute('data-fxid') !== id) vs[i].setAttribute('data-fxid', id); }
+    for (i = 0; i < vs.length; i++) { var c = vs[i].closest('.r312-c'), id = c && c.getAttribute('data-r349'); if (id && !W.hubMotion?.painters[id] && IDS.indexOf(id) >= 0 && vs[i].getAttribute('data-fxid') !== id) vs[i].setAttribute('data-fxid', id); }
   }
   function find() {
     var o = D.getElementById('r312Shop'); if (!o) { setTimeout(find, 500); return; }

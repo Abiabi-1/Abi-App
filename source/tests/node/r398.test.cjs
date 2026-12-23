@@ -1,9 +1,10 @@
+// R432: the phone shop has its own layout now (list first, details as a sheet), clicked through in r432.test.cjs
 // R398: long names fit, loading indicator, Collection inspection.
 const dist = process.argv[2]; process.env.LEGACY_DIST = dist; const H = require('./_h.cjs');
 let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x))); if (!c) fails++; };
 (async () => {
   const b = await H.chromium.launch(); const errs = [];
-  for (const w of [390, 1366]) {
+  for (const w of [1366]) {
     const ctx = await H.context(b, { viewport: { width: w, height: 900 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 240)));
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(2500);

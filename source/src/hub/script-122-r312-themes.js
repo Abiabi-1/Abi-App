@@ -26,9 +26,23 @@
   function allDocs() { var a = [D]; ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.documentElement) a.push(d); } catch (e) {} }); return a; }
   function setDoc(d, id) {
     var h = d.documentElement; if (id) h.setAttribute('data-r312th', id); else h.removeAttribute('data-r312th');
+    var prism=d.getElementById('prism430');
+    if(!prism){
+      prism=d.createElement('style');prism.id='prism430';
+      prism.textContent='html[data-r312th="th_prism"] :is(.shift-card,.day-card,.r118-box){animation:none!important;outline:1px solid #7edbff40;outline-offset:-3px}'+
+        'html[data-prism430="3"] :is(.shift-card,.day-card,.r118-box){outline:3px double #9faaff5c}'+
+        'html:is([data-prism430="4"],[data-prism430="5"]) :is(.shift-card,.day-card,.r118-box){outline:2px solid #a5e8ff5c;outline-offset:-5px}'+
+        'html[data-prism430="5"] :is(.shift-card,.day-card,.r118-box){outline:4px double #b6bcfd73}'+
+        'html[data-prism430]:not([data-prism430="1"]) :is(button[aria-selected=true],.r312-tb.on){border-bottom:2px solid #94eaff;transition:border-color .24s}';
+      (d.head||h).appendChild(prism);
+    }
     var st = d.getElementById('r312thCss'); if (!st) { st = d.createElement('style'); st.id = 'r312thCss'; st.textContent = Object.keys(CSS).map(function (k) { return CSS[k]; }).join('\n'); (d.head || h).appendChild(st); }
   }
-  function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
+  function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if(id==='th_prism'){
+      var n=String(W.hubR351l?.cur(id)||1);
+      if(d.documentElement.dataset.prism430!==n)d.documentElement.dataset.prism430=n;
+    }else if(d.documentElement.dataset.prism430)delete d.documentElement.dataset.prism430;
+    if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
   apply(); setInterval(apply, 1500);
   W.hubR312th = { apply: apply, current: function () { return applied; }, ids: Object.keys(CSS) };
 })();

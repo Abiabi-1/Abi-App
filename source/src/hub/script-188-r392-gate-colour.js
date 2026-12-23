@@ -4,16 +4,17 @@
   var COL = { o: '255,140,40', b: '70,160,255' };
   var P0 = A.portal;
   A.portal = function (x, id, L0, th, t, al, e, sd, c, rx, rp, T) {
-    var r = P0.apply(this, arguments); var k = W.__r392c;
-    if (W.hubR392.off || !k || !COL[k] || id === 'def_gate') return r;
+    var r = P0.apply(this, arguments); if (id !== 'def_gate') rim(x, L0, th, al, e); return r;
+  };
+  function rim(x, L0, th, al, e) {
+    var k = W.__r392c; if (W.hubR392.off || !k || !COL[k]) return;
     try {
       var ee = e == null ? 1 : MxMn(e); x.save(); x.globalAlpha *= (al == null ? 1 : al) * ee; x.globalCompositeOperation = 'lighter';
       x.strokeStyle = 'rgba(' + COL[k] + ',0.22)'; x.lineWidth = Math.max(2, th * 0.16); x.beginPath(); x.ellipse(0, 0, L0 * 1.1, th * 1.1, 0, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = 'rgba(' + COL[k] + ',0.7)'; x.lineWidth = Math.max(1, th * 0.05); x.beginPath(); x.ellipse(0, 0, L0 * 1.08, th * 1.08, 0, 0, Math.PI * 2); x.stroke();
       x.restore();
     } catch (e1) { try { x.restore(); } catch (e2) {} }
-    return r;
-  };
+  }
   function MxMn(v) { return Math.max(0, Math.min(1, v)); }
-  W.hubR392 = { off: false, version: 1 };
+  W.hubR392 = { off: false, rim: rim, version: 1 };
 })();
