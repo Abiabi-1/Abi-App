@@ -19,7 +19,7 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [ ] Exit shower formation and angle (124, 174, 224)
 - [ ] Stable pair labels (125, 175, 225) (DONE R404v)
 - [ ] Chain order editing (176, 226) (DONE R404w)
-- [ ] Collapse burst-direction preview (228)
+- [ ] Collapse burst-direction preview (228) (DONE R404x)
 - [ ] Economy / collection per-item previews beyond R358 / R360
 - [ ] Practice window: combinations, reset, Level-III moment demos
 - [ ] Shop items still partly done or unchecked: 17, 24, 54, 59, 124, 147-149 (audit in `FEATURES_V404_SKILL_MARKS.md`)

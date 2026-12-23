@@ -98,3 +98,7 @@ While a storm runs at Storm III: the chosen focus (R367) is outlined (left / rig
 ## Batch 23 (R404w): Chain order editing (176, 226)
 - `script-224-r404-chain-order.js` (`hubR404co`, id `hubR404cot`, keys `hub_r404_co`, `hub_r404_con`, test `r404ab`). At Portal chain II+ a 'Custom order' switch and Up / Down per pair in the p7 panel; numbered route (dashed links, numbered rings at both ends) drawn on `#r404Co` while the panel is open; the pair a body is travelling through is highlighted 2.5 s. No engine edit: wraps `hubR367.order`, which `chainEnd` already calls. New pairs go last. Default = old behaviour (switch off).
 - Status: done; automated assertions only (`r404ab`, `r379`, `r364`, `r312portal`, `r404z`, `r404o` pass). Not watched live, not tested on a real device.
+
+## Batch 24 (R404x): Collapse burst-direction preview (228)
+- `script-225-r404-collapse-burst.js` (`hubR404cb`, id `hubR404cbt`, test `r404ac`). While a Collapse II / III hole is still pulling: 8 outward arrows + dashed ring at 1.4 x pull reach (where `holeStep` throws bodies, straight away from the centre), brighter as the burst nears. Nothing at Collapse I or once done. Read-only, no engine edit.
+- Status: done; automated assertions only (`r404ac`, `r379`, `r404o`, `r312portal`). Not watched live, not tested on a real device.
