@@ -44,7 +44,7 @@
   A.frame = function (now) {
     now = now || performance.now(); var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
     if (!ia && !im) { if (cx && cv) cx.clearRect(0, 0, vw, vh); hist.length = 0; return; }
-    /* R353: with only moonlets drawn, clear just last frame's box (cheaper for the always-on default look) */ ensure(); sz(); if (!ia && dbox && !fullNext) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
+    /* Post-draw effects can extend beyond the moonlet bounds and must also be cleared. */ ensure(); sz(); if (!ia && dbox && !fullNext && !A.post) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
     try {
       if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
         var c0 = itm(ia).c, R = (cwAt && now - cwAt < 2000 ? cw : (cw = (D.querySelector('#r269Ast canvas') || { offsetWidth: 60 }).offsetWidth || 60, cwAt = now, cw)) * ast.S * 0.3667, X = ast.x, Y = ast.y, last = hist[hist.length - 1];

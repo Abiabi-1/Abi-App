@@ -1,7 +1,12 @@
 // ===== Round 403: shop effects brief 55 / 84 (visible object and effects settle together: opacity eased on entering / leaving / returning to orbit and re-fading in after the page was hidden or the shop was open), 79 (impact debris in the equipped look's own colour from the real contact point), 87 / 109 / 110 / 156 (after a portal jump the old trail is never joined to the new spot: a fresh streak starts at the exit pointing along the outgoing direction, and a soft ring marks the crossing at the exit opening). Drawn through A.post / A.hit / A.feedAst chaining. `off` flag switches all.
 (function () {
   var W = window, A = W.hubR349; if (!A || !A.feedAst || W.hubR403) return;
-  var api = { off: false, jumps: 0, deb: 0 }, sm = null, lastT = 0, lastP = null, exit = null, deb = [];
+  var api = { off: false, jumps: 0, deb: 0 }, sm = null, lastT = 0, exit = null, deb = [];
+  api.portalExit = function (body, portal) {
+    if (api.off || !body || body.kind !== 'ast' || !portal) return;
+    exit = { x: portal.x, y: portal.y, t: performance.now(), dx: body.vx || 0, dy: body.vy || 0, got: 1 };
+    api.jumps++;
+  };
   function eqc(slot) { try { var id = W.hubR312 && W.hubR312.eqId(slot), i = id && W.hubR312.byId[id]; return i && i.c || null; } catch (e) { return null; } }
   var F0 = A.feedAst;
   A.feedAst = function (o) {
@@ -10,8 +15,6 @@
         var n = performance.now(), gap = n - lastT; lastT = n;
         if (sm == null || gap > 300) sm = 0;   // 84: fade in again after a pause (shop open, section hidden)
         var tgt = o.op || 0; sm += (tgt - sm) * 0.3; if (Math.abs(tgt - sm) < 0.01) sm = tgt; o.op = sm;   // 55: effects follow the eased opacity
-        if (lastP && gap < 300) { var dx = o.x - lastP.x, dy = o.y - lastP.y; if (Math.hypot(dx, dy) > 150) { exit = { x: o.x, y: o.y, t: n, dx: 0, dy: 0, got: 0, px: lastP.x, py: lastP.y, ox: lastP.dx || 0, oy: lastP.dy || 0 }; api.jumps++; } else if (exit && !exit.got && Math.hypot(dx, dy) > 0.5) { exit.dx = dx; exit.dy = dy; exit.got = 1; } }
-        lastP = { x: o.x, y: o.y, dx: lastP ? o.x - lastP.x : 0, dy: lastP ? o.y - lastP.y : 0 };
       }
     } catch (e) {}
     return F0.apply(this, arguments);

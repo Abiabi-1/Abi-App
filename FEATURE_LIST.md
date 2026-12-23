@@ -1587,3 +1587,9 @@ Details and honest status: `FEATURES_V404_SKILL_MARKS.md`. Automated checks only
 
 ## R404l-R404ab (skill-tree marks and choices, batches 12-28)
 Meteor call III chained landing choice (R404l), flight route preview + library (m), Boost origin ring + glow (n), Split / Multiply patterns (o), Gravity field shape (p), Lasso III aim (q), Deflector prediction (r), Portal gun pair selector (s), Storm III view (t), Exit shower formation (u), pair labels + saved arrangements (v), chain order editing (w), Collapse burst preview (x), wingmen / missile visuals (y), pin choice in loadouts (z), set unlocks preview (aa), audit + baseline (ab). Details and honest status per batch in `FEATURES_V404_SKILL_MARKS.md`. Automated checks only; no recording watched, no real device, fake cloud only.
+
+## Meteor trail portal marks
+
+- Fixed false portal-exit marks during large ordinary asteroid movements and stale post-effect pixels outside the default moonlet overlay's partial clear. Real same-section asteroid portal exits retain their streak.
+- Headless browser checks passed for `r403`, `r312portal` and `r343`. The performance check failed on both baseline and changed builds under load. The reported photo has not been reproduced on a real device.
+- Details and limitations are recorded in `FEATURES_V405_METEOR_PORTAL_MARKS.md`.
