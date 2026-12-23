@@ -83,3 +83,6 @@ While the free asteroid flies and Deflector is learned: dashed line to the predi
 
 ## Batch 19: Portal gun III pair selector (120, 170, 220) – `script-220-r404-pair-select.js` (`hubR404pp`, id `hubR404ppt`, canvas `#r404Pp`, key `hub_r404_pp`)
 In the portal gun panel (level III): pick which pair the next portal goes to (Auto = old rule), a sentence says which end the next shot replaces, each pair button shows a sample of its two end colours (orange / blue, filled when placed); while the gun is on, a dashed ring marks the end that will be replaced. Engine hook: `place()` in `script-120` asks `hubR404pp.target(colour, pairs)` first (null = old rule). The equipped gate skin is NOT sampled (colour dots only). Test `r404e`, `r379`, `r312portal`, `r363`, `r404o` ok. Not watched, not tested on a real device.
+
+## Batch 20: Portal storm III view (123, 173, 223) – `script-221-r404-storm-view.js` (`hubR404st`, id `hubR404stt`, canvas `#r404St`, button `#r404StEnd`)
+While a storm runs at Storm III: the chosen focus (R367) is outlined (left / right half, ring round the nearest half of the ends, rings round the last pair), a time-left bar sits at the bottom and an End storm button stops it early. Additive exports in `script-132`: `hubR312fx.stormInfo()` and `endStorm()`. Test `r404x`, `r379`, `r312batch2` ok. Not watched, not tested on a real device.
