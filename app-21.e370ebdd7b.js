@@ -1917,7 +1917,7 @@
       if (!m.txk || (tkey && m.txk !== tkey)) mkTex(m);
       m.la += (m.li - m.la) * Math.min(1, dt * 1.4); var hI = hrs[i] || { r: 1, tk: false }, A = ln.desk ? dsc.R * (1.22 + 0.05 * m.la) : 146 + 6 * m.la, B = ln.desk ? A * 0.34 : 34 + 9 * m.la, f = Math.sin(m.th), sp = (0.36 - 0.035 * m.la) * (1 + 0.22 * f) * (1 + 0.05 * Math.min(6, Math.max(0, (hI.r || 1) - 1))), spin = Math.min(1, Math.abs(m.bo) / 1.5);
       m.bo *= Math.exp(-dt / 1.6); if (Math.abs(m.bo) < 0.02) m.bo = 0;
-      if (now - pinAt > 1000) { pinAt = now; try { pinN = window.hubR312tree ? [0, 1, 3, 99][window.hubR312tree.lv('m1')] : 0; } catch (e0) { pinN = 0; } } if (i < pinN) { m.bo = 0; if (m.mode !== 'orbit') m.mode = 'orbit'; }   // tree m1 Pin orbit (level read once a second)
+      if (now - pinAt > 1000) { pinAt = now; try { pinN = window.hubR312tree ? [0, 1, 3, 99][window.hubR312tree.lv('m1')] : 0; } catch (e0) { pinN = 0; } } if (window.hubR404pin ? window.hubR404pin.is(i, pinN) : i < pinN) { m.bo = 0; if (m.mode !== 'orbit') m.mode = 'orbit'; }   // tree m1 Pin orbit (level read once a second)
       var df = m.rev > performance.now() ? -1.4 : 1; m.dirf += (df - m.dirf) * Math.min(1, dt * 4); if (!reduced()) m.th += (sp * m.dirf + m.bo) * dt; else m.th += m.bo * dt;
       var d = Math.sin(m.th), lx0 = A * Math.cos(m.th), ly0 = B * d, x = ln.cx + (ln.desk ? lx0 * Math.cos(PHI2) - ly0 * Math.sin(PHI2) : lx0), y = ln.cy + (ln.desk ? lx0 * Math.sin(PHI2) + ly0 * Math.cos(PHI2) : ly0), k = (d + 1) / 2, big = hI.r >= 2, sc = (0.62 + 0.5 * k) * (i === 5 && n > 6 ? 1.35 : 1) * (big ? 1.15 : 1), vis = d >= 0 ? 1 : Math.max(0, Math.min(1, (Math.hypot(x - dsc.x, y - dsc.y) - (dsc.R - 6)) / 12));
       if (m.chip) { var ce = Math.min(1, (now - m.chip) / 9000); if (ce >= 1) m.chip = 0; else sc *= 0.6 + 0.4 * ce * ce * (3 - 2 * ce); } var age = m.born ? (now - m.born) / 1200 : 1; if (age < 1) { var ee = 1 - Math.pow(1 - age, 3); x = ln.cx + (x - ln.cx) * ee; y = ln.cy + (y - ln.cy) * ee; vis = 1; sc *= 0.5 + 0.5 * ee; } else if (m.born) { m.born = 0; spark(x, y, 8); FX.pulses.push({ x: x, y: y, t0: performance.now() }); sfx('ring', 0.5); }
@@ -8615,7 +8615,7 @@
   }
   // 14 / 69: four corner brackets round each pinned moonlet (first N of the real moonlet list, as the engine pins them)
   function drawPin(c, ms, n, now) {
-    if (api.off || !n) return 0; var cnt = 0; for (var i = 0; i < ms.length && i < n; i++) { var m = ms[i]; if (!m || m.mode !== 'orbit' || !(m.vis > .5) || !isFinite(m.x) || !isFinite(m.y)) continue;
+    if (api.off || !n) return 0; var cnt = 0; for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!(W.hubR404pin ? W.hubR404pin.is(i, n) : i < n)) continue; if (!m || m.mode !== 'orbit' || !(m.vis > .5) || !isFinite(m.x) || !isFinite(m.y)) continue;
       var r = 15 + (lean() ? 0 : Math.sin((now || 0) / 700 + i) * 1.2), s = 5; c.strokeStyle = 'rgba(' + U.col() + ',.7)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var x = m.x + q[0] * r, y = m.y + q[1] * r; c.moveTo(x, y - q[1] * s); c.lineTo(x, y); c.lineTo(x - q[0] * s, y); }); c.stroke(); cnt++; }
     return cnt;
@@ -8880,6 +8880,39 @@
     if (api.off || !P || !P.length || !(lv.a1 || lv.a2 || lv.a3)) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; }
     ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 1; marks(cx, P, U.ast(), lv); return true;
   });
+})();
+
+;
+// ===== Round 404j: Pin orbit choice (114, 164, 214). The moonlets that stay pinned can be picked, up to the learned-level allowance (I = 1, II = 3; III pins all). Nothing picked = the old rule (the first N). Device-local key hub_r404_pin. Engine hook: `hubR404pin.is(i, n)` in script-115 (pinN), the same function the brackets in script-202 use. =====
+(function () {
+  var W = window, D = document; if (W.hubR404pin) return; var K = 'hub_r404_pin';
+  var api = W.hubR404pin = { off: false };
+  function sel() { try { var a = JSON.parse(localStorage.getItem(K) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'number' && x >= 0 && x < 12; }) : []; } catch (e) { return []; } }
+  function save(a) { try { if (a.length) localStorage.setItem(K, JSON.stringify(a)); else localStorage.removeItem(K); } catch (e) {} }
+  // i = moonlet index, n = allowance (pinN); first n picked entries count
+  api.is = function (i, n) { if (!n) return false; if (api.off || n >= 99) return i < n; var s = sel(); if (!s.length) return i < n; return s.slice(0, n).indexOf(i) >= 0; };
+  api.get = sel; api.set = function (a) { save(a); };
+  api.toggle = function (i, n) { var s = sel(), k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else { s.push(i); while (s.length > n) s.shift(); } save(s); return s; };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function html(lv, count) {
+    var n = [0, 1, 3, 99][lv] || 0; if (!n || n >= 99) return ''; var s = sel(), on = s.length ? s.slice(0, n) : null, h = '<div class="r404-pin r118-box" data-r404pin="1"><b>Pinned moonlets</b><p>Pick up to ' + n + '. None picked = the first ' + n + '.</p><div class="r404-pr">';
+    for (var i = 0; i < Math.min(6, Math.max(count, n + 1)); i++) { var is = on ? on.indexOf(i) >= 0 : i < n; h += '<button type="button" class="r404-pb' + (is ? ' on' : '') + '" data-pi="' + i + '" aria-pressed="' + is + '">' + (i + 1) + '</button>'; }
+    return h + '<button type="button" class="r404-pb r404-px" data-pi="x">Default</button></div></div>';
+  }
+  api.html = html;
+  var st = D.createElement('style'); st.id = 'hubR404pst';
+  st.textContent = '.r404-pin{margin-top:8px;padding:8px 10px;font-size:12px;color:#c9c9d0}.r404-pin p{margin:4px 0 6px;opacity:.8}.r404-pr{display:flex;gap:6px;flex-wrap:wrap}.r404-pb{min-width:34px;height:30px;border-radius:10px;border:0;background:#0b0b0e;color:#c9c9d0;font:600 12px system-ui}.r404-pb.on{background:#16161c;color:#fff;box-shadow:0 0 10px rgba(255,255,255,.12)}';
+  (D.head || D.documentElement).appendChild(st);
+  function decorate() {
+    var r = D.getElementById('r312Shop'); if (!r) return; var tp = r.querySelector('.r312-tp'); if (!tp) return; var nd = r.querySelector('.r312-nd.sel'); if (!nd || nd.getAttribute('data-i') !== 'm1') { var o = tp.querySelector('.r404-pin'); if (o) o.remove(); return; }
+    var T = W.hubR312tree, lv = T ? T.lv('m1') | 0 : 0, cnt = 0; try { cnt = W.hubR312u.mls().length; } catch (e) {} var key = lv + '|' + cnt + '|' + sel().join(','), old = tp.querySelector('.r404-pin'); if (old && old.getAttribute('data-k') === key) return; if (old) old.remove();
+    var h = html(lv, cnt); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; var el = w.firstChild; el.setAttribute('data-k', key);
+    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pi]'); if (!b) return; e.stopPropagation(); var v = b.getAttribute('data-pi'), n = [0, 1, 3, 99][(W.hubR312tree.lv('m1') | 0)] || 0; if (v === 'x') save([]); else api.toggle(+v, n); decorate(); });
+    tp.appendChild(el);
+  }
+  var tm = 0, mo = null;
+  setInterval(function () { var r = D.getElementById('r312Shop'); if (r && !r.__r404p) { r.__r404p = 1; mo = new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 90); }); mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } }, 500);
+  api.decorate = decorate;
 })();
 
 ;

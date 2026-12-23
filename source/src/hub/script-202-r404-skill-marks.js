@@ -18,7 +18,7 @@
   }
   // 14 / 69: four corner brackets round each pinned moonlet (first N of the real moonlet list, as the engine pins them)
   function drawPin(c, ms, n, now) {
-    if (api.off || !n) return 0; var cnt = 0; for (var i = 0; i < ms.length && i < n; i++) { var m = ms[i]; if (!m || m.mode !== 'orbit' || !(m.vis > .5) || !isFinite(m.x) || !isFinite(m.y)) continue;
+    if (api.off || !n) return 0; var cnt = 0; for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!(W.hubR404pin ? W.hubR404pin.is(i, n) : i < n)) continue; if (!m || m.mode !== 'orbit' || !(m.vis > .5) || !isFinite(m.x) || !isFinite(m.y)) continue;
       var r = 15 + (lean() ? 0 : Math.sin((now || 0) / 700 + i) * 1.2), s = 5; c.strokeStyle = 'rgba(' + U.col() + ',.7)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var x = m.x + q[0] * r, y = m.y + q[1] * r; c.moveTo(x, y - q[1] * s); c.lineTo(x, y); c.lineTo(x - q[0] * s, y); }); c.stroke(); cnt++; }
     return cnt;
