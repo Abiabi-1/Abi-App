@@ -110,3 +110,8 @@ While a storm runs at Storm III: the chosen focus (R367) is outlined (left / rig
 ## Batch 26 (R404z): Pin choice saved in a loadout (214)
 - `script-227-r404-loadout-pin.js` (`hubR404lp`, id `hubR404lpt`, key `hub_r404_lopin`, test `r404ae`). 'Save now' on a Loadout slot also stores the pinned-moonlet pick; 'Wear' puts it back; slots without a stored pick leave the current pick alone. No engine edit. Item 164 (move pinned moonlets along their orbit): pinned moonlets already keep orbiting (the Pin rule only stops flicks and returns them to orbit), so no extra change was made; dragging a pinned moonlet along its orbit by hand is NOT built.
 - Status: done for 214; automated assertions only (`r404ae`, `r379`, `r312shopx`, `r404n`). Not on a real device.
+
+## Batch 27 (R404aa): Set unlocks (f5) preview; practice window check
+- `script-228-r404-set-preview.js` (`hubR404sp`, id `hubR404spt`, test `r404af`): in the f5 panel, progress per set look (owned / needed, up to 6 missing starter names, whether the skill level allows the bonus). Read-only. R358 already covered e1-e6, f1-f4, R360 the showcase (f6).
+- Practice window (R355): checked that `hubR355.demos` has a demo for all 30 non-economy skills (the 12 economy / collection skills show info panels), and that the window has Level I-III buttons, tier select, Combine select and Reset. No new code for it.
+- Status: automated assertions only (`r404af`, `r379`, `r358`, `r360`). Not on a real device.

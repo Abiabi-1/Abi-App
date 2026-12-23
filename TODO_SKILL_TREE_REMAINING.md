@@ -20,8 +20,8 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [ ] Stable pair labels (125, 175, 225) (DONE R404v)
 - [ ] Chain order editing (176, 226) (DONE R404w)
 - [ ] Collapse burst-direction preview (228) (DONE R404x)
-- [ ] Economy / collection per-item previews beyond R358 / R360
-- [ ] Practice window: combinations, reset, Level-III moment demos
+- [ ] Economy / collection per-item previews beyond R358 / R360 (DONE R404aa: f5 set preview)
+- [ ] Practice window: combinations, reset, Level-III moment demos (CHECKED: already built in R355, no change)
 - [ ] Shop items still partly done or unchecked: 17, 24, 54, 59, 124, 147-149 (audit in `FEATURES_V404_SKILL_MARKS.md`)
 - [ ] Rerun flaky tests (r351, r285perf, r341, r349, r337) and compare with a baseline; record result
 
