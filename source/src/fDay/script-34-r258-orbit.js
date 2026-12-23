@@ -608,6 +608,7 @@
         var sx = 1, sy = 1; if (p.sq) { sy = p.sq; sx = 1 + (1 - p.sq) * 0.8; }
         var SK2 = rkSkin(); if (SK2) { var hh = a.h349 = a.h349 || [], l0 = hh[0], dn = a.H * 0.05, nowm = performance.now(); if (!a.t349) a.t349 = nowm; if (!l0 || Math.hypot(p.x - l0.x, p.y - l0.y) > dn) { hh.unshift({ x: p.x, y: p.y }); if (hh.length > 40) hh.pop(); } else if (hh.length > 3) hh.pop(); window.__r349age = (nowm - a.t349) / 1000; if (front && p.al > 0.05) { try { cx.save(); cx.globalAlpha = p.al; window.parent.hubR349.trail(cx, SK2, hh, nowm / 1000, a.H * p.sc, { c: a.P.t1, T: a.T || (window.parent.hubR269a && window.parent.hubR269a.tier ? window.parent.hubR269a.tier() : 0) }); cx.restore(); } catch (e) { try { cx.restore(); } catch (e2) {} } } }   // R349: skin trail from the position history
         drawRocket(p.x, p.y, p.ang, a.H * p.sc * (front ? 1 : 0.94), p.flame, p.al, a.P, sx, sy, a.T);
+        try { if (!a.esc && p.al > 0.2 && !p.touch) { var h22 = window.parent.hubR422; h22 && h22.pos(p.x, p.y, cx.canvas, a); } } catch (e22) {}   /* R422: rare rocket rules */
       });
     }
     // behind the moon: drawn first, then the moon disc cuts it away
