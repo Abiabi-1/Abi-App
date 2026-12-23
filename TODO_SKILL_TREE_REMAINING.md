@@ -10,7 +10,7 @@ Per round: small hook, new script after `hubR404t2t` in `index.template.html` (n
 - [x] Boost engine-origin ring (64) and boost passing glow (209)
 - [ ] Wingmen / missile visuals attached to the rocket hull (PARTLY R404y: flame, ring, pad, path previews; copy-of-rocket look, tap target, second formation not done)
 - [x] Formation and pattern choices (152, 201, 202) (rocket formations = R364; asteroid patterns = R404o)
-- [ ] Pin orbit: save choice in a loadout (214), move pinned moonlets along their orbit (164)
+- [ ] Pin orbit: save choice in a loadout (214), move pinned moonlets along their orbit (164) (214 DONE R404z; 164 not built, see md)
 - [x] Gravity / Magnet field shape choice (216) (Gravity only)
 - [x] Lasso direction by drag (118, 218)
 - [x] Deflector path prediction (119, 169, 219) (flying asteroid only)
