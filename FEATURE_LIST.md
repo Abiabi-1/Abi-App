@@ -1639,3 +1639,6 @@ Day End report: Ticket Breakdown with start, end and total time per ticket.
 
 ## R417
 Fixed: ticket start / finish times were thrown away on every app start.
+
+## R418: Market day, Display room, Grand orrery
+See `FEATURES_V418_MARKET_DAY_DISPLAY_ORRERY.md`.

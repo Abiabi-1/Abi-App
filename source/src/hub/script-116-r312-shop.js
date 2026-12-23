@@ -82,7 +82,7 @@
   function inSeason(i) { if (!i.seas) return true; var d = new Date(), m = d.getMonth(), dd = d.getDate(); return (m === i.seas[0] && dd >= 1) || (m === i.seas[2] && m < i.seas[0]) ? (m === i.seas[0] || dd <= 14) : (m === i.seas[2] && dd <= 14); }
   function weekDeal() {
     var s = shop(), wk = Math.floor(Date.now() / 604800000), list = ITEMS.filter(function (i) { return i.p && inSeason(i) && !s.own[i.id]; });
-    if (!list.length) return null; var rr = s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0, it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
+    if (!list.length) return null; var rr = (s.rr && s.rr.wk === wk ? s.rr.n | 0 : 0) + (s.md && s.md.wk === wk ? s.md.n | 0 : 0), it = list[(wk + rr) % list.length]; return { id: it.id, p: Math.max(1, Math.round(it.p * 0.8)) };
   }
   function priceOf(i) { var d = weekDeal(), p = d && d.id === i.id ? d.p : i.p, l = 0; try { if (W.hubR410) p = Math.max(1, Math.round(p * W.hubR410.factor(i))); } catch (e) {} var s0 = shop(), ly = s0.lay && s0.lay[i.id]; if (ly && ly.u > Date.now()) p = Math.min(p, ly.p); if (i.s === 'thm') { try { l = W.hubR312tree.lv('e2'); } catch (e) {} if (l) p = Math.max(1, Math.round(p * (1 - [0, .05, .08, .10][l]))); } return p; }
 
