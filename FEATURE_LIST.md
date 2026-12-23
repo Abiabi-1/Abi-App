@@ -1648,3 +1648,6 @@ See `FEATURES_V419_ASSIST_SINGULARITY_LANES.md`.
 
 ## R420: Portal window, Rocket garage, Trait stones
 See `FEATURES_V420_WINDOW_GARAGE_TRAITS.md`.
+
+## R421: Rare item rules R1, R4, R7, R8, R13
+See `FEATURES_V421_RARE_ITEM_RULES.md`.

@@ -27,6 +27,7 @@
     var r = RK[ri], pool = IT.filter(function (q) { return q.r === r; }); var it = pool[Math.floor(Math.random() * pool.length)];
     if (r === 'l' || r === 'm') o.pt.l = 0; if (r === 'm') o.pt.m = 0;
     var dup = !!(W.hubR312.shop().own[it.id]); if (dup) o.sh += SHARD[r]; else W.hubR312.grant(it.id);
+    if (crate === 'l') { try { var H = W.hubR312, ab = H.items.filter(function (q) { return q.s === 'abl' && !H.shop().own[q.id] && (q.r === 'c' || q.r === 'r' || q.r === 'e'); }); if (it.s !== 'abl' && ab.length) H.grant(ab[Math.floor(Math.random() * ab.length)].id); } catch (e) {} }   // R421 (R7): a Legendary crate always brings an ability item too
     o.n++; wr(o); return { it: it, dup: dup, sh: dup ? SHARD[r] : 0 };
   }
   var lastOpen = null;
