@@ -1678,3 +1678,6 @@ See `FEATURES_V429_OLDER_LEFTOVERS.md`.
 
 ## R430: skill check 1-250, gaps, Mythic asteroid art fix
 See `FEATURES_V430_SKILL_CHECK_1_250.md`.
+
+## R431: level III ideas (noted only)
+See `FEATURES_V431_LEVEL3_IDEAS_NOTED.md`.
