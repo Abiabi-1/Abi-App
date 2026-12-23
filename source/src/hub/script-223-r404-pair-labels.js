@@ -1,4 +1,4 @@
-// ===== Round 404v: stable pair labels + saved arrangements (125, 175, 225). Short labels (max 14 chars) for placed pairs, kept by the pair's first end (key hub_r404_lbl, local); a library of saved arrangements (key hub_r404_lib, ends stored as screen fractions + section) with Restore / Delete. Restoring never silently overwrites: a non-empty current arrangement is first saved as 'Before restore'; a name already in use gets ' 2', ' 3'. Labels drawn beside the ends on canvas #r404Pl. =====
+// ===== Round 404v: stable pair labels + saved arrangements (125, 175, 225). Short labels (max 14 chars) for placed pairs, kept by the pair's first end (key hub_r404_lbl, local); a library of saved arrangements (key hub_r404_lib, ends stored as screen fractions + section) with Restore / Delete. Restoring never silently overwrites: a non-empty current arrangement is first saved as 'Before restore'; a name already in use gets ' 2', ' 3'. Labels drawn beside the ends on canvas #r404Lb. =====
 (function () {
   var W = window, D = document, U = W.hubR312u; if (W.hubR404pl || !U) return; var KL = 'hub_r404_lbl', KB = 'hub_r404_lib', IDS = { p1: 1, p3: 1, p6: 1, p7: 1, p9: 1 }, cv = null, cx = null, was = 0, api = W.hubR404pl = { off: false };
   if (!D.getElementById('hubR404plst')) { var st = D.createElement('style'); st.id = 'hubR404plst'; st.textContent = '.r404-in{height:30px;min-width:0;flex:1;border-radius:10px;border:0;background:#0b0b0e;color:#e6e6ea;padding:0 8px;font:600 12px system-ui;outline:0}.r404-in:focus{box-shadow:0 0 10px rgba(255,255,255,.14)}'; (D.head || D.documentElement).appendChild(st); }
@@ -22,7 +22,7 @@
     try { if (W.hubR363) W.hubR363.persist(a); } catch (x) {} try { P.repaint(); } catch (x2) {} return true;
   };
   api.remove = function (name) { var lib = api.lib().filter(function (x) { return x.name !== name; }); wr(KB, lib); };
-  function ensure() { if (!cv) { cv = U.canvas('r404Pl', 7); cx = cv.getContext('2d'); } }
+  function ensure() { if (!cv) { cv = U.canvas('r404Lb', 7); cx = cv.getContext('2d'); } }
   api.drawAll = function (c, pairs) { var n = 0; c.font = '600 11px sans-serif'; c.textBaseline = 'middle'; pairs.forEach(function (p) { var t = api.label(p); if (!t) return; ['o', 'b'].forEach(function (k) { var q = p[k]; if (!q) return; n++; c.fillStyle = 'rgba(0,0,0,.7)'; var w = c.measureText(t).width + 10; c.fillRect(q.x - w / 2, q.y + 30, w, 16); c.fillStyle = k === 'o' ? '#ffb27a' : '#8ec5ff'; c.textAlign = 'center'; c.fillText(t, q.x, q.y + 38); }); }); return n; };
   U.add(function () { var P = po(); var pr = (!api.off && P) ? P.pairs() : []; var any = pr.some(function (p) { return api.label(p); }); if (!any) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; } ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); api.drawAll(cx, pr); was = 1; return true; });
   function html() {

@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
     // live: push bodies into the real list and draw frame
     const A = hubR312rk.bodies(), T = hubR312tree, ol = T.lv; T.lv = id => (id === 'r4' || id === 'r5') ? 3 : ol.call(T, id);
     A.push({ k: 'w', x0: 100, y0: 800, tx: 600, ty: 200, o: 0, t: 0.1, T: 1.6, tr: [100, 800, 110, 790, 130, 770] }, { k: 'm', x: 1200, y: 700, vx: -300, vy: -200, tx: 600, ty: 200, R: 40, w: 0, tr: [], L: 0 });
-    await new Promise(r => setTimeout(r, 300)); const cv = document.getElementById('r404Wm'); out.canvas = !!cv;
+    await new Promise(r => setTimeout(r, 300)); const cv = document.getElementById('r404Wg'); out.canvas = !!cv;
     const cc = cv ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : []; let n = 0; for (let i = 3; i < cc.length; i += 4) if (cc[i]) n++; out.live = n > 50;
     A.length = 0; T.lv = ol; await new Promise(r => setTimeout(r, 400)); const c2 = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let m = 0; for (let i = 3; i < c2.length; i += 4) if (c2[i]) m++; out.cleared = m === 0; X.off = true; return out;
   });

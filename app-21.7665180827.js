@@ -9290,7 +9290,7 @@
 })();
 
 ;
-// ===== Round 404v: stable pair labels + saved arrangements (125, 175, 225). Short labels (max 14 chars) for placed pairs, kept by the pair's first end (key hub_r404_lbl, local); a library of saved arrangements (key hub_r404_lib, ends stored as screen fractions + section) with Restore / Delete. Restoring never silently overwrites: a non-empty current arrangement is first saved as 'Before restore'; a name already in use gets ' 2', ' 3'. Labels drawn beside the ends on canvas #r404Pl. =====
+// ===== Round 404v: stable pair labels + saved arrangements (125, 175, 225). Short labels (max 14 chars) for placed pairs, kept by the pair's first end (key hub_r404_lbl, local); a library of saved arrangements (key hub_r404_lib, ends stored as screen fractions + section) with Restore / Delete. Restoring never silently overwrites: a non-empty current arrangement is first saved as 'Before restore'; a name already in use gets ' 2', ' 3'. Labels drawn beside the ends on canvas #r404Lb. =====
 (function () {
   var W = window, D = document, U = W.hubR312u; if (W.hubR404pl || !U) return; var KL = 'hub_r404_lbl', KB = 'hub_r404_lib', IDS = { p1: 1, p3: 1, p6: 1, p7: 1, p9: 1 }, cv = null, cx = null, was = 0, api = W.hubR404pl = { off: false };
   if (!D.getElementById('hubR404plst')) { var st = D.createElement('style'); st.id = 'hubR404plst'; st.textContent = '.r404-in{height:30px;min-width:0;flex:1;border-radius:10px;border:0;background:#0b0b0e;color:#e6e6ea;padding:0 8px;font:600 12px system-ui;outline:0}.r404-in:focus{box-shadow:0 0 10px rgba(255,255,255,.14)}'; (D.head || D.documentElement).appendChild(st); }
@@ -9314,7 +9314,7 @@
     try { if (W.hubR363) W.hubR363.persist(a); } catch (x) {} try { P.repaint(); } catch (x2) {} return true;
   };
   api.remove = function (name) { var lib = api.lib().filter(function (x) { return x.name !== name; }); wr(KB, lib); };
-  function ensure() { if (!cv) { cv = U.canvas('r404Pl', 7); cx = cv.getContext('2d'); } }
+  function ensure() { if (!cv) { cv = U.canvas('r404Lb', 7); cx = cv.getContext('2d'); } }
   api.drawAll = function (c, pairs) { var n = 0; c.font = '600 11px sans-serif'; c.textBaseline = 'middle'; pairs.forEach(function (p) { var t = api.label(p); if (!t) return; ['o', 'b'].forEach(function (k) { var q = p[k]; if (!q) return; n++; c.fillStyle = 'rgba(0,0,0,.7)'; var w = c.measureText(t).width + 10; c.fillRect(q.x - w / 2, q.y + 30, w, 16); c.fillStyle = k === 'o' ? '#ffb27a' : '#8ec5ff'; c.textAlign = 'center'; c.fillText(t, q.x, q.y + 38); }); }); return n; };
   U.add(function () { var P = po(); var pr = (!api.off && P) ? P.pairs() : []; var any = pr.some(function (p) { return api.label(p); }); if (!any) { if (was) { ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); was = 0; } return true; } ensure(); cx.clearRect(0, 0, innerWidth, innerHeight); api.drawAll(cx, pr); was = 1; return true; });
   function html() {
@@ -9407,10 +9407,10 @@
 })();
 
 ;
-// ===== Round 404y: wingmen / missile visuals (66, 67, 111, 161, 162, 211). Read-only overlay (canvas #r404Wm) over hubR312rk.bodies(): each wingman gets an engine flame behind it and a thin hull ring; each missile gets a visible launch pad ring where it appears; at Wingmen III the formation start dots + dashed paths show for 0.8 s after launch, at Missiles III the dashed path of every missile to its target shows for 0.9 s. No engine edit. =====
+// ===== Round 404y: wingmen / missile visuals (66, 67, 111, 161, 162, 211). Read-only overlay (canvas #r404Wg) over hubR312rk.bodies(): each wingman gets an engine flame behind it and a thin hull ring; each missile gets a visible launch pad ring where it appears; at Wingmen III the formation start dots + dashed paths show for 0.8 s after launch, at Missiles III the dashed path of every missile to its target shows for 0.9 s. No engine edit. =====
 (function () {
   var W = window, U = W.hubR312u; if (W.hubR404wm || !U) return; var cv = null, cx = null, was = 0, seen = new WeakMap(), api = W.hubR404wm = { off: false };
-  function ensure() { if (!cv) { cv = U.canvas('r404Wm', 7); cx = cv.getContext('2d'); } }
+  function ensure() { if (!cv) { cv = U.canvas('r404Wg', 7); cx = cv.getContext('2d'); } }
   function pos(p) { if (p.k === 'w') { var t = p.tr; if (!t || t.length < 2) return null; var n = t.length, x = t[n - 2], y = t[n - 1], a = n >= 4 ? Math.atan2(y - t[n - 3], x - t[n - 4]) : 0; return { x: x, y: y, a: a }; } return { x: p.x, y: p.y, a: Math.atan2(p.vy || 0, p.vx || 0) }; }
   api.flame = function (c, x, y, a, col, now) { var L = 9 + 4 * Math.sin(now / 55 + x), bx = x - Math.cos(a) * 5, by = y - Math.sin(a) * 5; var g = c.createLinearGradient(bx, by, bx - Math.cos(a) * L, by - Math.sin(a) * L); g.addColorStop(0, 'rgba(255,240,215,.9)'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.strokeStyle = g; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - Math.cos(a) * L, by - Math.sin(a) * L); c.stroke(); return L; };
   api.pad = function (c, x, y, age, col) { var u = Math.min(1, age / 600); if (u >= 1) return false; c.strokeStyle = 'rgba(' + col + ',' + (.8 * (1 - u)) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6 + 14 * u, 0, 6.2832); c.stroke(); return true; };
