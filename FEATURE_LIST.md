@@ -1669,3 +1669,6 @@ See `FEATURES_V426_ROCKETS_MYTHICS.md`.
 
 ## R427: older skill and shop extras
 See `FEATURES_V427_SKILL_AND_SHOP_EXTRAS.md`.
+
+## R428: nine traits
+See `FEATURES_V428_NINE_TRAITS.md`.

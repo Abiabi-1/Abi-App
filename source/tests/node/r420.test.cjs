@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
       const st = P.items.filter(i => i.r === 'l' || i.r === 'm').slice(0, 3); st.forEach(i => P.grant(i.id)); A.put(0, st[0].id); A.put(1, st[1].id); o.traits = A.slots().length === 2;
       const a = { x: 500, y: 500, vx: 100, vy: 0 }; A.apply(a, [], null, { fiery: 1 }, 0.1, true); o.fiery = a.vx > 100;
       const ml = { x: 560, y: 500, vx: 0, vy: 0, mode: 'fly' }; A.apply({ x: 500, y: 500, vx: 0, vy: 0 }, [ml], null, { magnetic: 1 }, 0.1, false); o.mag = ml.vx < 0;
-      P.open(); P.tab('mine'); await sleep(1500); const bx = document.getElementById('r420Box'); o.block = !!bx && /Rocket garage/.test(bx.textContent) && /Trait stones/.test(bx.textContent) && bx.querySelectorAll('select').length === 7; const s = document.getElementById('r312Shop'); o.ov = s.scrollWidth <= s.clientWidth + 2; return o;
+      P.open(); P.tab('mine'); await sleep(1500); const bx = document.getElementById('r420Box'); o.block = !!bx && /Rocket garage/.test(bx.textContent) && /Trait stones/.test(bx.textContent) && bx.querySelectorAll('select').length >= 7; const s = document.getElementById('r312Shop'); o.ov = s.scrollWidth <= s.clientWidth + 2; return o;
     });
     ok(r.off && r.win && r.next && r.closed, t + 'portal window opens, changes, closes', r); ok(r.garage && r.wrapped, t + 'garage picks the rocket for the section', r); ok(r.traits && r.fiery && r.mag, t + 'traits act on the asteroid', r); ok(r.block && r.ov, t + 'Collection blocks fit', r);
     await ctx.close();

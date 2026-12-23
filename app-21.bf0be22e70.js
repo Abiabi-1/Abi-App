@@ -1655,6 +1655,7 @@
       var a = bs[i], b = bs[j], fa = a.mode === 'fly' || a.mode === 'held', fb = b.mode === 'fly' || b.mode === 'held';
       if (!fa && !fb) continue; if (a.mode === 'return' || b.mode === 'return' || a.vis < 0.5 || b.vis < 0.5) continue;
       if (window.hubR419 && window.hubR419.apart(a, b)) continue;
+      if (window.hubR420 && window.hubR420.ghost(a, b)) continue;
       if (fa) sweep(a, b); if (fb) sweep(b, a);
       if ((a.cd || 0) >= 3 || (b.cd || 0) >= 3) continue;   // R295: a body that was pushed by a crash or a shock never knocks anything (breaks the endless chain)
       var dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), rs = a.rr + b.rr; if (dd >= rs || dd < 0.01) continue;
@@ -2018,7 +2019,7 @@
     raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, DKS.on && DKS.fast ? 45 : DKS.on && !dkBusy() ? 28 : 16);   // ~30 fps is plenty for a slow drift (R285: ~25 fps on a computer when nothing is thrown)
   }
   setInterval(function () { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!active()) { if (ast) ast.style.display = 'none'; if (lay) lay.style.display = 'none'; } }, 1000);
-  window.hubR269a = { boost: function (f) { if (AB.mode !== "fly") return false; AB.vx *= f; AB.vy *= f; return true; }, crash: function () { var d = TI.dsc; if (!d || pend) return false; AB.mode = 'fly'; AB.vx = 0; AB.vy = 2000; AB.pk = 2000; moonHit(AB, 0, -1, d); return true; }, dk: function () { return DKS; }, home: dkAllHome, dkOn: function () { return DKS.on; }, hitMl: function (m, s) { hitMl(m, s); }, ringMl: ringMl, fxHalo: function () { return FX.halo.length; }, tier: function () { return TI.T; }, pos: function () { return { x: AB.x, y: AB.y }; }, setTier: function (n, up) { TI.T = n; tierUi(); if (up) levelUp(); }, ti: function () { return TI; }, card: function () { return tierHtml(); }, st: function () { return { bo: bo, th: th, heat: heat, ratio: ratio, parts: parts.length, near: nearAt, mlBo: mls.map(function (m) { return m.bo; }), born: mls.map(function (m) { return m.born; }), wob: !!aW }; }, ml: function (i) { return mls[i]; }, setBo: function (v) { bo = v; }, dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; }, b: function () { return AB; }, launch: launch, toReturn: toReturn, aimv: function () { return aim && aim.b && aim.b.mode === 'held' ? aim.b : null; }, raw: function () { return mls; }, disc: function () { return TI.dsc; }, fx: function () { return FX; }, combo: function () { return comboN; }, aimOn: function () { return !!aim; }, ovl: function () { return ovlAt; }, pendOn: function () { return !!pend; }, gone: function () { return gone; } };
+  window.hubR269a = { heal: function () { FX.scars.shift(); }, boost: function (f) { if (AB.mode !== "fly") return false; AB.vx *= f; AB.vy *= f; return true; }, crash: function () { var d = TI.dsc; if (!d || pend) return false; AB.mode = 'fly'; AB.vx = 0; AB.vy = 2000; AB.pk = 2000; moonHit(AB, 0, -1, d); return true; }, dk: function () { return DKS; }, home: dkAllHome, dkOn: function () { return DKS.on; }, hitMl: function (m, s) { hitMl(m, s); }, ringMl: ringMl, fxHalo: function () { return FX.halo.length; }, tier: function () { return TI.T; }, pos: function () { return { x: AB.x, y: AB.y }; }, setTier: function (n, up) { TI.T = n; tierUi(); if (up) levelUp(); }, ti: function () { return TI; }, card: function () { return tierHtml(); }, st: function () { return { bo: bo, th: th, heat: heat, ratio: ratio, parts: parts.length, near: nearAt, mlBo: mls.map(function (m) { return m.bo; }), born: mls.map(function (m) { return m.born; }), wob: !!aW }; }, ml: function (i) { return mls[i]; }, setBo: function (v) { bo = v; }, dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; }, b: function () { return AB; }, launch: launch, toReturn: toReturn, aimv: function () { return aim && aim.b && aim.b.mode === 'held' ? aim.b : null; }, raw: function () { return mls; }, disc: function () { return TI.dsc; }, fx: function () { return FX; }, combo: function () { return comboN; }, aimOn: function () { return !!aim; }, ovl: function () { return ovlAt; }, pendOn: function () { return !!pend; }, gone: function () { return gone; } };
 })();
 
 ;
@@ -10490,14 +10491,24 @@
   };
   api.liv = function () { return api.cur && performance.now() - api.curAt < 9000 && !api.off ? api.cur : null; };
   // ---- trait stones: an owned Legendary / Mythic item gives the asteroid a trait
-  var KT = 'hub_r420_traits', TR = ['sticky', 'fiery', 'magnetic'], sparks = [], cv = null, on = false, was = '';
-  api.traitOf = function (id) { var h = 0, i; for (i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return TR[h % 3]; };
+  var KT = 'hub_r420_traits', KP = 'hub_r427_trait', ALL = ['sticky', 'fiery', 'magnetic', 'heavy', 'ghost', 'bouncy', 'splitter', 'vampire', 'seeker'], TR = ['sticky', 'fiery', 'magnetic'], sparks = [], cv = null, on = false, was = '';
+  api.all = ALL;   // R428: T1-T9, a stone can be set to any of them; untouched stones keep their old trait
+  api.setTrait = function (id, t) { var v = rd(KP, {}); if (ALL.indexOf(t) >= 0) v[id] = t; else delete v[id]; wr(KP, v); };
+  api.traitOf = function (id) { var pick = rd(KP, {})[id]; if (pick) return pick; var h = 0, i; for (i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return TR[h % 3]; };
   api.stones = function () { var own = H().shop().own; return H().items.filter(function (i) { return (i.r === 'l' || i.r === 'm') && own[i.id]; }); };
   api.slots = function () { return (rd(KT, []) instanceof Array ? rd(KT, []) : []).filter(function (id) { return H().byId[id]; }).slice(0, lv('a11')); };
   api.put = function (n, id) { var s = api.slots(); if (id) s[n] = id; else s.splice(n, 1); wr(KT, s.filter(Boolean)); };
   api.traits = function () { var t = {}; api.slots().forEach(function (id) { t[api.traitOf(id)] = 1; }); return t; };
+  api.ghost = function (a, b) { var f = U.ast(); return !api.off && lv('a11') > 0 && !!f && (a === f || b === f) && !!api.traits().ghost; };   // Ghost: moonlets and the asteroid pass through each other
   api.apply = function (a, ms, m, t, dt, flung) {   // one physics step on the flying asteroid
     if (flung && t.fiery) { a.vx *= 1.18; a.vy *= 1.18; }
+    if (flung && t.heavy) { a.vx *= 0.8; a.vy *= 0.8; }
+    if (t.heavy) ms.forEach(function (b) { if (b.mode === 'fly' && Math.hypot(a.x - b.x, a.y - b.y) < 60) { b.vx *= 1.04; b.vy *= 1.04; } });
+    var spd = Math.hypot(a.vx, a.vy);
+    if (t.bouncy) { if ((a.x < 24 && a.vx < 0) || (a.x > innerWidth - 24 && a.vx > 0)) a.vx *= -1.25; if ((a.y < 24 && a.vy < 0) || (a.y > innerHeight - 24 && a.vy > 0)) a.vy *= -1.25; }
+    if (t.splitter && m && spd > 500 && !a.__split && Math.hypot(a.x - m.x, a.y - m.y) < m.R + 22) { a.__split = 1; try { W.hubR312sk.hit(a.x, a.y, (a.x - m.x) / m.R, (a.y - m.y) / m.R, 1, m, a.vx, a.vy); } catch (e) {} setTimeout(function () { a.__split = 0; }, 1500); }
+    if (t.vampire && flung) try { W.hubR269a.heal(); } catch (e) {}
+    if (t.seeker) { var h = null, bd = 1e9; ms.forEach(function (b) { if (b.mode !== 'fly') return; var d = Math.hypot(a.x - b.x, a.y - b.y); if (d < bd) { bd = d; h = b; } }); if (h && bd > 1) { a.vx += (h.x - a.x) / bd * 500 * dt; a.vy += (h.y - a.y) / bd * 500 * dt; } }
     if (t.sticky && m && Math.hypot(a.x - m.x, a.y - m.y) < m.R * 2.2) { var k = Math.exp(-dt * 2.5); a.vx *= k; a.vy *= k; }
     if (t.magnetic) ms.forEach(function (b) { var dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1; if (d > 220) return; if (b.mode === 'orbit' && d < 130) { W.hubR269a.launch(b, dx / d * 260, dy / d * 260, 0, 1); } else if (b.mode === 'fly') { b.vx += dx / d * 700 * dt; b.vy += dy / d * 700 * dt; } });
   };
@@ -10529,7 +10540,7 @@
     if (old && !force && old.getAttribute('data-tab') === tab) return; if (old) old.remove(); if (!g || tab !== 'Collection' || !(lv('r14') || lv('a11'))) return;
     var box = el('div', 'r404-pin r118-box'); box.id = 'r420Box'; box.setAttribute('data-tab', tab); box.style.cssText = 'grid-column:1/-1;padding:12px';
     if (lv('r14')) { box.appendChild(el('b', '', 'Rocket garage')); var rk = api.rockets(), gd = rd(KG, {}); api.kinds().forEach(function (k) { select(box, k[1], rk, gd[k[0]], function (v) { api.set(k[0], v); }); }); }
-    if (lv('a11')) { box.appendChild(el('b', '', 'Trait stones')); var st = api.stones(), slots = api.slots(); if (!st.length) box.appendChild(el('div', '', 'Own a Legendary or Mythic item to use it as a stone.')); else for (var n = 0; n < Math.min(lv('a11'), slots.length + 1); n++) (function (n) { select(box, 'Stone ' + (n + 1) + (slots[n] ? ' · ' + api.traitOf(slots[n]) : ''), st, slots[n], function (v) { api.put(n, v); }); })(n); }
+    if (lv('a11')) { box.appendChild(el('b', '', 'Trait stones')); var st = api.stones(), slots = api.slots(); if (!st.length) box.appendChild(el('div', '', 'Own a Legendary or Mythic item to use it as a stone.')); else for (var n = 0; n < Math.min(lv('a11'), slots.length + 1); n++) (function (n) { select(box, 'Stone ' + (n + 1) + (slots[n] ? ' · ' + api.traitOf(slots[n]) : ''), st, slots[n], function (v) { api.put(n, v); }); if (slots[n]) select(box, 'Trait of stone ' + (n + 1), ALL.map(function (x) { return { id: x, n: x }; }), api.traitOf(slots[n]), function (v) { api.setTrait(slots[n], v); }); })(n); }
     g.appendChild(box);
   }
   var tm = 0;
