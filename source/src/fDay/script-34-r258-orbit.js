@@ -201,6 +201,9 @@
       var hg = cx.createRadialGradient(23, 74, 0, 23, 74, 34); hg.addColorStop(0, rgbA(P.t2, 0.35 * flame)); hg.addColorStop(1, rgbA(P.t1, 0)); cx.fillStyle = hg; cx.fillRect(-12, 40, 70, 70); cx.globalCompositeOperation = 'source-over';
     }
     if (SK) { try { window.parent.hubR349.hull(cx, SK, performance.now() / 1000, { c: P.t1, fl: flame });   /* R384: flame fades at flight end = items fold back */ } catch (e) { cx.drawImage(sprite(P), -10, 0, 66, 84); } } else cx.drawImage(sprite(P), -10, 0, 66, 84);
+    if (T >= 2 && flame > 0.03 && !SK) { cx.globalCompositeOperation = 'lighter'; var cg = cx.createRadialGradient(23, 74, 0, 23, 74, 10); cg.addColorStop(0, 'rgba(255,255,255,.95)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = cg; cx.fillRect(13, 64, 20, 20);   // R292: T2 hot core
+      if (T >= 3) [-1, 1].forEach(function (sg) { var sl = 9 + 6 * Math.random(); cx.strokeStyle = rgbA(P.t2, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(23 + sg * 11, 58); cx.lineTo(23 + sg * (11 + sl), 62); cx.stroke(); }); cx.globalCompositeOperation = 'source-over'; }   // R292: T3 side jets
+    if (!SK) { cx.strokeStyle = 'rgba(255,255,255,' + (0.18 + 0.04 * T) + ')'; cx.lineWidth = 0.8; cx.beginPath(); cx.moveTo(14, 66); cx.quadraticCurveTo(10, 30, 23, 1); cx.quadraticCurveTo(36, 30, 32, 66); cx.stroke(); }   // R295 11: thin rim light on the hull
     if (T >= 3) {   // two booster pods
       [-1, 1].forEach(function (sg) {
         var bx = 23 + sg * 23;   // R263 pod: dark tinted stone, soft glow, no outline
@@ -277,6 +280,7 @@
     }
     return n;
   }
+  function dayInfoEl() { try { return W.__r300.dayInfo(todayKey()).el | 0; } catch (e) { return 0; } }
   function go(o) {
     if (mets.length) abortMets();
     var g = moonGeo(); if (acts.filter(function (x) { return !x.esc; }).length >= 3) return false; revN = 0;
@@ -296,6 +300,7 @@
       ensure(); mkStars(g2); acts.push(a);
       var ne = 0; if (kind === 'goal' && bar && full && a.T >= 3) ne = spawnEsc(a, bar);
       try { if (o.snd) o.snd(); } catch (e) {} tierLaunch(a, g2);
+      if (!o.twin && kind !== 'goal' && !PH()) { try { if (dayInfoEl() >= 1) setTimeout(function () { go({ twin: true, from: o.from, pal: o.pal, col: o.col }); }, 320); } catch (e) {} }   // R429 (E1): Elite day = a twin rocket
       if (kind === 'goal') { a.trEnd = a.t0 + a.ps[5] + 2300; trails.push(a); launchSnd(a); LOG.push({ hk: hk, over: inf.over, gh: inf.gh, T: inf.T, hit: inf.hit, shock: inf.shock, laps: a.laps, sh: a.sh, esc: ne, fin: fin }); if (LOG.length > 60) LOG.shift(); }
       skyTurn(true, a.total, kind === 'goal' ? 4 + (inf.hit ? 0.6 * (inf.T - 1) : 0) : 2.2); if (kind === 'goal') shoot(fin ? 8 : Math.min(8, inf.hit ? 1 + inf.T : 2));
       setTimeout(function () { if (!a.landed) land(a, null); if (acts.indexOf(a) >= 0) finish(a); }, a.total + 2500);

@@ -1672,3 +1672,6 @@ See `FEATURES_V427_SKILL_AND_SHOP_EXTRAS.md`.
 
 ## R428: nine traits
 See `FEATURES_V428_NINE_TRAITS.md`.
+
+## R429: older leftovers
+See `FEATURES_V429_OLDER_LEFTOVERS.md`.
