@@ -1645,3 +1645,6 @@ See `FEATURES_V418_MARKET_DAY_DISPLAY_ORRERY.md`.
 
 ## R419: Assist add-ons, Singularity, Orbit lanes
 See `FEATURES_V419_ASSIST_SINGULARITY_LANES.md`.
+
+## R420: Portal window, Rocket garage, Trait stones
+See `FEATURES_V420_WINDOW_GARAGE_TRAITS.md`.

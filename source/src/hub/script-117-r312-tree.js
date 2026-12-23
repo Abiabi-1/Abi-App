@@ -81,6 +81,9 @@
     { id: 'r13', br: 'rkt', j: ['rkt', 'moon'], req: ['r9'], n: 'Moonlet assist', b: 1, d: ['The rocket also flings a moonlet.', 'Two moonlets.', 'All moonlets.'] },
     { id: 'm10', br: 'moon', z: 1, req: ['m8', 'a9', 'a8'], n: 'Singularity', b: 1, d: ['Needs Black hole, Well, Tether: a permanent black hole for the day.', 'Stronger pull.', 'Throws swallowed bodies back out.'] },
     { id: 'm11', br: 'moon', n: 'Orbit lanes', b: 1, d: ['Two lanes: bodies in different lanes pass each other.', 'Shift which moonlet is in which lane.', 'Three lanes.'] },
+    { id: 'p14', br: 'por', n: 'Portal window', b: 1, d: ['A portal shows a live view of another section.', 'Choose what it shows.', 'Stays open between visits.'] },
+    { id: 'r14', br: 'rkt', n: 'Rocket garage', b: 1, d: ['A different rocket for Tasks and Calls.', 'Also WhatsApp and Tickets.', 'Sections left on default get a random rocket you own.'] },
+    { id: 'a11', br: 'ast', j: ['ast', 'col'], n: 'Trait stones', b: 1, d: ['Joint with Collection. A Legendary or Mythic item gives the asteroid a trait.', 'Two traits.', 'Traits combine.'] },
     { id: 'f13', br: 'col', j: ['col', 'por'], n: 'Display room', b: 1, d: ['Joint with Portals. A portal opens your trophies as a room.', '6 items.', '9 items.'] },
     { id: 'f14', br: 'col', req: ['f9', 'm9', 'f12'], n: 'Grand orrery', b: 1, d: ['Needs Observatory, Fusion, Expedition: a moving model of your equipped items.', 'Clockwork rings.', 'Shows expeditions.'] }
   ];
