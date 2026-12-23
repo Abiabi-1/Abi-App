@@ -43,5 +43,5 @@
     if (trails.length > 400) trails.splice(0, trails.length - 400); cx.globalAlpha = 1;
     if (P.length || trails.length) raf = requestAnimationFrame(step); else cx.clearRect(0, 0, W0, H0);
   }
-  W.hubR312sk = { hit: hit, count: function () { return P.length; }, clear: function () { P.length = 0; trails.length = 0; }, trails: function () { return trails.length; } };
+  W.hubR312sk = { pieces: function () { return P; }, hit: hit, count: function () { return P.length; }, clear: function () { P.length = 0; trails.length = 0; }, trails: function () { return trails.length; } };
 })();
