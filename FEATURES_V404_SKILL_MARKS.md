@@ -86,3 +86,7 @@ In the portal gun panel (level III): pick which pair the next portal goes to (Au
 
 ## Batch 20: Portal storm III view (123, 173, 223) – `script-221-r404-storm-view.js` (`hubR404st`, id `hubR404stt`, canvas `#r404St`, button `#r404StEnd`)
 While a storm runs at Storm III: the chosen focus (R367) is outlined (left / right half, ring round the nearest half of the ends, rings round the last pair), a time-left bar sits at the bottom and an End storm button stops it early. Additive exports in `script-132`: `hubR312fx.stormInfo()` and `endStorm()`. Test `r404x`, `r379`, `r312batch2` ok. Not watched, not tested on a real device.
+
+## Batch 21 (R404u): Exit shower III formation and angle (124, 174, 224)
+- `source/src/hub/script-222-r404-exit-shower.js` (`hubR404ex`, id `hubR404ext`, test `r404y`). At Exit shower III the meteors leave along the real exit direction (last crossing velocity, else the portal's own angle, else straight up). Narrow = 4 rocks, about ±0.12 rad; Wide = 8 rocks, ±0.5 rad. Choice in the p5 panel, key `hub_r404_ex` (device-local). Hook: `exit()` in script-123 (old downward shower kept as fallback when the module returns false).
+- Status: done; checked by automated assertions only (`r404y`, `r379`, `r312skills2`, `r312portal`, `r343` pass). Not watched live, not tested on a real device.

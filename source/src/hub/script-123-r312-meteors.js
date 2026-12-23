@@ -25,7 +25,7 @@
     if (P.length || F.length) raf = requestAnimationFrame(step); else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
   }
   function call(x, y) { var l = lv('a4'); if (!l) return false; var n = performance.now(); if (n - cdT < 8000) return false; cdT = n; shower(x, y, [0, 6, 12, 18][l], l >= 3); return true; }
-  function exit(x, y) { var l = lv('p5'); if (!l) return; if (l === 1) boom(x, y, 16, false); else if (l === 2) boom(x, y, 14, true); else { boom(x, y, 14, true); shower(x, y + 8, 4, false); } kick(); }
+  function exit(x, y) { var l = lv('p5'); if (!l) return; if (l === 1) boom(x, y, 16, false); else if (l === 2) boom(x, y, 14, true); else { boom(x, y, 14, true); var dr = false; try { dr = W.hubR404ex && W.hubR404ex.run(x, y); } catch (e0) {} if (!dr) shower(x, y + 8, 4, false); } kick(); }
   // hold detection (hub + frames)
   function inUi(t) { return t && t.closest && t.closest('a,button,input,textarea,select,label,[contenteditable],#r312Shop,#r312Pg,#r269Ast,#r270Lay,.r270-ml,#r191Moon,.entry,.hour-head'); }
   function wire(doc, ofs) {
