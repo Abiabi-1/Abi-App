@@ -1612,3 +1612,6 @@ See FEATURES_V410_BOUNTY_CAPSULE.md.
 
 ## R407 (not deployed)
 Wingmen wear the rocket trail; Split and reform; loadouts keep dragged pin places; rocket skills draw on phones.
+
+## R408
+White-hot streak, ricochet boost, orbit sparks, idle wobble, gold/ice meteor, light screen shake (R277 picks).
