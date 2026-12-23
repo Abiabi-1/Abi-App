@@ -2280,12 +2280,16 @@
     { id: 'a7', br: 'ast', n: 'Twin', b: 1, d: ['A mirrored twin rock flies with every throw.', 'The twin aims at the asteroid and swaps on collision.', 'A second twin.'] },
     { id: 'a8', br: 'ast', n: 'Tether', b: 1, d: ['Hold the asteroid and right click (phone: hold it and tap the moon with another finger): an elastic rope ties it to the moon for 30 s. Swipe across the rope to cut it.', 'Two ropes (a moonlet can be tied too).', 'Three ropes. Cutting a rope fires the body with its stored speed.'] },
     { id: 'a9', br: 'ast', n: 'Gravity well', b: 1, d: ['Drop a well (Well chip, then tap a spot; PC also the W key at the pointer): free bodies curve round it for 30 s.', 'Two wells.', 'Drag a well while bodies fly.'] },
+    { id: 'a10', br: 'ast', n: 'Second rock', b: 1, d: ['A second rock of your own: drag and throw it.', 'A third rock.', 'Two that collide merge with a shockwave; after 3 moon hits they split.'] },
     { id: 'r1', br: 'rkt', n: 'Flight paths', b: 1, d: ['After launch the rocket loops once round the moon.', 'Figure-eight and a comet arc.', 'Draw the path within 4 s and the rocket follows it.'] },
     { id: 'r2', br: 'rkt', n: 'Boost', b: 1, d: ['Tap within 3 s of launch for a boost ring.', 'The boost knocks the asteroid.', 'A spark path that cracks the section boxes.'] },
     { id: 'r3', br: 'rkt', n: 'Dock', b: 1, d: ['After landing a mini rocket docks on the moon rim for 12 s, tap to launch a loop.', 'Drag-pull slingshot from the dock.', 'Also launches or carries the asteroid.'] },
     { id: 'r4', br: 'rkt', n: 'Wingmen', b: 1, d: ['1 wingman flies beside every rocket launch.', '3 in formation.', '3 in formation, then they send missiles at the moonlets.'] },
     { id: 'r5', br: 'rkt', n: 'Missiles', b: 1, d: ['2 homing missiles hit the moon at every launch.', '4 missiles.', '8 missiles.'] },
     { id: 'r6', br: 'rkt', n: 'Landing flag', b: 1, d: ['A flag is planted on the moon after a landing (14 s).', 'Tap the flag for a meteor pulse.', 'Tapping the flag also opens a portal there.'] },
+    { id: 'r7', br: 'rkt', n: 'Cargo bay', b: 1, d: ['Pick a payload: missile, meteors or a blast that launches all bodies.', 'Two payloads.', 'Also fires on landing.'] },
+    { id: 'r8', br: 'rkt', n: 'Pilot', b: 1, d: ['Pilot chip: steer a rocket by hand for 5 s.', 'It tows the asteroid.', 'Two rockets.'] },
+    { id: 'r9', br: 'rkt', j: ['ast', 'rkt'], n: 'Gravity assist', b: 1, d: ['Joint with Asteroid. A launching rocket flings the asteroid.', 'Toward a moonlet.', 'Three flings in a row.'] },
     { id: 'm1', br: 'moon', n: 'Pin orbit', b: 1, d: ['The first moonlet stays on its orbit: it cannot be knocked or dragged off.', 'The first three.', 'All of them.'] },
     { id: 'm2', br: 'moon', n: 'Link lines', b: 1, d: ['Lines between moonlets with a travelling pulse.', 'Chain reaction ring pulses.', 'Closed cage polygon.'] },
     { id: 'm3', br: 'moon', n: 'Gravity touch', b: 1, d: ['Hold a still finger or mouse on empty page: a free asteroid is pulled toward it.', 'Letting go pushes a nearby asteroid away.', 'Stronger pull, wider reach.'] },
@@ -2293,6 +2297,8 @@
     { id: 'm5', br: 'moon', n: 'Lasso', b: 1, d: ['Button: draw a loop to lasso one moonlet and fling it.', 'Lasso a squad of three.', 'Lasso them all.'] },
     { id: 'm6', br: 'moon', n: 'Deflector', b: 1, d: ['Orbiting moonlets deflect the flying asteroid.', 'Reflects 25 % faster.', 'Reflects with fire and sparks.'] },
     { id: 'm7', br: 'moon', n: 'Supernova', b: 1, d: ['A charge fills with 20 entries: release it and the moonlets line up and burst.', 'Full at 15.', 'Full at 10, bigger burst.'] },
+    { id: 'm8', br: 'moon', n: 'Black hole', b: 1, d: ['Hole chip, tap a spot: it pulls bodies for 6 s, then bursts.', 'Drag while placing: the burst throws them that way.', 'Grows with every body it catches.'] },
+    { id: 'm9', br: 'moon', n: 'Fusion', b: 1, d: ['Drag one moonlet into another: one heavy moonlet.', 'The heavy one launches at the moon.', 'It splits into two fast ones.'] },
     { id: 'p1', br: 'por', n: 'Portal gun', b: 1, d: ['Orange and blue portals: right click = orange, Shift + right click = blue (phone: tap, alternating). The third placement replaces the first. Equip with the small icon.', '2 pairs.', '5 pairs.'] },
     { id: 'p2', br: 'por', n: 'Carry-through', b: 1, d: ['Asteroid.', 'Rockets and moonlets.', 'Speed kept.'] },
     { id: 'p3', br: 'por', n: 'Cross-section', b: 1, d: ['Portal ends belong to the section where you place them.', 'Both directions between sections.', 'Pairs are kept between visits.'] },
@@ -2318,6 +2324,7 @@
     { id: 'e13', br: 'eco', n: 'Rarity market', b: 1, d: ['Shop prices move every day, with history.', 'Alerts for cheap wishlist items.', 'Sell items back for half.'] },
     { id: 'e11', br: 'eco', j: ['eco', 'rkt'], n: 'Contract', b: 1, d: ['Joint with Rocket. Stake 50: 5 tickets before 5 pm pays 100, once a week.', 'Three a week.', 'A failed one refunds half.'] },
     { id: 'e12', br: 'eco', j: ['eco', 'ast'], n: 'Mining', b: 1, d: ['Joint with Asteroid. Hard moon hits mine a shard, max 5 a day.', 'Medium hits too.', 'Soft hits too.'] },
+    { id: 'z1', br: 'eco', z: 1, n: 'Zenith', b: 1, d: ['Capstone: needs any 3 joint skills. A Rare crate every week.', 'Needs all 6 branches. An Epic crate.', 'A Legendary crate.'] },
     { id: 'f1', br: 'col', n: 'Equip slots', b: 1, d: ['+1 ability slot.', '+2 ability slots.', '+3 ability slots.'] },
     { id: 'f2', br: 'col', n: 'Trophy shelf', b: 1, d: ['Show 3.', 'Show 6.', 'Show 9.'] },
     { id: 'f3', br: 'col', n: 'Slot unlocks', b: 1, d: ['An extra ability slot for every 10 items you own.', 'Every 7 items.', 'Every 5 items. Total slots never exceed 6.'] },
@@ -2327,16 +2334,18 @@
     { id: 'f7', br: 'col', n: 'Album', b: 1, d: ['A page per rarity with a reward for a full page.', 'Page art.', 'Shows what is missing.'] },
     { id: 'f8', br: 'col', n: 'Collection quests', b: 1, d: ['3 collection goals that pay shards.', '5 goals.', '7 goals.'] },
     { id: 'f9', br: 'col', n: 'Observatory', b: 1, d: ['Equipped items orbit as satellites.', 'With names.', 'With trails.'] },
-    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] }
+    { id: 'f10', br: 'col', n: 'Museum', b: 1, d: ['A picture of the equipped set and rarest items.', 'Saved pictures and download.', 'A picture of this year.'] },
+    { id: 'f11', br: 'col', n: 'Set bonus', b: 1, d: ['3 worn items of one rarity: +1 % crate luck.', '5 worn: +2 %.', 'Any mix of 5 worn: +2 %.'] },
+    { id: 'f12', br: 'col', n: 'Expedition', b: 1, d: ['Send a rocket away 30 min for 5 shards.', 'Two at once.', 'A risky route for 20 shards.'] }
   ];
   var BY = {}; N.forEach(function (n) { BY[n.id] = n; });
   var sel = 'a1';
   // R335 price rule: the first layer of a skill costs (its place in the branch + 1) points, so every skill further along costs more; layer II = 1, III = 2 (IV = 3, V = 4 for skills that get more layers). Portal gun layer I = 10.
   var POS = {}; (function () { var c = {}; N.forEach(function (n) { c[n.br] = (c[n.br] || 0) + 1; POS[n.id] = c[n.br]; }); })();
-  function cost(n, l) { if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
+  function cost(n, l) { if (n.z) return [10, 3, 4][l - 1]; if (n.j) return [6, 2, 3][l - 1]; return l <= 1 ? (n.id === 'p1' ? 10 : (POS[n.id] || 1) + 1) : l - 1; }
   // R337: skills are learned in order. A skill can only be learned when the one before it in its branch is learned (layer I at least). Things already bought stay as they are.
-  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j ? '' : last[n.br] || ''; if (!n.j) last[n.br] = n.id; }); })();
-  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
+  var PREV = {}; (function () { var last = {}; N.forEach(function (n) { PREV[n.id] = n.j || n.z ? '' : last[n.br] || ''; if (!n.j && !n.z) last[n.br] = n.id; }); })();
+  function need(id) { var p = PREV[id], j = BY[id] && BY[id].j; if (W.__r337off) return ''; if (BY[id] && BY[id].z) { var tz = rd(), has = function (n) { return tz[n.id] | 0; }, js = N.filter(function (n) { return n.j; }); if (js.filter(has).length < 3) return (js.filter(function (n) { return !has(n); })[0] || js[0]).id; if (tz[id] | 0) { var miss = BR.filter(function (b) { return !N.some(function (n) { return n.br === b[0] && !n.z && has(n); }); })[0]; if (miss) return N.filter(function (n) { return n.br === miss[0]; })[0].id; } return ''; } if (j) { var t = rd(), m = j.filter(function (b) { return !N.some(function (n) { return n.br === b && !n.j && (t[n.id] | 0); }); })[0]; return m ? N.filter(function (n) { return n.br === m; })[0].id : ''; } if (!p) return ''; return (rd()[p] | 0) >= 1 ? '' : p; }
   function lv(id) { return Math.min(MAXL, rd()[id] | 0); }
   function spent() { var t = rd(), s = 0; Object.keys(t).forEach(function (k) { var n = BY[k]; if (!n) return; for (var l = 1; l <= (t[k] | 0); l++) s += cost(n, l); }); return s; }
   function free() { try { return W.hubR312 ? W.hubR312.skillFree() : 0; } catch (e) { return 0; } }
@@ -2466,7 +2475,7 @@
   function pick(crate) {
     var o = rd(), od = ODDS[crate].slice(); o.pt.l++; o.pt.m++;
     if (o.pt.m >= 150 && crate !== 'c') od = [0, 0, 0, 0, 100]; else if (o.pt.l >= 40 && crate !== 'c' && od[3] + od[4] < 100) od = [0, 0, 0, 100, 0];   // pity
-    var lk = 0; try { lk = [0, 1, 1.5, 2][W.hubR312tree.lv('e1')]; } catch (e) {} if (lk && crate !== 'c') { var f = od.findIndex(function (v) { return v > 0; }), mv = Math.min(od[f], lk); if (f < 4 && mv > 0) { od[f] -= mv; od[f + 1] += mv; } }   // crate luck (tree e1)
+    var lk = 0; try { lk = [0, 1, 1.5, 2][W.hubR312tree.lv('e1')]; } catch (e) {} try { if (W.hubR413) lk += W.hubR413.luck(); } catch (e) {} if (lk && crate !== 'c') { var f = od.findIndex(function (v) { return v > 0; }), mv = Math.min(od[f], lk); if (f < 4 && mv > 0) { od[f] -= mv; od[f + 1] += mv; } }   // crate luck (tree e1)
     var tot = od.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot, ri = 0, a = 0; for (var i = 0; i < 5; i++) { a += od[i]; if (x < a) { ri = i; break; } }
     var r = RK[ri], pool = IT.filter(function (q) { return q.r === r; }); var it = pool[Math.floor(Math.random() * pool.length)];
     if (r === 'l' || r === 'm') o.pt.l = 0; if (r === 'm') o.pt.m = 0;
@@ -10015,6 +10024,216 @@
   var tm = 0;
   setInterval(function () { var cv = D.getElementById('r410Sky'); if (cv && cv.getClientRects().length && !W.__r348lean) api.drawSky(cv, performance.now()); }, 90);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r410) { r.__r410 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 800);
+})();
+
+;
+// ===== Round 411: Second rock (a10), Black hole (m8), Fusion (m9). Own canvas and bodies; the engine's asteroid and moonlets are pushed through their velocities / launch only. =====
+(function () {
+  var W = window, D = document; if (W.hubR411 || !W.hubR312u) return; var U = W.hubR312u, api = W.hubR411 = { off: false };
+  var rocks = [], holes = [], fused = [], waves = [], cv = null, on = false, placing = false, drag = null, bar = null;
+  function lv(id) { return api.off ? 0 : U.lv(id); }
+  function launch(b, vx, vy) { try { W.hubR269a.launch(b, vx, vy, 0, 1); } catch (e) {} }
+  function disc() { return U.disc() || U.moon(); }
+  // ---- second rock
+  function want() { var l = lv('a10'); return l >= 2 ? 2 : l >= 1 ? 1 : 0; }
+  function sync() {
+    var n = want(), merged = rocks.some(function (r) { return r.big; }); if (merged && n) return;
+    while (rocks.length > n) rocks.pop();
+    while (rocks.length < n) rocks.push({ k: rocks.length, mode: 'orbit', x: 0, y: 0, vx: 0, vy: 0, a: rocks.length * 2.6 + 1.3, r: 11, hits: 0, big: false, rest: 0 });
+    if (n) run();
+  }
+  api.rocks = function () { return rocks; }; api.holes = function () { return holes; }; api.sync = function () { sync(); chips(); };
+  function home(r, now) { var m = disc(), R = m ? m.R + 34 + r.k * 16 : 0; return m ? { x: m.x + Math.cos(r.a + now / (2600 + r.k * 700)) * R, y: m.y + Math.sin(r.a + now / (2600 + r.k * 700)) * R * 0.55 } : { x: 30 + r.k * 34, y: innerHeight - 40 }; }
+  api.shock = function (x, y) { waves.push({ x: x, y: y, t: performance.now() }); U.mls().concat(U.ast() ? [U.ast()] : []).forEach(function (b) { var dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; if (d < 220) launch(b, dx / d * 600, dy / d * 600); }); run(); };
+  api.stepRocks = function (dt, now) {
+    rocks.forEach(function (r) {
+      if (r.mode === 'orbit') { var h = home(r, now); r.x += (h.x - r.x) * Math.min(1, dt * 6); r.y += (h.y - r.y) * Math.min(1, dt * 6); return; }
+      if (r.mode !== 'fly') return;
+      r.x += r.vx * dt; r.y += r.vy * dt; var f = Math.exp(-1.2 * dt); r.vx *= f; r.vy *= f;
+      if (r.x < r.r || r.x > innerWidth - r.r) { r.vx = -r.vx; r.x = Math.max(r.r, Math.min(innerWidth - r.r, r.x)); }
+      if (r.y < r.r || r.y > innerHeight - r.r) { r.vy = -r.vy; r.y = Math.max(r.r, Math.min(innerHeight - r.r, r.y)); }
+      var m = disc(); if (m) { var dx = r.x - m.x, dy = r.y - m.y, d = Math.hypot(dx, dy) || 1, min = m.R + r.r; if (d < min) { var vn = (r.vx * dx + r.vy * dy) / d; if (vn < 0) { r.vx -= 1.8 * vn * dx / d; r.vy -= 1.8 * vn * dy / d; api.moonHit(r); } r.x = m.x + dx / d * min; r.y = m.y + dy / d * min; } }
+      if (Math.hypot(r.vx, r.vy) < 60) { r.rest += dt; if (r.rest > 1) { r.mode = 'orbit'; r.rest = 0; } } else r.rest = 0;
+    });
+    if (lv('a10') >= 3 && rocks.length > 1) for (var i = 0; i < rocks.length; i++) for (var j = i + 1; j < rocks.length; j++) { var a = rocks[i], b = rocks[j]; if (a.big || b.big || (a.mode !== 'fly' && b.mode !== 'fly') || Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r) continue; a.big = true; a.r = 18; a.hits = 0; a.mode = 'fly'; a.vx = (a.vx + b.vx) / 2; a.vy = (a.vy + b.vy) / 2; rocks.splice(j, 1); api.shock(a.x, a.y); return; }
+  };
+  api.moonHit = function (r) { if (!r.big) return; if (++r.hits < 3) return; r.big = false; r.r = 11; r.hits = 0; rocks.push({ k: rocks.length, mode: 'fly', x: r.x + 24, y: r.y, vx: -r.vx + 80, vy: r.vy, a: r.a + 2.6, r: 11, hits: 0, big: false, rest: 0 }); waves.push({ x: r.x, y: r.y, t: performance.now() }); };
+  // ---- black hole
+  api.hole = function (x, y, ax, ay) {
+    var l = lv('m8'); if (!l || holes.length) return false; holes.push({ x: x, y: y, t: performance.now(), r: 20, got: [], aim: l >= 2 && (ax || ay) ? Math.atan2(ay, ax) : null });
+    U.mls().concat(U.ast() ? [U.ast()] : []).forEach(function (b) { if (b.mode !== 'fly' && b.mode !== 'held') { var dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy) || 1; launch(b, dx / d * 260, dy / d * 260); } });
+    rocks.forEach(function (r) { r.mode = 'fly'; }); run(); return true;
+  };
+  api.stepHole = function (h, dt, now) {
+    var all = U.mls().concat(U.ast() ? [U.ast()] : [], rocks);
+    if (now - h.t >= 6000) { all.forEach(function (b) { var dx = b.x - h.x, dy = b.y - h.y; if (Math.hypot(dx, dy) > 320) return; var a = h.aim === null ? Math.atan2(dy, dx || 1) : h.aim + (Math.random() - 0.5) * 0.4; if (rocks.indexOf(b) >= 0) { b.mode = 'fly'; b.vx = Math.cos(a) * 750; b.vy = Math.sin(a) * 750; } else launch(b, Math.cos(a) * 750, Math.sin(a) * 750); }); waves.push({ x: h.x, y: h.y, t: now }); return false; }
+    all.forEach(function (b) { if (b.mode !== 'fly') return; var dx = h.x - b.x, dy = h.y - b.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1800, 2.2e7 / (d * d + 9000)); b.vx += (dx / d * k - dy / d * k * 0.3) * dt; b.vy += (dy / d * k + dx / d * k * 0.3) * dt; if (d < h.r + 14) { b.vx *= 1 - 2 * dt; b.vy *= 1 - 2 * dt; if (h.got.indexOf(b) < 0) { h.got.push(b); if (lv('m8') >= 3) h.r += 6; } } });
+    return true;
+  };
+  // ---- fusion
+  api.fuse = function (a, b) {
+    var l = lv('m9'); if (!l || a === b || fused.some(function (f) { return f.a === a || f.a === b || f.b === a || f.b === b; })) return false;
+    fused.push({ a: a, b: b, t: performance.now(), held: a.mode === 'held', sent: false }); a.el && (a.el.style.scale = '1.7'); b.el && (b.el.style.visibility = 'hidden'); return true;
+  };
+  function unfuse(f) { f.a.el && (f.a.el.style.scale = ''); f.b.el && (f.b.el.style.visibility = ''); }
+  api.stepFusion = function (now) {
+    var l = lv('m9'), m = U.mls(), d = disc();
+    if (l) m.forEach(function (a) { if (a.mode !== 'held') return; m.forEach(function (b) { if (b !== a && b.mode !== 'held' && Math.hypot(a.x - b.x, a.y - b.y) < 24) api.fuse(a, b); }); });
+    fused = fused.filter(function (f) {
+      if (!l || now - f.t > 30000 || m.indexOf(f.a) < 0) { unfuse(f); return false; }
+      if (f.held && f.a.mode !== 'held') { f.held = false; if (l >= 2 && d) { var dx = d.x - f.a.x, dy = d.y - f.a.y, q = Math.hypot(dx, dy) || 1; launch(f.a, dx / q * 900, dy / q * 900); f.sent = now; } }
+      if (l >= 3 && f.sent && now - f.sent > 700) { unfuse(f); f.b.x = f.a.x; f.b.y = f.a.y; launch(f.a, 700, -500); launch(f.b, -700, -500); return false; }
+      return true;
+    });
+  };
+  function step(dt, now) {
+    cv = cv || U.canvas('r411Fx', 8); var x = cv.getContext('2d'), c = U.col(); x.clearRect(0, 0, innerWidth, innerHeight); api.stepRocks(dt, now);
+    rocks.forEach(function (r) { x.save(); x.translate(r.x, r.y); x.rotate(now / 1800 + r.k); x.fillStyle = 'rgb(58,50,52)'; x.strokeStyle = 'rgba(' + c + ',.9)'; x.lineWidth = 1.5; x.shadowColor = 'rgba(' + c + ',.8)'; x.shadowBlur = 8; x.beginPath(); for (var i = 0; i < 8; i++) { var a = i / 8 * 6.2832, q = r.r * (i % 2 ? 0.82 : 1.05); x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); x.fill(); x.stroke(); x.restore(); });
+    holes = holes.filter(function (h) { if (!lv('m8') || !api.stepHole(h, dt, now)) return false; var g = x.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r * 2.4); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.42, 'rgba(0,0,0,1)'); g.addColorStop(0.5, 'rgba(' + c + ',.9)'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, h.r * 2.4, 0, 6.2832); x.fill(); return true; });
+    waves = waves.filter(function (w) { var u = (now - w.t) / 600; if (u >= 1) return false; x.strokeStyle = 'rgba(' + c + ',' + (1 - u).toFixed(2) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(w.x, w.y, 10 + u * 150, 0, 6.2832); x.stroke(); return true; });
+    if (!rocks.length && !holes.length && !waves.length) { on = false; return false; } return true;
+  }
+  function run() { if (!on) { on = true; U.add(step); } }
+  function chips() {
+    var h = lv('m8') > 0; if (bar && !h) { bar.remove(); bar = null; placing = false; }
+    if (!bar && h) { bar = D.createElement('button'); bar.id = 'r411Hole'; bar.type = 'button'; bar.textContent = 'Hole'; bar.style.cssText = 'position:fixed;z-index:2147483100;min-width:48px;min-height:36px;border:0;border-radius:18px;background:#000;color:#fff;font:600 11px Sora,system-ui,sans-serif;box-shadow:0 0 10px rgba(255,255,255,.2);' + (innerWidth <= 820 ? 'left:8px;top:calc(env(safe-area-inset-top) + 100px)' : 'right:14px;bottom:140px'); bar.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); placing = !placing; bar.style.boxShadow = placing ? '0 0 16px rgba(255,255,255,.7)' : '0 0 10px rgba(255,255,255,.2)'; }); ['pointerdown', 'pointerup'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }); }); D.body.appendChild(bar); }
+    if (bar) { var ae = D.activeElement; try { if (ae && ae.tagName === 'IFRAME') ae = ae.contentDocument.activeElement; } catch (e) {} bar.style.visibility = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? 'hidden' : ''; }
+  }
+  setInterval(function () { try { sync(); chips(); } catch (e) {} }, 1000);
+  setInterval(function () { try { if (fused.length || lv('m9')) api.stepFusion(performance.now()); } catch (e) {} }, 60);
+  U.wire(function (doc, ofs) {
+    if (doc.__r411) return; doc.__r411 = 1;
+    function pt(e) { var o = ofs(); return { x: e.clientX + o[0], y: e.clientY + o[1] }; }
+    doc.addEventListener('pointerdown', function (e) {
+      var q = pt(e);
+      if (placing && !U.inUi(e.target)) { e.preventDefault(); e.stopPropagation(); drag = { hole: true, id: e.pointerId, x: q.x, y: q.y, last: q }; return; }
+      var r = rocks.filter(function (z) { return Math.hypot(z.x - q.x, z.y - q.y) < z.r + 14; })[0];
+      if (r && !U.inUi(e.target)) { e.preventDefault(); e.stopPropagation(); r.mode = 'held'; drag = { r: r, id: e.pointerId, x: q.x, y: q.y, t: performance.now(), last: q, v: [0, 0] }; }
+    }, true);
+    doc.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); var q = pt(e), now = performance.now(); if (drag.r) { var dt = Math.max(8, now - drag.t) / 1000; drag.v = [(q.x - drag.last.x) / dt, (q.y - drag.last.y) / dt]; drag.t = now; drag.r.x = q.x; drag.r.y = q.y; } drag.last = q; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (t) { doc.addEventListener(t, function (e) {
+      if (!drag || e.pointerId !== drag.id) return; var d = drag; drag = null;
+      if (d.hole) { placing = false; if (bar) bar.style.boxShadow = '0 0 10px rgba(255,255,255,.2)'; api.hole(d.x, d.y, d.last.x - d.x, d.last.y - d.y); return; }
+      d.r.mode = 'fly'; d.r.rest = 0; d.r.vx = Math.max(-1400, Math.min(1400, d.v[0])); d.r.vy = Math.max(-1400, Math.min(1400, d.v[1]));
+    }, true); });
+    doc.addEventListener('touchmove', function (e) { if (drag || placing) e.preventDefault(); }, { capture: true, passive: false });
+  });
+})();
+
+;
+// ===== Round 412: Cargo bay (r7), Pilot (r8), Gravity assist (r9). Hooks __r258.go like script-125; bodies are only moved through launch and position while towed. =====
+(function () {
+  var W = window, D = document; if (W.hubR412 || !W.hubR312u) return; var U = W.hubR312u, api = W.hubR412 = { off: false }, KC = 'hub_r412_cargo';
+  var TY = ['missile', 'meteors', 'blast'], fx = [], pilots = [], pt = { x: innerWidth / 2, y: innerHeight / 2 }, cv = null, on = false, bar = null;
+  function lv(id) { return api.off ? 0 : U.lv(id); }
+  function launch(b, vx, vy) { try { W.hubR269a.launch(b, vx, vy, 0, 1); } catch (e) {} }
+  function moon() { return U.disc() || U.moon() || { x: innerWidth / 2, y: 120, R: 50 }; }
+  api.sel = function () { var a; try { a = JSON.parse(localStorage.getItem(KC) || 'null'); } catch (e) {} a = (Array.isArray(a) ? a : ['missile']).filter(function (t) { return TY.indexOf(t) >= 0; }); return a.slice(0, lv('r7') >= 2 ? 2 : 1); };
+  api.pick = function () {   // one payload: next type; two payloads: next pair
+    var c = api.sel(), i = TY.indexOf(c[0]), n = [TY[(i + 1) % 3]]; if (lv('r7') >= 2) n.push(TY[(i + 2) % 3]); try { localStorage.setItem(KC, JSON.stringify(n)); } catch (e) {} return n;
+  };
+  api.fire = function (type) {
+    var m = moon(), now = performance.now(), i;
+    if (type === 'blast') { U.mls().concat(U.ast() ? [U.ast()] : []).forEach(function (b) { var dx = b.x - m.x, dy = b.y - m.y, d = Math.hypot(dx, dy) || 1; launch(b, dx / d * 700, dy / d * 700); }); fx.push({ k: 'ring', x: m.x, y: m.y, t: now }); }
+    else for (i = 0; i < (type === 'meteors' ? 7 : 1); i++) fx.push({ k: 'fall', x: type === 'meteors' ? m.x + (i - 3) * 60 : -20, y: type === 'meteors' ? -20 - i * 30 : innerHeight * 0.7, tx: m.x + (type === 'meteors' ? (i - 3) * 8 : 0), ty: m.y, t: now + i * 90 });
+    run(); return true;
+  };
+  api.assist = function (step) {
+    var a = U.ast(), l = lv('r9'); if (!a || !l) return false; var ms = U.mls(), t = l >= 2 && ms.length ? ms[(step | 0) % ms.length] : moon(), dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy) || 1; launch(a, dx / d * 850, dy / d * 850); fx.push({ k: 'ring', x: a.x, y: a.y, t: performance.now() }); run();
+    if (l >= 3 && (step | 0) < 2) setTimeout(function () { api.assist((step | 0) + 1); }, 900); return true;
+  };
+  function payload() { if (lv('r7')) api.sel().forEach(api.fire); }
+  api.launched = function () { if (lv('r9')) setTimeout(function () { api.assist(0); }, 600); payload(); };
+  api.landed = function () { if (lv('r7') >= 3) payload(); };
+  api.pilot = function () {
+    var l = lv('r8'); if (!l || pilots.length) return false; var t = performance.now(), m = moon();
+    pilots = [0, 1].slice(0, l >= 3 ? 2 : 1).map(function (k) { return { x: m.x + (k ? 40 : -40), y: innerHeight - 60, t: t, k: k, tr: [] }; }); run(); return true;
+  };
+  api.pilots = function () { return pilots; }; api.fxn = function () { return fx.length; }; api.point = function (x, y) { pt = { x: x, y: y }; };
+  api.stepPilot = function (p, dt, now) {
+    var tx = pt.x + (p.k ? 44 : 0), dx = tx - p.x, dy = pt.y - p.y, d = Math.hypot(dx, dy), s = Math.min(d, 620 * dt); if (d > 2) { p.a = Math.atan2(dy, dx); p.x += dx / d * s; p.y += dy / d * s; } p.tr.push([p.x, p.y]); if (p.tr.length > 14) p.tr.shift();
+    var a = lv('r8') >= 2 && p.k === 0 && U.ast(); if (a) { if (!p.tow && Math.hypot(a.x - p.x, a.y - p.y) < 40) p.tow = true; if (p.tow) { launch(a, (p.x - a.x) * 6, (p.y - a.y) * 6); } }
+    return now - p.t < 5000;
+  };
+  function step(dt, now) {
+    cv = cv || U.canvas('r412Fx', 9); var x = cv.getContext('2d'), c = U.col(); x.clearRect(0, 0, innerWidth, innerHeight);
+    pilots = pilots.filter(function (p) { if (!lv('r8') || !api.stepPilot(p, dt, now)) return false; p.tr.forEach(function (q, i) { x.fillStyle = 'rgba(' + c + ',' + (i / 30).toFixed(2) + ')'; x.beginPath(); x.arc(q[0], q[1], 1 + i / 4, 0, 6.2832); x.fill(); });
+      x.save(); x.translate(p.x, p.y); x.rotate((p.a === undefined ? -1.5708 : p.a)); x.fillStyle = 'rgb(30,26,30)'; x.strokeStyle = 'rgb(' + c + ')'; x.shadowColor = 'rgb(' + c + ')'; x.shadowBlur = 10; x.lineWidth = 1.5; x.beginPath(); x.moveTo(16, 0); x.lineTo(-9, 8); x.lineTo(-4, 0); x.lineTo(-9, -8); x.closePath(); x.fill(); x.stroke(); x.restore(); return true; });
+    fx = fx.filter(function (f) {
+      var u = (now - f.t) / (f.k === 'ring' ? 600 : 900); if (u >= 1) { if (f.k === 'fall') fx2.push({ k: 'ring', x: f.tx, y: f.ty, t: now, s: 0.35 }); return false; } if (u < 0) return true;
+      if (f.k === 'ring') { x.strokeStyle = 'rgba(' + c + ',' + (1 - u).toFixed(2) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(f.x, f.y, 8 + u * 140 * (f.s || 1), 0, 6.2832); x.stroke(); }
+      else { var px = f.x + (f.tx - f.x) * u * u, py = f.y + (f.ty - f.y) * u * u, qx = f.x + (f.tx - f.x) * Math.max(0, u - 0.08) * Math.max(0, u - 0.08), qy = f.y + (f.ty - f.y) * Math.max(0, u - 0.08) * Math.max(0, u - 0.08); x.strokeStyle = 'rgb(' + c + ')'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(qx, qy); x.lineTo(px, py); x.stroke(); }
+      return true;
+    }).concat(fx2.splice(0));
+    if (!fx.length && !pilots.length) { x.clearRect(0, 0, innerWidth, innerHeight); on = false; return false; } return true;
+  }
+  var fx2 = [];
+  function run() { if (!on) { on = true; U.add(step); } }
+  function hook() {
+    try { var f = D.getElementById('fDay'), r = f && f.contentWindow && f.contentWindow.__r258; if (!r || r.__r412) return; r.__r412 = 1; var g = r.go;
+      r.go = function (o) { var ok = g.apply(this, arguments); if (ok && !(o && o.twin)) { try { api.launched(); setTimeout(api.landed, 2800); } catch (e) {} } return ok; }; } catch (e) {}
+  }
+  function chip(id, txt, top, bottom, fn) {
+    var b = D.createElement('button'); b.id = id; b.type = 'button'; b.textContent = txt; b.style.cssText = 'position:fixed;z-index:2147483100;min-width:48px;min-height:36px;border:0;border-radius:18px;background:#000;color:#fff;font:600 11px Sora,system-ui,sans-serif;padding:0 10px;box-shadow:0 0 10px rgba(255,255,255,.2);' + (innerWidth <= 820 ? 'left:8px;top:calc(env(safe-area-inset-top) + ' + top + 'px)' : 'right:14px;bottom:' + bottom + 'px');
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(b); }); ['pointerdown', 'pointerup'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }); }); D.body.appendChild(b); return b;
+  }
+  api.chips = function () {
+    var ae = D.activeElement; try { if (ae && ae.tagName === 'IFRAME') ae = ae.contentDocument.activeElement; } catch (e) {} var typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    [['r412Cargo', 'r7', 144, 184, function () { return 'Cargo: ' + api.sel().join(' + '); }, function (b) { api.pick(); b.textContent = 'Cargo: ' + api.sel().join(' + '); }], ['r412Pilot', 'r8', 188, 228, function () { return 'Pilot'; }, function () { api.pilot(); }]].forEach(function (q) {
+      var el = D.getElementById(q[0]); if (!lv(q[1])) { if (el) el.remove(); return; } if (!el) el = chip(q[0], q[4](), q[2], q[3], q[5]); el.style.visibility = typing ? 'hidden' : '';
+    });
+  };
+  setInterval(function () { try { hook(); api.chips(); } catch (e) {} }, 1000); hook();
+  U.wire(function (doc, ofs) {
+    if (doc.__r412) return; doc.__r412 = 1;
+    ['pointerdown', 'pointermove'].forEach(function (t) { doc.addEventListener(t, function (e) { var o = ofs(); pt = { x: e.clientX + o[0], y: e.clientY + o[1] }; }, true); });
+    doc.addEventListener('touchmove', function (e) { if (pilots.length) e.preventDefault(); }, { capture: true, passive: false });
+  });
+})();
+
+;
+// ===== Round 413: Set bonus (f11, read by crate luck), Expedition (f12), Zenith (z1). State in the shop record. =====
+(function () {
+  var W = window, D = document; if (W.hubR413) return; var api = W.hubR413 = { off: false, now: function () { return Date.now(); }, rand: Math.random };
+  function lv(id) { try { return api.off ? 0 : W.hubR312tree.lv(id); } catch (e) { return 0; } }
+  function H() { return W.hubR312; }
+  function shop() { return H().shop(); }
+  function put(k, v) { var s = shop(); s[k] = v; H().shopSave(s); }
+  api.luck = function () {
+    var l = lv('f11'); if (!l) return 0; var s = shop(), n = {}, total = 0; Object.keys(s.eq).forEach(function (k) { var i = H().byId[s.eq[k]]; if (i) { n[i.r] = (n[i.r] || 0) + 1; total++; } });
+    var max = Math.max.apply(null, [0].concat(Object.keys(n).map(function (k) { return n[k]; })));
+    if (l >= 3 && total >= 5) return 2; if (l >= 2 && max >= 5) return 2; return max >= 3 ? 1 : 0;
+  };
+  api.trips = function () { return shop().xp || []; };
+  api.send = function (risky) {
+    var l = lv('f12'), t = api.trips(); if (!l || t.length >= (l >= 2 ? 2 : 1) || (risky && l < 3)) return false; t.push({ due: api.now() + 18e5, risky: !!risky }); put('xp', t); return true;
+  };
+  api.collect = function (k) {
+    var t = api.trips(), q = t[k]; if (!q || api.now() < q.due || !W.hubR312crates.addShards) return false; t.splice(k, 1); put('xp', t); var n = !q.risky ? 5 : api.rand() < 0.4 ? 0 : 20; if (n) W.hubR312crates.addShards(n); return n || 'lost';
+  };
+  api.week = function () { return Math.floor((api.now() + 3 * 864e5) / 6048e5); };
+  api.zenith = function () { var l = lv('z1'); if (!l || shop().zw === api.week()) return false; put('zw', api.week()); W.hubR312crates.give(['', 'r', 'e', 'l'][l]); return ['', 'Rare', 'Epic', 'Legendary'][l]; };
+  function el(t, cls, txt) { var e = D.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+  function row(box, txt, btns) { var r = el('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0'; var s = el('span', '', txt); s.style.cssText = 'flex:1;min-width:140px'; r.appendChild(s); (btns || []).forEach(function (b) { r.appendChild(b); }); box.appendChild(r); }
+  function btn(t, fn, dis) { var b = el('button', 'r404-pb r312-b', t); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); decorate(true); }); return b; }
+  function build(tab) {
+    var box = el('div', 'r404-pin r118-box'); box.id = 'r413Box'; box.style.cssText = 'grid-column:1/-1;padding:12px';
+    if (tab === 'Collection' && lv('f11')) { box.appendChild(el('b', '', 'Set bonus')); row(box, api.luck() ? '+' + api.luck() + ' % crate luck from what you wear' : 'Wear 3 items of one rarity for crate luck'); }
+    if (tab === 'Collection' && lv('f12')) {
+      var t = api.trips(), full = t.length >= (lv('f12') >= 2 ? 2 : 1); box.appendChild(el('b', '', 'Expedition'));
+      t.forEach(function (q, k) { var left = Math.ceil((q.due - api.now()) / 6e4); row(box, (q.risky ? 'Risky route' : 'Rocket') + (left > 0 ? ' · back in ' + left + ' min' : ' · back'), [btn('Collect', function () { api.collect(k); }, left > 0)]); });
+      var bs = [btn('Send', function () { api.send(); }, full)]; if (lv('f12') >= 3) bs.push(btn('Risky route', function () { api.send(true); }, full)); row(box, '30 minutes, 5 shards', bs);
+    }
+    if (tab === 'Crates' && lv('z1')) { box.appendChild(el('b', '', 'Zenith')); var done = shop().zw === api.week(); row(box, 'One ' + ['', 'Rare', 'Epic', 'Legendary'][lv('z1')] + ' crate a week', [btn(done ? 'Claimed this week' : 'Claim', function () { api.zenith(); }, done)]); }
+    return box.firstChild ? box : null;
+  }
+  function decorate(force) {
+    var root = D.getElementById('r312Shop'); if (!root) return; var on = root.querySelector('.r312-tb.on'), g = root.querySelector('.r312-g'), old = root.querySelector('#r413Box');
+    var tab = on ? on.textContent : ''; if (old && !force && old.getAttribute('data-tab') === tab) return; if (old) old.remove();
+    var box = g && build(tab); if (box) { box.setAttribute('data-tab', tab); g.appendChild(box); }
+  }
+  var tm = 0;
+  setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r413) { r.__r413 = 1; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 100); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 800);
 })();
 
 ;
