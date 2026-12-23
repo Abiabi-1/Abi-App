@@ -1624,3 +1624,6 @@ Supernova, Observatory, Museum, Rarity market.
 
 ## R411
 Second rock, Black hole, Fusion.
+
+## R412
+Cargo bay, Pilot, Gravity assist.
