@@ -65,3 +65,6 @@ The second shower of Meteor call III lands where you choose: side random / left 
 
 ## Batch 13: Flight route preview + route library (62, 63, 108, 158, 208) – `script-214-r404-route-preview.js` (`hubR404rp`, id `hubR404rpt`)
 In the Flight route panel (node r1): a small picture of the chosen path round the moon (default / loop / figure eight / comet / saved drawn route); at level III the saved routes (R367 list, `hub_r367_routes`) can be shown, renamed (markup stripped, 24 characters) and deleted (the choice is cleared if it pointed at it). Test `r404q`, `r379`, `r364` ok. The preview is a picture in the panel, not drawn over the live page. Not watched, not tested on a real device.
+
+## Batch 14: Boost origin ring (64) and passing glow (209) – `script-215-r404-boost-glow.js` (`hubR404bo`, id `hubR404bot`, canvas `#r404Bo`)
+A Boost tap now shows two spreading rings at the tap point (the second not in lean mode); at Boost II+ a glow travels from the tap to the moon over 1.4 s. Engine hook: one `hubR404bo.hit(x, y, level)` call at the start of `boost()` in `script-132` (in try/catch). Visual only. Test `r404g` (1366 / 390), `r379`, `r404b`, `r312batch2` ok. Not watched, not tested on a real device.

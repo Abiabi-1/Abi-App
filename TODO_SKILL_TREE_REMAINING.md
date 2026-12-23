@@ -2,12 +2,12 @@
 
 **Instruction from the owner (23 Dec 2026): build ALL of this in one go. Do NOT stop, do NOT report, do NOT ask questions until every item below is implemented, tested and deployed. Only report once completely done, or if truly blocked (then say exactly what blocks).**
 
-Per round: small hook, new script after `hubR404t2t` in `index.template.html` (next free number 215), `off` flag, test `r404<x>.test.cjs` (1366 + 390 px), run `r379` + the regression for the touched script, update `FEATURES_V404_SKILL_MARKS.md`, `FEATURE_LIST.md`, `CLAUDE.md` R404 line and `SKILL_TREE_CHECKLIST_1_250.md`, commit, deploy to `main`. Rules: only add / fix, never change what is not named; privacy; phone + PC; honest status (automated checks only unless viewed on a real device); fake cloud only.
+Per round: small hook, new script after `hubR404t2t` in `index.template.html` (next free number 216), `off` flag, test `r404<x>.test.cjs` (1366 + 390 px), run `r379` + the regression for the touched script, update `FEATURES_V404_SKILL_MARKS.md`, `FEATURE_LIST.md`, `CLAUDE.md` R404 line and `SKILL_TREE_CHECKLIST_1_250.md`, commit, deploy to `main`. Rules: only add / fix, never change what is not named; privacy; phone + PC; honest status (automated checks only unless viewed on a real device); fake cloud only.
 
 ## Open items (tick when deployed)
 - [x] Meteor call: chained second landing and saved landing pattern (154, 204)
 - [x] Flight-path preview (62, 108, 158) and route library screen (63, 208)
-- [ ] Boost engine-origin ring (64) and boost passing glow (209)
+- [x] Boost engine-origin ring (64) and boost passing glow (209)
 - [ ] Wingmen / missile visuals attached to the rocket hull
 - [ ] Formation and pattern choices (152, 201, 202)
 - [ ] Pin orbit: save choice in a loadout (214), move pinned moonlets along their orbit (164)
