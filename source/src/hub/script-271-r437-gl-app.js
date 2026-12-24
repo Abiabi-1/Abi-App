@@ -2,7 +2,7 @@
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = 'c087287d90';
+  const ART = 'fa055a69bf';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };

@@ -1733,3 +1733,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## Round 448: Hati's stage change and living ice
 - A new stage breaks out of the old one: cracks, pieces, light, and the new form grows from the pieces. More ice for every goal hour, frost on the cards he passes, frozen breath, prints in the snow, warm light in the last hour of the shift, a deep ice creak with its own switch. `FEATURES_V448_HATI_STAGE_CHANGE_AND_ICE_LIFE.md`, test `r448`.
+
+## Round 449: Hati as a see-through spirit
+- At stages 4 and 5 the wolf is made of northern light: the sky, rock and crystals show through him, eyes and bright edges stay. `FEATURES_V449_HATI_SPIRIT_WOLF.md`, test `r449`.
