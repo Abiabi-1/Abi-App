@@ -4,7 +4,7 @@
   'use strict';
   const D = W.document, LIB = `
 precision highp float;
-uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN;uniform vec3 L;uniform mat3 Q;uniform vec2 HD,CK;
+uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN;uniform vec3 L;uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL;uniform sampler2D TX;
 #define PI 3.14159265
 #define G2 clamp(S-1.,0.,1.)
 #define G3 clamp(S-2.,0.,1.)
@@ -40,7 +40,11 @@ float rock(vec3 p,float r,float sd){float d=gemr(p,r,sd);d+= (fb(p*4.+sd)-.45)*.
 float gear(vec3 p,float r,float h,float n){float a=atan(p.z,p.x);float t=smoothstep(-.25,.25,cos(a*n));float d=max(abs(length(p.xz)-r*.78+.0)-r*(.11+.13*t)*.9,abs(p.y)-h);vec2 q=pr(p.xz,5.);float sp=max(max(abs(q.y)-r*.06,abs(p.y)-h*.7),q.x-r*.8);d=min(d,sp);return min(d,cyl(p,r*.2,h*1.5))*.8;}
 void A(inout vec2 r,float d,float m){if(d<r.x)r=vec2(d,m);}
 void glow(float d,vec3 c,float w){if(MK>.5)GA+=c*w/(w+d*d)*.035;}
-vec3 env(vec3 d,float r){float y=d.y*.5+.5;vec3 c=mix(vec3(.012,.014,.03),vec3(.20,.24,.38),smoothstep(.35-.3*r,1.,y));
+vec3 gp(vec3 p){p.yz*=ro(TL);return p;}
+vec3 acc(vec3 d){return dot(CO,CO)>.01?CO:d;}
+vec3 strf(vec2 p,float k){vec3 c=vec3(0);for(int i=0;i<2;i++){vec2 g=p*(k+float(i)*k*.7),ce=floor(g),f=fract(g)-.5;float h=h3(vec3(ce,float(i)+3.));vec2 o=vec2(h3(vec3(ce,7.)),h3(vec3(ce,9.)))*.6-.3;float d=length(f-o);c+=mix(vec3(.7,.85,1.4),vec3(1.4,1.1,.8),h3(vec3(ce,5.)))*step(.62,h)*exp(-d*d*mix(500.,120.,h*h))*(.6+.8*sin(T*1.5+h*40.)*.3+h);}return c;}
+vec3 galx(vec2 p,float sp){float r=length(p),a=atan(p.y,p.x);float s=pow(.5+.5*cos(2.*(a+3.2*log(r+.07)-T*sp)),3.);float n=fb(vec3(p*5.,sp*7.));return (vec3(.35,.30,1.1)*s*(.4+n)*exp(-r*2.)+vec3(1.1,.4,.8)*pow(s,3.)*n*exp(-r*3.)+vec3(2.2,1.7,1.1)*exp(-r*r*60.)+vec3(.5,.4,.7)*exp(-r*7.));}
+vec3 env(vec3 d,float r){float y=d.y*.5+.5;vec3 c=mix(vec3(.05,.05,.065),vec3(.30,.34,.47),smoothstep(.30-.3*r,1.,y));
  float k=dot(d,L);c+=vec3(2.3,2.15,1.95)*smoothstep(.90-.5*r,.965,k)*(1.-.62*r);
  c+=vec3(.22,.38,.85)*smoothstep(.72-.4*r,.97,dot(d,normalize(vec3(-L.x*1.3,-.35,.25))))*(1.-.4*r);
  c+=vec3(.75,.8,.95)*smoothstep(.07+.2*r,.0,abs(d.y-.18-.12*d.x))*smoothstep(-.3,.7,d.z)*(1.-.75*r)*.55;return c;}
@@ -87,7 +91,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   const looks = Object.create(null), progs = new Map(), last = new Map();
   let cv = null, gl = null, par = null, dead = false, buf = null, busy = 0, cost = 0;
   const WIN = { liv: [0, -0.36, 1.3, 1.6], def: [0, 0, 1.4, 1.4] };
-  function kill() { dead = true; gl = null; progs.clear(); }
+  function kill() { dead = true; gl = null; progs.clear(); words.clear(); }
   function start() {
     if (gl || dead) return gl;
     try {
@@ -120,7 +124,15 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     if (!wait && par && !gl.getProgramParameter(p.h, par.COMPLETION_STATUS_KHR)) return null;
     busy = Math.max(0, busy - 1);
     if (!gl.getProgramParameter(p.h, gl.LINK_STATUS)) { M.errors[key] = gl.getShaderInfoLog(p.fs) || 'link'; progs.set(key, 0); return null; }
-    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN L Q HD CK'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN L Q HD CK CO TL TX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+  }
+  // lettering: the word is written once into a texture, the shader cuts it as relief
+  const words = new Map();
+  function textOf(id, draw) {
+    let w = words.get(id);
+    if (!w) { const c = D.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256); x.scale(256 / 1.4 / 50, 256 / 1.4 / 50); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x);
+      w = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); words.set(id, w); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w);
   }
   // rolling: a rotation per look, turned by the distance it really travelled
   const rolls = new Map(), I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -138,6 +150,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform4f(u.W0, w[0], w[1], w[2], w[3]); gl.uniform2f(u.R, wd, ht); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, st); gl.uniform1f(u.H, n(o.react, 0)); gl.uniform1f(u.HG, n(o.age, 9)); gl.uniform1f(u.V, n(o.fv, 0)); gl.uniform1f(u.FL, n(o.fl, k.slot === 'liv' ? .6 : 0)); gl.uniform1f(u.FN, n(o.fin, 0)); gl.uniform1f(u.BK, n(o.bank, 0)); gl.uniform1f(u.SD, n(o.seed, 0)); gl.uniform1f(u.EN, n(o.en, 0));
     gl.uniform3f(u.L, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
