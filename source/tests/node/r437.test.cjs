@@ -4,9 +4,9 @@ process.env.LEGACY_DIST=process.argv[2];const H=require('./_h.cjs'),fs=require('
 await p.addInitScript(()=>{window.__r437soft=1;});
 await p.goto('http://legacy.local/index.html');await p.waitForTimeout(3500);
 const n=await p.evaluate(()=>{const G=hubGL,L=hubR351l,bad=[];Object.keys(G.looks).forEach(id=>{const i=hubR312.byId[id];if(!i||!hubMotion.painters[id])bad.push(id+' unknown');else if(i.s!==G.looks[id].slot)bad.push(id+' slot '+i.s+'/'+G.looks[id].slot);else if((G.looks[id].n||5)!==(L.count[id]||1))bad.push(id+' stages '+L.count[id]);});return{n:Object.keys(G.looks).length,bad,missing:Object.keys(hubMotion.painters).filter(id=>'lm'.includes(hubR312.byId[id].r)&&!G.looks[id])};});
-ok('66 looks, right slot and stage count',n,n.n===66&&!n.bad.length&&!n.missing.length);
-const w=await p.evaluate(()=>{const e=[];['sr_void','my_garden','sr_phoenix','lg_gilded','gn_void','ct_myth','my_pulsar'].forEach(id=>{const r=hubGL.render(id,3,60,2,{},true);if(!r)e.push(id+' '+hubGL.errors[id]);});return e;});ok('looks draw in the app',w,!w.length);
-const g=await p.evaluate(async()=>{const G=hubGL,L=hubR351l,s=hubR312.shop();for(const [id,k] of [['sr_void','ast'],['my_garden','mlt'],['sr_phoenix','liv'],['lg_gilded','gate']]){s.own[id]={t:1};s.eq[k]=id;}hubR312.shopSave(s);
+ok('65 looks, right slot and stage count; the painted Phoenix stays',n,n.n===65&&!n.bad.length&&n.missing.join()==='sr_phoenix');
+const w=await p.evaluate(()=>{const e=[];['sr_void','my_garden','my_sovereign','lg_gilded','gn_void','ct_myth','my_pulsar'].forEach(id=>{const r=hubGL.render(id,3,60,2,{},true);if(!r)e.push(id+' '+hubGL.errors[id]);});return e;});ok('looks draw in the app',w,!w.length);
+const g=await p.evaluate(async()=>{const G=hubGL,L=hubR351l,s=hubR312.shop();for(const [id,k] of [['sr_void','ast'],['my_garden','mlt'],['my_sovereign','liv'],['lg_gilded','gate']]){s.own[id]={t:1};s.eq[k]=id;}hubR312.shopSave(s);
  const wait=async f=>{for(let k=0;k<60&&!f();k++)await new Promise(r=>setTimeout(r,250));return f();};
  const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d'),A=hubR349;const lit=()=>{const d=x.getImageData(0,0,200,200).data;let m=0;for(let k=3;k<d.length;k+=4)if(d[k]>40)m++;return m;};
  const out={};A.paint(x,hubR312.byId.sr_void,100,100,40,1,{});out.gl=await wait(()=>{x.clearRect(0,0,200,200);A.paint(x,hubR312.byId.sr_void,100,100,40,1,{});return c.__gl437===1;});

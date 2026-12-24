@@ -129,13 +129,6 @@
     "Solar Shears: eyes open, thin wings with the sun shining through.",
     "Crown of Day: full dragon, bending body, moving jaw and tail."
    ],
-   "sr_phoenix": [
-    "Ashwing: grey ash bird, glow under the feathers.",
-    "Scarlet Ascent: ash falls off, red feathers with moving tips.",
-    "Sunmantle: long burning tail, three deep beats at launch, then glide.",
-    "Midnight Comet: blue fire, tail leaves cold sparks.",
-    "Dawn Reborn: white and gold, double wings of fire, jewelled tail."
-   ],
    "my_observatory": [
     "First Light: brass telescope on a small stone.",
     "Stargazer: the dome opens for the telescope.",

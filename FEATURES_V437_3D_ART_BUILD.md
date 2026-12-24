@@ -1,4 +1,4 @@
-# R437: 3D art for all 66 Mythic and Legendary looks
+# R437: 3D art for 65 of the 66 Mythic and Legendary looks
 
 Owner, 24 Dec 2026: "Yes to all. Suggest more refinements and improvements. No day tiers. Just improve and refine the artwork and animation."
 Builds `FEATURES_V435_3D_ART_PROPOSAL.md` (1 to 75) and `FEATURES_V436_STAGE_AND_TIER_DETAILS.md` (77 to 80). Item 76 (new day tiers) and the T0 to T8 switch in 79 are dropped.
@@ -23,13 +23,14 @@ Builds `FEATURES_V435_3D_ART_PROPOSAL.md` (1 to 75) and `FEATURES_V436_STAGE_AND
 
 ## How it works
 - `hub/script-263-r437-gl.js` (`hubGL`): one shared WebGL canvas, one shader per look, compiled when first needed, copied into the existing 2D canvases.
-- `script-264` to `270`: the 66 looks. `script-271` (`hubGLfx`): light, neighbours, pairs, slider, unlock, aurora. `script-272`: stage names and texts.
+- `script-264` to `270`: the 65 looks. `script-271` (`hubGLfx`): light, neighbours, pairs, slider, unlock, aurora. `script-272`: stage names and texts.
 - `hubMotion.draw` asks `hubGL.drawOn` first. The painted looks stay as the stand-in: no WebGL, software 3D, lighter mode, shader still loading, or a phone that stays too slow for 8 seconds.
-- Shop cards and stage buttons use finished pictures in `art/` (66 files, 2.4 MB, loaded only when seen). After changing a look run `node tools/gl/stills.cjs [id]`.
+- Shop cards and stage buttons use finished pictures in `art/` (65 files, 2.4 MB, loaded only when seen). After changing a look run `node tools/gl/stills.cjs [id]`.
 - Tools: `tools/gl/sheet.cjs` draws looks without the app.
 - Switch for tests: `__r437off` (off), `__r437soft` (allow software 3D).
 
 ## Choices made
+- **Phoenix is not changed.** The owner likes the current painted Phoenix (24 Dec 2026): it keeps today's art; only small refinements after her approval.
 - Unlocks stay at 200 / 400 / 600 / 800 entries. Names, ownership and points unchanged.
 - Tree of Life: the stage sets a minimum number of branches, goal hours add more, up to 9.
 - Rare shows wait while a text box is in use.
