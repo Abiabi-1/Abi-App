@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{const G=hubGL,id='ast_aurora',W=240;for(let k
  const mid=[4.12,4.4,4.6,4.85].map(s=>px(s,{})),ex=(a,b,u)=>px(b,{ex:[0,0,u,a*10+b]});
  return{old:mid.map(q=>dif(q,A)),neu:mid.map(q=>dif(q,B)),edge:mid.map(edge),same:dif(px(4.4,{}),ex(4,5,.4)),start:dif(px(1,{}),ex(1,5,.002)),end:dif(B,ex(1,5,.998)),
   ice:[dif(px(3,{}),px(3,{tr:4})),dif(px(3,{tr:4}),px(3,{tr:8}))],warm:dif(B,px(5,{ex:[0,1,0,0]}),24),prints:dif(px(4,{}),px(4,{ex:[1,0,0,0]}),24)};});
-ok('the change starts from the old form and ends in the new one',r,!r.err&&r.old[0]<r.old[3]&&r.neu[3]<r.neu[0]&&r.start<900&&r.end<900);
+ok('the change starts from the old form and ends in the new one',r,!r.err&&r.old[0]<r.neu[0]&&r.neu[3]<r.old[3]&&r.neu[3]<r.neu[0]&&   /* R450: the pieces are together by three quarters, so compare old against new at each end */ r.start<900&&r.end<900);
 ok('it works between any two stages, the same way',r.same,r.same<900);
 ok('nothing is cut at the edge while it breaks',r.edge,r.edge&&r.edge.every(v=>v<40));
 ok('more goal hours, more ice',r.ice,r.ice&&r.ice.every(n=>n>250));

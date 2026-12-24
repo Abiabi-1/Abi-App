@@ -1736,3 +1736,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## Round 449: Hati as a see-through spirit
 - At stages 4 and 5 the wolf is made of northern light: the sky, rock and crystals show through him, eyes and bright edges stay. `FEATURES_V449_HATI_SPIRIT_WOLF.md`, test `r449`.
+
+## Round 450: seven transition ideas
+- Hati: own break per stage, light wolf, leap, sound, moonlight, frost ring on a new day tier, arrival from snowfall. Heart of the Void and The World Within: own stage changes. `FEATURES_V450_TRANSITIONS_53_59.md`, test `r450`.

@@ -3,7 +3,10 @@
 (function (W) {
   'use strict';
   const G = W.hubGL; if (!G) return;
-  G.add({ sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], tiers: true, map: `
+  G.add({ sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], tiers: true, morph: 2600, map: `
+float Sg;
+#define S Sg
+
 #define t1 clamp(TR,0.,1.)
 #define t2 clamp(TR-1.,0.,1.)
 #define t3 clamp(TR-2.,0.,1.)
@@ -26,7 +29,7 @@ vec4 gas(vec3 q,float rr,float r1){float an=atan(q.z,q.x),s=0.;for(int j=0;j<2;j
  return vec4(c,sat(ed*(s*1.05+.10)));}
 vec2 sg2(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return p-a-d*sat(dot(p-a,d)/max(dot(d,d),1e-5));}
 vec3 dot2(vec2 e,float k,vec3 c){float d=dot(e,e);return c*(exp(-d*k)*1.6+.30*exp(-d*k*.10)+.5*exp(-abs(e.x)*sqrt(k)*1.3-abs(e.y)*sqrt(k)*6.)+.5*exp(-abs(e.y)*sqrt(k)*1.3-abs(e.x)*sqrt(k)*6.));}`, scene: `
-vec4 scene(vec2 u){
+vec4 form(vec2 u){
  float wake=1.-.88*clamp(1.-TR,0.,1.)*step(-.5,TR),r0=length(u);vec2 u0=u;vec3 add=vec3(0);
  // T5: gravity breathes, a slow ring runs outwards through space. T6: a hit sends a ripple across
  float bt=fract(T/3.4),bp=(r0-.35-bt*1.25)*8.;float beat=t5*(exp(-bt*bt*60.)+exp(-(1.-bt)*(1.-bt)*300.));u*=1.-t5*.075*exp(-bp*bp)*(1.-bt);add+=t5*vec3(.30,.20,.85)*exp(-bp*bp*2.)*(1.-bt)*.30*smoothstep(1.45,1.1,r0);
@@ -69,7 +72,17 @@ vec4 scene(vec2 u){
  // T8: the disc blazes, arcs of fire leave its edge
  if(t8>.01&&!in_){vec2 e=u*vec2(1.,2.1);float an=atan(e.y,e.x),rr=length(e);float n=fb(vec3(cos(an)*2.2,sin(an)*2.2,rr*1.6-T*.8));c+=t8*mix(vec3(1.5,.75,.55),vec3(.55,.20,1.4),smoothstep(1.1,2.1,rr))*pow(n*1.5,4.)*smoothstep(.8,1.1,rr)*smoothstep(2.4,1.3,rr)*.55*(1.-al)*max(G2,.35);}
  c+=add*(in_?.15:1.);
- float a=max(in_?1.:0.,al*G2);return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}` } });
+ float a=max(in_?1.:0.,al*G2);return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}
+#undef S
+vec4 scene(vec2 u){float fr=fract(S),sA=floor(S),sB=sA+1.;if(EX.z>0.){fr=EX.z;sA=floor(EX.w*.1+.01);sB=EX.w-10.*sA;}else if(fr<.004||fr>.996){Sg=floor(S+.5);return form(u);}
+ // R450: the old form is swallowed into a point, and the new one unwinds out of it
+ bool nw=fr>.5;Sg=nw?sB:sA;float e=nw?(1.-fr)*2.:fr*2.,k=e*e*(3.-2.*e),rr=length(u),shr=max(1.-k,.03);
+ vec2 q=u*ro((nw?-1.:1.)*k*(1.6+5.*exp(-rr*2.2)))/shr;vec4 r=length(q)<1.6?form(q)*smoothstep(1.6,1.25,length(q)):vec4(0);
+ float ring=exp(-pow((rr-1.18*shr)*20.,2.))*k*smoothstep(1.45,1.2,rr),pt=(exp(-rr*rr*160.)+.35*exp(-rr*rr*14.))*smoothstep(.55,1.,k);
+ float an=atan(u.y,u.x),sg=nw?-1.:1.,wp=fb2(vec3(u*2.6,T*.4))-.5,ph=an*3.+sg*(rr*13.-e*9.)+wp*6.,grain=ns(vec3(cos(an+sg*rr*4.)*7.,sin(an+sg*rr*4.)*7.,rr*16.-T*2.));
+ float arm=(pow(.5+.5*cos(ph),5.)*.75+pow(.5+.5*cos(ph*2.+1.7+wp*5.),14.)*.6)*(.10+1.7*grain*grain)*smoothstep(1.35,.20,rr+wp*.45)*smoothstep(.08,.34,rr)*smoothstep(.3,.9,k);
+ r.rgb*=1.-.8*smoothstep(.20,.05,rr)*smoothstep(.55,.85,k)*(1.-smoothstep(.92,1.,k));pt*=.30+.70*smoothstep(.88,1.,k);
+ r.rgb+=vec3(.75,.50,1.55)*ring*.9+vec3(.62,.36,1.40)*arm*.85+vec3(1.55,1.30,1.95)*pt*1.5;r.a=max(r.a,sat(ring*.8+pt+arm*.8));return r;}` } });
 
   const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   // T8: the trail of bent light. Stars in its wake are pulled into arcs round the hole and fall towards it. No bands.

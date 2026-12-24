@@ -44,6 +44,13 @@
     x.save(); x.translate(cx, cy); if (slot === 'liv') x.rotate(o.rot || 0); x.imageSmoothingQuality = 'high'; x.drawImage(p.im, s * cw, 0, cw, p.im.height, (w[0] - w[2]) * size, (-w[1] - w[3]) * size, 2 * w[2] * size, 2 * w[3] * size); x.restore(); return true;
   };
   W.addEventListener('hubgl', () => D.querySelectorAll('#r312Shop .r351-stg canvas').forEach(c => { if (c.redraw && c.__gl437 === 0) c.redraw(); }));
+  // ---- R450: a stage change lights the big moon and the moonlets, and Hati is heard
+  let lit = null;
+  G.onMorph = function (id, from, to, ms) { lit = { t0: performance.now(), ms: ms || 2400, c: id === 'sr_void' ? '170,110,255' : id === 'sr_world' ? '255,200,120' : '90,255,205' }; if (id === 'ast_aurora' && W.hubR442 && W.hubR442.stage) W.hubR442.stage(to); };
+  const rt = W.hubR349;
+  if (rt) { const p0 = rt.post; rt.post = function (cx, ast, ml) { if (p0) p0.apply(this, arguments); if (!lit) return; try { const u = (performance.now() - lit.t0) / lit.ms; if (u >= 1) { lit = null; return; } const k = Math.pow(Math.sin(Math.PI * Math.max(0, u)), 1.5), glow = (x, y, r, a) => { const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + lit.c + ',' + (a * k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + lit.c + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill(); };
+    cx.save(); cx.globalCompositeOperation = 'lighter'; const d = W.hubR269a && W.hubR269a.disc && W.hubR269a.disc(); if (d && d.R) glow(d.x, d.y, d.R * 1.25, .30); (ml || []).forEach(m => { if (m.op > .1) glow(m.x, m.y, 30, .55 * Math.min(1, m.op)); }); cx.restore(); } catch (e) {} }; }
+  fx.lit = () => lit;
   // ---- R440: what is worn is prepared at once (pictures first, then one 3D look after the other), and again after every change
   let worn = '', warm = 0;
   (function prep() {
