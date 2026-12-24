@@ -62,7 +62,7 @@
   function reveal(replay) {
     if (cur) return; var q = replay || pend.shift(); if (!q) return; var it = by(q.id); if (!it) return reveal();
     var A = W.hubR349, el = D.createElement('div'); el.id = 'r352Rv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'New stage unlocked');
-
+    var keep = W.hubR351l ? W.hubR351l.cur(q.id) : 1;
     el.innerHTML = '<canvas width="240" height="170"></canvas><div class="r352-t"><small>' + (it.r === 'm' ? 'Mythic' : 'Legendary') + '</small><b>' + esc(it.n) + ' · stage ' + q.stage + '</b><span>' + esc((W.hubR351l && W.hubR351l.stages[q.id] && W.hubR351l.stages[q.id][q.stage - 1]) || '') + '</span></div><div class="r352-b"><button type="button" class="r312-b" data-r="eq">Equip new stage</button><button type="button" class="r312-b" data-r="keep">Keep current stage (' + keep + ')</button><button type="button" class="r312-b" data-r="skip" aria-label="Skip">Skip</button></div>';
     D.body.appendChild(el); cur = el; var cv = el.querySelector('canvas'), x = cv.getContext('2d'), t0 = performance.now();
     function frame(now) { var t = (now - t0) / 1000, a = W.hubMotion?.reduced()?1:Math.min(1, t / (it.r === 'm' ? 2.5 : 1.5)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);

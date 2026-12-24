@@ -15,7 +15,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     // sort
     const S = await p.evaluate(async () => {
       const s = document.getElementById('r312Shop'), sel = s.querySelector('.r351-sort'); if (!sel) return { sel: false };
-      const ids = () => [...s.querySelectorAll('.r312-g .r312-c')].map(c => ((c.querySelector('[data-i]') || document.body).getAttribute('data-i') || ''));
+      const ids = () => [...s.querySelectorAll('.r312-g .r312-c')].map(c => (c.dataset.item || ''));
       const before = ids(); sel.value = 'name'; sel.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 200)); const after = ids();
       const names = after.map(i => (hubR312.byId[i] || {}).n || '').map(x => x.toLowerCase());
       return { sel: true, n: after.length, same: before.length === after.length, sorted: names.every((x, k) => k === 0 || names[k - 1] <= x) };

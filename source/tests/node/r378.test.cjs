@@ -5,6 +5,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   const b = await H.chromium.launch(); const errs = [];
   const ctx = await H.context(b, { viewport: { width: 1000, height: 800 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
+    await p.evaluate(() => { if (window.hubMotion) for (const k of Object.keys(hubMotion.painters)) delete hubMotion.painters[k]; });   // R432: these check the older layered art under the new painters
   const r = await p.evaluate(() => {
     const items = hubR312.items.filter(i => !i.s || ['ast', 'liv', 'mlt', 'gate'].includes(i.s)); const bad = []; let n = 0;
     const shot = (it, lean) => { window.__r348lean = lean; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); try { hubR349.paint(x, it, 48, 48, 30, 2.0, {}); } catch (e) { return null; } const d = x.getImageData(0, 0, 96, 96).data; let cnt = 0, R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { cnt++; R += d[i]; G += d[i + 1]; B += d[i + 2]; } return cnt ? { cnt, r: R / cnt, g: G / cnt, b: B / cnt } : { cnt: 0, r: 0, g: 0, b: 0 }; };

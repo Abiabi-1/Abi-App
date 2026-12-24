@@ -8,7 +8,7 @@
   function isTop(id) { return /^(lg_|my_|sr_)/.test(id) || (W.hubR351l && W.hubR351l.count && W.hubR351l.count[id] > 1); }
   function react(u) { return u < 0.5 ? 0 : u < 0.8 ? (u - 0.5) / 0.3 : u < 2.2 ? Math.max(0, 1 - (u - 0.8) / 1.4) : 0; }   // idle 0.5 s, action 0.3 s, reaction fades 1.4 s, idle again
   function draw() {
-    st.raf = 0; var cs = D.querySelectorAll('canvas[data-r362]'); if (!cs.length || !A()) return; if (!W.hubCatalog.visible(cs[0])) return;
+    st.raf = 0; var cs = D.querySelectorAll('canvas[data-r362]'); if (!cs.length || !A()) return; if (!W.hubCatalog.visible(cs[0])) { if (W.hubCatalog.toolsOpen(cs[0])) st.raf = requestAnimationFrame(draw); return; }
     var it = item(st.id); if (!it) return; var df = item(DEF[it.s]), t = performance.now() / 1000, u = ((performance.now() - st.t0) / 1000) % 4, rx = react(u), sg = stageOf(st.id);
     [].forEach.call(cs, function (c) {
       var k = c.getAttribute('data-r362'), x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.fillStyle = '#04040a'; x.fillRect(0, 0, w, h);
@@ -27,5 +27,5 @@
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r362="rep"]'); if (b) { st.t0 = performance.now(); e.stopPropagation(); } }, true);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r362) { r.__r362 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); } catch (e) {} }, 700);
-  W.hubR362 = { block: block, react: react, version: 1 };
+  W.hubR362 = { kick: function () { if (!st.raf) st.raf = requestAnimationFrame(draw); }, block: block, react: react, version: 1 };
 })();

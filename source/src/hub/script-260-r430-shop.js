@@ -6,7 +6,7 @@
   const root=()=>D.getElementById('r312Shop');
   const slots={ast:'Asteroids',liv:'Rockets',mlt:'Moonlets',gate:'Portal skins',ttl:'Titles',gun:'Gun skins',abl:'Abilities',thm:'Themes'};
   const types=['Living','Mechanical','Crystal','Ancient','Cosmic'];
-  let returnTo=null,poseAt=null,bank=0,press=0,dist=0,designer='',filterTimer;
+  let returnTo=null,poseAt=null,bank=0,press=0,dist=0,designer='',filterTimer,showTools=false;
   function style(i){
     const name=i.id+' '+i.n;
     if(/emberphoenix|forge|chrono|keeper|clock|weaver|sovereign|observatory|cannon|harrier|engine|foundry/i.test(name))return types[1];
@@ -157,7 +157,7 @@
     const o=root();if(!o)return;
     o.classList.remove('inspect430');
     o.querySelectorAll('[data-inert430]').forEach(n=>{n.inert=false;delete n.dataset.inert430;});
-    const id=W.hubR349s?.sel();if(id)L.clearView(id);
+    const id=W.hubR349s?.sel();if(id)L.clearView(id);showTools=false;
     if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
     returnTo=null; reset();clearTimeout(filterTimer);
   }
@@ -190,7 +190,7 @@
   }
   function panel(d,i){
     const header=el('button','back430','‹  Back to shop');d.prepend(header);
-    const view=d.querySelector('.r349-meta'),tools=el('details','tools430');
+    const view=d.querySelector('.r349-meta'),tools=el('details','tools430');tools.open=showTools;
     const ctl=d.querySelector('.r349-ctl');
     tools.append(el('summary',null,'Tools & backdrop'));
     if(ctl)tools.append(ctl);
@@ -363,9 +363,16 @@
     else if(dy>4&&!M.reduced())d.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:190,easing:'ease-out'});
   }
   D.addEventListener('pointerup',end);D.addEventListener('pointercancel',end);
+  const toolsOpen=c=>!!c&&!D.hidden&&!!c.closest('.tools430[open]')&&!!c.getClientRects().length;
+  // The comparison pictures draw only while the section is open: start them when it opens.
+  D.addEventListener('toggle',e=>{
+    if(!e.target.matches?.('.tools430')||!e.target.isConnected)return;
+    showTools=e.target.open;
+    if(showTools)for(const k of ['hubR362','hubR356l','hubR386'])W[k]?.kick?.();
+  },true);
   function visible(c){
     if(!c||D.hidden || !c.closest('.tools430[open]'))return false;
     const r=c.getBoundingClientRect();return !!r.width&&r.bottom>0&&r.top<innerHeight;
   }
-  W.hubCatalog={changeStage,sections,visible,bar,open,close,reset,pose,panel,decorate,matches,style,validOffer};
+  W.hubCatalog={changeStage,sections,visible,toolsOpen,bar,open,close,reset,pose,panel,decorate,matches,style,validOffer};
 })(window,document);

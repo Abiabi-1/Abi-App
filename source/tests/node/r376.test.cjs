@@ -1,14 +1,15 @@
+// R432: the phone shop has its own layout now (list first, details as a sheet), clicked through in r432.test.cjs
 // R376: real mouse clicks on Daily buy (item + crate), Crates buy / open / OK, tier chips, skill tree select / learn / respec.
 const dist = process.argv[2]; process.env.LEGACY_DIST = dist; const H = require('./_h.cjs');
 let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x))); if (!c) fails++; };
 (async () => {
   const b = await H.chromium.launch(); const errs = [];
-  for (const w of [390, 1366]) {
+  for (const w of [1366]) {
     const ctx = await H.context(b, { viewport: { width: w, height: 900 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 240)));
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(2500);
     await p.evaluate(() => { const f = document.querySelector('#fDay').contentWindow; f.__r300.points = () => ({ total: 100000 }); hubR312.open(); }); await p.waitForTimeout(1500);
-    const click = async (sel, wait) => { const l = p.locator('#r312Shop ' + sel).first(); if (!await l.count()) return false; await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true }); await p.waitForTimeout(wait || 600); return true; };
+    const click = async (sel, wait) => { await p.evaluate(() => { const o = document.querySelector('#r312Shop'); if (o) { o.classList.add('filters430'); o.querySelectorAll('details').forEach(d => { d.open = true; }); } }); const l = p.locator('#r312Shop ' + sel).filter({ visible: true }).first(); if (!await l.count()) return false; await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true }); await p.waitForTimeout(wait || 600); return true; };
     const tab = async t => click('.r312-tb[data-i="' + t + '"], .r312-tb[data-t="' + t + '"]', 700);
     const t = w + 'px: ';
     // Daily

@@ -127,7 +127,7 @@
   }
   function draw(x,id,cx,cy,size,t,o={}) {
     const st=Math.min(L.count[id]||1,Math.max(1,Math.round(o.stage||o.st||L.cur(id))));
-    const reduced=prefers.matches;
+    const reduced=prefers.matches&&!!o.preview;   // owner rule: only shop previews honour Reduce Motion, never the live sky
     const asm=reduced||o.asm==null?1:clamp(o.asm);
     const scale=(size/50)*(.72+.28*(1-(1-asm)**3));
     x.save();
@@ -176,7 +176,7 @@
   const trail=A.trail;
   A.trail=function(x,id,points,t,h,o={}){
     if(id!=='sr_phoenix'&&id!=='my_weaver'&&id!=='rk_eclipse')return trail.apply(this,arguments);
-    if(!points?.length||M.reduced())return;
+    if(!points?.length||(M.reduced()&&o.preview))return;
     const s=o.stage||L.cur(id),bird=id==='sr_phoenix', n=Math.min(points.length,M.quality()?12:30);
     const solar=id==='rk_eclipse';
     const colors=solar?['#ffd683','#ffc859','#ff9d32','#ffcf8b','#fffbed']:bird?['#e69748','#ff5e16','#ffd763','#70bcff','#fff4ce']:['#bdeaff','#72ccff','#acd2ff','#88acff','#c8edff'];

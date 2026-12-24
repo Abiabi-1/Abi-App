@@ -32,7 +32,7 @@
     if (light && W.hubR385 && W.hubR385.scene && W.hubR385.drawScene) { try { W.hubR385.drawScene(x, it.id, w, h, t); } catch (e2) {} }
   }
   function draw() {
-    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; if (!W.hubCatalog.visible(mc)) return;
+    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; if (!W.hubCatalog.visible(mc)) { if (W.hubCatalog.toolsOpen(mc)) st.raf = requestAnimationFrame(draw); return; }
     var it = item(st.id); if (!it) return;
     var t = performance.now() / 1000, u = (performance.now() - st.t0) / 1000, sg = viewSt(st.id);
     if (mc) paintTo(mc, it, sg, opts(it, st.mom, u), st.spot, true, t);
@@ -66,5 +66,5 @@
   var A0 = null;
   function hook() { var a = A(); if (!a || A0) return; A0 = a.paint; a.paint = function (x, item2, cx, cy, size, t, o) { A0.apply(this, arguments); if (!item2 || item2.id !== 'sr_titan') return; var rx = o && o.react ? Math.max(0, Math.min(1, o.react)) : 0, sg = (o && (o.stage || o.st)) || (W.hubR351l && W.hubR351l.cur('sr_titan')) || 1; if (sg < 4 || rx < 0.03) return; try { x.save(); for (var i = 0; i < 5; i++) { var q = sm((1 - rx) * 0 + rx * 2.6 - i * 0.35); if (q <= 0.02) continue; var a2 = i * 1.2566 + 0.4, d = size * (0.98 + 0.22 * q); x.strokeStyle = 'rgba(60,45,40,' + (0.85 * q).toFixed(3) + ')'; x.lineWidth = Math.max(1, size * 0.11); x.beginPath(); x.arc(cx, cy, d, a2 - 0.35, a2 + 0.35); x.stroke(); x.strokeStyle = 'rgba(255,200,130,' + (0.7 * q).toFixed(3) + ')'; x.lineWidth = Math.max(0.6, size * 0.03); x.beginPath(); x.arc(cx, cy, d + size * 0.06, a2 - 0.3, a2 + 0.3); x.stroke(); } x.restore(); } catch (e) {} }; }
   hook();
-  W.hubR386 = { mythics: MY, opts: opts, block: block, state: st, version: 1 };
+  W.hubR386 = { kick: function () { if (!st.raf) st.raf = requestAnimationFrame(draw); }, mythics: MY, opts: opts, block: block, state: st, version: 1 };
 })();

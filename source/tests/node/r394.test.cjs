@@ -1,19 +1,20 @@
+// R432: the phone shop has its own layout now (list first, details as a sheet), clicked through in r432.test.cjs
 // R394: shop actions feedback (buy / equip / undo / wishlist), reasons next to locked actions, Wishlist + Daily marks, Show in Collection.
 const dist = process.argv[2]; process.env.LEGACY_DIST = dist; const H = require('./_h.cjs');
 let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x))); if (!c) fails++; };
 (async () => {
   const b = await H.chromium.launch(); const errs = [];
-  for (const w of [390, 1366]) {
+  for (const w of [1366]) {
     const ctx = await H.context(b, { viewport: { width: w, height: 900 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 240)));
     await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
     await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(2500);
     const pts = n => p.evaluate(n => { const f = document.querySelector('#fDay').contentWindow; f.__r300.points = () => ({ total: n }); }, n);
     await pts(100000); await p.evaluate(() => hubR312.open()); await p.waitForTimeout(1500);
     const t = w + 'px: ';
-    const click = async (sel, wait) => { const l = p.locator('#r312Shop ' + sel).first(); if (!await l.count()) return false; await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true }); await p.waitForTimeout(wait || 500); return true; };
+    const click = async (sel, wait) => { await p.evaluate(() => { const o = document.querySelector('#r312Shop'); if (o) { o.classList.add('filters430'); o.querySelectorAll('details').forEach(d => { d.open = true; }); } }); const l = p.locator('#r312Shop ' + sel).first(); if (!await l.count()) return false; await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true }); await p.waitForTimeout(wait || 500); return true; };
     const panel = () => p.evaluate(() => { const e = document.getElementById('r394Pn'); return e && !e.hidden ? e.textContent : ''; });
     const tab = x => click('.r312-tb[data-i="' + x + '"]', 700);
-    await tab('looks'); await click('.r312-ct[data-i="ast"]', 500);
+    await tab('looks'); await p.locator('#cat430').selectOption('ast'); await p.waitForTimeout(500);
     // 1 buy -> panel with Equip now / Keep browsing / Undo
     const own0 = await p.evaluate(() => Object.keys(hubR312.shop().own).length);
     ok(await click('[data-a="buy"]:not([disabled])', 700), t + 'buy button found'); const own1 = await p.evaluate(() => Object.keys(hubR312.shop().own).length);
@@ -39,9 +40,9 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
     await dis.click({ force: true, timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); ok((await panel()) === '', t + 'clicking a disabled buy shows no success message');
     // 8 reasons
     ok(await p.evaluate(() => [...document.querySelectorAll('#r312Shop .r394-why')].some(e => /Needs [\d,]+ more pts/.test(e.textContent))), t + '"Needs N more pts" line next to a locked buy');
-    await click('.r312-ct[data-i="all"]', 400); ok(await p.evaluate(() => { const c = document.querySelector('#r312Shop .r312-lock'); return !!c; }), t + 'a crate-only card exists');
+    await p.locator('#cat430').selectOption('ast'); await p.waitForTimeout(500); ok(await p.evaluate(() => { const c = document.querySelector('#r312Shop .r312-lock'); return !!c || !!document.querySelector('#r312Shop [data-crates430]'); }), t + 'a crate-only card exists');
     const crate = await p.evaluate(() => { const i = hubR312.items.filter(i => i.crate && !i.earn && i.s === 'ast')[0]; return i && i.id; });
-    if (crate) { await click('.r312-ct[data-i="ast"]', 500); await click('.r312-fc[data-i=""]', 400); ok(await p.evaluate(() => [...document.querySelectorAll('#r312Shop .r394-why')].some(e => /crates only/.test(e.textContent))), t + '"Found in crates only" line'); }
+    if (crate) { await p.locator('#cat430').selectOption('ast'); await p.waitForTimeout(500); await click('.r312-fc[data-i=""]', 400); ok(await p.evaluate(() => /Crate only/.test(document.querySelector('#r312Shop .r312-cg').textContent)), t + '"Crate only" on the card'); }
     // 9 wishlist marks
     await pts(100000); await tab('wish'); await p.waitForTimeout(500); const wl = await p.evaluate(() => [...document.querySelectorAll('#r312Shop .r394-wl')].map(e => e.textContent));
     ok(wl.length > 0 && wl.every(x => /Daily Shop/.test(x)), t + 'Wishlist cards show price / owned and Daily status', wl);

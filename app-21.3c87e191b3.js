@@ -2029,7 +2029,12 @@
   var KS = 'hub_r312_shop', KT = 'hub_r312_tree', KR = 'hub_r312_tiers', KC = 'hub_r312_pc', SINCE = '2026-12-19', UNDO0 = 600000, PREV = 10000;
   var RAR = { c: ['Common', '154,164,178'], r: ['Rare', '90,169,255'], e: ['Epic', '179,107,255'], l: ['Legendary', '255,180,58'], m: ['Mythic', '255,90,122'] };
   function rd(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
-  function wr(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function wr(k, o) { try {
+    if (k === KS && W.hubR426) {
+      var before = shop().eq, after = o.eq || {};
+      if (before.mlt !== after.mlt || before.ast !== after.ast) W.hubR426.reset();
+    }
+    localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tdy() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   function fr() { try { var f = D.getElementById('fDay'); return f && f.contentWindow; } catch (e) { return null; } }
@@ -2157,7 +2162,7 @@
   function title() { try { var id = shop().eq.ttl, i = id && BY[id]; return i ? i.t : ''; } catch (e) { return ''; } }
 
   // ---------- UI ----------
-  var ov = null, tab = 'looks', sig = '', rf = '', cat = 'ast', co = true;   // R337: category first (asteroids, rockets ...), rarity inside, crate-only items hidden unless asked
+  var query = '', styleFilter = '', ov = null, tab = 'looks', sig = '', rf = '', cat = 'ast', co = true;   // R337: category first (asteroids, rockets ...), rarity inside, crate-only items hidden unless asked
   function fxOf(i) { var h = 0, k; for (k = 0; k < i.id.length; k++) h = (h * 31 + i.id.charCodeAt(k)) >>> 0; return i.r === 'm' ? ' fx m a' + (h % 4) : i.r === 'l' ? ' fx l a' + (h % 3) : ''; }   // legendary and mythic icons move, each in its own way
   function vis(i) { var c = i.c || [200, 200, 210]; return '<div class="r312-v' + fxOf(i) + '" style="--c:' + c.join(',') + '">' + (i.s === 'ast' ? orb(i) : i.s === 'liv' ? '<span class="r312-lv" style="--c:' + c.join(',') + '"></span>' : i.s === 'thm' ? '<span class="r312-thm" data-th="' + i.id + '"></span>' : '<span class="r312-ttl">' + esc(i.t || i.n) + '</span>') + '</div>'; }
   function orb(i) { var c = i.c || [200, 200, 210], a = 'rgb(' + mix(c, [255, 255, 255], 0.45).join(',') + ')', b = 'rgb(' + c.join(',') + ')', d = 'rgb(' + mix(c, [0, 0, 0], 0.6).join(',') + ')'; return '<span class="r312-orb" style="background:radial-gradient(circle at 34% 30%,' + a + ',' + b + ' 48%,' + d + ')"></span>'; }
@@ -2168,11 +2173,11 @@
     if (own) {
       var left = undoMs() - (Date.now() - own.t); h += '<button class="r312-b' + (eq ? ' on' : '') + '" data-a="' + (eq ? 'un' : 'eq') + '" data-i="' + i.id + '">' + (eq ? 'Equipped' : 'Equip') + '</button>';
       if (left > 0) h += '<button class="r312-b" data-a="undo" data-i="' + i.id + '">Undo ' + Math.ceil(left / 60000) + ' min</button>';
-    } else if (i.crate) { h += '<span class="r312-lock">Crate only</span><button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? '★' : '☆') + '</button>'; } else if (i.earn) {
+    } else if (i.crate) { h += '<button class="r312-b" data-crates430="' + i.id + '">See crates</button><button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Favourite ' + esc(i.n) + '" aria-pressed="' + !!w + '" >' + (w ? '★' : '☆') + '</button>'; } else if (i.earn) {
       var ok = earned(i); h += ok ? '<button class="r312-b" data-a="claim" data-i="' + i.id + '">Claim</button>' : '<span class="r312-lock">' + esc(i.txt) + '</span>';
     } else if (!inSeason(i)) h += '<span class="r312-lock">Not in season</span>';
     else { h += '<button class="r312-b r312-pr" data-a="buy" data-i="' + i.id + '"' + (bal < p ? ' disabled' : '') + '>' + p + ' pts</button>'; if (canView) h += '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>'; if (W.hubR312x) h += W.hubR312x.hold(i); h += '<button class="r312-b r312-w' + (w ? ' on' : '') + '" data-a="wish" data-i="' + i.id + '" aria-label="Wishlist">' + (w ? ring(bal / p) : '☆') + '</button>'; }
-    return '<div class="r312-c r312-k r118-box" style="--rc:' + rr[1] + '" title="' + esc(i.lore || '') + '">' + vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20%</em>' : '') + '</div><div class="r312-r">' + rr[0] + '</div><div class="r312-a">' + h + '</div></div>';
+    return '<div class="r312-c r312-k r118-box" data-item="' + i.id + '" data-rarity="' + i.r + '" style="--rc:' + rr[1] + '" title="' + esc(i.lore || '') + '">' + vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b>' + (deal ? '<em>-20%</em>' : '') + '</div><div class="r312-r">' + rr[0] + '</div><div class="r312-a">' + h + '</div></div>';
   }
   // ---------- tiers: names, mastery frames (days reached: 1 bronze / 5 silver / 15 gold / 30 prismatic), 30-day timeline ----------
   var TN = ['Rock', 'Ember', 'Dust', 'Swell', 'Companion', 'Hum', 'Shock', 'Crown', 'Gold'], TS = ['', 'a warm tail', 'a dust ring', 'bigger, steady fire', 'a companion rock', 'two-tone flame and a hum', 'a shock ring', 'a crown of fragments', 'white-hot gold comet'];
@@ -2186,8 +2191,8 @@
   function frame(n) { return n >= 30 ? ['Prismatic', '255,120,220'] : n >= 15 ? ['Gold', '255,200,80'] : n >= 5 ? ['Silver', '200,210,225'] : n >= 1 ? ['Bronze', '205,140,90'] : ['Locked', '90,90,100']; }
   function tiersHtml() {
     var d = tierData(), t = tiers(), h = '<div class="r312-tr">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { var f = frame(d.per[n]), first = t[n]; return '<div class="r312-c r118-box" style="--rc:' + f[1] + '"><div class="r312-t"><b>T' + n + ' ' + TN[n] + '</b><em>' + f[0] + '</em></div><div class="r312-l">' + esc(TS[n]) + '</div><div class="r312-r">' + d.per[n] + ' day' + (d.per[n] === 1 ? '' : 's') + (first ? ' · first ' + esc(first) : '') + '</div></div>'; }).join('') + '</div>';
-    var now = new Date(), cells = ''; for (var i = 29; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); var k = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2), g = d.max[k] || 0; cells += '<i title="' + k + ' · ' + (g ? 'T' + g + ' ' + TN[g] : 'no tier') + '" style="--l:' + (g / 8).toFixed(2) + '"></i>'; }
-    return h + '<div class="r312-l" style="padding:12px 0 4px">Last 30 days (brighter = higher tier)</div><div class="r312-tl">' + cells + '</div>';
+    var now = new Date(), cells = ''; for (var i = 29; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); var k = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2), g = d.max[k] || 0; cells += '<i role="button" tabindex="0" title="' + k + ' · ' + (g ? 'T' + g + ' ' + TN[g] : 'no tier') + '" style="--l:' + (g / 8).toFixed(2) + '"></i>'; }
+    return '<div class="r312-l">Last 30 days · T0–T8</div><div class="r312-tl">' + cells + '</div><output id="day430">'+(Object.values(d.max).some(Boolean)?'Select a day to see its highest tier':'No tier history yet')+'</output>'+h;
   }
   function html() {
     var s = shop(), bal = balance(), ttl = title(), h = '<div class="r312-h"><div class="r312-hd"><b class="r312-ti">Shop</b>' + (ttl ? '<small>' + esc(ttl) + '</small>' : '') + '</div><div class="r312-pl"><span><i>Points</i><b>' + bal.toLocaleString() + '</b></span><span><i>Skill points</i><b>' + skillFree() + '</b></span></div><button class="r312-x" data-a="close" aria-label="Close shop">✕</button></div>';
@@ -2199,17 +2204,23 @@
     if (tab === 'crates' && W.hubR312crates) return h + W.hubR312crates.html() + '</div>';
     var base = ITEMS.filter(function (i) { if (tab === 'wish') return s.wish.indexOf(i.id) >= 0; if (tab === 'mine') return !!s.own[i.id]; return inSeason(i) || s.own[i.id]; });
     if (tab === 'looks' && !co) base = base.filter(function (i) { return !i.crate || s.own[i.id]; });
-    var d = weekDeal(), RO = 'cremlx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities'], ['mlt', 'Moonlets'], ['gate', 'Portal skins'], ['gun', 'Gun skins']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
+    var d = weekDeal(), RO = 'mlercx', CATS = [['ast', 'Asteroids'], ['liv', 'Rockets'], ['thm', 'Themes'], ['ttl', 'Titles'], ['abl', 'Abilities'], ['mlt', 'Moonlets'], ['gate', 'Portal skins'], ['gun', 'Gun skins']].filter(function (c) { return base.some(function (i) { return i.s === c[0]; }); }), all = tab !== 'looks';
     if (!all && !CATS.some(function (c) { return c[0] === cat; }) && CATS.length) cat = CATS[0][0];
     var inCat = all && cat === 'all' || !CATS.length ? base : base.filter(function (i) { return i.s === cat; });
     if (all && cat !== 'all' && !CATS.some(function (c) { return c[0] === cat; })) inCat = base;
+    if (query && tab === 'looks') inCat = base.filter(function(i) {
+      return W.hubCatalog.matches(i, query);
+    });
+    if (styleFilter && tab === 'looks') inCat = inCat.filter(function(i) { return W.hubCatalog.style(i) === styleFilter; });
     var list = rf ? inCat.filter(function (i) { return i.r === rf; }) : inCat;
     var SO = ['ast', 'liv', 'thm', 'ttl', 'abl', 'mlt', 'gate', 'gun'];
-    list.sort(function (a, b) { return SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || RO.indexOf(a.r) - RO.indexOf(b.r) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
+    list.sort(function (a, b) { return RO.indexOf(a.r) - RO.indexOf(b.r) || SO.indexOf(a.s) - SO.indexOf(b.s) || (d && d.id === b.id) - (d && d.id === a.id) || (a.p || 0) - (b.p || 0) || String(a.n).localeCompare(b.n); });
     if (W.hubR312x) h += tab === 'looks' ? W.hubR312x.looks() : tab === 'mine' ? W.hubR312x.mine() : '';
-    h += '<div class="r312-cat">' + (all ? '<button class="r312-ct' + (cat === 'all' ? ' on' : '') + '" data-a="cat" data-i="all">All <span>' + base.length + '</span></button>' : '') + CATS.map(function (c) { return '<button class="r312-ct' + (cat === c[0] ? ' on' : '') + '" data-a="cat" data-i="' + c[0] + '">' + c[1] + ' <span>' + base.filter(function (i) { return i.s === c[0]; }).length + '</span></button>'; }).join('') + (tab === 'looks' ? '<button class="r312-ct r312-co' + (co ? ' on' : '') + '" data-a="co" data-i="1">Crate only</button>' : '') + '</div>';
-    h += '<div class="r312-flt"><button class="r312-fc' + (rf ? '' : ' on') + '" style="--rc:var(--t2-rgb,255,200,205)" data-a="rf" data-i="">All</button>' + Object.keys(RAR).map(function (k) { var n = inCat.filter(function (i) { return i.r === k; }).length; return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + ' <span>' + n + '</span></button>'; }).join('') + '</div>';
-    h += list.length ? '<div class="r312-cg">' + list.map(function (i) { return card(i, s, bal); }).join('') + '</div>' : '<div class="r312-em">' + (tab === 'wish' ? 'Tap the star on an item to track it here.' : 'Nothing here yet.') + '</div>';
+    if(tab === 'wish' && !base.length) return h+'<div class="r312-em">Star a look to save it here. <button class="r312-b" data-a="tab" data-i="looks">Browse looks</button></div></div>';
+    h += W.hubCatalog.bar(tab, CATS, base, cat, rf, query, styleFilter, co);
+    h += '<div class="r312-cat">' + (all ? '<button class="r312-ct' + (cat === 'all' ? ' on' : '') + '" data-a="cat" data-i="all">All <span>' + base.length + '</span></button>' : '') + CATS.map(function (c) { return '<button class="r312-ct' + (cat === c[0] ? ' on' : '') + '" data-a="cat" data-i="' + c[0] + '">' + c[1] + ' <span>' + base.filter(function (i) { return i.s === c[0]; }).length + '</span></button>'; }).join('') + (tab === 'looks' ? '<button class="r312-ct r312-co' + (co ? ' on' : '') + '" data-a="co" data-i="1">Include crate items</button>' : '') + '</div>';
+    h += '<div class="r312-flt"><button class="r312-fc' + (rf ? '' : ' on') + '" style="--rc:var(--t2-rgb,255,200,205)" data-a="rf" data-i="">All</button>' + 'mlerc'.split('').map(function (k) { var n = inCat.filter(function (i) { return i.r === k; }).length; return '<button class="r312-fc' + (rf === k ? ' on' : '') + '" style="--rc:' + RAR[k][1] + '" data-a="rf" data-i="' + k + '">' + RAR[k][0] + ' <span>' + n + '</span></button>'; }).join('') + '</div>';
+    h += list.length ? '<div class="r312-cg">' + list.map(function (i) { return card(i,s,bal); }).join('') + '</div>' : '<div class="r312-em">' + (tab === 'wish' ? 'No favourites match. <button class="r312-b" data-a="cat" data-i="all">Clear filters</button>' : 'Nothing here yet.') + '</div>';
     h += '</div><div class="r312-f"><button class="r312-b" data-a="dark">Dark mode</button><span>Points come from your Day End history. Deleting an entry lowers them.</span></div>';
     return h;
   }
@@ -2217,7 +2228,9 @@
     if (ov) return ov; ov = D.createElement('div'); ov.id = 'r312Shop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Shop'); ov.hidden = true; D.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), i = b.getAttribute('data-i');
-      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('rp_') === 0 && W.hubR341) { W.hubR341.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) { W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
+      if (a === 'close') return close(); if (a.indexOf('tr_') === 0 && W.hubR312tree) { W.hubR312tree.act(a, i); return render(true); } if (a.indexOf('rp_') === 0 && W.hubR341) { W.hubR341.act(a, i); return render(true); } if (a.indexOf('dl_') === 0 && W.hubR336d) {
+        if (b.dataset.offer && !W.hubCatalog.validOffer(b)) { render(true); return; }
+         W.hubR336d.act(a, i); flushCols(); return render(true); } if (a.indexOf('cr_') === 0 && W.hubR312crates) { W.hubR312crates.act(a, i); return render(true); } if (a === 'tab') { query = styleFilter = rf = ''; tab = i; if (i !== 'looks') cat = 'all'; else if (cat === 'all') cat = 'ast'; return render(true); } if (a === 'rf') { rf = i === rf ? '' : i; return render(true); } if (a === 'cat') { query = ''; cat = i; rf = ''; return render(true); } if (a === 'co') { co = !co; return render(true); } if (a.indexOf('x_') === 0 && W.hubR312x) { W.hubR312x.act(a, i); flushCols(); return render(true); }
       if (a === 'buy') buy(i); else if (a === 'undo') undo(i); else if (a === 'eq') equip(i); else if (a === 'un') unequipItem(i); else if (a === 'wish') wish(i);
       else if (a === 'claim') { var it = BY[i]; if (earned(it)) { var s = shop(); s.own[i] = { p: 0, t: Date.now() - undoMs() - 1 }; wr(KS, s); } } else if (a === 'pv') return preview(i); else if (a === 'dark') { try { W.hubDark && W.hubDark.toggle(); } catch (x) {} return; }
       flushCols(); render(true);
@@ -2225,9 +2238,11 @@
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
     return ov;
   }
-  function render(force) { if (!ov || ov.hidden) return; var h = html(), g = h.replace(/Undo \d+ min/g, 'U'); if (!force && g === sig) return; sig = g; var gr = ov.querySelector('.r312-g'), st = gr ? gr.scrollTop : 0; ov.innerHTML = h; gr = ov.querySelector('.r312-g'); if (gr) gr.scrollTop = st; }
+  function render(force) { if (!ov || ov.hidden) return; var h = html(), g = h.replace(/Undo \d+ min/g, 'U'); if (!force && g === sig) return; sig = g; var gr = ov.querySelector('.r312-g'), st = gr ? gr.scrollTop : 0; var sameTab = ov.dataset.section===tab;
+    if(!sameTab){st=0;ov.classList.remove('filters430');W.hubCatalog.close();}
+    ov.dataset.section=tab; ov.innerHTML = h; W.hubCatalog.decorate(ov); gr = ov.querySelector('.r312-g'); if (gr) gr.scrollTop = st; }
   function open() { ensure(); ov.hidden = false; D.documentElement.classList.add('r312-open'); sig = ''; render(true); }
-  function close() { if (!ov) return; ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
+  function close() { if (!ov) return; W.hubCatalog.close(); ov.hidden = true; D.documentElement.classList.remove('r312-open'); }
 
   // ---------- top bar button (replaces the Dark mode button) + side menu item ----------
   var SHOPI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1.5-4h13L20 9M4 9h16v10H4zM4 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 4 0"/></svg>';
@@ -2260,7 +2275,10 @@
   function spend(n) { var s = shop(); if (balance() < n) return false; s.x = (s.x || 0) + n; wr(KS, s); return true; }
   function grant(id) { var s = shop(); if (s.own[id] || !BY[id]) return false; s.own[id] = { p: 0, t: 0 }; wr(KS, s); return true; }
   function addItems(l) { l.forEach(function (i) { if (!BY[i.id]) { ITEMS.push(i); BY[i.id] = i; } }); }
-  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, preview: preview, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, tab: function (t) { tab = t; render(true); } };
+  W.hubR312 = { livery: function () { var id = eqId('liv'), i = id && BY[id]; return i ? i.c.join(',') : ''; }, eqAll: eqAll, ablN: ablN, unequipItem: unequipItem, tierData: tierData, tierFrame: frame, tierNames: TN, shopSave: function (s) { wr(KS, s); }, preview: preview, weekDealId: function () { var d = weekDeal(); return d && d.id; }, spend: spend, grant: grant, addItems: addItems, open: open, close: close, items: ITEMS, byId: BY, balance: balance, points: points, skillTotal: skillTotal, shardPts: shardPts, skillFree: skillFree, dailyPts: dailyPts, tierCount: tierCount, buy: buy, undo: undo, equip: equip, unequip: unequip, wish: wish, preview: preview, vis: vis, view: preview, tint: tint, eqId: eqId, title: title, weekDeal: weekDeal, shop: shop, tiers: tiers, noteTiers: noteTiers, isOpen: function () { return !!ov && !ov.hidden; }, filter430: function(q,sty,slot,r) { query=q; styleFilter=sty;
+      if(slot) {tab='looks'; cat=slot; rf=r||''; co=true;}
+      render(true);
+    }, tab: function (t) { if (tab!==t) query=styleFilter=rf=''; tab = t; render(true); } };
 })();
 
 ;
@@ -2519,7 +2537,7 @@
   function html() {
     weekly(); var o = rd(), w = wkInfo(), h = '<div class="r312-cr"><div class="r312-crh"><span>Shards <b>' + o.sh + '</b></span><span>Opened <b>' + o.n + '</b></span><span>Week entries <b>' + w.n + '</b></span></div>';
     if (lastOpen) { var it = lastOpen.r.it, rc = RC[it.r]; h += '<div class="r312-crr r118-box" style="--rc:' + rc + '"><div class="r312-crl">' + RN[it.r] + '</div><div class="r312-crn">' + esc(it.n) + '</div><div class="r312-l">' + esc(it.lore) + '</div><div class="r312-l">' + (lastOpen.r.dup ? 'Duplicate: +' + lastOpen.r.sh + ' shards' : 'New in your collection') + '</div><button class="r312-b" data-a="cr_clear">OK</button></div>'; }
-    h += '<div class="r312-crg">' + RK.map(function (k) { var n = o.inv[k] || 0; return '<div class="r312-c r118-box" style="--rc:' + RC[k] + '"><div class="r312-v"><span class="r312-crb"></span></div><div class="r312-t"><b>' + RN[k] + ' crate</b><em>x' + n + '</em></div><div class="r312-l">' + ODDS[k].map(function (v, j) { return v ? RN[RK[j]][0] + ' ' + v + '%' : ''; }).filter(Boolean).join(' · ') + '</div><div class="r312-a"><button class="r312-b" data-a="cr_open" data-i="' + k + '"' + (n ? '' : ' disabled') + '>Open</button>' + (PRICE[k] ? '<button class="r312-b" data-a="cr_buy" data-i="' + k + '">' + PRICE[k] + ' pts</button>' : '') + '</div></div>'; }).join('') + '</div>';
+    h += '<div class="r312-l">Base odds · Legendary guarantee '+Math.min(40,o.pt.l)+'/40 · Mythic guarantee '+Math.min(150,o.pt.m)+'/150. Common crates cannot trigger a guarantee. Duplicates award shards.</div><div class="r312-crg">' + RK.slice().reverse().map(function (k) { var n = o.inv[k] || 0; return '<div class="r312-c r118-box" style="--rc:' + RC[k] + '"><div class="r312-v"><span class="r312-crb" data-seal="' + k + '">' + ['◆','✦','✧','♛','✹'][RK.indexOf(k)] + '</span></div><div class="r312-t"><b>' + RN[k] + ' crate</b><em>x' + n + '</em></div><div class="r312-l">' + ODDS[k].map(function (v, j) { return v ? RN[RK[j]] + ' ' + v + '%' : ''; }).filter(Boolean).join(' · ') + '</div><div class="r312-a"><button class="r312-b" data-a="cr_open" data-i="' + k + '"' + (n ? '' : ' disabled') + '>Open owned ×1</button>' + (PRICE[k] ? '<button class="r312-b" data-a="cr_buy" data-i="' + k + '">Buy for ' + PRICE[k] + ' pts</button>' : '') + '</div></div>'; }).join('') + '</div>';
     h += '<div class="r312-l">Free: one Common crate each week. Weekly entries: 200 Rare, 400 Epic, 600 Legendary, 1,000 Mythic crate. Pity: a Legendary at least every 40 opens, a Mythic at least every 150 (not on Common crates). Duplicates become shards.</div></div>';
     return h;
   }
@@ -2671,7 +2689,7 @@
           if (lv('p3') && z.s && z.s !== sec()) { if (lv('p3') < 2 && k === 1) continue; z.pend = Math.min(3, (z.pend | 0) + 1); cool.set(b, now); pulse(a); try { W.hubR312mt && W.hubR312mt.fx(a.x, a.y, 20, false); W.hubR269a.toReturn(b, 0.9); } catch (e1) {} save(); return; }
           var z0 = z; z = chainEnd(i, z, a); var sp = Math.hypot(b.vx, b.vy) || 1, keep = lv('p2') >= 3 ? 1 : 0.85, ux = b.vx / sp, uy = b.vy / sp, off = R(z) + rr + 6; if (z !== z0) pulse(z0);
           var rv = lv('p10'); if (rv) { ux = -ux; uy = -uy; b.vx = -b.vx; b.vy = -b.vy; if (rv >= 2) { keep *= 1.15; } if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: the body comes out flowing back the way it came
-          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); a.r349r = 'n'; z.r349r = 'x'; try { W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
+          b.x = z.x + ux * off; b.y = z.y + uy * off; b.vx *= keep; b.vy *= keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; } cool.set(b, now); pulse(a); pulse(z); a.r349r = 'n'; z.r349r = 'x'; try { if (b === W.hubR312u.ast() && W.hubR426) W.hubR426.reset(); W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {} return; } } }
     } catch (e) {}
   }
   // R343: swept crossing. The body's path since the last step (px,py -> b.x,b.y) is tested against every portal opening, so a fast body can no longer jump over a portal between two frames. Either side works: the body leaves the partner on the side it entered
@@ -2696,7 +2714,7 @@
     var rv = lv('p10'); if (rv) { vox = -vox; voy = -voy; side = -side; if (rv >= 2) keep *= 1.15; if (rv >= 3) { try { W.hubR312mt && W.hubR312mt.fx(z.x, z.y, 12, false); } catch (e2) {} } }   // R341 Reverse flow: comes out flowing back the way it came
     var lim = Math.max(0, halfL(z) - rr * 0.5), uo = Math.max(-lim, Math.min(lim, -best.u)), ext = rr + 6, rem = (1 - best.f) * dt;
     b.x = z.x + uo * Tz.x + side * ext * Nz.x + vox * keep * rem; b.y = z.y + uo * Tz.y + side * ext * Nz.y + voy * keep * rem; b.vx = vox * keep; b.vy = voy * keep; if (b.qx != null) { b.qx = b.x; b.qy = b.y; }
-    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); a2.r349r = 'n'; z.r349r = 'x';   /* R383: which side of the crossing this portal is */ try { W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
+    b.__pg = { q: z, t: now }; trav.n++; trav.last = { from: a2, to: z, vx: b.vx, vy: b.vy, f: best.f, side: best.side }; pulse(a2); pulse(z); a2.r349r = 'n'; z.r349r = 'x';   /* R383: which side of the crossing this portal is */ try { if (b === W.hubR312u.ast() && W.hubR426) W.hubR426.reset(); W.hubR403 && W.hubR403.portalExit(b, z); } catch (e403) {} try { W.hubR312mt && W.hubR312mt.exit(z.x, z.y); } catch (e0) {}
     return true;
   }
   function step(b, dt) {
@@ -2826,9 +2844,23 @@
   function allDocs() { var a = [D]; ['fDay', 'fDeals'].forEach(function (id) { try { var f = D.getElementById(id), d = f && f.contentDocument; if (d && d.documentElement) a.push(d); } catch (e) {} }); return a; }
   function setDoc(d, id) {
     var h = d.documentElement; if (id) h.setAttribute('data-r312th', id); else h.removeAttribute('data-r312th');
+    var prism=d.getElementById('prism430');
+    if(!prism){
+      prism=d.createElement('style');prism.id='prism430';
+      prism.textContent='html[data-r312th="th_prism"] :is(.shift-card,.day-card,.r118-box){animation:none!important;outline:1px solid #7edbff40;outline-offset:-3px}'+
+        'html[data-prism430="3"] :is(.shift-card,.day-card,.r118-box){outline:3px double #9faaff5c}'+
+        'html:is([data-prism430="4"],[data-prism430="5"]) :is(.shift-card,.day-card,.r118-box){outline:2px solid #a5e8ff5c;outline-offset:-5px}'+
+        'html[data-prism430="5"] :is(.shift-card,.day-card,.r118-box){outline:4px double #b6bcfd73}'+
+        'html[data-prism430]:not([data-prism430="1"]) :is(button[aria-selected=true],.r312-tb.on){border-bottom:2px solid #94eaff;transition:border-color .24s}';
+      (d.head||h).appendChild(prism);
+    }
     var st = d.getElementById('r312thCss'); if (!st) { st = d.createElement('style'); st.id = 'r312thCss'; st.textContent = Object.keys(CSS).map(function (k) { return CSS[k]; }).join('\n'); (d.head || h).appendChild(st); }
   }
-  function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
+  function apply() { var id = ''; try { id = (W.hubR312 && W.hubR312.eqId('thm')) || ''; } catch (e) {} allDocs().forEach(function (d) { if(id==='th_prism'){
+      var n=String(W.hubR351l?.cur(id)||1);
+      if(d.documentElement.dataset.prism430!==n)d.documentElement.dataset.prism430=n;
+    }else if(d.documentElement.dataset.prism430)delete d.documentElement.dataset.prism430;
+    if (d.documentElement.getAttribute('data-r312th') !== id || !d.getElementById('r312thCss')) setDoc(d, id); }); applied = id; }
   apply(); setInterval(apply, 1500);
   W.hubR312th = { apply: apply, current: function () { return applied; }, ids: Object.keys(CSS) };
 })();
@@ -2991,7 +3023,7 @@
     var it = W.hubR312.byId[id]; if (!it || it.on !== kind) return; var m = W.hubR312mt; if (!m) return;
     var now = Date.now(); if (COLD[id] && now - COLD[id] < 1500) return; COLD[id] = now; x = x || innerWidth / 2; y = y || innerHeight / 3;
     if (id === 'ab_dust') m.fx(x, y, 18, false); else if (id === 'ab_pop') m.fx(x, y, 10, false); else if (id === 'ab_wake') m.fx(x, y, 24, false); else if (id === 'ab_ring') m.fx(x, y, 34, false); else if (id === 'ab_flare') m.fx(x, y, 48, true);
-    else if (id === 'ab_rain') m.shower(x, y, 6, false); else if (id === 'ab_storm') m.shower(x, y, 10, false); else if (id === 'ab_crown') { m.shower(x, y, 8, false); setTimeout(function () { m.shower(x + 120, y, 8, false); }, 700); } else if (id === 'ab_aurora') glow();
+    else if (id === 'ab_rain') m.shower(x, y, 6, false); else if (id === 'ab_storm') m.shower(x, y, 10, false); else if (id === 'ab_crown') { m.shower(x, y, 8, false); setTimeout(function () { m.shower(x + 120, y, 8, false); }, 700); } else if (id === 'ab_aurora') W.hubMotion ? W.hubMotion.aurora() : glow();
   }
   W.hubR312ab = { ev: ev, items: ITEMS };
 })();
@@ -3599,16 +3631,17 @@
   function left() { var m = Math.max(0, nextReset() - Date.now()), h = Math.floor(m / 3600000), mi = Math.floor(m % 3600000 / 60000); return h + ' h ' + mi + ' min'; }
   function html() {
     var o = state(), of = offers(o.day), h = W.hubR312, bal = h.balance(), s = h.shop(), BY = h.byId;
-    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). Prices follow your average day. Legendary and mythic things come from crates only.</div><div class="r312-cg">';
+    var g = '<div class="r312-dw" style="display:block;width:100%;grid-column:1/-1"><div class="r312-l" style="margin:0 0 10px">Daily shop: new stock every day at 9:00 (next in ' + left() + '). </div><details><summary>How pricing works</summary>Offers use your average day. Prices reset with stock at 09:00 local time.</details><div class="r312-cg">';
     of.items.forEach(function (q) {
       var i = BY[q.id]; if (!i) return; var own = !!s.own[i.id], rc = RC[i.r], cv = i.s !== 'ttl' && (i.c || i.s === 'thm');
-      g += '<div class="r312-c r312-k r118-box" style="--rc:' + rc + '" title="' + esc(i.lore || '') + '">' + h.vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-a">' +
-        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b r312-pr" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>' + (cv ? '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>' : '')) + '</div></div>';
+      g += '<div class="r312-c r312-k r118-box" data-item="' + i.id + '" data-rarity="' + i.r + '"  style="--rc:' + rc + '" title="' + esc(i.lore || '') + '">' + h.vis(i) + '<div class="r312-t"><b>' + esc(i.n) + '</b></div><div class="r312-r">' + RN[i.r] + '</div><div class="r312-a">' +
+        (own ? '<span class="r312-lock">Owned</span>' : '<button class="r312-b r312-pr" data-offer="' + o.day + '|' + q.p + '" data-a="dl_item" data-i="' + i.id + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>' + (cv ? '<button class="r312-b" data-a="pv" data-i="' + i.id + '">View</button>' : '')) + '</div></div>';
     });
-    of.crates.forEach(function (q) {
+    g += '</div><h3>Daily crates</h3><div class="r312-cg">';
+    of.crates.slice().reverse().forEach(function (q) {
       var sold = q.lim && o.c[q.k];
-      g += '<div class="r312-c r312-k r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v' + (q.k === 'l' ? ' fx l a1' : q.k === 'm' ? ' fx m a0' : '') + '" style="--c:' + RC[q.k] + '"><span class="r312-crb"></span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
-        (sold ? '<span class="r312-lock">Sold today</span>' : '<button class="r312-b" data-a="dl_crate" data-i="' + q.k + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
+      g += '<div class="r312-c r312-k r118-box" style="--rc:' + RC[q.k] + '"><div class="r312-v' + (q.k === 'l' ? ' fx l a1' : q.k === 'm' ? ' fx m a0' : '') + '" style="--c:' + RC[q.k] + '"><span class="r312-crb" data-seal="' + q.k + '">' + ({r:'✦',e:'✧',l:'♛',m:'✹'})[q.k] + '</span></div><div class="r312-t"><b>' + RN[q.k] + ' crate</b>' + (q.lim ? '<em>Today only, 1 per day</em>' : '') + '</div><div class="r312-r">Crate</div><div class="r312-a">' +
+        (sold ? '<span class="r312-lock">Sold today</span>' : '<button class="r312-b" data-offer="' + o.day + '|' + q.p + '" data-a="dl_crate" data-i="' + q.k + '"' + (bal < q.p ? ' disabled' : '') + '>' + q.p + ' pts</button>') + '</div></div>';
     });
     return g + '</div></div>';
   }
@@ -3779,7 +3812,7 @@
   function ensure() { if (cv) return; cv = D.createElement('canvas'); cv.id = 'r343Fx'; cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; D.body.appendChild(cv); cx = cv.getContext('2d'); sz(); W.addEventListener('resize', sz); }
   function sz() { if (!cv) return; var d = Math.min(2, W.devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); cx.setTransform(d, 0, 0, d, 0, 0); }
   function frame(now) {
-    raf = 0; var pu = eq('ast') === 'my_pulsar', sd = eq('mlt') === 'my_seed'; if (!pu && !sd) { if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); return; }
+    raf = 0; if (W.hubMotion) { cx.clearRect(0,0,innerWidth,innerHeight); return; } var pu = eq('ast') === 'my_pulsar', sd = eq('mlt') === 'my_seed'; if (!pu && !sd) { if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); return; }
     cx.clearRect(0, 0, innerWidth, innerHeight);
     if (pu) { var a = rects('#r269Ast', 1)[0]; if (a) {
       var n = latestN(), per = 60000 / bpm(), beat = Math.floor(now / per), ph = (now % per) / per; var sgp = 1; try { sgp = W.hubR351l.cur('my_pulsar') || 1; } catch (e) {} if (beat !== lastBeat) { lastBeat = beat; if (sgp >= 2) rings.push({ t: now + 300, w: 38 + n * 2 }); rings.push({ t: now, w: 46 + n * 3 }, { t: now + 150, w: 30 + n * 2 }); if (rings.length > 8) rings.splice(0, rings.length - 8); }
@@ -3793,7 +3826,7 @@
     try { if (W.hubR383) { if (pu) { var a3 = rects('#r269Ast', 1)[0]; if (a3) W.hubR383.pulsar(cx, a3.x, a3.y, Math.max(12, a3.r * 0.6), now / 1000, W.hubR351l.cur('my_pulsar') || 1); } if (sd) { var m3 = rects('.r270-ml', 1)[0]; if (m3) W.hubR383.seed(cx, m3.x, m3.y, m3.r, now / 1000, W.hubR351l.cur('my_seed') || 1); } } } catch (e3) {}   /* R383: stages 4 and 5 */
     raf = requestAnimationFrame(frame);
   }
-  function kick() { if ((eq('ast') === 'my_pulsar' || eq('mlt') === 'my_seed') && !raf) { ensure(); raf = requestAnimationFrame(frame); } }
+  function kick() { if (W.hubMotion) return; if ((eq('ast') === 'my_pulsar' || eq('mlt') === 'my_seed') && !raf) { ensure(); raf = requestAnimationFrame(frame); } }
   setInterval(kick, 1200); setTimeout(kick, 2500);
   W.hubR343m = { items: ITEMS, bpm: bpm, latest: latestN, goals: goals, kick: kick, rings: function () { return rings; }, seedAt: function () { return rects('.r270-ml', 1)[0] || null; }, astAt: function () { return rects('#r269Ast', 1)[0] || null; }, running: function () { return !!raf; } };
 })();
@@ -4503,7 +4536,7 @@
   var W = window, D = document; if (W.hubR349s) return;
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
   var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability', gun: 'Gun skin' };
-  var cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
+  var activeCards=new Set(), observer=null, cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
   var FXD = { sr_basalt: 'Changes the asteroid. Dark rock with faint red cracks; the cracks warm when it hits the moon.', sr_froststone: 'Changes the asteroid. Pale mineral patches and cool dust; shows best while it turns.', sr_ironstone: 'Changes the asteroid. Metallic flecks that catch the light as it rotates.', sr_dusttrail: 'Changes the rocket. Matte hull with a soft glowing dust trail.', sr_surveyor: 'Changes the rocket. Slim survey hull with a steady engine light.', sr_quiet: 'Changes the moonlets. Smooth grey bodies with craters of different sizes.', sr_glacier: 'Changes the asteroid. Blue-white ice seams over dark rock with a cold glow.', sr_emberforge: 'Changes the asteroid. Molten cracks and rising embers; brighter on impact.', sr_verdant: 'Changes the asteroid. Branching green veins with small fragments near them.', sr_comet: 'Changes the rocket. Swept fins and a narrow comet streak that widens behind it.', sr_twinflare: 'Changes the rocket. Two separate engines with two twisting trails.', sr_halo: 'Changes the moonlets. A thin broken ring around each one.', sr_tidal: 'Changes the portal. Slow idle ripples; a stronger wave when something crosses.', sr_eclipse: 'Changes the asteroid. Dark core with arches around it; the arches light up on impact.', sr_storm: 'Changes the asteroid. Fragments around a bright core with arcs between them; it brightens on impact and the fragments lag when it speeds up.', sr_bloom: 'Changes the asteroid. Blades that open around the core on impact.', sr_cathedral: 'Changes the rocket. Gothic hull with rings around the engine.', sr_phantom: 'Changes the rocket. A translucent echo behind the hull that ends in a star trail.', sr_orrery: 'Changes the moonlets. Small rings turning at different angles and speeds.', sr_horizon: 'Changes the portal. Fragments drift around the opening and spread when something crosses.' };
   var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
   function A() { return W.hubR349; } function H() { return W.hubR312; }
@@ -4526,8 +4559,8 @@
   var CS = { gun: { c: 26, d: 90 }, ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
   function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
-    var o = { c: i.c }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
-    if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 1500); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
+    var o = { c: i.c, preview:true }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
+    if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 820); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
     if (A().L && (A().L.paint[i.id] || (W.hubR351l && W.hubR351l.count && W.hubR351l.count[i.id]))) {   /* R383: Pulsar / Seed / Mirror previews follow the chosen stage too */ o.stage = big && i.id === sel ? A().L.view(i.id) : A().L.cur(i.id); o.cut = big && i.id === sel && A().L.cut(); }
     if (i.s === 'ast') o.fv = big && i.id === sel ? (trans && trans.id === i.id ? Math.max(0, 1 - Math.min(1, (performance.now() - trans.t0) / 1300)) : 0.5 + 0.5 * Math.sin(t * 1.3)) : 0.55;   // R383: flight form (stage 4+) is shown in the showroom as a slow swell
     if (i.s === 'liv' && big && i.id === sel) o.fin = 0.5 + 0.5 * Math.sin(t * 0.9);   // R384: flight-end fold swells slowly in the showroom
@@ -4539,6 +4572,11 @@
   function isNew(i) { return !!(A() && A().isNew(i.id)); }
   function paintOne(cv, i, t, big, tr) {
     var x = cv.getContext('2d'), w = cv.width, h = cv.height; x.clearRect(0, 0, w, h); var o = opts(i, t, big), s = sizeFor(i, big), cx = w / 2, cy = h / 2;
+    if (big && sel===i.id) t=W.hubCatalog.pose(i,o,t);
+    if (W.hubMotion.reduced()) {t=1.28;tr=null;o.asm=1;o.react=0;}
+    if (!big && i.s==='liv')o.rot=-.38;
+    if(!big && W.hubMotion.painters[i.id]) s*=({ast:1.27,mlt:1.39,liv:1.02,gate:.94,ttl:.95})[i.s]||1;
+    if (i.id==='sr_phoenix') s*=big?.84:.89;
     var T54 = big && W.hubR354 ? W.hubR354.pvT() : 0; o.T = T54;
     if (big && T54 >= 0 && W.hubR354 && i.s === 'ast' && W.hubR354.state.cmp && W.hubR354.pvCompare(x, i, cx, cy, s, t, w, h)) return;
     if (tr && big && i.id === tr.id) { var u = Math.min(1, (performance.now() - tr.t0) / 1300), e = 1 - Math.pow(1 - u, 3);
@@ -4547,9 +4585,9 @@
       else if (i.s === 'mlt') { cx = w * 0.5 + (1 - e) * w * 0.4; s *= 0.5 + 0.5 * e; }
       else if (i.s === 'gate') { o.open = e; }
       x.save(); x.globalAlpha = 1; var g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.5); g.addColorStop(0, 'rgba(' + RCOL[i.r] + ',' + (0.25 * (1 - u)) + ')'); g.addColorStop(1, 'rgba(' + RCOL[i.r] + ',0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore(); if (u >= 1) trans = null; }
-    if (i.s === 'liv' && A() && big) { var pts = [], k, H2 = s; for (k = 0; k < 30; k++) { var u2 = k / 30; pts.push({ x: cx + Math.sin(u2 * 5 - t * 2.2) * H2 * 0.05 * (0.3 + u2), y: cy + H2 * 0.44 + k * H2 * 0.045 }); } A().trail(x, i.id, pts, t, H2, { c: i.c, T: T54 }); }
-    else if (i.s === 'liv' && A()) { var p2 = [], k2; for (k2 = 0; k2 < 20; k2++) p2.push({ x: cx + Math.sin(k2 * 0.4 - t * 2) * 1.5, y: cy + s * 0.46 + k2 * 2 }); A().trail(x, i.id, p2, t, s, { c: i.c }); }
-    if (o.open != null && i.s === 'gate') { x.save(); x.translate(cx, cy); x.rotate(o.rot); A().portal(x, i.id, s, s * 0.62, t, 1, o.open, 0, i.c, o.react, o.rp, T54); x.restore(); }
+    if (i.s === 'liv' && A() && big && !W.hubMotion.reduced()) { var pts = [], k, H2 = s; for (k = 0; k < 30; k++) { var u2 = k / 30; pts.push({ x: cx + Math.sin(u2 * 5 - t * 2.2) * H2 * 0.05 * (0.3 + u2), y: cy + H2 * 0.44 + k * H2 * 0.045 }); } A().trail(x, i.id, pts, t, H2, { c: i.c, T: T54, stage:o.stage }); }
+    else if (i.s === 'liv' && A() && !W.hubMotion.reduced()) { var p2 = [], k2; for (k2 = 0; k2 < 20; k2++) p2.push({ x: cx + Math.sin(k2 * 0.4 - t * 2) * 1.5, y: cy + s * 0.46 + k2 * 2 }); A().trail(x, i.id, p2, t, s, { c: i.c, stage:o.stage }); }
+    if (o.open != null && i.s === 'gate' && !W.hubMotion.painters[i.id]) { x.save(); x.translate(cx, cy); x.rotate(o.rot); A().portal(x, i.id, s, s * 0.62, t, 1, o.open, 0, i.c, o.react, o.rp, T54); x.restore(); }
     else { A().paint(x, i, cx, cy, s, t, o); if (big && W.hubR354) W.hubR354.pv(x, i, cx, cy, s, t, w, h); }
   }
 
@@ -4563,11 +4601,16 @@
     var d = D.createElement('section'); d.className = 'r349-disp r118-box'; d.setAttribute('data-r349d', i.id); d.style.setProperty('--rc', RCOL[i.r] || '200,200,210');
     var stage = cd ? '<div class="r349-stage' + (cmp ? ' two' : '') + '"><div class="r349-pane"><canvas class="r349-big" tabindex="0" aria-label="Item view: arrow keys turn, plus and minus zoom, 0 resets" width="' + (cmp ? 260 : 340) + '" height="250"></canvas><small>' + (cmp ? 'Selected' : 'Drag to turn') + '</small></div>' + (cmp ? '<div class="r349-pane"><canvas class="r349-big2" width="260" height="250"></canvas><small>' + (e2 ? 'Equipped: ' + esc(e2.n) : 'Nothing equipped') + '</small></div>' : '') + '</div>' : '<div class="r349-stage flat">' + (card ? (card.querySelector('.r312-v') || {}).outerHTML || '' : '') + '</div>';
     d.innerHTML = stage + '<div class="r349-meta"><b>' + esc(i.n) + '</b><em>' + (RN[i.r] || '') + ' · ' + (CN[i.s] || '') + '</em><span class="r349-st">' + esc(status(i)) + '</span><p>' + esc(i.lore || '') + '</p>' + (W.hubR351l && W.hubR351l.count[i.id] ? W.hubR351l.gallery(i) : '') + (FXD[i.id] ? '<p class="r349-fx">' + esc(FXD[i.id]) + '</p>' : '') + (W.hubR354 ? W.hubR354.chips(i) : '') + '<p class="r349-sum">' + esc(summary(i)) + '</p></div><div class="r349-act">' + acts + (cd ? '<div class="r349-ctl"><button class="r312-b" data-a="r349_zout" aria-label="Zoom out">−</button><button class="r312-b" data-a="r349_zin" aria-label="Zoom in">+</button><button class="r312-b' + (pz ? ' on' : '') + '" data-a="r349_pause">' + (pz ? 'Resume' : 'Pause') + '</button><button class="r312-b' + (spd < 1 ? ' on' : '') + '" data-a="r349_slow">Slow</button><button class="r312-b" data-a="r349_reset">Reset view</button></div><button class="r312-b" data-a="r349_try">Try effect</button><button class="r312-b' + (cmp ? ' on' : '') + '" data-a="r349_cmp">Compare</button>' : '') + '</div>';
+    W.hubCatalog.panel(d,i);
+    // Fast interactions can replace a panel between scheduled frames. Seed it synchronously.
+    var initial=d.querySelector('canvas.r349-big');
+    if(initial)paintOne(initial,i,bt,true,null);
     return d;
   }
   function select(id, fresh) {
-    var i = item(id); if (!i) return; if (fresh || sel !== id) { sel = id; asmT0 = performance.now(); tReact = 0; }
-    busy = true; try { var g = ov.querySelector('.r312-g'), old = ov.querySelector('.r349-disp'); if (!g) return; var p = panel(i); if (old) old.replaceWith(p); else g.insertBefore(p, g.firstChild); g.classList.add('r349-on');
+    var i = item(id); if (!i) return; if (sel && sel!==id) {W.hubR351l.clearView(sel);W.hubCatalog.reset();zoom=1; cmp=false;}
+    if (fresh || sel !== id) { sel = id; asmT0 = performance.now(); tReact = 0; }
+    busy = true; try { var g = ov.querySelector('.r312-g'), old = ov.querySelector('.r349-disp'); if (!g) return; var p = panel(i); if (old) {var before=old.scrollTop;old.replaceWith(p);if(!fresh)p.scrollTop=before;} else g.insertBefore(p, g.firstChild); g.classList.add('r349-on');
       ov.querySelectorAll('.r312-c.r349-sel').forEach(function (c) { c.classList.remove('r349-sel'); }); var c2 = cardOf(id); if (c2) c2.classList.add('r349-sel'); } finally { busy = false; }
     kick();
   }
@@ -4579,12 +4622,21 @@
       if (!ov.querySelector('#r349Sky')) { sky = D.createElement('canvas'); sky.id = 'r349Sky'; ov.insertBefore(sky, ov.firstChild); } else sky = ov.querySelector('#r349Sky');
       var g = ov.querySelector('.r312-g'), cards = g ? g.querySelectorAll('.r312-c') : [], first = null, mine = null, h = H(), s = h.shop();
       Array.prototype.forEach.call(cards, function (c) {
-        var b = c.querySelector('.r312-a [data-i]') || c.querySelector('[data-i]'), id = b && b.getAttribute('data-i'), i = id && item(id); if (!i) return; c.setAttribute('data-r349', id); if (!first && (drawable(i) || true)) first = id;
+        var b = c.querySelector('.r312-a [data-i]') || c.querySelector('[data-i]'), id = c.dataset.item || (b && b.getAttribute('data-i')), i = id && item(id); if (!i) return; c.setAttribute('data-r349', id); c.tabIndex=0; c.dataset.slot=i.s;
+        c.style.setProperty('--ic',(i.c||[169,189,255]).join(',')); if (!first && (drawable(i) || true)) first = id;
         var eq = i.s === 'abl' ? h.eqAll('abl').indexOf(id) >= 0 : s.eq[i.s] === id; if (eq) c.classList.add('r349-eqm'); if (s.own[id]) c.classList.add('r349-own');
         if (isNew(i)) { var v = c.querySelector('.r312-v'); if (v && !v.querySelector('canvas')) { v.className = 'r312-v r349-v'; v.innerHTML = '<canvas class="r349-cv" width="150" height="64" data-r349c="' + id + '"></canvas>'; } }
         if (id === sel) mine = id;
       });
-      if (g && cards.length) { var pick = mine || first; if (pick) { var i2 = item(pick); var old = ov.querySelector('.r349-disp'); if (old) old.remove(); var p = panel(i2); g.insertBefore(p, g.firstChild); g.classList.add('r349-on'); if (sel !== pick) { sel = pick; asmT0 = performance.now(); tReact = 0; } var c3 = cardOf(pick); if (c3) c3.classList.add('r349-sel'); } }
+      activeCards.clear();
+      if(observer)observer.disconnect();
+      observer=new IntersectionObserver(function(entries){
+        for (var entry of entries) {
+          if (entry.isIntersecting) activeCards.add(entry.target);else activeCards.delete(entry.target);
+        }
+      },{root:g,rootMargin:'80px'});
+      if(g)g.querySelectorAll('canvas.r349-cv').forEach(function(c){observer.observe(c);});
+      if (g && cards.length) { var pick = mine || first; if (pick) { var i2 = item(pick); var old = ov.querySelector('.r349-disp'); if (old) old.remove(); if(sel && sel!==pick){W.hubR351l.clearView(sel);W.hubCatalog.reset();cmp=false;zoom=1;} var p = panel(i2); g.insertBefore(p, g.firstChild); g.classList.add('r349-on'); if (sel !== pick) { sel = pick; asmT0 = performance.now(); tReact = 0; } var c3 = cardOf(pick); if (c3) c3.classList.add('r349-sel'); } }
       else if (g) g.classList.remove('r349-on');
     } finally { busy = false; }
     drawSky(performance.now() / 1000); kick();
@@ -4593,12 +4645,20 @@
   // ---------- loop ----------
   function visible(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < (W.innerHeight || 800) && r.width > 0; }
   function frame(now) {
-    raf = 0; if (!ov || ov.hidden || D.hidden) { if (ov && !ov.hidden) raf = requestAnimationFrame(frame); return; } var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
+    raf = 0; if (!ov || ov.hidden || D.hidden) return; var t = now / 1000, dt = now - last, step = lean() ? 120 : 33; W.hubMotion.sample(now); if (dt < step) { raf = requestAnimationFrame(frame); return; } last = now;
     try {
-      if (now - skyAt > (lean() ? 4000 : 500)) { skyAt = now; drawSky(t); }
-      bt += Math.min(0.1, dt / 1000) * (pz ? 0 : spd); var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); if (big && i0) paintOne(big, i0, bt, true, trans);
-      try { if (W.hubR354) W.hubR354.tick(ov, i0); } catch (e5) {} var b2 = ov.querySelector('.r349-big2'); if (b2) { var e = eqFor(i0); if (e) paintOne(b2, e, bt, true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
-      cf++; var cs = (cf % 3 === 0 || !lean() && cf < 4) ? ov.querySelectorAll('canvas.r349-cv') : []; for (var k = 0; k < cs.length; k++) { var c = cs[k]; if (!visible(c)) continue; var it = item(c.getAttribute('data-r349c')); if (it) paintOne(c, it, t, false, null); }
+      if (!W.hubMotion.reduced() && now - skyAt > (lean() ? 4000 : 500)) { skyAt = now; drawSky(t); }
+      bt += Math.min(0.1, dt / 1000) * (pz ? 0 : spd); var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); var showing=big && i0 && visible(big); if(showing) paintOne(big, i0, bt, true, trans);
+      try { if (showing && W.hubR354) W.hubR354.tick(ov, i0); } catch (e5) {} var b2 = ov.querySelector('.r349-big2'); if (b2 && showing) { var e = eqFor(i0); if (e) paintOne(b2, e, bt, true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
+      // Draw newly visible cards once. Keep a single model in motion.
+      var budget=4, first=activeCards.values().next().value;
+      for (var c of activeCards) {
+        if(!c.isConnected){activeCards.delete(c);continue;}
+        var id=c.dataset.r349c, it=item(id);
+        if(!it || (c.__drawn && (showing || c!==first || W.hubMotion.reduced() || pz)))continue;
+        paintOne(c,it,bt,false,null);c.__drawn=true;
+        if(--budget===0)break;
+      }
     } catch (e3) {}
     raf = requestAnimationFrame(frame);
   }
@@ -4606,14 +4666,16 @@
 
   // ---------- events ----------
   var drag = null;
+  D.addEventListener('visibilitychange',function(){if(!D.hidden)kick();});
   function wire() {
     ov.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-a]');
       if (b && /^r3(49|51)_/.test(b.getAttribute('data-a'))) { e.stopPropagation(); var a = b.getAttribute('data-a'); if (a === 'r349_try') { tReact = performance.now(); } else if (a === 'r349_cmp') { cmp = !cmp; select(sel, false); } else if (a === 'r351_stage') { var L = W.hubR351l; if (L) { L.setView(b.getAttribute('data-i'), +b.getAttribute('data-n')); asmT0 = performance.now(); select(sel, false); } } else if (a === 'r351_cut') { if (W.hubR351l) { W.hubR351l.cut(); select(sel, false); } } else if (a === 'r351_use') { var L2 = W.hubR351l; if (L2) { L2.setStage(b.getAttribute('data-i'), +b.getAttribute('data-n')); select(sel, false); } } else if (a === 'r349_zin') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; } else if (a === 'r349_zout') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; } else if (a === 'r349_pause') { pz = pz ? 0 : 1; b.classList.toggle('on', !!pz); b.textContent = pz ? 'Resume' : 'Pause'; } else if (a === 'r349_slow') { spd = spd < 1 ? 1 : 0.25; b.classList.toggle('on', spd < 1); } else if (a === 'r349_reset') { zoom = 1; spd = 1; pz = 0; if (sel) rotOff[sel] = 0; select(sel, false); } kick(); return; }
+      if(e.target.closest('button') && !b)return;
       if (b) { var an = b.getAttribute('data-a'), id0 = b.getAttribute('data-i'), i0 = id0 && item(id0);
         if (an === 'eq' && i0 && drawable(i0)) setTimeout(function () { try { if (H().eqId(i0.s) === i0.id) { sel = i0.id; trans = { id: i0.id, t0: performance.now() }; kick(); } } catch (x) {} }, 0);
         return; }
-      var c = e.target.closest && e.target.closest('.r312-c[data-r349]'); if (c && !e.target.closest('.r349-disp')) { select(c.getAttribute('data-r349'), true); if (W.matchMedia && W.matchMedia('(max-width:820px)').matches) { var g = ov.querySelector('.r312-g'); if (g) g.scrollTop = 0; } }
+      var c = e.target.closest && e.target.closest('.r312-c[data-r349]'); if (c && !e.target.closest('.r349-disp')) { select(c.getAttribute('data-r349'), true); W.hubCatalog.open(c); }
     }, true);
     ov.addEventListener('pointerdown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; drag = { x: e.clientX, id: sel, p: e.pointerId, cv: cv }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
     ov.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.p) return; var dx = e.clientX - drag.x; drag.x = e.clientX; rotOff[drag.id] = (rotOff[drag.id] || 0) + dx * 0.012; kick(); });
@@ -4621,7 +4683,7 @@
     ov.addEventListener('keydown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; if (e.key === '+' || e.key === '=') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; e.preventDefault(); } else if (e.key === '-') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; e.preventDefault(); } else if (e.key === '0') { zoom = 1; spd = 1; pz = 0; rotOff[sel] = 0; e.preventDefault(); } else if (e.key === 'ArrowLeft') { rotOff[sel] = (rotOff[sel] || 0) - 0.2; e.preventDefault(); } else if (e.key === 'ArrowRight') { rotOff[sel] = (rotOff[sel] || 0) + 0.2; e.preventDefault(); } });
     obs = new MutationObserver(function () { if (busy) return; busy = true; var done = function () { busy = false; decorate(); }; Promise.resolve().then(done); });
     obs.observe(ov, { childList: true });
-    var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if(observer)observer.disconnect();activeCards.clear();if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
     decorate();
   }
   function find() { var o = D.getElementById('r312Shop'); if (o) { if (ov !== o) { ov = o; wire(); } } else setTimeout(find, 500); }
@@ -4676,6 +4738,7 @@
   A.frame = function (now) {
     now = now || performance.now(); var ia = eqSlot('ast'), im = eqSlot('mlt'); setCls('ast', ia ? 1 : 0); setCls('mlt', im ? 1 : 0);
     if (!ia && !im) { if (cx && cv) cx.clearRect(0, 0, vw, vh); hist.length = 0; return; }
+    if (W.hubMotion) W.hubMotion.sample(now);
     /* Post-draw effects can extend beyond the moonlet bounds and must also be cleared. */ ensure(); sz(); if (!ia && dbox && !fullNext && !A.post) cx.clearRect(dbox[0], dbox[1], dbox[2] - dbox[0], dbox[3] - dbox[1]); else cx.clearRect(0, 0, vw, vh); fullNext = !!ia; dbox = null; lastFrame = now; var t = now / 1000;
     try {
       if (ia && ast && now - ast.at < 150 && ast.op > 0.02 && !ast.gone) {
@@ -4684,7 +4747,7 @@
         if (!last || Math.hypot(X - last.x, Y - last.y) > 0.3) hist.push({ x: X, y: Y, t: now }); while (hist.length && now - hist[0].t > 450) hist.shift();
         var sp = hist.length > 2 ? Math.hypot(X - hist[0].x, Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0, k0 = Math.min(1, sp / 500);
         lag.x += ((hist.length > 2 ? (X - hist[0].x) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.x) * 0.18; lag.y += ((hist.length > 2 ? (Y - hist[0].y) / Math.max(0.05, (now - hist[0].t) / 1000) : 0) * 0.025 - lag.y) * 0.18;
-        cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean()) trailFor(X, Y, R, c0, now, ia, k0);
+        cx.save(); cx.globalAlpha = ast.op; if (sp > 140 && !lean() && ia !== 'my_heart' && ia !== 'my_chrono') trailFor(X, Y, R, c0, now, ia, k0);
         var r1 = rx('ast', now), pr = react['astP'] ? Math.min(1, r1 * 1.1) : 0, sq = 0;   // brief jolt: squash along the contact direction, settle smoothly
         cx.save(); if (react.astX != null && r1 > 0.05 && react.astP) { var an = Math.atan2(Y - react.astY, X - react.astX); sq = 0.16 * r1; cx.translate(X, Y); cx.rotate(an); cx.scale(1 - sq, 1 + sq * 0.6); cx.rotate(-an); cx.translate(-X, -Y); }
         A.paint(cx, itm(ia), X, Y, R, t, { T: tierNow(), fv: k0, react: r1, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
@@ -4693,7 +4756,7 @@
         if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
         cx.restore();
       } else if (hist.length) hist.length = 0;
-      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, itm(im), m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: m.i, align: rr * 1.2 + m.i * 0.3, c: itm(im).c }); cx.restore(); }); }
+      if (im) { ml.forEach(function (m, el) { if (now - m.at > 150 || !el.isConnected) { ml.delete(el); return; } if (el.classList.contains('more') || m.op < 0.02) return; var r = 7.5 * m.sc, rr = rx('mlt', now); var pd = Math.max(3, r) * 3 + 14; dbox = dbox ? [Math.min(dbox[0], m.x - pd), Math.min(dbox[1], m.y - pd), Math.max(dbox[2], m.x + pd), Math.max(dbox[3], m.y + pd)] : [m.x - pd, m.y - pd, m.x + pd, m.y + pd]; cx.save(); cx.globalAlpha = m.op; A.paint(cx, itm(im), m.x, m.y, Math.max(3, r), t + m.i * 1.7, { T: tierNow(), react: rr, rot: W.hubMotion?.painters[im] ? .09*Math.sin(m.i+t) : m.i, align: rr * 1.2 + m.i * 0.3, c: itm(im).c }); cx.restore(); }); }
       try { if (A.post && cx) A.post(cx, ast, ml, now, now - (ast ? ast.at : 0) < 150 ? (cw || 60) * ast.S * 0.3667 : 0); } catch (ep) {}   /* R399: extra layers drawn by later scripts (asteroid / moonlet meeting glow) */
     } catch (e) {}
   };
@@ -4787,16 +4850,19 @@
   var PAINT = { sr_solar: solar, sr_abyss: abyss, sr_world: world };
 
   // ---- state: unlocked stage per item (1 = owning the item; 2+ wait for the unlock decision), selected stage per item ----
-  function unlocked(id) { var s = W.hubR312.shop(), u = (s.us && s.us[id]) || 1; return Math.max(1, Math.min(NS[id] || 1, u)); }   // hub_r312_shop.us = unlocked stage; nothing writes it yet except the test helper
+  function unlocked(id) { var s = W.hubR312.shop(), u = (s.us && s.us[id]) || 1; var item = W.hubR312.byId[id];
+    // Reconcile previous capped registrations and synced saves without changing the worn stage.
+    if (item && W.hubR352p) u = Math.max(u, W.hubR352p.stageFor(item, (s.ep && s.ep[id]) || 0));
+    return Math.max(1, Math.min(NS[id] || 1, u)); }   // hub_r312_shop.us = unlocked stage; nothing writes it yet except the test helper
   function cur(id) { var s = W.hubR312.shop(), c = (s.st && s.st[id]) || 1, u = unlocked(id); return Math.max(1, Math.min(u, c)); }
-  function setStage(id, n) { n = Math.round(n); if (!NS[id] || n < 1 || n > unlocked(id)) return false; var s = W.hubR312.shop(); s.st = s.st || {}; s.st[id] = n; W.hubR312.shopSave(s); return true; }   // changes only the chosen stage, never points or equipment
+  function setStage(id, n) { if (!W.hubR312.shop().own[id]) return false; n = Math.round(n); if (!Number.isFinite(n) || !NS[id] || n < 1 || n > unlocked(id)) return false; var s = W.hubR312.shop(); s.st = s.st || {}; s.st[id] = n; W.hubR312.shopSave(s); return true; }   // changes only the chosen stage, never points or equipment
   function vw(id) { return view[id] || cur(id); }
   function gallery(i) {
-    var n = NS[i.id]; if (!n) return ''; var u = unlocked(i.id), c = cur(i.id), v = vw(i.id), eq = W.hubR312.eqId(i.s) === i.id, h = '<div class="r351-stg" role="group" aria-label="Stages">';
-    for (var k = 1; k <= n; k++) h += '<button type="button" class="r312-b r351-sc' + (k === v ? ' on' : '') + (k > u ? ' lock' : '') + '" data-a="r351_stage" data-i="' + i.id + '" data-n="' + k + '"><b>' + k + '</b><small>' + (k > u ? 'Locked · preview' : k === c && eq ? 'Equipped' : k === c ? 'Selected' : 'Unlocked') + '</small></button>';
-    h += '</div><p class="r351-sd">' + (v > u ? 'Preview only: stage ' + v + ' cannot be unlocked yet (how it is earned is not decided). ' : '') + 'Stage ' + v + ': ' + STAGES[i.id][v - 1] + '</p>';
+    var n = NS[i.id]; if (!n) return ''; var own = !!W.hubR312.shop().own[i.id], u = own ? unlocked(i.id) : 0, c = cur(i.id), v = vw(i.id), eq = W.hubR312.eqAll(i.s).includes(i.id), h = '<div class="r351-stg" role="group" aria-label="Stages">';
+    for (var k = 1; k <= n; k++) h += '<button type="button" class="r312-b r351-sc' + (k === v ? ' on' : '') + (k > u ? ' lock' : '') + '" data-a="r351_stage" data-i="' + i.id + '" data-n="' + k + '"><b>' + ['','I','II','III','IV','V'][k] + '</b><small>' + (k > u ? 'Preview' : k === c && eq ? 'Equipped' : k === c ? 'Selected' : 'Unlocked') + '</small></button>';
+    h += '</div><p class="r351-sd">' + (!own ? 'Preview only. ' : v > u ? 'Preview only: stage ' + v + ' cannot be unlocked yet (how it is earned is not decided). ' : '') + 'Stage ' + v + ': ' + STAGES[i.id][v - 1] + '</p>';
     if (i.id === 'sr_world') h += '<button type="button" class="r312-b' + (cutOn ? ' on' : '') + '" data-a="r351_cut">' + (cutOn ? 'Close shell' : 'Open shell') + '</button>';
-    if (v > u) h += '<button type="button" class="r312-b" disabled aria-disabled="true">Unlock stage ' + v + ': awaiting requirements</button>';
+    if (v > 1 && v > u) h += '<button type="button" class="r312-b" disabled aria-disabled="true">Unlock stage ' + v + ': awaiting requirements</button>';
     if (v <= u && v !== c) h += '<button type="button" class="r312-b" data-a="r351_use" data-i="' + i.id + '" data-n="' + v + '">Use stage ' + v + '</button>'; return h;
   }
   // ---- hook the shared painter ----
@@ -4809,7 +4875,7 @@
   A.isNew = function (id) { return !!PAINT[id] || NEW0(id); };
   A.has = function (i) { return !!i && (!!PAINT[i.id] || HAS0(i)); };
   A.L = { paint: PAINT, view: vw, cur: cur, trail: TRL, cut: function () { return cutOn; } };
-  W.hubR351l = { items: DEF, stages: STAGES, count: NS, unlocked: unlocked, cur: cur, setStage: setStage, view: vw, setView: function (id, n) { if (NS[id] && n >= 1 && n <= NS[id]) view[id] = n; }, gallery: gallery, paint: PAINT,
+  W.hubR351l = { items: DEF, stages: STAGES, count: NS, unlocked: unlocked, cur: cur, setStage: setStage, view: vw, clearView: function(id) { delete view[id]; if(id==='sr_world')cutOn=false; }, setView: function (id, n) { if (NS[id] && n >= 1 && n <= NS[id]) view[id] = n; }, gallery: gallery, paint: PAINT,
     cut: function (on) { cutOn = on == null ? !cutOn : !!on; return cutOn; }, cutOn: function () { return cutOn; }, trail: TRL,
     _unlockForTest: function (id, n) { var s = W.hubR312.shop(); s.us = s.us || {}; s.us[id] = n; W.hubR312.shopSave(s); } };
   (function reg() { if (W.hubR312 && W.hubR312.addItems) W.hubR312.addItems(DEF); else setTimeout(reg, 300); })();
@@ -5169,7 +5235,7 @@
     (function reg() { if (W.hubR312 && W.hubR312.addItems) W.hubR312.addItems(DEFS); else setTimeout(reg, 300); })();
     M.def = { b: [30, 30, 36], l: [118, 118, 132], cr: 11, over: [['layers', [110, 112, 126]], ['cavities', 6]], post: [], d: { c: [150, 146, 140], k: 'dust' }, t: { col: [140, 138, 134], sh: 'dot' } };
 
-    function isOld(item) { return !!item && item.s === 'ast' && item.id.indexOf('sr_') !== 0 && !item.virt; }
+    function isOld(item) { return !!item && item.s === 'ast' && item.id.indexOf('sr_') !== 0 && !item.virt && !(A.x && A.x[item.id]); }
     function mine(item) { return !!item && (isOld(item) || item.id === 'def_ast' || MLS[item.id] || RKS[item.id] || item.s === 'ttl' || item.s === 'abl' || item.s === 'thm' || item.id === 'def_gate'); }
     var P0 = A.paint, HAS0 = A.has, NEW0 = A.isNew, HULL0 = A.hull, FLAME0 = A.flame, TRAIL0 = A.trail, PORTAL0 = A.portal;
     A.paint = function (x, item, cx, cy, size, t, o) {
@@ -5224,16 +5290,21 @@
 (function () {
   var W = window, D = document; if (W.hubR352p) return;
   var TH = { l: [0, 200, 400], m: [0, 200, 400, 600, 800] };   // owner table (22 Dec 2026): cumulative entries while equipped, stage 1 = when obtained, +200 per stage
-  var SLOTS = ['ast', 'mlt', 'liv', 'gate'];
+  var SLOTS = ['ast', 'mlt', 'liv', 'gate', 'gun', 'thm', 'ttl', 'abl'];
   function H() { return W.hubR312; }
   function by(id) { return H() && H().byId && H().byId[id]; }
   function th(item) { return item && TH[item.r] ? TH[item.r] : null; }
   function count(id) { var s = H().shop(); return (s.ep && s.ep[id]) || 0; }
   function stageFor(item, n) { var t = th(item); if (!t) return 1; var st = 1; for (var i = 0; i < t.length; i++) if (n >= t[i]) st = i + 1; return st; }
   function maxStage(item) { var k = W.hubR351l && W.hubR351l.count[item.id]; var t = th(item); return Math.min(k || 1, t ? t.length : 1); }
-  function next(item) { var t = th(item), n = count(item.id), st = stageFor(item, n), mx = maxStage(item); if (!t || st >= mx) return null; return { stage: st + 1, at: t[st], left: t[st] - n }; }
+  function next(item) { var t = th(item), n = count(item.id), st = Math.max(stageFor(item, n), H().shop().us?.[item.id] || 1), mx = maxStage(item); if (!t || st >= mx) return null; return { stage: st + 1, at: t[st], left: t[st] - n }; }
   function need(id, v) { var it = by(id), t = it && th(it); return t && t[v - 1] != null ? t[v - 1] : null; }
-  function equipped() { var out = []; SLOTS.forEach(function (sl) { var id = H().eqId(sl), it = id && by(id); if (it && th(it)) out.push(it); }); return out; }
+  function equipped() {
+    // eqId includes the temporary showroom preview. Only saved slots earn progress.
+    var ids = new Set();
+    SLOTS.forEach(function (slot) { H().eqAll(slot).forEach(function (id) { ids.add(id); }); });
+    return Array.from(ids).map(by).filter(function (it) { return it && th(it); });
+  }
   var pend = [];   // unlock reveals waiting to be shown
   // the one place that counts: called once per NEW saved entry
   function entry(eid) {
@@ -5243,8 +5314,8 @@
       var eq = equipped(); s.epl.push(key); if (s.epl.length > 300) s.epl = s.epl.slice(-300);
       if (!eq.length) { H().shopSave(s); return 0; }
       s.ep = s.ep || {}; s.us = s.us || {}; var notes = [];
-      eq.forEach(function (it) { var before = s.ep[it.id] || 0; s.ep[it.id] = before + 1; var st = Math.min(stageFor(it, s.ep[it.id]), maxStage(it)), u = Math.max(1, s.us[it.id] || 1); if (st > u) { s.us[it.id] = st; pend.push({ id: it.id, stage: st }); } notes.push(it); });
-      H().shopSave(s); chip(notes); reveal(); return eq.length;
+      eq.forEach(function (it) { var before = s.ep[it.id] || 0; s.ep[it.id] = before + 1; var st = Math.min(stageFor(it, s.ep[it.id]), maxStage(it)), u = Math.max(stageFor(it,before), s.us[it.id] || 1); if (st > u) { s.us[it.id] = st; pend.push({ id: it.id, stage: st }); } notes.push(it); });
+      H().shopSave(s); chip(notes); if (pend.length > 1 && !cur) receipt(); else reveal(); return eq.length;
     } catch (e) { return 0; }
   }
   // ---- small progress update after a save (top right, never over a control, no pointer events)
@@ -5256,18 +5327,38 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // ---- reveal card: assembles the new stage; Equip new stage / Keep current stage; skippable; replayable from the item
   var cur = null, raf = 0;
+  function receipt() {
+    var box = D.createElement('section');
+    var batch = pend.splice(0);
+    cur = box;
+    box.id = 'r352Rv';box.setAttribute('aria-label','Evolutions unlocked');
+    box.addEventListener('keydown',function(e){if(e.key==='Escape')box.querySelector('[data-play=skip]').click();});
+    box.setAttribute('role','dialog');
+    box.innerHTML = '<b>Evolutions unlocked</b><div class="r352-b">' + batch.map(function(q,k) {
+      return '<button class="r312-b" data-play="'+k+'">'+esc(by(q.id).n)+' · '+q.stage+'</button>';
+    }).join('')+'<button class="r312-b" data-play="all">Play all</button><button class="r312-b" data-play="skip">Continue</button></div>';
+    box.onclick = function(e) {
+      var v = e.target.dataset.play;
+      if(v == null) return;
+      cur = null; box.remove();
+      if(v === 'all') pend.unshift(...batch);
+      else if(v !== 'skip') pend.unshift(batch[Number(v)]);
+      reveal();
+    };
+    D.body.appendChild(box);box.querySelector('[data-play=skip]').focus({preventScroll:true});
+  }
   function reveal(replay) {
-    if (cur && !replay) return; var q = replay || pend.shift(); if (!q) return; var it = by(q.id); if (!it) return reveal();
+    if (cur) return; var q = replay || pend.shift(); if (!q) return; var it = by(q.id); if (!it) return reveal();
     var A = W.hubR349, el = D.createElement('div'); el.id = 'r352Rv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'New stage unlocked');
     var keep = W.hubR351l ? W.hubR351l.cur(q.id) : 1;
     el.innerHTML = '<canvas width="240" height="170"></canvas><div class="r352-t"><small>' + (it.r === 'm' ? 'Mythic' : 'Legendary') + '</small><b>' + esc(it.n) + ' · stage ' + q.stage + '</b><span>' + esc((W.hubR351l && W.hubR351l.stages[q.id] && W.hubR351l.stages[q.id][q.stage - 1]) || '') + '</span></div><div class="r352-b"><button type="button" class="r312-b" data-r="eq">Equip new stage</button><button type="button" class="r312-b" data-r="keep">Keep current stage (' + keep + ')</button><button type="button" class="r312-b" data-r="skip" aria-label="Skip">Skip</button></div>';
     D.body.appendChild(el); cur = el; var cv = el.querySelector('canvas'), x = cv.getContext('2d'), t0 = performance.now();
-    function frame(now) { var t = (now - t0) / 1000, a = Math.min(1, t / (it.r === 'm' ? 2.6 : 1.8)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);
+    function frame(now) { var t = (now - t0) / 1000, a = W.hubMotion?.reduced()?1:Math.min(1, t / (it.r === 'm' ? 2.5 : 1.5)); x.clearRect(0, 0, 240, 170); x.fillStyle = '#02030a'; x.fillRect(0, 0, 240, 170);
       var f = (it.r === 'm' ? 0.55 : 0.4) * Math.max(0, 1 - a); if (f > 0) { var g = x.createRadialGradient(120, 85, 0, 120, 85, 110); var c = it.c || [200, 220, 255]; g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + f + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 240, 170); }
-      try { if (A) A.paint(x, it, 120, 85, 52 * (it.r === 'm' ? 1.0 : 0.95), t, { stage: q.stage, asm: a, react: a < 1 ? 0.25 * (1 - a) : 0, lean: !!W.__r348lean }); } catch (e) {}
-      raf = requestAnimationFrame(frame); }
+      try { if (A) A.paint(x, it, 120, 85, (it.s === "liv" ? 136 : 52) * (it.r === 'm' ? 1.0 : 0.95), t, { stage: q.stage, asm: a, react: a < 1 ? 0.25 * (1 - a) : 0, lean: !!W.__r348lean }); } catch (e) {}
+      if (a < 1 && cur === el) raf = requestAnimationFrame(frame); }
     raf = requestAnimationFrame(frame);
-    function done() { cancelAnimationFrame(raf); if (el.parentNode) el.parentNode.removeChild(el); cur = null; if (!replay) setTimeout(reveal, 250); }
+    function done() { if(cur !== el) return; cancelAnimationFrame(raf); if (el.parentNode) el.parentNode.removeChild(el); cur = null; if(pend.length) setTimeout(reveal, 250); }
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (!b) return; var k = b.getAttribute('data-r'); if (k === 'eq' && W.hubR351l) { W.hubR351l.setStage(q.id, q.stage); try { H().rerender && H().rerender(); } catch (er) {} } done(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
     setTimeout(function () { var b = el.querySelector('[data-r=keep]'); if (b) b.focus({ preventScroll: true }); }, 50);
@@ -5275,20 +5366,22 @@
   }
   // ---- progress block (shop showroom panel + Collection card)
   function block(i) {
-    var t = th(i); if (!t) return ''; var n = count(i.id), st = Math.min(stageFor(i, n), maxStage(i)), nx = next(i), mx = maxStage(i), pct = nx ? Math.max(0, Math.min(100, Math.round(100 * (n - t[st - 1]) / (nx.at - t[st - 1])))) : 100, eq = H().eqId(i.s) === i.id;
-    var h = '<div class="r352-pg"><div class="r352-pt"><b>Stage progress</b><span>' + (eq ? 'Counting now' : 'Paused · equip to count') + '</span></div><div class="r352-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + (nx ? nx.at : n) + '" aria-valuenow="' + n + '"><i style="width:' + pct + '%"></i></div><p>' + n + ' entr' + (n === 1 ? 'y' : 'ies') + ' saved while equipped · ' + (nx ? nx.left + ' more for stage ' + nx.stage + ' (' + nx.at + ' total)' : 'final stage unlocked') + '</p><p class="r352-ls">';
-    h += t.slice(0, mx).map(function (v, k) { return 'Stage ' + (k + 1) + ': ' + (v ? v + ' entries' : 'when obtained') + (n >= v ? ' ✓' : ''); }).join(' · ') + '</p>';
+    var t = th(i); if (!t) return '';
+    if (!H().shop().own[i.id]) return '<div class="r352-pg"><b>' + esc(acquire(i)) + '</b><p>Preview any stage. Progress begins when equipped.</p></div>';
+    var n = count(i.id), st = W.hubR351l.unlocked(i.id), nx = next(i), mx = maxStage(i), pct = nx ? Math.max(0, Math.min(100, Math.round(100 * (n - t[st - 1]) / (nx.at - t[st - 1])))) : 100, eq = H().eqAll(i.s).includes(i.id);
+    var h = '<div class="r352-pg"><div class="r352-pt"><b>Wearing ' + W.hubR351l.cur(i.id) + ' · Unlocked ' + st + '</b><span>' + (!nx ? 'Complete' : eq ? 'Counting now' : 'Paused · equip to count') + '</span></div><div class="r352-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + (nx ? nx.at : n) + '" aria-valuenow="' + n + '"><i style="width:' + pct + '%"></i></div><p>' + n + ' entr' + (n === 1 ? 'y' : 'ies') + ' saved while equipped · ' + (nx ? nx.left + ' more for stage ' + nx.stage + ' (' + nx.at + ' total)' : 'final stage unlocked') + '</p><details class="r352-ls"><summary>All requirements</summary>';
+    h += t.slice(0, mx).map(function (v, k) { return 'Stage ' + (k + 1) + ': ' + (v ? v + ' entries' : 'when obtained') + (n >= v ? ' ✓' : ''); }).join(' · ') + '</details>';
     if (st > 1) h += '<button type="button" class="r312-b" data-a="r352_replay" data-i="' + i.id + '">Replay stage ' + st + ' reveal</button>';
     return h + '</div>';
   }
   function acquire(i) { var cr = i.crate || (i.p == null && !i.earn); return cr ? 'Crate only' : (i.p != null ? 'In the shop' : 'Earned'); }
-  W.hubR352p = { entry: entry, count: count, stageFor: stageFor, next: next, need: need, block: block, replay: function (id) { var it = by(id); if (!it) return; reveal({ id: id, stage: Math.min(stageFor(it, count(id)), maxStage(it)) }); }, reveal: reveal, pending: function () { return pend.length; }, thresholds: TH, acquire: acquire, equipped: equipped };
+  W.hubR352p = { entry: entry, count: count, stageFor: stageFor, next: next, need: need, block: block, replay: function (id) { var it = by(id); if (!it) return; reveal({ id: id, stage: W.hubR351l.unlocked(id) }); }, reveal: reveal, pending: function () { return pend.length; }, thresholds: TH, acquire: acquire, equipped: equipped };
   // wrap the stage gallery: real thresholds instead of 'awaiting requirements', plus the progress block
   (function wrap() { var G = W.hubR351l; if (!G) return setTimeout(wrap, 300); var g0 = G.gallery; G.gallery = function (i) { var h = g0.apply(this, arguments); try { h = h.replace(/Preview only: stage (\d) cannot be unlocked yet \(how it is earned is not decided\)\. /, function (m, v) { var nd = need(i.id, +v); return 'Preview only: stage ' + v + ' unlocks after ' + nd + ' entries saved while this item is equipped. '; }).replace(/Unlock stage (\d): awaiting requirements/, function (m, v) { return 'Stage ' + v + ' unlocks at ' + need(i.id, +v) + ' entries'; }); h += block(i); } catch (e) {} return h; }; })();
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a=r352_replay]'); if (b) { e.preventDefault(); W.hubR352p.replay(b.getAttribute('data-i')); } }, true);
   // tiny style
   var st = D.createElement('style'); st.id = 'hubR352pst'; st.textContent = '#r352Chip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483000;max-width:min(78vw,320px);padding:8px 12px;border-radius:14px;background:#000;color:#cfd6ea;font:12px/1.35 Sora,system-ui,sans-serif;box-shadow:0 0 16px rgba(120,140,220,.25);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}#r352Chip.on{opacity:1;transform:none}#r352Chip b{color:#fff}' +
-    '#r352Rv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483100;width:min(92vw,300px);padding:12px;border-radius:22px;background:#000;box-shadow:0 0 28px rgba(140,160,255,.35);text-align:center;color:#dfe5f5;font:13px/1.4 Sora,system-ui,sans-serif}#r352Rv canvas{width:100%;height:auto;border-radius:16px;display:block}#r352Rv .r352-t{margin:8px 0}#r352Rv .r352-t small{display:block;opacity:.65;letter-spacing:.1em;text-transform:uppercase;font-size:10px}#r352Rv .r352-t b{display:block;font-size:15px}#r352Rv .r352-t span{display:block;opacity:.75;font-size:12px}#r352Rv .r352-b{display:flex;flex-direction:column;gap:6px}' +
+    '#r352Rv{position:fixed;overflow:auto;max-height:70dvh;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:2147483100;width:min(92vw,300px);padding:12px;border-radius:22px;background:#000;box-shadow:0 0 28px rgba(140,160,255,.35);text-align:center;color:#dfe5f5;font:13px/1.4 Sora,system-ui,sans-serif}#r352Rv canvas{width:100%;height:auto;border-radius:16px;display:block}#r352Rv .r352-t{margin:8px 0}#r352Rv .r352-t small{display:block;opacity:.65;letter-spacing:.1em;text-transform:uppercase;font-size:10px}#r352Rv .r352-t b{display:block;font-size:15px}#r352Rv .r352-t span{display:block;opacity:.75;font-size:12px}#r352Rv .r352-b{display:flex;flex-direction:column;gap:6px}' +
     '.r352-pg{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.03)}.r352-pt{display:flex;justify-content:space-between;gap:8px;font-size:12px}.r352-pt span{opacity:.7}.r352-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:8px 0;overflow:hidden}.r352-bar i{display:block;height:100%;background:linear-gradient(90deg,#7f9bff,#c4a3ff);box-shadow:0 0 10px rgba(150,160,255,.6);border-radius:6px}.r352-pg p{margin:4px 0;font-size:12px}.r352-ls{opacity:.7}';
   D.head.appendChild(st);
 })();
@@ -5363,7 +5456,7 @@
       if (it.r !== 'c') { var o = au.createOscillator(), g2 = au.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(base, t0); o.frequency.exponentialRampToValueAtTime(base * (it.r === 'r' ? 1.1 : 1.5), t0 + len); g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime(0.018, t0 + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + len + 0.1); o.connect(g2); g2.connect(au.destination); o.start(t0); o.stop(t0 + len + 0.12); } } catch (e) {}
   }
   // ---- Phoenix rocket (whole animated phoenix; local rocket coordinates 46 x 84, tip up)
-  var PH = { id: 'sr_phoenix', s: 'liv', n: 'Phoenix', r: 'l', crate: 1, c: [255, 150, 50], lore: 'A whole phoenix in flight: wings beat, a feather tail streams ember light and the trail is a river of fire.', from: '2026-12-22', nofx: 1 };
+  var PH = { id: 'sr_phoenix', s: 'liv', n: 'Phoenix', r: 'm', crate: 1, c: [255, 150, 50], lore: 'A whole phoenix in flight: wings beat, a feather tail streams ember light and the trail is a river of fire.', from: '2026-12-22', nofx: 1 };
   function phoenix(x, t, o) {
     var fl = Math.sin(t * 6), wing = 0.55 + 0.45 * fl, col = [255, 150, 50];
     x.save(); x.lineJoin = 'round';
@@ -5684,9 +5777,9 @@
     var wrap = b.closest('.r354-tr'); if (wrap) { wrap.querySelectorAll('[data-r354]').forEach(function (q) { var v = q.getAttribute('data-r354'); q.classList.toggle('on', v === String(PV.T) || (v === 'cmp' && PV.cmp)); }); var p = wrap.querySelector('.r349-fx'); var it = W.hubR349s && itemOf(W.hubR349s.sel()); if (p && it) p.textContent = TD[PV.T] + ' ' + descr(it, PV.T); }
   }, true);
   // the small real-size canvas is repainted from the showroom loop
-  function tick(ov, i) { try { var c = ov && ov.querySelector('.r354-smc'); if (!c || !i || i.s !== 'ast') return; var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); var cx = 60, cy = 40, r = 25; W.hubR349.paint(x, i, cx, cy, r, performance.now() / 1000, { T: PV.T }); pvPaint(x, i, cx, cy, r, 0, c.width, c.height, true); } catch (e) {} }
+  function tick(ov, i) { try { var c = ov && ov.querySelector('.r354-smc'); if (!c || !i || i.s !== 'ast') return; var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); var cx = 60, cy = 40, r = 25; W.hubR349.paint(x, i, cx, cy, r, performance.now() / 1000, { T: PV.T, stage:W.hubR351l.view(i.id) }); pvPaint(x, i, cx, cy, r, 0, c.width, c.height, true); } catch (e) {} }
   // second (next-tier) rendering for the compare view
-  function pvCompare(x, i, cx, cy, s, t, w, h) { if (!PV.cmp || !i || i.s !== 'ast') return false; var nT = Math.min(8, PV.T + 1); [[0.27, PV.T, PV.i1], [0.73, nT, PV.i2]].forEach(function (q) { x.save(); W.hubR349.paint(x, i, w * q[0], cy, s * 0.62, t, { T: q[1], rot: 0.3 }); q[2].draw(x, { id: i.id, T: q[1], cx: w * q[0], cy: cy, rr: s * 0.62, now: performance.now(), vx: 0, vy: 0, vis: 1 }); x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 11px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('T' + q[1], w * q[0], h - 8); x.restore(); }); return true; }
+  function pvCompare(x, i, cx, cy, s, t, w, h) { if (!PV.cmp || !i || i.s !== 'ast') return false; var nT = Math.min(8, PV.T + 1); [[0.27, PV.T, PV.i1], [0.73, nT, PV.i2]].forEach(function (q) { x.save(); W.hubR349.paint(x, i, w * q[0], cy, s * 0.62, t, { T: q[1], stage:W.hubR351l.view(i.id), rot: 0.3 }); q[2].draw(x, { id: i.id, T: q[1], cx: w * q[0], cy: cy, rr: s * 0.62, now: performance.now(), vx: 0, vy: 0, vis: 1 }); x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 11px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('T' + q[1], w * q[0], h - 8); x.restore(); }); return true; }
 
   // ---------- catalogue (generated from the runtime registry) ----------
   function catalogue() {
@@ -6150,24 +6243,24 @@
   function infoFor(i) {
     var n = NS[i.id]; if (!n) return ''; var v = L.view(i.id), u = L.unlocked(i.id), nx = v < n ? STG[i.id][v] : '', h = '<div class="r356-x">';
     h += nx ? '<p class="r356-nx"><b>Stage ' + (v + 1) + ' adds</b> ' + nx.replace(/</g, '&lt;') + '</p>' : '<p class="r356-nx">Top stage.</p>';
-    if (n > 1) h += '<div class="r356-cmp" data-id="' + i.id + '"><span>Compare in the same impact</span><select data-r356="a" aria-label="First stage">' + stOpts(n, cmp.a) + '</select><select data-r356="b" aria-label="Second stage">' + stOpts(n, cmp.b) + '</select><button type="button" class="r312-b" data-r356="rep">Replay impact</button><div class="r356-cv"><canvas width="150" height="120" data-r356c="a"></canvas><canvas width="150" height="120" data-r356c="b"></canvas></div></div>';
-    h += '<p class="r356-nx"><b>Collection</b> owned ' + (i.id ? 'item' : '') + ' · unlocked stage ' + u + ' of ' + n + ' · selected stage ' + L.cur(i.id) + '.</p></div>'; return h;
+    if (n > 1) h += '<div class="r356-cmp" data-id="' + i.id + '"><span>Compare in the same impact</span><select data-r356="a" aria-label="First stage">' + stOpts(n, cmp.a) + '</select><select data-r356="b" aria-label="Second stage">' + stOpts(n, cmp.b) + '</select><button type="button" class="r312-b" data-r356="rep">Replay impact</button><div class="r356-cv"><canvas width="150" height="120" data-r356c="a"></canvas><canvas width="150" height="120" data-r356c="b"></canvas></div><input type="range" data-compare430 min="0" max="100" value="50" aria-label="Stage comparison divider"></div>';
+    if(W.hubR312.shop().own[i.id])h += '<p class="r356-nx"><b>Collection</b> owned ' + (i.id ? 'item' : '') + ' · unlocked stage ' + u + ' of ' + n + ' · selected stage ' + L.cur(i.id) + '.</p>'; return h+'</div>';
   }
   function stOpts(n, sel) { var h = ''; for (var k = 1; k <= n; k++) h += '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>Stage ' + k + '</option>'; return h; }
   function drawCmp() {
-    cmp.raf = 0; var cs = D.querySelectorAll('canvas[data-r356c]'); if (!cs.length) return; var it = A.by[cmp.id] || (W.hubR312 && W.hubR312.byId[cmp.id]); if (!it) return; var t = performance.now() / 1000, u = (performance.now() - cmp.t0) / 1000, rx = u < 0.15 ? u / 0.15 : MX(0, 1 - (u - 0.15) / 1.4);
-    [].forEach.call(cs, function (c) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#04040a'; x.fillRect(0, 0, c.width, c.height); var st = c.getAttribute('data-r356c') === 'a' ? cmp.a : cmp.b; try { A.paint(x, it, c.width / 2, c.height / 2, 34, t, { stage: st, react: u < 1.6 ? rx : 0, rot: 0.4, ca: 0.6 }); } catch (e) {} x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '10px system-ui'; x.fillText('Stage ' + st, 6, 12); });
-    cmp.raf = requestAnimationFrame(drawCmp);
+    cmp.raf = 0; var cs = D.querySelectorAll('canvas[data-r356c]'); if (!cs.length) return; if (!W.hubCatalog.visible(cs[0])) { if (W.hubCatalog.toolsOpen(cs[0])) cmp.raf = requestAnimationFrame(drawCmp); return; } var it = A.by[cmp.id] || (W.hubR312 && W.hubR312.byId[cmp.id]); if (!it) return; var t = performance.now() / 1000, u = (performance.now() - cmp.t0) / 1000, rx = u < 0.15 ? u / 0.15 : MX(0, 1 - (u - 0.15) / 1.4);
+    [].forEach.call(cs, function (c) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#04040a'; x.fillRect(0, 0, c.width, c.height); var st = c.getAttribute('data-r356c') === 'a' ? cmp.a : cmp.b; try { A.paint(x, it, c.width / 2, c.height / 2, it.s==='liv'?92:it.s==='mlt'?28:it.s==='gate'?62:34, t, { stage: st, react: u < 1.6 ? rx : 0, rot: 0.4, ca: 0.6 }); } catch (e) {} x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '10px system-ui'; x.fillText('Stage ' + st, 6, 12); });
+    if(!W.hubMotion.reduced()&&!W.hubR349s.view().pz)cmp.raf = requestAnimationFrame(drawCmp);
   }
   function decorate() {
-    var p = D.querySelector('#r312Shop .r349-meta, #r312Shop .r351-sd'); var host = D.querySelector('#r312Shop .r351-stg'); if (!host) return; var id = (host.querySelector('[data-i]') || {}).getAttribute ? host.querySelector('[data-i]').getAttribute('data-i') : ''; if (!id || !DEF.some(function (q) { return q.id === id; }) && ['sr_solar', 'sr_abyss', 'sr_world'].indexOf(id) < 0) return;
+    var p = D.querySelector('#r312Shop .r349-meta, #r312Shop .r351-sd'); var host = D.querySelector('#r312Shop .r351-stg'); if (!host) return; var id = (host.querySelector('[data-i]') || {}).getAttribute ? host.querySelector('[data-i]').getAttribute('data-i') : ''; if (!id || !NS[id]) return;
     var key = id + '|' + L.view(id) + '|' + L.unlocked(id) + '|' + L.cur(id), old = D.querySelector('#r312Shop .r356-x'); if (old && old.getAttribute('data-k') === key) { if (!cmp.raf) { cmp.raf = requestAnimationFrame(drawCmp); } return; } if (old) old.remove();
-    var it = A.by[id] || W.hubR312.byId[id]; var w = D.createElement('div'); w.innerHTML = infoFor(it); var el = w.firstChild; el.setAttribute('data-k', key); (host.parentNode || host).appendChild(el); if (cmp.id !== id) { cmp.id = id; cmp.a = 1; cmp.b = MN(2, NS[id]); } cmp.t0 = performance.now(); if (!cmp.raf) cmp.raf = requestAnimationFrame(drawCmp);
+    var it = A.by[id] || W.hubR312.byId[id]; var w = D.createElement('div'); w.innerHTML = infoFor(it); var el = w.firstChild; el.setAttribute('data-k', key); (host.closest('.r349-disp').querySelector('.tools430') ||host.parentNode).appendChild(el); if (cmp.id !== id) { cmp.id = id; cmp.a = 1; cmp.b = MN(2, NS[id]); } cmp.t0 = performance.now(); if (!cmp.raf) cmp.raf = requestAnimationFrame(drawCmp);
   }
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r356) { r.__r356 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 600);
   D.addEventListener('change', function (e) { var s = e.target, a = s.getAttribute && s.getAttribute('data-r356'); if (a === 'a') cmp.a = +s.value; else if (a === 'b') cmp.b = +s.value; });
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r356="rep"]'); if (b) { cmp.t0 = performance.now(); e.stopPropagation(); } }, true);
-  W.hubR356l = { items: ITEMS, def: DEF, count: DEF.length, openAmt: openAmt, sfx: sfx, gates: GATE, hulls: HULL, version: 1 };
+  W.hubR356l = { kick: function () { if (!cmp.raf) cmp.raf = requestAnimationFrame(drawCmp); }, items: ITEMS, def: DEF, count: DEF.length, openAmt: openAmt, sfx: sfx, gates: GATE, hulls: HULL, version: 1 };
 })();
 
 ;
@@ -6219,7 +6312,7 @@
   function shelfIds(o, d) { var cp = cap(); return o.shelf.filter(function (id) { return d.own[id] && d.by[id]; }).slice(0, cp); }
   function setMap(d) {
     var h = '<div class="r360-sm"><div class="r360-r r360-hd"><i></i>' + RK.map(function (k) { return '<b style="color:rgb(' + RC[k] + ')">' + ({c:'Com',r:'Rare',e:'Epic',l:'Leg',m:'Myth'})[k] + '</b>'; }).join('') + '</div>', to = 0, tn = 0;
-    CATS.forEach(function (c) { var m = d.map[c[0]]; h += '<div class="r360-r"><i>' + c[1] + '</i>' + RK.map(function (k) { var n = m[k], o = m['o' + k]; to += o; tn += n; return '<span class="' + (n && o === n ? 'full' : o ? 'part' : '') + '" style="--rc:' + RC[k] + '">' + (n ? o + '/' + n : '–') + '</span>'; }).join('') + '</div>'; });
+    CATS.forEach(function (c) { var m = d.map[c[0]]; h += '<div class="r360-r"><i>' + c[1] + '</i>' + RK.map(function (k) { var n = m[k], o = m['o' + k]; to += o; tn += n; return '<span '+(n?'tabindex="0" role="button" aria-label="'+RN[k]+' '+c[1]+' '+o+' of '+n+'" data-map430="'+c[0]+' '+k+'"':'')+' class="' + (n && o === n ? 'full' : o ? 'part' : '') + '" style="--rc:' + RC[k] + '">' + (n ? o + '/' + n : '–') + '</span>'; }).join('') + '</div>'; });
     return '<div class="r312-xb col r360-w" data-r360w="1"><b>Set map</b> <span>' + to + ' of ' + tn + ' owned</span>' + h + '</div></div>';
   }
   function shelfBox(d, o) {
@@ -6301,25 +6394,26 @@
   function isTop(id) { return /^(lg_|my_|sr_)/.test(id) || (W.hubR351l && W.hubR351l.count && W.hubR351l.count[id] > 1); }
   function react(u) { return u < 0.5 ? 0 : u < 0.8 ? (u - 0.5) / 0.3 : u < 2.2 ? Math.max(0, 1 - (u - 0.8) / 1.4) : 0; }   // idle 0.5 s, action 0.3 s, reaction fades 1.4 s, idle again
   function draw() {
-    st.raf = 0; var cs = D.querySelectorAll('canvas[data-r362]'); if (!cs.length || !A()) return; var it = item(st.id); if (!it) return; var df = item(DEF[it.s]), t = performance.now() / 1000, u = ((performance.now() - st.t0) / 1000) % 4, rx = react(u), sg = stageOf(st.id);
+    st.raf = 0; var cs = D.querySelectorAll('canvas[data-r362]'); if (!cs.length || !A()) return; if (!W.hubCatalog.visible(cs[0])) { if (W.hubCatalog.toolsOpen(cs[0])) st.raf = requestAnimationFrame(draw); return; }
+    var it = item(st.id); if (!it) return; var df = item(DEF[it.s]), t = performance.now() / 1000, u = ((performance.now() - st.t0) / 1000) % 4, rx = react(u), sg = stageOf(st.id);
     [].forEach.call(cs, function (c) {
       var k = c.getAttribute('data-r362'), x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.fillStyle = '#04040a'; x.fillRect(0, 0, w, h);
-      var isDef = k.charAt(0) === 'd', target = isDef ? df : it, big = k.charAt(1) === 'b', sz = big ? 36 : (it.s === 'mlt' ? 14 : it.s === 'ast' ? 22 : it.s === 'liv' ? 20 : 34);
+      var isDef = k.charAt(0) === 'd', target = isDef ? df : it, big = k.charAt(1) === 'b', sz = big ? (it.s==='liv'?104:it.s==='gate'?65:39) : (it.s === 'mlt' ? 14 : it.s === 'ast' ? 22 : it.s === 'liv' ? 20 : 34);
       if (target) { try { A().paint(x, target, w / 2, h / 2, sz, t, isDef ? { react: rx, rot: 0.4 } : { stage: sg, react: rx, rot: 0.4, ca: 0.6 }); } catch (e) {} }
       x.fillStyle = 'rgba(255,255,255,.65)'; x.font = '10px system-ui'; x.fillText((isDef ? 'Default' : 'This look') + (big ? '' : ' · actual size'), 6, 12);
     });
-    st.raf = requestAnimationFrame(draw);
+    if(!W.hubMotion.reduced()&&!W.hubR349s.view().pz)st.raf = requestAnimationFrame(draw);
   }
   function block(id) { var it = item(id); if (!it || !DEF[it.s]) return ''; return '<div class="r362-x r118-box" data-k="' + id + '|' + stageOf(id) + '"><b>Compare with the default</b><div class="r362-c"><canvas data-r362="db" width="190" height="130"></canvas><canvas data-r362="tb" width="190" height="130"></canvas></div><div class="r362-c"><canvas data-r362="da" width="120" height="70"></canvas><canvas data-r362="ta" width="120" height="70"></canvas></div><button class="r312-b" data-r362="rep">Replay idle · action · reaction</button></div>'; }
   function decorate() {
     var host = D.querySelector('#r312Shop .r351-stg'); var old = D.querySelector('#r312Shop .r362-x'); if (!host) { if (old) old.remove(); return; }
     var e = host.querySelector('[data-i]'), id = e ? e.getAttribute('data-i') : ''; if (!id || !isTop(id)) { if (old) old.remove(); return; }
     var key = id + '|' + stageOf(id); if (old && old.getAttribute('data-k') === key) { if (!st.raf) st.raf = requestAnimationFrame(draw); return; } if (old) old.remove();
-    var h = block(id); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; (host.parentNode || host).appendChild(w.firstChild); st.id = id; st.t0 = performance.now(); if (!st.raf) st.raf = requestAnimationFrame(draw);
+    var h = block(id); if (!h) return; var w = D.createElement('div'); w.innerHTML = h; (host.closest('.r349-disp').querySelector('.tools430') || host.parentNode).appendChild(w.firstChild); st.id = id; st.t0 = performance.now(); if (!st.raf) st.raf = requestAnimationFrame(draw);
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r362="rep"]'); if (b) { st.t0 = performance.now(); e.stopPropagation(); } }, true);
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r362) { r.__r362 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); } decorate(); } catch (e) {} }, 700);
-  W.hubR362 = { block: block, react: react, version: 1 };
+  W.hubR362 = { kick: function () { if (!st.raf) st.raf = requestAnimationFrame(draw); }, block: block, react: react, version: 1 };
 })();
 
 ;
@@ -7110,17 +7204,20 @@
   (D.head || D.documentElement).appendChild(st);
   function info(id) { var L = W.hubR351l; if (!L || !L.count || !L.count[id]) return null; var n = L.count[id]; return { n: n, u: L.unlocked(id), s: L.cur(id) }; }
   function decorate() {
-    if (!ov) return; var cards = ov.querySelectorAll('.r312-c[data-r349]'), i;
+    if (!ov) return; var state=W.hubR312.shop(), cards = ov.querySelectorAll('.r312-c[data-r349]'), i;
     for (i = 0; i < cards.length; i++) {
       var c = cards[i], id = c.getAttribute('data-r349'), f = info(id); if (!f) continue;
       var nm = (c.querySelector('.r312-t') || {}).textContent || id, rar = (c.querySelector('.r312-r') || {}).textContent || '';
       var lab = nm + ', ' + rar.replace(/\s+/g, ' ').trim() + ', stage ' + f.s + ' of ' + f.n + (f.u < f.n ? ', stages ' + (f.u + 1) + ' to ' + f.n + ' locked' : '');
       c.setAttribute('title', lab); c.setAttribute('aria-label', lab);
-      var ch = c.querySelector('.r372-st'), html = '<b>Stage ' + f.s + ' of ' + f.n + '</b><span class="r372-pp">';
-      for (var k = 1; k <= f.n; k++) html += '<i class="' + (k > f.u ? 'lk' : '') + (k === f.s ? ' sl' : '') + '"></i>';
-      html += '</span>';
-      if (ch) { if (ch.getAttribute('data-k') !== f.s + '/' + f.u) { ch.innerHTML = html; ch.setAttribute('data-k', f.s + '/' + f.u); } continue; }
-      ch = D.createElement('div'); ch.className = 'r372-st'; ch.setAttribute('data-k', f.s + '/' + f.u); ch.innerHTML = html;
+      var owned=!!state.own[id], count=state.ep?.[id]||0, stage=W.hubR351l.stages[id][f.s-1].split(':')[0];
+      if(!owned) f.u=0;
+      var name=stage.length>26?'Stage '+f.s:stage;
+      var ch=c.querySelector('.r372-st'),html='<b>'+['','I','II','III','IV','V'][f.s]+' · '+name.replace(/</g,'&lt;')+'</b><span class="r372-pp">';
+      for (var k = 1; k <= f.n; k++) html += '<i class="' + (k > f.u ? 'lk' : '') + (k === f.s && owned ? ' sl' : '') + '" style="--pc:'+(k<=f.u?100:owned&&k===f.u+1?count%200/2:0)+'%"></i>';
+      html += '</span>'+(owned?'<small>'+(f.u===f.n?'Fully evolved':count+' / '+(f.u*200)+' entries')+'</small>':'');
+      if (ch) { if (ch.getAttribute('data-k') !== f.s + '/' + f.u + '/' + count) { ch.innerHTML = html; ch.setAttribute('data-k', f.s + '/' + f.u + '/' + count); } continue; }
+      ch = D.createElement('div'); ch.className = 'r372-st'; ch.setAttribute('data-k', f.s + '/' + f.u + '/' + count); ch.innerHTML = html;
       var r = c.querySelector('.r312-r'); if (r && r.parentNode) r.parentNode.insertBefore(ch, r.nextSibling);
     }
   }
@@ -7145,7 +7242,11 @@
   function state(c) {
     if (c.querySelector('[data-a="un"]')) return ['eq', 'Equipped'];
     if (c.querySelector('[data-a="eq"]')) return ['ow', 'Owned'];
-    var b = c.querySelector('[data-a="buy"]'); if (b) return b.disabled ? ['no', 'Not enough points'] : ['av', 'Available'];
+    var b = c.querySelector('[data-a="dl_item"]');
+    if (b) { var short = parseInt(b.textContent,10)-W.hubR312.balance(); return ['daily',short>0 ? short+' short':'Daily offer']; }
+    if (c.querySelector('[data-a="claim"]')) return ['earned','Earned'];
+    if (!c.querySelector('[data-crates430]') && c.querySelector('.r312-lock')) return ['other',''];
+    b = c.querySelector('[data-a="buy"]'); if (b) return b.disabled ? ['no', 'Not enough points'] : ['av', 'Available'];
     return ['cr', 'Crate only'];
   }
   function cards() {
@@ -7154,7 +7255,7 @@
       var c = cs[i], r = c.querySelector('.r312-r'); if (!r) continue;
       var s = state(c), sp = r.querySelector('.r373-sv');
       if (!sp) { sp = D.createElement('span'); sp.className = 'r373-sv'; r.appendChild(sp); }
-      if (sp.getAttribute('data-s') !== s[0]) { sp.setAttribute('data-s', s[0]); sp.textContent = ' \u00b7 ' + s[1]; }
+      if (sp.getAttribute('data-s') !== s[0]) { sp.setAttribute('data-s', s[0]); sp.textContent = s[1]?' · '+s[1]:''; }
       if (c.querySelector('.r372-st')) continue; /* staged cards: R372 writes their title */
       var fl = c.getAttribute('data-r373fl'); if (fl === null) { fl = c.getAttribute('title') || ''; c.setAttribute('data-r373fl', fl); }
       var nm = ((c.querySelector('.r312-t b') || c.querySelector('.r312-t') || {}).textContent || c.getAttribute('data-r349'));
@@ -7304,7 +7405,7 @@
   var ov = null, busy = false;
   function run() {
     if (!ov) return; var vs = ov.querySelectorAll('.r312-c[data-r349] .r312-v'), i;
-    for (i = 0; i < vs.length; i++) { var c = vs[i].closest('.r312-c'), id = c && c.getAttribute('data-r349'); if (id && IDS.indexOf(id) >= 0 && vs[i].getAttribute('data-fxid') !== id) vs[i].setAttribute('data-fxid', id); }
+    for (i = 0; i < vs.length; i++) { var c = vs[i].closest('.r312-c'), id = c && c.getAttribute('data-r349'); if (id && !W.hubMotion?.painters[id] && IDS.indexOf(id) >= 0 && vs[i].getAttribute('data-fxid') !== id) vs[i].setAttribute('data-fxid', id); }
   }
   function find() {
     var o = D.getElementById('r312Shop'); if (!o) { setTimeout(find, 500); return; }
@@ -7337,7 +7438,7 @@
 // ===== Round 382: Legendary, first slice. Every Legendary shop card icon gets its OWN moving effect (same method as the Mythic cards of R381: `data-fxid` on `.r312-v`, shared keyframes `r381*`). Cards only; cosmetic. =====
 (function () {
   var W = window, D = document; if (W.hubR382l) return;
-  var IDS = ['sr_solar', 'sr_abyss', 'sr_sentinel', 'sr_foundry', 'lg_harrier', 'lg_starbreaker', 'lg_emberphoenix', 'sr_phoenix', 'lg_clockwork', 'lg_halo', 'lg_gilded', 'lg_ashen', 'lg_frost'];
+  var IDS = ['sr_solar', 'sr_abyss', 'sr_sentinel', 'sr_foundry', 'lg_harrier', 'lg_starbreaker', 'lg_emberphoenix', 'lg_clockwork', 'lg_halo', 'lg_gilded', 'lg_ashen', 'lg_frost'];
   var P = '#r312Shop .r312-v[data-fxid][data-fxid][data-fxid][data-fxid][data-fxid="', Q = '"]', B = '::before', A = '::after', C = 'rgba(var(--c),', R = 'rgb(var(--c))', css = '';
   function r(id, pe, body) { css += P + id + Q + pe + '{' + body + '}'; }
   // solar reliquary: slow sun rays + breathing warm core
@@ -7771,18 +7872,19 @@
   }
   function paintTo(c, it, sg, o, spot, light, t) {
     var x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.fillStyle = '#04040a'; x.fillRect(0, 0, w, h);
-    var s = it.s === 'mlt' ? 30 : it.s === 'ast' ? 40 : it.s === 'liv' ? 38 : 56, S = SP[spot] || SP.whole; x.save(); x.translate(w / 2, h / 2); x.scale(S[0], S[0]); x.translate(-w / 2 + S[1], -h / 2 + S[2]);
+    var s = it.s === 'mlt' ? 30 : it.s === 'ast' ? 40 : it.s === 'liv' ? Math.min(142,h*.8) : it.s==='gate'?Math.min(100,h*.55):Math.min(56,h*.38), S = SP[spot] || SP.whole; x.save(); x.translate(w / 2, h / 2); x.scale(S[0], S[0]); x.translate(-w / 2 + S[1], -h / 2 + S[2]);
     o.stage = sg; var side = o.side; if (side) W.__r383side = side;
     try { A().paint(x, it, w / 2, h / 2, s, t, o); } catch (e) {} if (side) W.__r383side = '';
     x.restore();
     if (light && W.hubR385 && W.hubR385.scene && W.hubR385.drawScene) { try { W.hubR385.drawScene(x, it.id, w, h, t); } catch (e2) {} }
   }
   function draw() {
-    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; var it = item(st.id); if (!it) return;
+    st.raf = 0; var mc = D.querySelector('canvas[data-r386="mom"]'), strip = D.querySelectorAll('canvas[data-r386="st"]'); if (!A() || (!mc && !strip.length)) return; if (!W.hubCatalog.visible(mc)) { if (W.hubCatalog.toolsOpen(mc)) st.raf = requestAnimationFrame(draw); return; }
+    var it = item(st.id); if (!it) return;
     var t = performance.now() / 1000, u = (performance.now() - st.t0) / 1000, sg = viewSt(st.id);
     if (mc) paintTo(mc, it, sg, opts(it, st.mom, u), st.spot, true, t);
-    [].forEach.call(strip, function (c) { var n = +c.getAttribute('data-n'); paintTo(c, it, n, { rot: 0.4, fl: 0.62 }, 'whole', false, t); });
-    st.raf = requestAnimationFrame(draw);
+    [].forEach.call(strip, function (c) { if(c.__still)return;c.__still=true; var n = +c.getAttribute('data-n'); paintTo(c, it, n, { rot: 0.4, fl: 0.62 }, 'whole', false, t); });
+    if(!W.hubMotion.reduced()&&!W.hubR349s.view().pz)st.raf = requestAnimationFrame(draw);
   }
   function block(id) {
     var it = item(id); if (!it) return ''; var n = maxSt(id), u = unl(id), h = '<div class="r386-x r118-box" data-k="' + id + '|' + viewSt(id) + '"><b>' + (it.r === 'l' ? 'Legendary' : 'Mythic') + ' tools</b><div class="r386-mm">';
@@ -7798,7 +7900,7 @@
     var host = D.querySelector('#r312Shop .r351-stg'), old = D.querySelector('#r312Shop .r386-x'); if (!host) { if (old) old.remove(); return; }
     var e = host.querySelector('[data-i]'), id = e ? e.getAttribute('data-i') : ''; if (!id || MY.indexOf(id) < 0) { if (old) old.remove(); return; }
     var key = id + '|' + viewSt(id); if (old && old.getAttribute('data-k') === key) { if (!st.raf) st.raf = requestAnimationFrame(draw); return; } if (old) old.remove();
-    if (st.id !== id) { st.mom = 'idle'; st.spot = 'whole'; } st.id = id; st.t0 = performance.now(); var w = D.createElement('div'); w.innerHTML = block(id); (host.parentNode || host).appendChild(w.firstChild); if (!st.raf) st.raf = requestAnimationFrame(draw);
+    if (st.id !== id) { st.mom = 'idle'; st.spot = 'whole'; } st.id = id; st.t0 = performance.now(); var w = D.createElement('div'); w.innerHTML = block(id); (host.closest('.r349-disp').querySelector('.tools430') || host.parentNode).appendChild(w.firstChild); if (!st.raf) st.raf = requestAnimationFrame(draw);
   }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r386]'); if (!b) return; var k = b.getAttribute('data-r386'), v = b.getAttribute('data-v');
@@ -7811,7 +7913,7 @@
   var A0 = null;
   function hook() { var a = A(); if (!a || A0) return; A0 = a.paint; a.paint = function (x, item2, cx, cy, size, t, o) { A0.apply(this, arguments); if (!item2 || item2.id !== 'sr_titan') return; var rx = o && o.react ? Math.max(0, Math.min(1, o.react)) : 0, sg = (o && (o.stage || o.st)) || (W.hubR351l && W.hubR351l.cur('sr_titan')) || 1; if (sg < 4 || rx < 0.03) return; try { x.save(); for (var i = 0; i < 5; i++) { var q = sm((1 - rx) * 0 + rx * 2.6 - i * 0.35); if (q <= 0.02) continue; var a2 = i * 1.2566 + 0.4, d = size * (0.98 + 0.22 * q); x.strokeStyle = 'rgba(60,45,40,' + (0.85 * q).toFixed(3) + ')'; x.lineWidth = Math.max(1, size * 0.11); x.beginPath(); x.arc(cx, cy, d, a2 - 0.35, a2 + 0.35); x.stroke(); x.strokeStyle = 'rgba(255,200,130,' + (0.7 * q).toFixed(3) + ')'; x.lineWidth = Math.max(0.6, size * 0.03); x.beginPath(); x.arc(cx, cy, d + size * 0.06, a2 - 0.3, a2 + 0.3); x.stroke(); } x.restore(); } catch (e) {} }; }
   hook();
-  W.hubR386 = { mythics: MY, opts: opts, block: block, state: st, version: 1 };
+  W.hubR386 = { kick: function () { if (!st.raf) st.raf = requestAnimationFrame(draw); }, mythics: MY, opts: opts, block: block, state: st, version: 1 };
 })();
 
 ;
@@ -8170,18 +8272,19 @@
   var COL = { o: '255,140,40', b: '70,160,255' };
   var P0 = A.portal;
   A.portal = function (x, id, L0, th, t, al, e, sd, c, rx, rp, T) {
-    var r = P0.apply(this, arguments); var k = W.__r392c;
-    if (W.hubR392.off || !k || !COL[k] || id === 'def_gate') return r;
+    var r = P0.apply(this, arguments); if (id !== 'def_gate') rim(x, L0, th, al, e); return r;
+  };
+  function rim(x, L0, th, al, e) {
+    var k = W.__r392c; if (W.hubR392.off || !k || !COL[k]) return;
     try {
       var ee = e == null ? 1 : MxMn(e); x.save(); x.globalAlpha *= (al == null ? 1 : al) * ee; x.globalCompositeOperation = 'lighter';
       x.strokeStyle = 'rgba(' + COL[k] + ',0.22)'; x.lineWidth = Math.max(2, th * 0.16); x.beginPath(); x.ellipse(0, 0, L0 * 1.1, th * 1.1, 0, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = 'rgba(' + COL[k] + ',0.7)'; x.lineWidth = Math.max(1, th * 0.05); x.beginPath(); x.ellipse(0, 0, L0 * 1.08, th * 1.08, 0, 0, Math.PI * 2); x.stroke();
       x.restore();
     } catch (e1) { try { x.restore(); } catch (e2) {} }
-    return r;
-  };
+  }
   function MxMn(v) { return Math.max(0, Math.min(1, v)); }
-  W.hubR392 = { off: false, version: 1 };
+  W.hubR392 = { off: false, rim: rim, version: 1 };
 })();
 
 ;
@@ -8258,7 +8361,7 @@
       if (!own) {
         var buy = c.querySelector('[data-a="buy"],[data-a="dl_item"]'), pr = buy ? parseInt(buy.textContent, 10) : 0;
         if (buy && buy.disabled && pr) want = 'Needs ' + (pr - bal).toLocaleString() + ' more pts.';
-        else if (it.crate && !it.earn) want = 'Found in crates only.';
+        if (tab==='daily') want='';
       }
       var why = c.querySelector('.r394-why');
       if (want) { if (!why) { why = D.createElement('span'); why.className = 'r394-why'; a.parentNode.insertBefore(why, a.nextSibling); } if (why.textContent !== want) why.textContent = want; } else if (why) why.remove();
@@ -8324,6 +8427,10 @@
       var bar = D.createElement('div'); bar.className = 'r395-bar'; var V = W.hubR349s && W.hubR349s.view ? W.hubR349s.view() : {};
       bar.innerHTML = '<button type="button" class="r395-c' + (V.cmp ? ' on' : '') + '" data-r395="cmp">Compare with equipped</button><button type="button" class="r395-c" data-r395="fx">Replay effect</button><button type="button" class="r395-c" data-r395="asm">Replay entrance</button><button type="button" class="r395-c" data-r395="fs">' + (fs ? 'Exit full screen' : 'Full screen') + '</button>' +
         '<span class="r395-l">Backdrop</span>' + [['stars', 'Stars'], ['moon', 'Moon glow'], ['pal', 'App colour']].map(function (b) { return '<button type="button" class="r395-c' + (bg === b[0] ? ' on' : '') + '" data-r395="bg" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('');
+      bar.querySelector('[data-r395="cmp"]').textContent='Compare';
+      bar.querySelector('[data-r395="fx"]').textContent='Replay';
+      var tools = d.querySelector('.tools430');
+      if(tools){var extra=D.createElement('div');extra.className='more430';while(bar.children.length>2)extra.appendChild(bar.children[2]);tools.appendChild(extra);}
       stage.parentNode.insertBefore(bar, stage.nextSibling);
       bar.title = T[1]; d.setAttribute('data-r395hint', T[1]);
     }
@@ -8380,13 +8487,14 @@
     strip.addEventListener('click', function (e) { var b = e.target.closest('[data-r396]'); if (!b) return; var k = b.getAttribute('data-r396'); if (k === 'cmp') click('cmp'); if (k === 'back') { var d = disp(); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
   }
   function track() {
+    if(W.hubCatalog) return; // the preview now has its own sticky header
     var d = disp(); if (!d || d === watched) return; watched = d; if (!W.IntersectionObserver) return; if (io) io.disconnect();
     io = new IntersectionObserver(function (en) { var vis = en[0].isIntersecting, ph = innerWidth <= 820, id = d.getAttribute('data-r349d'), i = id && W.hubR312 && W.hubR312.byId[id]; mkStrip(); if (i) strip.querySelector('b').textContent = i.n + ' · ' + (RN[i.r] || ''); strip.classList.toggle('on', !vis && ph && !!i && !!ov() && ov().getClientRects().length > 0); }, { threshold: 0.05 }); io.observe(d);
   }
   var tmo; function later() { clearTimeout(tmo); tmo = setTimeout(function () { if (off) return; try { chip(); track(); if (!disp() && strip) strip.classList.remove('on'); } catch (e) {} }, 120); }
   function boot() { var o = ov(); if (!o) { setTimeout(boot, 500); return; } new MutationObserver(later).observe(o, { childList: true, subtree: true }); o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r396="reset"]'); if (b) { e.stopPropagation(); resetAll(); } }, true); later(); }
   D.addEventListener('keydown', function (e) {
-    if (off || e.ctrlKey || e.metaKey || e.altKey) return; var o = ov(), t = e.target; if (!o || !o.getClientRects().length || !disp()) return; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (off || e.ctrlKey || e.metaKey || e.altKey) return; var o = ov(), t = e.target; if (!o || innerWidth<=820 && !o.classList.contains('inspect430') || !o.getClientRects().length || !disp()) return; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     var k = (e.key || '').toLowerCase(), m = { r: 'fx', e: 'asm', c: 'cmp', f: 'fs' }[k]; if (m) { click(m); e.preventDefault(); return; }
     if (k === 'b') { var cur = W.hubR395 && W.hubR395.bg(), nx = { stars: 'moon', moon: 'pal', pal: 'stars' }[cur] || 'moon'; var bb = o.querySelector('[data-r395="bg"][data-v="' + nx + '"]'); if (bb) bb.click(); e.preventDefault(); }
   });
@@ -10705,17 +10813,22 @@
       x.clearRect(0, 0, w, h); x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
       var gather = Math.min(1, u / 0.3); stars.forEach(function (s) { var d = s.d * (1 - gather * 0.85) + size * 0.9 * gather, a = s.a + t * 0.3 * (1 + gather); x.fillStyle = 'rgba(' + col + ',' + (0.3 + 0.6 * gather * (u < 0.35 ? 1 : 0.35)).toFixed(2) + ')'; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s.s, 0, 6.2832); x.fill(); });
       if (u > 0.28 && u < 0.45) { var f = (u - 0.28) / 0.17; x.strokeStyle = 'rgba(' + col + ',' + (1 - f).toFixed(2) + ')'; x.lineWidth = 6 * (1 - f) + 1; x.beginPath(); x.arc(cx, cy, size * (0.5 + f * 3), 0, 6.2832); x.stroke(); }
-      if (u > 0.3) { x.save(); x.globalAlpha = Math.min(1, (u - 0.3) / 0.12); var k = 0.85 + 0.15 * Math.min(1, (u - 0.3) / 0.3); try { W.hubR349.paint(x, item, cx, cy, size * k, t, { stage: 1, react: u < 0.45 ? 1 : 0 }); } catch (e) {} x.restore(); }
+      if (u >= 0) { x.save(); x.globalAlpha = Math.min(1, .3 + u * 10);
+        var first = Math.max(0, 1-u*3), k = 1+first*(item.s==='liv'?.35:.55);
+        if (item.s==='liv') {cy += first*h*.14; cx += Math.sin(u*6.28)*w*.05;}
+        if (item.s==='mlt') {cx += first*w*.14; cy -= first*h*.06;}
+        if (item.s==='gate') k = 1-.66*first;
+         try { W.hubR349.paint(x, item, cx, cy, size * k, t, { stage: W.hubR351l.cur(item.id), asm:1-first*.6, age:u*10, bank:Math.sin(u*6.28)*.46, rot:item.s==="ast"?-.7*first:0, react:Math.max(0,1-Math.abs(.44-u)*10) }); } catch (e) {} x.restore(); }
       if (u > 0.55) { x.globalAlpha = Math.min(1, (u - 0.55) / 0.1); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 ' + Math.round(Math.min(30, w / 16)) + 'px Sora,system-ui,sans-serif'; x.fillText(item.n, cx, h * 0.8, w - 32); x.font = '500 14px Sora,system-ui,sans-serif'; x.fillStyle = 'rgb(' + col + ')'; x.fillText('Mythic', cx, h * 0.8 + 26); x.globalAlpha = 1; }
       requestAnimationFrame(frame);
     })(t0);
     return true;
   };
   api.check = function () {
-    var H = W.hubR312; if (!H || api.off) return null; var eq = H.shop().eq, ids = Object.keys(eq).map(function (k) { return eq[k]; }).filter(Boolean), myth = ids.filter(function (id) { var i = H.byId[id]; return i && i.r === 'm'; });
+    var H = W.hubR312; if (!H || api.off) return null; var eq = H.shop().eq, ids = Array.from(new Set(Object.keys(eq).filter(k=>!k.startsWith('abl')).concat('abl').flatMap(function (k) { return H.eqAll(k); }))), myth = ids.filter(function (id) { var i = H.byId[id]; return i && i.r === 'm'; });
     if (last === null) { last = myth; var v = seen(); myth.forEach(function (id) { if (v.indexOf(id) < 0) v.push(id); }); try { localStorage.setItem(KS, JSON.stringify(v)); } catch (e) {} return null; }   // already worn when the page opened: no scene
     var fresh = myth.filter(function (id) { return last.indexOf(id) < 0 && seen().indexOf(id) < 0; })[0]; last = myth; if (!fresh) return null;
-    var s = seen(); s.push(fresh); try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) {} api.play(H.byId[fresh]); return fresh;
+    var s = seen(); s.push(fresh); try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) {} if(!W.hubMotion?.reduced()) api.play(H.byId[fresh]); return fresh;
   };
   setInterval(function () { try { if (!D.hidden) api.check(); } catch (e) {} }, 700);
 })();
@@ -10819,7 +10932,7 @@
 
   // ---------- behaviour of the equipped mythic (asteroid: while flying; moonlet: all the time) ----------
   api.hits = 0;
-  var cv = null, path = [], echo = [], on = false, lastHit = null, seenHit = 0, tide = 0;
+  var cv = null, path = [], trailId, painted = false, on = false, lastHit = null, seenHit = 0, tide = 0;
   function eq(s) { try { var id = W.hubR312.eqId(s); return id && B.x[id] ? id : null; } catch (e) { return null; } }
   function push(b, dx, dy, v) { var d = Math.hypot(dx, dy) || 1; if (b.mode === 'orbit') W.hubR269a.launch(b, dx / d * v, dy / d * v, 0, 1); else if (b.mode === 'fly') { b.vx += dx / d * v; b.vy += dy / d * v; } }
   api.hit = function (a, ms) {   // one moon hit by the flying asteroid
@@ -10831,27 +10944,90 @@
     if (id === 'my_pearl') ms.forEach(function (b) { if (b.mode !== 'fly') return; var dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { b.vx += dx / d * 600 * dt; b.vy += dy / d * 600 * dt; } });
   };
   api.mlStep = function (ms, now) {
-    var id = eq('mlt'); if (!id) return;
-    if (id === 'ml_tide' && now - tide > 9000) { var fly = ms.filter(function (b) { return b.mode === 'fly'; }), a = U.ast(); if (fly.length || (a && a.mode === 'fly')) { tide = now; var src = ms[0]; if (src) fly.concat(a && a.mode === 'fly' ? [a] : []).forEach(function (b) { if (b !== src) { b.vx += (b.x - src.x) * 1.2; b.vy += (b.y - src.y) * 1.2; } }); } }
-    if (id === 'ml_echo' && lastHit && now - lastHit.t > 700) { ms.filter(function (b) { return b.mode === 'orbit'; }).slice(0, 1).forEach(function (b) { push(b, b.x - lastHit.x, b.y - lastHit.y, 180); }); lastHit = null; }
+    var id = eq('mlt');
+    if (id !== 'ml_echo' || (lastHit && now - lastHit.t > 1200)) lastHit = null;
+    if (!id) return;
+    if (id === 'ml_tide' && now - tide > 9000) { var fly = ms.filter(function (b) { return b.mode === 'fly'; }), a = U.ast(); if (fly.length || (a && a.mode === 'fly')) { tide = api.waveAt = now; var src = ms[0]; if (src) fly.concat(a && a.mode === 'fly' ? [a] : []).forEach(function (b) { if (b !== src) { b.vx += (b.x - src.x) * 1.2; b.vy += (b.y - src.y) * 1.2; } }); } }
+    if (id === 'ml_echo' && lastHit && now - lastHit.t >= 700) { api.echoAt = now; ms.filter(function (b) { return b.mode === 'orbit'; }).slice(0, 1).forEach(function (b) { push(b, b.x - lastHit.x, b.y - lastHit.y, 180); }); lastHit = null; }
   };
   api.lantern = function () {   // the hour bar of the current hour glows while the Lantern moonlet is worn
     try { var w = D.getElementById('fDay').contentWindow, h = ('0' + new Date().getHours()).slice(-2), lit = !api.off && eq('mlt') === 'ml_lantern'; w.document.querySelectorAll('.r215-bar').forEach(function (b) { var k = String(b.getAttribute('data-hk') || ''); b.style.filter = lit && k.indexOf(h) === 0 ? 'drop-shadow(0 0 8px rgb(255,170,80)) brightness(1.5)' : ''; }); } catch (e) {}
   };
+  // A pending Echo belongs to the loadout and section that saw the impact.
+  function erase() {
+    if (painted && cv) cv.getContext('2d').clearRect(0, 0, innerWidth, innerHeight);
+    painted = false;
+  }
+  api.reset = function () {
+    lastHit = null;
+    path.length = 0;
+    erase();
+  };
+  if (D.addEventListener) {
+    D.addEventListener('visibilitychange', api.reset);
+    W.addEventListener('resize', api.reset);
+  }
+
+  function paintTrail(a, id, fly, now) {
+    erase();
+    var keep = id === 'my_heart' ? 2500 : id === 'my_chrono' ? 980 : 0;
+    if (trailId !== id || !keep) path.length = 0;
+    trailId = id;
+    if (!keep) return;
+    var prev = path[path.length - 1];
+    if (fly && (!prev || now - prev.t >= 15)) {
+      if (prev && (now - prev.t > 140 || Math.hypot(a.x-prev.x,a.y-prev.y)>180)) path.length=0;
+      path.push({x:a.x,y:a.y,t:now});
+    }
+    while (path.length && now - path[0].t > keep) path.shift();
+    if (path.length < 2) return;
+    cv = cv || U.canvas('r426Fx', 8);
+    var x = cv.getContext('2d');
+    painted = true;
+    x.save();
+    if (id === 'my_heart') {
+      x.lineCap='round';
+      var stride = W.__r348lean || W.hubMotion?.quality() ? 5 : 2;
+      for (var i=0;i<path.length-1;i+=stride) {
+        var p=path[i], q=path[Math.min(i+stride,path.length-1)], k=1-(now-p.t)/keep;
+        x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y);
+        x.strokeStyle=rgb([255,Math.round(64+137*k),45],k*k*0.8);
+        x.lineWidth=1+10*k; x.stroke();
+      }
+    } else {
+      // Open, staggered slate profiles. Never bridge a section or portal jump.
+      [450,900].forEach(function(lag,k){
+        var at=now-lag;
+        for(var i=1;i<path.length;i++){
+          var p=path[i-1],q=path[i];
+          if(at<p.t || at>q.t) continue;
+          var w=(at-p.t)/(q.t-p.t);
+          x.save(); x.translate(p.x+w*(q.x-p.x),p.y+w*(q.y-p.y));
+          x.rotate(-0.45); x.fillStyle=rgb([130,220,255],k?0.23:0.5);
+          var r=a?.rr||18;
+          for(var j=-1;j<=1;j++) x.fillRect(-r+3*Math.abs(j),j*r*0.45,r*2-6*Math.abs(j),r*0.27);
+          x.restore(); break;
+        }
+      });
+    }
+    x.restore();
+  }
   function tick(dt, now) {
-    if (api.off) { on = false; if (cv) cv.getContext('2d').clearRect(0, 0, innerWidth, innerHeight); return false; }
+    if (api.off || D.hidden) { on = false; api.reset(); return false; }
     var a = U.ast(), ms = U.mls(), id = eq('ast'), fly = a && a.mode === 'fly';
     api.mlStep(ms, now);
-    if (fly) { api.step(a, ms, dt, now); var m = U.disc(); if (m && now - seenHit > 500 && Math.hypot(a.x - m.x, a.y - m.y) < m.R + (a.rr || 22)) { seenHit = now; api.hit(a, ms); lastHit = { x: a.x, y: a.y, t: now }; } }
-    cv = cv || U.canvas('r426Fx', 8); var x = cv.getContext('2d'); x.clearRect(0, 0, innerWidth, innerHeight);
-    var keep = id === 'my_heart' ? 2500 : id === 'my_chrono' ? 1400 : 0;
-    if (fly && keep) path.push({ x: a.x, y: a.y, t: now }); path = path.filter(function (p) { return now - p.t < keep; });
-    if (id === 'my_heart' && !W.__r348lean) path.forEach(function (p, i) { if (i % 2) return; var u = (now - p.t) / keep; dot(x, p.x, p.y - u * 8, 16 * (1 - u) + 3, [255, 120 + 100 * (1 - u) | 0, 50], 0.55 * (1 - u)); });
-    if (id === 'my_chrono') [450, 900].forEach(function (lag, k) { for (var i = 0; i < path.length; i++) if (now - path[i].t <= lag) { x.strokeStyle = 'rgba(150,230,255,' + (0.6 - k * 0.25) + ')'; x.lineWidth = 2; x.beginPath(); x.arc(path[i].x, path[i].y, a ? a.rr || 22 : 22, 0, TAU); x.stroke(); break; } });
+    if (fly) { api.step(a, ms, dt, now); var m = U.disc(); if (m && now - seenHit > 500 && Math.hypot(a.x - m.x, a.y - m.y) < m.R + (a.rr || 22)) { seenHit = now; api.hit(a, ms); lastHit = eq('mlt') === 'ml_echo' ? { x: a.x, y: a.y, t: now } : null; } }
+    paintTrail(a, id, fly, now);
     var busy = fly || path.length || ms.some(function (b) { return b.mode === 'fly'; }) || lastHit;
     if (!busy) { on = false; return false; } return true;
   }
-  api.watch = function () { api.lantern(); var a = U.ast(); if (!on && !api.off && (eq('ast') || eq('mlt')) && ((a && a.mode === 'fly') || U.mls().some(function (b) { return b.mode === 'fly'; }))) { on = true; U.add(tick); } };
+  var lanternAt = -Infinity, wasLit = false;
+  api.watch = function () {
+    if (D.hidden) return;
+    var lit = !api.off && eq('mlt') === 'ml_lantern', now = performance.now();
+    if (lit !== wasLit || (lit && now - lanternAt >= 1000)) {
+      api.lantern(); wasLit = lit; lanternAt = now;
+    } var a = U.ast(); if (!on && !api.off && (eq('ast') || eq('mlt')) && ((a && a.mode === 'fly') || U.mls().some(function (b) { return b.mode === 'fly'; }))) { on = true; U.add(tick); } };
   setInterval(function () { try { api.watch(); } catch (e) {} }, 120);
   (function reg() { var h = W.hubR312; if (!h || !h.addItems) return setTimeout(reg, 300); h.addItems(api.items); })();
 })();
@@ -11050,7 +11226,10 @@
     var dir = a.x > innerWidth - 40 && a.vx > 0 ? 1 : a.x < 40 && a.vx < 0 ? -1 : 0; if (!dir) return false; last = now; var i = SECS.indexOf(W.__r427sec || 'day'), n = SECS[((i < 0 ? 0 : i) + dir + SECS.length) % SECS.length];
     W.__r427sec = n; try { W.hubShow(n); } catch (e) {} a.x = dir > 0 ? 60 : innerWidth - 60; return n;
   };
-  (function loop(now) { try { api.rules(now || 0); arm(now || 0); api.travel(now || 0); } catch (e) {} W.requestAnimationFrame(loop); })(0);
+  var going = false;   // the loop runs only while something is loose or held, so an idle page does no extra work
+  function loose() { var u = U(); if (!u) return false; var a = u.ast(); return (!!a && (a.mode === 'fly' || a.mode === 'held')) || u.mls().some(function (b) { return b.mode === 'fly'; }); }
+  function loop(now) { try { api.rules(now); arm(now); api.travel(now); } catch (e) {} if (loose()) W.requestAnimationFrame(loop); else { going = false; try { arm(now); api.rules(now); } catch (e) {} } }
+  setInterval(function () { try { if (!going && loose()) { going = true; W.requestAnimationFrame(loop); } } catch (e) {} }, 100);
   // ---- parked: the record page shows name, stage and next step first; the rest can be folded away (kept as you left it)
   var KR = 'hub_r429_rec';
   function record() {
@@ -11102,18 +11281,1524 @@
 })();
 
 ;
+// ===== Round 430: gaps found by the 1-250 check, economy / collection items 135, 182, 231, 233, 236-238, 240, 241. Read-only. =====
+(function () {
+  var W = window, D = document; if (W.hubR430) return; var api = W.hubR430 = { off: false }, K = 'hub_r430_deals';
+  function H() { return W.hubR312; }
+  function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function el(t, txt) { var e = D.createElement(t); if (txt !== undefined) e.textContent = txt; return e; }
+  var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' };
+  function left(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m >= 1440 ? Math.floor(m / 1440) + ' d' : m >= 60 ? Math.floor(m / 60) + ' h' : m + ' min'; }
+  api.noteDeal = function () { var id = H().weekDealId(), wk = Math.floor(Date.now() / 604800000), l = rd(K, []); if (!id || l.some(function (d) { return d.wk === wk && d.id === id; })) return; l.push({ wk: wk, id: id }); while (l.length > 12) l.shift(); wr(K, l); };
+  api.lines = function (sel) {
+    var h = H(), s = h.shop(), out = [], now = Date.now();
+    function name(id) { var i = h.byId[id]; return i ? i.n : id; }
+    if (sel === 'e1' && W.hubR312crates) { var pt = W.hubR312crates.state().pt || {}; out.push('A Legendary is guaranteed within ' + Math.max(1, 40 - (pt.l | 0)) + ' more openings (not Common crates), a Mythic within ' + Math.max(1, 150 - (pt.m | 0)) + '.'); }
+    if (sel === 'e2') { var sv = 0; h.items.forEach(function (i) { var o = s.own[i.id]; if (i.s === 'thm' && o && o.p && i.p > o.p) sv += i.p - o.p; }); out.push('Saved on themes you already own: ' + sv + ' points (against list price).'); }
+    if (sel === 'e3') { var ms = [600000, 1800000, 7200000, 604800000][h.shop && W.hubR312tree.lv('e3')] || 600000, l = Object.keys(s.own).map(function (k) { return { id: k, o: s.own[k] }; }).filter(function (x) { return x.o.p && ms - (now - x.o.t) > 0; }).sort(function (a, b) { return a.o.t - b.o.t; }); l.forEach(function (x, n) { out.push((n + 1) + '. ' + name(x.id) + ': ' + left(ms - (now - x.o.t)) + ' left (soonest first)'); }); }
+    if (sel === 'e5') rd(K, []).slice().reverse().forEach(function (d) { out.push((d.wk === Math.floor(now / 604800000) ? 'This week: ' : 'Earlier: ') + name(d.id)); });
+    if (sel === 'f1' || sel === 'f3') h.eqAll('abl').forEach(function (id, n) { var i = h.byId[id]; if (i) out.push('Slot ' + (n + 1) + ': ' + i.n + ' · ' + (i.lore || '')); });
+    if (sel === 'f4') (s.lo || []).forEach(function (q, n) { if (!q) return; var ch = []; Object.keys(q).forEach(function (k) { if (s.eq[k] !== q[k] && s.own[q[k]]) ch.push(name(q[k])); }); Object.keys(s.eq || {}).forEach(function (k) { if (!q[k]) ch.push('takes off ' + name(s.eq[k])); }); out.push('Loadout ' + (n + 1) + ' would change: ' + (ch.join(', ') || 'nothing')); });
+    if (sel === 'f5') h.items.filter(function (i) { return !s.own[i.id] && i.set; }).slice(0, 8).forEach(function (i) { out.push(i.n + ': ' + (i.crate ? 'from crates' : 'in the shop, ' + i.p + ' points')); });
+    return out;
+  };
+  api.near = function (now) { var s = H().shop(), t = now || Date.now(); return Object.keys(s.lay || {}).filter(function (id) { var y = s.lay[id]; return !s.own[id] && y.u > t && y.u - t < 86400000 && H().byId[id]; }).map(function (id) { return H().byId[id].n + ' · held price ends in ' + left(s.lay[id].u - t); }); };
+  function paint() {
+    var r = D.getElementById('r312Shop'); if (!r || !H() || api.off) return;
+    var tp = r.querySelector('.r312-tp'), old = r.querySelector('#r430Box');
+    if (tp) { var nd = r.querySelector('.r312-nd.sel'), sel = nd ? nd.getAttribute('data-i') : '', lines = sel ? api.lines(sel) : [], key = sel + lines.join('|'); if (old && old.getAttribute('data-k') !== key) { old.remove(); old = null; } if (!old && lines.length) { var b = el('div'); b.id = 'r430Box'; b.className = 'r355-ov r118-box'; b.setAttribute('data-k', key); lines.forEach(function (x) { b.appendChild(el('p', x)); }); tp.appendChild(b); } }
+    var g = r.querySelector('.r312-g'), near = api.near(), nb = r.querySelector('#r430Near'); if (nb && nb.textContent !== near.join('')) { nb.remove(); nb = null; } if (g && !nb && near.length) { nb = el('div'); nb.id = 'r430Near'; nb.style.cssText = 'grid-column:1/-1;padding:8px 12px;text-shadow:0 0 10px rgb(255,170,90)'; near.forEach(function (x) { nb.appendChild(el('div', x)); }); g.insertBefore(nb, g.firstChild); }
+    r.querySelectorAll('.r312-sp[title]').forEach(function (sp) { if (sp.__r430) return; sp.__r430 = 1; sp.addEventListener('click', function () { var i = H().items.filter(function (q) { return q.n === sp.getAttribute('title'); })[0]; if (!i) return; var st = (H().shop().st || {})[i.id]; sp.textContent = i.n + ' · ' + RN[i.r] + (st ? ' · stage ' + st : ''); }); });
+  }
+  setInterval(function () { try { if (H()) api.noteDeal(); paint(); } catch (e) {} }, 900);
+})();
+
+;
+// R430 · Stable IDs and stage copy from the approved Mythic Atlas (1–218).
+window.hubMythicStages = {
+  "sr_world": [
+    "First Coast: A split umber boulder exposes an ocean wedge. One cloud crosses the coast while the outer rock rolls independently.",
+    "Storm Belt: A second seam opens over a storm basin. Wind drags the cloud into a spiral and lightning briefly reveals the seabed.",
+    "Drifting Continents: Three shelflike plates lift on impact. Water pours from their edges and disappears into the cloud layer before they land.",
+    "Long Night: A small satellite slips behind the globe. Its shadow crosses the hooked coast and a polar ribbon curls away from the direction of travel.",
+    "Genesis: A pale sun crests the globe between two moons. A strong hit separates crust, ocean and atmosphere, then gravity seats the layers in 700 ms."
+  ],
+  "sr_void": [
+    "Singularity: A violet wisp tightens around an off-centre black pit. The near edge vanishes before the distant edge comes into view.",
+    "Event Horizon: The wisp spreads into a tilted sheet. Inner gas outruns the rim and the sheet briefly keeps its tilt when the body turns.",
+    "Accretion: An obsidian rind tears into uneven rafts. Each passes behind the dark centre and reappears slightly further down the disc.",
+    "Reality Collapse: Opposed jets emerge under acceleration. A few background stars bend into arcs at the sides, then return to their exact source positions.",
+    "Devourer of Worlds: The far disc curls above the black centre. On impact the sheet folds into a point, pauses for a beat and unfurls from beneath the debris."
+  ],
+  "sr_forge": [
+    "Banked Coals: A cast-iron billet breathes through a crooked seam. One piston pumps molten light into the seam.",
+    "Bellows: Twin side vents hinge open. Slag escapes beneath the vents as interlocking teeth draw a fresh billet forward.",
+    "Three Smiths: A third jaw rises behind the first pair. The three heads press an orange bead in a staggered sequence.",
+    "Star Press: The frame rolls while the furnace stays level. Each fast pass draws a thread of metal into the press and cuts it cleanly.",
+    "Starbirth: The open triangular press holds a tiny sun. Two heads lock, the third strikes, and the recoil forces hot gold out along the rails."
+  ],
+  "sr_titan": [
+    "Fossil: A closed eye lies between ridges of breathing stone. A hard turn dislodges dust from a nostril.",
+    "Watcher: A brow lifts just enough to follow the finger. After a bounce the eye glances back at the last contact point.",
+    "Hornwake: Two swept horns lever apart the shoulder plates. Light moves under the cheek as the jaw flexes after an impact.",
+    "Many Eyes: Small eyes open in sequence along the brow. They track the turn before the plates catch up about 100 ms later.",
+    "Mountain Unbound: A horned creature extends its jaw, floating plates and flowering tendrils. On a flick it leans into a hunting profile, then settles tip by tip."
+  ],
+  "sr_prism": [
+    "First Plane: One hollow glass tetrahedron balances on a corner. The back edge becomes visible through its front plane.",
+    "Crossed Light: A smaller inverted tetrahedron turns inside it. Spectra change direction only at the actual boundary between the two solids.",
+    "Unfolding: Faces release at their edges, hinging like a paper model. A glancing hit opens only the face nearest the contact.",
+    "Impossible Volume: During travel the outer corners trade places through the centre. Lock the outer silhouette briefly so the change in depth reads clearly.",
+    "Infinite Geometry: Nested points open as a geometric flower with a star field inside its centre. The petals reverse their fold and meet exactly edge to edge."
+  ],
+  "my_pulsar": [
+    "First Beat: A dense uneven red star contracts with a strong beat and a softer reply. A thin dark cleft opens between them.",
+    "Polarity: Plasma passes from a bright north pole to a dark south pole, briefly exposing the opposite edge of the core.",
+    "Magnetic Veil: Two bowed fans grow from the poles. The outer loops stretch on turns, then ease back through the inner ones.",
+    "Lighthouse: Two slender jets sweep along a tilted magnetic axis. The sweep briefly cuts through the near field and disappears behind the far one.",
+    "Magnetar: Fine loops replace the coarse fans around a white core. On a strong contact the outer loops snap and reconnect over the hit point."
+  ],
+  "cx_prism": [
+    "Rough Cut: A blunt smoky stone carries one clear facet. Its broken bottom stays matte while a specular line sweeps the cut.",
+    "Inclusion: Tilt exposes a frozen fracture inside the stone. Light bends through it and exits on an adjacent face.",
+    "Crystal Bed: Three unequal points grow from the rough base. They catch the same light one after another as the stone rotates.",
+    "Sun Catcher: A suspended central diamond tips into the airflow. A moving spectrum travels across nearby cosmetic dust with the angle of the diamond.",
+    "Spectrum: Natural points separate around a brilliant white diamond. A contact ray splits at the struck facet and exits as a narrow fan of colour."
+  ],
+  "cg_m1": [
+    "Gold Dust: A triangular chip of lapis carries flecks of pyrite. A few flakes align like stars as the stone turns.",
+    "Meridian: One gold vein opens into a hinge. A pointer rests against its edge and moves when the rock changes heading.",
+    "Star Chart: Engraved divisions lift from the surface. The most recent contact direction becomes a small engraved point.",
+    "Navigator: A graduated brass arc and sighting arm emerge. Map the last three bounce bearings in local coordinates, fading the oldest on a fourth.",
+    "Written in the Stars: The stone opens into a working sextant. The ruler swings across a miniature night sky, joining those points before settling back."
+  ],
+  "cg_m2": [
+    "Red Seed: A dark faceted garnet rocks around a trapped bubble of liquid fire. The bubble rises slowly after a turn.",
+    "Hot Fault: Two halves spread around a luminous branching seam. Its tips cool first while the deepest fissure stays orange.",
+    "Barbed Husk: Short crystalline thorns extend on acceleration. Each withdraws independently on braking, leaving an angled silhouette.",
+    "Ruby Drift: Five shell sections float around a molten seed. Under braking the liquid presses forward and the front sections bow outward.",
+    "First Fire: The articulated shell yawns around a primordial red star. A strong impact fans molten drops outward, cools them into ruby slivers and seats each in its socket."
+  ],
+  "my_core": [
+    "Deep Nick: A notch in basalt pinches a violet thread. It tightens on moon contact and then releases.",
+    "Drawbridge: A split opens across the notch. Two opposite tips flex inward as if connected by stretched silk.",
+    "Three Anchors: The third tip hinges down to complete a triangle. Each points a filament into the same offset focus.",
+    "Tidal Lock: The anchor nearest an affected moonlet flexes first. Filaments bend in order to show the existing pull direction.",
+    "Inward Star: The three hooks draw together around a bright knot. On a confirmed moon hit the knot draws taut, then the hooks spring apart to reveal the hollow."
+  ],
+  "my_geode": [
+    "Pocket: One green tooth grows in a broken rock mouth. On a real hit a translucent skin slides to its point.",
+    "Grotto: The lip opens like a clam, exposing a second ledge. Tiny prisms lean toward the exposed light.",
+    "Reef: A forked limestone branch bridges the back wall. Growth climbs the branch from its base following the hit signal.",
+    "Glass Garden: Two offset shelves slide apart in flight. Inner needles fold into the recess on impact and spring up afterwards.",
+    "Cathedral: Tall mint columns surround a vaulted cavity. The newest spire passes a glint from column to column like light through windows."
+  ],
+  "my_heart": [
+    "Kindling: A frost chip shelters a tiny flame. It rocks toward the trailing edge as the chip accelerates.",
+    "Melt Channel: A channel cuts through the ice. Heat moves down the channel and escapes through one jagged vent.",
+    "Arrowhead: Two uneven ice fins lift into a spear. A hard bank reveals the flame behind the thinner wall.",
+    "Split Wake: A fork opens behind the core. Hot gas streams through one side and a separate fine line of ice dust leaves the other.",
+    "Perihelion: A crystalline prow extends ahead of the fire. Turns comb the wake into two curling ribbons that fade oldest first."
+  ],
+  "my_twin": [
+    "Companion: An amber bead emerges from behind the blue star and briefly eclipses its lower edge.",
+    "Double Dawn: The pair separate into two readable lobes. A curved strand traces their common turning point.",
+    "Mass Transfer: Material flows across the gap in a thin bright bridge. The smaller star swells as the larger sheds a streak.",
+    "Close Approach: The orbit tips nearly edge-on during acceleration. The foreground dwarf draws a narrow moving shadow over the blue surface.",
+    "Binary Ballet: The stars pass closely, throw a figure-eight plume between them and separate without merging. Contact compresses the orbit along the hit direction."
+  ],
+  "my_chrono": [
+    "Timestamp: A turquoise fracture crosses a flat dark pebble. On a turn the two sides line up a fraction apart.",
+    "Slip: One corner separates into a parallel plate. A thin portion of the landscape appears inside it.",
+    "Parallax: Three slices spread across the travel axis. Each displays a different depth of the same skyline.",
+    "Afterimage: Two delayed slate profiles trace sampled positions at about 450 and 900 ms. Wait for real history before drawing either.",
+    "Time Quarry: The plates separate like pages of a stone book. On contact the skyline aligns for one beat and the echoes finish along the past path."
+  ],
+  "my_pearl": [
+    "Nacre: A single curl cups an off-centre pearl. A soft reflection follows the nearest moving body.",
+    "Half Shell: Two nacre blades rock on different pivots. The near one bends toward a passing moonlet.",
+    "Spoonlight: A third fin gives the shell a twisting profile. A reflected dot runs along the inward slope of each fin.",
+    "Slingshot: A near pass makes the blades align into a temporary channel, showing the bend in the actual trajectory.",
+    "Mother of Pearl: The shell twists open into a three-lobed pinwheel. A travelling iridescent caustic rolls from first blade to last as the traveller departs."
+  ],
+  "my_sovereign": [
+    "Royal Courier: A narrow ivory hull trims its two stabilisers independently. Launch lights the engines in sequence and lands with a two-step cooldown.",
+    "Gilded Keel: A ventral spine lowers and side engines slide forward. Power follows engraved channels into the turning engine.",
+    "Imperial Standard: Ceremonial wings open in three hinged panels. At speed the outer panels sweep back, then flare as brakes.",
+    "Royal Escort: Doors retract and two escorts launch at different heights. The inner escort drops behind on a bank. Both dock before the doors close.",
+    "Crown Fleet: A floating crown rises over the bridge. The flagship narrows into an interceptor, escorts form an arrowhead and a gold-white spear forms at the nose."
+  ],
+  "my_weaver": [
+    "Needle: A slim silver point draws a single thread behind it. On braking the thread bows beneath the tail.",
+    "Spindle: Two rear reels rotate in opposite directions. One takes up slack on the inside of a bank.",
+    "Three Shuttles: The hull splits lengthwise into three linked sections. The nose leads a turn and the side pieces catch up on taut lines.",
+    "Cross Stitch: Small arms stitch genuine path crossings into at most three bright knots. Ignore adjacent samples and repeated crossings of the same point.",
+    "Celestial Tapestry: The shuttles unfurl a constellation sail. A bank fills its leading corner first. Landing draws knots back newest first and folds the sail between the hulls."
+  ],
+  "my_eclipse": [
+    "Dusk Wing: A narrow black delta reveals a thin amber slit as it banks. A sliding panel closes over the slit at rest.",
+    "Conjunction: A miniature moon moves across the recessed reactor as thrust rises. Its edge casts a moving shadow on the housing.",
+    "Equinox: Two distinct halves unfold, one plated like gold scales, one pitted like lunar rock. Turning reveals opposite undersides.",
+    "Penumbra: Sweep the solar side first and the lunar side second. Change configuration only across separated speed thresholds to prevent flutter.",
+    "Totality: The disc covers the reactor until one bead remains. A white outline traces the bat-like wing, exhaust turns silver, then daylight returns in reverse on braking."
+  ],
+  "rk_eclipse": [
+    "Sun Pin: A bright bead slides down an etched copper shaft into a single short flame. The nose stays sharply pointed.",
+    "Daybreak: One curved brass rail lifts from the side. It catches an amber highlight from nose to engine as the rocket launches.",
+    "Twin Horizons: A second rail peels away. The two crescents open lengthwise and flick inward through a narrow turn.",
+    "Solar Shears: One crescent swings ahead as an air brake while the other follows the bank. Both pass behind the needle before it straightens.",
+    "Crown of Day: Two blazing crescents stand apart like drawn bows. On landing they cross behind the keel, release a local amber flare and lock back into its sides."
+  ],
+  "my_observatory": [
+    "First Light: A copper dome slowly rotates on an ivory foot. A narrow observing slit opens on the near pass.",
+    "Stargazer: A jointed telescope rises from the shell. Its barrel counter-rotates to keep a distant point in view.",
+    "Survey Deck: A side deck unfolds and two smaller instruments independently correct their aim as the station swings around the asteroid.",
+    "Celestial Survey: A blue plate extends under the telescope. A real decorative star becomes one plotted dot on the projected chart.",
+    "Discovery: Independent decks rotate under a fixed eyepiece. A chart lifts into a miniature galaxy and folds neatly into the instrument as it passes behind."
+  ],
+  "my_garden": [
+    "Meadow: A grassy bluff turns beneath a leaning tree. The grass bends first, followed by the crown.",
+    "Springwater: A pool spills over one edge. Flowers open downstream and droplets trail the island as it moves.",
+    "Archipelago: Two satellite terraces lift away on different paths. Water bridges them only while their edges line up.",
+    "Turning Year: A seasonal front crosses grass, tree and stream after a major interaction. Snow rests on upper planes while moving water stays dark beneath ice.",
+    "Four Seasons: A great canopy shelters a miniature pavilion. Butterflies rise from the far bank as the near island casts a moving shadow and several waterfalls change course."
+  ],
+  "my_crown": [
+    "Lost Jewel: A bent band balances around a dangling stone. The chain trails behind a change of direction.",
+    "Exile: The upper points drift apart at the crack. The heaviest fragment returns to its socket first.",
+    "Royal Script: A raised filigree channel lights from hinge to emerald setting. Gems seat with separate small rotations.",
+    "Claimant: Motion reconstructs the crown from the base upward. A strong disturbance loosens the stones before separating the plates.",
+    "Coronation: Three suspended levels align on the near pass. A violet centrepiece locks, cloth unfurls underneath, then the crack opens and the fragments drift free."
+  ],
+  "my_seed": [
+    "Embryo: A gold seed turns slowly as branching roots press against its transparent casing. An activity pulse travels up the longest root.",
+    "First Shoot: A crooked sprout opens the casing. Its two leaves flutter in opposing phases when the moonlet changes direction.",
+    "Blossom: A forked trunk carries a fan of flowering branches. A goal hour sends a visible pulse up one branch to a bud.",
+    "Harvest: Hanging fruit adds weight and bends individual twigs. The last fruit catches up after a turn while pollen falls behind.",
+    "Star Willow: Exposed roots hang under an illuminated canopy. On a goal hour a new point of light climbs from root through trunk and opens as a star fruit."
+  ],
+  "ml_crown": [
+    "Page: One folded paper-thin gold kite hangs over a blue pearl. Its sides flex as the pearl rises.",
+    "Pair: A second kite joins at a different height. They exchange the lead on the far side of the orbit.",
+    "Procession: Three linked flight lines form an open chevron. The innermost flyer folds first during a turn.",
+    "Royal Flight: Five mechanical birds open their small hinged vanes in sequence. A bank becomes a ripple through the formation.",
+    "Winged Court: Seven tiny silhouettes trace a crown at closest approach, then fan back into a V. The pearl remains the centre of motion throughout."
+  ],
+  "ml_mirror": [
+    "Quicksilver: A bead grows a narrow point under acceleration. The reflected star shifts opposite the turn.",
+    "Split Image: A smaller lobe develops at one side. It reflects the same moon at a different scale before sliding under the main bead.",
+    "Looking Leaf: The droplet flattens into a curved reflective leaf. A light seam runs along the raised spine as it tilts.",
+    "Twin Skies: A second unequal leaf pivots off the stem. Reflections line up for one instant on the near pass.",
+    "Silver Swallow: The leaves billow apart like two wings and a hanging drop catches the reflected crescent. The droplet rises back through the stem on recovery."
+  ],
+  "ml_seed": [
+    "Husk: A curled leaf holds the tiny moons behind two thin illuminated windows. They rock gently in opposite directions.",
+    "Cradle: The front lip rolls down. The visible occupants rise and settle as the pod swings beneath them.",
+    "Fledglings: The husk splits into two leaf-shaped shelves. One occupant peeks over the edge and returns on the near pass.",
+    "First Orbit: A tendril uncoils into a guide. The occupants make short independent loops and nestle back in their original order.",
+    "Orbital Nursery: A translucent cradle opens between curled ends. Baby moons pass from one side to the other like beads on a moving thread before the leaves close around them."
+  ],
+  "ml_tide": [
+    "Still Pool: A dark droplet keeps a shallow level waterline. Surface ripples turn toward the next orbit tangent.",
+    "Undertow: The lower half pulls back to expose a translucent lip. A few bubbles travel against the motion.",
+    "Crest: A crest stands over the watery body. Braking shifts the lip forward while the base stays centred.",
+    "Breaker: A tongue of foam folds over the crest on an actual push. Its droplets travel in the outgoing direction and sink into the pool.",
+    "King Tide: A curling barrel of water arches over the moonlet. The crest breaks across the top, sprays outward and reforms from the back without a detached ring."
+  ],
+  "ml_lantern": [
+    "Night Watch: A folded paper light shelters one flame. The frame follows the orbit and the flame stays upright.",
+    "Silk Frame: Dark bamboo ribs bow the paper into facets. Each catches the flame at a slightly different angle.",
+    "Moon Print: A tiny landscape appears in cut paper. The current hour highlight on the chart matches a narrow band beneath the lantern.",
+    "Petal Guard: Metal petals open around the base and screen the flame on the windward side. The tassel swings behind the bank.",
+    "Keeper of Hours: A full illustrated paper chamber rises over a lotus base. At the hour change, light travels to the next eligible chart bar while the old one clears."
+  ],
+  "ml_echo": [
+    "Chime: A suspended purple teardrop sways away from a true moon hit and returns on the response.",
+    "Resonance: A small flared lip rises around the drop. A reflection moves along the lip to show stored energy.",
+    "First Fork: A twin-pronged fork leans into the captured direction. Its tips separate briefly as the response is released.",
+    "Counterpoint: A second fork receives the movement across a taut chain. The first stills when the second starts.",
+    "Answering Bell: The bell lifts, the clapper swings and the far fork releases one purple accent along the true delayed push. The supports damp in opposite phases."
+  ],
+  "my_infobs": [
+    "Aperture: A blue window marks a deep field of points. A crossing pushes the nearest stars past its edge first.",
+    "Long Exposure: A brass outer lip lifts away from a second star plane. The distant plane moves more slowly than the front one.",
+    "Iris: Overlapping telescope blades withdraw from the opening. The edges track the body without closing its usable path.",
+    "Deep Field: The view rolls onto a spiral galaxy. On traversal the same distinctive three-star cluster continues through the matching exit.",
+    "Beyond the Lens: An impossible observatory recedes through successive optical chambers. A silhouette approaches inside the exit lens in sync with the real crossing."
+  ],
+  "my_cosmos": [
+    "Hairline: A violet seam splits dark glass and exposes a narrow star field. Near contact lifts only the closest lip.",
+    "Underlight: A luminous sheet bends behind the seam, visible through misaligned transparent corners.",
+    "Splinters: Three triangular panes lift into different depths. The traveller passes behind the nearest one at entry.",
+    "Other Skies: A storm, aurora and distant sunrise occupy separate faces. One matching shard turns over at the receiving gate.",
+    "Reality Shatter: The seam opens into offset worlds. At confirmed transfer the incoming contour divides across the panes and rejoins precisely at the exit."
+  ],
+  "my_timekeeper": [
+    "Sundial: A bronze lintel supports a slow hand. Its shadow changes sides at traversal.",
+    "Escapement: A weighted tooth visibly advances a gear. Two flanking pillars close the silhouette around the entrance.",
+    "Contrary Hours: A smaller dial counts backward against the first. The weighted pivot changes direction only when the gear clears.",
+    "Borrowed Moment: A pendulum swings aside. A short inset echo on the dial follows the actual incoming motion without creating another world-space body.",
+    "Rewind: Two hourglasses reverse sand on entry. A single gold grain continues through the exit and the hands race back to their resting positions."
+  ],
+  "my_mirror": [
+    "Still Water: A polished rim frames one clean reflection. A confirmed approach makes the horizon bow inward slightly.",
+    "Silver Wake: A second silver lip trails the rim as it moves. Reflected stars slide along the curved edge.",
+    "Mercury: The bottom edge hangs in drops. On contact they retract into the surface and the horizon ripples.",
+    "Twin Sky: An incoming reflection meets the true body at the glass. Show it clipped within the opening, with correct orientation at each end.",
+    "Through the Glass: Several narrow mirrors unfold along the sides. One highlight crosses to the exit while the traveller parts the silver and the lower edge seals drop by drop."
+  ],
+  "gn_void": [
+    "Night Bow: A dark crescent tightens around a violet chamber. The lower horn steadies as the pointer stops.",
+    "Loose Teeth: Obsidian chips drift off the inner edge. Aiming lines them up along the outside of the barrel.",
+    "Magnetic Rails: A seam divides the muzzle into moving rails. On a valid shot the two recoil a fraction apart.",
+    "Captured Gravity: A tiny singularity forms between the rails while aiming. Cancelling loosens the chamber and returns fragments without a shot.",
+    "Singularity Shot: The rear counterweight turns to meet the sight line. On fire, the chamber contracts, a narrow wake leaves the actual muzzle and the rails settle against separate stops."
+  ],
+  "ab_aurora": [
+    "Green Hour: A sliver of green rises behind the landing edge, leans away from the contact and dissolves upward.",
+    "Twin Veils: A shallow second curtain flows in the opposite direction, crossing the first only once.",
+    "Southern Light: Turquoise pleats travel away from the landing. Impact strength governs their height within the reserved space.",
+    "Polar Wind: Fine vertical rays separate along the lower edge. The folds accelerate near the origin, then soften as they climb.",
+    "Polar Night: A narrow mountain profile emerges below the curtains. A shooting star appears through one opening before the ridge returns to black."
+  ],
+  "th_prism": [
+    "Cut Edge: A white bevel catches one spectral glint on selection. The rest of the surface stays pitch-black.",
+    "Reflected Touch: A second bevel traces the touched or focused edge and withdraws as focus moves away.",
+    "Laminated Glass: The active card lifts into three offset glass layers. The inner layer carries the original rarity accent.",
+    "Light Bridge: A spectrum travels between old and new tab edges following the swipe direction. Cancelling a swipe returns it to the starting edge.",
+    "Cathedral Glass: Chamfered surfaces briefly align into one prism when a panel opens. The beam divides across the frame and settles into the active edge."
+  ],
+  "ct_myth": [
+    "Silver Ink: A silver edge reveals each stem once. A fine blue grain holds still within the letters.",
+    "First Stars: Pinned white points appear at selected junctions. One glints where the arms of the Y meet.",
+    "Lost Script: Small incised marks emerge from the inner bevel. A pinpoint follows the negative space inside the M.",
+    "Atlas: Constellation threads join the points across the letters, disappearing behind the vertical strokes to preserve contrast.",
+    "Written in Heaven: Stardust condenses into an engraved title. A sapphire drops above the Y and three unequal stars fan into a raised silver crest."
+  ],
+  "cg_m3": [
+    "Copper Script: A warm engraved line rises from a dark baseline. Fine flecks of copper remain visible on the first capital.",
+    "Heat Transfer: A narrow heat front travels through the stems. Its last glow rests inside the O like a tiny ember.",
+    "Flame Writing: Flames follow the upper contours once, then reduce to warm gold bevels and a steady readable name.",
+    "First Offering: Two translucent hands turn palm-up above the wordmark. A small flame passes carefully from one hand to the other.",
+    "Newborn Sun: The hands separate to cradle a rising miniature sun. Light reaches the letters nearest the centre first and gradually cools along the outer capitals."
+  ],
+  "sr_phoenix": [
+    "Ashwing: Charcoal plumage, rust-red shoulders, copper edging, two short forked tail feathers and a single low crest. Keep the beak and eye bright enough at icon size. At rest the bird turns its head and lifts its shoulder feathers as it breathes. Launch with two quick beats, tuck into a dart and briefly glide. The fork spreads to steer and closes for speed. Land in a low crouch, shake a little ash off the back and raise the head. Signature: one dark primary glows from root to tip on the first strong stroke. The preview pose is a compact, forward-leaning dive.",
+    "Scarlet Ascent: Split the crest into swept scarlet quills, expose gold underwings and grow a third, longer amber tail plume. During the upgrade, copper seams open into red feather rows, starting at the breast. At rest the bird preens one shoulder. Launch in a tall upstroke followed by a broad downstroke. On turns, the three plumes braid once and release. A climbing stroke sheds two curved flicks of fire under the wrists. On arrival the plumes coil forward and fall behind the feet. The preview pose shows a steep climb with high, curved wings.",
+    "Sunmantle: Broaden the shoulders into an eagle-like span, fan five red-gold tail feathers, extend distinct fingered tips and form a gold feather crown. At rest one side of the mantle lifts in a breeze. The upgrade grows gold coverts from the shoulder outward as the crimson wings open. One heavy beat carries into a long level soar. During banking reveal a vermilion underside and individually correcting primaries. A shaft of sunlight runs across the leading edges as both wings level. On landing the tail forms a broad brake and the wings fold over the back like a mantle. Preview the full horizontal wingspan.",
+    "Midnight Comet: Turn the outer vane edges indigo and cyan with a violet underside. Keep a warm golden breast and a recognisable hooked profile. Split the fan into curved streamers with fine points of cold light. During evolution a moving shadow crosses the feathers and leaves the gold throat exposed. At rest three tiny lights travel down different plumes. Launch with a low sweep into an agile bank. The upper wing catches cyan light while the lower wing darkens. At speed sweep the tips aft and trace a fine comet curve from the outermost feathers. On braking the last few motes settle into the tail. Preview a steep diagonal bank. The motion, asymmetry and long plume silhouette distinguish IV even in grayscale.",
+    "Dawn Reborn: Reveal ivory outer feathers with gold edges, very deep scarlet underwings, a tall windswept crown and seven long flame-tipped plumes. Preserve a thin trace of midnight blue beneath the longest feather. At rest the bird lifts its chin, ruffles its neck and slowly opens one wing to let gold travel between the layers. From a crouch unfold into an immense high V, drive one deep stroke and glide with subtle tip adjustments. At speed draw the plumes together into one flowing train. On a hard bank the train separates like a fan, follows the curve and rejoins. Brake with the scarlet undersides exposed. Settle each wing in sequence and let the tail curl into an S. Keep whites below clipping so individual feathers remain visible. Use the high V for its normal icon."
+  ]
+};
+
+;
+// R430. Unified stage registry. All renderers use local coordinates (-50..50),
+// seconds for phase and independent presentation state for locked previews.
+(function (W) {
+  'use strict';
+  const A = W.hubR349, H = W.hubR312, L = W.hubR351l, G = W.hubMythicStages;
+  const aliases = {rk_eclipse:'Sunlance',my_seed:'Tree of Life',ml_crown:'Winged Court',
+    ml_seed:'Orbital Nursery',cg_m3:'Hands of Creation'};
+  const oldNames = {};
+  const extra = {
+    rk_sail:['Golden foil: a folded sail and a single rib.', 'Light catcher: two masts deploy under acceleration.', 'Solar regatta: a triangular sail catches sunlight between the masts.'],
+    rk_aurora:['Ice keel: cool light flows along a split hull.', 'Polar fins: translucent wings unfold.', 'Northern lights: two melting ribbons trail from the wingtips.']
+  };
+  const pool = W.hubR312crates.items;
+  let state = H.shop(), changed = false;
+  for (const item of H.items) {
+    const id = item.id, stages = G[id] || extra[id];
+    if (item.crate && !pool.some(q=>q.id === id)) pool.push(item);
+    if (aliases[id]) {
+      oldNames[id] = item.n;
+      item.n = aliases[id];
+      if (item.s === 'ttl') item.t = item.n;
+    }
+    if (stages) {
+      L.stages[id] = stages;
+      L.count[id] = stages.length;
+      A.by[id] = item;
+      if (item.r==='m' && W.hubR386 && !W.hubR386.mythics.includes(id)) W.hubR386.mythics.push(id);
+    }
+    if (L.count[id] && state.own[id]) {
+      const unlocked = L.unlocked(id);
+      if (unlocked > (state.us?.[id] || 1)) {
+        state.us ||= {};
+        state.us[id] = unlocked;
+        changed = true;
+      }
+    }
+  }
+  if (changed) H.shopSave(state);
+
+  const prefers = W.matchMedia('(prefers-reduced-motion: reduce)');
+  let pressure=0, last=0, slow=0, frames=0, start=0, stable=0;
+  const painters = Object.create(null);
+  const M = W.hubMotion = {
+    painters, oldNames, reduced:()=>prefers.matches, quality:()=>W.__r348lean ? 2 : pressure,
+    // Observe active frames only. This deliberately creates no independent RAF.
+    sample(now) {
+      const gap = now-last;
+      if (gap < 4) return;
+      last=now;
+      if (gap > 250 || document.hidden || !start) {
+        start=now; stable=slow=frames=0; return;
+      }
+      frames++;
+      if (gap>25) slow++;
+      if (now-start < 2000) return;
+      if (slow/frames > .1) pressure=Math.min(2,pressure+1);
+      stable=slow/frames < .02 ? stable+1 : 0;
+      if (stable>=5) { pressure=Math.max(0,pressure-1); stable=0; }
+      start=now; frames=slow=0;
+    }
+  };
+  const pi=Math.PI, tau=2*pi, sin=Math.sin, cos=Math.cos;
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const paths=new Map();
+  // Only literal paths are cached. Geometry which changes every frame uses the context.
+  function kit(x,stage,t,o,size) {
+    const small = size<26 || o.lean || M.quality()===2;
+    const hit = clamp(o.react||0);
+    const detail = !small && !M.quality();
+    const wave = (speed=1,offset=0)=>.5+.5*sin(t*speed+offset);
+    function fill(path,color,line,width=1) {
+      if(color){x.fillStyle=color;path?x.fill(path):x.fill();}
+      if(line){x.strokeStyle=line;x.lineWidth=width;path?x.stroke(path):x.stroke();}
+    }
+    function shape(d,color,line,width){
+      if(!paths.has(d)) paths.set(d,new Path2D(d));
+      fill(paths.get(d),color,line,width);
+    }
+    function oval(a,b,r,h,color,line,width=1,angle=0) {
+      x.beginPath();x.ellipse(a,b,Math.abs(r),Math.abs(h),angle,0,tau);fill(null,color,line,width);
+    }
+    function line(points,color,width=1,bg) {
+      x.beginPath(); x.moveTo(points[0],points[1]);
+      for(let j=2;j<points.length;j+=2) x.lineTo(points[j],points[j+1]);
+      if(bg)x.closePath();fill(null,bg,color,width);
+    }
+    function metal(a,b,...colors) {
+      let g=x.createLinearGradient(a,b,-a,-b);
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+    }
+    function shine(a,b,r,c,core='#fff') {
+      if(!small){
+        const g=x.createRadialGradient(a,b,0,a,b,r); g.addColorStop(0,c);g.addColorStop(1,c+'00');
+        x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r);
+      }
+      if(core)oval(a,b,r*.16,r*.16,core);
+    }
+    function ball(a,b,r,c,d='#080c23',light='#fff') {
+      const g=x.createRadialGradient(a-r*.36,b-r*.45,0,a,b,r);
+      g.addColorStop(0,light);g.addColorStop(.38,c);g.addColorStop(.91,d);g.addColorStop(1,c);
+      oval(a,b,r,r,g);
+    }
+    function at(a,b,angle,fn,sx=1,sy=1) {
+      x.save();x.translate(a,b);x.rotate(angle);x.scale(sx,sy);fn();x.restore();
+    }
+    function radial(n,phase,fn) {
+      for(let i=0;i<n;i++) at(0,0,phase+tau*i/n,()=>fn(i));
+    }
+    function star(a,b,r,c) {
+      at(a,b,0,()=>shape('M0 -1 Q.09 -.07 .75 0 Q.09 .07 0 1 Q-.09 .07 -.75 0 Q-.09 -.07 0 -1',c),r,r);
+    }
+    function stone(r,c,d,n=11,seed=0) {
+      const pts=[];
+      for(let i=0;i<n;i++){
+        const a=i*tau/n, k=r*(.91+.09*sin(13.1*i+seed*3+i*i));
+        pts.push(k*cos(a),k*sin(a));
+      }
+      line(pts,c,1,metal(-r/3,-r,d,c,d,'#080b18'));
+      for(let j=0;j<n;j++) {
+        const i=j*2,h=(i+2)%pts.length;
+        line([pts[i],pts[i+1],pts[h],pts[h+1],r*.33*cos(j*3),r*.21*sin(j*2)],'#ffffff16',.6,j%2?'#ffffff17':'#00000038');
+      }
+    }
+    const gold=metal(-19,-28,'#693719','#ffefab','#bd772c','#fff6c1','#9a4f1a');
+    const silver=metal(-18,-31,'#303852','#f7fcff','#7f98bc','#e1f9ff','#364366');
+    return {x,s:stage,t,o,small,detail,hit,wave,oval,line,shape,metal,shine,star,ball,at,radial,stone,gold,silver,clamp,sin,cos,pi,tau};
+  }
+  function draw(x,id,cx,cy,size,t,o={}) {
+    const st=Math.min(L.count[id]||1,Math.max(1,Math.round(o.stage||o.st||L.cur(id))));
+    const reduced=prefers.matches&&!!o.preview;   // owner rule: only shop previews honour Reduce Motion, never the live sky
+    const asm=reduced||o.asm==null?1:clamp(o.asm);
+    const scale=(size/50)*(.72+.28*(1-(1-asm)**3));
+    x.save();
+    try {
+      x.translate(cx,cy);
+      const slot=H.byId[id].s, build=1-asm;
+      const rotate=slot==='ast' ? build*.65 : slot==='mlt' ? build*-.32 : 0;
+      x.rotate((reduced?0:o.rot||0)+rotate);
+      if(slot==='liv') x.translate(0,build*size*.2);
+      x.scale(scale*(slot==='gate'?1-build*.7:1),scale);
+      x.globalAlpha*=.4+.6*asm; x.lineJoin='round';x.lineCap='round';
+      const p=kit(x,st,reduced?1.28:t,reduced?{...o,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
+      painters[id](p);
+    } finally {x.restore();}
+  }
+  M.draw=draw;
+  const paint=A.paint, hull=A.hull, flame=A.flame, isNew=A.isNew, has=A.has;
+  A.isNew=id=>!!painters[id] || isNew(id);
+  A.has=i=>!!painters[i?.id] || has(i);
+  A.paint=function(x,i,cx,cy,size,t,o) {
+    if(!painters[i?.id]) return paint.apply(this,arguments);
+    const scale={liv:.5,ast:1.15,mlt:1.5,gun:1.14,gate:.64,ttl:1.32,thm:1.15,abl:1.24};
+    const radius=size*(scale[i.s]||1);
+    draw(x,i.id,cx,cy,radius,t,o);
+  };
+  A.hull=function(x,id,t,o){
+    if(!painters[id]) return hull.apply(this,arguments);
+    draw(x,id,23,42,46,t,o);
+  };
+  A.flame=function(x,id){
+    if(id!=='sr_phoenix')return flame.apply(this,arguments);
+  };
+  const trail=A.trail;
+  A.trail=function(x,id,points,t,h,o={}){
+    if(id!=='sr_phoenix'&&id!=='my_weaver')return trail.apply(this,arguments);
+    if(!points?.length||(M.reduced()&&o.preview))return;
+    const s=o.stage||L.cur(id),bird=id==='sr_phoenix', n=Math.min(points.length,M.quality()?12:30);
+    const colors=bird?['#e69748','#ff5e16','#ffd763','#70bcff','#fff4ce']:['#bdeaff','#72ccff','#acd2ff','#88acff','#c8edff'];
+    const strands=M.quality()?1:s>=3?3:1;
+    x.save();
+    const alpha=x.globalAlpha;
+    x.lineCap='round';x.strokeStyle=colors[s-1];
+    for(let j=0;j<strands;j++){
+      const side=j===1?-1:j===2?1:0;
+      let prev;
+      for(let k=0;k<n;k++){
+        const a=points[k],b=points[Math.min(k+1,n-1)],u=k/n,dx=b.x-a.x,dy=b.y-a.y;
+        const section=side*h*(bird?.09:.22)*(1-u)*sin(k*.34-t*3)/Math.max(.001,Math.hypot(dx,dy));
+        const px=a.x+dy*section,py=a.y-dx*section;
+        if(prev){x.globalAlpha=alpha*(1-u)*.62;x.lineWidth=Math.max(.5,h*(bird?.028:.012)*(1-u));
+          x.beginPath();x.moveTo(prev.x,prev.y);x.lineTo(px,py);x.stroke();}
+        prev={x:px,y:py};
+      }
+    }
+    x.restore();
+  };
+  const gate=A.portal;
+  A.portal=function(x,id,len,th,t,alpha,open,seed,c,rx,rp,T) {
+    if(!painters[id])return gate.apply(this,arguments);
+    if(!(len>0&&th>0))return;
+    x.save();
+    try{
+      x.globalAlpha*=(alpha??1)*clamp(open??1);
+      x.scale(1,Math.max(.2,th/len));
+      draw(x,id,0,0,len,t,{react:rx,side:({n:'in',x:'out'})[W.__r383side],T,stage:L.cur(id)});
+    }finally{x.restore();}
+    if(W.hubR392?.rim)W.hubR392.rim(x,len,th,alpha,open);   // which gate is orange, which is blue
+  };
+})(window);
+
+;
+// Articulated flight. Origin at centre of mass, forward = -Y. Both the shop
+// and the Day End renderer feed the same rig, with its own phase per joint.
+(function (W) {
+  'use strict';
+  const P=W.hubMotion.painters;
+  const palettes=[
+    ['#19192c','#5e2b30','#e97535','#ffcb71'],
+    ['#630e24','#d62721','#ff7836','#fff083'],
+    ['#871216','#d33b0e','#ef9731','#fff2a4'],
+    ['#100c43','#492584','#536bf4','#83faff'],
+    ['#901524','#d33223','#ffe2a0','#fffff5']
+  ];
+  P.sr_phoenix=function({x,s,t,o,sin,cos,tau,clamp,metal,at,oval,line,shape,shine,star,small,detail,gold}){
+    const [dark,mid,hot,tip]=palettes[s-1], ice=s===4;
+    const age=o.age??t, brake=clamp(o.fin??(1-(o.fl??.7)*2.5));
+    const bank=o.bank??sin(t*1.45)*.26;
+    const phase=(age<1.2?age:t)*tau/.6;
+    const beat=u=>sin(u-.19*sin(u));
+    const glide=age<1.2?0:clamp(.8+sin(t*1.91)*.65);
+    const flap=u=>beat(u)*(1-.9*glide)*(1-brake);
+    const lift=flap(phase), open=1-clamp((.45-(o.asm??1))*2);
+    const fire=metal(0,19,tip,hot,mid,dark), breast=metal(-6,-5,dark,hot,tip,hot,dark);
+    const tailCount=[2,3,5,5,7][s-1];
+    // All ribbons share a fixed root. Their free ends lag the hips during a bank.
+    for(let i=0;i<tailCount;i++){
+      const u=i-(tailCount-1)/2,k=Math.abs(u),reach=17+5*s-3*k;
+      const drift=sin(t*3.4-u*.6)*3+bank*9;
+      const bend=u*(s===3?7:5)*(1+.65*brake)+drift;
+      const base=10+lift*1.1;
+      x.beginPath();x.moveTo(0,base);
+      x.bezierCurveTo(u*4-4,base+8,bend-6,base+reach*.65,bend+drift,base+reach);
+      x.bezierCurveTo(bend-2,base+reach*.72,u*5+5,base+12,0,base);
+      x.fillStyle=metal(0,base+8+reach,dark,mid,hot,tip);x.fill();
+      x.strokeStyle=tip;x.lineWidth=.46;x.stroke();
+      if(s===5)at(bend+drift*.7,base+reach-5,-bend*.018,()=>{
+        oval(0,0,1.2,2.6,mid,tip,.45);star(0,0,1.3,tip);
+      });
+      if(s>1 && !small) shine(bend+drift,base+reach,2.2,hot);
+    }
+    // Flight feathers have a pointed tip, a curved leading edge and a separate shaft.
+    function feather(len,w,color,edge){
+      x.save();x.scale(len,w);
+      shape('M0 0 Q.39 -1 1 -.36 Q.55 .88 0 .23Z',color,edge,.029);
+      if(detail)shape('M.07 .09 Q.61 -.06 .94 -.32',null,edge,.021);
+      x.restore();
+    }
+    for(const side of [-1,1]){
+      const d=side*bank, wrist=flap(phase-.61), up=cos(phase)*(1-glide);
+      // Forearm is foreshortened on upstroke. Roll the inner shoulder separately.
+      at(0,-5+lift*1.3,-side*(.15+.42*lift+d*.5+brake*.4),()=>{
+        const radius=.78+s*.045, fold=.25*Math.max(0,up);
+        at(14,-4, .18-.42*wrist+fold+(.6-open*.6)*1.8,()=>{
+          const n=small?5:8;
+          for(let i=n-1;i>=0;i--){
+            const z=i/(n-1), len=(28-10*z+3*sin(z*4))*(1-fold);
+            const angle=-.34+1.28*z-.1*flap(phase-.36-z*.4);
+            at(4,z*6-3,angle,()=>feather(len,small?8:6.7,z>.52?mid:hot,tip));
+          }
+          for(let i=4;i>=0;i--)at(1,i*1.4-4,i*.25-.3,()=>feather(16-i,6,i>2?mid:tip,hot));
+        },radius,1);
+        // Inner secondaries fill the gap between the elbow and body.
+        for(let i=6;i>=0;i--)at(1,i*1.45-4,.13*i-.35,()=>feather(21-i*.9,7,i>3?dark:mid,hot));
+        for(let i=3;i>=0;i--)at(0,i*1.5-5,.22*i-.45,()=>feather(18-i,6,i===0?tip:hot,tip));
+        shape('M1 -5 Q10 -14 22 -9 Q14 -9 4 1Z',breast);
+        if(s>=3)shine(11+7*sin(t*2),-7,4,tip);
+      },side*(1-.24*Math.max(0,-d))*(.32+.68*open),.86+.12*lift);
+      if(brake>.25 || s===1)at(side*3,8,side*.2,()=>{
+        line([0,0,0,3+6*brake,2,5+6*brake],gold,1.3);
+        for(let i=-1;i<=1;i++)line([0,3+6*brake,i*2,6+6*brake,i*1.6,7+6*brake],tip,.55);
+      });
+    }
+    at(0,1.2*lift,bank*.1,()=>{
+      shape('M0 -21 C-3 -10 -14 -12 -6 6 L0 18 L6 6 C13 -12 4 -12 0 -21',breast,dark,.6);
+      for(let i=0;i<5;i++)shapeFeather(i);
+      function shapeFeather(i){line([-5+i*.55,-5+i*3,0,i*3,5-i*.55,-5+i*3],tip,.6, i%2?mid:hot);}
+      shine(0,-5,6,'#ff9921');star(0,-5,3,'#fff2a3');
+    });
+    // Stable head and an offset hooked bill, independent of the wing cycle.
+    at(0,-15,bank*.45,()=>{
+      for(let j=0;j<=s;j++)at(-1,-3,-2.8+j*.21+sin(t*3-j*.7)*.13,()=>feather(9+s*1.3-j*.7,3.2,j%2?hot:mid,tip));
+      shape('M-5 3 Q-7 -9 3 -9 Q8 -9 7 -4 L3 2 L0 9Z',breast,dark,.6);
+      shape('M4 -7 Q10 -12 11 -5 L8 -6 L5 -3Z',gold,dark,.65);
+      line([-1,-5,4,-6,2,-4],dark,1,dark);
+      oval(2.5,-5,1.1,.88,'#ffbd44');oval(2.9,-5,.45,.58,'#130818');
+      if(!small)star(2,-5.5,.58,'white');
+      if(s>2)shine(-5,-9,2.6,ice?'#81bfff':'#ffce55');
+    });
+  };
+
+  function shuttle({shape,gold,silver,shine},heat){
+    shape('M0 -24 L4 -4 L8 9 L4 14 L0 10 L-4 14 L-8 9 L-4 -4Z',silver,gold,.8);
+    shape('M0 -14 L2 1 L0 8 L-2 1Z','#132846',gold,.65);
+    shine(0,12,heat,'#fcba42');
+  }
+  P.my_sovereign=function(p){
+    const {s,t,o,at,shape,metal,shine,line,star,clamp,gold,silver,sin}=p;
+    const f=clamp(o.fl??.65),d=1-(o.fin??0),b=o.bank||0;
+    for(const side of [-1,1])at(0,0,0,()=>{
+      if(s>=3)at(5,-12,.38*f+.2*(1-d),()=>{
+        for(let j=2;j>=0;j--)at(0,j*4,.16*j,()=>{
+          shape('M0 0 L9 6 L25 24 L31 38 L10 29 L0 20Z',silver,gold,1.4);
+          line([1,8,13,18,27,34],gold,1.6);
+        });
+      });
+      if(s>=2){
+        at(9,12,-.16,()=>shuttle(p,7*f),.63,.8);
+        line([2,-16,10,0,10,16],gold,1.1);
+      }
+      if(s>=4)at(10+23*d-side*b*4,10+d*(7+5*sin(t*2+side)+side*b*12),side*b*.4,()=>shuttle(p,7),.46,.46);
+    },side,1);
+    at(0,-6,0,()=>shuttle(p,10*f),1.45,1.48);
+    if(s===5)at(0,3+sin(t*2),0,()=>{
+      shape('M-10 2 L-12 -9 L-4 -4 L0 -16 L4 -4 L12 -9 L10 2 L0 5Z',gold,'#fff3bd',.8);
+      star(0,-4,4,'#4acedf');shine(0,-41,6,'#faaf45');
+    });
+  };
+  P.my_weaver=function(p) {
+    const {x,s,t,o,at,shape,line,oval,star,shine,silver,sin,cos}=p;
+    const span=s<3?6:(s===5?37:22)*(1-.68*(o.fin||0)), slack=(1-(o.fl||.5))*7;
+    for(const side of [-1,1])at(0,0,0,()=>{
+      const end=7+side*(o.bank||0)*13+sin(t*2+side)*3;
+      if(s>=3){
+        if(s===5)line([0,-34,span,end,0,29],'#a7dfff',.65,'#5c99fb30');
+        for(let j=0;j<(s===5?9:3);j++){
+          const y=-28+j*(s===5?7:24);
+          x.beginPath(); x.moveTo(0,y); x.quadraticCurveTo(span*.5,y+slack,span,end); x.strokeStyle='#96d9ffc0';x.lineWidth=.5;x.stroke();
+          if(s>=4 && j%3===0)star(span*.5,y*.75+slack*.5+end*.25,2,'#efffff');
+        }
+        at(span,end,.19,()=>shuttle(p,5),.55,.68);
+      }
+      if(s>=2)at(6,16,t*2,()=>{oval(0,0,5,5,'#182345',silver,1);line([-4,0,4,0],'#b2efff',1);});
+    },side,1);
+    shape('M0 -43 Q13 0 0 30 Q-13 0 0 -43',silver,'#b3e6ff',1);
+    shape('M0 -30 L3 1 L0 19 L-3 1Z','#174274');shine(0,8,7,'#86eaff');
+  };
+  P.my_eclipse=function({s,t,o,at,oval,shape,shine,silver,gold,star,clamp,sin}){
+    const f=clamp(o.fl??.65),phase=o.totality??(s===5?.55+.45*sin(t*1.2):f);
+    for(const side of [-1,1])at(0,-4,0,()=>{
+      if(s>=3)at(0,0,s>=4?.25*f:0,()=>{
+        shape('M0 -25 Q12 0 45 19 Q25 16 29 29 Q8 19 0 34Z',side<0?gold:silver,'#dde5ff',1);
+        for(let j=0;j<4;j++)at(0,0,j*.23,()=>shape('M3 -4 Q19 14 36 17 Q15 17 3 6Z',side<0?'#682f13':'#273454',null));
+      });
+    },side,1);
+    shape('M0 -40 Q6 -5 19 29 L0 21 L-19 29 Q-6 -5 0 -40','#10131f',silver,1.4);
+    if(s===1){shape('M0 -16 L3 15 L0 7 L-3 15Z',gold);return;}
+    shine(0,0,23,'#efae53');oval(0,0,12,12,'#ffd477');
+    oval(8*(1-phase),-1,11.6,11.6,'#070814',s===5?'#fffeef':silver,.8);
+    if(s===5)star(-11,2,4+2*phase,'white');
+  };
+  P.rk_eclipse=function(p){
+    const {s,t,at,o,shape,gold,shine,star,sin}=p;
+    for(const side of [-1,1])if(s>=3 || s===2&&side===-1)at(side*(6+s*2),s>=4?side*7*(o.fin||0):0,side*(o.bank||0)*.23,()=>{
+      shape('M0 -33 Q33 0 0 33 Q20 0 0 -33',gold,'#ffb955',.75);
+      if(s>=4)shape('M2 -30 Q18 -15 17 0 L30 -14 Q19 8 3 26 Q18 0 2 -30',gold,'#ffce59',.7);
+      if(s===5){shine(13,sin(t*3)*14,10,'#ff7816');star(24,-11,6,'#fff2be');}
+    },side,1);
+    shape('M0 -46 Q13 -3 6 30 L0 24 L-6 30 Q-13 -3 0 -46',gold,'#fff0ce',1);
+    shape('M0 -35 L4 11 L0 21 L-4 11Z','#391811',gold,1);star(0,-8,5,'#ffb742');
+    if(s===5 && o.fin>.3)shine(0,28,19*o.fin,'#ffa43a');
+  };
+  for (const id of ['rk_sail','rk_aurora']) P[id]=function(p) {
+    const {s,t,at,line,shape,silver,gold,sin}=p;
+    for(const side of [-1,1])at(0,0,0,()=>{
+      if(s>1)line([1,-15,14*s,20,1,16],silver,1.5,s===3?(id==='rk_sail'?gold:'#39e3c687'):'#52698b');
+      if(s===3)for(let j=1;j<6;j++)line([0,-15,7*j,19],id==='rk_sail'?'#653012':'#9cffe9',.65);
+      if(s===3 && id==='rk_aurora')line([22,19,24+sin(t*5)*3,30,17,42],'#69ffd998',4);
+    },side,1);
+    at(0,-4,0,()=>shuttle(p,8),1.1,1.5);
+    if(id==='rk_aurora')shape('M0 -36 L4 10 L0 24 L-4 10Z','#61fff3');
+  };
+})(window);
+
+;
+// World geometry is drawn from the centre out. No timers or screen-space particles.
+(function(W){
+  'use strict';
+  const P=W.hubMotion.painters;
+  P.sr_world=function({s,t,o,oval,at,radial,ball,metal,shine,shape,star,hit,sin,cos,line}){
+    const a=t*.9, n=s-3, lift=o.cut?14:s>=3?4+hit*8:0;
+    const moon=i=>ball(cos(a+i*3)*44,sin(a+i*3)*19,5,'#c6ccee');
+    for(let i=0;i<n;i++)if(sin(a+i*3)<0)moon(i);
+    if(s===5){shine(16,-32,22,'#ffb240');star(16,-32,10,'#fff2ad');}
+    ball(0,0,34+lift*.4,'#239ed2','#142348','#a1ffff');
+    radial(3,t*.15,i=>at(0,-lift,0,()=>{
+      shape('M-29 -18 L-20 -32 L-7 -35 L4 -37 L22 -28 L31 -17 L17 -10 L13 -15 L2 -9 L-8 -12 L-5 -5 L-14 -2Z',metal(-12,-32,'#ffc875','#795536','#272231'),'#c89b61',1);
+      shape('M-22 -27 L-8 -32 L7 -29 L18 -23 L14 -17 L-12 -16Z','#7a9849');
+      if(s>=3)line([2,-10,4,-5+hit*5,6,-4+hit*5],'#b2f6ff',1.6);
+    }));
+    if(s===1&&!o.cut)shape('M-29 9 L5 -10 L27 3 L22 25 L6 32 L-13 27Z','#544136');
+    if(s>=2)at(10,7,t,()=>{shape('M-8 -1 C-9 9 8 8 7 0 Q7 -5 0 -3 Q9 -2 2 2 Q-6 5 -8 -1','#e0fbff');if(hit>.4)line([0,0,7,6,5,8,13,12],'white',2);});
+    at(sin(t*.5)*13,-16,0,()=>shape('M-16 0 Q-5 -6 7 -2 L17 0 Q2 4 -16 0','#ecffffce'));
+    if(n>0){oval(cos(a)*22,11,6,4,'#070c246e');shape('M-24 -26 Q-4 -45 23 -30 Q2 -37 -24 -26','#5ffbc6');}
+    for(let i=0;i<n;i++)if(sin(a+i*3)>=0)moon(i);
+  };
+  P.sr_void=function({s,t,o,at,oval,shape,radial,stone,star,line,shine,hit}){
+    at(0,0,-.32,()=>{
+      if(s>=4)radial(2,0,()=>{line([-4,-12,0,-36-11*(o.fv||0),4,-12],null,0,'#bc9bff');star(35,12,4,'#ffe9ff');});
+      shine(0,0,39,'#7234ff',null);
+      if(s===5)shape('M-31 0 C-27 -46 27 -46 31 0 Q0 -51 -31 0','#ffc7fc','#da7fff',1);
+      if(s>=2)oval(0,0,45,10,'#924bd5','#fec2ff',1);
+      if(s>=3)at(0,0,0,()=>radial(7,t*.54,i=>at(35+i%2*6,0,t,()=>stone(5+i%3,'#997bcc','#120d30',6,i))),1,.51);
+      oval(-2,0,19,19,'#01020a','#e8a7ff',1.5);
+      at(0,0,0,()=>{
+        shape('M-43 -1 Q-17 15 45 0 Q11 20 -27 9 Q-45 5 -43 -1','#ffadfb','#fff7ff',1);
+        star(30*Math.sin(t*2),7,4,'white');
+      },s===5?1-hit*.85:s===1?.63:1,s/4);
+    });
+  };
+  P.sr_forge=function({s,t,hit,radial,at,shape,oval,shine,ball,metal,gold,star,wave}){
+    const stroke=t%3, press=Math.max(hit,Math.max(0,1-Math.abs(stroke-.32)*7)*.4,Math.max(0,1-Math.abs(stroke-.72)*7)*.55,Math.max(0,1-Math.abs(stroke-1.32)*3));
+    const iron=metal(-15,-35,'#333b55','#947661','#130f1a','#ee6d1d');
+    if(s===3)radial(3,0,()=>shape('M-6 -28 L0 -45 L6 -28Z',gold));
+    if(s===5)radial(6,t*.26,()=>star(0,-32,14,'#ffd773'));
+    radial(3,0,i=>at(0,-(i===0||s>=3?10*(1-press):4),0,()=>{
+      shape('M-15 -27 L-9 -35 H9 L15 -27 L11 -17 H-11Z',iron,gold,1);
+      if(s>=2)for(let j=0;j<3;j++)oval(0,-29+j*4,9-j,1.1,'#fb7b35');
+      if(s>=4)shape('M-7 -18 H7 L12 -11 H-12Z',gold,'#fff4b1',.8);
+    }));
+    const r=6+s*1.7+wave(5)*2;
+    shine(0,0,r*2,'#ed4512');ball(0,0,r,'#ffba35','#d13107','#ffffea');
+    if(s===5)star(0,0,r*1.45,'#fffbed');
+  };
+  P.sr_titan=function({s,t,hit,o,at,shape,oval,stone,shine,metal,line,cos,sin}){
+    const gaze=Math.max(-1,Math.min(1,(o.lx||0)*.1)),blink=Math.min(1,Math.abs(t%4-3.6)*9);
+    const horn=metal(-4,-22,'#fff0c1','#a17d60','#362538');
+    stone(32,'#706070','#222039',13,5);
+    for(const d of [-1,1])at(0,0,0,()=>{
+      if(s>=3)at(18,-10,-hit*.35,()=>shape('M-7 -3 Q10 -12 16 -32 Q22 -8 6 7Z',horn,'#ffe0a7',1));
+      if(s===5)for(let j=0;j<3;j++)line([13+j*5,8,20+j*5,25,10+j*8+sin(t*3+j)*5,45-j*3],horn,4-j);
+      shape('M0 -9 L12 -23 L32 -8 L25 9 L11 21 L4 35 L0 28Z','#473948','#aa8571',1);
+      shape('M0 -8 L13 -22 L28 -10 L8 -3Z',horn);
+      if(s>=4)for(let j=0;j<2;j++)oval(15+j*6,11-j*7,3,2,'#ffe25e');
+    },d,1);
+    oval(0,2,16,9,'#180c1e');
+    if(s>1){oval(gaze*4,2,12,7*blink,'#ff992d');oval(gaze*4,2,2,6*blink,'#190d21');if(blink>.8)shine(gaze*4-4,0,4,'#fff284');}
+    else line([-14,1,0,3,15,0],'#cf8550',2);
+  };
+  const spectrum=['#ff6375','#ffbd6a','#fffeac','#87ffc1','#7fcdff','#bf8aff'];
+  P.sr_prism=function({s,t,at,line,star,hit,sin}){
+    function plane(r,hue){
+      line([0,-r,.88*r,.6*r,-.88*r,.6*r,0,-r],hue,2,'#4146a434');
+      line([0,-r,0,0,-.88*r,.6*r,0,0,.88*r,.6*r],hue,1);
+    }
+    for(let i=0;i<s;i++)at(0,0,i*1.05+t*(i%2?-.22:.22),()=>{
+      plane(41-i*6,spectrum[5-i]);
+      if(s>2)line([0,-41,13+hit*7,-40,9,-25,0,-41],'#a4f2ff',1,'#55e5ff55');
+    });
+    if(s>=4)star(0,0,6+sin(t*4)*3,'white');
+  };
+  P.my_pulsar=function({s,t,at,oval,radial,line,shine,ball,star,sin,pi}){
+    const phase=t*(W.hubR343m?.bpm()||60)/60%1, beat=Math.max(0,1-Math.abs(phase-.2)*8,.68-Math.abs(phase-.45)*7);
+    at(0,0,.34+sin(t)*.16,()=>{
+      for(let d of [-1,1])for(let j=0;j<s-1;j++)oval(d*(14+j*3),0,13+j*2-4*beat,26-j*3,null,d<0?'#7baffb':'#ff85ed',1,.21*d);
+      if(s>=4)radial(2,0,()=>line([-4,0,0,-42-beat*7,4,0],null,0,'#bafaff'));
+      if(s===5)radial(4,t*pi,()=>star(28,0,6,'white'));
+      shine(0,0,32,'#547cff');ball(0,0,19-beat*5,'#92fcff','#536bff');
+    });
+  };
+  P.cx_prism=function({s,t,oval,at,line,shape,star,metal,hit,sin}){
+    if(s>=4)for(let j=0;j<(s===5?6:2);j++)line([3,0,46,6+j*6],spectrum[j],2);
+    function cut(){
+      shape('M-24 -13 L-12 -29 L15 -26 L25 -8 L1 34Z',metal(-20,-20,'#fff9fe','#52c7ff','#653fc0','#ff91ab'),'#ddfaff',1.4);
+      shape('M-24 -13 L-6 -8 L1 34 L11 -9 L25 -8 L-6 -8 L-12 -29 L11 -9 L15 -26','#fafaff52','#ddfbff',1.3);
+    }
+    if(s>=3)for(const d of [-1,1])at(d*19,10,d*(.74+hit*.3),cut,.54,.68);
+    at(0,0,.08*sin(t),cut); if(s>1){oval(-6,-8,6,8,'#9633c2','#ffc1fc',1);star(-6,-8,9+sin(t*3)*2,'white');}
+  };
+  P.cg_m1=function({s,t,at,radial,line,stone,oval,gold,star,hit}){
+    stone(34,'#2355b5','#071543',13,3);
+    radial(11,.3,i=>star(9+(i*11)%21,2,1+i%3,'#ffd974'));
+    if(s>=2)oval(0,0,31,31,null,gold,2);
+    if(s>=3){line([-19,-8,-3,-15,3,6,18,13,19,-4],'#e3fbfc',1);radial(4,0,()=>star(0,-33,6,gold));}
+    if(s>=4)at(0,0,t*.46+hit,()=>{line([-34,0,36,0,25,-5],gold,3);oval(0,0,6,6,gold);});
+    if(s===5)radial(12,0,i=>line([0,-36,0,i%3?-39:-45],gold,2));
+  };
+  P.cg_m2=function({s,t,radial,stone,line,at,shine,shape,metal,hit,wave}){
+    const ruby=metal(-22,-17,'#ff5164','#5d142d','#220d1e','#ea3249');
+    if(s>=3)radial(7,.12,i=>at(0,-21-hit*6,0,()=>shape('M-9 2 Q-4 -16 10 -22 L4 5Z',ruby,'#ff6371',1)));
+    stone(31,'#c31945','#3e0a29',9,4);
+    if(s>=2)line([-10,-26,2,-10,-6,4,7,8,13,24],'#ff954a',2+hit*2);
+    if(s>=4)radial(4,t*.65,()=>at(40,0,t,()=>stone(5,'#fa4d57','#5f001b',5)));
+    if(s===5)radial(5,.3,()=>line([0,0,8,-11,2,-23],'#ffc65c',1.6));
+    shine(-3,3,9+wave(4)*s*2,'#ff5024');
+  };
+  P.my_core=function({s,t,at,radial,shape,stone,oval,shine,hit,line,o}){
+    if(s>=4)radial(3,t*.52,()=>{line([0,-38,10,-35,19,-30],'#ce96ff',2);oval(0,-38,3,3,'#fff0ff');});
+    radial(3,.2,i=>at(0,(i<s?hit*9:0)-(s===1?0:5),0,()=>{
+      shape('M-22 -19 L0 -32 L24 -19 L14 -7 L4 -12 L-12 -8Z','#39225c','#aa72ff',1.4);
+      if(i<Math.min(s,3)&&s>1)shape('M-7 -23 L7 -23 L0 -7Z','#d9adff');
+    }));
+    shine(0,0,17,'#ab43ff');oval(0,0,9,9,'#110721','#f9bcff',1);
+    if(s===5)radial(6,-t,()=>line([0,-19,2,-13,0,-1],'#fcc8ff',1));
+  };
+  P.my_geode=function({s,t,at,radial,shape,stone,oval,metal,hit,shine,star,o}){
+    stone(36,'#796685','#382642',13,7);
+    oval(0,3,27,23,'#091932','#458995',2);
+    const n=Math.min(8,o.hits??W.hubR426?.hits??0), crystal=metal(-9,-11,'#edffed','#44ffdb','#10605e');
+    radial(3+s*2,.24,i=>at(0,-22,(i%3-1)*.19,()=>{
+      shape('M-5 0 L-4 13 L0 18 L5 11 L5 0Z',crystal,'#a4fbed',.7);
+      shape('M0 18 L0 7 L5 0 L5 11Z','#00445955');
+      if(i===n%(3+s*2))shine(0,16,5+hit*8,'#4ef8c9');
+    },1,.44+.13*(i%4)+(i<n?.24:0)+(i===n?hit*.35:0)));
+    if(s>=4)for(let i=-1;i<=1;i++)at(i*9,-29,.21*i,()=>shape('M-4 1 V-9 L0 -16 L5 -9 V1Z',crystal),1,s===5?1:.5);
+  };
+  P.my_heart=function({s,t,shape,metal,at,star,shine,line,sin,hit}){
+    for(let i=0;i<s;i++)at((i-(s-1)/2)*6,0,(i-(s-1)/2)*.16,()=>{
+      line([-5,6,sin(t*4+i)*4,-24-4*s+3*(i%2),6,5],null,0,i%2?'#539aff':'#89edff');
+    });
+    shape('M-22 0 L0 -26 L22 0 L0 41Z',metal(-21,-6,'#0554aa','#dfffff','#46acf8','#122578'),'#daffff',1);
+    if(s>=2)shape('M-12 -4 L0 -21 L10 -6 L0 30Z','#043570');
+    shape('M0 17 Q-19 3 0 -18 Q3 -8 9 -7 Q14 4 0 17','#fc6229','#ffd36b',1);
+    shine(0,4,9+hit*9,'#ffd733');if(s===5)star(0,15,11,'#fff0ad');
+  };
+  P.my_twin=function({s,t,at,ball,oval,star,shine,shape,hit,sin,cos}){
+    const d=17+4*sin(t*1.3)-hit*5;
+    at(0,0,t*.64,()=>{
+      if(s>=3)shape('M-25 -6 Q0 12 24 -4 Q3 15 -25 0','#ffecb2');
+      for(const k of [-1,1])at(k*d,k*7,0,()=>{
+        const r=k>0&&s===1?7:15,c=k>0?'#ff931f':'#4cafff';
+        shine(0,0,r*1.65,c);ball(0,0,r,k>0?'#ffe566':'#c3faff',c);
+        if(s>=4)shape('M-5 -16 Q23 -29 21 11 Q15 -14 -5 -16',c,'#ffedc7',1);
+        if(s===5)star(0,0,19,'white');
+      });
+    });
+  };
+  P.my_chrono=function({s,t,at,shape,metal,line,star,sin,hit}){
+    for(let i=s-1;i>=0;i--)at((i-(s-1)*.5)*(7+hit*3),-i*4+6+sin(t*2-i),-.22,()=>{
+      shape('M-21 -18 L7 -28 L21 -13 L16 21 L-9 29 L-23 11Z',metal(-16,-22,'#acfaff','#146ea1','#081437'),'#98ffff',1.5);
+      for(let j=0;j<4;j++)line([10-j*6,-18+j*2,12-j*6,-14+j*2],'#caffff',1);
+      if(i===0)line([0,-13,0,3,11,10],'#fffad4',2);
+    });
+  };
+  P.my_pearl=function({s,t,ball,oval,at,shape,metal,shine,hit,wave}){
+    const shell=metal(-16,-23,'#a179ae','#fffecf','#c7e6ff','#8c87bf','#ffe3dc');
+    if(s>1)for(let i=0;i<s-1;i++)at(0,0,(i%2?1:-1)*(.4+hit*.52+wave(2)*.12+Math.floor(i/2)*1.25),()=>{
+      shape('M0 30 Q-52 22 -21 -29 Q-19 15 0 30',shell,'#fff7f7',1);
+      if(s>=4)oval(-33,6,3,6,shell);if(s===5)shape('M-32 6 L-44 0 L-38 17 L-21 21Z',shell);
+    },i%2?-1:1,1);
+    ball(0,0,19,'#fff3e7','#9884ba');shine(-6,-8,8,'#fffbea');
+  };
+})(window);
+
+;
+// Companions. Phase derives from the orbit sample, not a timer per moonlet.
+(function(W){
+  'use strict';
+  const P=W.hubMotion.painters;
+  function impulse(event){return event?Math.max(0,1-(performance.now()-event)/800):0;}
+  P.my_observatory=function({s,t,shape,at,line,oval,star,shine,gold,silver,hit,wave}){
+    const tilt=-.8+wave(1.6)*.44-hit*.28;
+    for(let i=0;i<Math.min(3,s);i++)oval(0,19-i*6,24+i*4,6,'#162349',i%2?silver:gold,2);
+    line([-15,13,0,-11,15,13],gold,4);
+    at(-5,-7,tilt,()=>{
+      shape('M-23 -4 L23 -10 L23 10 L-23 4Z',silver,gold,1);
+      oval(23,0,5,10,'#286b90',gold,2);shine(24,-1,6,'#90edff');
+      if(s>1)shape('M-11 -7 L-1 -9 V9 L-11 7Z',gold);
+      if(s===5)star(45,0,7,'#fff1b3');
+    });
+    if(s>=4){line([-34,-8,-28,-25,-14,-31],'#8ccaff',1);star(-28,-25,5,'white');star(-14,-31,4,'white');}
+  };
+  P.my_garden=function({s,t,at,shape,oval,ball,line,metal,star,wave,sin,hit}){
+    function island(n){
+      shape('M-30 1 L-16 17 L-7 18 L0 29 L13 13 L19 14 L30 1Z',metal(-18,0,'#392539','#986541','#291f31'),'#987443');
+      oval(0,0,31,8,'#6aac47','#c3ef7b',2);
+      for(let j=-1;j<=1;j++){
+        const a=j*13;
+        line([a,0,a+sin(t+j)*2,-14], '#673c24',3);
+        ball(a,-16+3*j,10-j,s>=4?['#fd9552','#98e27a','#ffd474'][j+1]:'#8eda66','#105243','#faffbf');
+      }
+      if(s>=2)shape('M-12 1 Q-2 -4 3 2 L2 12 L-5 37 L-6 8Z','#7debffaf','#beffff',1);
+    }
+    if(s>=3)for(let d of [-1,1])at(d*30,8+sin(t+d)*5-hit*6,0,island,.46,.49);
+    at(0,s>=3?-6:0,0,island,s>=3?.8:1,1);
+    if(s===5)for(let j=0;j<5;j++)star(28-j*12,-36+wave(2,j)*15,3,'#fff8fd');
+  };
+  P.my_crown=function({s,t,shape,oval,at,line,gold,star,shine,hit,wave}){
+    for(let d of [-1,1])at(d*(s>=4?0:6),0,d*(.08+wave(2)*.1)*(1-hit),()=>{
+      shape('M0 9 L-21 13 L-32 -19 L-18 -9 L-14 -28 L-7 -9 L0 -16Z',gold,'#fff5bb',1);
+      shape('M-21 4 L-25 -10 L-16 -4 L-8 -5 L-4 1Z','#541344');
+      if(s>=3)for(let j=1;j<=3;j++)star(-j*6,6,2,'white');
+      if(s===5)star(-14,-27,8,'#fff0a6');
+    },d,1);
+    if(s>=2){const y=s>=4?3:23-hit*12;line([0,6,0,y],gold,2);at(0,y,0,()=>shape('M0 -11 L7 0 L0 11 L-7 0Z','#ed3473',gold,2));shine(-2,y-3,5,'#ffb6ee');}
+    if(s===5)shape('M-6 -7 L0 -37 L6 -7Z',gold);
+  };
+  P.my_seed=function({s,t,at,line,star,shape,shine,metal,hit,sin,ball}){
+    const growth=W.hubR343m?.goals()||0, n=s===5?12:Math.max(s*2,growth);   // one branch per goal hour, whatever the stage
+    ball(0,19,13,'#68c46a','#412458','#ffe99d');
+    if(s>1)shape('M-8 22 Q7 0 -4 -18 Q8 -9 6 22Z',metal(-6,1,'#654029','#f9d66e','#416c51'));
+    for(let j=0;j<n;j++){
+      let k=j>>1, d=j%2?1:-1, r=12+k*4, h=3-k*6;
+      at(0,h,.06*sin(t+j)-hit*.1,()=>{
+        line([0,2,r*.5,-9,r,-5],j<growth?'#ffed91':'#62d897',2.2);
+        shape('M2 -1 Q6 -17 17 -14 Q17 -5 2 -1','#87ed98');
+        if(s>=3)star(r,-5,4,'#fff9ca');
+        if(s>=4){const y=s===5?18+sin(t+j)*6:1;line([r,-5,r+2,y],'#c2e889',1);shine(r+2,y,5,'#ffac41');}
+      },d,1);
+    }
+  };
+  P.ml_crown=function({s,t,at,shape,gold,silver,oval,sin,star,hit}){
+    function bird(i){
+      shape('M0 -21 L7 3 L0 17 L-7 3Z',gold,'#fff9ce',1.5);
+      for(let d of [-1,1])at(0,-5,-d*(sin(t*3-i)*.3+hit*.25),()=>{
+        shape('M0 0 L27 -12 L19 5 L4 10Z',silver,gold,1.6);
+        shape('M6 1 L23 -6 L9 5Z','#223358');
+      },d,1);
+      oval(0,0,3,4,'#69ebff');
+    }
+    const n=Math.min(5,s);
+    for(let j=n-1;j>=0;j--){
+      const i=Math.ceil(j/2),k=i?.46:s===1?1.28:.9;
+      at((j%2?1:-1)*i*17,(i-1)*16+sin(t+j)*3,0,()=>bird(j),k,k);
+    }
+    if(s===5)star(0,-37,6,gold);
+  };
+  P.ml_mirror=function({s,t,at,shape,silver,line,star,hit,metal,sin}){
+    for(let d of [-1,1]){
+      if(d<0&&s===1)continue;
+      at(d*2,0,d*(s===5?.79+sin(t*3)*.17:.06+hit*.23),()=>{
+        shape('M0 -39 Q43 -3 0 37 Q-6 1 0 -39',silver,'#e7faff',1.6);
+        if(s>2)shape('M2 27 Q3 3 16 -8 L3 12 L14 3Z','#102549');
+        if(s>=4)shape('M2 -30 Q19 -9 17 -4 L2 -8Z',d<0?'#90cefc':'#e4c2ff');
+        star(7,sin(t*2)*14,5,'white');
+      },d,1);
+    }
+  };
+  P.ml_seed=function({s,t,at,shape,ball,oval,line,hit,metal,sin,cos}){
+    at(0,0,-.6,()=>{
+      shape('M-36 7 Q-17 -31 38 -12 Q22 29 -36 7',metal(-7,-17,'#beff94','#299a72','#063c40'),'#bbff89',1.6);
+      if(s>=2)shape('M-32 4 Q-5 -17 34 -10 Q2 11 -32 4','#103534','#85e374',2);
+      for(let i=0;i<s-1;i++){
+        const a=t+i*2.4,r=s>=4&&i>1?32+hit*9:0;
+        ball(r?cos(a)*r:-14+17*i,r?sin(a)*r:-2-i*3,7,i%2?'#ffc99a':'#beffad','#427272');
+      }
+      if(s===5)oval(0,0,33,29,null,'#a0fadc84',1);
+    });
+  };
+  P.ml_tide=function({s,t,at,shape,oval,ball,star,hit,metal,wave}){
+    const swell=Math.max(impulse(W.hubR426?.waveAt),hit);
+    oval(0,14,36,10,'#1e60b5','#82fff7',2);
+    for(let j=1;j<s;j++)at(-j*2,9-j*2,-.12*j,()=>{
+      shape('M-29 3 C-7 -1 -14 -44 23 -34 Q2 -26 18 -8 L30 -1 Q13 11 -29 3',metal(0,-31,'#eaffff','#32dbeb','#123993'),'#abffff',1.6);
+      if(s>=4)star(25,-33,6,'white');
+    },.52+.13*j,.26+.2*j+swell*.35);
+    ball(13,4-wave(2)*5,8,'#c9fbff','#598fce');
+  };
+  P.ml_lantern=function({s,t,at,shape,star,line,oval,gold,metal,shine,wave,hit}){
+    at(0,-3,wave(2)*.18-.09,()=>{
+      if(s>=4)for(let i=-2;i<=2;i++)at(0,24,i*.68,()=>shape('M0 3 Q-14 -9 0 -24 Q14 -9 0 3','#ed4874',gold,1));
+      oval(0,0,20,24,metal(-19,0,'#a5154a','#ffb04f','#ffec9b','#c62e48'),gold,2);
+      for(let d of [-1,1]){
+        oval(0,d*22,12,4,gold);
+        if(s>1)oval(0,0,10,23,null,'#ab3756',1);
+      }
+      if(s>2)shape('M4 -11 Q-13 1 6 10 Q-15 12 -11 -3 Q-8 -12 4 -11','#a02343');
+      line([0,24,0,37],gold,2);shine(0,37,6+hit*4,'#ff933c');
+      if(s===5)for(let d of [-1,1]){line([d*9,-24,d*28,-6,d*28,13],gold,1);star(d*28,15,7,'#ffdf7a');}
+    });
+  };
+  P.ml_echo=function({s,t,at,shape,oval,gold,silver,line,shine,sin,hit}){
+    const pulse=Math.max(impulse(W.hubR426?.echoAt),hit),swing=sin(t*5)*(.13+pulse*.35);
+    if(s>1)for(let d of [-1,1])at(d*17,0,d*swing*.45,()=>{
+      line([0,-14,0,13,-17,27],silver,4);
+      if(s>2)line([0,-14,0,-32],silver,5);
+      if(s>=4)line([12,-24,12,8,0,16],gold,3);
+      if(s===5)oval(12,-26,5,8,'#7adbff',silver,1);
+    },d,1);
+    at(0,-10,swing,()=>{
+      shape('M-15 18 Q-10 13 -10 0 Q0 -18 10 0 Q10 13 15 18Z',gold,'#ffefd2',1);
+      shine(0,21,8+pulse*7,'#94efff');
+    });
+  };
+})(window);
+
+;
+// The real portal code owns placement, orientation and passage timing.
+(function(W){
+  'use strict';
+  const M=W.hubMotion,P=M.painters;
+  P.my_infobs=function({s,t,at,radial,star,oval,shape,metal,hit,gold,o,sin,cos}){
+    oval(0,0,45,45,'#070920','#6e8bc2',2);
+    for(let j=0;j<s;j++)at(0,0,t*.06*(j+1),()=>radial(5,j,i=>{
+      const r=7+j*6;star(r,2+i,i===1?3:1.7,'#e9ebff');
+    }));
+    if(s>=2)oval(0,0,27,8,null,'#b096f0',3,t*.17);
+    if(s>=3)radial(8,t*.09,()=>at(0,-40,hit*.7,()=>shape('M-18 0 Q0 -10 20 2 L7 11 L-6 13Z','#2f4167',gold,1)));
+    if(s>=4)oval(0,0,13+hit*5,13+hit*5,'#05051c','#b3dfff',1);
+    if(s===5)star(0,0,11+sin(t*2)*4,'white');
+    if(hit)star((o.side==='in'?1:-1)*hit*23,0,hit*9,'#fff4c4');
+  };
+  P.my_cosmos=function({s,t,shape,at,star,line,metal,hit,sin,o}){
+    at(0,0,.59,()=>{
+      const glass=metal(-22,-33,'#ffc8ff','#55177f','#0e1843','#31cdff');
+      shape('M0 -53 L12 -11 L5 -9 L17 8 L0 51 L-12 9 L-3 4 L-15 -23Z',glass,'#beabff',2);
+      if(s>=2)line([0,-43,3,-13,-6,-10,8,5,0,43],'#fffffb',2);
+      if(s>=3)for(let d of [-1,1])for(let j=0;j<s-2;j++)at(d*(18+7*j+hit*8),d*(j*19-21+sin(t+j)*3),d*(.24+hit*.4),()=>{
+        shape('M0 -16 L7 11 L-5 16Z',glass,'#e3dfff',1);
+        if(s>=4)star(0,4,4,'#fff6ff');
+      });
+    });
+  };
+  P.my_timekeeper=function({s,t,at,radial,shape,oval,line,star,gold,hit,sin,o}){
+    shape('M-33 32 V-5 A33 33 0 0 1 33 -5 V32 H23 V-4 A23 23 0 0 0 -23 -4 V32Z','#4d2e1f',gold,3);
+    shape('M-16 -20 H16 L-13 26 H13Z','#ffca6533','#ffd587',1.2);
+    for(let j=0;j<6;j++)oval(0,(j*4+t*14)%23,1,1,'#ffe798');
+    function gear(){
+      oval(0,0,11,11,'#1a1424',gold,3);
+      radial(8,0,()=>line([10,0,14,0],gold,4));
+      line([0,-8,0,0,6,0],'#fff4bc',1.5);
+    }
+    if(s>=2)at(-30,-15,t,gear);
+    if(s>=3)at(30,-15,-t,gear);
+    if(s>=4)at(0,-33,sin(t*2)*.48,()=>{line([0,0,0,34],gold,2);oval(0,34,5,7,gold);});
+    if(s===5)at(0,0,hit*3,()=>radial(12,0,()=>star(43,0,3,gold)));
+  };
+  P.my_mirror=function({s,t,at,oval,shape,star,metal,silver,hit,sin,o}){
+    const pool=metal(-13,-32,'#173258','#eefcff','#4e8daf','#122142','#accbfc');
+    oval(0,0,27,43,pool,silver,3);
+    if(s>=2)for(let j=0;j<3;j++)oval(0,8+j*7,22-j*3,2+sin(t*2+j),null,'#ebffffa1',1.5);
+    if(s>=3)for(let d of [-1,1])at(d*32,sin(t*2+d)*6,0,()=>oval(0,0,4,19,pool),d,1);
+    if(s>=4)for(let d of [-1,1])at(0,0,0,()=>{shape('M-12 -18 Q-3 -7 3 -24 A10 10 0 1 1 -12 -18','#daffff');star(11,-12,5,'white');},1,d);
+    if(s===5)for(let d of [-1,1])at(d*hit*12,0,0,()=>shape('M0 -40 L7 -31 L2 -1 L-5 30Z','#edffffcb'),d,1);
+  };
+  P.gn_void=function({s,t,o,at,line,shape,shine,oval,silver,hit,sin}){
+    const c=o.beam||'#be84ff';
+    at(-14-hit*4,0,0,()=>{
+      shape('M6 -32 Q-49 0 6 32 Q-15 0 6 -32','#261545','#bf92ff',2);
+      for(let d of [-1,1])at(0,0,0,()=>{
+        if(s>=2)for(let j=0;j<3;j++)at(j*8,20-j*4+sin(t*3+j)*2,-.4,()=>shape('M-4 -5 L6 1 L-3 5Z',silver));
+        if(s>=3)line([7,8,36,8,42,4],silver,3);
+        if(s===5)line([4,13,29,12,35,9],c,1);
+      },1,d);
+      line([0,0,42,0],'#482774',10);line([0,0,42,0],c,2);
+      oval(0,0,13,13,'#080818',silver,2);
+      if(s>=4)oval(0,0,18,6,null,'#d478ff',2,t);
+      shine(0,0,10,'#965aff');
+    });
+    oval(32,0,3,9,'#120721',c,2);if(hit)shine(32,0,hit*17,'#a783ff');
+  };
+  const gun=W.hubR352g, original=gun.body;
+  gun.body=function(x,now,col,flash,id){
+    if(id!=='gn_void')return original.apply(this,arguments);
+    M.draw(x,id,14,0,50,now/1000,{react:flash,beam:'rgb('+col.join(',')+')'});
+  };
+  P.ab_aurora=function({s,t,line,star,metal,hit,sin}){
+    const colors=['#58ffbd','#67e5ff','#bd8cff','#f993cd','#f0ffea'];
+    for(let j=0;j<s;j++){
+      const pts=[];
+      for(let i=-8;i<=8;i++)pts.push(i*5,j*7-9+8*sin(.45*i+t*1.6+j*.8));
+      const g=metal(0,-33,colors[j]+'00',colors[j]+'99',colors[j]);
+      line([...pts,40,-35,-40,-35],null,0,g);
+      line(pts,colors[j],1.7);
+    }
+    if(s===5)for(let j=0;j<6;j++)star(-35+13*j,26+sin(t+j)*6,3,'white');
+  };
+  M.aurora=function(){
+    const old=document.getElementById('aurora430');if(old)old.remove();
+    const c=document.createElement('canvas');c.id='aurora430';c.width=400;c.height=120;
+    c.style.cssText='position:fixed;left:0;bottom:0;width:100%;height:40%;z-index:6;pointer-events:none';
+    document.body.appendChild(c);
+    const x=c.getContext('2d');x.scale(4,1.2);M.draw(x,'ab_aurora',50,50,60,1.5);
+    c.animate([{opacity:0,transform:'translateY(15%)'},{opacity:.35,transform:'none',offset:.35},{opacity:0,transform:'none'}],M.reduced()?1:2000).onfinish=()=>c.remove();
+  };
+  P.th_prism=function({s,t,line,shape,at,star,metal,sin}){
+    const glass=metal(-35,-12,'#ffbd85','#88ffee','#727dff','#ffaacc');
+    for(let j=s-1;j>=0;j--)at(j*3-5,6-j*4,0,()=>{
+      shape('M-36 -17 H26 L36 -7 V18 H-36Z','#111933',glass,2);
+      if(!j){line([-29,-8,-7,-8],glass,3);line([-29,2,11,2],'#abc2da',2);line([-29,10,0,10],'#abc2da',2);}
+    });
+    star(sin(t)*26,24,5,'white');
+    if(s===5)shape('M12 23 L24 -6 L36 23Z',glass);
+  };
+  for(const id of ['ct_myth','cg_m3'])P[id]=function({x,s,t,line,gold,star,silver,at,shape,shine,ball,sin}){
+    const sun=id==='cg_m3',word=sun?'Creation':'Myth',ink=sun?gold:silver;
+    x.font='italic bold 20px Georgia, serif';x.textAlign='center';x.fillStyle=ink;x.fillText(word,0,8);
+    if(sun){
+      for(let d of [-1,1])at(0,0,0,()=>{
+        if(s>1)shape('M-38 28 L-29 15 L-13 18 L-3 13 Q-6 24 -18 24Z',gold);
+        if(s>=3)shape('M-18 -10 Q-31 -16 -16 -30 Q-21 -19 -11 -18Z','#ff7733');
+      },d,1);
+      if(s>=4)shine(0,-19,12,'#ff963c');
+      if(s===5)ball(0,-22+sin(t)*3,8,'#ffda54','#ff6234');
+    }else{
+      for(let j=1;j<s;j++){star(-40+j*16,-14-j%2*8,4+sin(t+j),'#c0efff');if(j>1)line([-56+j*16,-22+j%2*8,-40+j*16,-14-j%2*8],silver,1);}
+      if(s>=3)shape('M-30 15 Q0 25 30 15',null,silver,1.4);
+      if(s===5)star(36,-13,9,'#fff');
+    }
+  };
+})(window);
+
+;
+// Shop presentation only. This controller never equips, spends or increments progress.
+(function(W,D){
+  'use strict';
+  const H=W.hubR312, M=W.hubMotion, L=W.hubR351l;
+  const mobile=W.matchMedia('(max-width:820px)');
+  const root=()=>D.getElementById('r312Shop');
+  const slots={ast:'Asteroids',liv:'Rockets',mlt:'Moonlets',gate:'Portal skins',ttl:'Titles',gun:'Gun skins',abl:'Abilities',thm:'Themes'};
+  const types=['Living','Mechanical','Crystal','Ancient','Cosmic'];
+  let returnTo=null,poseAt=null,bank=0,press=0,dist=0,designer='',filterTimer,showTools=false;
+  function style(i){
+    const name=i.id+' '+i.n;
+    if(/emberphoenix|forge|chrono|keeper|clock|weaver|sovereign|observatory|cannon|harrier|engine|foundry/i.test(name))return types[1];
+    if(/phoenix|titan|seed|court|garden|tide|leaf|moss|tree|bloom|heart|lotus/i.test(name))return types[0];
+    if(/prism|ice|shard|geode|garnet|mirror|glass|frost|jewel|crystal/i.test(name))return types[2];
+    if(/lapis|legend|gold|crown|myth|ancient|stone|iron|bronze|sentinel/i.test(name))return types[3];
+    return types[4];
+  }
+  function matches(i,q){
+    return [i.n,M.oldNames[i.id],slots[i.s]].some(v=>v&&v.toLowerCase().includes(q.trim().toLowerCase()));
+  }
+  function el(tag,cls,txt){
+    const e=D.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;
+  }
+  function bar(tab,cats,base,cat,rf,q,filter,co){
+    const b=el('div','bar430');
+    if(tab==='looks'){
+      const search=el('input');search.type='search';search.id='find430';search.placeholder='Search all looks';search.setAttribute('aria-label',search.placeholder);search.setAttribute('value',q);b.append(search);
+    }
+    const pick=el('select');pick.setAttribute('aria-label','Category');pick.id='cat430';
+    const choices=tab==='looks'&&!q?cats:[['all','All categories'],...cats];
+    choices.forEach(([id,label])=>{
+      const n=id==='all'?base.length:base.filter(i=>i.s===id).length;
+      const opt=new Option(label+' · '+n,id,q?id==='all':cat===id);pick.add(opt);
+    });
+    const toggle=el('button','r312-b filter430','Filters'+(rf||filter||!co?' · '+[rf,filter,!co].filter(Boolean).length:''));
+    toggle.setAttribute('aria-expanded',String(root()?.classList.contains('filters430')));
+    b.append(pick,toggle);
+    return b.outerHTML;
+  }
+  function validOffer(b){
+    const api=W.hubR336d,day=api.state().day,stock=api.offers(day);
+    const item=b.dataset.a==='dl_item';
+    const q=(item?stock.items:stock.crates).find(row=>(item?row.id:row.k)===b.dataset.i);
+    return !!q && day+'|'+q.p===b.dataset.offer;
+  }
+  function decorate(o){
+    const tab=o.dataset.section, nav=o.querySelector('.r312-tabs'), menu=el('select','nav430');
+    menu.setAttribute('aria-label','More shop sections');menu.add(new Option('More',''));
+    nav.querySelectorAll('.r312-tb').forEach((b,k)=>{
+      if(k>=3)menu.add(new Option(b.textContent,b.dataset.i,tab===b.dataset.i,tab===b.dataset.i));
+    });
+    if(menu.value)menu.classList.add('on');nav.append(menu);
+    const filters=o.querySelector('.r312-flt');
+    if(filters&&tab==='looks'){
+      const choice=el('select');choice.id='style430';choice.setAttribute('aria-label','Style');
+      choice.add(new Option('All styles',''));
+      types.forEach(v=>choice.add(new Option(v+' · '+H.items.filter(i=>style(i)===v).length,v,false,v===designer)));
+      filters.append(choice);
+      const clear=el('button','r312-b clear430','Clear');filters.append(clear);
+    }
+    const grp=o.querySelector('.r312-g');
+    grp.querySelectorAll('.r312-tl i').forEach(day=>day.setAttribute('aria-label',day.title));
+    if(tab==='tree')branchList(grp);
+    if(tab==='looks'&&o.querySelector('#find430')?.value)grp.querySelectorAll('[data-item]').forEach(c=>{
+      const i=H.byId[c.dataset.item];c.querySelector('.r312-r').append(' · '+slots[i.s]);
+    });
+    const title=o.querySelector('.r312-hd small'), id=H.shop().eq.ttl;
+    if(title&&id) {title.dataset.ink=id;title.dataset.evolution=L.cur(id);}
+    grp.querySelectorAll('.r312-k .r312-w').forEach(b=>{
+      b.setAttribute('aria-label','Favourite '+H.byId[b.dataset.i].n);b.setAttribute('aria-pressed',String(b.classList.contains('on')));
+    });
+  }
+  function branchList(group){
+    const tree=W.hubR312tree, list=el('details','branches430 r118-box');
+    list.append(el('summary',null,'Browse skills by branch'));
+    const names={ast:'Asteroid',rkt:'Rocket',moon:'Moon',por:'Portals',eco:'Economy',col:'Collection'};
+    for(const id of new Set(tree.nodes.map(n=>n.br))){
+      const box=el('details');box.append(el('summary',null,names[id]||id));
+      tree.nodes.filter(n=>n.br===id).forEach(n=>{
+        const lv=tree.lv(n.id),req=tree.need(n.id);
+        const label=lv>=3?'Complete':req?'Requires '+(tree.byId[req]?.n||req):tree.cost(n,lv+1)+' skill points';
+        const b=el('button','r312-b',n.n+' · '+label);
+        b.dataset.a='tr_sel';b.dataset.i=n.id;box.append(b);
+      });
+      list.append(box);
+    }
+    group.prepend(list);
+  }
+  function reset(){bank=0;poseAt=null;press=0;dist=0;}
+  function open(c){
+    const o=root(),panel=o.querySelector('.r349-disp');if(!panel)return;
+    returnTo=c;
+    panel.scrollTop=0;
+    if(!mobile.matches)return;
+    o.classList.add('inspect430');
+    o.querySelectorAll('.r312-g > :not(.r349-disp),.r312-tabs,.r312-h,.r312-f').forEach(n=>n.inert=true);
+    const r=c.getBoundingClientRect();
+    if(!M.reduced())panel.animate([{transform:'translateY('+Math.max(45,r.top-50)+'px) scale(.78)',opacity:.15},{transform:'none',opacity:1}],{duration:215,easing:'cubic-bezier(.2,.8,.2,1)'});
+    panel.querySelector('.back430').focus({preventScroll:true});
+  }
+  function close(){
+    const o=root();if(!o)return;
+    o.classList.remove('inspect430');
+    o.querySelectorAll('[inert]').forEach(n=>n.inert=false);
+    const id=W.hubR349s?.sel();if(id)L.clearView(id);showTools=false;
+    if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
+    returnTo=null; reset();clearTimeout(filterTimer);
+  }
+  function panel(d,i){
+    const header=el('button','back430','‹  Back to shop');d.prepend(header);
+    const view=d.querySelector('.r349-meta'),tools=el('details','tools430');tools.open=showTools;
+    const ctl=d.querySelector('.r349-ctl');
+    tools.append(el('summary',null,'Tools & backdrop'));
+    if(ctl)tools.append(ctl);
+    const tr=view.querySelector('.r354-tr');
+    if(tr){const tier=el('details','tier430');tier.append(el('summary',null,'Tier preview · T0–T8'),tr);view.append(tier);}
+    const stg=view.querySelector('.r351-stg');
+    if(i.crate&&!H.shop().own[i.id]){
+      const action=d.querySelector('[data-crates430]');
+      if(action)view.querySelector('.r349-st').replaceWith(action);
+    }
+    if(stg){
+      for(const b of stg.children){
+        const n=Number(b.dataset.n);
+        b.setAttribute('aria-label','Stage '+n+' '+L.stages[i.id][n-1].split(':')[0]+' · '+b.lastChild.textContent);
+        b.setAttribute('aria-pressed',String(b.classList.contains('on')));
+        if(!M.painters[i.id])continue;
+        const c=el('canvas');c.width=86;c.height=66;
+        W.hubR349.paint(c.getContext('2d'),i,43,33,({liv:55,mlt:18,gate:38})[i.s]||21,1.2,{stage:n,lean:true,bank:(n-3)*.26,rot:i.s==='liv'?[0,-.47,-.16,0,.55,.05][n]:0,age:n*.5});
+        b.prepend(c);
+      }
+      const txt=view.querySelector('.r351-sd');
+      if(txt)txt.before(stg);
+    }
+    if(d.querySelector('.r349-big')){
+      const flight=i.s==='liv', test=el('div','test430');
+      const controls=flight?['Launch','Glide','Bank left','Bank right','Land']:({ast:['Gentle flick','Strong flick'],mlt:['Near pass'],gate:['Test crossing'],gun:['Test shot']})[i.s]||[];
+      controls.forEach((v,j)=>{const b=el('button','r312-b',v);b.dataset.pose=j;test.append(b);});
+      if(flight){
+        const r=el('input');r.type='range';r.min=0;r.max=500;r.value=poseAt==null?0:poseAt*100;r.setAttribute('aria-label','Flight time');test.append(r);
+      }
+      if(controls.length)(view.querySelector('.r351-sd')||view.querySelector('p')).after(test);
+      const compare=el('button','r312-b art430',/^(sr_phoenix|lg_emberphoenix)$/.test(i.id)?'Compare firebirds':'Compare artwork');
+      tools.append(compare);d.append(tools);
+    }
+  }
+  function pose(i,o,t){
+    const elapsed=(performance.now()-press)/1000;
+    if(press && elapsed<1.4){
+      o.react=dist*Math.max(0,1-elapsed/1.4);
+      o.fv=o.react;
+      if(i.s==='ast')o.rot+=dist*4*Math.sin(elapsed*Math.PI/1.4);
+      if(i.s==='mlt')o.rot+=Math.sin(elapsed*4)*.45;
+      if(i.s==='gate')o.side=elapsed<.7?'in':'out';
+    }
+    if(i.s==='liv'&&poseAt!==null){
+      o.bank=bank;o.rot=bank*.68;o.age=poseAt;o.fin=Math.max(0,poseAt-4);o.fl=1-o.fin;
+      return poseAt;
+    }
+    return t;
+  }
+  function art(i){
+    const dialog=el('dialog','atlas430 r118-box'),row=el('div','artrow430'),close=el('button','r312-b','Done');
+    D.body.append(dialog);close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
+    const mode=el('select');mode.setAttribute('aria-label','Appearance');
+    ['Colour','Silhouette','With effects'].forEach((v,k)=>mode.add(new Option(v,k)));
+    dialog.append(close,mode,row);
+    const picks=[i.id,i.id==='sr_phoenix'?'lg_emberphoenix':i.id==='lg_emberphoenix'?'sr_phoenix':H.eqId(i.s),''];
+    const items=H.items.filter(q=>q.s===i.s);
+    for(let k=0;k<3;k++){
+      const col=el('div'),pick=el('select');pick.setAttribute('aria-label','Look '+(k+1));
+      pick.add(new Option('Choose look',''));items.forEach(q=>pick.add(new Option(q.n,q.id)));
+      pick.value=picks[k]||'';row.append(col);col.append(pick);
+    }
+    function render(){
+      for(const col of row.children){
+        const pick=col.firstChild,q=H.byId[pick.value];col.replaceChildren(pick);
+        if(!q)continue;
+        const c=el('canvas');c.width=260;c.height=224;
+        const s=q.id===i.id?L.view(i.id):L.cur(q.id);
+        const x=c.getContext('2d');
+        W.hubR349.paint(x,q,130,103,({liv:172,ast:66,mlt:49,gate:104})[q.s]||61,1.38,{stage:s,react:mode.value==='2'?.85:0,bank:.32,lean:mode.value!=='2'});
+        if(mode.value==='1')c.style.filter='brightness(0) invert(1)';
+        const name=({m:'Mythic',l:'Legendary',e:'Epic',r:'Rare',c:'Common'})[q.r];
+        col.append(c,el('div',null,name+' · '+s+' / '+(L.count[q.id]||1)),el('small',null,H.shop().own[q.id]?'Owned':q.crate?'Crates':q.earn?q.txt:q.p+' pts'));
+      }
+    }
+    dialog.onchange=render;render();dialog.showModal();
+  }
+  D.addEventListener('change',e=>{
+    const b=e.target,o=root();if(!o?.contains(b))return;
+    if(b.matches('.nav430')&&b.value)o.querySelector('[data-a="tab"][data-i="'+b.value+'"]').click();
+    if(b.id==='cat430')o.querySelector('[data-a="cat"][data-i="'+b.value+'"]')?.click();
+    if(b.id==='style430'){designer=b.value;H.filter430(o.querySelector('#find430').value,designer);}
+  });
+  D.addEventListener('input',e=>{
+    const b=e.target;
+    if(b.id==='find430'){
+      clearTimeout(filterTimer);filterTimer=setTimeout(()=>{
+        if(!b.isConnected)return;
+        const q=b.value,p=b.selectionStart;
+        H.filter430(q,designer);
+        const next=D.getElementById('find430');next.focus({preventScroll:true});next.setSelectionRange(p,p);
+        root().querySelector('.r312-g').scrollTop=0;
+      },180);
+    }
+    if(b.matches('[data-compare430]'))b.parentNode.style.setProperty('--divider',b.value+'%');
+    if(b.matches('.test430 input'))poseAt=b.value/100;
+  });
+  D.addEventListener('click',e=>{
+    const b=e.target.closest('button,[role=button]'),o=root();if(!b||!o?.contains(b))return;
+    if(b.matches('.filter430'))b.setAttribute('aria-expanded',String(o.classList.toggle('filters430')));
+    if(b.matches('.clear430')){designer='';H.filter430('','',o.querySelector('#cat430').value==='all'?'ast':o.querySelector('#cat430').value);}
+    if(b.matches('.back430')&&!ignoreBack)close();
+    if(b.matches('.r312-tb'))designer='';
+    if(b.matches('[data-a=cat],[data-a=rf]'))o.classList.remove('filters430');
+    if(b.matches('[data-crates430]')){
+      e.stopPropagation();const i=H.byId[b.dataset.crates430];H.tab('crates');
+      const odds=W.hubR312crates.odds;
+      const idx='crelm'.indexOf(i.r);
+      o.querySelectorAll('[data-a=cr_open]').forEach(btn=>{
+        const p=odds[btn.dataset.i]?.[idx];if(!p)return;
+        btn.closest('.r312-c').prepend(el('strong','eligible430',i.n+' · eligible'));
+      });
+    }
+    if(b.matches('[data-map430]')){designer='';H.filter430('','',...b.dataset.map430.split(' '));}
+    if(b.matches('.r312-tl i')){D.getElementById('day430').textContent=b.title;}
+    if(b.matches('.art430'))art(H.byId[W.hubR349s.sel()]);
+    if(b.matches('[data-a=r349_reset]'))reset();
+    if(b.matches('[data-pose]')){
+      const j=+b.dataset.pose,r=b.parentNode.querySelector('input');
+      if(r){poseAt=[.27,2,2.76,2.76,4.96][j];r.value=poseAt*100;bank=j===2?-.76:j===3?.76:0;}
+      else {press=performance.now();dist=b.textContent==='Gentle flick'?.38:1;W.hubR349s.tryFx();}
+    }
+  },true);
+  D.addEventListener('keydown',e=>{
+    const o=root();if(!o||o.hidden)return;
+    if(D.querySelector('.atlas430[open]')){if(e.key==='Escape')e.stopPropagation();return;}
+    if(e.key==='Escape'&&o.classList.contains('inspect430')&&!o.querySelector('.r395-fs')){
+      e.stopImmediatePropagation();close();return;
+    }
+    if((e.key==='Enter'||e.key===' ')&&o.contains(e.target)&&e.target.matches('.r312-c[data-r349],[data-map430],.r312-tl i')){e.preventDefault();e.target.click();}
+  },true);
+  mobile.addEventListener('change',close);
+  let swipe=null,ignoreBack=false;
+  D.addEventListener('pointerdown',e=>{
+    if(!e.target.matches('.back430'))return;
+    swipe={y:e.clientY,p:e.pointerId,d:e.target.parentNode};e.target.setPointerCapture(e.pointerId);
+  });
+  D.addEventListener('pointermove',e=>{
+    if(!swipe||e.pointerId!==swipe.p)return;
+    swipe.d.style.transform='translateY('+Math.max(0,e.clientY-swipe.y)+'px)';
+  });
+  function end(e){
+    if(!swipe||e.pointerId!==swipe.p)return;
+    const d=swipe.d,dy=e.clientY-swipe.y;d.style.transform='';swipe=null;
+    if(Math.abs(dy)>4){ignoreBack=true;setTimeout(()=>ignoreBack=false,100);}
+    if(dy>72&&e.type==='pointerup')close();
+    else if(dy>4&&!M.reduced())d.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:190,easing:'ease-out'});
+  }
+  D.addEventListener('pointerup',end);D.addEventListener('pointercancel',end);
+  const toolsOpen=c=>!!c&&!D.hidden&&!!c.closest('.tools430[open]')&&!!c.getClientRects().length;
+  // The comparison pictures draw only while the section is open: start them when it opens.
+  D.addEventListener('toggle',e=>{
+    if(!e.target.matches?.('.tools430')||!e.target.isConnected)return;
+    showTools=e.target.open;
+    if(showTools)for(const k of ['hubR362','hubR356l','hubR386'])W[k]?.kick?.();
+  },true);
+  function visible(c){
+    if(!c||D.hidden || !c.closest('.tools430[open]'))return false;
+    const r=c.getBoundingClientRect();return !!r.width&&r.bottom>0&&r.top<innerHeight;
+  }
+  W.hubCatalog={visible,toolsOpen,bar,open,close,reset,pose,panel,decorate,matches,style,validOffer};
+})(window,document);
+
+;
+// Legendary mechanisms. All stages must read even when paused. Local geometry
+// stays within the object so tiny previews never paint over neighbouring items.
+(function(W){
+  'use strict';
+  const P=W.hubMotion.painters, L=W.hubR351l;
+  function define(id,names,draw){
+    P[id]=draw;
+    L.stages[id]=names;
+  }
+  define('lg_harrier',['Interceptor: gold-edged swept fins.','Talon: two hooked blades rotate out.','Falcon: a second set of split wing blades opens at speed.'],
+    ({s,t,at,shape,gold,silver,line,shine,o,sin})=>{
+      const lift=(o.fl??.6)*(1-(o.fin||0));
+      for(const d of [-1,1])at(0,0,0,()=>{
+        if(s>1)at(5,-8,.24-lift*.26,()=>{
+          shape('M0 0 L30 19 L32 31 L19 25 L23 21 L0 13Z',gold,'#ffe1a1',1);
+          if(s===3)shape('M1 4 Q26 11 38 -9 L35 7 L25 14 L6 15Z',silver,gold,1.5);
+        });
+        shape('M3 -10 L20 29 L4 20Z','#172033',gold,2);
+        if(s===3)shine(17,23,6,'#ffaf27');
+      },d,1);
+      shape('M0 -44 L9 16 L0 29 L-9 16Z',gold,'#fff9d1',1.2);
+      shape('M0 -19 L5 4 L0 11 L-5 4Z','#15345c','#a3daf6',1);
+      shine(0,26,6+sin(t*6),'#ffa62c');
+    });
+  define('lv_violet',['Amethyst: narrow plated hull.','Violet current: side panels separate from the keel.','Afterglow: three articulated nacelles shed violet light.'],
+    ({s,t,at,shape,metal,shine,silver,oval,sin,o})=>{
+      const coat=metal(-17,-21,'#dcb9ff','#663493','#251337','#c48dff');
+      for(const d of [-1,1])at(d*(s>1?3:0),0,0,()=>{
+        shape('M1 -18 L16 5 L20 28 L2 18Z',coat,'#e8bdff',1);
+        if(s>1)shape('M14 -9 L22 4 L25 26 L16 15Z','#56298a',silver,1.5);
+        if(s===3)at(25,20,((o.fin||0)-.6)*.4,()=>{
+          oval(0,0,6,13,coat,silver,1);shine(0,11,8,'#c450ff');
+        });
+      },d,1);
+      shape('M0 -45 Q19 -7 5 25 L0 29 L-5 25 Q-19 -7 0 -45',coat,silver,1);
+      shape('M0 -26 L5 -7 L0 6 L-5 -7Z','#d9c6ff');shine(0,24,7+sin(t*5),'#c96bff');
+    });
+  define('lg_gilded',['Archway: a pointed royal arch.','Keyholder: twin geared hinges turn in the frame.','Audience: engraved doors fold back on passage.'],
+    ({s,t,at,shape,oval,line,gold,star,hit,sin})=>{
+      shape('M-29 37 V-15 Q-25 -29 0 -43 Q25 -29 29 -15 V37Z','#141024',gold,5);
+      for(const d of [-1,1])at(0,0,0,()=>{
+        line([26,33,36,33,36,-12,21,-26],gold,3);
+        if(s===3)at(26,0,0,()=>{
+          shape('M0 -19 L-24 -35 V34 H0Z','#67391f',gold,1.6);
+          shape('M-4 -16 L-12 -23 L-21 -13 L-13 23Z',gold);
+        },1-.88*hit,1);
+        if(s>=2)at(30,0,t*.8,()=>{
+          oval(0,0,7,7,'#372326',gold,2);star(0,0,10,gold);
+        });
+      },d,1);
+      star(0,-37,6+sin(t*3),'#fff4c2');
+    });
+  define('lg_ashen',['Basalt: cracked stone lintel.','Cinder: hot channels and rising ash.','Crucible: split shutters slide into the stone.'],
+    ({s,t,at,shape,line,stone,shine,metal,hit})=>{
+      const basalt=metal(-32,-21,'#8a6560','#291e2b','#76423b');
+      shape('M-39 34 L-35 -38 L34 -36 L40 32Z','#1a0c13');
+      for(const d of [-1,1])at(0,0,0,()=>{
+        shape('M24 -32 L41 -25 L36 0 L43 14 L38 39 H21Z',basalt,'#b05b36',1.4);
+        if(s>=2){
+          line([28,35,34,14,26,8,36,-12,31,-26],'#ff6834',2.6);
+          for(let j=0;j<4;j++)shine(21-j*4,33-(j*13+t*16)%58,4,'#ff6034');
+        }
+        if(s===3)at(5+hit*16,0,0,()=>{
+          shape('M0 -29 L18 -21 L19 33 L3 29 L9 14 L0 0Z',basalt,'#fe8447',1.8);
+        });
+      },d,1);
+      shape('M-45 -29 L-39 -40 H34 L45 -23 L4 -18 L-9 -23 L-36 -16Z',basalt,'#c9815d',1.5);
+      if(s>=2)shine(0,-26,9,'#ff591e');
+    });
+  define('lg_frost',['Looking glass: frozen hexagonal pane.','Rime: six crystals grow at the corners.','Refreeze: branching veins join across the glass on passage.'],
+    ({s,t,radial,shape,line,star,metal,hit,sin})=>{
+      const ice=metal(-29,-27,'#c7f4ff','#364975','#aadfff','#162647');
+      shape('M0 -39 L33 -20 V20 L0 39 L-33 20 V-20Z',ice,'#ebffff',3);
+      radial(6,0,i=>{
+        if(s>=2)shape('M0 -48 L8 -32 L0 -19 L-8 -32Z',ice,'#affaff',1);
+        if(s===3){line([0,-31,7,-19,-4,-14,0,-8+hit*8],'white',1.3);line([7,-19,14,-16],'white',1);}
+        if(i===1)star(0,-28,5+sin(t*3),'#fff');
+      });
+    });
+  define('th_gothic',['Vault: a dark lancet window.','Vigil: candles reveal the tracery.','Rose window: stained glass turns in the vaulted arch.'],
+    ({s,t,shape,at,radial,gold,metal,line,shine,oval,star,sin})=>{
+      shape('M-33 34 V-5 Q-31 -27 0 -43 Q31 -27 33 -5 V34Z',metal(-28,-24,'#341942','#942239','#170f2c'),gold,3);
+      for(let d of [-1,1])at(0,0,0,()=>{
+        shape('M3 31 V-8 L13 -18 L23 -7 V31Z','#191124',gold,2);
+        if(s>=2){line([13,28,13,12],gold,4);shine(13,10,9+sin(t*7),'#ffad38');}
+      },d,1);
+      if(s===3)at(0,-11,t*.15,()=>{oval(0,0,18,18,'#441745',gold,2);radial(8,0,i=>oval(0,-10,3,7,i%2?'#d74f68':'#746cde',gold,1));star(0,0,7,'#fff');});
+    });
+  define('ab_crown',['Coronet: a gold crest on the landing edge.','Jewels: rubies light in sequence.','Crownfall: the base locks to the surface and sparks run outward.'],
+    ({s,t,shape,at,gold,line,shine,hit,wave})=>{
+      line([-40,25,40,25],gold,2);
+      at(0,-4*hit,0,()=>{
+        shape('M-24 20 L-34 -19 L-15 -7 L0 -30 L15 -7 L34 -19 L24 20Z',gold,'#ffe9a3',1);
+        shape('M-22 14 H22 V5 H-22Z','#421532');
+        if(s>=2)for(let j=-1;j<=1;j++)shine(j*15,9,5+wave(4,j)*5,'#ff375f');
+        if(s===3)for(let d of [-1,1])at(0,0,0,()=>{
+          line([22,20,38,8-hit*20],gold,2);line([28,23,46,18-hit*8],gold,2);
+        },d,1);
+      });
+    });
+  define('ab_storm',['Hard hitter: a single bolt strikes the surface.','Charge: branching electric channels.','Storm: forked bolts run along the contact edge.'],
+    ({s,t,shape,line,shine,hit,wave})=>{
+      shape('M7 -41 L-23 1 H-4 L-16 30 L24 -9 H8 L21 -41Z','#73aaff','#e5fcff',2);
+      if(s>1)line([2,-3,33,4,25,11,37,21],'#cdceff',2.4);
+      if(s===3)for(let d of [-1,1])line([-14,26,9*d,31,20*d,25,40*d,28-hit*6],'#86d6ff',3);
+      shine(-12,24,9+wave(6)*6+hit*11,'#7699ff');
+    });
+  for(const id of ['ttl_legend','ct_legend']){
+    const clock=id==='ttl_legend';
+    define(id,clock?['Hour legend: engraved lettering.','Minute marks: gold ticks rise over the name.','Time crest: the clock hand turns.']:['Living legend: embossed gold letters.','Engraving: filigree grows beneath the name.','Laurel: two branches embrace the title.'],
+      ({x,s,t,gold,at,oval,line,shape,star,radial,sin})=>{
+        x.textAlign='center';x.font='bold 19px Georgia, serif';x.fillStyle=gold;x.fillText(clock?'Hour':'Living',0,-5);x.fillText('Legend',0,13);
+        if(s>=2&&clock)at(0,-27,0,()=>{
+          radial(8,0,()=>line([0,-10,0,-13],gold,1.5));
+          if(s===3){oval(0,0,11,11,null,gold,1);at(0,0,t,()=>line([0,-8,0,0,5,0],gold,1.5));}
+        });
+        if(!clock&&s>=2)for(let d of [-1,1])at(0,0,0,()=>{
+          shape('M0 28 Q25 27 38 7',null,gold,1.4);
+          if(s===3)for(let j=0;j<5;j++)oval(8+j*7,26-j*j,3,6,gold,null,1,-.6);
+        },d,1);
+        star(0,clock?24:-26,5+sin(t*2)*2,'#ffdb83');
+      });
+  }
+})(window);
+
+;
 // ===== Round 351: shop usability on top of the showroom (script-145). Sorting, empty-filter message with a way back, last category / rarity / selected item per category remembered for the visit, live Daily refresh countdown. Only reads and reorders the existing cards; purchase, equip, prices and ownership are untouched. =====
 (function () {
   var W = window, D = document; if (W.hubR351ux) return;
-  var SK = 'r351_shop', RO = { c: 0, r: 1, e: 2, l: 3, m: 4 }, busy = false, ov = null, restored = false;
+  var SK = 'r351_shop', RO = { c: 4, r: 3, e: 2, l: 1, m: 0 }, busy = false, ov = null, restored = false;
   function H() { return W.hubR312; }
   function ld() { try { return JSON.parse(sessionStorage.getItem(SK) || '{}'); } catch (e) { return {}; } }
   function sv(o) { try { sessionStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }
-  function idOf(c) { var b = c.querySelector('[data-i]'); return b && b.getAttribute('data-i'); }
+  function idOf(c) { if(c.dataset.item)return c.dataset.item; var b = c.querySelector('[data-i]'); return b && b.getAttribute('data-i'); }
   function curCat() { var b = ov && ov.querySelector('.r312-cat.on,[data-a="cat"].on'); return b ? b.getAttribute('data-i') : ''; }
   function curRf() { var b = ov && ov.querySelector('.r312-fc.on'); return b ? b.getAttribute('data-i') || '' : ''; }
   function sortCards() {
-    var g = ov.querySelector('.r312-g'); if (!g) return; var how = ld().sort || ''; if (!how) return;
+    var g = ov.querySelector('.r312-g'); if (!g || !g.querySelector('.r312-flt')) return; var how = ld().sort || ''; if (!how) how='rarity';
     var h = H(), s = h && h.shop ? h.shop() : { own: {} }, by = h && h.byId ? h.byId : {};
     var key = { rarity: function (i) { return RO[i.r] || 0; }, name: function (i) { return String(i.n || '').toLowerCase(); }, price: function (i) { return typeof i.p === 'number' ? i.p : 1e9; }, owned: function (i) { return s.own[i.id] ? 0 : 1; } }[how]; if (!key) return;
     var groups = new Map(); Array.prototype.forEach.call(g.querySelectorAll('.r312-c'), function (c) { var p = c.parentNode; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(c); });   // cards stay inside their own category block
@@ -11124,12 +12809,12 @@
   }
   function addSort() {
     var f = ov.querySelector('.r312-flt'); if (!f || f.querySelector('.r351-sort')) return; var sel = D.createElement('select'); sel.className = 'r351-sort'; sel.setAttribute('aria-label', 'Sort items');
-    sel.innerHTML = '<option value="">Sort: default</option><option value="rarity">Rarity</option><option value="name">Name</option><option value="price">Price</option><option value="owned">Owned first</option>'; sel.value = ld().sort || '';
+    sel.innerHTML = '<option value="">Mythic first</option><option value="rarity">Rarity</option><option value="name">Name</option><option value="price">Price</option><option value="owned">Owned first</option>'; sel.value = ld().sort || '';
     sel.addEventListener('change', function () { var o = ld(); o.sort = sel.value; sv(o); busy = true; sortCards(); busy = false; }); f.appendChild(sel);
   }
   function empty() {
     var g = ov.querySelector('.r312-g'); if (!g) return; var n = g.querySelectorAll('.r312-c').length, e = g.querySelector('.r351-empty'), rf = curRf();
-    if (!n && rf && ov.querySelector('.r312-tb.on[data-i="looks"],.r312-tb.on')) { if (!e) { e = D.createElement('div'); e.className = 'r351-empty'; e.innerHTML = '<span>Nothing in this category at this rarity.</span> <button type="button" class="r312-b" data-a="rf" data-i="">Show all rarities</button>'; g.appendChild(e); } } else if (e) e.remove();
+    if (!n && !g.querySelector(".r312-em") && rf && ov.querySelector('.r312-tb.on[data-i="looks"],.r312-tb.on')) { if (!e) { e = D.createElement('div'); e.className = 'r351-empty'; e.innerHTML = '<span>Nothing in this category at this rarity.</span> <button type="button" class="r312-b" data-a="rf" data-i="">Show all rarities</button>'; g.appendChild(e); } } else if (e) e.remove();
   }
   function remember() {
     var o = ld(), c = curCat(); o.cat = c; o.rf = curRf(); var sel = W.hubR349s && W.hubR349s.sel && W.hubR349s.sel(); if (sel && c) { o.sel = o.sel || {}; o.sel[c] = sel; } sv(o);

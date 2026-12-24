@@ -92,9 +92,9 @@
   function paintTrail(a, id, fly, now) {
     erase();
     var keep = id === 'my_heart' ? 2500 : id === 'my_chrono' ? 980 : 0;
-    if (trailId !== id || !keep || W.hubMotion?.reduced()) path.length = 0;
+    if (trailId !== id || !keep) path.length = 0;
     trailId = id;
-    if (!keep || W.hubMotion?.reduced()) return;
+    if (!keep) return;
     var prev = path[path.length - 1];
     if (fly && (!prev || now - prev.t >= 15)) {
       if (prev && (now - prev.t > 140 || Math.hypot(a.x-prev.x,a.y-prev.y)>180)) path.length=0;

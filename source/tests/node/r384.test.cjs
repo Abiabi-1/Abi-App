@@ -4,6 +4,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
 (async () => {
   const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1366, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 260)));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
+    await p.evaluate(() => { if (window.hubMotion) for (const k of Object.keys(hubMotion.painters)) delete hubMotion.painters[k]; });   // R432: these check the older layered art under the new painters
   await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(3000);
   const R = await p.evaluate(() => {
     const A = hubR349, sh = hubR312.shop(); sh.us = sh.us || {}; ['my_sovereign','my_weaver','my_eclipse','my_garden','my_crown','my_observatory'].forEach(i => sh.us[i] = 5); hubR312.shopSave(sh);

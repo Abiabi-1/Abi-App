@@ -1676,5 +1676,14 @@ See `FEATURES_V428_NINE_TRAITS.md`.
 ## R429: older leftovers
 See `FEATURES_V429_OLDER_LEFTOVERS.md`.
 
-## R430 · Mythic motion and shop
-Five-stage Mythics, three-stage Legendaries, Phoenix flight, equipped-entry credit, catalog and preview updates, Echo cleanup and motion checks. Review status and performance limits are in `FEATURES_V430_MYTHIC_MOTION.md`.
+## R430: skill check 1-250, gaps, Mythic asteroid art fix
+See `FEATURES_V430_SKILL_CHECK_1_250.md`.
+
+## R431: level III ideas (noted only)
+See `FEATURES_V431_LEVEL3_IDEAS_NOTED.md`.
+
+## R432: Codex Mythic motion, reviewed and merged
+See `FEATURES_V432_CODEX_MYTHIC_MOTION_REVIEW.md`.
+
+## R430 development notes and R433 premium evolution
+See `FEATURES_V430_MYTHIC_MOTION.md` and `FEATURES_V433_PREMIUM.md`.

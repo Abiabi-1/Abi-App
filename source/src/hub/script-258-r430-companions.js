@@ -2,7 +2,7 @@
 (function(W){
   'use strict';
   const P=W.hubMotion.painters;
-  function impulse(event){return event&&!W.hubMotion.reduced()?Math.max(0,1-(performance.now()-event)/800):0;}
+  function impulse(event){return event?Math.max(0,1-(performance.now()-event)/800):0;}
   P.my_observatory=function({s,t,shape,at,line,oval,star,shine,gold,silver,hit,wave}){
     const tilt=-.8+wave(1.6)*.44-hit*.28;
     for(let i=0;i<Math.min(3,s);i++)oval(0,19-i*6,24+i*4,6,'#162349',i%2?silver:gold,2);
@@ -41,7 +41,7 @@
     if(s===5)shape('M-6 -7 L0 -37 L6 -7Z',gold);
   };
   P.my_seed=function({s,t,at,line,star,shape,shine,metal,hit,sin,ball}){
-    const growth=W.hubR343m?.goals()||0, n=s===5?12:s*2;
+    const growth=W.hubR343m?.goals()||0, n=s===5?12:Math.max(s*2,growth);   // one branch per goal hour, whatever the stage
     ball(0,19,13,'#68c46a','#412458','#ffe99d');
     if(s>1)shape('M-8 22 Q7 0 -4 -18 Q8 -9 6 22Z',metal(-6,1,'#654029','#f9d66e','#416c51'));
     for(let j=0;j<n;j++){

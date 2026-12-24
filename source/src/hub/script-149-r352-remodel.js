@@ -351,7 +351,7 @@
     (function reg() { if (W.hubR312 && W.hubR312.addItems) W.hubR312.addItems(DEFS); else setTimeout(reg, 300); })();
     M.def = { b: [30, 30, 36], l: [118, 118, 132], cr: 11, over: [['layers', [110, 112, 126]], ['cavities', 6]], post: [], d: { c: [150, 146, 140], k: 'dust' }, t: { col: [140, 138, 134], sh: 'dot' } };
 
-    function isOld(item) { return !!item && item.s === 'ast' && item.id.indexOf('sr_') !== 0 && !item.virt; }
+    function isOld(item) { return !!item && item.s === 'ast' && item.id.indexOf('sr_') !== 0 && !item.virt && !(A.x && A.x[item.id]); }
     function mine(item) { return !!item && (isOld(item) || item.id === 'def_ast' || MLS[item.id] || RKS[item.id] || item.s === 'ttl' || item.s === 'abl' || item.s === 'thm' || item.id === 'def_gate'); }
     var P0 = A.paint, HAS0 = A.has, NEW0 = A.isNew, HULL0 = A.hull, FLAME0 = A.flame, TRAIL0 = A.trail, PORTAL0 = A.portal;
     A.paint = function (x, item, cx, cy, size, t, o) {

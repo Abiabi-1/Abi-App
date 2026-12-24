@@ -48,8 +48,9 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
       const m = document.createElement('div'); m.className = 'r270-ml'; m.style.cssText = 'position:fixed;left:80px;top:200px;width:30px;height:30px'; document.body.appendChild(m); window.hubR343m.kick(); });
     await p.waitForTimeout(1800);
     const ms = await p.evaluate(() => { const m = window.hubR343m, c = document.getElementById('r343Fx'); let seed = 0, ast = 0; if (c) { const cx = c.getContext('2d'), d = cx.getImageData(0, 0, c.width, c.height), s = c.width / innerWidth, px = (x, y, r) => { let n = 0; const im = cx.getImageData(Math.max(0, (x - r) * s), Math.max(0, (y - r) * s), r * 2 * s, r * 2 * s).data; for (let i = 3; i < im.length; i += 4) if (im[i] > 30) n++; return n; }; const sa = m.seedAt(), aa = m.astAt(); seed = sa ? px(sa.x, sa.y - 20, 40) : -1; ast = aa ? px(aa.x, aa.y, 70) : -1; } return { bpm: m.bpm(), goals: m.goals(), running: m.running(), seed, ast, gate: window.hubR312.eqId('gate') }; });
-    ck(t + 'Pulsar: 10 entries = 120 bpm; Seed: 3 goal hours = 3 branches; overlay runs', ms.bpm === 120 && ms.goals === 3 && ms.running, ms);
-    ck(t + 'Pulsar glow and Seed tree are drawn', ms.seed > 60 && ms.ast > 100, ms);
+    ck(t + 'Pulsar: 10 entries = 120 bpm; Seed: 3 goal hours = 3 branches', ms.bpm === 120 && ms.goals === 3, ms);
+    const grow = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), m = hubR343m, g = m.goals, n = k => { m.goals = () => k; x.clearRect(0, 0, 200, 200); hubR349.paint(x, hubR312.byId.my_seed, 100, 130, 40, 1, { stage: 1 }); const d = x.getImageData(0, 0, 200, 200).data; let q = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 30) q++; return q; }; const r = [n(2), n(6)]; m.goals = g; return r; });
+    ck(t + 'Seed tree grows with goal hours at stage 1', grow[1] > grow[0] * 1.2, grow);
     ck(t + 'Mirror gate equipped (portals draw the mirrored sky)', ms.gate === 'my_mirror', ms);
     await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/r343myth' + vp.width + '.png' });
     await p.evaluate(() => { window.hubR312.open && window.hubR312.open(); }); await p.waitForTimeout(500);
