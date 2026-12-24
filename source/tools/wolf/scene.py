@@ -6,9 +6,9 @@ class Scene:
     def __init__(s, hairs=110000, res=(256, 256), spp=48, rim=1.0):
         bpy.ops.wm.read_factory_settings(use_empty=True); s.w = w = Wolf(hairs); sc = s.sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.use_adaptive_sampling = True; c.max_bounces = 6; c.transparent_max_bounces = 6
         sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = res; sc.render.use_persistent_data = False; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.cycles_curves.shape = 'RIBBONS'; sc.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
-        W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; bg = [n for n in W.node_tree.nodes if n.type == 'BACKGROUND'][0]; bg.inputs[0].default_value = (.48, .58, .70, 1); bg.inputs[1].default_value = .24
+        W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; bg = [n for n in W.node_tree.nodes if n.type == 'BACKGROUND'][0]; bg.inputs[0].default_value = (.30, .48, .78, 1); bg.inputs[1].default_value = .22
         s.lights = {}
-        for n, e, col, sz in (('key', 2.1, (.80, .92, 1), .25), ('rimL', 3.6 * rim, (.22, 1, .72), .3), ('rimR', 3.4 * rim, (.20, .62, 1), .3)):
+        for n, e, col, sz in (('key', 1.6, (.62, .82, 1), .2), ('rimL', 6. * rim, (.16, 1, .74), .2), ('rimR', 6. * rim, (.14, .60, 1), .2)):
             l = bpy.data.lights.new(n, 'SUN'); l.energy = e; l.color = col; l.angle = sz; o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); s.lights[n] = o
         cam = bpy.data.cameras.new('c'); s.cam = bpy.data.objects.new('c', cam); sc.collection.objects.link(s.cam); sc.camera = s.cam
         def mat(n, col=None, rough=.6, attr=None, hair=False, emit=None, coat=0, spec=.5):
@@ -29,11 +29,11 @@ class Scene:
             if k in ('skin', 'ear'):
                 col = hc[tree.query(v)[1]] * .5; h = v - HB; hd = wt[:, IX['head']] + wt[:, IX['jaw']] > .5; e = np.minimum(np.linalg.norm(h - E_, axis=1), np.linalg.norm(h - E_ * V(1, -1, 1), axis=1)); dk = np.maximum(ss(.030, .019, e), hd * ss(.09, .12, h[:, 0]) * ss(-.030, -.036, h[:, 2]) * ss(-.066, -.050, h[:, 2]))[:, None]
                 col = col * (1 - dk) + dk * V(.008, .007, .007); inn = hd * ss(.034, .024, np.abs(h[:, 1])) * (np.abs(h[:, 2] + .0455) < .0075) * (h[:, 0] < .235); col = np.where(inn[:, None] > .5, V(.07, .018, .018), col)
-            if k == 'ice': q = np.repeat([0., .15, .75, 1.], 6)[:, None]; col = V(.015, .09, .20) * (1 - q) + V(.30, .70, .85) * q
+            if k == 'ice': q = np.repeat([0., .15, .75, 1.], 6)[:, None]; col = V(.010, .07, .22) * (1 - q) + V(.26, .74, .92) * q
             o = s.add(k, v, t, col); s.ob.append((o, v, wt))
             if k == 'ice': o.data.shade_flat()
         s.ey = [(s.add('eye', c0 + sp, t, np.zeros((len(sp), 3))), c0, sp, y) for c0, sp, t, y in w.eyes]
-        n, k = w.H.shape[:2]; h = s.hc = bpy.data.hair_curves.new('hair'); h.add_curves([k] * n); at = h.attributes.new('c', 'FLOAT_COLOR', 'POINT'); s.col0 = np.concatenate([w.col, np.ones((n, k, 1))], 2).astype('f4'); at.data.foreach_set('color', s.col0.ravel()); gl = w.glow[:, None, None] * V(.16, .85, 1.) * 3.2 * ss(.1, .6, np.linspace(0, 1, k))[None, :, None]; ag = h.attributes.new('g', 'FLOAT_COLOR', 'POINT'); ag.data.foreach_set('color', np.concatenate([gl, np.ones((n, k, 1))], 2).astype('f4').ravel()); r = h.attributes.get('radius') or h.attributes.new('radius', 'FLOAT', 'POINT'); r.data.foreach_set('value', w.rad.astype('f4').ravel()); h.materials.append(s.mats['hair']); sc.collection.objects.link(bpy.data.objects.new('hair', h))
+        n, k = w.H.shape[:2]; h = s.hc = bpy.data.hair_curves.new('hair'); h.add_curves([k] * n); at = h.attributes.new('c', 'FLOAT_COLOR', 'POINT'); s.col0 = np.concatenate([w.col, np.ones((n, k, 1))], 2).astype('f4'); at.data.foreach_set('color', s.col0.ravel()); gl = w.glow[:, None, None] * V(.16, .85, 1.) * 2.4 * ss(.1, .6, np.linspace(0, 1, k))[None, :, None]; ag = h.attributes.new('g', 'FLOAT_COLOR', 'POINT'); ag.data.foreach_set('color', np.concatenate([gl, np.ones((n, k, 1))], 2).astype('f4').ravel()); r = h.attributes.get('radius') or h.attributes.new('radius', 'FLOAT', 'POINT'); r.data.foreach_set('value', w.rad.astype('f4').ravel()); h.materials.append(s.mats['hair']); sc.collection.objects.link(bpy.data.objects.new('hair', h))
     def add(s, k, v, t, col):
         m = bpy.data.meshes.new(k); m.from_pydata(v.tolist(), [], t.tolist()); m.shade_smooth(); m.materials.append(s.mats[k]); o = bpy.data.objects.new(k, m); s.sc.collection.objects.link(o)
         if col is not None: a = m.attributes.new('c', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([np.asarray(col), np.ones((len(col), 1))], 1).astype('f4').ravel())
@@ -52,7 +52,7 @@ class Scene:
         Mh = M[IX['head']]
         for o, c0, sp, y in s.ey:
             o.data.vertices.foreach_set('co', X((c0 + sp * (.95 if lid > .8 else 1)) @ Mh[:3, :3].T + Mh[:3, 3]).astype('f4').ravel()); g = nz(eul(np.degrees(gaze[1]), np.degrees(gaze[0]) + 17 * y, 0) @ V(1, 0, 0)); d = nz(sp); a = np.degrees(np.arccos(np.clip(d @ g, -1, 1))); an = np.arctan2(d[:, 2], d[:, 1])
-            ir = lerp(np.tile(C('1c8dff'), (len(a), 1)), C('a8f4ff'), ss(34, 20, a)) * (.8 + .35 * noise(np.stack([np.cos(an) * 7, np.sin(an) * 7, a * .05], 1) + 9))[:, None]; col = np.where((a < 14)[:, None], V(.0, .03, .06), np.where((a < 40)[:, None], ir, np.where((a < 47)[:, None], V(.0, .02, .05), V(.01, .04, .07)))); 
+            ir = lerp(np.tile(C('0a48ff'), (len(a), 1)), C('9ff2ff'), ss(30, 15, a)) * (.8 + .35 * noise(np.stack([np.cos(an) * 7, np.sin(an) * 7, a * .05], 1) + 9))[:, None]; col = np.where((a < 9)[:, None], V(.0, .03, .10), np.where((a < 40)[:, None], ir, np.where((a < 47)[:, None], V(.0, .02, .05), V(.01, .04, .07)))); 
             lidc = ss(0, .02, lid - (.5 - .5 * d[:, 2])) if lid > 0 else np.zeros(len(a)); col = lerp(col, V(.012, .010, .010), lidc); o.data.attributes['c'].data.foreach_set('color', np.concatenate([col, np.ones((len(col), 1))], 1).astype('f4').ravel()); o.data.update()
     def top(s, H):                             # how open to the sky a hair is: 1 on the back, 0 below
         P = H[:, 0]; c = np.floor((P[:, :2] - P[:, :2].min(0)) / .025).astype(int); k = c[:, 0] * 4096 + c[:, 1]; u, i = np.unique(k, return_inverse=True); m = np.full(len(u), -9.); np.maximum.at(m, i, P[:, 2]); return ss(.055, .0, m[i] - P[:, 2])

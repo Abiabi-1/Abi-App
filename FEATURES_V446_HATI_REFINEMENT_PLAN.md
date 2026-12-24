@@ -6,7 +6,7 @@ Hati: 1 smoother head turns, 2 paw steps leave light on the ice, 3 ears turn to 
 ## Seen when compared with the reference picture
 Thin, straight legs with small paws; flat grey-blue body; the crown is a flat comb; the forehead mark looks like a key; the sleeping wolf lies stretched out with its legs merged into the body; the running wolf has a stiff neck; no snarl at rest. The trail is a bundle of hairs that ends in a red thread.
 
-## Proposed, NOT approved
+## Items 9 to 28: all approved 24 Dec 2026
 Wolf look:
 9. Stronger body: thicker upper legs, clear joints, big paws with claws, deep chest, bushy tail visible while standing.
 10. Fur with depth: near-black back, dark blue shadows, longer and uneven tufts on neck, belly and legs, blue-green light only on the edges.
@@ -32,3 +32,8 @@ Other looks:
 26. Void: trail arcs fade and curve into the hole instead of lying in rows.
 27. World Within: its tail becomes streaming clouds and sea spray lit by the aurora, so the two looks no longer share the aurora trail.
 28. All three: the hour number gets a soft dark halo, so it is readable on bright art.
+
+## Status
+- Quick picture of the new wolf made and sent: body, fur, face, eyes, crown, forehead lines, prowl, curled sleep and run (9 to 17) exist in `source/tools/wolf` only. The app still shows the old wolf (`art/hati_sheet.webp` not changed).
+- Not started: 1 to 8, 18 to 28, Tide moonlet. They wait for the owner's yes to the picture.
+- Seen in the picture, to fix in the build: the run is too dark at small size, the paw that is set forward makes that leg look long, crystals still stand close together from the front.

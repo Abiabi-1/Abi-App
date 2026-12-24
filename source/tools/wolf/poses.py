@@ -23,13 +23,13 @@ def howl(t):
     A = {'jaw': (JAW - 26 * t, 0, 0), 'neck': (26 * t, 0, 0), 'neck2': (22 * t, 0, 0), 'head': (20 * t, 0, 0), 'chest': (4 * t, 0, 0), 'tail1': (4 * t, 0, 0)}
     for S in 'LR': A['ear' + S] = (30 * t, 0, 0)
     return pose(A), None
-def lie():                                    # asleep: belly down, head on the front paws, tail round the side
-    A = {'jaw': (JAW, 0, 0), 'spine': (0, 7, 0), 'chest': (-3, 9, 0), 'neck': (-40, 10, 0), 'neck2': (-24, 8, 0), 'head': (62, 8, -6), 'pelvis': (10, -14, 0), 'tail1': (22, -46, 0), 'tail2': (24, -50, 0), 'tail3': (22, -40, 0)}
-    for S, y in (('L', 1), ('R', -1)): A['sca' + S] = (12, 0, 0); A['hum' + S] = (-30, 0, -6 * y); A['rad' + S] = (100, 0, 0); A['pas' + S] = (8, 0, 0); A['toe' + S] = (-4, 0, 0); A['fem' + S] = (44, 0, 10 * y); A['tib' + S] = (-66, 0, 0); A['met' + S] = (94, 0, 0); A['hto' + S] = (-6, 0, 0); A['ear' + S] = (16, 0, 0)
+def lie():                                    # asleep, curled up: the body makes a ring, nose under the tail
+    A = {'jaw': (JAW, 0, 0), 'spine': (0, 34, 0), 'chest': (-4, 44, 0), 'neck': (-40, 42, 0), 'neck2': (-20, 26, 0), 'head': (44, 12, -6), 'pelvis': (4, -44, 0), 'tail1': (-14, -58, 0), 'tail2': (-44, -40, 0), 'tail3': (-30, -34, 0)}
+    for S, y in (('L', 1), ('R', -1)): A['sca' + S] = (12, 0, 0); A['hum' + S] = (-20, 0, -6 * y); A['rad' + S] = (-70, 0, 0); A['pas' + S] = (-8, 0, 0); A['toe' + S] = (-4, 0, 0); A['fem' + S] = (44, 0, 10 * y); A['tib' + S] = (-66, 0, 0); A['met' + S] = (94, 0, 0); A['hto' + S] = (-6, 0, 0); A['ear' + S] = (16, 0, 0)
     w = np.eye(4); w[2, 3] = -.41; return pose(A), w
 
-def prowl(yaw=0, up=0, mouth=0, ear=0, howl=0, snarl=0):   # stands over the ice, head low; yaw / up = where the head looks (degrees); mouth 0..1
-    h = howl; A = {'jaw': (JAW - 36 * mouth - 18 * h, 0, 0), 'chest': (-5 + 6 * h, yaw * .06, 0), 'spine': (1, 0, 0), 'neck': (-26 + up * .25 + 46 * h, yaw * .22, 0), 'neck2': (-22 + up * .25 + 44 * h, yaw * .30, yaw * .05), 'head': (42 + up * .5 - 4 * h, yaw * .48, yaw * .10), 'tail1': (-6, 16, 0), 'tail2': (-8, 14, 0), 'tail3': (-10, 10, 0)}
-    A.update({'scaL': (8, 0, 0), 'humL': (10, 0, 5), 'radL': (-8, 0, 0), 'pasL': (-6, 0, 0), 'toeL': (0, 0, 0), 'scaR': (-4, 0, 0), 'humR': (-10, 0, -5), 'radR': (4, 0, 0), 'pasR': (8, 0, 0), 'femL': (-10, 0, 5), 'tibL': (0, 0, 0), 'metL': (-4, 0, 0), 'htoL': (12, 0, 0), 'femR': (14, 0, -5), 'tibR': (-6, 0, 0), 'metR': (-6, 0, 0), 'htoR': (-2, 0, 0)})
+def prowl(yaw=0, up=0, mouth=.16, ear=0, howl=0, snarl=0):   # stands over the ice, head low; yaw / up = where the head looks (degrees); mouth 0..1
+    h = howl; A = {'jaw': (JAW - 36 * mouth - 18 * h, 0, 0), 'chest': (-5 + 6 * h, yaw * .06, 0), 'spine': (1, 0, 0), 'neck': (-34 + up * .25 + 54 * h, yaw * .22, 0), 'neck2': (-26 + up * .25 + 48 * h, yaw * .30, yaw * .05), 'head': (52 + up * .5 - 14 * h, yaw * .48, yaw * .10), 'tail1': (-6, 16, 0), 'tail2': (-8, 14, 0), 'tail3': (-10, 10, 0)}
+    A.update({'scaL': (-6, 0, 0), 'humL': (-14, 0, 5), 'radL': (2, 0, 0), 'pasL': (12, 0, 0), 'toeL': (0, 0, 0), 'scaR': (16, 0, 0), 'humR': (24, 0, -4), 'radR': (-20, 0, 0), 'pasR': (-20, 0, 0), 'toeR': (4, 0, 0), 'femL': (-10, 0, 5), 'tibL': (0, 0, 0), 'metL': (-4, 0, 0), 'htoL': (12, 0, 0), 'femR': (14, 0, -5), 'tibR': (-6, 0, 0), 'metR': (-6, 0, 0), 'htoR': (-2, 0, 0)})
     for S in 'LR': A['ear' + S] = (18 * h + 26 * snarl - 6 * ear, 0, 0)
     return A
