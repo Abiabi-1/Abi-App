@@ -23,7 +23,7 @@
     { id: 'ast_glass', s: 'ast', n: 'Glass rock', r: 'r', p: 780, c: [190, 255, 236], lore: 'Fused sand. Looks fragile. Is not.' },
     { id: 'ast_ember', s: 'ast', n: 'Ember rock', r: 'e', p: 1900, c: [255, 124, 52], lore: 'A coal that forgot to go out.' },
     { id: 'ast_frost', s: 'ast', n: 'Frost rock', r: 'r', p: 520, c: [206, 232, 255], seas: [11, 0, 14], lore: 'Winter only. Gone by mid January.' },
-    { id: 'ast_aurora', s: 'ast', n: 'Revontulet', r: 'm', crate: 1, c: [120, 255, 204], lore: 'Fox fires. In the far north they say the lights are sparks from a fox tail sweeping the snow.' },
+    { id: 'ast_aurora', s: 'ast', n: 'Hati', r: 'm', crate: 1, c: [120, 255, 204], lore: 'The wolf that chases the moon. In the old north he ran behind it every night, and the lights were his breath.' },
     { id: 'ast_nova', s: 'ast', n: 'Nova rock', r: 'l', earn: 'pts10000', txt: 'Earn 10,000 points in total', c: [255, 238, 168], lore: 'A star that agreed to be small.' },
     { id: 'ttl_night', s: 'ttl', n: 'Night shift', r: 'c', p: 100, t: 'Night shift', lore: 'A title under your name.' },
     { id: 'ttl_steady', s: 'ttl', n: 'Steady hands', r: 'c', p: 140, t: 'Steady hands', lore: 'A title under your name.' },

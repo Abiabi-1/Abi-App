@@ -1,0 +1,22 @@
+// R443: the wolf notices things: finger, empty / full hour, hard throw, silence; moon glow, wolf in the snow, young wolves at T8
+process.env.LEGACY_DIST=process.argv[2];const H=require('./_h.cjs'),shot=process.argv[3];let bad=0;const ok=(n,v,g)=>{if(!g)bad++;console.log((g?'ok   ':'FAIL ')+n,JSON.stringify(v).slice(0,400));};
+(async()=>{const b=await H.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await H.context(b,{viewport:{width:390,height:844},deviceScaleFactor:1}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});
+await p.addInitScript(()=>{window.__r437soft=1;if(!localStorage.getItem('hub_r312_shop'))localStorage.setItem('hub_r312_shop',JSON.stringify({own:{ast_aurora:{t:1}},eq:{},us:{ast_aurora:5},st:{ast_aurora:5}}));});
+await p.goto('http://legacy.local/index.html');await p.waitForTimeout(3500);
+const a=await p.evaluate(()=>{const {pose,B}=hubR442,o={},id='ast_aurora',real=performance.now.bind(performance);let n=real();performance.now=()=>n;const run=(ms,f)=>{let q;for(let i=0;i<ms/30;i++){n+=30;q={vx:0,vy:0};if(f)f(q);pose(id,q,200,300);}return q;};
+ B.last=n;B.pt=n;B.x=290;B.y=210;let q=run(1200);o.look=q.co;q=run(4000);o.away=q.co;
+ B.last=n;q=run(300,q=>{q.vx=1500;q.vy=-200;});o.leap=[q.fin,q.co];q=run(1500);o.after=q.fin;
+ B.rAt=n+1e7;B.ratio=0;B.yn=0;q=run(1100);o.yawn=q.fl;B.ratio=1.2;q=run(3000);o.alert=q.co[2];
+ B.last=n-91000;q=run(4000);o.sleep=q.tl;B.last=n;q=run(4000);o.wake=q.tl;const z={};pose('sr_world',z,1,1);o.other=Object.keys(z).length;performance.now=real;return o;});
+ok('looks to the finger (right / up), then away',[a.look,a.away],a.look[0]>.8&&a.look[1]>.8&&Math.abs(a.away[0])<.05);
+ok('hard throw = one leap along the throw',[a.leap,a.after],a.leap[0]>0&&a.leap[1][0]>.9&&a.leap[1][1]>0&&a.after===0);
+ok('yawns in an empty hour, alert at the goal, asleep after 90 s, awake again',[a.yawn,a.alert,a.sleep,a.wake],a.yawn>.5&&a.alert>.9&&a.sleep>.95&&a.wake<.05&&a.other===0);
+const d=await p.evaluate(async()=>{const id='ast_aurora',G=hubGL;for(let k=0;k<250&&!G.ready(id)&&!G.errors[id];k++)await new Promise(r=>setTimeout(r,100));const f=(s,t,o)=>{const q=G.render(id,s,60,t,o,true),c=document.createElement('canvas');c.width=q.w;c.height=q.h;const x=c.getContext('2d');x.drawImage(q.c,0,q.sy,q.w,q.h,0,0,q.w,q.h);return x.getImageData(0,0,q.w,q.h).data;},df=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>40)n++;return n;};
+ const b4=f(4,9.6,{tl:0}),b5=f(5,9.6,{tl:0});return{err:G.errors[id],look:df(b4,f(4,9.6,{tl:0,co:[1,.5,0]})),yawn:df(b4,f(4,9.6,{tl:0,fl:1})),sleep4:df(b4,f(4,9.6,{tl:1})),sleep5:df(b5,f(5,9.6,{tl:1})),leap:df(b5,f(5,9.6,{tl:0,fin:.5,co:[.8,.6,0]})),t8:df(b5,f(5,9.6,{tl:0,tr:8}))};});
+ok('every pose changes the picture',d,!d.err&&Object.entries(d).every(([k,v])=>k==='err'||v>90));
+const s=await p.evaluate(async()=>{const s=hubR312.shop();s.eq.ast='ast_aurora';hubR312.shopSave(s);await new Promise(r=>setTimeout(r,500));const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),m=()=>{const q=x.getImageData(0,0,300,300).data;let n=0;for(let k=3;k<q.length;k+=4)if(q[k]>12)n++;return n;};
+ const dk=hubR269a.disc;hubR269a.disc=()=>({x:150,y:20,R:90});const now=performance.now();hubR349.post(x,{x:150,y:135,op:1,at:now},new Map(),now,22);const glow=m();x.clearRect(0,0,300,300);hubR349.post(x,{x:150,y:290,op:1,at:now},new Map(),now,22);const far=m();hubR269a.disc=dk;
+ x.clearRect(0,0,300,300);hubR349.hit('ast',2,false,150,170);hubR349.post(x,null,new Map(),performance.now()+420,0);return{glow,far,snow:m(),pic:c.toDataURL()};});
+if(shot)require('fs').writeFileSync(shot,Buffer.from(s.pic.split(',')[1],'base64'));delete s.pic;
+ok('moon glows only when it is near; a hard hit leaves the wolf in the snow',s,s.glow>800&&s.far<400&&s.snow>2500);
+await b.close();console.log(bad?bad+' FAIL':'ALL OK');process.exit(bad?1:0)})();

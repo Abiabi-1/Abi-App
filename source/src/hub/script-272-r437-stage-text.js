@@ -20,9 +20,9 @@
    "ast_aurora": [
     "Night Stone: black polished ice with frost edges. Real northern light moves deep inside.",
     "Frozen Sky: the stone clears. Every face shows another part of the aurora, ice horns grow and snow drifts round it.",
-    "Crown of Lights: tall ice spires with curtains of light between them. Something sleeps in the ice.",
-    "The Stirring: the ice is open. A fox of light looks out, its tail wrapped round the rock.",
-    "Fire Fox: it runs round the floating core and its tail is the aurora. Now and then it stops and sweeps the sky."
+    "Crown of Lights: tall ice spires with curtains of light between them. A wolf sleeps deep in the ice.",
+    "The Stirring: the ice is open. A wolf looks out, golden-eyed, its tail of light round the rock. It watches your finger.",
+    "Moon Chaser: the wolf runs round the floating core and its tail is the aurora. Now and then it stops and howls, and the sky answers."
    ],
    "sr_forge": [
     "Banked Coals: dark iron ball, glow through the slits.",

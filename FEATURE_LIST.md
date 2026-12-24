@@ -1714,3 +1714,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## R442: Revontulet (was Aurora rock)
 - Same item, now Mythic: five stages from a black ice stone to a running fox of northern light, nine day tiers of its own, fox-tail trail, paw prints, ice chips and crack sound, matching set with the Aurora rockets and ability. Owners keep it; new owners get it from crates. See `FEATURES_V442_REVONTULET.md`.
+
+## R443: Hati, the wolf (was Revontulet / Aurora rock)
+- The fox is now a real 3D wolf. It looks at the finger, yawns in an empty hour, leaps ahead on a hard throw, howls, sleeps when nothing happens, leaves its shape in the snow after a hard hit, tints the moon, and has two young wolves behind it at T8. See `FEATURES_V443_HATI_THE_WOLF.md`.
