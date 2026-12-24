@@ -1,17 +1,17 @@
 # Graph Report - Abi-App  (2026-12-24)
 
 ## Corpus Check
-- 1332 files · ~2,865,185 words
+- 1350 files · ~2,909,617 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 16, .base 4, .ico 1)
 
 ## Summary
-- 15502 nodes · 33470 edges · 986 communities (813 shown, 173 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 3321 edges (avg confidence: 0.85)
+- 15624 nodes · 33634 edges · 1002 communities (824 shown, 178 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 3341 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `86c9da4a`
+- Built from commit: `3d3c6d92`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,22 +20,22 @@
 - script-10-cloud-sync.js
 - script-02-day-main.js
 - exportPeriodExcel
-- app-21.27f0513c5e.js
+- app-21.bf3d494e69.js
 - importExcel
 - Round 122 – two kinds of box, Day End stage colours in Deals, rings in the header, themed Deals | Tickets pill
 - Round 123 – copy deal name and HubSpot link from calls, WhatsApp and tickets
 - Round 118 – one base for every box: cursor glow + glowing writing
-- addEntry
+- reportEntry
 - Round 121 – no cursor glow in the Day End section
 - Round 124 – deal merger check: finds all duplicates, merging never loses entries
 - script-17-copy-emails.js
 - app-04.04028d439d.js
-- applyImport
+- importReportText
 - _h.cjs
 - script-30-r128-day.js
 - script-94-r117.js
 - renderBlocks
-- rgba
+- lv
 - 2. Phone look – the big update (owner's picks, 2 Dec 2026)
 - script-97-r128-dark.js
 - manifest.json
@@ -49,11 +49,11 @@
 - script-84-r93.js
 - esc
 - findStale
-- lv
+- rgba
 - app-03.d973ecfc37.js
 - fakeSupabase
 - tick
-- decorate
+- html
 - deals
 - app-08.626c7cbd0a.js
 - script-116-r312-shop.js
@@ -61,7 +61,7 @@
 - app-17.0035a7769e.js
 - app-10.2d584e95f3.js
 - jget
-- html
+- build
 - script-06-tasks-and-scroll-nav.js
 - script-88-r100.js
 - today
@@ -78,7 +78,7 @@
 - glow
 - playwright_sync_api
 - app-02.1a398682b9.js
-- build
+- frame
 - H
 - script-31-palette.js
 - script-100-r136-tasks.js
@@ -91,7 +91,7 @@
 - script-81-r88b.js
 - script-03-hub-sync.js
 - panel
-- open
+- decorate
 - script-04-smart-text.js
 - script-113-r231-custom-colour.js
 - script-120-r312-portal.js
@@ -124,7 +124,7 @@
 - script-102-r138.js
 - script-56-auto2.js
 - script-16-tools.js
-- kick
+- script-29-r126-rocket.js
 - sys
 - script-26-privacy.js
 - script-19-privacy.js
@@ -136,7 +136,7 @@
 - script-83-r92.js
 - script31.tpl.js
 - test_cloud.py
-- json
+- test_v48.py
 - script-21-links.js
 - os
 - script-05-customers-crm.js
@@ -159,7 +159,7 @@
 - script-30-record.js
 - vProfile
 - customize
-- save
+- layout
 - script-23-entry41.js
 - script-32-r191-day.js
 - script-17-qn39.js
@@ -185,7 +185,7 @@
 - script-133-r312-collx.js
 - script-41-views-tables.js
 - shim-idb.js
-- check.test.cjs
+- poolSyncRun
 - 1. Recommendation: app first, or add features to the HTML?
 - 7. Tickets (new section)
 - 3. Fix: task notes are not merged into Customers (becomes Contacts)
@@ -245,7 +245,7 @@
 - script-23-analytics.js
 - app-24.2a22ccbdfb.js
 - FEATURES V136 — Tasks like HubSpot
-- editFields
+- toast
 - FEATURES_V4 — polish, parity and renewals (plan only, nothing built yet)
 - PART B – Automation Studio (automations for everything)
 - The 23 Dec request and its appendices A-I, verbatim
@@ -279,7 +279,7 @@
 - script-11-hubCopyBtnScript.js
 - Round 117 – look and feel (the picks from the suggestion list)
 - script-14-clock.js
-- main
+- msFire
 - script-09-hubCopyBtnScript.js
 - script-07-hubCopyBtnScript.js
 - script-179-r383-mythic-complete.js
@@ -295,7 +295,7 @@
 - Current later layers (before any change)
 - Shop catalogue remodel, stage progression and portal gun — owner decisions
 - submitDeal
-- script-105-r141-deals.js
+- open
 - script-136-r332-notes-search.js
 - script-170-r370-mythic-depth.js
 - script-242-r418-market-display-orrery.js
@@ -324,7 +324,7 @@
 - Round 10 — "Blackout" design: your homescreen look applied to the whole CRM (md first, then implemented)
 - FEATURES V138 — five things HubSpot has that the app does not
 - autoMk
-- draw
+- withPool
 - Round 24 – Everything that was discussed but not built yet
 - Suggestions (numbered, for approval)
 - Round 48 – Web login / Sync button, calls & WhatsApp linked to deals, contact names → deal names, WhatsApp/Email icons with ✓ / ✗ buttons, Quick Add customising
@@ -335,7 +335,7 @@
 - script-25-qa46.js
 - script-04-deals-quick-add.js
 - script-09-backup-restore.js
-- kit
+- script-263-r437-gl.js
 - script-166-r366-exact-parts.js
 - script-190-r395-showroom-tools.js
 - script-191-r396-showroom-keys.js
@@ -462,7 +462,7 @@
 - script-82-r91.js
 - script-89-r101.js
 - script-93-r108.js
-- android.test.cjs
+- main
 - r163.test.cjs
 - r164.test.cjs
 - r165.test.cjs
@@ -568,13 +568,13 @@
 - R217 - Shared pool: other accounts now get the autofill
 - R219 - Shared pool: autofill for new accounts
 - Round 21 – colour palettes everywhere + the suggested workflow features
-- R226 – old template import: one-letter-shorter deal names
+- kit
 - Round 22 – Moon colour follows the palette everywhere
 - R230 – Clock out on Copy + overtime fix
 - R257 - Loading screen polish (picks 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15)
 - R263 - Rockets on theme (original shape, dark tinted, borderless, blind gothic tracery)
 - check.test.cjs
-- R269 - Phone: Hours page, half-moon rings, asteroid counter, rocket show on the header moon
+- script-147-r351-shopux.js
 - R275 - phone: more asteroid effects (owner picks 48-58)
 - R282 - asteroid tiers T0-T8 (phone only)
 - R287 - Android: pages cannot be scrolled
@@ -605,11 +605,11 @@
 - Legendary concepts — three stages each
 - R373 - Item quality brief 201-280, round 2: card states, default-look label, full names
 - R374 - Item quality brief 201-280, round 3: showroom stage buttons fix + checks
-- bellOn
+- Part 2: the 3D art (1 to 75)
 - script-12-copy-chips.js
 - Wrapped
 - script-121-r312-smooth.js
-- script-122-r312-themes.js
+- R435: real 3D look for all Mythics and Legendaries (proposal, nothing built)
 - script-126-r312-abilities.js
 - script-151-r352-gun.js
 - script-185-r389-legendary-engines.js
@@ -752,7 +752,7 @@
 - r157.test.cjs
 - R430 · Mythic motion and shop
 - toast
-- r83.test.cjs
+- backfill
 - r85.test.cjs
 - r91.test.cjs
 - r92.test.cjs
@@ -839,7 +839,7 @@
 - script-14-mobile-polish.js
 - script-172-r372-card-stage.js
 - script-175-r380-dark-rock-rim.js
-- script-176-r381-mythic-card-fx.js
+- FEATURES_V436_STAGE_AND_TIER_DETAILS.md
 - script-200-r403-orbit-polish.js
 - script-217-r404-gravity-shape.js
 - script-26-subnav.js
@@ -901,8 +901,8 @@
 - script-51-sky.js
 - script-95-r118.js
 - R432: review and merge of Codex's Mythic motion update
-- r162.test.cjs
-- r155.test.cjs
+- actStats
+- r150.test.cjs
 - R434: review and merge of Codex's second Mythic motion update
 - Wrapped
 - CODEX_CLAUDE_WORKFLOW.md
@@ -925,15 +925,25 @@
 - 2026-11-29.md
 - filtered
 - R433 · Premium evolution review
-- r154.test.cjs
+- r182.test.cjs
 - r212.test.cjs
-- r213.test.cjs
+- script-271-r437-gl-app.js
 - R431: level III ideas (NOTED ONLY, nothing built)
+- rnd
+- r261.test.cjs
+- test_v24.py
 - ok
-- ok
+- R168 - Quick Add at half screen, moon everywhere, loading screen, sky, lag
+- R437: 3D art for 65 of the 66 Mythic and Legendary looks
+- partsOf
+- r230.test.cjs
+- r217.test.cjs
+- copyText
+- r222.test.cjs
+- r226.test.cjs
 
 ## God Nodes (most connected - your core abstractions)
-1. `context()` - 298 edges
+1. `context()` - 300 edges
 2. `esc()` - 232 edges
 3. `onClick()` - 156 edges
 4. `render()` - 108 edges
@@ -942,11 +952,9 @@
 7. `rgba()` - 93 edges
 8. `today()` - 84 edges
 9. `save()` - 81 edges
-10. `decorate()` - 79 edges
+10. `decorate()` - 78 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Status` --references--> `rgbA()`  [INFERRED]
-  FEATURES_V269_PHONE_HOURS_AND_HALF_MOON_SHOW.md → source/src/fDay/script-34-r258-orbit.js
 - `Status` --references--> `drawActs()`  [INFERRED]
   FEATURES_V349_SHOP_SHOWROOM.md → source/src/fDay/script-34-r258-orbit.js
 - `State (2 Dec 2026, Rounds 66–132)` --references--> `recentOn()`  [INFERRED]
@@ -955,11 +963,13 @@
   FEATURES_V146_QUICK_ADD.md → source/tests/node/r86.test.cjs
 - `Files` --references--> `split()`  [INFERRED]
   FEATURES_V145_FILE_SPLIT.md → source/tools/split_original.py
+- `Clock out on Copy` --references--> `r230AutoOut()`  [INFERRED]
+  FEATURES_V230_AUTO_CLOCKOUT_OVERTIME.md → source/src/fDay/script-02-day-main.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (986 total, 173 thin omitted)
+## Communities (1002 total, 178 thin omitted)
 
 ### Community 0 - "Round 120 – calls, WhatsApp and tickets are listed as what they are"
 Cohesion: 0.40
@@ -971,19 +981,19 @@ Nodes (125): adoptNewer(), allIds(), askChoice(), autoOff(), backupLocal(), bann
 
 ### Community 2 - "script-02-day-main.js"
 Cohesion: 0.05
-Nodes (54): addPhoneField(), autoOpen, buildXlsx(), sheetXml(), CAT_LABELS, colLetter(), copyText(), countdownLabel (+46 more)
+Nodes (50): addPhoneField(), autoOpen, buildXlsx(), sheetXml(), CAT_LABELS, colLetter(), countdownLabel, countdownTime (+42 more)
 
 ### Community 3 - "exportPeriodExcel"
-Cohesion: 0.12
-Nodes (26): activityLines(), actStats(), clockLines(), daysWithEntries(), downloadBlob(), downloadPeriodHtml(), entryCount(), exportDays() (+18 more)
+Cohesion: 0.20
+Nodes (14): clockCells(), downloadBlob(), downloadPeriodHtml(), entryRows(), exportDays(), exportPeriodExcel(), periodDays(), periodPrefix() (+6 more)
 
-### Community 4 - "app-21.27f0513c5e.js"
+### Community 4 - "app-21.bf3d494e69.js"
 Cohesion: 0.01
-Nodes (185): actions(), aicon(), aid(), aname(), anim(), animClose(), animOpen(), arrow() (+177 more)
+Nodes (193): anim(), animOpen(), arrow(), B(), bad(), bindAll(), bindSb(), bodies() (+185 more)
 
 ### Community 5 - "importExcel"
-Cohesion: 0.11
-Nodes (31): cellStr(), cycleOf(), cycLine(), fixMergedDays(), fixMergedEntry(), fixMergedObject(), fmtNum(), hasVal() (+23 more)
+Cohesion: 0.19
+Nodes (19): cellStr(), cycleOf(), cycLine(), fmtNum(), hasVal(), headKey(), importExcel(), inferPricing() (+11 more)
 
 ### Community 6 - "Round 122 – two kinds of box, Day End stage colours in Deals, rings in the header, themed Deals | Tickets pill"
 Cohesion: 0.40
@@ -997,9 +1007,9 @@ Nodes (4): Cause, Change, Round 123 – copy deal name and HubSpot link from cal
 Cohesion: 0.40
 Nodes (4): Analysis (what the two looks really are), Round 118 – one base for every box: cursor glow + glowing writing, Status, What changes
 
-### Community 9 - "addEntry"
-Cohesion: 0.11
-Nodes (29): addEntry(), atSet(), buildSection(), cycleMark(), ensureHourSlot(), entryHtml(), entrySig(), entryTags() (+21 more)
+### Community 9 - "reportEntry"
+Cohesion: 0.17
+Nodes (16): atSuffix(), entryHtml(), entrySig(), entryTags(), escapeHtml(), isTL(), linkOf(), planLabel() (+8 more)
 
 ### Community 10 - "Round 121 – no cursor glow in the Day End section"
 Cohesion: 0.50
@@ -1011,19 +1021,19 @@ Nodes (3): Round 124 – deal merger check: finds all duplicates, merging never 
 
 ### Community 12 - "script-17-copy-emails.js"
 Cohesion: 0.11
-Nodes (25): chipsFor(), copyText(), fb(), cpIco(), decorateAll(), decorateEntries(), decorateRoot(), decorateRow() (+17 more)
+Nodes (25): chips(), deals(), decorateAll(), decorateRoot(), decorateRow(), draw(), emailInput(), etpl() (+17 more)
 
 ### Community 13 - "app-04.04028d439d.js"
 Cohesion: 0.01
 Nodes (354): actH(), actions(), b(), ageH(), ago(), apply(), done(), asDeal() (+346 more)
 
-### Community 14 - "applyImport"
+### Community 14 - "importReportText"
 Cohesion: 0.10
-Nodes (30): R226 – old template import match, Goal, Plan, R170 - Sync HubSpot link and deal stage after a paste import, Status, R187 - Paste import: the peer "Day end report" template, Rules, Status (+22 more)
+Nodes (23): R226 – old template import match, R187 - Paste import: the peer "Day end report" template, Rules, Status, Change, Left as it is on purpose, R226 – old template import: one-letter-shorter deal names, Status (+15 more)
 
 ### Community 15 - "_h.cjs"
 Cohesion: 0.01
-Nodes (19): { chromium }, context(), fs, mime(), NEXT, path, results, seed (+11 more)
+Nodes (16): { chromium }, context(), fs, mime(), NEXT, path, results, seed (+8 more)
 
 ### Community 16 - "script-30-r128-day.js"
 Cohesion: 0.15
@@ -1034,12 +1044,12 @@ Cohesion: 0.13
 Nodes (20): alldocs(), applyDensity(), bump(), cfg(), esc(), fade(), frameDocs(), hookFrames() (+12 more)
 
 ### Community 18 - "renderBlocks"
-Cohesion: 0.12
-Nodes (30): R143 — the Day End section (4 Dec 2026), Clock out on Copy, atDel(), clearEditing(), dayBodyLines(), dayFromText(), deAcc(), ensureInShift() (+22 more)
+Cohesion: 0.10
+Nodes (40): R143 — the Day End section (4 Dec 2026), activityLines(), applyImport(), atDel(), buildSection(), clockLines(), dayBodyLines(), daysWithEntries() (+32 more)
 
-### Community 19 - "rgba"
-Cohesion: 0.04
-Nodes (81): asm(), boot(), defPaint(), defPortal(), drawAbility(), burst(), rocks(), drawMoonlet() (+73 more)
+### Community 19 - "lv"
+Cohesion: 0.03
+Nodes (114): act(), add(), admState(), ago(), aimAt(), alive(), allDocs(), apply() (+106 more)
 
 ### Community 20 - "2. Phone look – the big update (owner's picks, 2 Dec 2026)"
 Cohesion: 0.11
@@ -1074,8 +1084,8 @@ Cohesion: 0.05
 Nodes (86): bindDock(), btn(), byId(), catalog(), customize(), paint(), draw(), init() (+78 more)
 
 ### Community 28 - "build.py"
-Cohesion: 0.16
-Nodes (12): Asked, Cause and fix, R168 - Quick Add at half screen, moon everywhere, loading screen, sky, lag, Status, build(), build_iframe(), check_bundles(), deploy() (+4 more)
+Cohesion: 0.27
+Nodes (7): build(), build_iframe(), check_bundles(), deploy(), esc(), read(), split_scripts()
 
 ### Community 29 - "script-98-r128-undo.js"
 Cohesion: 0.52
@@ -1089,25 +1099,25 @@ Nodes (161): abbr(), addCat(), all(), attention(), auditTab(), badge(), barFix()
 Cohesion: 0.05
 Nodes (63): agoText(), beep(), bulkAct(), bulkBar(), checkReminders(), clip(), closeModal(), crmData() (+55 more)
 
-### Community 34 - "lv"
-Cohesion: 0.03
-Nodes (109): n(), act(), add(), admState(), ago(), aimAt(), alive(), allDocs() (+101 more)
+### Community 34 - "rgba"
+Cohesion: 0.04
+Nodes (78): asm(), boot(), defPaint(), defPortal(), drawAbility(), burst(), rocks(), drawMoonlet() (+70 more)
 
 ### Community 35 - "app-03.d973ecfc37.js"
 Cohesion: 0.06
-Nodes (103): applyDeal(), attach(), accept(), commit(), fireInput(), hide(), isField(), options() (+95 more)
+Nodes (104): applyDeal(), attach(), accept(), commit(), fireInput(), hide(), isField(), options() (+96 more)
 
 ### Community 36 - "fakeSupabase"
 Cohesion: 0.02
-Nodes (38): fakeSupabase(), filt(), handle(), match(), device(), mkDays(), HUE, run() (+30 more)
+Nodes (39): fakeSupabase(), filt(), handle(), match(), device(), mkDays(), days, man (+31 more)
 
 ### Community 37 - "tick"
 Cohesion: 0.04
-Nodes (105): active(), addChips(), addFlare(), addRing(), addScar(), boostFrom(), chipMl(), cl() (+97 more)
+Nodes (106): active(), addChips(), addFlare(), addRing(), addScar(), boostFrom(), chipMl(), collide() (+98 more)
 
-### Community 38 - "decorate"
-Cohesion: 0.03
-Nodes (103): A(), acquire(), block(), btns(), cap(), cardOf(), cfg(), cid() (+95 more)
+### Community 38 - "html"
+Cohesion: 0.04
+Nodes (94): ablN(), avgDay(), backfill(), balance(), buy(), buyCrate(), buyItem(), card() (+86 more)
 
 ### Community 39 - "deals"
 Cohesion: 0.04
@@ -1118,8 +1128,8 @@ Cohesion: 0.06
 Nodes (97): addDays(), addRecent(), ago(), applyPicked(), applyText(), aq(), arrangeDeals(), arrangeTasks() (+89 more)
 
 ### Community 41 - "script-116-r312-shop.js"
-Cohesion: 0.06
-Nodes (88): ac(), angDiff(), bez(), bezT(), buzz(), cardHtml(), cfg(), closeCard() (+80 more)
+Cohesion: 0.13
+Nodes (41): ablN(), balance(), buy(), card(), close(), ensure(), eqAll(), eqId() (+33 more)
 
 ### Community 42 - "click"
 Cohesion: 0.04
@@ -1137,9 +1147,9 @@ Nodes (89): achCheck(), achHtml(), achievements(), add(), addDays(), ago(), aq()
 Cohesion: 0.04
 Nodes (89): addShortcutItems(), applyTileOrder(), applyView(), augmentMenu(), badges(), bdayCard(), bdays(), bsoon() (+81 more)
 
-### Community 46 - "html"
+### Community 46 - "build"
 Cohesion: 0.04
-Nodes (99): ablN(), avgDay(), backfill(), balance(), blackHole(), bpm(), buy(), buyCrate() (+91 more)
+Nodes (91): art(), render(), ast(), bar(), btn(), branchList(), btn(), build() (+83 more)
 
 ### Community 47 - "script-06-tasks-and-scroll-nav.js"
 Cohesion: 0.06
@@ -1186,32 +1196,32 @@ Cohesion: 0.05
 Nodes (74): addMonths(), applyR(), cardH(), cardsT(), closedThisMonth(), contactsOf(), crmContacts(), dealsExtra() (+66 more)
 
 ### Community 58 - "script-143-r347-ui3.js"
-Cohesion: 0.10
-Nodes (39): buildLd(), doDrift(), elOf(), endLd(), endSw(), isOn(), kick(), loaderFor() (+31 more)
+Cohesion: 0.15
+Nodes (25): buildLd(), doDrift(), elOf(), endLd(), endSw(), isOn(), kick(), loaderFor() (+17 more)
 
 ### Community 59 - "script-61-tools3.js"
 Cohesion: 0.07
 Nodes (64): addDays(), applyStyle(), boot(), cardHtml(), cfg(), chips(), countIn(), docs() (+56 more)
 
 ### Community 60 - "glow"
-Cohesion: 0.08
-Nodes (72): abyss(), activeRect(), arc(), arcE(), ashen(), C(), clock(), col() (+64 more)
+Cohesion: 0.09
+Nodes (69): abyss(), activeRect(), arc(), arcE(), ashen(), C(), clock(), col() (+61 more)
 
 ### Community 61 - "playwright_sync_api"
 Cohesion: 0.04
-Nodes (9): ok(), run(), ok(), run(), ok(), run(), ok(), prep() (+1 more)
+Nodes (6): ok(), run(), ok(), run(), ok(), run()
 
 ### Community 62 - "app-02.1a398682b9.js"
 Cohesion: 0.06
 Nodes (63): areaOf(), bump(), Calm(), cfg(), clean(), cleanKeyValue(), cleanLink(), cleanText() (+55 more)
 
-### Community 63 - "build"
+### Community 63 - "frame"
 Cohesion: 0.04
-Nodes (69): art(), render(), bar(), btn(), branchList(), btn(), build(), buildSky() (+61 more)
+Nodes (65): A(), arm(), blackHole(), bpm(), closeReplay(), count(), darkness(), deflect() (+57 more)
 
 ### Community 64 - "H"
-Cohesion: 0.07
-Nodes (57): after(), asc(), ascend(), ascHtml(), ascLevel(), bought(), by(), e1() (+49 more)
+Cohesion: 0.06
+Nodes (63): after(), asc(), ascend(), ascHtml(), ascLevel(), bought(), by(), cardPng() (+55 more)
 
 ### Community 65 - "script-31-palette.js"
 Cohesion: 0.08
@@ -1226,8 +1236,8 @@ Cohesion: 0.12
 Nodes (31): catalogue(), chips(), cl(), colAt(), contact(), crownArches(), crownPiece(), descr() (+23 more)
 
 ### Community 68 - "ref_path"
-Cohesion: 0.03
-Nodes (35): dst, fs, list, path, src, dir, fs, os (+27 more)
+Cohesion: 0.02
+Nodes (53): dst, fs, list, path, src, fs, dir, fs (+45 more)
 
 ### Community 69 - "script-67-msgauto.js"
 Cohesion: 0.07
@@ -1257,13 +1267,13 @@ Nodes (53): applyDeal(), deriveDeals(), dmAbsorb(), dmGroups(), ixFind(), dmHas(
 Cohesion: 0.04
 Nodes (80): addTo(), ask(), askNotify(), backupBanner(), backupNow(), bust(), callLog(), calls() (+72 more)
 
-### Community 76 - "open"
-Cohesion: 0.08
-Nodes (36): cur(), days(), drag(), up(), drawFire(), fday(), gallery(), hex2hsv() (+28 more)
+### Community 76 - "decorate"
+Cohesion: 0.05
+Nodes (55): acquire(), block(), btns(), cap(), cardOf(), cid(), close(), curTab() (+47 more)
 
 ### Community 77 - "script-04-smart-text.js"
-Cohesion: 0.11
-Nodes (53): attach(), accept(), commit(), fireInput(), hide(), isField(), options(), place() (+45 more)
+Cohesion: 0.08
+Nodes (65): attach(), accept(), commit(), fireInput(), hide(), isField(), options(), place() (+57 more)
 
 ### Community 78 - "script-113-r231-custom-colour.js"
 Cohesion: 0.28
@@ -1278,8 +1288,8 @@ Cohesion: 0.15
 Nodes (53): arcE(), ashen(), clock(), cosmos(), crown(), decorate(), dia(), dot() (+45 more)
 
 ### Community 81 - "run"
-Cohesion: 0.08
-Nodes (35): addSort(), better(), cloud(), countdown(), curCat(), curRf(), dflt(), empty() (+27 more)
+Cohesion: 0.06
+Nodes (48): addSort(), animClose(), better(), cloud(), countdown(), curCat(), curRf(), dflt() (+40 more)
 
 ### Community 82 - "script-33-bulk.js"
 Cohesion: 0.08
@@ -1314,8 +1324,8 @@ Cohesion: 0.11
 Nodes (45): ago(), ckText(), conMove(), css(), devGet(), devName(), devSet(), docs() (+37 more)
 
 ### Community 90 - "script-34-r258-orbit.js"
-Cohesion: 0.09
-Nodes (45): Files, Not changed, R268 - Moon counter hover card + meteor, Status, What, angMix(), angOf(), badge0() (+37 more)
+Cohesion: 0.13
+Nodes (32): ac(), angMix(), angOf(), badge0(), bellOn(), blurIn(), chime(), clamp() (+24 more)
 
 ### Community 91 - "script-92-r106.js"
 Cohesion: 0.11
@@ -1351,15 +1361,15 @@ Nodes (43): act(), blackHole(), build(), closeReplay(), dayKeys(), ensureR(), es
 
 ### Community 99 - "script-33-r215-desktop.js"
 Cohesion: 0.06
-Nodes (80): wait(), R270 – phone: orbit path, moonlets, roomy Hours page, star twinkle + shooting stars, applyLay(), boot(), btn(), curOrder(), dayObj(), dayOff() (+72 more)
+Nodes (81): openMenu(), wait(), R270 – phone: orbit path, moonlets, roomy Hours page, star twinkle + shooting stars, applyLay(), boot(), btn(), curOrder(), dayObj() (+73 more)
 
 ### Community 100 - "script-18-rules.js"
 Cohesion: 0.10
 Nodes (41): addFolder(), addM(), blankRule(), clip(), deleteFolder(), deleteRule(), dueOf(), evalRule() (+33 more)
 
 ### Community 101 - "script-106-r165-reports.js"
-Cohesion: 0.08
-Nodes (38): B(), brows(), build(), cell(), change(), click(), countByDay(), css() (+30 more)
+Cohesion: 0.11
+Nodes (33): B(), brows(), build(), cell(), change(), click(), countByDay(), css() (+25 more)
 
 ### Community 102 - "script-115-r269-asteroid.js"
 Cohesion: 0.09
@@ -1374,8 +1384,8 @@ Cohesion: 0.13
 Nodes (40): addWorking(), ago(), applyFilters(), askWon(), boot(), breakdown(), cadence(), cadenceHtml() (+32 more)
 
 ### Community 105 - "pricingSync"
-Cohesion: 0.18
-Nodes (15): Round 119 – plan details stay safe, and can be edited in Deals, Status, What changes, What was checked (found in the code), calcPrice(), hasRegs(), isPaid(), makeSupport() (+7 more)
+Cohesion: 0.16
+Nodes (18): Round 119 – plan details stay safe, and can be edited in Deals, Status, What changes, What was checked (found in the code), calcPrice(), clearEditing(), deAcc(), hasRegs() (+10 more)
 
 ### Community 106 - "script-102-r138.js"
 Cohesion: 0.13
@@ -1389,13 +1399,9 @@ Nodes (36): act(), addLog(), blank(), C(), dealsList(), describe(), dueOf(), edi
 Cohesion: 0.12
 Nodes (34): backupBanner(), backupNow(), boot(), dayDeals(), digits(), dupes(), fmt(), gather() (+26 more)
 
-### Community 109 - "kick"
-Cohesion: 0.07
-Nodes (35): arm(), boom(), call(), ck(), closeReplay(), doDrift(), drawSky(), eq() (+27 more)
-
-### Community 110 - "sys"
-Cohesion: 0.08
-Nodes (5): autopen(), wrap(), noleak(), ok(), run()
+### Community 109 - "script-29-r126-rocket.js"
+Cohesion: 0.14
+Nodes (33): ac(), angDiff(), bez(), bezT(), buzz(), cardHtml(), cfg(), closeCard() (+25 more)
 
 ### Community 111 - "script-26-privacy.js"
 Cohesion: 0.12
@@ -1430,15 +1436,15 @@ Cohesion: 0.13
 Nodes (34): fit(), pages(), pop(), apply(), put(), run(), short(), slug() (+26 more)
 
 ### Community 120 - "test_cloud.py"
-Cohesion: 0.08
-Nodes (9): start(), State, tok(), both(), ls(), _Q, wait(), _Q (+1 more)
+Cohesion: 0.06
+Nodes (8): start(), State, both(), ls(), _Q, wait(), _Q, wait()
 
 ### Community 122 - "script-21-links.js"
 Cohesion: 0.14
 Nodes (33): add(), auto(), link(), bars(), blockHtml(), closeOverlays(), cName(), contactList() (+25 more)
 
 ### Community 123 - "os"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (9): parse(), main(), save(), norm(), esc(), main(), mode_of(), slug() (+1 more)
 
 ### Community 124 - "script-05-customers-crm.js"
@@ -1521,9 +1527,9 @@ Nodes (31): board(), card(), clip(), colOf(), esc(), facet(), fd(), fsel() (+23 
 Cohesion: 0.06
 Nodes (51): applyOrder(), auto(), bigBytes(), blockHtml(), closeOverlays(), cName(), contactList(), currentOrder() (+43 more)
 
-### Community 144 - "save"
-Cohesion: 0.13
-Nodes (28): cell(), change(), click(), css(), css2(), csvOf(), dealPick(), disp() (+20 more)
+### Community 144 - "layout"
+Cohesion: 0.09
+Nodes (30): actions(), aicon(), aid(), aname(), at(), bird(), body(), byId() (+22 more)
 
 ### Community 145 - "script-23-entry41.js"
 Cohesion: 0.15
@@ -1562,8 +1568,8 @@ Cohesion: 0.13
 Nodes (20): alldocs(), applyDensity(), bump(), cfg(), esc(), fade(), frameDocs(), hookFrames() (+12 more)
 
 ### Community 154 - "script-145-r349-showroom.js"
-Cohesion: 0.20
-Nodes (25): sel(), A(), cardOf(), decorate(), drawable(), drawSky(), eqFor(), esc() (+17 more)
+Cohesion: 0.16
+Nodes (28): allDocs(), apply(), sel(), setDoc(), A(), cardOf(), decorate(), drawable() (+20 more)
 
 ### Community 155 - "script-66-mob41.js"
 Cohesion: 0.16
@@ -1574,8 +1580,8 @@ Cohesion: 0.12
 Nodes (20): away(), bind(), leave(), openQA(), scan(), ask(), build(), ctxOf() (+12 more)
 
 ### Community 157 - "State (2 Dec 2026, Rounds 66–132)"
-Cohesion: 0.19
-Nodes (24): State (2 Dec 2026, Rounds 66–132), Asked, Plan, R286 - Smaller asteroid on computer, impact sounds, Status, nz(), out(), play() (+16 more)
+Cohesion: 0.18
+Nodes (25): State (2 Dec 2026, Rounds 66–132), Asked, Plan, R286 - Smaller asteroid on computer, impact sounds, Status, nbuf(), nz(), out() (+17 more)
 
 ### Community 158 - "PART C – Quick Add"
 Cohesion: 0.08
@@ -1587,7 +1593,7 @@ Nodes (22): dfire(), dflush(), dindex(), dsched(), fail(), flush(), back(), flus
 
 ### Community 160 - "Day End Report + Deals Tracker → HubSpot-style CRM"
 Cohesion: 0.00
-Nodes (417): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+409 more)
+Nodes (421): 0. Ground rules (apply to every phase), 11. Build order and acceptance, 2. Current state (do not change; for reference), 4. Data model (HubSpot-style, relational), 5. Deals (replaces "Customers" as the main section), 6. Contacts (renamed from Customers), 8. More HubSpot-style features worth adding, 9. App-level requirements (needed once this becomes an app) (+413 more)
 
 ### Community 161 - "app-20.034e6c2361.js"
 Cohesion: 0.18
@@ -1625,9 +1631,9 @@ Nodes (23): apply(), applyView(), cellText(), cmp(), collect(), dlg(), esc(), gr
 Cohesion: 0.15
 Nodes (22): dfire(), dflush(), dindex(), dsched(), fail(), flush(), back(), flushNow() (+14 more)
 
-### Community 170 - "check.test.cjs"
-Cohesion: 0.23
-Nodes (10): days(), device(), harness(), path, results, run(), seedDays, sync() (+2 more)
+### Community 170 - "poolSyncRun"
+Cohesion: 0.11
+Nodes (23): Goal, Plan, R170 - Sync HubSpot link and deal stage after a paste import, Status, fixMergedDays(), fixMergedEntry(), fixMergedObject(), makeSupport() (+15 more)
 
 ### Community 171 - "1. Recommendation: app first, or add features to the HTML?"
 Cohesion: 0.33
@@ -1722,8 +1728,8 @@ Cohesion: 0.10
 Nodes (20): defaults, runs-on, steps, run, GH_TOKEN, jobs, build, name (+12 more)
 
 ### Community 194 - "frame"
-Cohesion: 0.13
-Nodes (30): addComet(), addConstel(), addWaves(), clamp(), drawBlooms(), drawComets(), drawCons(), drawMets() (+22 more)
+Cohesion: 0.09
+Nodes (30): Files, Not changed, R269 - Phone: Hours page, half-moon rings, asteroid counter, rocket show on the header moon, Status, What, abortMets(), drawBlooms(), drawComets() (+22 more)
 
 ### Community 195 - "script-00b-storage.js"
 Cohesion: 0.23
@@ -1861,9 +1867,9 @@ Nodes (15): addDays(), applyStyle(), boot(), cardHtml(), cfg(), chips(), countIn
 Cohesion: 0.12
 Nodes (16): 10. The record panel, 11. Export, 12. Counts everywhere, 1. Queue mode — "Start N tasks", 2. Task type, 3. Real tabs with counts, 4. Relative due dates, 5. Saved views (+8 more)
 
-### Community 230 - "editFields"
-Cohesion: 0.12
-Nodes (16): Done, Problem, R222 – merged Calls / WhatsApp / Tickets lines, Status, atFromText(), atGet(), atSuffix(), clockCells() (+8 more)
+### Community 230 - "toast"
+Cohesion: 0.14
+Nodes (18): Done, Problem, R222 – merged Calls / WhatsApp / Tickets lines, Status, addEntry(), atFromText(), atGet(), atSet() (+10 more)
 
 ### Community 231 - "FEATURES_V4 — polish, parity and renewals (plan only, nothing built yet)"
 Cohesion: 0.12
@@ -1898,8 +1904,8 @@ Cohesion: 0.12
 Nodes (15): FEATURES V140 — Dark mode becomes Vercel, and the graphs get rebuilt, Files, Not done / not verified, Part A — Dark mode is Vercel's design, with nothing of the old one left, Part A — Vercel dark mode, Part B — the charts, both themes, Part B — the graphs, in both themes, Part C (+7 more)
 
 ### Community 239 - "drawMoonRings"
-Cohesion: 0.13
-Nodes (24): Behaviour, Not changed, R265 - Ticket hour: faint purple pulsing bar at the goal line, counts as an upgrade, Status, abortMets(), count(), dayInfoEl(), findBar() (+16 more)
+Cohesion: 0.17
+Nodes (19): Behaviour, Not changed, R265 - Ticket hour: faint purple pulsing bar at the goal line, counts as an upgrade, Status, count(), dayInfoEl(), findBar(), getGoal() (+11 more)
 
 ### Community 240 - "test_v28.py"
 Cohesion: 0.22
@@ -1993,9 +1999,9 @@ Nodes (3): Round 117 – look and feel (the picks from the suggestion list), Sta
 Cohesion: 0.29
 Nodes (13): apply(), askTime(), dayDate(), esc(), hm(), hr(), mount(), pad() (+5 more)
 
-### Community 264 - "main"
-Cohesion: 0.26
-Nodes (15): main(), dash(), dock(), el(), focusBtn(), hap(), labels(), later() (+7 more)
+### Community 264 - "msFire"
+Cohesion: 0.13
+Nodes (21): Files, Not changed, R268 - Moon counter hover card + meteor, Status, What, counterBurst(), drawMoonRings(), drawPhoneRings() (+13 more)
 
 ### Community 265 - "script-09-hubCopyBtnScript.js"
 Cohesion: 0.26
@@ -2057,9 +2063,9 @@ Nodes (13): Acceptance and honest status, Approved additional lower-rarity looks
 Cohesion: 0.23
 Nodes (13): addPhoneInput(), cleanL(), cleanT(), clearForm(), clearPhones(), linkInReport(), linkUrl(), phonesOf() (+5 more)
 
-### Community 280 - "script-105-r141-deals.js"
-Cohesion: 0.35
-Nodes (11): boot(), colKey(), drop(), layout(), moon(), numbers(), paint(), setRing() (+3 more)
+### Community 280 - "open"
+Cohesion: 0.18
+Nodes (18): cur(), drag(), up(), gallery(), hex2hsv(), hexes(), hsv2hex(), kd() (+10 more)
 
 ### Community 281 - "script-136-r332-notes-search.js"
 Cohesion: 0.29
@@ -2165,9 +2171,9 @@ Nodes (10): 1. Last contacted, and how many times, 2. Closed Won reason, 3. Save
 Cohesion: 0.18
 Nodes (9): Asked, Done, R175 - no long Close bar, "Already in Closed Won All" written out, auto ticks, Status, Asked, Done, R177 - icons switch on by themselves, ticks only by hand, Status (+1 more)
 
-### Community 310 - "draw"
-Cohesion: 0.20
-Nodes (10): Audit result, R188 - Shared pool works for every account, autofill in the normal boxes, Status, chips(), deals(), draw(), etpl(), lists() (+2 more)
+### Community 310 - "withPool"
+Cohesion: 0.40
+Nodes (4): Audit result, R188 - Shared pool works for every account, autofill in the normal boxes, Status, withPool()
 
 ### Community 311 - "Round 24 – Everything that was discussed but not built yet"
 Cohesion: 0.18
@@ -2190,8 +2196,8 @@ Cohesion: 0.18
 Nodes (10): Part 1 – WhatsApp and Email buttons: the old ones, everywhere, Part 2 – Day End filter row, Part 3 – The same block next to the Today folders in Tasks, to filter tasks, Part 4 – Login on a new device without keys, Part 5 – Day End normal entries cleaned, Part 6 – No shortcuts in Deals and Tickets, Part 7 – Deals and Tickets organised, Part 8 – Quick-note shortcuts only in Quick Add (+2 more)
 
 ### Community 316 - "script-233-r406-tether.js"
-Cohesion: 0.24
-Nodes (10): esc(), formOf(), inject(), outList(), bodies(), heldBody(), home(), level() (+2 more)
+Cohesion: 0.36
+Nodes (7): esc(), bodies(), heldBody(), home(), level(), s(), step()
 
 ### Community 317 - "script-18-hscroll.js"
 Cohesion: 0.33
@@ -2209,9 +2215,9 @@ Nodes (7): clearForm(), pickDay(), renderDaysQ(), setOpen(), short(), submit(), 
 Cohesion: 0.42
 Nodes (9): backup(), download(), keysNow(), mine(), restore(), setup(), snapshot(), stamp() (+1 more)
 
-### Community 321 - "kit"
-Cohesion: 0.27
-Nodes (15): kit(), at(), ball(), fill(), gear(), jewel(), line(), metal() (+7 more)
+### Community 321 - "script-263-r437-gl.js"
+Cohesion: 0.22
+Nodes (14): busyTyping(), check(), drawOn(), init(), kill(), mul(), prog(), ready() (+6 more)
 
 ### Community 322 - "script-166-r366-exact-parts.js"
 Cohesion: 0.51
@@ -2222,8 +2228,8 @@ Cohesion: 0.40
 Nodes (9): build(), eqItem(), esc(), find(), H(), how(), momentum(), names() (+1 more)
 
 ### Community 324 - "script-191-r396-showroom-keys.js"
-Cohesion: 0.49
-Nodes (9): boot(), chip(), click(), disp(), later(), mkStrip(), ov(), resetAll() (+1 more)
+Cohesion: 0.30
+Nodes (11): find(), run(), boot(), chip(), click(), disp(), later(), mkStrip() (+3 more)
 
 ### Community 325 - "script-234-r406-well-gate-echo.js"
 Cohesion: 0.25
@@ -2709,9 +2715,9 @@ Nodes (7): cardHtml(), clean(), mark(), names(), off(), place(), wrap()
 Cohesion: 0.54
 Nodes (7): check(), docs(), endless(), hook(), pause(), resume(), touch()
 
-### Community 451 - "android.test.cjs"
-Cohesion: 0.39
-Nodes (3): fs, check(), done()
+### Community 451 - "main"
+Cohesion: 0.26
+Nodes (15): main(), dash(), dock(), el(), focusBtn(), hap(), labels(), later() (+7 more)
 
 ### Community 452 - "r163.test.cjs"
 Cohesion: 0.29
@@ -3133,17 +3139,17 @@ Nodes (5): Cause, Fix, R219 - Shared pool: autofill for new accounts, Status, Wh
 Cohesion: 0.33
 Nodes (5): Part A – Palette switcher (the big one), Part B – Workflow features (how each is built), Round 21 – colour palettes everywhere + the suggested workflow features, Safety, Status (delivered)
 
-### Community 559 - "R226 – old template import: one-letter-shorter deal names"
-Cohesion: 0.33
-Nodes (5): Change, Left as it is on purpose, R226 – old template import: one-letter-shorter deal names, Status, Why
+### Community 559 - "kit"
+Cohesion: 0.27
+Nodes (15): kit(), at(), ball(), fill(), gear(), jewel(), line(), metal() (+7 more)
 
 ### Community 560 - "Round 22 – Moon colour follows the palette everywhere"
 Cohesion: 0.33
 Nodes (5): Cause (found by reproducing it), Fix, Problem, Round 22 – Moon colour follows the palette everywhere, Verified
 
 ### Community 561 - "R230 – Clock out on Copy + overtime fix"
-Cohesion: 0.33
-Nodes (5): Fix, Overtime bug (cause), R230 – Clock out on Copy + overtime fix, Status, Update: default work week Saturday–Thursday
+Cohesion: 0.29
+Nodes (6): Clock out on Copy, Fix, Overtime bug (cause), R230 – Clock out on Copy + overtime fix, Status, Update: default work week Saturday–Thursday
 
 ### Community 562 - "R257 - Loading screen polish (picks 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15)"
 Cohesion: 0.33
@@ -3157,9 +3163,9 @@ Nodes (5): Look, Not changed, R263 - Rockets on theme (original shape, dark tint
 Cohesion: 0.18
 Nodes (7): device(), ls(), path, seedDays, seedWon, slot(), T0
 
-### Community 565 - "R269 - Phone: Hours page, half-moon rings, asteroid counter, rocket show on the header moon"
+### Community 565 - "script-147-r351-shopux.js"
 Cohesion: 0.33
-Nodes (5): Files, Not changed, R269 - Phone: Hours page, half-moon rings, asteroid counter, rocket show on the header moon, Status, What
+Nodes (15): addSort(), countdown(), curCat(), curRf(), empty(), find(), H(), idOf() (+7 more)
 
 ### Community 566 - "R275 - phone: more asteroid effects (owner picks 48-58)"
 Cohesion: 0.33
@@ -3281,9 +3287,9 @@ Nodes (5): R373 - Item quality brief 201-280, round 2: card states, default-look
 Cohesion: 0.33
 Nodes (5): Found and fixed, R374 - Item quality brief 201-280, round 3: showroom stage buttons fix + checks, Request, Status (honest), Test
 
-### Community 596 - "bellOn"
-Cohesion: 0.36
-Nodes (8): ac(), bellOn(), chime(), finaleOk(), note(), rise(), sndOn(), ymd()
+### Community 596 - "Part 2: the 3D art (1 to 75)"
+Cohesion: 0.13
+Nodes (14): A. New 3D engine, B. Motion for every look, C. Stage rule, D. Mythic asteroids, E. Mythic rockets, F. Mythic moonlets, G. Mythic portals, cannon, extras, H. Legendaries (+6 more)
 
 ### Community 597 - "script-12-copy-chips.js"
 Cohesion: 0.47
@@ -3293,9 +3299,9 @@ Nodes (3): copyText(), fb(), say()
 Cohesion: 0.60
 Nodes (5): go(), nudge(), seed(), up(), watch()
 
-### Community 600 - "script-122-r312-themes.js"
-Cohesion: 0.60
-Nodes (3): allDocs(), apply(), setDoc()
+### Community 600 - "R435: real 3D look for all Mythics and Legendaries (proposal, nothing built)"
+Cohesion: 0.14
+Nodes (13): A. New 3D engine, B. Motion for every look, C. Stage rule, D. Mythic asteroids, E. Mythic rockets, F. Mythic moonlets, G. Mythic portals, cannon, extras, H. Legendaries (+5 more)
 
 ### Community 601 - "script-126-r312-abilities.js"
 Cohesion: 0.53
@@ -3845,9 +3851,9 @@ Nodes (10): Collection and progress, Motion and presentation, Offline results, R
 Cohesion: 0.31
 Nodes (9): backup(), download(), keysNow(), mine(), restore(), setup(), snapshot(), stamp() (+1 more)
 
-### Community 753 - "r83.test.cjs"
-Cohesion: 0.70
-Nodes (3): pad(), seed(), ymd()
+### Community 753 - "backfill"
+Cohesion: 0.26
+Nodes (14): backfill(), dailyPts(), earned(), fdays(), fr(), noteTiers(), points(), rd() (+6 more)
 
 ### Community 754 - "r85.test.cjs"
 Cohesion: 0.60
@@ -4161,6 +4167,10 @@ Nodes (3): hasLocalData(), ls(), run()
 Cohesion: 0.83
 Nodes (3): decorate(), find(), info()
 
+### Community 842 - "FEATURES_V436_STAGE_AND_TIER_DETAILS.md"
+Cohesion: 0.15
+Nodes (12): Ability, theme and titles, Asteroids, Moonlets, Part 1: what every stage must do, Part 2: day tiers on every Mythic and Legendary, Part 3: Mythics, stage by stage, Part 4: Legendaries, stage by stage, Part 5: extra improvements to approve (+4 more)
+
 ### Community 848 - "script-26-subnav.js"
 Cohesion: 0.83
 Nodes (3): init(), mark(), trail()
@@ -4197,9 +4207,13 @@ Nodes (3): exportIcs(), ev(), icsDate()
 Cohesion: 0.29
 Nodes (6): Animation refinements to choose from, Not changed, for the owner to know, Problems found and fixed in the merge, R432: review and merge of Codex's Mythic motion update, Status, What the update brings
 
-### Community 919 - "r162.test.cjs"
-Cohesion: 0.29
-Nodes (4): days, man, TAGS, W
+### Community 919 - "actStats"
+Cohesion: 0.19
+Nodes (13): actStats(), cycleMark(), editFields(), entryText(), idKey(), markBtns(), mkAuto(), mkOf() (+5 more)
+
+### Community 920 - "r150.test.cjs"
+Cohesion: 0.18
+Nodes (7): device(), ls(), path, seedDays, seedWon, slot(), T0
 
 ### Community 921 - "R434: review and merge of Codex's second Mythic motion update"
 Cohesion: 0.33
@@ -4213,25 +4227,65 @@ Nodes (5): anyFilter(), bodyHtml(), filtered(), listRows(), renderBody()
 Cohesion: 0.50
 Nodes (3): R433 · Premium evolution review, Scope, Status
 
+### Community 973 - "r182.test.cjs"
+Cohesion: 0.20
+Nodes (8): days, now, pad(), T, tt, Y, yd, ymd()
+
+### Community 975 - "script-271-r437-gl-app.js"
+Cohesion: 0.31
+Nodes (7): ast(), flown(), mlt(), moment(), near(), pulse(), react()
+
+### Community 977 - "rnd"
+Cohesion: 0.31
+Nodes (9): addComet(), addConstel(), addWaves(), mkStars(), readStars(), rnd(), shoot(), still() (+1 more)
+
+### Community 978 - "r261.test.cjs"
+Cohesion: 0.36
+Nodes (4): open(), pad(), seed(), ymd()
+
+### Community 979 - "test_v24.py"
+Cohesion: 0.39
+Nodes (6): noleak(), ok(), run(), ok(), prep(), run()
+
+### Community 984 - "R168 - Quick Add at half screen, moon everywhere, loading screen, sky, lag"
+Cohesion: 0.33
+Nodes (5): Asked, Cause and fix, R168 - Quick Add at half screen, moon everywhere, loading screen, sky, lag, Status, _r152_css()
+
+### Community 986 - "R437: 3D art for 65 of the 66 Mythic and Legendary looks"
+Cohesion: 0.33
+Nodes (5): Choices made, How it works, More refinements added (81 to 96), R437: 3D art for 65 of the 66 Mythic and Legendary looks, Status
+
+### Community 987 - "partsOf"
+Cohesion: 0.40
+Nodes (5): chipsFor(), cpIco(), decorateEntries(), nlNotes(), partsOf()
+
+### Community 988 - "r230.test.cjs"
+Cohesion: 0.50
+Nodes (3): run(), SAT, seed()
+
+### Community 990 - "copyText"
+Cohesion: 1.00
+Nodes (3): copyText(), fb(), say()
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4483 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **173 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4560 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **178 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `State (2 Dec 2026, Rounds 66–132)` connect `State (2 Dec 2026, Rounds 66–132)` to `importExcel`, `addEntry`, `script-17-copy-emails.js`, `applyImport`, `renderBlocks`, `build.py`, `script-116-r312-shop.js`, `script-31-r181-tickets.js`, `script-34-r258-orbit.js`, `script-33-r215-desktop.js`, `pricingSync`, `script-35-r300-power.js`, `r256_loader.js`, `script-32-r191-day.js`, `main.js`, `frame`, `editFields`, `drawMoonRings`, `autoMk`, `draw`, `script-25-qa46.js`, `captureUI`, `CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app)`, `bellOn`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
+- **Why does `State (2 Dec 2026, Rounds 66–132)` connect `State (2 Dec 2026, Rounds 66–132)` to `reportEntry`, `script-17-copy-emails.js`, `importReportText`, `renderBlocks`, `script-31-r181-tickets.js`, `script-34-r258-orbit.js`, `script-33-r215-desktop.js`, `pricingSync`, `script-29-r126-rocket.js`, `script-35-r300-power.js`, `r256_loader.js`, `script-32-r191-day.js`, `poolSyncRun`, `main.js`, `frame`, `toast`, `drawMoonRings`, `msFire`, `autoMk`, `withPool`, `script-25-qa46.js`, `captureUI`, `CLAUDE.md – hand-over for a new session (Day End Report + Won Deals + CRM app)`, `actStats`, `R168 - Quick Add at half screen, moon everywhere, loading screen, sky, lag`, `partsOf`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Are the 19 inferred relationships involving `onClick()` (e.g. with `bar()` and `ensure()`) actually correct?**
   _`onClick()` has 19 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PERPLEXITY_API_KEY`, `npx`, `@perplexity-ai/mcp-server` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `script-10-cloud-sync.js` be split into smaller, more focused modules?**
   _Cohesion score 0.052688953488372096 - nodes in this community are weakly interconnected._
-- **Why does `Day End Report + Deals Tracker → HubSpot-style CRM` connect `Day End Report + Deals Tracker → HubSpot-style CRM` to `applyImport`, `renderBlocks`, `1. Recommendation: app first, or add features to the HTML?`, `7. Tickets (new section)`, `3. Fix: task notes are not merged into Customers (becomes Contacts)`, `10. Decisions`, `5b. Won Deals (rename) and Lost Deals (new)`, `toast`, `FEATURES V146 — Quick Add opening and closing`, `R333 - Skill tree picks and feature-level plan (noted only)`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `V()` connect `build` to `onClick`, `script-106-r165-reports.js`, `r261.test.cjs`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `render()` (e.g. with `all()` and `w()`) actually correct?**
   _`render()` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **Should `script-02-day-main.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.04900181488203267 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05101327742837177 - nodes in this community are weakly interconnected._

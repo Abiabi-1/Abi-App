@@ -1696,3 +1696,9 @@ See `FEATURES_V435_3D_ART_PROPOSAL.md`.
 
 ## R436: stage and day-tier details for the 3D art (proposal only)
 See `FEATURES_V436_STAGE_AND_TIER_DETAILS.md`.
+
+## R437: 3D art for 65 Mythic and Legendary looks
+See `FEATURES_V437_3D_ART_BUILD.md`.
+
+## R438: Phoenix refinements and the list of everything approved
+See `FEATURES_V438_EVERYTHING_APPROVED.md`.

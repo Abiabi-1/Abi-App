@@ -11,9 +11,9 @@ self.addEventListener('fetch', e => {
   // Round 145: the split script files carry their content hash in the name, so a cached one can never
   // be out of date - a change means a new name. Serve those straight from the cache and skip the
   // background refresh, instead of re-checking 23 files on every open.
-  const hashed = /\/app-\d+\.[0-9a-f]{10}\.js$/.test(u.pathname);
+  const hashed = /\/app-\d+\.[0-9a-f]{10}\.js$/.test(u.pathname) || (/\/art\/\w+\.webp$/.test(u.pathname) && u.search);   // R437: shop pictures carry their version in ?v=
   e.respondWith(caches.match(r).then(m => {
     if (m) { if (!hashed) e.waitUntil(net.catch(() => {})); return m; }
-    return net.catch(() => caches.match('./index.html'));
+    return net.catch(() => /\.webp$/.test(u.pathname) ? Response.error() : caches.match('./index.html'));
   }));
 });

@@ -22,31 +22,49 @@
     const lift=flap(phase), open=1-clamp((.45-(o.asm??1))*2);
     const fire=metal(0,19,tip,hot,mid,dark), breast=metal(-6,-5,dark,hot,tip,hot,dark);
     const tailCount=[2,3,5,5,7][s-1];
+    const jt=t%58, jewel=s===5&&jt<4&&(o.preview||!W.hubGL?.typing())?jt:-9;
+    const heat=s===2&&age<1.3?clamp(1.3-age):0;   // P13: edges glow at launch
+    const tf=x.getTransform(), la=Math.atan2(tf.b,tf.a), lx=Number.isFinite(o.lvx)?o.lvx:-.62, ly=Number.isFinite(o.lvy)?-o.lvy:-.62;
+    const mx=lx*cos(la)+ly*sin(la), my=-lx*sin(la)+ly*cos(la);   // P3: towards the moon, in the bird's own axes
+    if(s===3&&detail){   // P14: warm air behind the tail
+      x.save();x.lineCap='round';x.globalCompositeOperation='lighter';
+      for(let i=0;i<4;i++){const u=(i-1.5)*5.5;x.beginPath();for(let k=0;k<=7;k++){const y=33+k*2.6,q=u*(1+k*.06)+sin(t*7-k*.95+i*1.7)*(.7+k*.22);k?x.lineTo(q,y):x.moveTo(q,y);}
+        const g=x.createLinearGradient(0,33,0,51);g.addColorStop(0,'#ffb86000');g.addColorStop(.3,'#ffb8602c');g.addColorStop(1,'#ffb86000');x.strokeStyle=g;x.lineWidth=4.2;x.stroke();x.lineWidth=1.6;x.stroke();}
+      x.restore();
+    }
     // All ribbons share a fixed root. Their free ends lag the hips during a bank.
     for(let i=0;i<tailCount;i++){
       const u=i-(tailCount-1)/2,k=Math.abs(u),reach=17+5*s-3*k;
-      const drift=sin(t*3.4-u*.6)*3+bank*9;
+      const drift=sin(t*3.4-u*.6-1.15)*3.6+bank*9, mid9=sin(t*3.4-u*.6-.35)*1.6+bank*3.5;   // P9: the wave starts at the body, the tips come last
       const bend=u*(s===3?7:5)*(1+.65*brake)+drift;
       const base=10+lift*1.1;
       x.beginPath();x.moveTo(0,base);
-      x.bezierCurveTo(u*4-4,base+8,bend-6,base+reach*.65,bend+drift,base+reach);
-      x.bezierCurveTo(bend-2,base+reach*.72,u*5+5,base+12,0,base);
-      x.fillStyle=metal(0,base+8+reach,dark,mid,hot,tip);x.fill();
-      x.strokeStyle=tip;x.lineWidth=.46;x.stroke();
+      x.bezierCurveTo(u*4-4+mid9*.4,base+8,bend-6+mid9,base+reach*.65,bend+drift,base+reach);
+      x.bezierCurveTo(bend-2+mid9,base+reach*.72,u*5+5+mid9*.4,base+12,0,base);
+      const melt=x.createLinearGradient(0,base+reach,0,base), rim=x.createLinearGradient(0,base+reach,0,base);   // P7: tips melt into fire
+      melt.addColorStop(0,hot+'00');melt.addColorStop(.10,hot+'b0');melt.addColorStop(.30,mid);melt.addColorStop(.62,s===1?'#46282f':mid);melt.addColorStop(1,hot);
+      rim.addColorStop(0,tip+'00');rim.addColorStop(.25,tip+'c0');rim.addColorStop(1,tip);
+      x.fillStyle=melt;x.fill();
+      x.strokeStyle=rim;x.lineWidth=.32;x.stroke();   // P1
       if(s===5&&i===3){
         x.beginPath();x.moveTo(1,base);x.quadraticCurveTo(bend-3,base+reach*.6,bend+drift,base+reach);
         x.strokeStyle='#687de7';x.lineWidth=1.25;x.stroke();
       }
       if(s===5)at(bend+drift*.7,base+reach-5,-bend*.018,()=>{
-        oval(0,0,1.2,2.6,mid,tip,.45);star(0,0,1.3,tip);
+        const on=clamp(1-Math.abs(jewel-i*.38-.5)*2.6);   // P16: lit one after another
+        oval(0,0,1.2+on*.35,2.6+on*.5,on>.3?hot:mid,tip,.45);star(0,0,1.3+on*2.6,on>.2?'#ffffff':tip);if(on)shine(0,0,9*on,'#ffd98a',null);
       });
       if(s>1 && !small) shine(bend+drift,base+reach,2.2,hot);
     }
     // Flight feathers have a pointed tip, a curved leading edge and a separate shaft.
-    function feather(len,w,color,edge){
+    function feather(len,w,color,edge,tipBend=0){
       x.save();x.scale(len,w);
-      shape('M0 0 Q.39 -1 1 -.36 Q.55 .88 0 .23Z',color,edge,.029);
+      if(tipBend){   // P8: the free end follows late
+        x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(.39,-1,1,-.36+tipBend);x.quadraticCurveTo(.55,.88+tipBend*.3,0,.23);
+        x.fillStyle=color;x.fill();x.strokeStyle=edge;x.lineWidth=.024+.03*heat;x.stroke();
+      }else shape('M0 0 Q.39 -1 1 -.36 Q.55 .88 0 .23Z',color,edge,.024+.03*heat);
       if(detail)shape('M.07 .09 Q.61 -.06 .94 -.32',null,edge,.021);
+      if(detail){x.globalAlpha*=.42+.4*heat;x.beginPath();x.moveTo(.16,-.26);x.quadraticCurveTo(.45,-.62,.86,-.34+tipBend*.8);x.strokeStyle='#fffdf0';x.lineWidth=.035;x.stroke();}   // P2
       x.restore();
     }
     for(const side of [-1,1]){
@@ -59,7 +77,7 @@
           for(let i=n-1;i>=0;i--){
             const z=i/(n-1), len=(28-10*z+3*sin(z*4))*(1-fold);
             const angle=-.34+1.28*z-.1*flap(phase-.36-z*.4);
-            at(4,z*6-3,angle,()=>feather(len,small?8:6.7,z>.52?mid:hot,tip));
+            at(4,z*6-3,angle,()=>feather(len,small?8:6.7,z>.52?mid:hot,tip,small?0:-.62*(1-z*.55)*flap(phase-1.25)));
           }
           for(let i=4;i>=0;i--)at(1,i*1.4-4,i*.25-.3,()=>feather(16-i,6,i>2?mid:tip,hot));
         },radius,1);
@@ -74,20 +92,50 @@
         for(let i=-1;i<=1;i++)line([0,3+6*brake,i*2,6+6*brake,i*1.6,7+6*brake],tip,.55);
       });
     }
+    if(!small)for(const side of [-1,1]){   // P4: wings sit behind the body
+      const g=x.createRadialGradient(side*7,-4,1,side*7,-4,10);g.addColorStop(0,'#08030a8c');g.addColorStop(1,'#08030a00');x.fillStyle=g;x.beginPath();x.ellipse(side*7.5,-3,6,10,0,0,tau);x.fill();
+    }
     at(0,1.2*lift,bank*.1,()=>{
-      shape('M0 -21 C-3 -10 -14 -12 -6 6 L0 18 L6 6 C13 -12 4 -12 0 -21',breast,dark,.6);
+      shape('M0 -21 C-3 -10 -14 -12 -6 6 L0 18 L6 6 C13 -12 4 -12 0 -21',breast,dark,.36);
       for(let i=0;i<5;i++)shapeFeather(i);
       function shapeFeather(i){line([-5+i*.55,-5+i*3,0,i*3,5-i*.55,-5+i*3],tip,.6, i%2?mid:hot);}
-      shine(0,-5,6,'#ff9921');star(0,-5,3,'#fff2a3');
+      const ember=.5+.5*sin(t*1.7+.6*sin(t*.73));   // P6
+      if(!small){x.save();x.globalAlpha*=.16+.34*ember;x.globalCompositeOperation='lighter';shine(0,3,9+2*ember,ice?'#58a8ff':'#ff8a2a',null);x.restore();}
+      shine(0,-5,5+2*ember,'#ff9921');star(0,-5,2.7+.6*ember,'#fff2a3');
+      if(!small){   // P3 moon side, P4 shadow under the head
+        const body='M0 -21 C-3 -10 -14 -12 -6 6 L0 18 L6 6 C13 -12 4 -12 0 -21';
+        const m=x.createLinearGradient(mx*9,my*14,-mx*9,-my*14);m.addColorStop(0,'#ffe9c83c');m.addColorStop(.38,'#fffaf000');m.addColorStop(.62,'#0a031000');m.addColorStop(1,'#0a031055');shape(body,m);
+        const h=x.createRadialGradient(0,-13,2,0,-11,10);h.addColorStop(0,'#0a031078');h.addColorStop(1,'#0a031000');shape(body,h);
+      }
     });
+    if(!small||s===1){   // P11 sparks after a strong beat, P12 ash, P15 cold slow sparks
+      const beatN=Math.floor(phase/tau), keep=ice?4:2;
+      if(s>1)for(let b=0;b<keep;b++){
+        const born=(beatN-b)*tau, was=(born/tau*.6), at0=o.preview&&age===99?0:was;
+        if(!(o.preview&&age===99)&&at0>1.45)continue;   // gliding: no strong beats
+        if(at0<0)continue;
+        const u=(phase-born)/tau/keep;
+        for(const side of [-1,1])for(let j=0;j<(b%2?1:2);j++){
+          const r=Math.abs(sin((beatN-b)*12.9+j*7.7+side*3.1))%1, px=side*(37+7*r+u*(5+4*j)), py=-7+u*(26+12*r)+sin(u*7+j)*1.5;
+          x.save();x.globalAlpha*=(1-u)*(1-u)*(u<.06?u/.06:1);shine(px,py,(ice?3.4:2.8)*(1-.4*u),ice?'#7fd0ff':hot,ice?'#eaffff':'#fff3c4');x.restore();
+        }
+      }
+      if(s===1)for(let j=0;j<6;j++){
+        const u=(t*.42+j*.171)%1, side=j%2?1:-1, r=Math.abs(sin(j*5.3+Math.floor(t*.42+j*.171)*2.1));
+        at(side*(12+24*r)+sin(t*1.6+j)*2,-2+u*36,t*(j%2?1.1:-.9)+j,()=>{x.globalAlpha*=.75*sin(u*Math.PI);shape('M-1 -.4 L.3 -.8 L1 .1 L.1 .7Z',j%3?'#8d8790':'#c9b8ae');},1.1,1.1);
+      }
+    }
     // Stable head and an offset hooked bill, independent of the wing cycle.
-    at(0,-15,bank*.45,()=>{
+    at(bank*2.2,-15,bank*.7,()=>{   // P10: looks into the turn, the wing beat does not move it
       for(let j=0;j<=s;j++)at(-1,-3,-2.8+j*.21+sin(t*3-j*.7)*.13,()=>feather(9+s*1.3-j*.7,3.2,j%2?hot:mid,tip));
-      shape('M-5 3 Q-7 -9 3 -9 Q8 -9 7 -4 L3 2 L0 9Z',breast,dark,.6);
-      shape('M4 -7 Q10 -12 11 -5 L8 -6 L5 -3Z',gold,dark,.65);
+      shape('M-5 3 Q-7 -9 3 -9 Q8 -9 7 -4 L3 2 L0 9Z',breast,dark,.38);
+      if(!small){const m=x.createLinearGradient(mx*8,my*9,-mx*8,-my*9);m.addColorStop(0,'#ffe9c838');m.addColorStop(.45,'#fffaf000');m.addColorStop(1,'#0a031040');shape('M-5 3 Q-7 -9 3 -9 Q8 -9 7 -4 L3 2 L0 9Z',m);}
+      shape('M4 -7 Q10 -12 11 -5 L8 -6 L5 -3Z',gold,dark,.45);
       line([-1,-5,4,-6,2,-4],dark,1,dark);
       oval(2.5,-5,1.1,.88,'#ffbd44');oval(2.9,-5,.45,.58,'#130818');
-      if(!small)star(2,-5.5,.58,'white');
+      const bk=t%8.3, shut=bk<.17?sin(bk/.17*Math.PI):0;   // P5: a rare blink
+      if(shut>.15)oval(2.4,-5-.9*(1-shut),1.7,1.25*shut,hot,dark,.3);
+      else if(!small){star(2,-5.5,.62+.14*sin(t*2.3),'white');oval(3.15,-4.75,.14,.14,'#ffffffb0');}
       if(s>2)shine(-5,-9,2.6,ice?'#81bfff':'#ffce55');
     });
   };

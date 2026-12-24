@@ -38,4 +38,8 @@ Builds `FEATURES_V435_3D_ART_PROPOSAL.md` (1 to 75) and `FEATURES_V436_STAGE_AND
 - Rare show: a look without its own scene plays its touch reaction once every 46 seconds at stage 5.
 
 ## Status
-(filled after testing)
+- Built: all 65 looks at every stage, items 1 to 75 and 77 to 96 (Phoenix keeps its painted art, see `FEATURES_V438_EVERYTHING_APPROVED.md`). Item 76 was dropped by the owner.
+- Tested automatically: `r437` (right slot and stages, no shader errors, stand-in art, card pictures, portal, rolling, stage slider, unlock steps) plus the whole older test suite. The tests that still fail also fail, or come and go, on the version that was live before, or check the old artwork.
+- Looked at as still pictures: every stage of every look, live-size compositions, shop on phone and PC, unlock scene, rare shows.
+- Not tested: motion watched live, a real iPhone or Windows PC, speed and battery with a real graphics chip.
+- Simpler than planned: rockets do not light their neighbours; the abilities Hard hitter and Crown fall have new art in the shop only, their effect in the app is unchanged; titles in the app header stay text; the Windows app gets new art pictures only with a new installer.

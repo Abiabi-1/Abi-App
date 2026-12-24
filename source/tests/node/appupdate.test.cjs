@@ -2,7 +2,7 @@
 // Usage: node appupdate.test.cjs <deploy dir>   (the dir is copied; the copy is changed to play the "new version")
 const fs = require('fs'), os = require('os'), path = require('path');
 const src = process.argv[2], dir = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
-for (const f of fs.readdirSync(src)) fs.copyFileSync(path.join(src, f), path.join(dir, f));
+for (const f of fs.readdirSync(src)) fs.cpSync(path.join(src, f), path.join(dir, f), { recursive: true });
 process.env.LEGACY_DIST = dir;
 const H = require('./_h.cjs'); let fails = 0; const check = (n, ok, i) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || !i ? '' : ' :: ' + String(i).slice(0, 200))); if (!ok) fails++; };
 (async () => {
