@@ -18,27 +18,7 @@ vec4 scene(vec2 u){float zz=1.95-.28*G2-.1*G3;u*=zz*.84;vec3 o=vec3(0,.62+.1*sin
  // jets (5)
  if(G5>0.){float j=0.;vec2 q=u;float y=abs(q.y+.0);float wd=.05+.10*max(0.,y-.3);j=exp(-q.x*q.x/(wd*wd))*smoothstep(.42,.6,y)*smoothstep(1.9,.6,y)*(.6+.7*ns(vec3(q.x*9.,q.y*6.-T*6.*sign(q.y),1.)));c+=mix(vec3(.5,.35,1.),vec3(.9,.95,1.),j)*j*G5*(1.3+.6*sin(T*.13*6.28)*0.)*(1.-al*.8);float rs2=RT;vec2 sp=vec2(1.2-rs2*.6,.55-rs2*.25);if(rs2<2.){c+=stars4(u-sp*vec2(cos(rs2*2.),1.),.35)*vec3(1.,.85,.6)*(1.-rs2*.5);}else if(rs2<3.){c+=vec3(1.,.8,1.)*exp(-rad*rad*2.)*(3.-rs2);}}
  return vec4(c,in_?1.:sat(max(al,max(c.r,c.b)*.8)));}` },
-    sr_world: { slot: 'ast', scene: `
-vec4 scene(vec2 u){float r=.80;vec3 c=vec3(0);float d2=dot(u,u),a=0.,d=sqrt(d2);float lit=sat(dot(normalize(vec3(u,.25)),L)*.8+.45);vec3 atm=vec3(.25,.6,1.);
- vec3 gl=atm*exp(-max(0.,d-r)*13.)*lit*.8;
- if(d<r){vec3 n=vec3(u,sqrt(r*r-d2))/r;vec3 q=Q*n;q.xz*=ro(T*.18);vec3 l=Q*L;l.xz*=ro(T*.18);vec3 v=Q*vec3(0,0,1);v.xz*=ro(T*.18);
-  float hg=fb(q*2.3+3.)+(fb(q*9.)-.5)*.10*(1.+G3);float cut=mix(.53,.50,G2);hg+=.5-cut;float e=.014,land=smoothstep(.485,.5,hg);vec3 t1=normalize(cross(q,vec3(0,1,.01))),t2=cross(q,t1);float hx=fb((q+t1*e)*2.3+3.)+.5-cut+(fb((q+t1*e)*9.)-.5)*.10*(1.+G3)-hg,hy=fb((q+t2*e)*2.3+3.)+.5-cut+(fb((q+t2*e)*9.)-.5)*.10*(1.+G3)-hg;vec3 b=normalize(q-(t1*hx+t2*hy)*(10.+12.*G3)*land);
-  float df=sat(dot(b,l)),dg=dot(q,l);vec3 sea=mix(vec3(.008,.045,.17),vec3(.02,.42,.5),smoothstep(.40,.49,hg));
-  vec3 gr=mix(vec3(.75,.63,.36),vec3(.15,.38,.10),smoothstep(.5,.525,hg));float yr=.5+.5*sin(T*.14);gr=mix(gr,mix(vec3(.06,.21,.06),vec3(.55,.24,.05),yr*G5),smoothstep(.53,.58,hg));gr=mix(gr,vec3(.40,.31,.24),smoothstep(.585,.63,hg));gr=mix(gr,vec3(1.),smoothstep(.655,.68,hg)*G3);gr=mix(gr,vec3(.95,.98,1.),smoothstep(.78,.86,abs(q.y)+.12*fb(q*7.)));
-  c=mix(sea,gr,land)*(df*1.4+.03);c+=(1.-land)*vec3(1.,.9,.7)*pow(sat(dot(reflect(-l,q),v)),40.)*.9;
-  vec3 vo=normalize(vec3(.5,.35,.75));float vd=distance(q,vo);c+=G3*vec3(3.,.7,.1)*exp(-vd*vd*900.)*(1.5+sin(T*5.));c+=G3*vec3(1.6,.3,.03)*smoothstep(.02,.0,abs(ns(q*22.)-.5)*.2)*exp(-vd*vd*60.);
-  float ni=smoothstep(.08,-.18,dg);float ci=smoothstep(.60,.74,ns(q*34.))*smoothstep(.42,.6,ns(q*9.));c+=ni*land*ci*vec3(1.7,.95,.35)*G4*1.3;
-  float sw=distance(q,normalize(vec3(-.55,.3,.75)));vec3 cq=q;float ta=G2*2.6*exp(-sw*sw*14.);cq.xy*=ro(ta);cq.xz*=ro(T*.05);
-  float s=fb(cq*vec3(2.6,4.6,2.6)+fb(cq*4.)*1.4),cl=smoothstep(.55-.03*G2,.72,s)*(.8+.2*G2);cl=max(cl,G2*smoothstep(.34,.1,sw)*smoothstep(.02,.05,sw)*smoothstep(.35,.6,.5+.5*sin(atan(q.y-.3,q.x+.55)*2.+sw*30.+T*.4)));
-  c*=1.-.4*smoothstep(.55,.72,fb((cq+l*.035)*vec3(2.6,4.6,2.6)+fb(cq*4.)*1.4));c=mix(c,vec3(1.)*(sat(dg)*1.25+.025),cl*.93);
-  float li=step(.965,fract(T*1.3+floor(T*3.)*.37));c+=G2*ni*cl*li*vec3(.7,.75,1.3)*exp(-distance(q,normalize(vec3(sin(floor(T*3.)*4.),.3,cos(floor(T*3.)*7.))))*4.)*4.;
-  float au=smoothstep(.70,.78,abs(q.y))*smoothstep(.93,.84,abs(q.y))*(.35+.8*ns(vec3(atan(q.z,q.x)*7.,T*.6,q.y*4.)));c+=G4*au*sat(.35-dg)*mix(vec3(.1,1.3,.6),vec3(.7,.25,1.2),smoothstep(.76,.9,abs(q.y)))*1.6;
-  c+=atm*pow(1.-n.z,2.6)*1.5*sat(dot(n,L)+.35);c+=G5*vec3(1.6,.75,.25)*pow(1.-n.z,4.)*smoothstep(-.25,.05,dg)*smoothstep(.35,.05,dg)*2.;
-  a=smoothstep(r,r-.012,d);c=mix(gl,c,a);}else c=gl;
- // ring (5): front half over the planet
- if(G5>0.){vec2 q=u*ro(.42);q.y/=.24;float rr=length(q);float k=smoothstep(1.02,1.05,rr)*smoothstep(1.32,1.26,rr)*(.45+.75*ns(vec3(rr*38.,1.,2.)));if(q.y>0.&&d<r)k=0.;k*=G5*(d<r?1.:.9);c=mix(c,vec3(.85,.78,.68)*(.5+.6*lit),k*.8);a=max(a,k*.8);}
- for(int i=0;i<2;i++){float f=float(i),g=i==0?G4:G5,w=T*(.5-.2*f)+2.2+f*2.6;vec2 m=vec2(cos(w)*(1.13+.12*f),sin(w)*.27);m*=ro(-.4+f*.9);float R1=(.085-.03*f)*g,md=length(u-m);if(g>.01&&md<R1&&(sin(w)<0.||d>r)){vec3 n=vec3(u-m,sqrt(R1*R1-md*md))/R1;c=mix(vec3(.8,.78,.74),vec3(.75,.5,.4),f)*(sat(dot(n,L))*1.15+.03)*(.55+.8*fb(n*4.+f));a=1.;}}
- return vec4(c+vec3(.5,.7,1.)*H*gl*2.,max(a,sat(max(gl.r,max(gl.g,gl.b)))));}` },
+    // sr_world has its own file since Round 440 (script-273)
     cg_m2: { lit: [1.6, 0.35, 0.08], slot: 'ast', sf: '.8', br: '1.25', steps: 90, fn: `
 float drg(vec3 p,out float hd){float d=9.;float a0=1.05+.45*sin(T*.45);hd=9.;vec3 pv=vec3(0);for(int i=0;i<15;i++){float f=float(i)/14.;float a=a0-f*5.0;float R1=.98+.05*sin(f*9.+T*2.);vec3 q=vec3(cos(a)*R1,.42*sin(a*1.0+.6)+.10*sin(f*7.-T*2.),sin(a)*R1);float r1=mix(.15,.014,f*f)*(1.+.0*f);if(i>0)d=U(d,cap(p,pv,q,mix(.15,.014,(f-.07)*(f-.07)),r1),.03);else{vec3 dr=vec3(-sin(a),.3*cos(a+.6),cos(a));hd=ell(p-q-dr*.07,vec3(.175,.135,.175));hd=U(hd,cap(p,q+dr*.08,q+dr*.24-vec3(0,.03,0),.085,.04),.05);vec3 s=normalize(vec3(cos(a),0,sin(a)));for(int j=0;j<2;j++){float e=j==0?1.:-1.;vec3 h=q+s*e*.05+vec3(0,.07,0);hd=min(hd,cap(p,h,h-dr*.26+vec3(0,.15,0)+s*e*.06,.032,.004));hd=min(hd,sph(p-q-dr*.10-s*e*.10-vec3(0,.05,0),.030));}d=hd;}if(i==3||i==4){vec3 w=p-q;float fl=.35+.30*sin(T*3.);vec3 s=normalize(vec3(cos(a),0,sin(a)));vec3 up=normalize(vec3(0,1,0)*cos(fl)+s*sin(fl));vec3 k=vec3(dot(w,normalize(cross(up,s)+vec3(.001))),dot(w,up),dot(w,normalize(cross(up,normalize(cross(up,s)+vec3(.001))))));float y=sat(k.y/.52);d=min(d,bx(k-vec3(-.10*y,.26,0),vec3(.20*(1.-y)*(.75+.25*cos(k.x*40.))+.01,.26,.008),.006)*.6);}pv=q;}return d;}`,
       map: `vec2 map(vec3 p){vec3 q=Q*p;q.xz*=ro(T*.25);float k=mix(1.,.80,G5),op=.10*G4*(1.-.6*G5)*(1.+.3*sin(T*1.2))+.12*H;vec2 r=vec2(9,20);

@@ -11,11 +11,11 @@
     "Devourer of Worlds: tall light arch above and below, two jets."
    ],
    "sr_world": [
-    "First Coast: ocean planet, one continent, thin clouds.",
-    "Storm Belt: turning storm, lightning inside the clouds on the night side.",
-    "Drifting Continents: real mountains with shadows, snow caps, one glowing volcano.",
-    "Long Night: city lights, moving aurora at the poles, small moon with its own shadow.",
-    "Genesis: thin ring, two moons, sunrise running along the edge."
+    "First Coast: young ocean world, a few islands, clear shallows and waves on the beaches.",
+    "Storm Belt: a towering storm with a dark eye, rain below it and lightning inside the clouds.",
+    "Drifting Continents: wide land with snowy mountains, rivers, a smoking volcano and lava along the seams.",
+    "Long Night: cities joined by roads, standing aurora curtains and a moon that throws its shadow.",
+    "Genesis: the crust opens into floating plates round a small glowing world, inside a ring of ice and rock."
    ],
    "sr_forge": [
     "Banked Coals: dark iron ball, glow through the slits.",

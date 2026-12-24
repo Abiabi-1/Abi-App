@@ -1484,6 +1484,7 @@
   function starSweep() { try { var R0 = R(); if (R0 && R0.shoot) R0.shoot(3); } catch (e) {} try { var f = fw(); if (f && f.__r170Twinkle) f.__r170Twinkle(); } catch (e) {} }
   function lvlFx(T, x, y) {   // R293: a level-up animation per tier
     var rr = AB.rr || 20, i, now = performance.now();
+    if (ownT()) { if (T >= 8) screenFlash(); return; }   // R440: this look shows the new tier on itself
     if (T === 1) { emit('smoke', x, y, 0, 0, 8); for (i = 0; i < 8; i++) EMB.push({ x: x + (Math.random() - 0.5) * 12, y: y, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 40, t0: now }); sfx('twinkle', 1); }
     else if (T === 2) { addRing(x, y, rr * 5, 0.5, 1.6, 1200); addRing(x, y, rr * 8, 0.3, 1.2, 1500, 200); }
     else if (T === 3) { try { ast.animate([{ scale: '1' }, { scale: '1.35' }, { scale: '1' }], { duration: 700, easing: 'ease-out' }); } catch (e) {} addRing(x, y, 70, 0.8, 2.4, 800); }
@@ -1507,7 +1508,8 @@
     if (t >= 5 && TI.chain.filter(function (q) { return now - q < 3000; }).length >= 3 && now - TI.conA > 6000) { TI.conA = now; conAt = now; sfx('twinkle', t); }
     if (t >= 8 && TI.chain.length >= 5 && now - TI.rktA > 20000) { TI.rktA = now; TI.chain = []; miniRocket(); }
   }
-  function tierHtml() { var T = TI.T; return '<div class="rc-t">Tier <b>' + T + '</b> / 8 · ' + TN[T] + '<small>' + TXT[T] + '</small>' + (T < 8 ? '<small class="nx">Next, tier ' + (T + 1) + ': ' + TXT[T + 1] + '</small>' : '') + '</div>'; }
+  function ownT() { try { return window.hubR354 && window.hubR354.own ? window.hubR354.own() : null; } catch (e) { return null; } }   // R440: the equipped look's own tiers
+  function tierHtml() { var T = TI.T, oq = ownT(), TN = oq ? oq.names : window.hubR269a.names, TXT = oq ? oq.text : window.hubR269a.texts; return '<div class="rc-t">Tier <b>' + T + '</b> / 8 · ' + TN[T] + '<small>' + TXT[T] + '</small>' + (T < 8 ? '<small class="nx">Next, tier ' + (T + 1) + ': ' + TXT[T + 1] + '</small>' : '') + '</div>'; }
   function drawTier(x, C, tm) {   // dust ring (T2+), companion rock (T4+), hum + haptic (T5+), shock ring + lean (T6+), crown (T7+), gold halo (T8)
     var t = TI.T, ax = AB.x, ay = AB.y, rr = AB.rr, i; if (AB.vis < 0.2) return;
     var v54 = false; try { if (window.hubR354 && t >= 0) v54 = window.hubR354.live(x, { cx: ax, cy: ay, rr: rr, T: t, now: tm, vx: AB.mode === 'orbit' ? (AB.cvx || 0) : AB.vx, vy: AB.mode === 'orbit' ? (AB.cvy || 0) : AB.vy, vis: AB.vis }); } catch (e54) {}   // R354: the skin's own tier parts (ring, companion, crown, trail, halo)
@@ -1521,7 +1523,7 @@
     x.restore();
     }
     var spn = Math.hypot(AB.mode === 'orbit' ? (AB.cvx || 0) : AB.vx, AB.mode === 'orbit' ? (AB.cvy || 0) : AB.vy); if (t >= 5 && tm - TI.hum > 6000) { TI.hum = tm; hap(3); if (v54) { try { window.hubR354.hum(t, cl(spn / 1500, 0, 1)); } catch (e54) {} } else sfx('hum', t, cl(spn / 1500, 0, 1)); } if (t >= 5 && spn > 1100) edgeGlow(0.28);
-    if (t >= 6 && tm - TI.shk > 10000) { TI.shk = tm; addRing(ax, ay, 170, v54 ? 0.18 : 0.5, 2, 1300); if (v54) { try { window.hubR354.shockAuto(ax, ay, rr, AB.mode === 'orbit' ? (AB.cvx || 0) : AB.vx, AB.mode === 'orbit' ? (AB.cvy || 0) : AB.vy); } catch (e54) {} } starSweep(); sfx('twinkle', 6); mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = ax - q.x, uy = ay - q.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * 70, uy / ll * 70, false, true); } }); }
+    if (t >= 6 && tm - TI.shk > 10000) { TI.shk = tm; if (!ownT()) addRing(ax, ay, 170, v54 ? 0.18 : 0.5, 2, 1300); if (v54) { try { window.hubR354.shockAuto(ax, ay, rr, AB.mode === 'orbit' ? (AB.cvx || 0) : AB.vx, AB.mode === 'orbit' ? (AB.cvy || 0) : AB.vy); } catch (e54) {} } starSweep(); sfx('twinkle', 6); mls.forEach(function (q) { if (q.mode === 'orbit' && q.vis > 0.3) { var ux = ax - q.x, uy = ay - q.y, ll = Math.hypot(ux, uy) || 1; launch(q, ux / ll * 70, uy / ll * 70, false, true); } }); }
   }
   function msTicks(l) {   // R293: gold ticks around the entries-today number, one per milestone reached today
     if (!ast) return; var sig = l.map(function (q) { return q.n; }).join(','); if (sig === msSig) return; msSig = sig; var el = ast.querySelector('.r293-t'); if (!el) { el = D.createElement('span'); el.className = 'r293-t'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;left:0;top:0;width:60px;height:60px;pointer-events:none'; ast.appendChild(el); }
@@ -1718,6 +1720,7 @@
   function drawFire(x, C, tm) {   // R300: fire around the rock, hotter with the tier and the hour's power: glow, flame tongues, embers
     var t = +TI.T || 0; if (t < 1 || AB.vis < 0.25 || gone) return; var q = r3(), P = 0; try { P = q ? q.power() : 0; } catch (e) {} var heat = Math.min(1, (t + P / 10) / 9), ax = AB.x, ay = AB.y, rr = AB.rr || 20, i; if (!(isFinite(ax) && isFinite(ay) && isFinite(rr) && rr > 0)) return;
     var RAMP = [[200, 40, 20], [255, 110, 20], [255, 190, 40], [255, 235, 170], C.t2 || [255, 200, 205], [150, 200, 255], [255, 225, 130]], hc = RAMP[Math.min(6, Math.floor(heat * 7))], fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx || 0, vy = fl ? AB.vy : AB.cvy || 0, sp = Math.hypot(vx, vy) || 1, bx = -vx / sp, by = -vy / sp;
+    var oq = ownT(); if (oq) { /* R440: no flames on a look with its own tiers; the hour's power is a soft glow in its own colour */ var og = x.createRadialGradient(ax, ay, rr * 0.8, ax, ay, rr * (1.5 + 0.06 * P)); og.addColorStop(0, rgb(oq.glow, 1, (0.012 * P * AB.vis).toFixed(3))); og.addColorStop(1, rgb(oq.glow, 1, 0)); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = og; x.beginPath(); x.arc(ax, ay, rr * (1.5 + 0.06 * P), 0, 6.2832); x.fill(); x.restore(); return; }
     x.save(); x.globalCompositeOperation = 'lighter';
     var g = x.createRadialGradient(ax, ay, rr * 0.4, ax, ay, rr * (1.6 + 0.9 * heat)); g.addColorStop(0, rgb(hc, 1, (0.28 * AB.vis).toFixed(3))); g.addColorStop(1, rgb(hc, 1, 0)); x.fillStyle = g; x.beginPath(); x.arc(ax, ay, rr * (1.6 + 0.9 * heat), 0, 6.2832); x.fill();
     var nT = 3 + Math.round(heat * 6); x.fillStyle = rgb(hc, 1, (0.3 * AB.vis).toFixed(3));
@@ -1729,7 +1732,7 @@
   }
   function drawTail(x, C) {   // R274: fire tail behind the meteor: short when it just orbits, long and bright in a fast throw
     var fl = AB.mode === 'fly' || AB.mode === 'held', vx = fl ? AB.vx : AB.cvx, vy = fl ? AB.vy : AB.cvy, sp = Math.hypot(vx, vy); if (sp < 60 || (AB.mode === 'orbit' && TI.T < 1)) return; var C2 = TI.T >= 5 ? C.g2 : C.t2, tk1 = AB.mode === 'orbit' ? TK[TI.T] : 1;
-    var L0 = Math.min(TI.T >= 8 ? 560 : 250, (30 + sp * 0.15) * (TI.T >= 8 ? 2.2 : 1)) * Math.min(1.4, AB.s) * (DKS.on && DKS.fast ? 0.6 : 1) * (AB.mode === 'return' ? 1 + 0.18 * TI.T : 1); AB.tlS = AB.tlS == null ? L0 : AB.tlS + (L0 - AB.tlS) * (L0 > AB.tlS ? 0.35 : 0.2); var L = AB.tlS, ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis * tk1, hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
+    var L0 = Math.min(TI.T >= 8 ? 560 : 250, (30 + sp * 0.15) * (TI.T >= 8 ? 2.2 : 1)) * Math.min(1.4, AB.s) * (DKS.on && DKS.fast ? 0.6 : 1) * (AB.mode === 'return' ? 1 + 0.18 * TI.T : 1); AB.tlS = AB.tlS == null ? L0 : AB.tlS + (L0 - AB.tlS) * (L0 > AB.tlS ? 0.35 : 0.2); var L = AB.tlS, ux = -vx / sp, uy = -vy / sp, w = AB.rr * 0.85, al = (0.16 + 0.55 * cl(sp / 1500, 0, 1)) * AB.vis * tk1 * (ownT() ? (AB.mode === 'fly' ? 0.4 : TI.T >= 8 ? 0.05 : 0.2) : 1), hx = AB.x, hy = AB.y, tx = hx + ux * L, ty = hy + uy * L, nx = -uy * w, ny = ux * w;
     if (AB.mode === 'orbit' && TI.T >= 3 && L < 80) L = 80;
     x.save(); x.globalCompositeOperation = 'lighter';
     [[1, 0.5, 0.22], [0.8, 0.34, 0.4], [0.55, 0.18, 0.7]].forEach(function (q) {   // three layers: wide soft glow, flame, hot core
@@ -1764,7 +1767,7 @@
     x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
     FX.edges = FX.edges.filter(function (e) { var t = (T - e.t0) / 650; if (t >= 1) return false; var len = 40 + 150 * t, al = e.a * (1 - t) * 0.85, v = e.w === 'l' || e.w === 'r', wx = e.w === 'l' ? 1 : e.w === 'r' ? W - 1 : e.x, wy = e.w === 't' ? 1 : e.w === 'b' ? Hh - 1 : e.y, g = v ? x.createLinearGradient(wx, wy - len, wx, wy + len) : x.createLinearGradient(wx - len, wy, wx + len, wy); g.addColorStop(0, rgb(C.t2, 1, 0)); g.addColorStop(0.5, rgb(C.t4, 1, al.toFixed(3))); g.addColorStop(1, rgb(C.t2, 1, 0)); x.strokeStyle = g; x.lineWidth = 3; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 8; x.beginPath(); if (v) { x.moveTo(wx, wy - len); x.lineTo(wx, wy + len); } else { x.moveTo(wx - len, wy); x.lineTo(wx + len, wy); } x.stroke(); return true; });
     x.shadowBlur = 0;
-    [AB].concat(mls).forEach(function (q) { var tr = q.tr; if (!tr || tr.length < 2) return; var life = q.kind === 'ast' ? 1100 + 150 * TI.T : 600, big = q.kind === 'ast'; for (var i = 1; i < tr.length; i++) { var a2 = 1 - (T - tr[i].t) / life; if (a2 <= 0) continue; x.strokeStyle = rgb(big ? C.t4 : C.t2, 1, (a2 * (big ? 0.5 : 0.45)).toFixed(3)); x.lineWidth = (big ? 9 : 4) * a2 + 0.8; x.beginPath(); x.moveTo(tr[i - 1].x, tr[i - 1].y); x.lineTo(tr[i].x, tr[i].y); x.stroke(); } });
+    [AB].concat(mls).forEach(function (q) { var tr = q.tr; if (!tr || tr.length < 2) return; var life = q.kind === 'ast' ? 1100 + 150 * TI.T : 600, big = q.kind === 'ast', oq = big && ownT() ? (TI.T >= 8 ? 0.02 : 0.18) : 0.5; for (var i = 1; i < tr.length; i++) { var a2 = 1 - (T - tr[i].t) / life; if (a2 <= 0) continue; x.strokeStyle = rgb(big ? C.t4 : C.t2, 1, (a2 * (big ? oq : 0.45)).toFixed(3)); x.lineWidth = (big ? 9 : 4) * a2 + 0.8; x.beginPath(); x.moveTo(tr[i - 1].x, tr[i - 1].y); x.lineTo(tr[i].x, tr[i].y); x.stroke(); } });
     if (T - conAt >= 1800) conGold = false; if (T - conAt < 1800) { var ct = (T - conAt) / 1800, ca = Math.sin(Math.PI * ct) * 0.75, pts = mls.filter(function (q) { return q.vis > 0.3 && q.x != null; }); if (pts.length > 1) { x.strokeStyle = rgb(conGold ? GOLD : C.t4, 1, ca.toFixed(3)); x.lineWidth = 1.2; x.shadowColor = rgb(C.t2, 1, 1); x.shadowBlur = 6; x.beginPath(); pts.forEach(function (q, i) { if (i) x.lineTo(q.x, q.y); else x.moveTo(q.x, q.y); }); x.stroke(); x.fillStyle = rgb(conGold ? GOLD : C.t4, 1, ca.toFixed(3)); pts.forEach(function (q) { x.beginPath(); x.arc(q.x, q.y, 2.6, 0, 6.2832); x.fill(); }); x.shadowBlur = 0; } }
     x.restore();
     // debris chips on the moonlet lane: dark rock bits, back half hidden behind the moon, fall in or drift away at the end
@@ -2019,7 +2022,7 @@
     raf = setTimeout(function () { raf = requestAnimationFrame(tick); }, DKS.on && DKS.fast ? 45 : DKS.on && !dkBusy() ? 28 : 16);   // ~30 fps is plenty for a slow drift (R285: ~25 fps on a computer when nothing is thrown)
   }
   setInterval(function () { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!active()) { if (ast) ast.style.display = 'none'; if (lay) lay.style.display = 'none'; } }, 1000);
-  window.hubR269a = { heal: function () { FX.scars.shift(); }, back: function (b) { if (b && b.mode === 'fly') toReturn(b, 0.7); }, boost: function (f) { if (AB.mode !== "fly") return false; AB.vx *= f; AB.vy *= f; return true; }, crash: function () { var d = TI.dsc; if (!d || pend) return false; AB.mode = 'fly'; AB.vx = 0; AB.vy = 2000; AB.pk = 2000; moonHit(AB, 0, -1, d); return true; }, dk: function () { return DKS; }, home: dkAllHome, dkOn: function () { return DKS.on; }, hitMl: function (m, s) { hitMl(m, s); }, ringMl: ringMl, fxHalo: function () { return FX.halo.length; }, tier: function () { return TI.T; }, pos: function () { return { x: AB.x, y: AB.y }; }, setTier: function (n, up) { TI.T = n; tierUi(); if (up) levelUp(); }, ti: function () { return TI; }, card: function () { return tierHtml(); }, st: function () { return { bo: bo, th: th, heat: heat, ratio: ratio, parts: parts.length, near: nearAt, mlBo: mls.map(function (m) { return m.bo; }), born: mls.map(function (m) { return m.born; }), wob: !!aW }; }, ml: function (i) { return mls[i]; }, setBo: function (v) { bo = v; }, dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; }, b: function () { return AB; }, launch: launch, toReturn: toReturn, aimv: function () { return aim && aim.b && aim.b.mode === 'held' ? aim.b : null; }, raw: function () { return mls; }, disc: function () { return TI.dsc; }, fx: function () { return FX; }, combo: function () { return comboN; }, aimOn: function () { return !!aim; }, ovl: function () { return ovlAt; }, pendOn: function () { return !!pend; }, gone: function () { return gone; } };
+  window.hubR269a = { names: TN, texts: TXT, heal: function () { FX.scars.shift(); }, back: function (b) { if (b && b.mode === 'fly') toReturn(b, 0.7); }, boost: function (f) { if (AB.mode !== "fly") return false; AB.vx *= f; AB.vy *= f; return true; }, crash: function () { var d = TI.dsc; if (!d || pend) return false; AB.mode = 'fly'; AB.vx = 0; AB.vy = 2000; AB.pk = 2000; moonHit(AB, 0, -1, d); return true; }, dk: function () { return DKS; }, home: dkAllHome, dkOn: function () { return DKS.on; }, hitMl: function (m, s) { hitMl(m, s); }, ringMl: ringMl, fxHalo: function () { return FX.halo.length; }, tier: function () { return TI.T; }, pos: function () { return { x: AB.x, y: AB.y }; }, setTier: function (n, up) { TI.T = n; tierUi(); if (up) levelUp(); }, ti: function () { return TI; }, card: function () { return tierHtml(); }, st: function () { return { bo: bo, th: th, heat: heat, ratio: ratio, parts: parts.length, near: nearAt, mlBo: mls.map(function (m) { return m.bo; }), born: mls.map(function (m) { return m.born; }), wob: !!aW }; }, ml: function (i) { return mls[i]; }, setBo: function (v) { bo = v; }, dbg: function () { return { a: active(), b: build(), raf: raf, ml: mls.length, mlN: mlN }; }, mls: function () { return mls.map(function (m) { return m.el; }); }, lay: function () { return lay; }, tick: function () { tick(performance.now()); }, open: openCard, close: closeCard, el: function () { return ast; }, isOpen: function () { return isOpen; }, angle: function (v) { if (v != null) th = v; return th; }, hold: function (v) { hold = !!v; }, b: function () { return AB; }, launch: launch, toReturn: toReturn, aimv: function () { return aim && aim.b && aim.b.mode === 'held' ? aim.b : null; }, raw: function () { return mls; }, disc: function () { return TI.dsc; }, fx: function () { return FX; }, combo: function () { return comboN; }, aimOn: function () { return !!aim; }, ovl: function () { return ovlAt; }, pendOn: function () { return !!pend; }, gone: function () { return gone; } };
 })();
 
 ;
@@ -4801,7 +4804,7 @@
         var disc433=ia==='cg_m1'?W.hubR269a?.disc?.():null;
         var heading433=last?Math.atan2(Y-last.y,X-last.x)-Math.PI/2:rotA;
         var g437 = W.hubGL && W.hubGL.looks[ia] ? W.hubGLfx.ast(ia, X, Y, ast, ml, hist, now) : null;
-        A.paint(cx, itm(ia), X, Y, R, t, { ...g437, heat:heat433,moonAngle:disc433?Math.atan2(disc433.y-Y,disc433.x-X):0,T: tierNow(), fv: k0, react: r1, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: ia==='my_heart'&&sp>50?heading433:rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
+        A.paint(cx, itm(ia), X, Y, R, t, { ...g437, heat:heat433,moonAngle:disc433?Math.atan2(disc433.y-Y,disc433.x-X):0,T: tierNow(), fv: k0, react: r1, hs: react.astS || 0, age: (now - (react.astT || now)) / 1000, ca: react.astX != null ? Math.atan2(react.astY - Y, react.astX - X) : null, c: c0, rot: ia==='my_heart'&&sp>50?heading433:rotA, lx: Math.max(-R * 0.4, Math.min(R * 0.4, lag.x)), ly: Math.max(-R * 0.4, Math.min(R * 0.4, lag.y)) }); cx.restore();
         if (react.astP && react.astX != null && r1 > 0.02) { var g = cx.createRadialGradient(react.astX, react.astY, 0, react.astX, react.astY, R * 1.3); g.addColorStop(0, 'rgba(255,255,255,' + (0.55 * r1).toFixed(3) + ')'); g.addColorStop(0.4, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + (0.35 * r1).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',0)'); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(react.astX, react.astY, R * 1.3, 0, 6.2832); cx.fill(); cx.globalCompositeOperation = 'source-over'; }   // flash at the REAL contact point, even when the moon is partly off screen
         for (var si = sparks.length - 1; si >= 0; si--) { var s = sparks[si], u = (now - s.t0) / 600; if (u >= 1) { sparks.splice(si, 1); continue; } var scl = (A.L && A.L.trail && A.L.trail[ia] && A.L.trail[ia].spark) || c0; cx.fillStyle = 'rgba(' + scl[0] + ',' + scl[1] + ',' + scl[2] + ',' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(s.x + Math.cos(s.a) * s.v * u, s.y + Math.sin(s.a) * s.v * u + 20 * u * u, Math.max(0.6, R * 0.08 * (1 - u)), 0, 6.2832); cx.fill(); }
         if (ast.txt) { cx.font = '700 ' + Math.max(8, R * 0.42) + 'px ui-monospace,Menlo,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, R * 0.12); cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round'; cx.strokeText(ast.txt, X, Y); cx.fillStyle = '#fff'; cx.fillText(ast.txt, X, Y); }   // the counter: always centred, dark outline for contrast
@@ -5695,11 +5698,14 @@
 
   // ---------- instance ----------
   function Inst() { this.k = { tr: 0, ring: 0, sw: 0, cp: 0, hum: 0, cr: 0, gd: 0 }; this.born = {}; this.P = []; this.S = []; this.hist = []; this.last = 0; this.prev = -1; this.up = null; this.acc = 0; this.init = 0; this.ups = []; this.shAt = 0; }
+  // R440: a look can bring its own tiers (hubTierOwn, one file per look). On a phone without the 3D looks the shared parts below stay.
+  function own(id) { var G = W.hubGL, q = W.hubTierOwn && W.hubTierOwn[id]; return q && G && G.on() && !G.slow && !G.errors[id] ? q : null; }
   Inst.prototype.shock = function (px, py, nx, ny, big) { var n = performance.now(); if (n - this.shAt < 220) return; this.shAt = n; this.S.push({ x: px, y: py, t0: n, d: 1100, a: Math.atan2(ny, nx), big: big || 1 }); if (this.S.length > 4) this.S.shift(); };
   Inst.prototype.replay = function (T) { var map = ['', 'tr', 'ring', 'sw', 'cp', 'hum', 'sw', 'cr', 'gd'], n = map[T]; if (n) { this.k[n] = 0; } this.up = { t0: performance.now(), T: T }; if (T === 6) this.shAt = 0; };
   Inst.prototype.draw = function (x, o) {
     var now = o.now || performance.now(), L = lang(o.id), T = o.T | 0, rr = o.rr, u = rr / 22, cx = o.cx, cy = o.cy, k = this.k, ln = o.lean != null ? o.lean : lean(), vis = o.vis == null ? 1 : o.vis;
     var dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now; if (vis < 0.15) return;
+    var ow = own(o.id); if (ow) { if (this.prev >= 0 && T > this.prev) this.up = { t0: now, T: T }; this.prev = T; this.init = 0; this.P.length = 0; this.demo = this !== LIVE; ow.draw(this, x, o, now); return; }
     if (this.prev < 0) this.prev = T; if (T !== this.prev) { if (T > this.prev) this.up = { t0: now, T: T }; this.prev = T; }
     var tg = { tr: T >= 1, ring: T >= 2, sw: T >= 3, cp: T >= 4, hum: T >= 5, cr: T >= 7, gd: T >= 8 }, n;
     for (n in tg) { var g = tg[n] ? 1 : 0; if (!this.init) { k[n] = g; this.born[n] = now - 9000; continue; } if (g && k[n] < 0.004) this.born[n] = now; k[n] += (g - k[n]) * Math.min(1, dt * (g ? 3.2 : 4.5)); if (!g && k[n] < 0.004) k[n] = 0; } this.init = 1;
@@ -5827,15 +5833,16 @@
     if (!i) return ''; if (!tiered(i)) return '<p class="r349-fx r354-nt">Not tiered: this item has no tier upgrades, the preview shows how it looks.</p>';
     var h = '<div class="r354-tr" role="group" aria-label="Preview tier"><small>Preview tier (nothing is saved) · ' + (W.hubR351l && W.hubR351l.count && W.hubR351l.count[i.id] ? 'stage ' + ((W.hubR351l.cur && W.hubR351l.cur(i.id)) || 1) + ' · ' : '') + 'real tier now ' + liveT() + '</small><div>';
     for (var k = 0; k <= 8; k++) h += '<button class="r312-b' + (PV.T === k ? ' on' : '') + '" data-r354="' + k + '">T' + k + '</button>';
-    h += '</div><div><button class="r312-b' + (PV.cmp ? ' on' : '') + '" data-r354="cmp">Compare with next</button><button class="r312-b" data-r354="replay">Replay tier-up</button></div><p class="r349-fx">' + TD[PV.T] + ' ' + descr(i, PV.T) + '</p>' + (i.s === 'ast' ? '<div class="r354-sm"><canvas class="r354-smc" width="120" height="80" aria-label="Actual in-app size"></canvas><small>Actual size in the app</small></div>' : '') + '</div>';
+    h += '</div><div><button class="r312-b' + (PV.cmp ? ' on' : '') + '" data-r354="cmp">Compare with next</button><button class="r312-b" data-r354="replay">Replay tier-up</button></div><p class="r349-fx">' + say(i, PV.T) + '</p>' + (i.s === 'ast' ? '<div class="r354-sm"><canvas class="r354-smc" width="120" height="80" aria-label="Actual in-app size"></canvas><small>Actual size in the app</small></div>' : '') + '</div>';
     return h;
   }
   var TD = ['T0 Rock: the finished resting look.', 'T1 Ember: a small trail from the material.', 'T2 Dust: a ring of the material.', 'T3 Swell: warmer, steadier glow.', 'T4 Companion: a small copy of this look.', 'T5 Hum: two light layers and a soft sound.', 'T6 Shock: its own ring at the contact point.', 'T7 Crown: a crown from its own pieces.', 'T8 Gold: the brightest, full-trail final form.'];
+  function say(i, T) { var q = own(i.id); if (!q) return TD[T] + ' ' + descr(i, T); var s = (W.hubR351l && W.hubR351l.view(i.id)) || 1, n = q.note(T, s); return 'T' + T + ' ' + q.names[T] + ': ' + q.text[T] + '.' + (n ? ' ' + n : ''); }
   function descr(i, T) { var L = lang(i.id); if (i.s !== 'ast') return i.s === 'mlt' ? 'The moonlet answers the tier with its own ring pieces and glow.' : i.s === 'liv' ? 'The rocket answers the tier with its engine glow, wing tips and trail.' : 'The portal answers the tier along its own frame.'; return T === 0 ? L.d + '.' : T === 4 ? 'Companion: a smaller ' + (itemOf(i.id) || {}).n + '.' : T === 7 ? 'Crown of ' + L.cr + '.' : T === 6 ? 'Shock: ' + L.sh + '.' : T === 1 || T === 2 ? 'Pieces: ' + L.pk.join(', ') + '.' : ''; }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r354]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.getAttribute('data-r354');
     if (a === 'cmp') PV.cmp = PV.cmp ? 0 : 1; else if (a === 'replay') { PV.i1.replay(PV.T); if (PV.T === 6) { PV.i1.S.push({ x: 0, y: 0, t0: performance.now(), d: 1100, a: 0 }); } } else { PV.T = +a; PV.i1.prev = PV.T; PV.i1.init = 0; PV.i1.P = []; PV.i1.S = []; }
-    var wrap = b.closest('.r354-tr'); if (wrap) { wrap.querySelectorAll('[data-r354]').forEach(function (q) { var v = q.getAttribute('data-r354'); q.classList.toggle('on', v === String(PV.T) || (v === 'cmp' && PV.cmp)); }); var p = wrap.querySelector('.r349-fx'); var it = W.hubR349s && itemOf(W.hubR349s.sel()); if (p && it) p.textContent = TD[PV.T] + ' ' + descr(it, PV.T); }
+    var wrap = b.closest('.r354-tr'); if (wrap) { wrap.querySelectorAll('[data-r354]').forEach(function (q) { var v = q.getAttribute('data-r354'); q.classList.toggle('on', v === String(PV.T) || (v === 'cmp' && PV.cmp)); }); var p = wrap.querySelector('.r349-fx'); var it = W.hubR349s && itemOf(W.hubR349s.sel()); if (p && it) p.textContent = say(it, PV.T); }
   }, true);
   // the small real-size canvas is repainted from the showroom loop
   function tick(ov, i) { try { var c = ov && ov.querySelector('.r354-smc'); if (!c || !i || i.s !== 'ast') return; var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); var cx = 60, cy = 40, r = 25; W.hubR349.paint(x, i, cx, cy, r, performance.now() / 1000, { T: PV.T, stage:W.hubR351l.view(i.id) }); pvPaint(x, i, cx, cy, r, 0, c.width, c.height, true); } catch (e) {} }
@@ -5849,7 +5856,7 @@
     h.items.forEach(function (i) { var t = tiered(i), L = t ? lang(i.id) : null, st = W.hubR351l && W.hubR351l.count ? (W.hubR351l.count[i.id] || 0) : 0; rows.push({ id: i.id, n: i.n, slot: i.s, cat: CN[i.s] || i.s, r: i.r, acq: i.crate ? 'crate only' : i.earn ? 'earned' : 'shop ' + i.p, tiered: t, stages: st || 1, fam: L && L.fam, d: L && L.d, pk: L && L.pk.join('+'), cr: L && L.cr, sh: L && L.sh, hm: L && L.hm }); });
     return rows;
   }
-  W.hubR354 = { make: function () { return new Inst(); }, lang: lang, live: live, liveT: liveT, shockAuto: shockAuto, contact: contact, hiCol: hiCol, hum: hum, up: upLive, chips: chips, pv: pvPaint, pvCompare: pvCompare, pvT: pvT, tick: tick, tiered: tiered, catalogue: catalogue, FAM: FAM, state: PV, version: 1 };
+  W.hubR354 = { make: function () { return new Inst(); }, lang: lang, live: live, liveT: liveT, own: function () { return own(liveItem()); }, inst: function (o) { return o.lvx != null ? LIVE : o.big ? PV.i1 : null; }, shockAuto: shockAuto, contact: contact, hiCol: hiCol, hum: hum, up: upLive, chips: chips, pv: pvPaint, pvCompare: pvCompare, pvT: pvT, tick: tick, tiered: tiered, catalogue: catalogue, FAM: FAM, state: PV, version: 1 };
 })();
 
 ;
@@ -7489,7 +7496,7 @@
   var W = window, A = W.hubR349; if (!A || W.hubR382) return;
   function rnd(a, b) { var s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }
   var FN = {
-    sr_world: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 997, k), ox = (r - 0.5) * R * 0.7, oy = (rnd(k, p.t % 31) - 0.5) * R * 0.7 - u * R * 0.4; cx.fillStyle = 'rgba(225,240,255,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + ox, p.y + oy, Math.max(0.8, R * 0.2 * (1 - u * 0.5)), 0, 6.2832); cx.fill(); if (k % 6 === 0) { cx.fillStyle = 'rgba(120,230,150,' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x - ox, p.y + oy, Math.max(0.7, R * 0.07), 0, 6.2832); cx.fill(); } },
+    sr_world: function (cx, p, k, u, R, x, y) { var T = A.tierNow(); if (T >= 8 && W.hubR354 && W.hubR354.own && W.hubR354.own()) return; if (T >= 2) { /* R440 wind: thin cloud streaks along the flight */ var g = rnd(p.t % 997, k), a = Math.atan2(y - p.y, x - p.x), sd = (g - 0.5) * R * 1.5, l = R * (0.5 + g) * (1 - u * 0.4); cx.strokeStyle = 'rgba(232,243,255,' + (0.42 * (1 - u)).toFixed(3) + ')'; cx.lineCap = 'round'; cx.lineWidth = Math.max(0.7, R * (0.05 + 0.09 * g) * (1 - u)); cx.beginPath(); cx.moveTo(p.x - Math.sin(a) * sd, p.y + Math.cos(a) * sd); cx.lineTo(p.x - Math.sin(a) * sd - Math.cos(a) * l, p.y + Math.cos(a) * sd - Math.sin(a) * l); cx.stroke(); return; } if (k % 2) return; var r = rnd(p.t % 997, k), ox = (r - 0.5) * R * 0.7, oy = (rnd(k, p.t % 31) - 0.5) * R * 0.7 - u * R * 0.4; cx.fillStyle = 'rgba(225,240,255,' + (0.5 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x + ox, p.y + oy, Math.max(0.8, R * 0.2 * (1 - u * 0.5)), 0, 6.2832); cx.fill(); if (k % 6 === 0) { cx.fillStyle = 'rgba(120,230,150,' + (0.8 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x - ox, p.y + oy, Math.max(0.7, R * 0.07), 0, 6.2832); cx.fill(); } },
     sr_void: function (cx, p, k, u, R) { if (k % 4) return; var rr = R * (0.35 + u * 1.5); cx.strokeStyle = 'rgba(160,120,255,' + (0.55 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = Math.max(0.6, R * 0.07 * (1 - u)); cx.beginPath(); cx.arc(p.x, p.y, rr, 0.4 + k, 2.2 + k); cx.stroke(); cx.strokeStyle = 'rgba(0,0,0,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y, rr * 0.8, 3.6 + k, 5.2 + k); cx.stroke(); },
     sr_forge: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 991, k), ox = (r - 0.5) * R * 0.6, oy = u * u * R * 2.2; cx.fillStyle = 'rgba(255,' + Math.round(210 - 130 * u) + ',60,' + (0.9 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.ellipse(p.x + ox, p.y + oy, Math.max(0.8, R * 0.1), Math.max(1, R * 0.17 * (1 + u)), 0, 0, 6.2832); cx.fill(); if (k % 4 === 0) { cx.fillStyle = 'rgba(255,245,200,' + (0.7 * (1 - u)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y, Math.max(0.7, R * 0.06), 0, 6.2832); cx.fill(); } },
     sr_titan: function (cx, p, k, u, R) { if (k % 2) return; var r = rnd(p.t % 983, k), ox = (r - 0.5) * R * 0.5, oy = u * R * 1.1, s = Math.max(1.6, R * 0.36 * (1 - u * 0.5)); cx.fillStyle = 'rgba(150,132,118,' + (1 - u * 0.7).toFixed(3) + ')'; cx.fillRect(p.x + ox, p.y + oy, s, s * 0.8); cx.strokeStyle = 'rgba(255,200,130,' + (0.6 * (1 - u)).toFixed(3) + ')'; cx.lineWidth = 0.7; cx.beginPath(); cx.moveTo(p.x + ox, p.y + oy); cx.lineTo(p.x + ox + s, p.y + oy + s * 0.8); cx.stroke(); },
@@ -11850,7 +11857,7 @@ window.hubMythicStages = {
     draw(x,id,23,42,46,t,o);
   };
   A.flame=function(x,id){
-    if(W.hubGL&&painters[id]&&W.hubGL.ready(id))return;   // R437: the 3D ship brings its own engine flame
+    if(W.hubGL&&painters[id]&&W.hubGL.shown(id))return;   // R437: the 3D ship brings its own engine flame
     if(id!=='sr_phoenix')return flame.apply(this,arguments);
   };
   const trail=A.trail;
@@ -13601,7 +13608,7 @@ window.hubMythicStages = {
   'use strict';
   const D = W.document, LIB = `
 precision highp float;
-uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL;uniform sampler2D TX;
+uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL,TR,CP,HS;uniform vec2 WV;uniform sampler2D TX;
 #define PI 3.14159265
 #define G2 clamp(S-1.,0.,1.)
 #define G3 clamp(S-2.,0.,1.)
@@ -13734,7 +13741,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     if (!wait && par && !gl.getProgramParameter(p.h, par.COMPLETION_STATUS_KHR)) return null;
     busy = Math.max(0, busy - 1);
     if (!gl.getProgramParameter(p.h, gl.LINK_STATUS)) { M.errors[key] = gl.getShaderInfoLog(p.fs) || 'link'; progs.set(key, 0); return null; }
-    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX TR CP HS WV'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
   }
   // lettering: the word is written once into a texture, the shader cuts it as relief
   const words = new Map();
@@ -13764,7 +13771,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
     gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
-    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
@@ -13791,21 +13798,32 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     else if (slot === 'ast') yaw = o.yaw || .45 * Math.sin(rot);
     else if (slot === 'mlt') { yaw = o.yaw || 0; inp = o.yaw ? 0 : Math.max(-.2, Math.min(.2, rot)); }
     else yaw = o.yaw || 0;
-    x.save();
+    const a00 = x.globalAlpha; x.save();
     try {
       x.imageSmoothingQuality = 'high'; x.translate(cx, cy); if (inp) x.rotate(inp);
       const e = 1 - Math.pow(1 - asm, 3), g = (.72 + .28 * e) * (slot === 'gate' && Number.isFinite(o.open) ? .35 + .65 * o.open : 1); x.globalAlpha *= Math.min(1, .25 + asm);
-      const m2 = x.getTransform(), oo = Object.assign({}, o, { Q: q, yaw, la: Math.atan2(m2.b, m2.a) }); delete oo.rot; if (oo.en == null && M.en) oo.en = M.en(id); if (oo.bank == null && slot !== 'liv') oo.bank = 0;
-      const r = render(id, Math.max(1, S), px, t, oo); if (!r) return false;
+      const m2 = x.getTransform(), oo = Object.assign({}, o, { Q: q, yaw, la: Math.atan2(m2.b, m2.a) }); delete oo.rot; if (oo.en == null && M.en) oo.en = M.en(id); if (oo.bank == null && slot !== 'liv') oo.bank = 0; if (k.tiers) tierOf(oo, t);
+      const r = render(id, Math.max(1, S), px, t, oo); if (!r) { x.globalAlpha = a00; x.setTransform(m); if (standin(x, id, cx, cy, size, o, slot, st)) { stood.set(id, 0); return true; } return false; }
+      if (stood.has(id)) { const n = performance.now(), t0 = stood.get(id) || n, f = (n - t0) / 600; if (f >= 1) stood.delete(id); else { stood.set(id, t0); x.save(); x.setTransform(m); x.globalAlpha = a00 * (1 - f * f); standin(x, id, cx, cy, size, o, slot, st); x.restore(); x.globalAlpha *= f; } }   // R440: the finished picture melts into the living look
       const w = r.win, s = size * g; let sy = 1, sx = 1; if (slot === 'liv' && !o.preview && o.age < .7) { const b = Math.sin(o.age / .7 * Math.PI); sy = 1 + .10 * b; sx = 1 - .05 * b; }
       const put = (dx, dy) => x.drawImage(r.c, 0, r.sy, r.w, r.h, (w[0] - w[2]) * s * sx + dx, (-w[1] - w[3]) * s * sy + dy, 2 * w[2] * s * sx, 2 * w[3] * s * sy);
       if (o.vx != null && Math.hypot(o.vx, o.vy) > 650 && !low) { const a = x.globalAlpha; for (let i = 4; i > 0; i--) { x.globalAlpha = a * .20 * (1 - i / 5); put(-o.vx * .0075 * i, -o.vy * .0075 * i); } x.globalAlpha = a; }
       put(0, 0); return true;
     } finally { x.restore(); }
   }
+  // R440: while the shader is being prepared the NEW look is shown as its finished picture, never the old painting
+  const stood = new Map();
+  function standin(x, id, cx, cy, size, o, slot, st) { const k = looks[id]; if (!k || !M.still || progs.get(k.src || id) === 0 || dead) return false; return M.still(x, id, cx, cy, size, o, slot, Math.round(st)); }
+  // R440: day tier of a look that has its own tiers: grows softly, drives the clouds and the wave
+  function tierOf(o, t) {
+    const E = W.hubR354, I = E && E.inst ? E.inst(o) : null, T = o.T == null ? -1 : o.preview && !(o.T > 0) && !D.querySelector('.tier430[open]') ? -1 : o.T; if (!I) { o.tr = T; return; }
+    const n = performance.now(), dt = Math.min(.1, (n - (I.gA || n)) / 1000); I.gA = n; if (I.gT == null) I.gT = T; I.gT += (T - I.gT) * Math.min(1, dt * 2.2); if (Math.abs(T - I.gT) < .01) I.gT = T; o.tr = I.gT;
+    I.gC = (I.gC == null ? t * .05 % 6.2832 : I.gC) + dt * (.03 + .02 * Math.max(0, Math.min(1, T)) + .10 * Math.max(0, Math.min(1, I.gT - 1))); o.cp = I.gC;
+    const s = I.S && I.S[I.S.length - 1]; if (s) { o.wv = (n - s.t0) / 1000; o.wa = s.a; }
+  }
   // can this look be drawn in 3D right now? asks for it when not
   function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);
 
 ;
@@ -13829,27 +13847,7 @@ vec4 scene(vec2 u){float zz=1.95-.28*G2-.1*G3;u*=zz*.84;vec3 o=vec3(0,.62+.1*sin
  // jets (5)
  if(G5>0.){float j=0.;vec2 q=u;float y=abs(q.y+.0);float wd=.05+.10*max(0.,y-.3);j=exp(-q.x*q.x/(wd*wd))*smoothstep(.42,.6,y)*smoothstep(1.9,.6,y)*(.6+.7*ns(vec3(q.x*9.,q.y*6.-T*6.*sign(q.y),1.)));c+=mix(vec3(.5,.35,1.),vec3(.9,.95,1.),j)*j*G5*(1.3+.6*sin(T*.13*6.28)*0.)*(1.-al*.8);float rs2=RT;vec2 sp=vec2(1.2-rs2*.6,.55-rs2*.25);if(rs2<2.){c+=stars4(u-sp*vec2(cos(rs2*2.),1.),.35)*vec3(1.,.85,.6)*(1.-rs2*.5);}else if(rs2<3.){c+=vec3(1.,.8,1.)*exp(-rad*rad*2.)*(3.-rs2);}}
  return vec4(c,in_?1.:sat(max(al,max(c.r,c.b)*.8)));}` },
-    sr_world: { slot: 'ast', scene: `
-vec4 scene(vec2 u){float r=.80;vec3 c=vec3(0);float d2=dot(u,u),a=0.,d=sqrt(d2);float lit=sat(dot(normalize(vec3(u,.25)),L)*.8+.45);vec3 atm=vec3(.25,.6,1.);
- vec3 gl=atm*exp(-max(0.,d-r)*13.)*lit*.8;
- if(d<r){vec3 n=vec3(u,sqrt(r*r-d2))/r;vec3 q=Q*n;q.xz*=ro(T*.18);vec3 l=Q*L;l.xz*=ro(T*.18);vec3 v=Q*vec3(0,0,1);v.xz*=ro(T*.18);
-  float hg=fb(q*2.3+3.)+(fb(q*9.)-.5)*.10*(1.+G3);float cut=mix(.53,.50,G2);hg+=.5-cut;float e=.014,land=smoothstep(.485,.5,hg);vec3 t1=normalize(cross(q,vec3(0,1,.01))),t2=cross(q,t1);float hx=fb((q+t1*e)*2.3+3.)+.5-cut+(fb((q+t1*e)*9.)-.5)*.10*(1.+G3)-hg,hy=fb((q+t2*e)*2.3+3.)+.5-cut+(fb((q+t2*e)*9.)-.5)*.10*(1.+G3)-hg;vec3 b=normalize(q-(t1*hx+t2*hy)*(10.+12.*G3)*land);
-  float df=sat(dot(b,l)),dg=dot(q,l);vec3 sea=mix(vec3(.008,.045,.17),vec3(.02,.42,.5),smoothstep(.40,.49,hg));
-  vec3 gr=mix(vec3(.75,.63,.36),vec3(.15,.38,.10),smoothstep(.5,.525,hg));float yr=.5+.5*sin(T*.14);gr=mix(gr,mix(vec3(.06,.21,.06),vec3(.55,.24,.05),yr*G5),smoothstep(.53,.58,hg));gr=mix(gr,vec3(.40,.31,.24),smoothstep(.585,.63,hg));gr=mix(gr,vec3(1.),smoothstep(.655,.68,hg)*G3);gr=mix(gr,vec3(.95,.98,1.),smoothstep(.78,.86,abs(q.y)+.12*fb(q*7.)));
-  c=mix(sea,gr,land)*(df*1.4+.03);c+=(1.-land)*vec3(1.,.9,.7)*pow(sat(dot(reflect(-l,q),v)),40.)*.9;
-  vec3 vo=normalize(vec3(.5,.35,.75));float vd=distance(q,vo);c+=G3*vec3(3.,.7,.1)*exp(-vd*vd*900.)*(1.5+sin(T*5.));c+=G3*vec3(1.6,.3,.03)*smoothstep(.02,.0,abs(ns(q*22.)-.5)*.2)*exp(-vd*vd*60.);
-  float ni=smoothstep(.08,-.18,dg);float ci=smoothstep(.60,.74,ns(q*34.))*smoothstep(.42,.6,ns(q*9.));c+=ni*land*ci*vec3(1.7,.95,.35)*G4*1.3;
-  float sw=distance(q,normalize(vec3(-.55,.3,.75)));vec3 cq=q;float ta=G2*2.6*exp(-sw*sw*14.);cq.xy*=ro(ta);cq.xz*=ro(T*.05);
-  float s=fb(cq*vec3(2.6,4.6,2.6)+fb(cq*4.)*1.4),cl=smoothstep(.55-.03*G2,.72,s)*(.8+.2*G2);cl=max(cl,G2*smoothstep(.34,.1,sw)*smoothstep(.02,.05,sw)*smoothstep(.35,.6,.5+.5*sin(atan(q.y-.3,q.x+.55)*2.+sw*30.+T*.4)));
-  c*=1.-.4*smoothstep(.55,.72,fb((cq+l*.035)*vec3(2.6,4.6,2.6)+fb(cq*4.)*1.4));c=mix(c,vec3(1.)*(sat(dg)*1.25+.025),cl*.93);
-  float li=step(.965,fract(T*1.3+floor(T*3.)*.37));c+=G2*ni*cl*li*vec3(.7,.75,1.3)*exp(-distance(q,normalize(vec3(sin(floor(T*3.)*4.),.3,cos(floor(T*3.)*7.))))*4.)*4.;
-  float au=smoothstep(.70,.78,abs(q.y))*smoothstep(.93,.84,abs(q.y))*(.35+.8*ns(vec3(atan(q.z,q.x)*7.,T*.6,q.y*4.)));c+=G4*au*sat(.35-dg)*mix(vec3(.1,1.3,.6),vec3(.7,.25,1.2),smoothstep(.76,.9,abs(q.y)))*1.6;
-  c+=atm*pow(1.-n.z,2.6)*1.5*sat(dot(n,L)+.35);c+=G5*vec3(1.6,.75,.25)*pow(1.-n.z,4.)*smoothstep(-.25,.05,dg)*smoothstep(.35,.05,dg)*2.;
-  a=smoothstep(r,r-.012,d);c=mix(gl,c,a);}else c=gl;
- // ring (5): front half over the planet
- if(G5>0.){vec2 q=u*ro(.42);q.y/=.24;float rr=length(q);float k=smoothstep(1.02,1.05,rr)*smoothstep(1.32,1.26,rr)*(.45+.75*ns(vec3(rr*38.,1.,2.)));if(q.y>0.&&d<r)k=0.;k*=G5*(d<r?1.:.9);c=mix(c,vec3(.85,.78,.68)*(.5+.6*lit),k*.8);a=max(a,k*.8);}
- for(int i=0;i<2;i++){float f=float(i),g=i==0?G4:G5,w=T*(.5-.2*f)+2.2+f*2.6;vec2 m=vec2(cos(w)*(1.13+.12*f),sin(w)*.27);m*=ro(-.4+f*.9);float R1=(.085-.03*f)*g,md=length(u-m);if(g>.01&&md<R1&&(sin(w)<0.||d>r)){vec3 n=vec3(u-m,sqrt(R1*R1-md*md))/R1;c=mix(vec3(.8,.78,.74),vec3(.75,.5,.4),f)*(sat(dot(n,L))*1.15+.03)*(.55+.8*fb(n*4.+f));a=1.;}}
- return vec4(c+vec3(.5,.7,1.)*H*gl*2.,max(a,sat(max(gl.r,max(gl.g,gl.b)))));}` },
+    // sr_world has its own file since Round 440 (script-273)
     cg_m2: { lit: [1.6, 0.35, 0.08], slot: 'ast', sf: '.8', br: '1.25', steps: 90, fn: `
 float drg(vec3 p,out float hd){float d=9.;float a0=1.05+.45*sin(T*.45);hd=9.;vec3 pv=vec3(0);for(int i=0;i<15;i++){float f=float(i)/14.;float a=a0-f*5.0;float R1=.98+.05*sin(f*9.+T*2.);vec3 q=vec3(cos(a)*R1,.42*sin(a*1.0+.6)+.10*sin(f*7.-T*2.),sin(a)*R1);float r1=mix(.15,.014,f*f)*(1.+.0*f);if(i>0)d=U(d,cap(p,pv,q,mix(.15,.014,(f-.07)*(f-.07)),r1),.03);else{vec3 dr=vec3(-sin(a),.3*cos(a+.6),cos(a));hd=ell(p-q-dr*.07,vec3(.175,.135,.175));hd=U(hd,cap(p,q+dr*.08,q+dr*.24-vec3(0,.03,0),.085,.04),.05);vec3 s=normalize(vec3(cos(a),0,sin(a)));for(int j=0;j<2;j++){float e=j==0?1.:-1.;vec3 h=q+s*e*.05+vec3(0,.07,0);hd=min(hd,cap(p,h,h-dr*.26+vec3(0,.15,0)+s*e*.06,.032,.004));hd=min(hd,sph(p-q-dr*.10-s*e*.10-vec3(0,.05,0),.030));}d=hd;}if(i==3||i==4){vec3 w=p-q;float fl=.35+.30*sin(T*3.);vec3 s=normalize(vec3(cos(a),0,sin(a)));vec3 up=normalize(vec3(0,1,0)*cos(fl)+s*sin(fl));vec3 k=vec3(dot(w,normalize(cross(up,s)+vec3(.001))),dot(w,up),dot(w,normalize(cross(up,normalize(cross(up,s)+vec3(.001))))));float y=sat(k.y/.52);d=min(d,bx(k-vec3(-.10*y,.26,0),vec3(.20*(1.-y)*(.75+.25*cos(k.x*40.))+.01,.26,.008),.006)*.6);}pv=q;}return d;}`,
       map: `vec2 map(vec3 p){vec3 q=Q*p;q.xz*=ro(T*.25);float k=mix(1.,.80,G5),op=.10*G4*(1.-.6*G5)*(1.+.3*sin(T*1.2))+.12*H;vec2 r=vec2(9,20);
@@ -14535,7 +14533,7 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = '65d7b7f4cf';
+  const ART = '0127672dc6';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };
@@ -14576,6 +14574,12 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
     x.save(); x.translate(cx, cy); if (slot === 'liv') x.rotate(o.rot || 0); x.imageSmoothingQuality = 'high'; x.drawImage(p.im, s * cw, 0, cw, p.im.height, (w[0] - w[2]) * size, (-w[1] - w[3]) * size, 2 * w[2] * size, 2 * w[3] * size); x.restore(); return true;
   };
   W.addEventListener('hubgl', () => D.querySelectorAll('#r312Shop .r351-stg canvas').forEach(c => { if (c.redraw && c.__gl437 === 0) c.redraw(); }));
+  // ---- R440: what is worn is prepared at once (pictures first, then one 3D look after the other), and again after every change
+  let worn = '', warm = 0;
+  (function prep() {
+    if (G.on() && !W.__r348lean) { const L0 = ['ast', 'mlt', 'liv', 'gate', 'gun'].map(eq).filter(id => G.looks[id]), k = L0.join(); if (k !== worn) { worn = k; warm = 0; L0.forEach(still); } if (warm < L0.length && (G.ready(L0[warm]) || G.errors[L0[warm]])) warm++; }
+    setTimeout(prep, worn && warm < worn.split(',').length ? 120 : 1500);
+  })();
   // ---- stage slider: the look grows under the finger
   const panel = C && C.panel;
   if (panel) C.panel = function (d, i) {
@@ -14615,11 +14619,11 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
     "Devourer of Worlds: tall light arch above and below, two jets."
    ],
    "sr_world": [
-    "First Coast: ocean planet, one continent, thin clouds.",
-    "Storm Belt: turning storm, lightning inside the clouds on the night side.",
-    "Drifting Continents: real mountains with shadows, snow caps, one glowing volcano.",
-    "Long Night: city lights, moving aurora at the poles, small moon with its own shadow.",
-    "Genesis: thin ring, two moons, sunrise running along the edge."
+    "First Coast: young ocean world, a few islands, clear shallows and waves on the beaches.",
+    "Storm Belt: a towering storm with a dark eye, rain below it and lightning inside the clouds.",
+    "Drifting Continents: wide land with snowy mountains, rivers, a smoking volcano and lava along the seams.",
+    "Long Night: cities joined by roads, standing aurora curtains and a moon that throws its shadow.",
+    "Genesis: the crust opens into floating plates round a small glowing world, inside a ring of ice and rock."
    ],
    "sr_forge": [
     "Banked Coals: dark iron ball, glow through the slits.",
@@ -15009,6 +15013,171 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
     "Laurel: a moving laurel wreath."
    ]
   });
+})(window);
+
+;
+// ===== Round 440: The World Within, one look = one file. The 3D planet (5 stages) and its OWN day tiers (T0-T8): the tier is the energy of this world, not a shared ring / copy / crown. See FEATURES_V440. =====
+(function (W) {
+  'use strict';
+  const G = W.hubGL; if (!G) return;
+  G.add({
+    sr_world: { slot: 'ast', win: [0, 0, 1.45, 1.45], tiers: true, fn: `
+#define t1 clamp(TR,0.,1.)
+#define t2 clamp(TR-1.,0.,1.)
+#define t3 clamp(TR-2.,0.,1.)
+#define t4 clamp(TR-3.,0.,1.)
+#define t5 clamp(TR-4.,0.,1.)
+#define t6 clamp(TR-5.,0.,1.)
+#define t7 clamp(TR-6.,0.,1.)
+#define t8 clamp(TR-7.,0.,1.)
+#define PK(c,f) k=dot(q,c);if(k>a){b=a;a=k;id=f;}else if(k>b)b=k;
+vec3 l,v;float beat,wvf;vec3 wd;
+// nine crust plates: x = distance to the nearest seam, y = plate number
+vec2 plate(vec3 q){float a=-9.,b=-9.,id=0.,k;PK(vec3(0.350,0.889,0.295),0.)PK(vec3(-0.745,0.667,0.031),1.)PK(vec3(0.635,0.444,-0.632),2.)PK(vec3(-0.045,0.222,0.974),3.)PK(vec3(-0.641,0.000,-0.768),4.)PK(vec3(0.966,-0.222,0.130),5.)PK(vec3(-0.735,-0.444,0.512),6.)PK(vec3(0.163,-0.667,-0.727),7.)PK(vec3(0.228,-0.889,0.397),8.)return vec2(a-b,id);}
+vec3 wob(vec3 q){return q+.16*(vec3(ns(q*4.),ns(q*4.+9.),ns(q*4.+17.))-.5)+.05*(vec3(ns(q*13.),ns(q*13.+5.),ns(q*13.+11.))-.5);}
+float hgt(vec3 q){return fb(q*2.3+3.)+(fb(q*9.)-.5)*.10*(1.+G3)+.5-mix(mix(.60,.575,G2),.495,G3);}
+vec3 SO=vec3(-.545,.297,.784);
+float storm(vec3 q){vec3 e1=vec3(.821,0.,.571),e2=vec3(-.170,.955,-.243);vec2 p=vec2(dot(q,e1),dot(q,e2));float r=length(p)+step(dot(q,SO),0.)*9.;if(r>.62)return 0.;
+ float a=atan(p.y,p.x),n=fb2(vec3(p*ro(r*5.-T*.25)*9.,2.));float arm=.5+.5*cos(2.*a+6.5*log(r+.04)+T*.5+n*1.6);
+ float s=mix(arm*(.55+.9*n),.75+.5*n,smoothstep(.24,.09,r))*smoothstep(.60,.22,r);return s*smoothstep(.022,.062,r);}
+float cloud(vec3 q){vec3 c=q;c.xz*=ro(CP);float w=1.+1.7*t2;float s=fb(c*vec3(2.6,4.6*w,2.6)+fb(c*4.)*1.4);float k=smoothstep(.55-.02*t2,.76,s);float g=G2*storm(q);return max(k*(1.-G2*smoothstep(.62,.35,distance(q,SO))),g);}
+float wave(vec3 n,float a,float w){float x=acos(clamp(dot(n,wd),-1.,1.))-a;return exp(-x*x*w);}
+vec3 crust(vec3 q,vec3 n,vec3 sq,float shade){
+ float hg=hgt(q),e=.016,land=smoothstep(.487,.5,hg);vec3 a1=normalize(cross(q,vec3(0,1,.01))),a2=cross(q,a1);
+ vec3 b=normalize(q-(a1*(hgt(q+a1*e)-hg)+a2*(hgt(q+a2*e)-hg))*(9.+13.*G3)*land);
+ float dg=dot(q,l),day=smoothstep(-.10,.16,dg),df=sat(dot(b,l))*day,ni=1.-smoothstep(-.12,.10,dg);
+ // sea: deep blue to clear shallows, swell (T3), foam on the beaches
+ float dp=smoothstep(.36,.488,hg);vec3 sea=mix(vec3(.006,.035,.15),vec3(.01,.16,.32),smoothstep(0.,.55,dp));sea=mix(sea,vec3(.05,.55,.55),smoothstep(.60,1.,dp));
+ float sw=fb2(q*17.+vec3(T*.25,0.,T*.17)),ro3=sin(q.y*30.+q.x*17.+sw*5.-T*2.6);vec3 sn=normalize(q+(sw-.5)*.10*a1+t3*.16*ro3*a2);
+ float foam=smoothstep(.055,.0,abs(hg-.470-.010*sin(T*.9+sw*6.)))*smoothstep(.35,.6,sw)*(1.-land);foam=max(foam,(1.-land)*exp(-pow((.489-hg)*170.,2.))*.8);foam=max(foam,t3*(1.-land)*smoothstep(.72,1.,ro3)*smoothstep(.45,.7,sw)*.42);
+ vec3 gr=mix(vec3(.80,.68,.42),vec3(.17,.40,.10),smoothstep(.503,.522,hg));float yr=.5+.5*sin(T*.14);gr=mix(gr,mix(vec3(.045,.20,.055),vec3(.55,.24,.05),yr*G5),smoothstep(.53,.57,hg)*smoothstep(.35,.55,ns(q*11.)+.12));
+ gr=mix(gr,vec3(.33,.26,.21),smoothstep(.59,.63,hg));gr=mix(gr,vec3(1.),smoothstep(.65,.67,hg+.02*b.y)*G3);
+ float rv=abs(ns(q*7.+2.)-.5)+.05*ns(q*24.);gr=mix(gr,vec3(.03,.30,.45),G3*smoothstep(.050,.022,rv)*smoothstep(.60,.57,hg)*smoothstep(.497,.505,hg));
+ float ice=smoothstep(.925,.965,abs(q.y)+.17*(fb(q*5.)-.45)+.03*ns(q*30.));gr=mix(gr,vec3(.93,.97,1.),ice);land=max(land,ice);
+ vec3 c=mix(sea,gr,land);c=mix(c,vec3(1.),foam*.85);c*=df*1.5*shade+.022+.05*(1.-ni)*vec3(.5,.7,1.);
+ vec3 h=reflect(-l,sn);float gs=sat(dot(h,v));c+=(1.-land)*day*shade*(vec3(1.,.88,.66)*(pow(gs,60.)*.65*(.5+sw)+pow(gs,8.)*.12));
+ // plate seams with lava (3) and a smoking volcano
+ if(G3>.01){vec2 pl=plate(sq);float se=exp(-pl.x*pl.x*2600.)*smoothstep(.34,.62,ns(q*9.+4.));c+=G3*vec3(2.1,.42,.05)*(se+.18*exp(-pl.x*pl.x*260.)*ns(q*9.+4.))*(.45+.75*ni)*(.8+.2*sin(T*1.3+q.x*9.));
+  vec3 vo=normalize(vec3(.30,.10,.95));float vd=distance(q,vo);c+=G3*vec3(3.4,.8,.12)*exp(-vd*vd*1500.)*(1.4+.6*sin(T*5.));vec3 sm=q-vo;float px=dot(sm,vec3(.5,.80,-.24)),py=dot(sm,vec3(-.84,.52,.1))+.05*sin(px*14.-T*1.4);float pl2=smoothstep(0.,.04,px)*smoothstep(.46,.05,px)*exp(-py*py/(.0006+px*px*.05))*smoothstep(.25,.6,ns(vec3(px*18.-T*1.6,py*22.,T*.3))+.15);c=mix(c,vec3(.20,.18,.19)*(df*1.5+.05)+vec3(.8,.2,.03)*exp(-px*20.),pl2*G3*.85);}
+ // cities joined by roads (4): they go out where the sunrise passes
+ float x1=dg+1.25-2.5*fract(T/15.),dawn=t1*exp(-x1*x1*260.);
+ if(G4>.01){float ld=land*(1.-ice)*smoothstep(.64,.60,hg);vec3 ci=q*21.;float rn=ns(q*6.5+8.);float road=smoothstep(.030,.004,abs(rn-.5))+smoothstep(.030,.004,abs(ns(q*7.5+31.)-.5));vec3 cf=fract(ci)-.5;float cs=h3(floor(ci)+2.),town=step(.52,cs)*exp(-dot(cf,cf)*(22.-12.*cs));float gl2=town*(.35+1.5*smoothstep(.45,.75,ns(q*90.)));c+=G4*ni*ld*(1.-dawn)*(vec3(2.6,1.45,.50)*gl2*1.5+vec3(1.5,.62,.16)*road*smoothstep(.35,.6,ns(q*70.))*smoothstep(.40,.6,ns(q*5.+3.))*.8);}
+ // T8: the sea sparkles blue-green and the forests glow. T5: a pulse under sea and land, along its veins
+ float fl=ns(q*8.+vec3(T*.13,0.,-T*.1)),sp=pow(ns(q*46.+T*.35),7.)*5.;c+=t8*((1.-land)*(vec3(.02,.75,.95)*(pow(fl,3.)*1.3+sp*.9)*(.30+.9*ni)+vec3(.0,.10,.20))+land*(1.-ice)*smoothstep(.52,.56,hg)*vec3(.35,1.35,.32)*(.20+.65*ni)*(.4+.8*pow(ns(q*21.),2.)));
+ float ve=smoothstep(.055,.0,abs(ns(q*4.6+13.)-.5))+.25*smoothstep(.05,.0,abs(ns(q*9.5+3.)-.5));c+=t5*(1.-.55*G5)*beat*mix(vec3(.10,1.,1.25),vec3(1.5,.80,.25),land)*(ve*1.05+.07);
+ // clouds: height from the light, a shadow on the ground, lightning inside (2)
+ float k=cloud(q),k2=cloud(normalize(q+l*.045));c*=1.-.5*cloud(normalize(q+l*.03))*day;
+ float th=sat(.62+1.9*(k-k2));vec3 cc=mix(vec3(.42,.50,.66),vec3(1.30,1.27,1.22),th)*(sat(dg*1.1+.10)*shade)+vec3(.012,.018,.035);
+ cc+=t8*vec3(.55,.50,.95)*(.10+.40*ni)*k+dawn*vec3(1.2,.45,.35);
+ float eye=G2*smoothstep(.066,.02,distance(q,SO));c*=1.-.75*eye;
+ float rn2=G2*smoothstep(.5,.3,distance(q,SO))*smoothstep(.14,.24,distance(q,SO))*(1.-k);c=mix(c,vec3(.10,.15,.24)*(day+.1),rn2*.45*(.5+.5*sin(dot(q,vec3(120.,60.,20.))+T*9.)));
+ c=mix(c,cc,sat(k*1.15));
+ float ft=floor(T*2.3),on=step(.55,h1(ft+3.))*exp(-fract(T*2.3)*5.)*(.6+.4*sin(fract(T*2.3)*50.));vec3 lp=normalize(SO+.30*vec3(h1(ft)-.5,h1(ft+7.)-.5,h1(ft+5.)-.5));float ls=distance(q,lp);c+=G2*on*vec3(.75,.85,1.7)*(exp(-ls*ls*70.)*2.6+exp(-ls*ls*9.)*.35)*(.25+k)*(1.-.6*day);
+ c+=dawn*vec3(1.35,.62,.26)*(.35+.65*(1.-k))*.42;float tm2=dg-.03;c+=t1*(1.-.5*t8)*vec3(1.25,.50,.24)*exp(-tm2*tm2*70.)*.17*(.6+.7*k);
+ // T6: the great wave runs round the globe
+ float w1=wave(n,wvf,190.),w2=wave(n,wvf-.13,90.);float wo=t6*step(WV.x,2.6)*smoothstep(3.0,2.2,wvf);c+=wo*((1.-land*.55)*vec3(.75,1.05,1.15)*w1*(1.1+.8*sw)*(.35+day)+vec3(.02,.35,.55)*w2*.6);
+ return c;}
+vec3 atmc(){return mix(vec3(.25,.6,1.),vec3(.35,.85,1.),t8);}
+// the small world inside (5): its own land and sea, lit from within
+vec3 inner1(vec2 u,float r){float z=sqrt(max(r*r-dot(u,u),0.));vec3 n=vec3(u,z)/r,q=n;q.xz*=ro(-T*.5);float h=fb(q*2.8+20.),ld=smoothstep(.47,.50,h);vec3 c=mix(vec3(.10,.75,.95),mix(vec3(1.,.95,.45),vec3(.45,1.05,.30),smoothstep(.5,.6,h)),ld);
+ c*=c*(.05+.40*n.z*n.z+.42*beat*t5);c=mix(c,vec3(.95,.90,.80),smoothstep(.55,.72,fb(q*vec3(3.,5.,3.)-T*.06))*.55*n.z);c=mix(c,vec3(1.7,.95,.30)*(.25+1.3*pow(fb(q*5.+T*.3)*1.5,2.)),t8*.75);c+=vec3(1.6,.95,.35)*pow(1.-n.z,2.2)*.9;return c;}`, scene: `
+vec4 scene(vec2 u){
+ float RS=mix(.80,.70,G5),wake=1.-.30*clamp(1.-TR,0.,1.)*step(-.5,TR);float bt=fract(T*.62);beat=exp(-pow((bt-.10)*13.,2.))+.65*exp(-pow((bt-.30)*13.,2.));
+ vec3 LQ=normalize(vec3(L.xy,mix(L.z,-.02,.85*G4)));wd=normalize(vec3(cos(WV.y),-sin(WV.y),.35));wvf=WV.x*1.35;
+ l=Q*LQ;l.xz*=ro(T*.18);v=Q*vec3(0,0,1);v.xz*=ro(T*.18);
+ float shut=smoothstep(0.,.10,HG)*(1.-smoothstep(.55,1.9,HG))*smoothstep(.55,.9,HS)*step(HG,1.95);float op=G5*(1.-shut)*(1.+.55*sin(sat(RT/4.)*PI)*step(RT,4.)+.10*sin(T*.8)+t3*.16*sin(T*1.7));
+ vec3 c=vec3(0);float a=0.,d2=dot(u,u),d=sqrt(d2);vec3 dir=vec3(u/max(d,.001),0.);
+ vec3 atm=atmc();float lit=sat(dot(normalize(vec3(u,.25)),LQ)*.8+mix(.45,.30,G4));
+ // the moon's place first: it throws a real shadow (4)
+ float mw=T*.5+2.2;vec2 m0=vec2(cos(mw)*1.13,sin(mw)*.27)*ro(-.4);vec3 MP=vec3(m0,-sin(mw)*1.1);
+ // outline: swell and mountains stand out against the sky
+ float r=RS;if(d>RS*.94&&d<RS*1.08&&G5<.5){vec3 lq=Q*dir;lq.xz*=ro(T*.18);float h=hgt(lq);r+=.13*G3*sat(h-.56)*(1.-2.*G5)+t3*.007*sin(atan(u.y,u.x)*17.-T*3.)*step(h,.5);r+=t6*step(WV.x,2.6)*.045*wave(dir,wvf,60.)*(1.-smoothstep(2.2,3.,wvf));}
+ vec3 gl=atm*exp(-max(0.,d-RS*(1.+.14*op))*mix(13.,11.5,t8))*lit*.8*wake;gl+=t8*vec3(.25,.55,.75)*exp(-max(0.,d-RS)*11.)*.40;gl+=t1*vec3(1.3,.5,.18)*exp(-max(0.,d-RS)*20.)*exp(-pow(dot(normalize(vec3(u,.15)),LQ),2.)*30.)*.55;
+ bool top=false;vec3 n=vec3(0,0,1);float edge=1.;
+ if(G5<.01){if(d<r){n=vec3(u,sqrt(max(r*r-d2,0.)))/r;top=true;edge=smoothstep(r,r-.012,d);}}
+ else{float hi=RS*(1.+.24*op+.02),lo=RS*(1.-.10),z0=sqrt(max(hi*hi-d2,0.)),z1=sqrt(max(lo*lo-d2,0.));
+  if(d<hi){vec3 n0=normalize(vec3(u,z0));vec3 q0=Q*n0;q0.xz*=ro(T*.18);vec3 wq=wob(q0)-q0;bool hit=false;float f=0.,st=(z0-(d<lo?z1:-z0))/18.;
+   for(int i=0;i<18;i++){vec3 p=vec3(u,z0-st*f);float rr=length(p);vec3 pn=p/rr,q=Q*pn;q.xz*=ro(T*.18);vec2 pl=plate(q+wq);float hh=RS*(1.+op*(.05+.17*h1(pl.y+4.))+t6*G5*.10*step(WV.x,2.6)*wave(pn,wvf,14.));
+    if(pl.x>.155*op&&rr<hh&&rr>hh-.12-.02*op){n=pn;hit=true;top=f<.5||rr>hh-.012-st*max(pn.z,.12)*1.15;
+     if(!top){float dk=sat((hh-rr)/.12);c=mix(vec3(.20,.15,.12),vec3(.10,.05,.04),dk)*(.25+.9*sat(dot(pn,LQ)))*(.4+1.2*fb(q*18.));c+=vec3(1.25,.40,.09)*(dk*dk*.5+.01)*(.55+.9*fb(q*14.))*(.75+.7*beat*t5+.15*t8);c+=vec3(1.9,.35,.04)*smoothstep(.06,.0,abs(fract(dk*3.+ns(q*9.))-.5)*.3)*.25;a=1.;}
+     break;}f+=1.;}
+   if(!hit){float ri=RS*.56*(1.+.05*beat*t5);
+    if(d<ri){c=inner1(u,ri);a=1.;}
+    else{vec3 bn=vec3(u,-sqrt(max(RS*RS-d2,0.)))/RS;vec3 q=Q*bn;q.xz*=ro(T*.18);vec2 pl=plate(q+wq);float gw=exp(-(d-ri)*5.)*smoothstep(RS*1.05,RS*.80,d);vec3 gc=vec3(1.3,.70,.24)*gw*(.60+.8*beat*t5+.35*t8);if(d<RS*.99&&pl.x>.155*op){c=vec3(.16,.11,.09)*(.5+fb(q*12.))+gc*.55*(.5+.8*fb(q*9.));a=1.;}else{c=gc;a=sat(gw*.9)*.95;}}
+   }}
+ }
+ if(top){vec3 q=Q*n;q.xz*=ro(T*.18);vec3 p=n*RS;float sh=1.;if(G4>.01){vec3 w=MP-p;float tt=dot(w,LQ);sh=1.-.9*G4*smoothstep(.115,.05,length(w-tt*LQ))*step(0.,tt);}
+  c=crust(q,n,G3>.01?wob(q):q,sh)*wake;c+=atm*pow(1.-n.z,2.6)*1.5*sat(dot(n,LQ)+.30)*wake;c+=G5*vec3(1.5,.7,.24)*pow(1.-n.z,4.)*exp(-pow(dot(n,LQ)-.08,2.)*30.);
+  c=mix(gl,c,edge);a=max(edge,sat(max(gl.r,max(gl.g,gl.b))));}
+ else c+=gl*(1.-a);
+ // aurora (4): curtains of fine rays that stand up from an oval round each pole
+ if(G4>.01){vec3 PO=vec3(0,1,0)*Q,e1=normalize(cross(PO,vec3(.3,.1,1.))),e2=cross(PO,e1);vec3 au=vec3(0);
+  for(int i=0;i<11;i++){float h=(float(i)+h3(vec3(gl_FragCoord.xy,3.)))/11.,rr=RS*(1.015+.24*h);if(d<rr){float z=sqrt(rr*rr-d2);for(int j=0;j<2;j++){if(j==1){if(d<RS)break;z=-z;}vec3 k=vec3(u,z)/rr;float y=dot(k,PO),an=atan(dot(k,e2),dot(k,e1));float fo=.045*sin(an*3.+T*.5)+.025*sin(an*7.-T*.8);float x=(abs(y)-.80-fo+.09*h)/.040;float b=exp(-x*x);if(b>.02){float ry=pow(ns(vec3(cos(an)*17.,sin(an)*17.,T*.9+sign(y)*5.)),2.2)*2.4;b*=ry*(.45+.75*ns(vec3(cos(an)*2.,sin(an)*2.,T*.35)))*pow(1.-h,1.15);au+=b*mix(vec3(.10,1.5,.62),mix(vec3(.15,.65,1.3),vec3(.95,.22,1.25),smoothstep(.35,.95,h)),smoothstep(.10,.55,h));}}}}
+  c+=au*G4*.42*(.35+.65*(1.-lit)+.45*t8)*(1.+.6*t8);a=max(a,sat(max(au.g,au.b)*.5*G4));}
+ // ring of ice and rock (5), in the planet's shadow behind it
+ if(G5>.01){vec2 q=u*ro(.42);q.y/=.24;float rr=length(q),an=atan(q.y,q.x)-T*.25/max(rr,.5);if(rr>1.0&&rr<1.42&&!(q.y>0.&&d<RS*(1.+.1*op)&&a>.6)){float bd=(.35+.65*smoothstep(.35,.6,ns(vec3(rr*46.,1.,2.))))*smoothstep(1.0,1.04,rr)*smoothstep(1.42,1.32,rr)*(1.-.85*smoothstep(.018,.008,abs(rr-1.215)));vec2 g=vec2(rr*52.+ns(vec3(an*6.,rr*9.,1.))*2.,an*26.+rr*31.),gi=floor(g),gf=fract(g)-.5;float gh=h3(vec3(gi.x,mod(gi.y,163.),3.));float ro2=smoothstep(.40,.12,length(gf-(vec2(h1(gh*91.),h1(gh*57.))-.5)*.4))*step(.35,gh);float tw=pow(.5+.5*sin(T*2.+gh*60.),12.)*step(.86,gh);vec3 rp=vec3(u,-q.y*.97);float sd=smoothstep(RS*.80,RS*1.02,length(rp-dot(rp,LQ)*LQ)+step(0.,dot(rp,LQ))*9.);vec3 rc=mix(vec3(.52,.44,.38),vec3(.85,.93,1.05),h1(gh*33.))*(.42+.95*ro2)*(.10+1.*sd)+tw*vec3(1.5,1.7,2.)*sd;float k=G5*bd*(.62+.35*ro2);c=mix(c,rc,k);a=max(a,k);}}
+ // moons: craters, and dark while they pass behind the planet's shadow
+ for(int i=0;i<2;i++){float f=float(i),g=i==0?G4:G5,w=T*(.5-.2*f)+2.2+f*2.6;vec2 m=i==0?m0:vec2(cos(w)*1.25,sin(w)*.27)*ro(.5);float R1=(.090-.03*f)*g,md=length(u-m);if(g>.01&&md<R1&&(sin(w)<0.||d>RS*(1.+.1*op))){vec3 k=vec3(u-m,sqrt(R1*R1-md*md))/R1;float cr=ns(k*5.+f*9.),cb=smoothstep(.62,.70,cr)-.6*smoothstep(.70,.78,cr);vec3 mp=vec3(m,-sin(w)*1.1);float es=dot(mp,LQ)>0.?1.:smoothstep(RS*.85,RS,length(mp-dot(mp,LQ)*LQ));c=mix(vec3(.86,.84,.80),vec3(.86,.50,.36),f)*(sat(dot(k,normalize(LQ+vec3(0,0,.35))))*1.9*(.25+.75*es)+.03)*(.55+.8*fb(k*4.+f)-.35*cb);a=1.;}}
+ // T4: flocks of light. Under water as shoals in a young world, birds from stage 3 on
+ if(t4>.01){float air=G3;for(int i=0;i<3;i++){float f=float(i),w=T*(.42+.07*f)+f*2.2,ti=.5-.55*f;float R2=RS*mix(.985,1.10+.05*f,air)+.10*op*RS;vec3 bz=vec3(cos(w)*R2,0.,sin(w)*R2),tg=vec3(-sin(w),0.,cos(w));bz.xy*=ro(ti);tg.xy*=ro(ti);bz.y+=.05*sin(w*2.+f);vec2 bd2=u-bz.xy;if(dot(bd2,bd2)<.13&&(bz.z>-.05||d>RS)){for(int j=0;j<11;j++){float jj=float(j),sd=mod(jj,2.)*2.-1.,k=floor((jj+1.)*.5);vec3 sp=normalize(cross(bz,tg));vec3 bp=bz-tg*k*.046+sp*sd*k*.036+sp*.006*sin(T*7.+jj);vec2 e=u-bp.xy;vec2 tt=normalize(tg.xy+.0001);float al=dot(e,tt),pe=dot(e,vec2(-tt.y,tt.x));pe=abs(pe)-.0;float fl=.6+.4*sin(T*9.+jj*1.7);float b=exp(-(al*al*15000.+pe*pe*mix(20000.,4200.,air*fl)))*1.3+.16*exp(-dot(e,e)*1500.)+.20*exp(-pe*pe*30000.)*smoothstep(-.06,.0,al)*step(al,0.);vec3 bc=mix(vec3(.25,1.25,1.15),vec3(1.5,1.2,.62),air);c+=t4*bc*b*1.15;a=max(a,sat(b*t4));}}}}
+ // T7: seven stars that belong together. A hit scatters them, then they find their places again
+ if(t7>.01){vec3 s=vec3(0);vec2 pr0=vec2(0);float bk=smoothstep(0.,.18,HG)*(1.-smoothstep(.8,2.2,HG))*step(HG,2.2)*smoothstep(.3,.8,HS);for(int i=0;i<7;i++){float f=float(i);float an=2.70-f*.345+.13*sin(f*2.9)+.05*sin(T*.4),rr=1.11+.10*sin(f*1.75+2.4)+.015*sin(T*.7+f);vec2 q=vec2(cos(an),sin(an))*rr*mix(1.,.94,G5);q+=bk*vec2(cos(f*2.3+HG),sin(f*3.1+HG*.7))*.30;q=clamp(q,-1.30,1.30);vec2 e=u-q;float ee=dot(e,e),br=.75+.35*sin(T*1.6+f*1.9)+.5*h1(f+1.);s+=mix(vec3(.75,.88,1.35),vec3(1.4,1.1,.70),h1(f+5.))*br*(exp(-ee*3200.)*2.6+exp(-ee*240.)*.30+.55*exp(-abs(e.x)*70.-abs(e.y)*400.)+.55*exp(-abs(e.y)*70.-abs(e.x)*400.));if(i>0){vec2 pa=u-pr0,ba=q-pr0;float h=sat(dot(pa,ba)/dot(ba,ba));float ds=length(pa-ba*h);s+=vec3(.45,.65,1.1)*exp(-ds*ds*26000.)*.55*(1.-bk)*smoothstep(0.,.12,h)*smoothstep(1.,.88,h)*(.6+.7*exp(-pow(h-fract(T*.5-f*.17)*1.6,2.)*30.));}pr0=q;}c+=s*t7;a=max(a,sat(max(s.r,s.b)*t7));}
+ c+=vec3(.5,.7,1.)*H*gl*2.;return vec4(c,max(a,sat(max(gl.r,max(gl.g,gl.b)))));}` }
+  });
+  // ---------- the day tiers of this world, for the shared engine (script-153): texts, wave, tail ----------
+  const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  // one ray of real aurora light: bright green lower edge, blue-green body, violet fading up. Painted once.
+  let RAY = null, HAZE = null;
+  function ray() {
+    if (RAY) return RAY; RAY = [0, 1].map(m => { const c = document.createElement('canvas'); c.width = 16; c.height = 96; const x = c.getContext('2d'), g = x.createLinearGradient(0, 96, 0, 0);
+      (m ? [[0, '90,255,210,0'], [.06, '150,255,225,1'], [.22, '60,215,255,.62'], [.55, '90,120,255,.28'], [1, '150,70,255,0']] : [[0, '70,255,150,0'], [.06, '170,255,190,1'], [.24, '60,255,165,.62'], [.55, '110,130,255,.28'], [.8, '225,80,235,.12'], [1, '200,60,255,0']]).forEach(q => g.addColorStop(q[0], 'rgba(' + q[1] + ')'));
+      x.fillStyle = g; x.fillRect(0, 0, 16, 96); const s = x.createLinearGradient(0, 0, 16, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(.5, '#000'); s.addColorStop(1, 'rgba(0,0,0,0)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = s; x.fillRect(0, 0, 16, 96); return c; });
+    HAZE = document.createElement('canvas'); HAZE.width = HAZE.height = 64; const h = HAZE.getContext('2d'), g = h.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(70,255,190,.30)'); g.addColorStop(.5, 'rgba(60,160,255,.12)'); g.addColorStop(1, 'rgba(120,70,255,0)'); h.fillStyle = g; h.fillRect(0, 0, 64, 64); return RAY;
+  }
+  function n1(p) { const i = Math.floor(p), f = p - i, h = k => { const s = Math.sin(k * 127.1) * 43758.5453; return s - Math.floor(s); }, u = f * f * (3 - 2 * f); return h(i) + (h(i + 1) - h(i)) * u; }
+  // P = path, newest first: {x, y, s = distance travelled there, a = age 0..1, nx, ny = the way the light stands, k = 0..1 strength}
+  function aurora(x, P, rr, now, al) {
+    if (P.length < 2 || al < .01) return; const R = ray(), t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1; x.save(); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < P.length; i += 3) { const p = P[i], z = rr * (2.2 - .8 * p.a); x.globalAlpha = al * .42 * (1 - p.a) * p.k; x.drawImage(HAZE, p.x + p.nx * rr * .55 - z, p.y + p.ny * rr * .55 - z, z * 2, z * 2); }
+    for (let i = P.length - 1; i >= 0; i -= few) {
+      const p = P[i], f = p.s / rr, life = Math.pow(1 - p.a, 1.3) * Math.min(1, p.a * 9);
+      // two curtains, one behind the other; the lower edge folds, the rays flicker along it and slowly wander
+      for (let j = 0; j < 2; j++) {
+        const b = Math.pow(n1(f * 7.5 + j * 31 + t * (j ? -1.3 : 1.7)), 1.7) * (.45 + .9 * n1(f * 1.3 - t * .7 + j * 9)), fold = (Math.sin(f * 1.5 + t * 1.1 + j * 2.1) * .32 + Math.sin(f * 3.7 - t * .8) * .13) * rr * (.4 + p.a) + (j ? .30 : -.12) * rr, h = rr * (1.0 + 1.5 * n1(f * 2.1 + t * .5 + j * 17)) * (.55 + .7 * p.a) * p.k, w = rr * .30;
+        const q = life * al * b * p.k * (j ? .95 : 1.35) * few; if (q < .015) continue; x.globalAlpha = Math.min(1, q);
+        const m = x.getTransform(); x.transform(-p.ny, p.nx, -p.nx, -p.ny, p.x + p.nx * fold, p.y + p.ny * fold); x.drawImage(R[j], -w / 2, -h, w, h); x.setTransform(m);
+      }
+      if (i % 5 === 0) { const g = n1(p.s * .37 + 5), u = .5 + .5 * Math.sin(t * 5 + g * 40); x.globalAlpha = al * life * u * .9; x.fillStyle = '#eafff6'; const up = rr * (.2 + 1.3 * g + .5 * p.a); x.beginPath(); x.arc(p.x + p.nx * up, p.y + p.ny * up, Math.max(.5, rr * .035), 0, TAU); x.fill(); }
+    }
+    x.restore();
+  }
+  // the tail remembers where the world was for 1.5 s, evenly spaced, so a slow and a fast phone show the same curtain
+  function path(S, o, now) {
+    const H = S.path || (S.path = []), rr = o.rr, L = H[0], stp = rr * .13; let sg = S.sg || 1;
+    if (L && Math.hypot(o.cx - L.x, o.cy - L.y) > 180) H.length = 0;
+    const p0 = H[0]; if (!p0) { H.unshift({ x: o.cx, y: o.cy, s: S.dist = S.dist || 0, t: now, nx: 0, ny: -1, k: 0 }); }
+    else { const dx = o.cx - p0.x, dy = o.cy - p0.y, d = Math.hypot(dx, dy), n = Math.min(40, Math.floor(d / stp)); if (n) { let nx = -dy / d, ny = dx / d; if (ny * sg > .45) { sg = -sg; S.kk = 0; } S.sg = sg; nx *= sg; ny *= sg; const a = p0.nx * .8 + nx * .2, b = p0.ny * .8 + ny * .2;
+      for (let i = 1; i <= n; i++) { const u = i / n; S.kk = Math.min(1, (S.kk || 0) + .035); let mx = p0.nx + (nx - p0.nx) * u, my = p0.ny + (ny - p0.ny) * u; const l = Math.hypot(mx, my); if (l < .2) { mx = nx; my = ny; } else { mx /= l; my /= l; } H.unshift({ x: p0.x + dx * (stp * i / d), y: p0.y + dy * (stp * i / d), s: S.dist += stp, t: p0.t + (now - p0.t) * u, nx: mx, ny: my, k: S.kk }); } } }
+    // slow orbit: the light stays longer, so the tail is always about seven planet widths; a throw leaves it for 1.5 s
+    const q = H[Math.min(H.length - 1, 12)], v = q ? (H[0].s - q.s) / Math.max(30, now - q.t) : 0, want = cl(rr * 7 / Math.max(v, 1e-4), 1500, 9000); S.life = S.life ? S.life + (want - S.life) * .04 : want;
+    while (H.length && (now - H[H.length - 1].t > S.life || H.length > 150)) H.pop();
+    H.forEach(p => { p.a = cl((now - p.t) / S.life, 0, 1); }); return H;
+  }
+  const NAMES = ['Asleep', 'First light', 'Wind', 'High tide', 'Migration', 'Heartbeat', 'Great wave', 'Seven stars', 'Living world'];
+  const TEXT = ['dim and calm, slow clouds', 'a warm sunrise line crosses the planet', 'clouds stream, and trail behind it in flight', '15% bigger, waves roll round it', 'flocks of light circle the planet', 'light pulses under sea and land', 'every hit sends a wave round the globe', 'seven stars join up; a hit scatters them', 'sea, forests and clouds glow, with an aurora tail'];
+  W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { sr_world: {
+    names: NAMES, text: TEXT, glow: [90, 180, 255],
+    // what the tiers do differently per stage (item 15)
+    note: (T, s) => T === 4 ? (s < 3 ? 'The flocks are shoals under the sea.' : 'The flocks are birds of light in the air.') : T === 5 && s === 5 ? 'The heartbeat comes from the world inside.' : T === 3 && s === 5 ? 'The plates rise and sink with the tide.' : T === 6 && s === 5 ? 'The plates lift as the wave passes.' : T === 1 && s > 3 ? 'City lights go out where the sun rises.' : T === 8 && s === 5 ? 'The world inside shines like a small sun.' : '',
+    draw(I, x, o, now) {
+      const T = o.T | 0, rr = o.rr; if (I.oT == null) I.oT = T >= 8 ? 1 : 0; const dt = Math.min(.1, (now - (I.oL || now)) / 1000); I.oL = now; I.oT += ((T >= 8 ? 1 : 0) - I.oT) * Math.min(1, dt * 2.5);
+      I.S = I.S.filter(s => now - s.t0 < 3000); if (I.up && now - I.up.t0 > 1200) I.up = null;
+      if (I.demo && T >= 6 && now - (I.oW || 0) > 5000) { I.oW = now; I.S.push({ x: o.cx, y: o.cy, t0: now, d: 1100, a: -2.5 }); }   // the shop shows the wave by itself
+      if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } x.save(); x.beginPath(); x.rect(o.cx - 900, o.cy - 900, 1800, 1800); x.arc(o.cx, o.cy, rr * (this.size || 1.0), 0, TAU, true); x.clip('evenodd'); aurora(x, P, rr, now, I.oT * .9); x.restore(); } return; }
+      const H = path(I, o, now); if (I.oT > .01) aurora(x, H, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
+    },
+    aurora, path
+  } });
 })(window);
 
 ;

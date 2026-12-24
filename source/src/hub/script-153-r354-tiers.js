@@ -129,11 +129,14 @@
 
   // ---------- instance ----------
   function Inst() { this.k = { tr: 0, ring: 0, sw: 0, cp: 0, hum: 0, cr: 0, gd: 0 }; this.born = {}; this.P = []; this.S = []; this.hist = []; this.last = 0; this.prev = -1; this.up = null; this.acc = 0; this.init = 0; this.ups = []; this.shAt = 0; }
+  // R440: a look can bring its own tiers (hubTierOwn, one file per look). On a phone without the 3D looks the shared parts below stay.
+  function own(id) { var G = W.hubGL, q = W.hubTierOwn && W.hubTierOwn[id]; return q && G && G.on() && !G.slow && !G.errors[id] ? q : null; }
   Inst.prototype.shock = function (px, py, nx, ny, big) { var n = performance.now(); if (n - this.shAt < 220) return; this.shAt = n; this.S.push({ x: px, y: py, t0: n, d: 1100, a: Math.atan2(ny, nx), big: big || 1 }); if (this.S.length > 4) this.S.shift(); };
   Inst.prototype.replay = function (T) { var map = ['', 'tr', 'ring', 'sw', 'cp', 'hum', 'sw', 'cr', 'gd'], n = map[T]; if (n) { this.k[n] = 0; } this.up = { t0: performance.now(), T: T }; if (T === 6) this.shAt = 0; };
   Inst.prototype.draw = function (x, o) {
     var now = o.now || performance.now(), L = lang(o.id), T = o.T | 0, rr = o.rr, u = rr / 22, cx = o.cx, cy = o.cy, k = this.k, ln = o.lean != null ? o.lean : lean(), vis = o.vis == null ? 1 : o.vis;
     var dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now; if (vis < 0.15) return;
+    var ow = own(o.id); if (ow) { if (this.prev >= 0 && T > this.prev) this.up = { t0: now, T: T }; this.prev = T; this.init = 0; this.P.length = 0; this.demo = this !== LIVE; ow.draw(this, x, o, now); return; }
     if (this.prev < 0) this.prev = T; if (T !== this.prev) { if (T > this.prev) this.up = { t0: now, T: T }; this.prev = T; }
     var tg = { tr: T >= 1, ring: T >= 2, sw: T >= 3, cp: T >= 4, hum: T >= 5, cr: T >= 7, gd: T >= 8 }, n;
     for (n in tg) { var g = tg[n] ? 1 : 0; if (!this.init) { k[n] = g; this.born[n] = now - 9000; continue; } if (g && k[n] < 0.004) this.born[n] = now; k[n] += (g - k[n]) * Math.min(1, dt * (g ? 3.2 : 4.5)); if (!g && k[n] < 0.004) k[n] = 0; } this.init = 1;
@@ -261,15 +264,16 @@
     if (!i) return ''; if (!tiered(i)) return '<p class="r349-fx r354-nt">Not tiered: this item has no tier upgrades, the preview shows how it looks.</p>';
     var h = '<div class="r354-tr" role="group" aria-label="Preview tier"><small>Preview tier (nothing is saved) · ' + (W.hubR351l && W.hubR351l.count && W.hubR351l.count[i.id] ? 'stage ' + ((W.hubR351l.cur && W.hubR351l.cur(i.id)) || 1) + ' · ' : '') + 'real tier now ' + liveT() + '</small><div>';
     for (var k = 0; k <= 8; k++) h += '<button class="r312-b' + (PV.T === k ? ' on' : '') + '" data-r354="' + k + '">T' + k + '</button>';
-    h += '</div><div><button class="r312-b' + (PV.cmp ? ' on' : '') + '" data-r354="cmp">Compare with next</button><button class="r312-b" data-r354="replay">Replay tier-up</button></div><p class="r349-fx">' + TD[PV.T] + ' ' + descr(i, PV.T) + '</p>' + (i.s === 'ast' ? '<div class="r354-sm"><canvas class="r354-smc" width="120" height="80" aria-label="Actual in-app size"></canvas><small>Actual size in the app</small></div>' : '') + '</div>';
+    h += '</div><div><button class="r312-b' + (PV.cmp ? ' on' : '') + '" data-r354="cmp">Compare with next</button><button class="r312-b" data-r354="replay">Replay tier-up</button></div><p class="r349-fx">' + say(i, PV.T) + '</p>' + (i.s === 'ast' ? '<div class="r354-sm"><canvas class="r354-smc" width="120" height="80" aria-label="Actual in-app size"></canvas><small>Actual size in the app</small></div>' : '') + '</div>';
     return h;
   }
   var TD = ['T0 Rock: the finished resting look.', 'T1 Ember: a small trail from the material.', 'T2 Dust: a ring of the material.', 'T3 Swell: warmer, steadier glow.', 'T4 Companion: a small copy of this look.', 'T5 Hum: two light layers and a soft sound.', 'T6 Shock: its own ring at the contact point.', 'T7 Crown: a crown from its own pieces.', 'T8 Gold: the brightest, full-trail final form.'];
+  function say(i, T) { var q = own(i.id); if (!q) return TD[T] + ' ' + descr(i, T); var s = (W.hubR351l && W.hubR351l.view(i.id)) || 1, n = q.note(T, s); return 'T' + T + ' ' + q.names[T] + ': ' + q.text[T] + '.' + (n ? ' ' + n : ''); }
   function descr(i, T) { var L = lang(i.id); if (i.s !== 'ast') return i.s === 'mlt' ? 'The moonlet answers the tier with its own ring pieces and glow.' : i.s === 'liv' ? 'The rocket answers the tier with its engine glow, wing tips and trail.' : 'The portal answers the tier along its own frame.'; return T === 0 ? L.d + '.' : T === 4 ? 'Companion: a smaller ' + (itemOf(i.id) || {}).n + '.' : T === 7 ? 'Crown of ' + L.cr + '.' : T === 6 ? 'Shock: ' + L.sh + '.' : T === 1 || T === 2 ? 'Pieces: ' + L.pk.join(', ') + '.' : ''; }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-r354]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.getAttribute('data-r354');
     if (a === 'cmp') PV.cmp = PV.cmp ? 0 : 1; else if (a === 'replay') { PV.i1.replay(PV.T); if (PV.T === 6) { PV.i1.S.push({ x: 0, y: 0, t0: performance.now(), d: 1100, a: 0 }); } } else { PV.T = +a; PV.i1.prev = PV.T; PV.i1.init = 0; PV.i1.P = []; PV.i1.S = []; }
-    var wrap = b.closest('.r354-tr'); if (wrap) { wrap.querySelectorAll('[data-r354]').forEach(function (q) { var v = q.getAttribute('data-r354'); q.classList.toggle('on', v === String(PV.T) || (v === 'cmp' && PV.cmp)); }); var p = wrap.querySelector('.r349-fx'); var it = W.hubR349s && itemOf(W.hubR349s.sel()); if (p && it) p.textContent = TD[PV.T] + ' ' + descr(it, PV.T); }
+    var wrap = b.closest('.r354-tr'); if (wrap) { wrap.querySelectorAll('[data-r354]').forEach(function (q) { var v = q.getAttribute('data-r354'); q.classList.toggle('on', v === String(PV.T) || (v === 'cmp' && PV.cmp)); }); var p = wrap.querySelector('.r349-fx'); var it = W.hubR349s && itemOf(W.hubR349s.sel()); if (p && it) p.textContent = say(it, PV.T); }
   }, true);
   // the small real-size canvas is repainted from the showroom loop
   function tick(ov, i) { try { var c = ov && ov.querySelector('.r354-smc'); if (!c || !i || i.s !== 'ast') return; var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); var cx = 60, cy = 40, r = 25; W.hubR349.paint(x, i, cx, cy, r, performance.now() / 1000, { T: PV.T, stage:W.hubR351l.view(i.id) }); pvPaint(x, i, cx, cy, r, 0, c.width, c.height, true); } catch (e) {} }
@@ -283,5 +287,5 @@
     h.items.forEach(function (i) { var t = tiered(i), L = t ? lang(i.id) : null, st = W.hubR351l && W.hubR351l.count ? (W.hubR351l.count[i.id] || 0) : 0; rows.push({ id: i.id, n: i.n, slot: i.s, cat: CN[i.s] || i.s, r: i.r, acq: i.crate ? 'crate only' : i.earn ? 'earned' : 'shop ' + i.p, tiered: t, stages: st || 1, fam: L && L.fam, d: L && L.d, pk: L && L.pk.join('+'), cr: L && L.cr, sh: L && L.sh, hm: L && L.hm }); });
     return rows;
   }
-  W.hubR354 = { make: function () { return new Inst(); }, lang: lang, live: live, liveT: liveT, shockAuto: shockAuto, contact: contact, hiCol: hiCol, hum: hum, up: upLive, chips: chips, pv: pvPaint, pvCompare: pvCompare, pvT: pvT, tick: tick, tiered: tiered, catalogue: catalogue, FAM: FAM, state: PV, version: 1 };
+  W.hubR354 = { make: function () { return new Inst(); }, lang: lang, live: live, liveT: liveT, own: function () { return own(liveItem()); }, inst: function (o) { return o.lvx != null ? LIVE : o.big ? PV.i1 : null; }, shockAuto: shockAuto, contact: contact, hiCol: hiCol, hum: hum, up: upLive, chips: chips, pv: pvPaint, pvCompare: pvCompare, pvT: pvT, tick: tick, tiered: tiered, catalogue: catalogue, FAM: FAM, state: PV, version: 1 };
 })();

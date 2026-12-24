@@ -4,7 +4,7 @@
   'use strict';
   const D = W.document, LIB = `
 precision highp float;
-uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL;uniform sampler2D TX;
+uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL,TR,CP,HS;uniform vec2 WV;uniform sampler2D TX;
 #define PI 3.14159265
 #define G2 clamp(S-1.,0.,1.)
 #define G3 clamp(S-2.,0.,1.)
@@ -137,7 +137,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     if (!wait && par && !gl.getProgramParameter(p.h, par.COMPLETION_STATUS_KHR)) return null;
     busy = Math.max(0, busy - 1);
     if (!gl.getProgramParameter(p.h, gl.LINK_STATUS)) { M.errors[key] = gl.getShaderInfoLog(p.fs) || 'link'; progs.set(key, 0); return null; }
-    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX TR CP HS WV'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
   }
   // lettering: the word is written once into a texture, the shader cuts it as relief
   const words = new Map();
@@ -167,7 +167,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
     gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
-    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
@@ -194,19 +194,30 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     else if (slot === 'ast') yaw = o.yaw || .45 * Math.sin(rot);
     else if (slot === 'mlt') { yaw = o.yaw || 0; inp = o.yaw ? 0 : Math.max(-.2, Math.min(.2, rot)); }
     else yaw = o.yaw || 0;
-    x.save();
+    const a00 = x.globalAlpha; x.save();
     try {
       x.imageSmoothingQuality = 'high'; x.translate(cx, cy); if (inp) x.rotate(inp);
       const e = 1 - Math.pow(1 - asm, 3), g = (.72 + .28 * e) * (slot === 'gate' && Number.isFinite(o.open) ? .35 + .65 * o.open : 1); x.globalAlpha *= Math.min(1, .25 + asm);
-      const m2 = x.getTransform(), oo = Object.assign({}, o, { Q: q, yaw, la: Math.atan2(m2.b, m2.a) }); delete oo.rot; if (oo.en == null && M.en) oo.en = M.en(id); if (oo.bank == null && slot !== 'liv') oo.bank = 0;
-      const r = render(id, Math.max(1, S), px, t, oo); if (!r) return false;
+      const m2 = x.getTransform(), oo = Object.assign({}, o, { Q: q, yaw, la: Math.atan2(m2.b, m2.a) }); delete oo.rot; if (oo.en == null && M.en) oo.en = M.en(id); if (oo.bank == null && slot !== 'liv') oo.bank = 0; if (k.tiers) tierOf(oo, t);
+      const r = render(id, Math.max(1, S), px, t, oo); if (!r) { x.globalAlpha = a00; x.setTransform(m); if (standin(x, id, cx, cy, size, o, slot, st)) { stood.set(id, 0); return true; } return false; }
+      if (stood.has(id)) { const n = performance.now(), t0 = stood.get(id) || n, f = (n - t0) / 600; if (f >= 1) stood.delete(id); else { stood.set(id, t0); x.save(); x.setTransform(m); x.globalAlpha = a00 * (1 - f * f); standin(x, id, cx, cy, size, o, slot, st); x.restore(); x.globalAlpha *= f; } }   // R440: the finished picture melts into the living look
       const w = r.win, s = size * g; let sy = 1, sx = 1; if (slot === 'liv' && !o.preview && o.age < .7) { const b = Math.sin(o.age / .7 * Math.PI); sy = 1 + .10 * b; sx = 1 - .05 * b; }
       const put = (dx, dy) => x.drawImage(r.c, 0, r.sy, r.w, r.h, (w[0] - w[2]) * s * sx + dx, (-w[1] - w[3]) * s * sy + dy, 2 * w[2] * s * sx, 2 * w[3] * s * sy);
       if (o.vx != null && Math.hypot(o.vx, o.vy) > 650 && !low) { const a = x.globalAlpha; for (let i = 4; i > 0; i--) { x.globalAlpha = a * .20 * (1 - i / 5); put(-o.vx * .0075 * i, -o.vy * .0075 * i); } x.globalAlpha = a; }
       put(0, 0); return true;
     } finally { x.restore(); }
   }
+  // R440: while the shader is being prepared the NEW look is shown as its finished picture, never the old painting
+  const stood = new Map();
+  function standin(x, id, cx, cy, size, o, slot, st) { const k = looks[id]; if (!k || !M.still || progs.get(k.src || id) === 0 || dead) return false; return M.still(x, id, cx, cy, size, o, slot, Math.round(st)); }
+  // R440: day tier of a look that has its own tiers: grows softly, drives the clouds and the wave
+  function tierOf(o, t) {
+    const E = W.hubR354, I = E && E.inst ? E.inst(o) : null, T = o.T == null ? -1 : o.preview && !(o.T > 0) && !D.querySelector('.tier430[open]') ? -1 : o.T; if (!I) { o.tr = T; return; }
+    const n = performance.now(), dt = Math.min(.1, (n - (I.gA || n)) / 1000); I.gA = n; if (I.gT == null) I.gT = T; I.gT += (T - I.gT) * Math.min(1, dt * 2.2); if (Math.abs(T - I.gT) < .01) I.gT = T; o.tr = I.gT;
+    I.gC = (I.gC == null ? t * .05 % 6.2832 : I.gC) + dt * (.03 + .02 * Math.max(0, Math.min(1, T)) + .10 * Math.max(0, Math.min(1, I.gT - 1))); o.cp = I.gC;
+    const s = I.S && I.S[I.S.length - 1]; if (s) { o.wv = (n - s.t0) / 1000; o.wa = s.a; }
+  }
   // can this look be drawn in 3D right now? asks for it when not
   function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);

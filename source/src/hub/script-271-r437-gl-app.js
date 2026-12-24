@@ -2,7 +2,7 @@
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = '65d7b7f4cf';
+  const ART = '0127672dc6';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };
@@ -43,6 +43,12 @@
     x.save(); x.translate(cx, cy); if (slot === 'liv') x.rotate(o.rot || 0); x.imageSmoothingQuality = 'high'; x.drawImage(p.im, s * cw, 0, cw, p.im.height, (w[0] - w[2]) * size, (-w[1] - w[3]) * size, 2 * w[2] * size, 2 * w[3] * size); x.restore(); return true;
   };
   W.addEventListener('hubgl', () => D.querySelectorAll('#r312Shop .r351-stg canvas').forEach(c => { if (c.redraw && c.__gl437 === 0) c.redraw(); }));
+  // ---- R440: what is worn is prepared at once (pictures first, then one 3D look after the other), and again after every change
+  let worn = '', warm = 0;
+  (function prep() {
+    if (G.on() && !W.__r348lean) { const L0 = ['ast', 'mlt', 'liv', 'gate', 'gun'].map(eq).filter(id => G.looks[id]), k = L0.join(); if (k !== worn) { worn = k; warm = 0; L0.forEach(still); } if (warm < L0.length && (G.ready(L0[warm]) || G.errors[L0[warm]])) warm++; }
+    setTimeout(prep, worn && warm < worn.split(',').length ? 120 : 1500);
+  })();
   // ---- stage slider: the look grows under the finger
   const panel = C && C.panel;
   if (panel) C.panel = function (d, i) {

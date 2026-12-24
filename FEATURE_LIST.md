@@ -1705,3 +1705,6 @@ See `FEATURES_V438_EVERYTHING_APPROVED.md`.
 
 ## R439: entries reach the other device on time, and "Synced" is true, and a page no longer erases newer data
 See `FEATURES_V439_SYNC_ARRIVES_ON_TIME.md`.
+
+## R440: The World Within: new stages, its own day tiers, aurora tail, new looks show at once
+See `FEATURES_V440_THE_WORLD_WITHIN.md`.

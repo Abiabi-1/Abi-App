@@ -182,7 +182,7 @@
     draw(x,id,23,42,46,t,o);
   };
   A.flame=function(x,id){
-    if(W.hubGL&&painters[id]&&W.hubGL.ready(id))return;   // R437: the 3D ship brings its own engine flame
+    if(W.hubGL&&painters[id]&&W.hubGL.shown(id))return;   // R437: the 3D ship brings its own engine flame
     if(id!=='sr_phoenix')return flame.apply(this,arguments);
   };
   const trail=A.trail;
