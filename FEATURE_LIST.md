@@ -1675,3 +1675,6 @@ See `FEATURES_V428_NINE_TRAITS.md`.
 
 ## R429: older leftovers
 See `FEATURES_V429_OLDER_LEFTOVERS.md`.
+
+## R430 · Mythic motion and shop
+Five-stage Mythics, three-stage Legendaries, Phoenix flight, equipped-entry credit, catalog and preview updates, Echo cleanup and motion checks. Review status and performance limits are in `FEATURES_V430_MYTHIC_MOTION.md`.

@@ -91,13 +91,26 @@ async function shop(p,width) {
   const scroll=await o.locator('.r312-g').evaluate(g=>g.scrollTop);
   const pick=o.locator('[data-r349d=sr_phoenix] .r351-sc');
   assert.equal(await pick.count(),5);
+  const original=await o.locator('canvas.r349-big').elementHandle();
   for(let n=1;n<=5;n++) {
     await pick.nth(n-1).click({timeout:8000});
     assert.equal(await p.evaluate(()=>hubR351l.view('sr_phoenix')),n);
   }
+  assert.ok(await original.evaluate(c=>c.isConnected),'Stage navigation kept the preview canvas');
+  assert.ok((await o.locator('.r351-sd').textContent()).includes('Dawn Reborn'));
   await p.waitForTimeout(950);
   if(proof)await p.screenshot({path:proof+'/'+width+'-phoenix.png'});
   assert.deepEqual(await p.evaluate(()=>[hubR351l.cur('sr_phoenix'),hubR351l.setStage('sr_phoenix',5),hubR312.shop().eq.liv||'']),[1,false,'']);
+  const pair=await p.evaluate(()=>{
+    const tools=document.querySelector('#r312Shop .tools430');
+    tools.open=true;
+    tools.querySelector('.art430').click();
+    const d=document.querySelector('dialog.atlas430[open]');
+    const ids=Array.from(d.querySelectorAll('.artrow430 select'),s=>s.value);
+    d.close();tools.open=false;
+    return ids;
+  });
+  assert.deepEqual(pair.slice(0,2),['sr_phoenix','lg_emberphoenix']);
   if(width<=820){
     await o.locator('.back430').click();
     assert.equal(await o.locator('.r312-g').evaluate(g=>g.scrollTop),scroll);
@@ -111,6 +124,12 @@ async function shop(p,width) {
   await p.waitForTimeout(600);
   assert.equal(await o.locator('.r312-cg [data-a=dl_item]').count(),6);
   assert.equal(await o.locator('.r312-cg [data-item] .r373-sv[data-s=cr]').count(),0);
+  const valid=await o.locator('.r312-cg [data-a=dl_item]').first().evaluate(b=>{
+    const exact=hubCatalog.validOffer(b);
+    b.dataset.offer='expired|1';
+    return [exact,hubCatalog.validOffer(b)];
+  });
+  assert.deepEqual(valid,[true,false]);
   await p.evaluate(()=>hubR312.close());
   console.log(width,'preview, five stages, search, Daily OK');
 }
