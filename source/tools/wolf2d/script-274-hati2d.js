@@ -4,7 +4,7 @@
   const G = W.hubGL, ID = 'ast_aurora'; if (!G) return;
   const SHEET = W.__hubSheet || 'art/hati2d.webp?v=1';
   G.add({
-    ast_aurora: { slot: 'ast', win: [0, 0.06, 1.45, 1.45], tiers: true, pic: 9.6, sheet: SHEET, lit: [.25, 1.1, .75], fn: `
+    ast_aurora: { slot: 'ast', win: [0, 0.06, 1.45, 1.45], tiers: true, morph: 2400, pic: 9.6, sheet: SHEET, lit: [.25, 1.1, .75], fn: `
 #define t1 clamp(TR,0.,1.)
 #define t2 clamp(TR-1.,0.,1.)
 #define t3 clamp(TR-2.,0.,1.)
@@ -13,7 +13,15 @@
 #define t6 clamp(TR-5.,0.,1.)
 #define t7 clamp(TR-6.,0.,1.)
 #define t8 clamp(TR-7.,0.,1.)
-float hv,wake,snws,G5s,chip;
+float hv,wake,snws,G5s,chip,Sg,brF,dawn,paws;
+#undef G2
+#undef G3
+#undef G4
+#undef G5
+#define G2 clamp(Sg-1.,0.,1.)
+#define G3 clamp(Sg-2.,0.,1.)
+#define G4 clamp(Sg-3.,0.,1.)
+#define G5 clamp(Sg-4.,0.,1.)
 float hs(float n){return fract(sin(n*12.9898+4.1)*4375.85);}
 // aurora light: h = height 0..1. Green foot, blue-green body, violet top; T5 drifts it to teal / violet / pink, T8 burns the top red
 vec3 pal(float h){vec3 a=mix(vec3(.08,1.45,.55),vec3(.20,.85,1.45),hv),b=mix(vec3(.10,.80,1.05),vec3(.95,.30,1.35),hv),c=mix(vec3(.60,.25,1.35),vec3(1.5,.28,.75),max(hv*.8,t8));c=mix(c,vec3(1.8,.12,.22),t8*.6);return h<.5?mix(a,b,h*2.):mix(b,c,h*2.-1.);}
@@ -39,6 +47,8 @@ float xt(vec2 u,vec3 b,vec3 ax,float r,float hh,float sd,out vec3 n,out float ed
  if(zf<zn)return -9.;vec3 p=o+vec3(0,0,zf);hy=dot(p,ax)/hh;
  for(int i=0;i<13;i++){xf(i,e1,e2,ax,r,hh,sd,m,h);float k=dot(m,n);if(k<.999)ed=min(ed,(h-dot(p,m))/sqrt(max(1.-k*k,.02)));}
  return b.z+zf;}
+// the last hour of the shift: low, warm light from the side
+vec3 warm(vec3 n){return vec3(1.30,.60,.32)*dawn*pow(sat(dot(n,normalize(vec3(-sign(L.x+.01)*.95,.18,.12)))),2.2)*.42;}
 // clear ice: hardly any colour of its own. Flaws, bubbles and a thread of northern light hang inside. p = place in the crystal, hy = height along it, r = thickness
 vec3 ice(vec3 n,float ed,vec3 p,float hy,float r,float shade){vec3 v=vec3(0,0,-1),rf=reflect(v,n),g=refract(v,n,.76);float nv=sat(n.z),fr=.04+.96*pow(1.-nv,4.),df=sat(dot(n,L));
  vec3 c=vec3(.004,.012,.022)+env(g,.12)*vec3(.10,.24,.32)*.30;c+=env(rf,.06)*fr*.9+env(rf,.03)*.035;
@@ -47,7 +57,7 @@ vec3 ice(vec3 n,float ed,vec3 p,float hy,float r,float shade){vec3 v=vec3(0,0,-1
   vec3 q=x*34.,ic=floor(q),f=fract(q)-.5;float b=length(f+.3*(h3(ic+2.)-.5));fl+=vec3(.7,.9,1.)*smoothstep(.17,.12,b)*smoothstep(.02,.12,b)*step(.90,h3(ic))*w*.7;     // bubbles
   float t=ns(vec3(x.x*16.,x.z*16.,T*.5+hy*2.));fl+=pal(sat(hy*1.05))*pow(t,3.)*1.15*w*(1.-hy*.55)*wake;}                                             // trapped light
  c+=fl*.62;c+=vec3(.55,.80,1.)*exp(-ed*ed*9000.)*(.05+.60*df+.10*nv);c+=pal(sat(hy))*exp(-ed*ed*2200.)*.10*wake;
- float fz=fb2(p*20.),fo=smoothstep(.34,.02,hy+(fz-.5)*.34);c=mix(c,vec3(.60,.76,.92)*(.10+.62*df)*(.55+.7*fz),fo*.80);                                  // frost at the foot
+ float fz=fb2(p*20.),fo=smoothstep(.34,.02,hy+(fz-.5)*.34);fo=max(fo,brF*smoothstep(.30,.72,fz+.25*(1.-hy)));c=mix(c,vec3(.60,.76,.92)*(.10+.62*df)*(.55+.7*fz),fo*.80);c+=warm(n)*(.55+1.6*exp(-ed*ed*5000.));                                  // frost at the foot
  c+=vec3(1.9,2.,2.1)*pow(sat(dot(rf,L)),140.);return c*shade;}
 struct Xh{float z,ed,hy,sd,r;vec3 n,p;};
 // a cluster: one big crystal and three small ones that lean away from it
@@ -61,6 +71,10 @@ float crk(vec3 p){vec3 w=p+.22*vec3(ns(p*2.3),ns(p*2.3+5.),ns(p*2.3+9.));float a
 float stn(vec3 p){float d=-9.;for(int i=0;i<11;i++){float f=float(i),y=1.-2.*(f+.5)/11.,q=sqrt(1.-y*y),a=f*2.39996+1.9*hs(f+2.);vec3 m=normalize(vec3(q*cos(a),y+.35*(hs(f+7.)-.5),q*sin(a)));d=X(d,dot(p,m)-(.78+.24*hs(f*1.9+.5)),.05);}
  float a=ns(p*1.7+4.),l=p.y*2.9+p.x*.55+1.9*a,b=fract(l);d+=(.085*b*b*smoothstep(1.,.86,b)-.03)*smoothstep(.25,.65,ns(p*2.6+12.))+(fb2(p*3.7)-.5)*.19+(ns(p*13.)-.5)*.022;return d;}
 vec3 stnN(vec3 p){vec2 e=vec2(.012,-.012);return normalize(e.xyy*stn(p+e.xyy)+e.yyx*stn(p+e.yyx)+e.yxy*stn(p+e.yxy)+e.xxx*stn(p+e.xxx));}
+// snow blown against the fur or the paws, and the front crystals before it
+void drift(inout vec3 c,vec2 u,float cy,float R0,vec3 rk,vec4 fr,float k){if(k<.01)return;if(rk.x>.5){float n2=fb2(vec3(u*vec2(17.,26.),2.));for(int i=0;i<5;i++){float f=float(i),x=(f-2.)*.17+.07*(hs(f+3.)-.5),w=.07+.07*hs(f+8.);vec2 e=(u-vec2(x,cy+R0*(.07-.16*x*x)-.085*hs(f*1.7+1.)))/vec2(w,w*.42);e.y+=.35*(n2-.5);float d=length(e),b=smoothstep(1.,.72,d+.35*(n2-.5));if(b<.01)continue;float hi=smoothstep(-.7,.8,e.y);vec3 s=mix(vec3(.13,.21,.31),vec3(.66,.80,.92),hi*(.65+.5*n2))+warm(vec3(-sign(L.x)*.8,.3,.5))*.5;c=mix(c,s,b*k*.96);}}c=mix(c,fr.rgb,fr.a*k);}
+// prints in the snow on the rock, left when it woke. w = place on the rock
+float step4(vec2 w){float m=0.;for(int i=0;i<6;i++){float f=float(i),d=f<3.?-1.:1.,k=mod(f,3.);vec2 e=w-vec2(d*(.58+.21*k),.20-.13*k+.05*mod(k,2.));e.y/=.55;e*=ro(d*.5);m=max(m,smoothstep(.012,-.012,length(e/vec2(1.,.85))-.052));for(int j=0;j<4;j++){float b=(float(j)-1.5)*.55;m=max(m,smoothstep(.010,-.008,length(e-vec2(sin(b),cos(b))*.095)-.022));}}return m;}
 // light mist that rolls off the rock and sinks
 vec3 mist(vec2 u,vec2 k0,float R0,float cy){float l=max(length(k0)-R0*.86,0.),dn=smoothstep(.50,-.70,u.y-cy);vec2 q=vec2(u.x*1.7+.15*sin(T*.2),u.y*3.4+T*.16);float n=fb2(vec3(q,T*.10)),m=ns(vec3(q*vec2(2.1,2.9)+n*2.6,T*.18+5.));float d=smoothstep(.40,.86,n*.58+m*.42);float ou=length(u*vec2(.95,1.))+.55*(n-.5);
  return pal(sat(.16+.28*(u.y-cy)))*vec3(.62,.80,1.)*(d*.26*exp(-l*(4.2-1.6*dn))*(.22+dn)+.022*exp(-l*8.))*smoothstep(1.30,.70,ou);}
@@ -78,7 +92,7 @@ void rim(inout vec3 c,vec2 p,float R0,float k){if(k<.01)return;float r=length(p)
  float ed=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h3(vec3(i0+g,1.)),h3(vec3(i0+g,2.))),v=g+o-fract(q);vec2 w=v-mg;if(dot(w,w)>1e-4)ed=min(ed,dot(.5*(v+mg),normalize(w)));}
  float h=h3(vec3(mi,4.)),rc=length(q+mg)/3.7;if(rc<.62-.05*h||rc>.90+.08*h)return;ed=(ed-.012-.030*h)*R0/3.7;if(ed<0.){c=mix(c,pal(.2)*.10*wake,.8*k);return;}
  vec2 d=ro(-.5)*normalize(q+mg);vec3 n=normalize(vec3(-d*(.15+.5*h)+(vec2(h3(vec3(mi,5.)),h3(vec3(mi,6.)))-.5)*1.1,.80));float bev=smoothstep(.030,.018,ed);n=normalize(n+vec3(-normalize(p)*.0,0.)+vec3(normalize(mg+1e-4)*-1.1,0.)*bev);
- vec3 b=ice(n,ed*1.6,vec3(p,h)*1.3,.34+.14*h,.12,1.);b=mix(b*(.45+.7*h),b*.5+vec3(.34,.60,.70)*(.06+.80*sat(dot(n,L))),.55*bev+.10*h);c=mix(c,b,k*.96*smoothstep(0.,.010,ed));}
+ vec3 b=ice(n,ed*1.6,vec3(p,h)*1.3,.34+.14*h,.12,1.);b=mix(b*(.45+.7*h),b*.5+vec3(.34,.60,.70)*(.06+.80*sat(dot(n,L))),.55*bev+.10*h);c=mix(c,b,k*.96*smoothstep(0.,.010,ed)*smoothstep(.98,.80,rc+.10*(ns(vec3(p*9.,2.))-.5)));}
 vec3 icelit(vec3 w,vec2 q){return (w*1.5+.010)*pal(.16)*smoothstep(-.02,-.42,q.y-.35*q.x*q.x)*.42;}
 // uneven faces of the ice block
 void fac(int i,float R0,out vec3 m,out float h){float f=float(i),y=1.-2.*(f+.5)/17.,q=sqrt(1.-y*y),a=f*2.39996+1.5*hs(f+1.);m=normalize(vec3(q*cos(a),y+.30*(hs(f+4.)-.5),q*sin(a)));h=R0*(.76+.24*hs(f*1.7+2.));}
@@ -109,6 +123,11 @@ vec4 hati(vec2 q,float px,vec2 g,float lid,float jw,float st,float al,float fl,o
  // stage 5: the hair ends burn into northern light
  if(fl>.01){float f=0.;for(int i=1;i<5;i++){float k=(float(i)-.7)*.052*(.45+1.1*ns(vec3(q.x*26.+st*3.,q.y*5.-T*1.4,T*.4)));vec2 p=q+vec2(-st*k*1.8+.09*(ns(vec3(q.x*8.,q.y*8.-T*.9,2.))-.5),-k);f+=cel1(0.,p).a*(1.-float(i)*.2);}float n=ns(vec3(q.x*15.+st*4.,q.y*7.-T*1.5,T*.35));f*=smoothstep(.36,.80,n)*smoothstep(-.10,.16,q.y);gl+=pal(sat(.15+q.y*1.5))*f*.42*fl*(1.-h.a);}
  return vec4(o,h.a);}
+// long locks of the mane hang over the snow, in the style of the picture: dark hair, bright cold rim on the lower edge
+void collar(inout vec3 c,inout float a,vec2 q,vec2 g,float k){if(k<.01||q.y>-.06||q.y<-.66||abs(q.x)>.52)return;for(int i=0;i<22;i++){float f=float(i),r=hs(f*1.7+.3),r2=hs(f*2.9+4.),row=floor(f/11.),x=(mod(f,11.)-5.)/5.+.07*(r-.5)*(row+1.);
+  vec2 b=vec2(x*(.31-.05*row),-.15-.10*(1.-x*x)-.05*row-.02*r2);float an=x*(.62+.25*r)+.10*sin(T*1.2+f*1.3)*.4,l=.17+.10*r2-.05*x*x,w=.036+.018*r;vec2 e=q-b;e=vec2(e.x*cos(an)+e.y*sin(an),-(e.y*cos(an)-e.x*sin(an)));float t=e.y/l;if(t<-.15||t>1.)continue;
+  float bd=(r-.5)*.10+x*.05,sx=e.x-bd*t*t,ww=w*pow(1.-max(t,0.),.75),d=abs(sx)-ww;if(d>.004)continue;float m=smoothstep(.003,-.003,d),st=ns(vec3(sx*150.,t*3.,f)),sd=x<0.?-sx:sx;
+  vec3 h=mix(vec3(.004,.008,.014),vec3(.035,.062,.082),st*st*(.35+.65*sat(1.-t)));float rm=smoothstep(-.0095,-.003,d)*smoothstep(-.2,.5,sd/ww)*smoothstep(.25,.75,t);h+=(vec3(.10,.55,.60)+pal(.15)*.45)*rm*(.35+.65*r2)*wake;c=mix(c,h,m*k);a=max(a,m*k);}}
 void put(inout vec3 c,inout float a,vec4 w,float k){c=mix(c,w.rgb,w.a*k);a=max(a,w.a*k);}
 // cold breath from the mouth at m, drifting along d
 vec3 breath(vec2 u,vec2 m,vec2 d,float k){vec3 s=vec3(0);for(int i=0;i<3;i++){float f=float(i),t=fract(T*.42+f*.09),z=.05+.20*t;vec2 p=u-m-d*(.04+.42*t)-vec2(.03*f,.06*t*f);float n=ns(vec3(p*9.-d*t*3.,T*.7+f*3.));s+=vec3(.55,.75,.85)*exp(-dot(p,p)/(z*z))*smoothstep(.25,.75,n)*smoothstep(0.,.12,t)*pow(1.-t,1.7);}return s*k*.15;}
@@ -116,13 +135,13 @@ vec3 breath(vec2 u,vec2 m,vec2 d,float k){vec3 s=vec3(0);for(int i=0;i<3;i++){fl
 vec3 whirl(vec2 u){vec2 p=u;for(int i=0;i<3;i++){float f=float(i);vec2 o=i==0?vec2(-.62,.42):i==1?vec2(.66,.78):vec2(.55,-.10);vec2 d=p-o;float r=dot(d,d);p=o+d*ro((i==1?-1.:1.)*(2.9-.5*f)*exp(-r*(2.6+f*.6))+.10*sin(T*.23+f*2.));}
  float w=ns(vec3(p.x*1.3+T*.05,p.y*3.2-T*.04,1.)),b=ns(vec3(p.x*2.1-T*.10,p.y*11.+w*3.,T*.09)),h=ns(vec3(p.x*4.-T*.16,p.y*30.+w*7.,T*.12+4.));float m=smoothstep(.40,.74,w*.55+b*.45)*(.30+1.15*h*h+.45*b);float r=length((u-vec2(0,.16))*vec2(.96,1.05));r+=.75*(fb2(vec3(u*2.1+3.,T*.07))-.5)+.30*(ns(vec3(p*3.,T*.1))-.5);return pal(sat(.12+.95*w*w+.30*u.y))*m*smoothstep(1.16,.30,r);}
 `, scene: `
-vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv,.40+.40*sin(T));float px=W0.w*2./R.y;if(TL<-.5){wake=1.;vec3 x;vec4 w=hati((u-vec2(0,-.04))/2.4,px/2.4,vec2(0,1.3),.9,.055,0.,0.,0.,x);return vec4(w.rgb,w.a);}float slp=smoothstep(.5,1.,TL);wake=(.42+.58*(TR<-.5?1.:t1))*(1.-.55*slp)*(1.+.15*step(CO.z,1.5)*sat(CO.z));float al=CO.z<1.5?sat(CO.z):0.,shk=CO.z<1.5?0.:sat(CO.z-2.),snw=sat(TL-1.),runs=G5*sat(-FL),lea=sat(FN);float pl5=1.+t5*.28*sin(T*2.1);
+vec4 form(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv,.40+.40*sin(T));float px=W0.w*2./R.y;if(TL<-.5){wake=1.;vec3 x;vec4 w=hati((u-vec2(0,-.04))/2.4,px/2.4,vec2(0,1.3),.9,.055,0.,0.,0.,x);return vec4(w.rgb,w.a);}float slp=smoothstep(.5,1.,TL);wake=(.42+.58*(TR<-.5?1.:t1))*(1.-.55*slp)*(1.+.15*step(CO.z,1.5)*sat(CO.z));float al=CO.z<1.5?sat(CO.z):0.,shk=CO.z<1.5?0.:sat(CO.z-2.),snw=sat(TL-1.),runs=G5*sat(-FL),lea=sat(FN);float pl5=1.+t5*.28*sin(T*2.1);
  vec3 c=vec3(0);float a=0.;vec3 gz=vec3(0);
  float hwl=RT<4.?smoothstep(.2,1.3,RT)*smoothstep(4.,3.,RT)*(1.-slp)*(1.-runs):0.,sweep=RT<4.?sin(sat(RT/4.)*PI):0.;
  float R0=mix(mix(mix(.86,.82,G2),.60,G3),mix(.68,.70-.14*runs,G5),G4);float cy=mix(mix(0.,-.30,G3),mix(-.30,-.76-.18*runs,G5),G4);
  vec2 k0=(u-vec2(0,cy))*vec2(1.,mix(1.,1.55,G5));float up=step(.01,G3);
  // the light behind everything
- float lm=max(0.,length(k0)-R0);gz+=mist(u,k0,R0,cy)*(1.+.35*G2+.9*t8)*wake;chip=HS*smoothstep(0.,.05,HG)*smoothstep(5.,1.2,HG);
+ float lm=max(0.,length(k0)-R0);gz+=mist(u,k0,R0,cy)*(1.+.35*G2+.9*t8)*wake;chip=HS*smoothstep(0.,.05,HG)*smoothstep(5.,1.2,HG);dawn=EX.y;paws=EX.x;brF=G4*(1.-runs)*(.55+.45*sin(T*.9))*exp(-pow((u.x)/mix(.62,.78,G5),2.)*1.4);
  // curtains: far half first. T3 for every stage, the crown (3), the tail wrapped round the rock (4), the running tail (5)
  float cu=max(t3*.75,G3*(1.-G4)),hc=mix(.62,.80,G3*(1.-G4))*(1.+.45*t8)*(1.+.12*t3);float R1=mix(R0*1.10,.70,G3*(1.-G4)),y1=cy+mix(.10,.36,G3*(1.-G4));
  if(G4>.01){vec2 wd=(u-vec2(.05,mix(.02,.30,G5)))*vec2(1.,mix(1.,.8,G5));c+=whirl(u)*(1.-.62*exp(-dot(wd,wd)*3.2))*G4*(.42+.10*t3+.22*t8+.35*sweep)*wake*pl5;}
@@ -144,9 +163,9 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
    if(G3>.01&&G4<.99){float zz=G3*(1.-G4);vec2 q=(k0+g.xy*.04-vec2(0,.02+.008*sin(T*1.3)))/1.42;vec3 x;vec4 h=hati(q,px/1.42,vec2(0,-.4),1.,-.050,0.,0.,0.,x);ic*=1.-.86*zz*smoothstep(.62,.30,length(q));ic=mix(ic,h.rgb*vec3(.85,1.15,1.15)*2.7,h.a*zz*.97*(1.-.5*smoothstep(.03,.0,ed)));ic+=zz*pal(.15)*exp(-dot(q-vec2(0,-.24),q-vec2(0,-.24))*60.)*(.10+.12*sin(T*1.3));}
    // T1: green light wakes along the frost edges
    float rn=pow(.5+.5*sin(dot(p,vec3(5.,3.,4.))-T*1.9),3.);ic+=t1*pal(.12)*exp(-ed*ed*1500.)*(.18+.95*rn);
-   ic+=wound(p,P);c=mix(c,ic,1.);a=1.;}
+   ic+=warm(n)*(.35+1.8*exp(-ed*ed*3000.));ic+=wound(p,P);c=mix(c,ic,1.);a=1.;}
  }
- vec3 rkP=vec3(0);if(G4>.01){vec2 w=(u-vec2(0,cy))/R0;vec3 sc=mix(vec3(1.02),vec3(1.40,.73,1.1),G5);if(length(w/sc.xy)<1.22){float yw=T*.10;vec3 o=vec3(w,1.7),d=vec3(0,0,-1);float t=0.;bool hit=false;vec3 q;
+ vec4 frn=vec4(0);vec3 rkP=vec3(0);if(G4>.01){vec2 w=(u-vec2(0,cy))/R0;vec3 sc=mix(vec3(1.02),vec3(1.40,.73,1.1),G5);if(length(w/sc.xy)<1.22){float yw=T*.10;vec3 o=vec3(w,1.7),d=vec3(0,0,-1);float t=0.;bool hit=false;vec3 q;
   for(int i=0;i<26;i++){q=o+d*t;q.xz*=ro(yw);q/=sc;float m=stn(q);if(m<.006){hit=true;break;}t+=m*.80;if(t>3.4)break;}
   if(hit){vec3 n=stnN(q);n/=sc;n.xz*=ro(-yw);n=normalize(n);vec3 P=o+d*t,rf=reflect(d,n);float df=sat(dot(n,L)),gr=fb2(q*9.),fi=fb2(q*26.),ao=sat(.35+2.6*stn(q+vec3(0,.16,0)+.10*normalize(q)));
    vec3 sto=mix(vec3(.038,.042,.054),vec3(.165,.172,.195),gr*gr*1.6)*(.35+1.25*fi)*(.10+1.55*df+.22*sat(n.y))*ao+env(rf,.55)*.030*ao+env(rf,.16)*.10*smoothstep(.58,.70,gr)*ao;
@@ -154,17 +173,17 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
    float k=crk(q),run=.30+1.3*pow(.5+.5*sin(q.y*4.+q.x*3.-T*1.3),4.);sto*=1.-.85*smoothstep(.050,.012,k);sto+=pal(sat(.12+.35*run*.3+.2*q.y))*(smoothstep(.016,.0,k)*.85+exp(-k*30.)*.05)*run*wake*pl5*(1.+.6*t8);
    // snow lies on what faces up, thicker on the top edges
    float s=smoothstep(.34,.58,n.y+.30*(gr-.5)+.20*(q.y-.1)+.25*(ns(q*2.6+3.)-.5));vec3 sw=vec3(.70,.82,.96)*(.16+.80*sat(dot(normalize(n+vec3(0,.4,.2)),L)))*(.86+.24*fi)+vec3(.02,.05,.07);sw+=vec3(.9,1.,1.1)*step(.975,h3(floor(q*70.)))*.5*df;sto=mix(sto,sw*mix(.55,1.,ao),s);
-   sto+=vec3(.16,.30,.42)*pow(1.-sat(n.z),3.)*.12*ao+pal(.12)*sat(-n.y)*.022*wake+wound(q,P);c=mix(c,sto,smoothstep(0.,.35,G4)*smoothstep(1.8,1.2,t)+0.*a);c=mix(c,sto,G4);a=1.;rkP=vec3(1,k,s);}
+   sto+=vec3(.16,.30,.42)*pow(1.-sat(n.z),3.)*.12*ao+pal(.12)*sat(-n.y)*.022*wake+wound(q,P)+warm(n)*(.05+.30*s+.25*gr)*smoothstep(-.15,1.1,w.x*-sign(L.x+.01));if(paws>.01)sto=mix(sto,vec3(.045,.10,.15)+pal(.12)*.16*wake,step4(w)*paws*smoothstep(.35,.8,s));c=mix(c,sto,G4);a=1.;rkP=vec3(1,k,s);}
   // icicles under the ledges
   if(a<.5)for(int i=0;i<8;i++){float f=float(i),x=(f/7.-.5)*1.30*sc.x+.07*sin(f*7.);float y0=-.42*sc.y,l=(.30+.34*hs(f+3.))*sc.y*sqrt(max(1.-x*x/(sc.x*sc.x),.05))+.12;l*=1.-.4*chip*hs(f);vec2 e=w-vec2(x,y0);float y=-e.y/l;if(y<0.||y>1.)continue;float r=(.050+.026*hs(f+6.))*(1.-y)+.002,z=e.x/r;if(abs(z)>1.)continue;vec3 n=normalize(vec3(z,.12,sqrt(max(1.-z*z,0.))));vec3 b=env(reflect(vec3(0,0,-1),n),.05)*.42+env(refract(vec3(0,0,-1),n,.7),.2)*vec3(.12,.30,.36)*.6+vec3(1.6)*pow(sat(dot(reflect(vec3(0,0,-1),n),L)),60.)+pal(.12)*.10*wake;c=mix(c,b,G4*smoothstep(1.,.75,abs(z))*.92);a=max(a,G4*smoothstep(1.,.75,abs(z)));}}}
  // ---- ice crystals in clusters: burst out of the block (2), a crown (3), pushed apart (4), round the rock (5)
  {Xh H;H.z=-9.;H.ed=9.;H.hy=0.;H.sd=0.;H.r=.1;H.n=vec3(0,0,1);H.p=vec3(0);vec3 gl=vec3(0);
- if(G2>.01&&G3<.99){for(int i=0;i<6;i++){float f=float(i),y=1.-2.*(f+.5)/6.,q=sqrt(1.-y*y);vec3 ax=vec3(q*cos(f*2.4+.8),y,q*sin(f*2.4+.8))*Q;vec3 b=ax*R0*.62;b.y+=cy;float hh=(.52+.26*hs(f))*G2*(1.-G3),z0=H.z;clus(u,b,ax,.070+.050*hs(f+3.),hh,f+1.,H);if(ax.z>-.2)gl+=glint(u,b+ax*hh*.97,f+3.)*(1.-G3);}
+ if((G2>.01||TR>.02)&&G3<.99){for(int i=0;i<14;i++){float f=float(i),ex=i<6?0.:sat(TR-(f-6.));if(i>=6&&ex<.01)break;float y=i<6?1.-2.*(f+.5)/6.:.86-.21*(f-6.),q=sqrt(1.-y*y);vec3 ax=vec3(q*cos(f*2.4+.8),y,q*sin(f*2.4+.8))*Q;vec3 b=ax*R0*(i<6?.62:.74);b.y+=cy;float hh=(i<6?(.52+.26*hs(f))*G2:(.36+.12*hs(f))*ex)*(1.-G3);if(hh<.01)continue;clus(u,b,ax,i<6?.070+.050*hs(f+3.):.052,hh,f+1.,H);if(ax.z>-.2)gl+=glint(u,b+ax*hh*.97,f+3.)*(1.-G3);}
   if(H.z>-8.&&a>.5&&H.z<sqrt(max(R0*R0*.74-dot(k0,k0),0.)))H.z=-9.;}
- if(G3>.01){for(int i=0;i<7;i++){float f=float(i),an=f*.8976+T*mix(.16,.10,G5)+.3,hh=(.58+.40*h1(f+2.))*mix(1.,.50,G5)*G3;vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*mix(.26,.62,G4));vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.58,.80,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.85,1.,dr.z*.5),G5));b=mix(b,vec3(0,cy+R0*(.10-.16*dr.z),0)+dr*vec3(R0*1.12,0.,R0*.75),G5);}
+ if(G3>.01){for(int i=0;i<15;i++){float f=float(i),ex=i<7?1.:sat(TR-(f-7.));if(ex<.01)break;float an=f*.8976+(i<7?0.:.45+.06*f)+T*mix(.16,.10,G5)+.3,hh=(.58+.40*h1(f+2.))*mix(1.,.50,G5)*G3*(i<7?1.:.62*ex);vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*mix(.26,.62,G4));vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.58,.80,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.85,1.,dr.z*.5),G5));b=mix(b,vec3(0,cy+R0*(.10-.16*dr.z),0)+dr*vec3(R0*1.12,0.,R0*.75),G5);}
    clus(u,b,ax,mix(.082,.058,G5)*(.75+.55*h1(f+7.)),hh,f*3.+2.,H);if(dr.z>-.3)gl+=glint(u,b+ax*hh*.97,f+9.);}
   if(H.z>-8.&&H.z<0.&&a>.5&&length(k0)<R0*.96)H.z=-9.;}
- if(H.z>-8.){vec3 ic=ice(H.n,H.ed,H.p+H.sd,sat(H.hy),H.r,H.z>0.?1.:.5);ic+=t1*pal(.12)*exp(-H.ed*H.ed*3000.)*.35;ic*=1.+.10*t8;c=mix(c,ic,a>.5?.97:.95);a=1.;}
+ if(H.z>-8.){vec3 ic=ice(H.n,H.ed,H.p+H.sd,sat(H.hy),H.r,H.z>0.?1.:.5);ic+=t1*pal(.12)*exp(-H.ed*H.ed*3000.)*.35;ic*=1.+.10*t8;float ft=smoothstep(-.04,.17,H.hy);if(a>.5)c=mix(c,ic,.97*ft);else{c=mix(c,ic,.95);}a=1.;frn=vec4(ic,ft*smoothstep(R0*.20,R0*.42,H.z));}
  c+=gl*wake;
  // a hard hit breaks the tips off
  if(chip>.02&&HG<1.1){for(int i=0;i<9;i++){float f=float(i),an=f*2.4+WV.y*0.,t=HG;vec2 v=vec2(cos(an),sin(an)*.7+.55)*(.45+.5*hs(f)),e=u-vec2(0,cy+R0*.55)-vec2(cos(an),.3)*R0*.7-v*t+vec2(0,1.1*t*t);e*=ro(f+T*(4.+f));float z=.022+.026*hs(f+5.);float d=max(abs(e.x)*1.7+e.y*.8,-e.y*1.1)-z;c+=(vec3(.55,.80,.95)*smoothstep(.006,-.006,d)*(.35+.65*abs(sin(T*9.+f)))+pal(.2)*exp(-max(d,0.)*60.)*.10)*smoothstep(1.1,.5,t)*HS;}}}
@@ -187,7 +206,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
   vec2 o=vec2(sg*.10*runs+CO.x*.36*jp,.17+.012*sin(T*1.5)-.10*slp+.06*hwl+CO.y*.30*jp);float sc=2.22*(1.+.16*jp+.04*sn-.05*slp+.012*sin(T*1.5));vec2 q=(u-o)*ro(sg*-.14*runs+.03*sin(T*.5)*up-.05*CO.x*up)/sc;q.x+=.010*shk*sin(T*46.);
   vec2 g=mix(CO.xy,vec2(sg*.8,0.),runs);g.x+=idle(2.)*step(abs(CO.x),.12)*(1.-slp);g.y=mix(g.y,1.5,hwl)-.5*slp;float bi=jp*step(.5,lea)*step(lea,.8);vec3 gg;
   vec4 w=hati(q,px/sc,g,max(max(slp,blink(0.)*up),max(yn*.8,hwl*.75)),.004*sin(T*1.5)+.050*max(yn,hwl)+.024*sn+.040*jp-.080*bi-.052*slp+.010*runs*sin(T*9.),-sg*max(runs,jp*.8),sat(al+sn),G5*(1.-slp)*(.55+.45*t3+.5*t8),gg);
-  if(snw>.01)w.rgb=mix(w.rgb,vec3(.62,.80,.95)*(.4+.8*ns(vec3(q*60.,1.))),snw*.8*smoothstep(.06,.30,q.y-.10+.26*(ns(vec3(q*16.,2.))-.5)));w.rgb+=icelit(w.rgb,q)*wake;put(c,a,w,G5);c+=gg*G5*wake;
+  if(snw>.01)w.rgb=mix(w.rgb,vec3(.62,.80,.95)*(.4+.8*ns(vec3(q*60.,1.))),snw*.8*smoothstep(.06,.30,q.y-.10+.26*(ns(vec3(q*16.,2.))-.5)));w.rgb+=icelit(w.rgb,q)*wake;w.rgb+=w.rgb*vec3(1.6,.6,.25)*dawn*smoothstep(.0,.35,-q.x*sign(L.x+.01))*1.2;collar(c,a,q,g,rkP.x*up*G5);put(c,a,w,G5*mix(1.,smoothstep(-.405,-.30,q.y-.30*q.x*q.x+.07*(ns(vec3(q.x*34.,q.y*5.,2.))-.5)),rkP.x*up));c+=gg*G5*wake;drift(c,u,cy,R0,vec3(0),frn,up*G5);
   c+=breath(u,o+vec2(g.x*.10,-.29*sc),mix(vec2(g.x*.7+.18,-.45),vec2(-sg*1.2,-.2),runs),G5*(.45+1.*sat(BK)+.4*runs)*(1.-hwl)*(1.-.6*slp));
   if(hwl>.01){for(int i=0;i<3;i++){float f=fract(RT*.55+float(i)/3.),rr=length(u-vec2(0,-.35))-f*1.6;c+=pal(.2+f*.6)*exp(-rr*rr*900.)*(1.-f)*hwl*.28*(1.-a*.7);}}}
  // the snow it shakes off
@@ -196,12 +215,36 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
  // snow that drifts round it (from 2), more with T2
  float sn=max(G2,t2);if(sn>.01)c+=sn*flakes(u,t2)*(1.-.96*a*step(.5,G4));
  // T4 in the picture itself: glowing marks circle under the rock (frost stars while the wolf sleeps, paws once it is awake)
- if(t4>.01){for(int i=0;i<5;i++){float f=float(i),an=f*1.2566-floor(T*1.6)*.0+T*.0,ag=fract(T*.32+f*.2),wv=an+.6;vec2 q=vec2(cos(wv+f*0.)*1.12,-.62-sin(wv)*.42);vec2 e=(u-q)*ro(wv*.6)*1.;float m=0.;if(S>3.5){m=smoothstep(.012,-.004,el2(e,vec2(.034,.027)));for(int j=0;j<4;j++){float b=(float(j)-1.5)*.55;m=max(m,smoothstep(.008,-.004,length(e-vec2(sin(b),cos(b))*.058)-.013));}}else{float r=length(e),b=atan(e.y,e.x);m=smoothstep(.010,.0,abs(sin(b*3.))*r)*smoothstep(.075,.05,r);}c+=t4*pal(.15)*m*pow(1.-ag,1.4)*1.5*(1.-a);}}
+ if(t4>.01){for(int i=0;i<5;i++){float f=float(i),an=f*1.2566-floor(T*1.6)*.0+T*.0,ag=fract(T*.32+f*.2),wv=an+.6;vec2 q=vec2(cos(wv+f*0.)*1.12,-.62-sin(wv)*.42);vec2 e=(u-q)*ro(wv*.6)*1.;float m=0.;if(Sg>3.5){m=smoothstep(.012,-.004,el2(e,vec2(.034,.027)));for(int j=0;j<4;j++){float b=(float(j)-1.5)*.55;m=max(m,smoothstep(.008,-.004,length(e-vec2(sin(b),cos(b))*.058)-.013));}}else{float r=length(e),b=atan(e.y,e.x);m=smoothstep(.010,.0,abs(sin(b*3.))*r)*smoothstep(.075,.05,r);}c+=t4*pal(.15)*m*pow(1.-ag,1.4)*1.5*(1.-a);}}
  // T7: the polar star and a halo of ice light
  if(t7>.01){vec2 q=u-vec2(0,1.23);c+=t7*stars4(q,.24)*vec3(.9,1.05,1.3)*(1.+.25*sin(T*1.7));c+=t7*(1.-a)*dust(u-vec2(0,-.02));}
  // T8: solar storm, red and violet fans
  if(t8>.01){float an=atan(k0.x,k0.y);float ry=pow(ns(vec3(cos(an)*7.,sin(an)*7.,T*.7)),2.6)*2.2+.5*pow(ns(vec3(cos(an)*19.,sin(an)*19.,T*1.3)),3.);float rr=length(k0);c+=t8*(1.-a)*mix(vec3(.10,1.1,.6),mix(vec3(1.5,.12,.30),vec3(.75,.18,1.4),ns(vec3(cos(an)*2.,sin(an)*2.,T*.3))),smoothstep(R0,R0+.35,rr))*ry*exp(-max(rr-R0,0.)*3.6)*smoothstep(1.22,.55,rr+.8*(ns(vec3(cos(an)*3.,sin(an)*3.,T*.25+4.))-.5))*.62;}
- return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}` }
+ return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}
+// R448: a stage change. Light cracks run through the old form, it breaks from the middle outwards, the pieces freeze to ice and circle the light, and the new form grows together out of them
+float sh2(vec2 i){return h3(vec3(i,11.));}
+vec2 sd2(vec2 i){return (i+.5+.92*(vec2(h3(vec3(i,3.)),h3(vec3(i,7.)))-.5))/3.6;}
+// a change between any two stages: EX.z = progress, EX.w = from * 10 + to. The shop slider and the unlock scene use the fraction of S
+vec4 scene(vec2 u){float fr=fract(S),sA=floor(S),sB=sA+1.;if(EX.z>0.){fr=EX.z;sA=floor(EX.w*.1+.01);sB=EX.w-10.*sA;}else if(fr<.004||fr>.996){Sg=floor(S+.5);return form(u);}
+ bool nw=fr>.5;Sg=nw?sB:sA;float e0=nw?(1.-fr)*2.:fr*2.,sw=nw?-1.:1.;vec2 o=vec2(0,-.08),p=u-o;vec2 hit=vec2(9.);float edg=0.,al=0.,fz=0.,cut=0.;
+ float ca=.55*e0*e0*sw,rp=length(p);vec2 p0=p*ro(ca)/(1.+.42*e0);vec2 i0=floor(p0*3.6);
+ for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 i=i0+vec2(float(x),float(y)),s=sd2(i);float h=sh2(i),r0=length(s),b0=.10+.30*sat(r0*.7)+.10*h,e=smoothstep(b0,min(1.,b0+.58),e0);
+  vec2 to=(s*(1.+.55*e*(.55+.9*h)))*ro(-.55*e*e*sw*(.6+.8*h));to.y-=.06*e*e*h;vec2 q=(p-to)*ro((h-.5)*3.*e)/(1.-(.25+.35*h)*e)+s;
+  float d1=9.,d2=9.;for(int b=-1;b<2;b++)for(int a=-1;a<2;a++){vec2 j=i+vec2(float(a),float(b));float d=length(q-sd2(j));if(a==0&&b==0)d1=d;else d2=min(d2,d);}
+  if(d1<d2&&al<.01){hit=q+o;edg=d2-d1;fz=smoothstep(.45,1.,e);al=1.;cut=smoothstep(b0-.16,b0+.05,e0);}}
+ vec4 r=vec4(0);if(hit.x<8.)r=form(hit);float so=smoothstep(.45,.9,r.a),k=smoothstep(.05,.35,e0);
+ // frozen piece: cut ice with a bright rim
+ vec2 fc=vec2(h3(vec3(floor(hit*9.),1.)),0);vec3 ic=vec3(.10,.24,.32)*(.6+.9*ns(vec3(hit*7.,5.)))+vec3(.55,.85,.95)*pow(sat(ns(vec3(hit.x*5.+hit.y*3.,hit.y*2.,9.))),5.)*1.2+pal(.2)*.18;
+ r.rgb=mix(r.rgb,(r.rgb*.55+ic)*so,fz*.75);
+ r.rgb+=(mix(pal(.12),vec3(.75,1.,.98),.35)*exp(-edg*mix(120.,62.,k))*(.25+1.3*smoothstep(.25,.75,ns(vec3(hit*6.,T*.8))))+pal(.2)*exp(-edg*16.)*.10)*cut*so;
+ r*=mix(1.,smoothstep(.0,.35,r.a),fz);r*=al;
+ // the light in the middle: small core, long thin rays, powder snow blown round it
+ float an=atan(p.y,p.x),q4=k*k;vec3 lt=vec3(.85,1.25,1.15)*exp(-rp*rp*mix(90.,34.,e0))*q4*1.1+pal(.12)*exp(-rp*rp*7.)*.55*q4+pal(sat(.2+rp*.6))*exp(-rp*rp*1.9)*.10*q4;
+ vec2 rd=vec2(cos(an+T*.12*sw),sin(an+T*.12*sw));lt+=mix(vec3(.7,1.,.95),pal(.4),sat(rp*1.4))*pow(ns(vec3(rd*7.,3.)),7.)*exp(-rp*1.7)*q4*3.2;
+ vec2 pw=p*ro(rp*2.4*sw+e0*2.6*sw);float sn=pow(fb2(vec3(pw*vec2(3.2,7.),T*.25)),3.)*smoothstep(.30,.75,ns(vec3(p*2.6+T*.4,4.)))*exp(-pow((rp-.30-.55*e0)*2.6,2.))*q4;lt+=mix(vec3(.50,.80,.95),pal(.3),.35)*sn*1.15;
+ vec2 g=floor(pw*17.),f=fract(pw*17.)-.5;float gh=h3(vec3(g,21.));lt+=vec3(.8,1.,1.)*step(.86,gh)*smoothstep(.20,.02,length(f+(gh-.93)*3.))*exp(-rp*1.3)*q4*(.4+.6*sin(T*3.+gh*90.));
+ r.rgb+=lt*(1.-r.a*.80);r.a=max(r.a,sat(max(r.r,max(r.g,r.b))));r*=mix(1.,smoothstep(1.40,1.02,length(u-vec2(0,.05))),k);return r;}
+` }
   });
   // ---------- the item: same id, now Mythic with five stages (script-116 holds its row in the shop list) ----------
   const L = W.hubR351l, A = W.hubR349, H = W.hubR312, M = W.hubMotion, TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -239,14 +282,18 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
       const zz = n - B.last > 90000; if (!zz && B.sn > .15) B.sh = n; B.sl = to(B.sl, zz ? 1 : 0, zz ? 1.4 : 2.6); B.sn = zz ? Math.min(1, B.sn + dt / 40) : to(B.sn, 0, 3.5); const shk = Math.max(0, 1 - (n - (B.sh || -1e9)) / 1100); B.al = to(B.al, B.ratio >= 1 ? 1 : 0, 2);
       if (B.ratio === 0 && B.sl < .05 && n > B.yn) { B.yn = n + 17000; B.ya = n; } const y = (n - B.ya) / 2300; o.fl = B.ya && y < 1 && !near ? Math.sin(Math.PI * y) : 0; if (B.rn > .02) o.fl = -B.rn;
       o.fin = u < 1 ? Math.max(.002, u) : 0; o.tl = B.sl < .02 ? 0 : B.sl > .97 ? 1 + B.sn : B.sl; const al = shk > 0 ? 2 + shk : B.al; o.co = u < 1 ? [B.dx, B.dy, al] : B.rn > .02 ? [B.sd, 0, al] : [B.gx, B.gy, al]; o.bank = B.bk; o.seed = silver();
+      // R448: last hour of the shift (warm light), prints for 25 s after it woke, a groan of deep ice on a hard throw
+      if (n - (B.dAt || -1e9) > 20000) { B.dAt = n; B.dw = lastHour(); } B.dv = to(B.dv || 0, B.dw || 0, .5); const pr = B.sh ? (n - B.sh) / 25000 : 1; o.ex = [pr < 1 ? Math.min(1, pr * 60) * (1 - pr * pr) : 0, B.dv, 0, 0]; if (B.lp === n) creak();
       voice(n);
       if (txt !== B.tx) { if (B.tx != null && +txt > +B.tx) B.en = n; B.tx = txt; } const w = (n - (B.en || -1e9)) / 1500; o.fv = w < 1 ? Math.sin(w * 22) * (1 - w) * 1.3 : 0;   // a new entry: its ears turn
     };
+    // 0..1 inside the last hour before the shift ends; days off have none
+    const lastHour = d => { try { const w = document.getElementById('fDay').contentWindow, q = w.eval('[state.shiftStart,state.shiftEnd]'), f = W.hubHR && W.hubHR.fixed && W.hubHR.fixed(), m = v => { const a = String(v).split(':'); return +a[0] * 60 + +a[1]; }, z = d || new Date(); if (W.hubOff && W.hubOff.isOff(z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0') + '-' + String(z.getDate()).padStart(2, '0'))) return 0; const s = m(f && f.on ? f.s : q[0]); let e = m(f && f.on ? f.e : q[1]), t = z.getHours() * 60 + z.getMinutes() + z.getSeconds() / 60; if (!(e >= 0)) return 0; if (e <= s) { e += 1440; if (t < s) t += 1440; } const l = e - t; return l > 0 && l <= 60 ? Math.min(1, (60 - l) / 10 + .15) : 0; } catch (x) { return 0; } };
     // the real moon: 0 = no extra silver, 1 = full moon tonight
     let mo = null, moAt = 0; const silver = d => { const n = d == null ? Date.now() : d; if (d == null && mo != null && n - moAt < 6e5) return mo; const f = ((n - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853 % 1 + 1) % 1, v = cl(((1 - Math.cos(TAU * f)) / 2 - .80) / .19, 0, 1); if (d == null) { mo = v; moAt = n; } return v; };
     // a soft, far howl, at most once in five minutes and never while she types. Own switch: Settings > Rocket (howl in hub_r126_cfg)
     let hw = -1e9, was = 99; const voice = n => { const r = n / 1000 % 46, go = r < 1 && was > 1; was = r; if (!go || n - hw < 300000 || L.cur(ID) < 4 || document.hidden || B.sl > .1 || B.rn > .3 || G.typing() || G.slow || !G.on()) return; if (howlOut(A.tierNow() >= 8 && L.cur(ID) === 5)) hw = n; };
-    W.hubR442 = { credit: 'Wolf art: Abdullah AL Mamun / Vecteezy.', keep, mate, pose, B, silver, howl: howlOut, num: id => id === ID ? [0, 0, 0, 0, .86, .92][L.cur(ID)] || 0 : 0 };   // the hour count sits under the wolf's chin, not on its face
+    W.hubR442 = { credit: 'Wolf art: Abdullah AL Mamun / Vecteezy.', keep, mate, pose, B, silver, howl: howlOut, creak, lastHour, num: id => id === ID ? [0, 0, 0, 0, .86, .92][L.cur(ID)] || 0 : 0 };   // the hour count sits under the wolf's chin, not on its face
   }
   // ---------- northern-light trail (from T5), paw prints (T4), snow (T2), ice chips ----------
   // R446: painted whirls. One whirl = many short brush strokes that wind into a spiral; painted once per colour, then only turned and placed
@@ -288,6 +335,16 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     else if (T >= 4) { const dx = o.cx - l.x, dy = o.cy - l.y, d = Math.hypot(dx, dy); if (d > rr * .95) { const sd = I.ps = -(I.ps || 1), an = Math.atan2(dy, dx); L0.push({ x: o.cx - Math.sin(an) * rr * .42 * sd, y: o.cy + Math.cos(an) * rr * .42 * sd, an, t: now }); I.pl = { x: o.cx, y: o.cy }; } } else I.pl = { x: o.cx, y: o.cy };
     while (L0.length && now - L0[0].t > 4200 || L0.length > 24) L0.shift(); L0.forEach(p => { const u = (now - p.t) / 4200; if (u < .5) { const z = rr * (.3 + 1.3 * u), g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(90,255,195,' + (.34 * (1 - u * 2)).toFixed(3) + ')'); g.addColorStop(.7, 'rgba(90,255,195,' + (.12 * (1 - u * 2)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(90,255,195,0)'); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, z, 0, TAU); x.fill(); } paw(x, p.x, p.y, p.an, rr * .20, .85 * Math.min(1, u * 14) * Math.pow(1 - u, 1.2) * (o.vis == null ? 1 : o.vis), st < 4); });
   }
+  // R448: frost creeps over a card it passes and melts again. Drawn under the rock, never while she types; it stays on its card when the page scrolls
+  const FR = []; let fAt = 0, FS = null;
+  function fern() { if (FS) return FS; const c = FS = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'); x.translate(96, 96); x.lineCap = 'round'; const arm = (X, Y, a, l, w) => { if (l < 5) return; const X2 = X + Math.cos(a) * l, Y2 = Y + Math.sin(a) * l; x.strokeStyle = 'rgba(214,242,255,' + Math.min(.9, .22 + w * .22).toFixed(2) + ')'; x.lineWidth = w; x.beginPath(); x.moveTo(X, Y); x.lineTo(X2, Y2); x.stroke(); for (let k = 1; k < 5; k++) for (const s of [-1, 1]) arm(X + Math.cos(a) * l * k / 5, Y + Math.sin(a) * l * k / 5, a + s * (.85 + .2 * rnd(l * 3 + k)), l * (.42 - .05 * k), w * .55); };
+    for (let i = 0; i < 9; i++) arm(0, 0, i * TAU / 9 + rnd(i) * .5, 48 + 36 * rnd(i + 20), 1.9); x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(0, 0, 20, 0, 0, 94); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-96, -96, 192, 192); return c; }
+  function cardAt(X, Y) { let ox = 0, oy = 0, e = document.elementsFromPoint(X, Y).find(q => !q.closest('#r270Lay')); if (e && e.tagName === 'IFRAME') { const r = e.getBoundingClientRect(); ox = r.left; oy = r.top; e = e.contentDocument && e.contentDocument.elementsFromPoint(X - ox, Y - oy).find(q => !q.closest('#r270Lay')); } const b = e && e.closest && e.closest(W.hubBoxSel || '.r118-box'); return b && { e: b, ox, oy }; }
+  function frost(x, a, now, R) {
+    if (a && now - fAt > 240 && !G.typing()) { fAt = now; const l = FR[FR.length - 1]; if (!l || Math.hypot(l.X - a.x, l.Y - a.y) > R * 1.5) { const q = cardAt(a.x, a.y), r = q && q.e.getBoundingClientRect(); if (r && r.width * r.height < innerWidth * innerHeight * .7) { FR.push({ e: q.e, ox: q.ox, oy: q.oy, X: a.x, Y: a.y, dx: a.x - q.ox - r.left, dy: a.y - q.oy - r.top, t: now, r: rnd(now) * 6 }); if (FR.length > (M && M.quality() ? 2 : 5)) FR.shift(); } } }
+    for (let i = FR.length - 1; i >= 0; i--) { const f = FR[i], u = (now - f.t) / 3400; if (u >= 1 || !f.e.isConnected) { FR.splice(i, 1); continue; } const r = f.e.getBoundingClientRect(); if (!r.width) { FR.splice(i, 1); continue; } const L0 = r.left + f.ox, T0 = r.top + f.oy, z = R * (1.0 + 2.1 * (1 - Math.pow(1 - Math.min(1, u * 3), 3)));
+      x.save(); x.globalCompositeOperation = 'destination-over'; x.beginPath(); if (x.roundRect) x.roundRect(L0, T0, r.width, r.height, 16); else x.rect(L0, T0, r.width, r.height); x.clip(); x.globalAlpha = .42 * Math.min(1, u * 8) * Math.pow(1 - Math.max(0, (u - .35) / .65), 1.3); x.translate(L0 + f.dx, T0 + f.dy); x.rotate(f.r); x.drawImage(fern(), -z, -z, z * 2, z * 2); x.restore(); }
+  }
   // a hit throws ice chips and powder snow, with the dry crack of lake ice (noise only, no tone)
   const chips = [], ghosts = [];
   // a hard hit throws up powder snow; for a moment the drift has the shape of a howling wolf
@@ -305,6 +362,13 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
       const hit = (at, f, q, g, len, type) => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), A0 = ac.createGain(); s.buffer = B; F.type = type; F.frequency.setValueAtTime(f, t + at); F.frequency.exponentialRampToValueAtTime(f * .45, t + at + len); F.Q.value = q; A0.gain.setValueAtTime(0, t + at); A0.gain.linearRampToValueAtTime(g * v, t + at + .003); A0.gain.exponentialRampToValueAtTime(.0001, t + at + len); s.connect(F); F.connect(A0); A0.connect(ac.destination); s.start(t + at, Math.random() * .1, len + .02); };
       hit(0, 170, .8, .5, .28, 'lowpass'); hit(.004, 2600, 1.4, .22, .05, 'bandpass'); hit(.05, 3900, 2, .12, .035, 'bandpass'); hit(.085, 1900, 1.6, .13, .06, 'bandpass'); hit(.15, 4600, 2, .06, .03, 'bandpass'); } catch (e) {}
   }
+  // deep lake ice under strain: many tiny slips that come faster, over a low groan (noise only, no tone). Own switch: creak in hub_r126_cfg
+  let kAt = -1e9; function creak() {
+    try { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; if (c.sound === false || c.creak === false || (W.hubR367 && W.hubR367.cfg().snd === '0')) return false; } catch (e) {}
+    const n = performance.now(); if (n - kAt < 6000) return false;
+    try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); if (ac.state !== 'running') { ac.resume(); return false; } kAt = n; const t = ac.currentTime + .02, B = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = B.getChannelData(0); let at = 0, i = 0; for (let k = 0; k < 44; k++) { const p = Math.floor(at * ac.sampleRate), g = .35 + .65 * Math.random(); for (let j = 0; j < 900 && p + j < d.length; j++) d[p + j] += (Math.random() * 2 - 1) * Math.exp(-j / 130) * g; at += .040 * Math.pow(.965, k) * (.7 + .6 * Math.random()); if (at > .95) break; }
+      const go = (f0, f1, q, g) => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = B; F.type = 'bandpass'; F.Q.value = q; F.frequency.setValueAtTime(f0, t); F.frequency.exponentialRampToValueAtTime(f1, t + .9); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .08); a.gain.exponentialRampToValueAtTime(.0001, t + 1); s.connect(F); F.connect(a); a.connect(ac.destination); s.start(t, 0, 1); }; go(150, 95, 3, .55); go(320, 210, 5, .20); go(900, 620, 4, .05); return true; } catch (e) { return false; }
+  }
   // three breathy voices that slide up, hold and fall; the valley answers. pack = the young ones join in, higher and later
   function howlOut(pack) {
     try { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; if (c.sound === false || c.howl === false || (W.hubR367 && W.hubR367.cfg().snd === '0')) return false; } catch (e) {}
@@ -315,6 +379,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
   if (A && H) {
     const h0 = A.hit; A.hit = function (kind, tier, launch, px, py) { const r = h0.apply(this, arguments); try { if (kind === 'ast' && px != null && !launch && H.eqId('ast') === ID) { const n = performance.now(), l = A.runtime && A.runtime.last(), an = l ? Math.atan2(l.y - py, l.x - px) : 0, N = tier >= 2 ? 14 : 8; for (let i = 0; i < N; i++) chips.push({ x: px, y: py, t: n, a: an + (Math.random() - .5) * 2.6, v: 40 + Math.random() * 130, s: 1.4 + Math.random() * 3, r: Math.random() * 6, p: i % 3 === 0 }); while (chips.length > 42) chips.shift(); if (tier >= 2 && (!ghosts.length || n - ghosts[ghosts.length - 1].t > 1200)) ghosts.push({ x: px, y: py, a: an, t: n }); crack(tier >= 2 ? .9 : tier === 1 ? .6 : .35); } } catch (e) {} return r; };
     const p0 = A.post; A.post = function (cx, ast, ml, now, R) { if (p0) p0.apply(this, arguments);
+      try { frost(cx, ast && now - ast.at < 150 && ast.op > .3 && R > 0 && H.eqId('ast') === ID ? ast : null, now, R); } catch (e) {}
       try { const d = ast && R > 0 && now - ast.at < 150 && ast.op > .1 && H.eqId('ast') === ID && W.hubR269a && W.hubR269a.disc && W.hubR269a.disc(); if (d && d.R) { const dx = ast.x - d.x, dy = ast.y - d.y, q = Math.hypot(dx, dy) || 1, k = 1 - Math.abs(q - d.R) / 130; if (k > .02) { const mx = d.x + dx / q * d.R * .92, my = d.y + dy / q * d.R * .92, z = 95 + 60 * k, g = cx.createRadialGradient(mx, my, 0, mx, my, z); g.addColorStop(0, 'rgba(70,255,185,' + (.26 * k * ast.op).toFixed(3) + ')'); g.addColorStop(1, 'rgba(70,255,185,0)'); cx.save(); cx.beginPath(); cx.arc(d.x, d.y, d.R, 0, TAU); cx.clip(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(mx - z, my - z, z * 2, z * 2); cx.restore(); } } } catch (e) {}
       for (let i = ghosts.length - 1; i >= 0; i--) snow(cx, ghosts[i], (now - ghosts[i].t) / 1500) || ghosts.splice(i, 1);
       if (!chips.length) return; cx.save(); for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i], u = (now - c.t) / (c.p ? 1300 : 900); if (u >= 1) { chips.splice(i, 1); continue; } if (u < 0) continue; const e = 1 - Math.pow(1 - u, 2), X = c.x + Math.cos(c.a) * c.v * e, Y = c.y + Math.sin(c.a) * c.v * e + 46 * u * u;

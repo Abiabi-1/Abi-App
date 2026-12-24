@@ -4,7 +4,7 @@
   'use strict';
   const D = W.document, LIB = `
 precision highp float;
-uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL,TR,CP,HS;uniform vec2 WV;uniform sampler2D TX;
+uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL,TR,CP,HS;uniform vec2 WV;uniform vec4 EX;uniform sampler2D TX;
 #define PI 3.14159265
 #define G2 clamp(S-1.,0.,1.)
 #define G3 clamp(S-2.,0.,1.)
@@ -137,7 +137,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     if (!wait && par && !gl.getProgramParameter(p.h, par.COMPLETION_STATUS_KHR)) return null;
     busy = Math.max(0, busy - 1);
     if (!gl.getProgramParameter(p.h, gl.LINK_STATUS)) { M.errors[key] = gl.getShaderInfoLog(p.fs) || 'link'; progs.set(key, 0); return null; }
-    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX TR CP HS WV'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX TR CP HS WV EX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
   }
   // lettering: the word is written once into a texture, the shader cuts it as relief
   const words = new Map();
@@ -177,7 +177,8 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
     gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
-    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); } else if (k.sheet) { gl.uniform1i(u.TX, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, words.get('sheet:' + id)); }
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); { const e = o.ex || [0, 0, 0, 0]; gl.uniform4f(u.EX, e[0], e[1], e[2], e[3]); }   // EX = extra signals of one look (R448)
+    if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); } else if (k.sheet) { gl.uniform1i(u.TX, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, words.get('sheet:' + id)); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
@@ -202,7 +203,8 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     const raw = size * z * 2, px = Math.min(low ? 160 : o.preview ? 420 : 340, raw * (low ? 1 : raw < 120 ? 1.8 : 1.35));   // drawn larger, then shrunk: smooth edges
     x.imageSmoothingEnabled = true; if (!(px > 1)) return false;
     const rock = slot === 'ast' && !k.face, big = o.preview && o.big; let S = st, q = null, inp = 0, yaw = 0;
-    if (big) { let g = morph.get(x.canvas); const n = performance.now(); if (!g || g.id !== id) { g = { id, to: st, from: st, t0: 0 }; morph.set(x.canvas, g); } else if (g.to !== st || g.kept) { g.kept = 1; asm = 1; } /* a stage change grows, it does not fade in again */ if (g.to !== st) { g.from = g.now || g.to; g.to = st; g.t0 = n; } const u = Math.min(1, (n - g.t0) / 1100), e = u * u * (3 - 2 * u); S = g.now = g.from + (g.to - g.from) * e; if (M.grow && M.grow.id === id) { S = g.now = M.grow.v; g.to = -1; } }
+    const mk = big ? x.canvas : !o.preview && k.morph && o.lvx != null ? k : null;   // R448: a look with its own stage change shows it in the sky too
+    if (mk) { let g = morph.get(mk); const n = performance.now(); if (!g || g.id !== id) { g = { id, to: st, from: st, t0: 0 }; morph.set(mk, g); } else if (g.to !== st || g.kept) { g.kept = 1; asm = 1; } /* a stage change grows, it does not fade in again */ if (g.to !== st) { g.from = g.now || g.to; g.to = st; g.t0 = n; } const u = Math.min(1, (n - g.t0) / (k.morph || 1100)), e = u * u * (3 - 2 * u); S = g.now = g.from + (g.to - g.from) * e; if (k.morph && u < 1 && g.from !== g.to && Number.isInteger(g.from)) { S = g.now = g.to; const w = o.ex || [0, 0, 0, 0]; o = Object.assign({}, o, { ex: [w[0], w[1], Math.max(.001, e), Math.round(g.from) * 10 + g.to] }); } if (M.grow && M.grow.id === id) { S = g.now = M.grow.v; g.to = -1; } }
     if (Number.isFinite(o.grow)) S = o.grow;
     const rot = Number.isFinite(o.rot) ? o.rot : 0;
     if (rock) { q = o.Q || turn(.25, 1, .12, t * .4); const yw = o.yaw || (o.Q ? 0 : rot); if (yw) q = mul(turn(0, 1, 0, yw), q); }

@@ -1729,4 +1729,7 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 - The painted wolf (picture 2) is built but not live: the repository must be private first. Details: `FEATURES_V446_HATI_REFINEMENT_PLAN.md`, test `r446`.
 
 ## Round 447: Hati's crystals, rock, sky and snow
-- Uneven clear ice crystals in clusters that chip and grow back, rough dark stone with snow, icicles and glowing cracks, black star-filled ice at stage 1, thick broken ice at stage 4, mist, broken halo, real snowfall. Built, not live yet. `FEATURES_V447_HATI_ICE_AND_ROCK.md`, test `r447`.
+- Uneven clear ice crystals in clusters that chip and grow back, rough dark stone with snow, icicles and glowing cracks, black star-filled ice at stage 1, thick broken ice at stage 4, mist, broken halo, real snowfall. Live since R448. `FEATURES_V447_HATI_ICE_AND_ROCK.md`, test `r447`.
+
+## Round 448: Hati's stage change and living ice
+- A new stage breaks out of the old one: cracks, pieces, light, and the new form grows from the pieces. More ice for every goal hour, frost on the cards he passes, frozen breath, prints in the snow, warm light in the last hour of the shift, a deep ice creak with its own switch. `FEATURES_V448_HATI_STAGE_CHANGE_AND_ICE_LIFE.md`, test `r448`.

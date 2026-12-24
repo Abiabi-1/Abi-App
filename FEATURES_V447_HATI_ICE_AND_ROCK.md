@@ -11,11 +11,11 @@ Around: 41 the sky whirls fade out in tatters. 42 light mist rolls off the rock.
 - The green tint on the fur (32), the shade under the mane (40) and item 44 exist only with the painted wolf.
 
 ## Status
-- Built, on the work branch. **Not live**: the owner sees a picture first.
+- Live since R448 with the wolf that was live before (picture approved 24 Dec 2026).
 - Tested on the live-wolf build: `r447`, `r442`, `r443`, `r444`, `r446`, `r437`, `r349`, `r440`, `r445` pass. Painted build: `r442`, `r443`, `r444` pass (`r442` failed once with other tests running beside it, then passed three times alone).
 - Drawing takes about as long as Heart of the Void in the software renderer. Speed and battery on a real phone are not measured.
 - Still pictures only. Not watched moving, not on a real iPhone or PC. At the small size in the sky, items 30, 33 and 45 barely show.
 - The painted wolf still waits for a private repository and the owner's own download of the picture.
 
-## More ideas (not approved, nothing built)
+## More ideas (approved 24 Dec 2026, built in R448)
 46 the rock breaks open when a new stage unlocks and the next form grows out of the pieces. 47 ice grows with the day: one more crystal cluster for each goal hour. 48 frost spreads from the rock over the card it passes, then melts. 49 his breath freezes on the nearest crystals. 50 footprints in the snow on the rock when he wakes. 51 dawn colours: in the last hour of the shift the ice takes a warm rim. 52 a deep ice creak when the rock is thrown hard, with the ice sound switch.
