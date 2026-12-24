@@ -75,7 +75,7 @@
     if (XT[id] && XT[id].art) return XT[id].art(x, cx, cy, R, t, o || {});
     o = o || {}; var P = AP[id] ? Object.assign({ id: id }, AP[id]) : genP(id, o.c), rot = (o.rot || 0) + t * 0.42, rx = o.react || 0, f;
     if (id === 'sr_shard') { var sc = o.c || [150, 210, 255]; glowDot(x, cx, cy, R * 1.15, sc, 0.3 + 0.25 * rx); for (var q = 0; q < 9; q++) { var a = rot + q * TAU / 9;
-      var travel = Math.atan2(o.ly||0,o.lx||1), speed=W.hubMotion?.reduced()?0:(o.fv||0);
+      var travel = Math.atan2(o.ly||0,o.lx||1), speed=o.preview&&W.hubMotion?.reduced()?0:(o.fv||0);
       a+=Math.sin(travel-a)*speed*.37;
       var d = R * (0.45 + 0.12 * Math.sin(t * 2 + q) + 0.2 * rx), ln = R * (0.5 + 0.18 * (q % 3)), w = R * 0.17, c0 = Math.cos(a), s0 = Math.sin(a), px = cx + c0 * d * 0.6, py = cy + s0 * d * 0.6; x.beginPath(); x.moveTo(px + c0 * ln, py + s0 * ln); x.lineTo(px - s0 * w, py + c0 * w); x.lineTo(px - c0 * w, py - s0 * w); x.lineTo(px + s0 * w, py - c0 * w); x.closePath(); x.fillStyle = rgba(mix(sc, q % 2 ? [255, 255, 255] : [20, 30, 60], 0.4), 0.92); x.fill(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(0.5, R * 0.025); x.stroke(); } glowDot(x, cx, cy, R * 0.45, [255, 255, 255], 0.85); return; }
     if (id === 'sr_basalt') return rockCore(x, cx, cy, R, rot, P, function (sp) { f = feat(id, 'k', function (r) { var a = []; for (var i = 0; i < 7; i++) a.push(walk(r, 8, r() * TAU, (r() - 0.5) * 1.6, 0.2)); return a; });

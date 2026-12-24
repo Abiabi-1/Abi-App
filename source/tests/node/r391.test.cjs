@@ -4,6 +4,7 @@ let bad = 0; const ok = (n, c, m) => { if (!c) { bad++; console.log('FAIL', n, m
   const b = await H.chromium.launch(); const ctx = await H.context(b, { viewport: { width: 1366, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500); const sk = p.getByText('Use this device only for now'); if (await sk.count()) await sk.first().click().catch(() => {});
   await p.evaluate(() => window.hubShow('day')); await p.waitForTimeout(3000);
+  await p.evaluate(() => { for (const k of Object.keys(hubMotion.painters)) delete hubMotion.painters[k]; });   // R434: checks the older layered art under the new painters
   const R = await p.evaluate(() => {
     const A = hubR349, out = {}; const sh = hubR312.shop(); sh.us = sh.us || {}; sh.st = sh.st || {};
     const mk = () => { const cv = document.createElement('canvas'); cv.width = 100; cv.height = 100; const x = cv.getContext('2d'); x.fillStyle = '#3a0a10'; x.fillRect(0, 0, 100, 100); return x; };

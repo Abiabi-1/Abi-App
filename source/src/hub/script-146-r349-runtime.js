@@ -10,11 +10,11 @@
   A.hit = function (kind, tier, launch, px, py) {
     var n = performance.now(), s = launch ? 0.55 : tier >= 2 ? 1 : tier === 1 ? 0.8 : 0.5, cur = rx(kind, n);
     try { if (W.hubR354 && W.hubR354.contact) W.hubR354.contact(kind, tier, launch, px, py); } catch (e54) {} react[kind + 'T'] = n; react[kind + 'S'] = Math.min(1, Math.max(s, cur * 0.6)); if (px != null) { react[kind + 'X'] = px; react[kind + 'Y'] = py; react[kind + 'P'] = 1; } else react[kind + 'P'] = 0;
-    if (kind === 'ast' && px!=null && !launch && !lean() && !W.hubMotion?.reduced()) {
+    if (kind === 'ast' && px!=null && !launch && !lean()) {   // sparks stay on under Reduce Motion (owner rule for the asteroid)
       var limit=W.hubMotion?.quality()?20:48;
       for (var i = 0; i < (limit===20?3:7); i++) sparks.push({ t0: n, a: (i / 7) * 6.283 + Math.random() * 0.8, v: 40 + Math.random() * 80 * s, x: px, y: py }); if (sparks.length > limit) sparks.splice(0, sparks.length - limit); }
   };
-  function lean() { return !!W.__r348lean || W.hubMotion?.quality()===2; }
+  function lean() { return !!W.__r348lean; }   // a slow phone gets fewer details, never a missing trail or impact
   function tierNow() { try { return W.hubR269a && W.hubR269a.tier ? W.hubR269a.tier() | 0 : 0; } catch (e) { return 0; } }
   A.tierNow = tierNow;
   function rx(kind, now) { var t0 = react[kind + 'T']; if (!t0) return 0; var u = (now - t0) / 1500; if (u >= 1) return 0; var up = Math.min(1, (now - t0) / 70); return (react[kind + 'S'] || 0.5) * up * (1 - u) * (1 - u * 0.3) * (0.82 + 0.18 * Math.sin(u * 9)); }

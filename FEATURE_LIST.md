@@ -1687,3 +1687,6 @@ See `FEATURES_V432_CODEX_MYTHIC_MOTION_REVIEW.md`.
 
 ## R430 development notes and R433 premium evolution
 See `FEATURES_V430_MYTHIC_MOTION.md` and `FEATURES_V433_PREMIUM.md`.
+
+## R434: Codex premium looks, reviewed and merged
+See `FEATURES_V434_CODEX_PREMIUM_REVIEW.md`.

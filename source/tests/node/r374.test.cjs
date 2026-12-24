@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m
     await p.locator(sel(2)).scrollIntoViewIfNeeded().catch(() => {}); await p.locator(sel(2)).click({ force: true }); await p.waitForTimeout(700);
     const s1 = await snap(); ok(s1.on === '2' && /^Stage 2/.test(s1.desc) && s1.saved === s0.saved, w + 'px: click on stage 2 previews it, saves nothing', s1);
     await p.locator(sel(5)).click({ force: true }); await p.waitForTimeout(600);
-    const s2 = await snap(); ok(s2.on === '5' && /Preview only/.test(s2.desc) && s2.saved === s0.saved, w + 'px: locked stage 5 previews as preview only', s2);
+    const s2 = await snap(); ok(s2.on === '5' && /Preview( only| ·)/.test(s2.desc) && s2.saved === s0.saved, w + 'px: locked stage 5 previews as preview only', s2);
     await p.locator(sel(3)).click({ force: true }); await p.waitForTimeout(600);
     const u = p.locator('#r312Shop [data-a="r351_use"]'); const hasUse = await u.count();
     if (hasUse) { await u.first().click({ force: true }); await p.waitForTimeout(600); }

@@ -8,7 +8,7 @@ const H = require('./_h.cjs'); let fails = 0; const ck = (n, ok, i) => { console
     o.none = (ab.ev('launch', 300, 300), mt.count());
     h.grant('ab_wake'); h.equip('ab_wake'); ab.ev('launch', 300, 300); o.fx = mt.count(); ab.ev('land', 300, 300); o.wrong = mt.count() === o.fx;
     await new Promise(r => setTimeout(r, 1500)); o.end = mt.count();
-    h.grant('ab_rain'); h.equip('ab_rain'); ab.ev('land', 300, 300); o.rain = mt.count(); h.grant('ab_aurora'); h.equip('ab_aurora'); ab.ev('land', 400, 400); o.glow = !!document.querySelector('div[style*="radial-gradient(ellipse at 50% 100%"]'); return o; });
+    h.grant('ab_rain'); h.equip('ab_rain'); ab.ev('land', 300, 300); o.rain = mt.count(); h.grant('ab_aurora'); h.equip('ab_aurora'); ab.ev('land', 400, 400); o.glow = !!document.querySelector('#aurora430,div[style*="radial-gradient(ellipse at 50% 100%"]'); return o; });
   ck('ability items registered into crate pool, slot Ability', r.inPool === 9 && r.reg && r.slot === 'abl', r);
   ck('nothing worn = no effect; worn item reacts only to its event', r.none === 0 && r.fx > 0 && r.wrong, r);
   ck('effects end; shower and aurora work', r.end === 0 && r.rain > 0 && r.glow, r);

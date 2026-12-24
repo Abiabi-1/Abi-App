@@ -51,7 +51,7 @@
         start=now; stable=slow=frames=0; return;
       }
       frames++;
-      if (gap>25) slow++;
+      if (gap>42) slow++;   // 30 fps (iPhone Low Power Mode) is a steady rate, not a slow phone
       if (now-start < 2000) return;
       if (slow/frames > .1) pressure=Math.min(2,pressure+1);
       stable=slow/frames < .02 ? stable+1 : 0;
@@ -157,7 +157,7 @@
       if(slot==='liv') x.translate(0,build*size*.2);
       x.scale(scale*(slot==='gate'?(1-build*.7)*(reduced?1:o.open??1):1),scale);
       x.globalAlpha*=.4+.6*asm; x.lineJoin='round';x.lineCap='round';
-      const p=kit(x,st,reduced?1.28:t,reduced?{...o,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
+      const p=kit(x,st,reduced?1.28:t,reduced?{...o,rot:0,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
       painters[id](p);
     } finally {x.restore();}
   }
