@@ -5698,8 +5698,8 @@
 
   // ---------- instance ----------
   function Inst() { this.k = { tr: 0, ring: 0, sw: 0, cp: 0, hum: 0, cr: 0, gd: 0 }; this.born = {}; this.P = []; this.S = []; this.hist = []; this.last = 0; this.prev = -1; this.up = null; this.acc = 0; this.init = 0; this.ups = []; this.shAt = 0; }
-  // R440: a look can bring its own tiers (hubTierOwn, one file per look). On a phone without the 3D looks the shared parts below stay.
-  function own(id) { var G = W.hubGL, q = W.hubTierOwn && W.hubTierOwn[id]; return q && G && G.on() && !G.slow && !G.errors[id] ? q : null; }
+  // R440: a look can bring its own tiers (hubTierOwn, one file per look). They stay on every phone, with or without 3D (R441).
+  function own(id) { var q = W.hubTierOwn && W.hubTierOwn[id]; return q && W.hubGL && !W.__r437off ? q : null; }
   Inst.prototype.shock = function (px, py, nx, ny, big) { var n = performance.now(); if (n - this.shAt < 220) return; this.shAt = n; this.S.push({ x: px, y: py, t0: n, d: 1100, a: Math.atan2(ny, nx), big: big || 1 }); if (this.S.length > 4) this.S.shift(); };
   Inst.prototype.replay = function (T) { var map = ['', 'tr', 'ring', 'sw', 'cp', 'hum', 'sw', 'cr', 'gd'], n = map[T]; if (n) { this.k[n] = 0; } this.up = { t0: performance.now(), T: T }; if (T === 6) this.shAt = 0; };
   Inst.prototype.draw = function (x, o) {
@@ -11713,7 +11713,7 @@ window.hubMythicStages = {
   if (changed) H.shopSave(state);
 
   const prefers = W.matchMedia('(prefers-reduced-motion: reduce)');
-  let pressure=0, last=0, slow=0, frames=0, start=0, stable=0;
+  let pressure=0, bad=0, last=0, slow=0, frames=0, start=0, stable=0;
   const painters = Object.create(null);
   const M = W.hubMotion = {
     painters, oldNames, reduced:()=>prefers.matches, quality:()=>W.__r348lean ? 2 : pressure,
@@ -11728,7 +11728,9 @@ window.hubMythicStages = {
       frames++;
       if (gap>42) slow++;   // 30 fps (iPhone Low Power Mode) is a steady rate, not a slow phone
       if (now-start < 2000) return;
-      if (slow/frames > .1) pressure=Math.min(2,pressure+1);
+      bad = slow/frames > .1 ? bad+1 : 0;
+      if (bad) pressure=Math.min(2,pressure+1);
+      W.hubGL?.pace(bad, now);
       stable=slow/frames < .02 ? stable+1 : 0;
       if (stable>=5) { pressure=Math.max(0,pressure-1); stable=0; }
       start=now; frames=slow=0;
@@ -13778,14 +13780,20 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   }
   const lightOf = id => looks[id] && looks[id].lit;
   // draws one look into a 2D canvas; the painter units (50) are 1.0 here. Returns false while the look is not ready: the caller uses the painter.
-  const morph = new WeakMap(); let slowAt = 0;
+  const morph = new WeakMap(); let offAt = 0, rest = 30000;
+  // R441: 3D rests only after 8 s of stutter in a row (four 2 s windows), and is tried again after 30 s, then 60 s, 120 s ... A stutter while the app opens no longer switches it off for good.
+  function pace(bad, now) {
+    if (W.__r437soft) return;
+    if (!M.slow) { if (bad >= 4) { M.slow = true; offAt = now; } }
+    else if (!bad && now - offAt > rest) { M.slow = false; rest = Math.min(rest * 2, 480000); }
+  }
   function drawOn(x, id, cx, cy, size, t, o, slot, st, asm) {
     const k = looks[id]; if (!k) return false;
     // cards and stage buttons in the shop use finished pictures; lighter mode and very old devices keep the painter
     if (o.pic && !W.__r348lean && M.still) return M.still(x, id, cx, cy, size, o, slot, Math.round(st));
+    if (k.tiers && !W.__r437off && flat(id, o.preview)) return picture(x, id, cx, cy, size, t, o, slot, st);
     if (!M.on()) return false;
-    // a phone that stays too slow for 8 s goes back to the painted looks in the live sky until the next start
-    if (!o.preview && !W.__r437soft) { const n = performance.now(); if (W.hubMotion && W.hubMotion.quality() === 2) { slowAt = slowAt || n; if (n - slowAt > 8000) M.slow = true; } else slowAt = 0; if (M.slow) return false; }
+    if (!o.preview && M.slow) return false;
     const m = x.getTransform(), zx = Math.hypot(m.a, m.b), zy = Math.hypot(m.c, m.d), z = Math.max(zx, zy), low = W.hubMotion && W.hubMotion.quality();
     const raw = size * z * 2, px = Math.min(low ? 160 : o.preview ? 420 : 340, raw * (low ? 1 : raw < 120 ? 1.8 : 1.35));   // drawn larger, then shrunk: smooth edges
     x.imageSmoothingEnabled = true; if (!(px > 1)) return false;
@@ -13814,6 +13822,13 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   // R440: while the shader is being prepared the NEW look is shown as its finished picture, never the old painting
   const stood = new Map();
   function standin(x, id, cx, cy, size, o, slot, st) { const k = looks[id]; if (!k || !M.still || progs.get(k.src || id) === 0 || dead) return false; return M.still(x, id, cx, cy, size, o, slot, Math.round(st)); }
+  // R441: no 3D on this phone (or it rests): a look with its own tiers shows its finished picture with those tiers drawn over it
+  function flat(id, preview) { return !M.on() || (!preview && !!M.slow) || !!M.errors[id] || (!W.__r437soft && !start()); }
+  function picture(x, id, cx, cy, size, t, o, slot, st) {
+    if (!M.still || !M.still(x, id, cx, cy, size, o, slot, Math.round(st))) return false;
+    const q = W.hubTierOwn && W.hubTierOwn[id], oo = Object.assign({}, o); tierOf(oo, t);
+    if (q && q.flat && oo.tr > .01) { x.save(); try { x.translate(cx, cy); q.flat(x, oo.tr, size, t, oo); } finally { x.restore(); } } return true;
+  }
   // R440: day tier of a look that has its own tiers: grows softly, drives the clouds and the wave
   function tierOf(o, t) {
     const E = W.hubR354, I = E && E.inst ? E.inst(o) : null, T = o.T == null ? -1 : o.preview && !(o.T > 0) && !D.querySelector('.tier430[open]') ? -1 : o.T; if (!I) { o.tr = T; return; }
@@ -13823,7 +13838,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   }
   // can this look be drawn in 3D right now? asks for it when not
   function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const M = W.hubGL = { typing: busyTyping, pace, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);
 
 ;
@@ -15163,6 +15178,23 @@ vec4 scene(vec2 u){
     while (H.length && (now - H[H.length - 1].t > S.life || H.length > 150)) H.pop();
     H.forEach(p => { p.a = cl((now - p.t) / S.life, 0, 1); }); return H;
   }
+  // R441: the same tiers over the finished picture, for phones without 3D. z = size (planet radius R), v = eased tier
+  function flat(x, v, z, t, o) {
+    const R = z * PR, on = n => cl(v - n + 1, 0, 1), dot = (a, b, r, c, al) => { x.globalAlpha = al; x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+    x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    x.save(); x.beginPath(); x.arc(0, 0, R, 0, TAU); x.clip();
+    if (on(1)) { const u = (t / 15 % 1) * 2.6 - 1.3, g = x.createLinearGradient(R * (u - .28), 0, R * (u + .28), 0); g.addColorStop(0, 'rgba(255,120,60,0)'); g.addColorStop(.5, 'rgba(255,170,95,.75)'); g.addColorStop(1, 'rgba(255,120,60,0)'); x.globalAlpha = on(1); x.save(); x.rotate(.45); x.fillStyle = g; x.fillRect(-R, -R * 1.2, 2 * R, 2.4 * R); x.restore(); }
+    if (on(2)) for (let i = 0; i < 5; i++) { const y = R * (-.62 + i * .31), s = ((t * (.09 + .02 * i) + i * .37) % 1) * 3 - 1.5; x.globalAlpha = .30 * on(2); x.strokeStyle = '#fff'; x.lineWidth = R * .07; x.beginPath(); x.moveTo(R * (s - .4), y); x.quadraticCurveTo(R * s, y - R * .09, R * (s + .4), y + R * .03); x.stroke(); }
+    if (on(5)) { const b = Math.pow(.5 + .5 * Math.sin(t * 2.6), 3), g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(90,255,235,.55)'); g.addColorStop(1, 'rgba(40,140,255,.05)'); x.globalAlpha = on(5) * (.25 + .75 * b); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    if (on(6) && o.wv > 0 && o.wv < 2.6) { const a = -(o.wa || 0), wx = Math.cos(a) * R, wy = -Math.sin(a) * R; x.globalAlpha = on(6) * (1 - o.wv / 2.6); x.strokeStyle = '#c9f4ff'; x.lineWidth = R * .12; x.beginPath(); x.arc(wx, wy, R * .85 * o.wv, 0, TAU); x.stroke(); }
+    x.restore();
+    if (on(3)) for (let i = 0; i < 2; i++) { const u = (t * .45 + i * .5) % 1; x.globalAlpha = on(3) * .55 * Math.sin(Math.PI * u); x.strokeStyle = '#7fe0ff'; x.lineWidth = R * .05; x.beginPath(); x.arc(0, 0, R * (.98 + .14 * u), 0, TAU); x.stroke(); }
+    if (on(4)) for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const w = t * (.42 + .07 * i) + i * 2.2 - Math.ceil(j / 2) * .06, d = Math.sin(w); if (d < -.1) continue; const e = (.5 - .55 * i), a = Math.cos(w) * R * 1.12, b = d * R * .30 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * R * .045; dot(a * Math.cos(e) - b * Math.sin(e), a * Math.sin(e) + b * Math.cos(e), Math.max(.7, R * .045), '#fff3c8', on(4) * (.6 + .4 * Math.sin(t * 9 + j))); }
+    if (on(7)) { const hit = o.wv > 0 && o.wv < 2.2 ? Math.sin(Math.PI * Math.min(1, o.wv / 2.2)) : 0, S = []; for (let i = 0; i < 7; i++) { const a = 2.7 - i * .345 + .13 * Math.sin(i * 2.9), r = R * (1.24 + .10 * Math.sin(i * 1.75 + 2.4)); S.push([Math.cos(a) * r + hit * R * .4 * Math.cos(i * 2.3), -Math.sin(a) * r + hit * R * .4 * Math.sin(i * 3.1)]); }
+      x.globalAlpha = on(7) * .45 * (1 - hit); x.strokeStyle = '#bcd6ff'; x.lineWidth = Math.max(.5, R * .02); x.beginPath(); S.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); S.forEach((q, i) => { const k = .7 + .3 * Math.sin(t * 1.6 + i * 1.9); dot(q[0], q[1], R * .10, i % 3 ? '#8fb8ff' : '#ffd79a', on(7) * .35 * k); dot(q[0], q[1], Math.max(.7, R * .042), '#fff', on(7) * k); }); }
+    if (on(8)) { const g = x.createRadialGradient(0, 0, R * .55, 0, 0, R * 1.45); g.addColorStop(0, 'rgba(40,255,190,.10)'); g.addColorStop(.35, 'rgba(60,255,200,.40)'); g.addColorStop(1, 'rgba(90,120,255,0)'); x.globalAlpha = on(8) * (.8 + .2 * Math.sin(t * 2)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, R * 1.45, 0, TAU); x.fill(); }
+  }
+  const PR = .80;   // planet radius in look units, as in the shader
   const NAMES = ['Asleep', 'First light', 'Wind', 'High tide', 'Migration', 'Heartbeat', 'Great wave', 'Seven stars', 'Living world'];
   const TEXT = ['dim and calm, slow clouds', 'a warm sunrise line crosses the planet', 'clouds stream, and trail behind it in flight', '15% bigger, waves roll round it', 'flocks of light circle the planet', 'light pulses under sea and land', 'every hit sends a wave round the globe', 'seven stars join up; a hit scatters them', 'sea, forests and clouds glow, with an aurora tail'];
   W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { sr_world: {
@@ -15176,7 +15208,7 @@ vec4 scene(vec2 u){
       if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } x.save(); x.beginPath(); x.rect(o.cx - 900, o.cy - 900, 1800, 1800); x.arc(o.cx, o.cy, rr * (this.size || 1.0), 0, TAU, true); x.clip('evenodd'); aurora(x, P, rr, now, I.oT * .9); x.restore(); } return; }
       const H = path(I, o, now); if (I.oT > .01) aurora(x, H, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
     },
-    aurora, path
+    flat, aurora, path
   } });
 })(window);
 

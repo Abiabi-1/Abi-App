@@ -1708,3 +1708,6 @@ See `FEATURES_V439_SYNC_ARRIVES_ON_TIME.md`.
 
 ## R440: The World Within: new stages, its own day tiers, aurora tail, new looks show at once
 See `FEATURES_V440_THE_WORLD_WITHIN.md`.
+
+## R441: The World Within always shows its own tiers, also without 3D
+See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.

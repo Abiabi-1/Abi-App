@@ -38,7 +38,7 @@
   if (changed) H.shopSave(state);
 
   const prefers = W.matchMedia('(prefers-reduced-motion: reduce)');
-  let pressure=0, last=0, slow=0, frames=0, start=0, stable=0;
+  let pressure=0, bad=0, last=0, slow=0, frames=0, start=0, stable=0;
   const painters = Object.create(null);
   const M = W.hubMotion = {
     painters, oldNames, reduced:()=>prefers.matches, quality:()=>W.__r348lean ? 2 : pressure,
@@ -53,7 +53,9 @@
       frames++;
       if (gap>42) slow++;   // 30 fps (iPhone Low Power Mode) is a steady rate, not a slow phone
       if (now-start < 2000) return;
-      if (slow/frames > .1) pressure=Math.min(2,pressure+1);
+      bad = slow/frames > .1 ? bad+1 : 0;
+      if (bad) pressure=Math.min(2,pressure+1);
+      W.hubGL?.pace(bad, now);
       stable=slow/frames < .02 ? stable+1 : 0;
       if (stable>=5) { pressure=Math.max(0,pressure-1); stable=0; }
       start=now; frames=slow=0;

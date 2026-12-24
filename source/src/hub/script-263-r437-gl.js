@@ -174,14 +174,20 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   }
   const lightOf = id => looks[id] && looks[id].lit;
   // draws one look into a 2D canvas; the painter units (50) are 1.0 here. Returns false while the look is not ready: the caller uses the painter.
-  const morph = new WeakMap(); let slowAt = 0;
+  const morph = new WeakMap(); let offAt = 0, rest = 30000;
+  // R441: 3D rests only after 8 s of stutter in a row (four 2 s windows), and is tried again after 30 s, then 60 s, 120 s ... A stutter while the app opens no longer switches it off for good.
+  function pace(bad, now) {
+    if (W.__r437soft) return;
+    if (!M.slow) { if (bad >= 4) { M.slow = true; offAt = now; } }
+    else if (!bad && now - offAt > rest) { M.slow = false; rest = Math.min(rest * 2, 480000); }
+  }
   function drawOn(x, id, cx, cy, size, t, o, slot, st, asm) {
     const k = looks[id]; if (!k) return false;
     // cards and stage buttons in the shop use finished pictures; lighter mode and very old devices keep the painter
     if (o.pic && !W.__r348lean && M.still) return M.still(x, id, cx, cy, size, o, slot, Math.round(st));
+    if (k.tiers && !W.__r437off && flat(id, o.preview)) return picture(x, id, cx, cy, size, t, o, slot, st);
     if (!M.on()) return false;
-    // a phone that stays too slow for 8 s goes back to the painted looks in the live sky until the next start
-    if (!o.preview && !W.__r437soft) { const n = performance.now(); if (W.hubMotion && W.hubMotion.quality() === 2) { slowAt = slowAt || n; if (n - slowAt > 8000) M.slow = true; } else slowAt = 0; if (M.slow) return false; }
+    if (!o.preview && M.slow) return false;
     const m = x.getTransform(), zx = Math.hypot(m.a, m.b), zy = Math.hypot(m.c, m.d), z = Math.max(zx, zy), low = W.hubMotion && W.hubMotion.quality();
     const raw = size * z * 2, px = Math.min(low ? 160 : o.preview ? 420 : 340, raw * (low ? 1 : raw < 120 ? 1.8 : 1.35));   // drawn larger, then shrunk: smooth edges
     x.imageSmoothingEnabled = true; if (!(px > 1)) return false;
@@ -210,6 +216,13 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   // R440: while the shader is being prepared the NEW look is shown as its finished picture, never the old painting
   const stood = new Map();
   function standin(x, id, cx, cy, size, o, slot, st) { const k = looks[id]; if (!k || !M.still || progs.get(k.src || id) === 0 || dead) return false; return M.still(x, id, cx, cy, size, o, slot, Math.round(st)); }
+  // R441: no 3D on this phone (or it rests): a look with its own tiers shows its finished picture with those tiers drawn over it
+  function flat(id, preview) { return !M.on() || (!preview && !!M.slow) || !!M.errors[id] || (!W.__r437soft && !start()); }
+  function picture(x, id, cx, cy, size, t, o, slot, st) {
+    if (!M.still || !M.still(x, id, cx, cy, size, o, slot, Math.round(st))) return false;
+    const q = W.hubTierOwn && W.hubTierOwn[id], oo = Object.assign({}, o); tierOf(oo, t);
+    if (q && q.flat && oo.tr > .01) { x.save(); try { x.translate(cx, cy); q.flat(x, oo.tr, size, t, oo); } finally { x.restore(); } } return true;
+  }
   // R440: day tier of a look that has its own tiers: grows softly, drives the clouds and the wave
   function tierOf(o, t) {
     const E = W.hubR354, I = E && E.inst ? E.inst(o) : null, T = o.T == null ? -1 : o.preview && !(o.T > 0) && !D.querySelector('.tier430[open]') ? -1 : o.T; if (!I) { o.tr = T; return; }
@@ -219,5 +232,5 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   }
   // can this look be drawn in 3D right now? asks for it when not
   function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const M = W.hubGL = { typing: busyTyping, pace, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);

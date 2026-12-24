@@ -129,8 +129,8 @@
 
   // ---------- instance ----------
   function Inst() { this.k = { tr: 0, ring: 0, sw: 0, cp: 0, hum: 0, cr: 0, gd: 0 }; this.born = {}; this.P = []; this.S = []; this.hist = []; this.last = 0; this.prev = -1; this.up = null; this.acc = 0; this.init = 0; this.ups = []; this.shAt = 0; }
-  // R440: a look can bring its own tiers (hubTierOwn, one file per look). On a phone without the 3D looks the shared parts below stay.
-  function own(id) { var G = W.hubGL, q = W.hubTierOwn && W.hubTierOwn[id]; return q && G && G.on() && !G.slow && !G.errors[id] ? q : null; }
+  // R440: a look can bring its own tiers (hubTierOwn, one file per look). They stay on every phone, with or without 3D (R441).
+  function own(id) { var q = W.hubTierOwn && W.hubTierOwn[id]; return q && W.hubGL && !W.__r437off ? q : null; }
   Inst.prototype.shock = function (px, py, nx, ny, big) { var n = performance.now(); if (n - this.shAt < 220) return; this.shAt = n; this.S.push({ x: px, y: py, t0: n, d: 1100, a: Math.atan2(ny, nx), big: big || 1 }); if (this.S.length > 4) this.S.shift(); };
   Inst.prototype.replay = function (T) { var map = ['', 'tr', 'ring', 'sw', 'cp', 'hum', 'sw', 'cr', 'gd'], n = map[T]; if (n) { this.k[n] = 0; } this.up = { t0: performance.now(), T: T }; if (T === 6) this.shAt = 0; };
   Inst.prototype.draw = function (x, o) {

@@ -31,7 +31,7 @@ Not ribbons: hundreds of fine rays that stand up from a folded lower edge, brigh
 - Built and published: items 1 to 16 and the aurora tail. Files: `source/src/hub/script-273-r440-gl-world.js` (planet, tiers, tail), hooks in `script-115`, `146`, `153`, `177`, `255`, `263`, `271`, texts in `script-272`, shop picture `source/cloud/art/sr_world.webp`.
 - Also changed on this look only: the shared flames round the rock, the gold glow at T8 and the white streak are gone or weak, because they covered the planet. The power of the hour is a soft blue glow instead.
 - Names, ownership, points, tier rules and stage unlocks (200 / 400 / 600 / 800) are unchanged.
-- Slow phones, lighter mode and phones without 3D keep the earlier painting with the shared tier parts.
+- (Changed in R441) Phones without 3D show the finished picture with this look's own tiers in a lighter form.
 - The tier-up card and the Tiers tab still use the general tier names ("T8 Gold").
 - Tested (test `r440`, simulated phone): 3D compiles, no old painting while loading, no shared parts on this look, other looks keep theirs, tail follows the path, own texts in the shop. Still pictures of all stages and several tiers looked at, also in the real app at T8. Older related tests: remaining failures also happen on the previous version or come and go.
 - Drawing cost in the simulation: about half of Heart of the Void.

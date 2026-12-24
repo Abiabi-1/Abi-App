@@ -145,6 +145,23 @@ vec4 scene(vec2 u){
     while (H.length && (now - H[H.length - 1].t > S.life || H.length > 150)) H.pop();
     H.forEach(p => { p.a = cl((now - p.t) / S.life, 0, 1); }); return H;
   }
+  // R441: the same tiers over the finished picture, for phones without 3D. z = size (planet radius R), v = eased tier
+  function flat(x, v, z, t, o) {
+    const R = z * PR, on = n => cl(v - n + 1, 0, 1), dot = (a, b, r, c, al) => { x.globalAlpha = al; x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+    x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    x.save(); x.beginPath(); x.arc(0, 0, R, 0, TAU); x.clip();
+    if (on(1)) { const u = (t / 15 % 1) * 2.6 - 1.3, g = x.createLinearGradient(R * (u - .28), 0, R * (u + .28), 0); g.addColorStop(0, 'rgba(255,120,60,0)'); g.addColorStop(.5, 'rgba(255,170,95,.75)'); g.addColorStop(1, 'rgba(255,120,60,0)'); x.globalAlpha = on(1); x.save(); x.rotate(.45); x.fillStyle = g; x.fillRect(-R, -R * 1.2, 2 * R, 2.4 * R); x.restore(); }
+    if (on(2)) for (let i = 0; i < 5; i++) { const y = R * (-.62 + i * .31), s = ((t * (.09 + .02 * i) + i * .37) % 1) * 3 - 1.5; x.globalAlpha = .30 * on(2); x.strokeStyle = '#fff'; x.lineWidth = R * .07; x.beginPath(); x.moveTo(R * (s - .4), y); x.quadraticCurveTo(R * s, y - R * .09, R * (s + .4), y + R * .03); x.stroke(); }
+    if (on(5)) { const b = Math.pow(.5 + .5 * Math.sin(t * 2.6), 3), g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(90,255,235,.55)'); g.addColorStop(1, 'rgba(40,140,255,.05)'); x.globalAlpha = on(5) * (.25 + .75 * b); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    if (on(6) && o.wv > 0 && o.wv < 2.6) { const a = -(o.wa || 0), wx = Math.cos(a) * R, wy = -Math.sin(a) * R; x.globalAlpha = on(6) * (1 - o.wv / 2.6); x.strokeStyle = '#c9f4ff'; x.lineWidth = R * .12; x.beginPath(); x.arc(wx, wy, R * .85 * o.wv, 0, TAU); x.stroke(); }
+    x.restore();
+    if (on(3)) for (let i = 0; i < 2; i++) { const u = (t * .45 + i * .5) % 1; x.globalAlpha = on(3) * .55 * Math.sin(Math.PI * u); x.strokeStyle = '#7fe0ff'; x.lineWidth = R * .05; x.beginPath(); x.arc(0, 0, R * (.98 + .14 * u), 0, TAU); x.stroke(); }
+    if (on(4)) for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const w = t * (.42 + .07 * i) + i * 2.2 - Math.ceil(j / 2) * .06, d = Math.sin(w); if (d < -.1) continue; const e = (.5 - .55 * i), a = Math.cos(w) * R * 1.12, b = d * R * .30 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * R * .045; dot(a * Math.cos(e) - b * Math.sin(e), a * Math.sin(e) + b * Math.cos(e), Math.max(.7, R * .045), '#fff3c8', on(4) * (.6 + .4 * Math.sin(t * 9 + j))); }
+    if (on(7)) { const hit = o.wv > 0 && o.wv < 2.2 ? Math.sin(Math.PI * Math.min(1, o.wv / 2.2)) : 0, S = []; for (let i = 0; i < 7; i++) { const a = 2.7 - i * .345 + .13 * Math.sin(i * 2.9), r = R * (1.24 + .10 * Math.sin(i * 1.75 + 2.4)); S.push([Math.cos(a) * r + hit * R * .4 * Math.cos(i * 2.3), -Math.sin(a) * r + hit * R * .4 * Math.sin(i * 3.1)]); }
+      x.globalAlpha = on(7) * .45 * (1 - hit); x.strokeStyle = '#bcd6ff'; x.lineWidth = Math.max(.5, R * .02); x.beginPath(); S.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); S.forEach((q, i) => { const k = .7 + .3 * Math.sin(t * 1.6 + i * 1.9); dot(q[0], q[1], R * .10, i % 3 ? '#8fb8ff' : '#ffd79a', on(7) * .35 * k); dot(q[0], q[1], Math.max(.7, R * .042), '#fff', on(7) * k); }); }
+    if (on(8)) { const g = x.createRadialGradient(0, 0, R * .55, 0, 0, R * 1.45); g.addColorStop(0, 'rgba(40,255,190,.10)'); g.addColorStop(.35, 'rgba(60,255,200,.40)'); g.addColorStop(1, 'rgba(90,120,255,0)'); x.globalAlpha = on(8) * (.8 + .2 * Math.sin(t * 2)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, R * 1.45, 0, TAU); x.fill(); }
+  }
+  const PR = .80;   // planet radius in look units, as in the shader
   const NAMES = ['Asleep', 'First light', 'Wind', 'High tide', 'Migration', 'Heartbeat', 'Great wave', 'Seven stars', 'Living world'];
   const TEXT = ['dim and calm, slow clouds', 'a warm sunrise line crosses the planet', 'clouds stream, and trail behind it in flight', '15% bigger, waves roll round it', 'flocks of light circle the planet', 'light pulses under sea and land', 'every hit sends a wave round the globe', 'seven stars join up; a hit scatters them', 'sea, forests and clouds glow, with an aurora tail'];
   W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { sr_world: {
@@ -158,6 +175,6 @@ vec4 scene(vec2 u){
       if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } x.save(); x.beginPath(); x.rect(o.cx - 900, o.cy - 900, 1800, 1800); x.arc(o.cx, o.cy, rr * (this.size || 1.0), 0, TAU, true); x.clip('evenodd'); aurora(x, P, rr, now, I.oT * .9); x.restore(); } return; }
       const H = path(I, o, now); if (I.oT > .01) aurora(x, H, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
     },
-    aurora, path
+    flat, aurora, path
   } });
 })(window);
