@@ -249,7 +249,7 @@
   function ldel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = null;                       // session { access, refresh, exp, user:{id,email} }
-  var ST = { ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, pushFail: {}, recreate: {}, storm: {}, lastPull: 0, status: 'off', loops: false, forced: false };
+  var ST = { ws: null, busy: false, lastSeen: {}, lastChange: {}, needApply: {}, pushFail: {}, recreate: {}, storm: {}, dirtyAt: {}, lastPull: 0, status: 'off', loops: false, forced: false };
 
   // ---------- small IndexedDB store: the last version of each key that is known to be in the cloud (the merge base) ----------
   var mem = {}, idbP = null;
@@ -464,14 +464,14 @@
     requestAnimationFrame(function () { t.classList.add('show'); });
     setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 400); }, 4500);
   }
-  var LABEL = { off: 'Cloud', signedout: 'Sign in', syncing: 'Syncing…', synced: 'Synced', offline: 'Offline', error: 'Sync problem', pending: 'Update ready' };
+  var LABEL = { off: 'Cloud', signedout: 'Sign in', syncing: 'Syncing…', synced: 'Synced', offline: 'Offline', error: 'Sync problem', pending: 'Update ready', waiting: 'Waiting to send' };
   function setStatus(s, detail) {
     ST.status = s; ST.detail = detail || '';
     try { (ST.hist = ST.hist || []).push([Date.now() % 1e6, s, String(detail || '').slice(0, 40), (new Error().stack || '').split('\n').slice(2, 4).map(function (x) { return x.trim().replace(/^at /, '').slice(0, 50); }).join(' < ')]); if (ST.hist.length > 25) ST.hist.shift(); } catch (e) {}
     var p = $('cloudPill'); if (!p) return;
     if (p.getAttribute('data-s') !== s) p.setAttribute('data-s', s);
     var lbEl = p.querySelector('.cl-lb');
-    var lb = (LABEL[s] || s) + (ST.pendN && (s === 'offline' || s === 'error' || s === 'syncing') ? ' · ' + ST.pendN : '');
+    var lb = (LABEL[s] || s) + (ST.pendN && (s === 'offline' || s === 'error' || s === 'syncing' || s === 'waiting') ? ' · ' + ST.pendN : '');
     if (lbEl && lbEl.textContent !== lb) lbEl.textContent = lb;
     var ti = (detail || '') ? LABEL[s] + ': ' + detail : (s === 'offline' ? 'Offline: changes are saved on this device and will be sent when you are back online' : s === 'synced' ? 'All changes are saved to the cloud' : 'Cloud sync');
     if (p.title !== ti) p.title = ti;
@@ -913,7 +913,10 @@
     var now = Date.now(), m = ST.storm[k] || (ST.storm[k] = { t: [], lvl: 0, until: 0, last: 0 });
     if (now - m.last > 300000) m.lvl = 0;
     m.last = now; m.t = m.t.filter(function (x) { return x > now - 60000; }); m.t.push(now);
-    if (m.t.length >= 4) { m.lvl = Math.min(m.lvl + 1, 3); m.until = now + Math.min(300000, 30000 * Math.pow(2, m.lvl)); m.t = []; }
+    // Round 439: the Day End and Won Deals change with every entry, so four saves in a minute are normal work there. They are held
+    // only after 10 saves in a minute, and for 10 to 40 seconds (before: 1 to 4 minutes, while the pill said "Synced").
+    var own = !!FRAME_OF[k];
+    if (m.t.length >= (own ? 10 : 4)) { m.lvl = Math.min(m.lvl + 1, 3); m.until = now + (own ? 5000 : 30000) * Math.pow(2, m.lvl); m.t = []; }
   }
   // Round 148: remember why a key could not be sent and wait longer before trying again (5 s, 10 s … 5 min)
   function pushFailed(k, why) { var f = ST.pushFail[k] || { n: 0 }; f.n++; f.why = why; f.at = Date.now(); f.next = f.at + Math.min(300000, 5000 * Math.pow(2, f.n - 1)); ST.pushFail[k] = f; }
@@ -950,6 +953,7 @@
         k = SYNC_KEYS[i]; L = lget(k); B = await bget(k);
         if (L !== ST.lastSeen[k]) { ST.lastSeen[k] = L; ST.lastChange[k] = Date.now(); delete ST.pushFail[k]; }
         var dirty = L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L) || !!ST.recreate[k]);
+        if (dirty) ST.dirtyAt[k] = ST.dirtyAt[k] || Date.now(); else delete ST.dirtyAt[k];
         if (dirty && !ST.needApply[k] && (force || !ST.pushFail[k] || Date.now() >= ST.pushFail[k].next) && (force || !stormHold(k)) && (force || Date.now() - (ST.lastChange[k] || 0) >= DEBOUNCE)) pend.push(k);
       }
       ST.pendN = pend.length; try { var pl0 = $('cloudPill'), t0 = pend.length ? pend.length + ' change' + (pend.length === 1 ? '' : 's') + ' waiting to sync' : 'All changes synced'; if (pl0 && pend.length && pl0.getAttribute('title') !== t0) pl0.setAttribute('title', t0); } catch (e) {}
@@ -957,8 +961,10 @@
       for (i = 0; i < pend.length; i++) { try { await pushKey(pend[i]); } catch (e) { if (e.offline || e.status === 401 || !S) throw e; pushFailed(pend[i], String(e.message || e).slice(0, 80)); } }
       if (force || pend.length || Date.now() - ST.lastPull >= PULL) await pullAll();
       var reloading = await maybeApply();
-      ST.pendN = 0;
-      if (S && !reloading && !Object.keys(ST.needApply).length) setStatus('synced');
+      // Round 439: "Synced" only when nothing is held back, waiting for another try, or unsent for 4 seconds
+      var held = []; for (i = 0; i < SYNC_KEYS.length; i++) { k = SYNC_KEYS[i]; if (VOLATILE.indexOf(k) >= 0 || !ST.dirtyAt[k] || !ST.pushFail[k] && !stormHold(k) && Date.now() - ST.dirtyAt[k] < 4000) continue; L = lget(k); B = await bget(k); if (L != null && (!B || B.ws !== ST.ws || !sameData(B.value, L))) held.push(k); }
+      ST.pendN = held.length;
+      if (S && !reloading && !Object.keys(ST.needApply).length) { if (held.length) setStatus('waiting', 'saved on this device, will be sent by itself in a moment. "Sync now" sends it at once'); else setStatus('synced'); }
     } catch (e) {
       if (e.offline) setStatus('offline');
       else if (e.status === 401 || !S) { /* sign-in screen is shown by refresh() */ }

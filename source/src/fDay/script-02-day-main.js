@@ -12,6 +12,15 @@
   }
 
 const STATE_KEY = 'dayEndReport_v5';   // old single-day key, read once to migrate
+// Round 439: this page saves its whole list from memory. If the stored list changed since this page last read or saved it (an update
+// from the cloud, another section), saving would erase that change. Then both are combined with the cloud's own three-way merge.
+var stSeen = { raw: null, base: null };
+function safeWrite(key, mine) {
+  var raw = localStorage.getItem(key), out = mine;
+  if (raw !== null && stSeen.base !== null && raw !== stSeen.raw) { try { out = window.parent.hubCloud.mergeStr(stSeen.base, mine, raw, []); } catch (e) { out = mine; } }
+  localStorage.setItem(key, out);
+  stSeen = { raw: out === mine ? localStorage.getItem(key) : null, base: mine };   // raw null: this page has not read the other side's rows yet, so the next save combines again
+}
 const DAYS_KEY = 'dayEndReport_v6';    // all days live here
 const THEME_KEY = 'dayEndReport_theme';
 const SECTION_KEYS = ['tasks', 'calls', 'whatsapp', 'tickets', 'other'];
@@ -50,7 +59,7 @@ function loadDays() {
   const isK = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
   if (storageAvailable) {
     try {
-      const raw = localStorage.getItem(DAYS_KEY);
+      const raw = localStorage.getItem(DAYS_KEY); stSeen = { raw: raw, base: raw };
       if (raw) {
         const p = JSON.parse(raw), src = (p && p.days) || {};
         Object.keys(src).forEach(k => { if (isK(k)) out[k] = cleanDay(src[k]); });
@@ -140,7 +149,7 @@ function saveState() {
   try {
     const out = {};
     Object.keys(days).forEach(k => { if (entryCount(days[k]) > 0 || k === selDay) out[k] = days[k]; });
-    localStorage.setItem(DAYS_KEY, JSON.stringify({ v: 6, days: out }));
+    safeWrite(DAYS_KEY, JSON.stringify({ v: 6, days: out }));
   } catch(e) {}
 }
 

@@ -1702,3 +1702,6 @@ See `FEATURES_V437_3D_ART_BUILD.md`.
 
 ## R438: Phoenix refinements and the list of everything approved
 See `FEATURES_V438_EVERYTHING_APPROVED.md`.
+
+## R439: entries reach the other device on time, and "Synced" is true, and a page no longer erases newer data
+See `FEATURES_V439_SYNC_ARRIVES_ON_TIME.md`.

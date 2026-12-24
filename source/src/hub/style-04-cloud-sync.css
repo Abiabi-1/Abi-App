@@ -3,7 +3,7 @@
 .cl-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a8f98; flex: none; }
 .cl-pill[data-s="synced"] .cl-dot { background: #3ecf8e; }
 .cl-pill[data-s="syncing"] .cl-dot { background: #f5b942; animation: clPulse 1s infinite; }
-.cl-pill[data-s="offline"] .cl-dot, .cl-pill[data-s="pending"] .cl-dot { background: #f5b942; }
+.cl-pill[data-s="offline"] .cl-dot, .cl-pill[data-s="pending"] .cl-dot, .cl-pill[data-s="waiting"] .cl-dot { background: #f5b942; }
 .cl-pill[data-s="error"] .cl-dot { background: #ef5b5b; }
 @keyframes clPulse { 50% { opacity: .35; } }
 @media (max-width: 640px) { #bar .cl-pill { margin-left: 0; } .cl-pill .cl-lb { display: none; } }

@@ -25,7 +25,9 @@ const entries = p => p.evaluate(() => { const d = JSON.parse(localStorage.getIte
 const viaPage = (p, fn, arg) => p.evaluate(([fn, arg]) => { const w = document.getElementById('fDay').contentWindow; return w.eval('(' + fn + ')(' + JSON.stringify(arg) + ')'); }, [fn, arg]).catch(e => 'ERR ' + e.message);
 const addFn = `function (a) { var d = days; if (!d[a.day]) d[a.day] = { date: a.day, shiftStart: '10:00', shiftEnd: '14:00', hours: {} }; var h = d[a.day].hours['10:00'] || (d[a.day].hours['10:00'] = { tasks: [], calls: [], whatsapp: [], tickets: [], other: [] }); h.tasks.push({ id: a.id, deal: a.id, notes: '', stage: 'Lead' }); saveState(); return 1; }`;
 const delFn = `function (a) { var d = days[a.day]; if (!d) return 0; var h = d.hours['10:00']; if (!h) return 0; var i = h.tasks.findIndex(function (t) { return t.id === a.id; }); if (i < 0) return 0; h.tasks.splice(i, 1); saveState(); return 1; }`;
-const settle = async (sb, ...ps) => { for (let i = 0; i < 3; i++) for (const p of ps) { await p.evaluate(() => window.dispatchEvent(new Event('focus'))).catch(() => {}); await p.waitForTimeout(1500); } };
+// the "cloud already has data" question can open later than the wait after a reload: answer it whenever it is there, as a person would
+const answer = async p => { const ch = p.locator('[data-c="cloud"], [data-c="merge"]'); if (await ch.count().catch(() => 0)) { await ch.first().click().catch(() => {}); await p.waitForTimeout(2500); } };
+const settle = async (sb, ...ps) => { for (let i = 0; i < 3; i++) for (const p of ps) { await answer(p); await p.evaluate(() => window.dispatchEvent(new Event('focus'))).catch(() => {}); await p.waitForTimeout(1500); } };
 (async () => {
   const b = await H.chromium.launch(), sb = H.fakeSupabase(); const log = [];
   const A = await device(b, sb, true); await A.p.waitForTimeout(2500); const B = await device(b, sb, false); await B.p.waitForTimeout(3000);

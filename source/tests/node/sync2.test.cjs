@@ -13,6 +13,7 @@ async function device(b, sb, first) {
   await ctx.addInitScript(t0 => { const RD = Date, s0 = RD.now(); class D extends RD { constructor(...a) { if (!a.length) super(t0 + (RD.now() - s0)); else super(...a); } static now() { return t0 + (RD.now() - s0); } } window.Date = D; }, T0);
   const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', e => p.__errs.push(String(e && (e.stack || e.message || e))));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500);
+  if (!first) await p.waitForSelector('[data-c="cloud"]', { timeout: 12000 }).catch(() => {});   // the question can open later than the wait above
   const ch = p.locator('[data-c="cloud"]'); if (await ch.count()) { await ch.first().click(); await p.waitForTimeout(2500); }
   return { ctx, p };
 }
@@ -28,8 +29,9 @@ const settle = async (...ps) => { for (let i = 0; i < 3; i++) for (const p of ps
   check('B got the Day End and the Won Deals', names(await slot(B.p)) === 'Alpha Mart,Beta Cafe' && ((await ls(B.p, 'dealsTracker_v1')) || []).length === 1);
   // 1. Won Deals: add on A, B's open Won Deals page shows it
   await edit(A.p, 'dealsTracker_v1', "d.push({id:'w2',deal:'Won Two',notes:'',plan:'Free',billing:'',price:'',ts:Date.UTC(2026,10,28),day:'2026-11-28',hk:'10:00'})");
-  await settle(A.p, B.p);
-  check('a Won Deal added on A reaches B', ((await ls(B.p, 'dealsTracker_v1')) || []).some(x => x.deal === 'Won Two'));
+  const gotWon = async () => ((await ls(B.p, 'dealsTracker_v1').catch(() => null)) || []).some(x => x.deal === 'Won Two');
+  await settle(A.p, B.p); for (let i = 0; i < 20 && !(await gotWon()); i++) await B.p.waitForTimeout(1000);   // the app applies an update after 12 quiet seconds
+  check('a Won Deal added on A reaches B', await gotWon());
   // 2. delete an entry on A while B is offline; B comes back: it stays deleted and B's own new entry survives
   sb.S.offline = true;
   await edit(A.p, 'dayEndReport_v6', "var s=d.days['2026-11-28'].hours['10:00'];s.tasks=s.tasks.filter(function(t){return t.id!=='e2'});s.at.tasks=[s.at.tasks[0]]");

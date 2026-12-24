@@ -389,9 +389,18 @@ try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch 
 // understands, exactly as before, but the ones it does not are now set aside and written back
 // untouched, so a row the loader cannot read is no longer a row that gets destroyed.
 var asideRows = [];
+// Round 439: this page saves its whole list from memory. If the stored list changed since this page last read or saved it (an update
+// from the cloud, another section), saving would erase that change. Then both are combined with the cloud's own three-way merge.
+var stSeen = { raw: null, base: null };
+function safeWrite(key, mine) {
+  var raw = localStorage.getItem(key), out = mine;
+  if (raw !== null && stSeen.base !== null && raw !== stSeen.raw) { try { out = window.parent.hubCloud.mergeStr(stSeen.base, mine, raw, []); } catch (e) { out = mine; } }
+  localStorage.setItem(key, out);
+  stSeen = { raw: out === mine ? localStorage.getItem(key) : null, base: mine };   // raw null: this page has not read the other side's rows yet, so the next save combines again
+}
 function loadLocal() {
   try {
-    var a = JSON.parse(localStorage.getItem('dealsTracker_v1') || '[]');
+    var raw0 = localStorage.getItem('dealsTracker_v1'), a = JSON.parse(raw0 || '[]'); stSeen = { raw: raw0, base: raw0 };
     if (!Array.isArray(a)) { asideRows = []; return []; }
     var ok = function (x) { return x && typeof x === 'object' && x.deal; };
     asideRows = a.filter(function (x) { return !ok(x); });
@@ -401,7 +410,7 @@ function loadLocal() {
   } catch (e) { asideRows = []; return []; }
 }
 function saveLocal() {
-  try { localStorage.setItem('dealsTracker_v1', JSON.stringify(asideRows.length ? deals.concat(asideRows) : deals)); }
+  try { safeWrite('dealsTracker_v1', JSON.stringify(asideRows.length ? deals.concat(asideRows) : deals)); }
   catch (e) { if (!saveLocal.warned) { saveLocal.warned = true; toast('Couldn’t save on this device. Export to Excel to keep a copy.'); } }
 }
 

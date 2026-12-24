@@ -13,6 +13,7 @@ async function device(b, sb, first) {
   await ctx.addInitScript(t0 => { const RD = Date, s0 = RD.now(); class D extends RD { constructor(...a) { if (!a.length) super(t0 + (RD.now() - s0)); else super(...a); } static now() { return t0 + (RD.now() - s0); } } window.Date = D; }, T0);
   const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', e => p.__errs.push(String(e && (e.stack || e.message || e))));
   await p.goto('http://legacy.local/index.html'); await p.waitForTimeout(3500);
+  if (!first) await p.waitForSelector('[data-c="cloud"]', { timeout: 12000 }).catch(() => {});   // the question can open later than the wait above
   const ch = p.locator('[data-c="cloud"]'); if (await ch.count()) { await ch.first().click(); await p.waitForTimeout(2500); }
   return { ctx, p };
 }
