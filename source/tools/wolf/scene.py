@@ -8,7 +8,7 @@ class Scene:
         sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = res; sc.render.use_persistent_data = False; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.cycles_curves.shape = 'RIBBONS'; sc.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
         W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; bg = [n for n in W.node_tree.nodes if n.type == 'BACKGROUND'][0]; bg.inputs[0].default_value = (.30, .48, .78, 1); bg.inputs[1].default_value = .22
         s.lights = {}
-        for n, e, col, sz in (('key', 1.6, (.62, .82, 1), .2), ('rimL', 6. * rim, (.16, 1, .74), .2), ('rimR', 6. * rim, (.14, .60, 1), .2)):
+        for n, e, col, sz in (('key', 1.6, (.62, .82, 1), .2), ('rimL', 4.6 * rim, (.16, 1, .74), .2), ('rimR', 4.8 * rim, (.14, .60, 1), .2)):
             l = bpy.data.lights.new(n, 'SUN'); l.energy = e; l.color = col; l.angle = sz; o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); s.lights[n] = o
         cam = bpy.data.cameras.new('c'); s.cam = bpy.data.objects.new('c', cam); sc.collection.objects.link(s.cam); sc.camera = s.cam
         def mat(n, col=None, rough=.6, attr=None, hair=False, emit=None, coat=0, spec=.5):
@@ -28,7 +28,7 @@ class Scene:
             col = None
             if k in ('skin', 'ear'):
                 col = hc[tree.query(v)[1]] * .5; h = v - HB; hd = wt[:, IX['head']] + wt[:, IX['jaw']] > .5; e = np.minimum(np.linalg.norm(h - E_, axis=1), np.linalg.norm(h - E_ * V(1, -1, 1), axis=1)); dk = np.maximum(ss(.030, .019, e), hd * ss(.09, .12, h[:, 0]) * ss(-.030, -.036, h[:, 2]) * ss(-.066, -.050, h[:, 2]))[:, None]
-                col = col * (1 - dk) + dk * V(.008, .007, .007); inn = hd * ss(.034, .024, np.abs(h[:, 1])) * (np.abs(h[:, 2] + .0455) < .0075) * (h[:, 0] < .235); col = np.where(inn[:, None] > .5, V(.07, .018, .018), col)
+                col = col * (1 - dk) + dk * V(.008, .007, .007); inn = hd * ss(.034, .024, np.abs(h[:, 1])) * (np.abs(h[:, 2] + .0455) < .0075) * (h[:, 0] < .235); col = np.where(inn[:, None] > .5, V(.020, .008, .010), col)
             if k == 'ice': q = np.repeat([0., .15, .75, 1.], 6)[:, None]; col = V(.010, .07, .22) * (1 - q) + V(.26, .74, .92) * q
             o = s.add(k, v, t, col); s.ob.append((o, v, wt))
             if k == 'ice': o.data.shade_flat()

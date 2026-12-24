@@ -37,3 +37,5 @@ Other looks:
 - Quick picture of the new wolf made and sent: body, fur, face, eyes, crown, forehead lines, prowl, curled sleep and run (9 to 17) exist in `source/tools/wolf` only. The app still shows the old wolf (`art/hati_sheet.webp` not changed).
 - Not started: 1 to 8, 18 to 28, Tide moonlet. They wait for the owner's yes to the picture.
 - Seen in the picture, to fix in the build: the run is too dark at small size, the paw that is set forward makes that leg look long, crystals still stand close together from the front.
+- Second picture (owner: face too long, mane looks like feathers): muzzle about a quarter shorter, wedge-shaped face, pale cheeks that run into the mane, upright ears at the corners of the forehead, eyes set deeper; long soft mane from the ears to the shoulders in curved locks, short coat on the rest of the body, slimmer lower legs. Two references from the owner were used for shape only. The linked 3D model is a paid file that cannot be downloaded; nothing of it was copied.
+- To fix in the build: the snarl (jaw too smooth, teeth hardly visible), a few loose strands under the cheek, the run too dark at small size.
