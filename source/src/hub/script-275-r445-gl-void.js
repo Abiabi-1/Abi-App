@@ -32,8 +32,8 @@ vec4 scene(vec2 u){
  float bt=fract(T/3.4),bp=(r0-.35-bt*1.25)*8.;float beat=t5*(exp(-bt*bt*60.)+exp(-(1.-bt)*(1.-bt)*300.));u*=1.-t5*.075*exp(-bp*bp)*(1.-bt);add+=t5*vec3(.30,.20,.85)*exp(-bp*bp*2.)*(1.-bt)*.30*smoothstep(1.45,1.1,r0);
  if(t6>.01&&WV.x<2.6){vec2 w=vec2(cos(WV.y),-sin(WV.y))*.62,e=u-w;float d=length(e),h=(d-WV.x*1.15),k=t6*exp(-WV.x*1.1)*exp(-h*h*22.);u+=e/max(d,.05)*sin(h*24.)*k*.085;add+=vec3(.75,.60,1.5)*k*pow(.5+.5*cos(h*24.),4.)*.55*smoothstep(1.48,1.2,r0);}
  // 4: space is broken glass round the hole. Every splinter bends the light its own way
- float ce=9.,cm=G4*smoothstep(.66,.84,r0)*smoothstep(1.46,1.22,r0),cid=0.;vec2 uj=u;
- if(cm>.01){vec2 g=u0*2.7+vec2(3.3,1.7),ig=floor(g),gf=g-ig;float d1=9.,d2=9.;vec2 n1=vec2(0),o1=vec2(0),o2=vec2(0);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 k=vec2(float(i),float(j)),o=k+vec2(hv(ig+k),hv(ig+k+7.3))-gf;float d=dot(o,o);if(d<d1){d2=d1;o2=o1;d1=d;o1=o;n1=ig+k;}else if(d<d2){d2=d;o2=o;}}
+ float ce=9.,ceg=0.,cm=G4*smoothstep(.66,.84,r0)*smoothstep(1.44,.92,r0),cid=0.;vec2 uj=u;
+ if(cm>.01){vec2 g=u0*3.7*pow(r0,-.62)+vec2(3.3,1.7),ig=floor(g),gf=g-ig;float d1=9.,d2=9.;vec2 n1=vec2(0),n2=vec2(0),o1=vec2(0),o2=vec2(0);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 k=vec2(float(i),float(j)),o=k+vec2(hv(ig+k),hv(ig+k+7.3))-gf;float d=dot(o,o);if(d<d1){d2=d1;o2=o1;n2=n1;d1=d;o1=o;n1=ig+k;}else if(d<d2){d2=d;o2=o;n2=ig+k;}}ceg=hv((n1+n2)*.5+2.7);
   ce=(d2-d1)*.5/max(length(o2-o1),.05);cid=hv(n1+3.1);float op=1.+.35*sin(T*.7+cid*6.);u+=(vec2(cid,hv(n1+5.7))-.5)*.20*cm*op*step(.22,hv(n1+1.9));}
  float zz=(2.18-.30*G2-.12*G3+.10*G5)*.84;u*=zz;uj*=zz;
  eo=vec3(0,.66+.07*sin(T*.3)-.30*G5,4.2);ef=normalize(-eo);er=normalize(cross(ef,vec3(0,1,0)));eu=cross(er,ef);float til=-.28-.22*V*sin(T)+.10*G5;u*=ro(til);uj*=ro(til);
@@ -46,8 +46,8 @@ vec4 scene(vec2 u){
  // the ring of light that circles the hole before it escapes (T1 makes it sharp)
  float g0=abs(mr-1.5*rs);if(!in_)c+=vec3(.92,.82,1.15)*(exp(-g0*mix(24.,28.,t1))*(.75+.25*G4)*wake+t1*exp(-g0*70.)*1.5+.5*beat*exp(-g0*14.));
  // what lies behind: stars and a faint cloud, seen along the bent ray. Near the edge they are pulled into arcs
- if(!in_){vec3 n=normalize(v);float z=dot(n,ef);float m=smoothstep(1.42,.80,r0),dz=smoothstep(.55,.95,z);if(z>.05){vec2 s=vec2(dot(n,er),dot(n,eu))/z;vec3 st=(strf(s+vec2(.13+T*.0012,.07),9.)*1.7+max(strf(s*1.3+vec2(3.1-T*.0008,1.7),17.)-.25,0.)*.9)*dz;float cl=pow(fb(vec3(s*3.4+vec2(2.,5.),T*.02)),2.)*2.2;sky+=(st*(1.+.7*t3)+mix(vec3(.10,.05,.36),vec3(.42,.10,.42),ns(vec3(s*2.6,4.)))*cl*.30*wake)*m;}
-  float hz=exp(-max(0.,r0-.42)*3.4);sky+=vec3(.28,.09,.74)*hz*(.12+.12*G2+.4*H+.35*beat+.25*t8)*wake;}
+ if(!in_){vec3 n=normalize(v);float z=dot(n,ef);float m=smoothstep(1.30,.34,r0+.62*(ns(vec3(u0*2.1,T*.05+9.))-.5)),dz=smoothstep(.55,.95,z);if(z>.05){vec2 s=vec2(dot(n,er),dot(n,eu))/z;vec3 st=(strf(s+vec2(.13+T*.0012,.07),9.)*1.7+max(strf(s*1.3+vec2(3.1-T*.0008,1.7),17.)-.25,0.)*.9)*dz;float cl=pow(fb(vec3(s*3.4+vec2(2.,5.),T*.02)),2.)*2.2;sky+=(st*(1.+.7*t3)+mix(vec3(.050,.018,.17),vec3(.17,.03,.20),ns(vec3(s*2.6,4.)))*cl*.34*wake)*m;}
+  float hz=exp(-max(0.,r0-.42)*3.4)*smoothstep(1.46,.75,r0);sky+=vec3(.19,.05,.52)*hz*(.12+.12*G2+.4*H+.35*beat+.25*t8)*wake;}
  c+=sky*open_*mix(.22,1.,wake);
  // 3: rocks spiral in, are stretched into glowing threads, and are gone
  if(G3>.01){for(int i=0;i<5;i++){float f=float(i),s=fract(T*.075+f*.2+.03*sin(f*5.)),sq=smoothstep(.30,.85,s);float sz=(.085+.045*hv(vec2(f,2.)))*(1.-.75*sq);vec3 hot=mix(vec3(.30,.22,.42),vec3(1.8,1.15,1.5),sq);
@@ -56,7 +56,7 @@ vec4 scene(vec2 u){
  // T2: dust falls in on long spirals
  if(t2>.01){for(int i=0;i<16;i++){float f=float(i),s=fract(T*(.10+.05*hv(vec2(f,4.)))+hv(vec2(f,8.))),rr=mix(1.95,.64,pow(s,1.4)),a=-(f*2.4+4.4*s*s+1.2*s);vec3 k=pj(vec3(cos(a)*rr,(hv(vec2(f,1.))-.5)*.5*(1.-s),sin(a)*rr));if(in_&&k.z<0.)continue;vec2 e=u-k.xy;c+=t2*mix(vec3(.75,.55,1.5),vec3(1.6,1.1,1.1),s)*(exp(-dot(e,e)*900.)*2.+.25*exp(-dot(e,e)*110.))*sin(PI*s);}}
  // the cracks themselves: bright edges, glints that run along them
- if(cm>.01){float eg=hv(floor(vec2(cid*37.,atan(u0.y,u0.x)*1.1)));float k=smoothstep(.030,.0,ce)*(.10+1.1*eg*eg),gl2=pow(.5+.5*sin(T*1.3+cid*30.+r0*5.),6.);c+=cm*(vec3(.80,.62,1.5)*k*(.55+1.5*gl2)+vec3(.30,.18,.75)*exp(-ce*9.)*.16+vec3(.5,.4,.9)*pow(cid,5.)*.12)*mix(.35,1.,wake)*(1.-al*.55);}
+ if(cm>.01){float eg=smoothstep(.30,.95,ceg);float k=smoothstep(.012+.014*eg,.0,ce)*(.02+1.3*eg*eg),gl2=pow(.5+.5*sin(T*1.3+cid*30.+r0*5.),6.);c+=cm*(vec3(.80,.62,1.5)*k*(.55+1.5*gl2)+vec3(.22,.12,.55)*exp(-ce*14.)*.10+vec3(.35,.26,.62)*pow(cid,6.)*.07)*mix(.35,1.,wake)*(1.-al*.55);}
  // 5: two jets from the poles, with a thread of light wound round each
  if(G5>.01){float y=abs(uj.y),sg=sign(uj.y),x=uj.x,w=.045+.075*max(y-.7,0.);float m=smoothstep(.66,.86,y)*smoothstep(2.35,1.25,y)*(in_?0.:1.)*G5;if(m>.01){float n=ns(vec3(x/w*.9,y*4.5-T*5.,sg*3.)),b=exp(-x*x/(w*w));float hx=x-w*1.15*sin(y*8.-T*6.);vec3 jc=mix(vec3(1.1,1.05,1.7),vec3(.42,.20,1.25),smoothstep(.8,1.9,y));c+=(jc*b*(.35+1.1*n)*(1.+.8*t8+H)+vec3(1.3,.8,1.6)*exp(-hx*hx*2600.)*.55+vec3(.25,.12,.8)*exp(-abs(x)*7.)*.20)*m*(sg<0.?1.-al*.8:1.)*wake;}
   // the rare show: a star comes too close, is pulled into a thread and swallowed
@@ -76,14 +76,14 @@ vec4 scene(vec2 u){
   // P = path, newest first: {x, y, a = age 0..1, nx, ny = sideways, s = distance}
   const COL = ['255,236,205', '214,190,255', '150,130,255', '255,150,205'];
   function trail(x, P, cx, cy, rr, now, al) {
-    if (P.length < 2 || al < .01) return; const t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    if (P.length < 2 || al < .01) return; const t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1, m0 = P[Math.min(P.length - 1, 10)], side = (P[0].x - m0.x) * (cy - m0.y) - (P[0].y - m0.y) * (cx - m0.x) < 0 ? -1 : 1; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
     for (let i = 0; i < P.length; i += 4) { const p = P[i], z = rr * (1.5 - .5 * p.a), g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(130,80,255,' + (.15 * al * (1 - p.a) * p.k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(90,40,220,0)'); x.fillStyle = g; x.fillRect(p.x - z, p.y - z, z * 2, z * 2); }
     for (let i = 0; i < P.length; i += few) {
       const p = P[i], id = Math.round(p.s / (rr * .13)), life = Math.pow(1 - p.a, 1.2) * Math.min(1, p.a * 10) * p.k; if (life < .02) continue;
       for (let j = 0; j < 3; j++) {
         const h = rnd(id * 3.1 + j * 17), h2 = rnd(id * 7.7 + j * 5), sd = (h - .5) * 2, w = rr * (.25 + 1.25 * Math.sqrt(p.a)) * sd, pull = 1 - .10 * Math.sin(t * 1.3 + h * 9), X = p.x + p.nx * w, Y = p.y + p.ny * w, dx = X - cx, dy = Y - cy, d = Math.hypot(dx, dy) * pull; if (d < rr * .72) continue;
-        const f = rr / d, len = cl(.05 + 1.05 * f * f + .10 * h2, .02, 1.15), an = Math.atan2(dy, dx), tw = .55 + .45 * Math.sin(t * 4 + h * 50);
-        x.strokeStyle = 'rgba(' + COL[(h2 * 4) | 0] + ',' + cl(al * life * tw * (.7 + .9 * h2), 0, 1).toFixed(3) + ')'; x.lineWidth = Math.max(.6, rr * (.032 + .055 * h2 * h2)); x.beginPath(); x.arc(cx, cy, d, an - len * .5, an + len * .5); x.stroke();
+        const f = rr / d, len = cl(.10 + 1.25 * f * f + .12 * h2, .04, 1.5), fall = cl(.07 + .55 * f * f, .05, .62), an = Math.atan2(dy, dx), tw = .55 + .45 * Math.sin(t * 4 + h * 50);
+        x.strokeStyle = 'rgba(' + COL[(h2 * 4) | 0] + ',' + cl(al * life * tw * (.7 + .9 * h2), 0, 1).toFixed(3) + ')'; x.lineWidth = Math.max(.6, rr * (.032 + .055 * h2 * h2)); x.beginPath(); for (let q = 0; q <= 7; q++) { const u = q / 7, r = d * (1 - fall * u * u), b = an + side * len * (u - .25); q ? x.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r) : x.moveTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); } x.stroke();   // it curves into the hole
       }
     }
     x.restore();
@@ -115,4 +115,31 @@ vec4 scene(vec2 u){
       const w = world(); if (!w) return; const H = w.path(I, o, now); if (I.oT > .01) trail(x, H, o.cx, o.cy, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
     }, flat, trail
   } });
+  // ---- R446: what the hole does to the things round it (called by the live drawing in script-146 while this look is worn)
+  const D = document, ID = 'sr_void', cfg = () => { try { return JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; } catch (e) { return {}; } };
+  // the big moon's own canvas, with its place in this window
+  function moon() {
+    try { const h = D.getElementById('r191MoonCv'); if (D.documentElement.classList.contains('r191') && h) { const b = h.getBoundingClientRect(); return b.width ? { c: h, x: b.left, y: b.top, w: b.width, h: b.height } : null; }
+      const f = D.getElementById('fDay'), a = f.getBoundingClientRect(), c = f.contentDocument.getElementById('moonCv'), b = c.getBoundingClientRect(); return a.width && b.width ? { c, x: a.left + b.left, y: a.top + b.top, w: b.width, h: b.height } : null; } catch (e) { return null; }
+  }
+  // the edge of the moon is pulled towards the hole: thin rings, each one shows the moon from a little further out
+  function lens(x, X, Y, R, k, q, m) {
+    q = q || (W.hubR269a && W.hubR269a.disc && W.hubR269a.disc()); if (!q || Math.abs(Math.hypot(X - q.x, Y - q.y) - q.R) > R * 2.3) return false; m = m || moon(); if (!m || !m.c.width) return false;
+    const N = 16, a0 = .5 * R, a1 = 2.1 * R; x.save(); x.globalAlpha *= k;
+    for (let i = 0; i < N; i++) { const r0 = a0 + (a1 - a0) * i / N, r1 = a0 + (a1 - a0) * (i + 1) / N + .5, r = (r0 + r1) / 2, f = 1 - (r - a0) / (a1 - a0), z = r / (r + .85 * R * f * f);
+      x.save(); x.beginPath(); x.arc(X, Y, r1, 0, TAU); x.arc(X, Y, r0, 0, TAU, true); x.clip(); x.translate(X, Y); x.scale(z, z); x.translate(-X, -Y); x.beginPath(); x.arc(q.x, q.y, q.R, 0, TAU); x.clip(); x.drawImage(m.c, m.x, m.y, m.w, m.h); x.restore(); }
+    x.restore(); hum(); return true;
+  }
+  // sparks of a hit do not fly away: they turn round the hole and fall in. u = 0..1
+  function fall(s, u, X, Y) { const dx = s.x - X, dy = s.y - Y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + (s.v % 2 > 1 ? 1 : -1) * 3.6 * u * u, r = d * (1 - Math.pow(u, 2.2)) + s.v * .55 * u * (1 - u); return [X + Math.cos(a) * r, Y + Math.sin(a) * r]; }
+  // a new hour: the old number is pulled into a thread and gone, the new one comes back out
+  const N = { h: null, t0: -1e9, old: '', last: '' };
+  function num(txt, now, hour) { const h = hour == null ? new Date().getHours() : hour; if (N.h != null && h !== N.h) { N.t0 = now; N.old = N.last; } N.h = h; N.last = txt; const u = (now - N.t0) / 1900; if (u < 0 || u >= 1) return null; const e = u < .5 ? Math.pow(u * 2, 2) : Math.pow(2 - u * 2, 2); return { txt: u < .5 ? N.old : txt, sx: 1 - .86 * e, sy: 1 + 2.6 * e, a: 1 - .85 * e * e }; }
+  // a deep, very soft hum while it passes the edge of the moon: at most once in three minutes, own switch in Settings > Rocket
+  let ac = null, hAt = -1e9; function hum(force) {
+    const n = performance.now(); if (!force && (n - hAt < 180000 || D.hidden || G.typing())) return false; const c = cfg(); if (c.sound === false || c.hum === false || (W.hubR367 && W.hubR367.cfg().snd === '0')) return false;
+    try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); if (ac.state !== 'running') { ac.resume(); if (!force) return false; } hAt = n; const t = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 210; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + 1.4); g.gain.linearRampToValueAtTime(.055, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 4.4); f.connect(g); g.connect(ac.destination);
+      [[52, .8], [52.7, .8], [104.6, .5], [157, .22]].forEach(v => { const o = ac.createOscillator(), k = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(v[0] * 1.03, t); o.frequency.linearRampToValueAtTime(v[0] * .94, t + 4.4); k.gain.value = v[1]; o.connect(k); k.connect(f); o.start(t); o.stop(t + 4.5); }); return true; } catch (e) { return false; }
+  }
+  W.hubR446v = { ID, lens, fall, num, hum, moon };
 })(window);

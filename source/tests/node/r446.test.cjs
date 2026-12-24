@@ -1,0 +1,21 @@
+// R446: painted northern-light trail from T5 (Hati), wind of clouds and spray (World Within), Void: sparks fall in, moon edge bends, hum switch, number stretches at a new hour, dark halo behind the number, ears turn to a new entry
+process.env.LEGACY_DIST=process.argv[2];const H=require('./_h.cjs');let bad=0;const ok=(n,v,g)=>{if(!g)bad++;console.log((g?'ok   ':'FAIL ')+n,JSON.stringify(v).slice(0,500));};
+(async()=>{const b=await H.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await H.context(b,{viewport:{width:390,height:844},deviceScaleFactor:1}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});
+await p.addInitScript(()=>{window.__r437soft=1;if(!localStorage.getItem('hub_r312_shop'))localStorage.setItem('hub_r312_shop',JSON.stringify({own:{ast_aurora:{t:1},sr_void:{t:1},sr_world:{t:1}},eq:{ast:'sr_void'},us:{ast_aurora:5,sr_void:5},st:{ast_aurora:5,sr_void:5}}));});
+await p.goto('http://legacy.local/index.html');await p.waitForTimeout(3500);
+const a=await p.evaluate(()=>{const n=performance.now(),run=(id,T,hit)=>{const O=hubTierOwn[id],I={S:[],demo:false},c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');for(let i=0;i<70;i++){x.clearRect(0,0,360,360);const k=i*.08;if(hit)I.S=[{x:0,y:0,t0:n+69*33-hit,d:900,a:1}];O.draw(I,x,{id,T,cx:180+100*Math.cos(k),cy:180+100*Math.sin(k),rr:20,vx:0,vy:0,vis:1},n+i*33);}const q=x.getImageData(0,0,360,360).data;let m=0,w=0;for(let k=0;k<q.length;k+=4){if(q[k+3]>12)m++;if(q[k]>170&&q[k+3]>120)w++;}return[m,w];};
+ return{hati:[4,5,6,7,8].map(T=>run('ast_aurora',T)[0]),hit:run('ast_aurora',8,500)[1],calm:run('ast_aurora',8)[1],world:[7,8].map(T=>run('sr_world',T)[0])};});
+ok('Hati: the trail starts at T5 and grows to T8; a hit sends a bright whirl',a,a.hati[1]>a.hati[0]*1.3&&a.hati[2]>a.hati[1]&&a.hati[4]>a.hati[2]*1.1&&a.hit>a.calm);
+ok('World Within: clouds and spray only at T8',a.world,a.world[0]===0&&a.world[1]>800);
+const d=await p.evaluate(()=>{const V=hubR446v,o={};const s={x:130,y:100,v:80},far=V.fall(s,.4,100,100),end=V.fall(s,1,100,100);o.end=Math.hypot(end[0]-100,end[1]-100);o.mid=Math.hypot(far[0]-100,far[1]-100);
+ const m=document.createElement('canvas');m.width=m.height=200;const y=m.getContext('2d');y.fillStyle='#c33';y.beginPath();y.arc(100,100,90,0,7);y.fill();
+ const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),n=()=>{const q=x.getImageData(0,0,300,300).data;let k=0;for(let i=3;i<q.length;i+=4)if(q[i]>40)k++;return k;},Q={x:100,y:100,R:90},M={c:m,x:0,y:0,w:200,h:200};
+ o.near=V.lens(x,205,100,20,1,Q,M);const q=x.getImageData(194,100,1,1).data;o.bulge=q[3];o.nearPx=n();x.clearRect(0,0,300,300);o.far=V.lens(x,270,100,20,1,Q,M);o.farPx=n();
+ V.num('12',-9999,9);o.h0=V.num('12',1000,9);o.h1=V.num('0',2000,10);const t=V.num('0',2800,10),u=V.num('0',3100,10);o.old=t&&t.txt;o.thin=t&&t.sx<.6&&t.sy>1.5;o.neu=u&&u.txt;o.done=V.num('0',4000,10);
+ let snd=0;const P=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){snd++;return P.call(this)};localStorage.setItem('hub_r126_cfg','{"hum":false}');V.hum(true);o.off=snd;localStorage.setItem('hub_r126_cfg','{}');V.hum(true);o.on=snd;o.moon=!!V.moon();
+ const {pose,B}=hubR442,z=v=>{const r={vx:0,vy:0};pose('ast_aurora',r,200,300,v);return r.fv;};z('3');z('4');o.ear0=B.en>0;return o;});
+ok('sparks end in the hole',[d.mid,d.end],d.end<1&&d.mid>1);
+ok('the moon edge is pulled out only when the hole is near it',[d.near,d.bulge,d.nearPx,d.far,d.farPx],d.near===true&&d.bulge>100&&d.far===false&&d.farPx===0);
+ok('a new hour stretches the old number, then the new one comes',[d.h0,d.old,d.thin,d.neu,d.done],d.h0===null&&d.old==='12'&&d.thin&&d.neu==='0'&&d.done===null);
+ok('hum has its own switch; the real moon is found; ears turn to an entry',[d.off,d.on,d.moon,d.ear0],d.off===0&&d.on>0&&d.moon&&d.ear0);
+await b.close();console.log(bad?bad+' FAIL':'ALL OK');process.exit(bad?1:0)})();

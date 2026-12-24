@@ -108,29 +108,31 @@ vec4 scene(vec2 u){
   });
   // ---------- the day tiers of this world, for the shared engine (script-153): texts, wave, tail ----------
   const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  // one ray of real aurora light: bright green lower edge, blue-green body, violet fading up. Painted once.
-  let RAY = null, HAZE = null;
-  function ray() {
-    if (RAY) return RAY; RAY = [0, 1].map(m => { const c = document.createElement('canvas'); c.width = 16; c.height = 96; const x = c.getContext('2d'), g = x.createLinearGradient(0, 96, 0, 0);
-      (m ? [[0, '90,255,210,0'], [.06, '150,255,225,1'], [.22, '60,215,255,.62'], [.55, '90,120,255,.28'], [1, '150,70,255,0']] : [[0, '70,255,150,0'], [.06, '170,255,190,1'], [.24, '60,255,165,.62'], [.55, '110,130,255,.28'], [.8, '225,80,235,.12'], [1, '200,60,255,0']]).forEach(q => g.addColorStop(q[0], 'rgba(' + q[1] + ')'));
-      x.fillStyle = g; x.fillRect(0, 0, 16, 96); const s = x.createLinearGradient(0, 0, 16, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(.5, '#000'); s.addColorStop(1, 'rgba(0,0,0,0)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = s; x.fillRect(0, 0, 16, 96); return c; });
-    HAZE = document.createElement('canvas'); HAZE.width = HAZE.height = 64; const h = HAZE.getContext('2d'), g = h.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(70,255,190,.30)'); g.addColorStop(.5, 'rgba(60,160,255,.12)'); g.addColorStop(1, 'rgba(120,70,255,0)'); h.fillStyle = g; h.fillRect(0, 0, 64, 64); return RAY;
+  // soft pieces of cloud and one drop of spray, painted once
+  let PUFF = null, DROP = null;
+  function puffs() {
+    if (PUFF) return PUFF; const mk = f => { const c = document.createElement('canvas'); c.width = c.height = 96; f(c.getContext('2d')); return c; };
+    PUFF = [0, 1, 2].map(k => mk(x => { for (let i = 0; i < 26; i++) { const h = v => { const q = Math.sin((i * 7 + k * 53 + v) * 127.1) * 43758.5453; return q - Math.floor(q); }, a = h(1) * TAU, d = 30 * Math.sqrt(h(2)), r = 8 + 13 * h(3), X = 48 + Math.cos(a) * d * 1.05, Y = 48 + Math.sin(a) * d * .55, g = x.createRadialGradient(X, Y - r * .25, 0, X, Y, r), u = Y < 48 ? '232,244,255' : '122,160,205'; g.addColorStop(0, 'rgba(' + u + ',.30)'); g.addColorStop(1, 'rgba(' + u + ',0)'); x.fillStyle = g; x.fillRect(X - r, Y - r, r * 2, r * 2); } }));
+    DROP = mk(x => { const g = x.createRadialGradient(48, 48, 0, 48, 48, 46); g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(170,240,255,.75)'); g.addColorStop(1, 'rgba(40,170,230,0)'); x.fillStyle = g; x.fillRect(0, 0, 96, 96); }); return PUFF;
   }
-  function n1(p) { const i = Math.floor(p), f = p - i, h = k => { const s = Math.sin(k * 127.1) * 43758.5453; return s - Math.floor(s); }, u = f * f * (3 - 2 * f); return h(i) + (h(i + 1) - h(i)) * u; }
-  // P = path, newest first: {x, y, s = distance travelled there, a = age 0..1, nx, ny = the way the light stands, k = 0..1 strength}
-  function aurora(x, P, rr, now, al) {
-    if (P.length < 2 || al < .01) return; const R = ray(), t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1; x.save(); x.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < P.length; i += 3) { const p = P[i], z = rr * (2.2 - .8 * p.a); x.globalAlpha = al * .42 * (1 - p.a) * p.k; x.drawImage(HAZE, p.x + p.nx * rr * .55 - z, p.y + p.ny * rr * .55 - z, z * 2, z * 2); }
-    for (let i = P.length - 1; i >= 0; i -= few) {
-      const p = P[i], f = p.s / rr, life = Math.pow(1 - p.a, 1.3) * Math.min(1, p.a * 9);
-      // two curtains, one behind the other; the lower edge folds, the rays flicker along it and slowly wander
-      for (let j = 0; j < 2; j++) {
-        const b = Math.pow(n1(f * 7.5 + j * 31 + t * (j ? -1.3 : 1.7)), 1.7) * (.45 + .9 * n1(f * 1.3 - t * .7 + j * 9)), fold = (Math.sin(f * 1.5 + t * 1.1 + j * 2.1) * .32 + Math.sin(f * 3.7 - t * .8) * .13) * rr * (.4 + p.a) + (j ? .30 : -.12) * rr, h = rr * (1.0 + 1.5 * n1(f * 2.1 + t * .5 + j * 17)) * (.55 + .7 * p.a) * p.k, w = rr * .30;
-        const q = life * al * b * p.k * (j ? .95 : 1.35) * few; if (q < .015) continue; x.globalAlpha = Math.min(1, q);
-        const m = x.getTransform(); x.transform(-p.ny, p.nx, -p.nx, -p.ny, p.x + p.nx * fold, p.y + p.ny * fold); x.drawImage(R[j], -w / 2, -h, w, h); x.setTransform(m);
-      }
-      if (i % 5 === 0) { const g = n1(p.s * .37 + 5), u = .5 + .5 * Math.sin(t * 5 + g * 40); x.globalAlpha = al * life * u * .9; x.fillStyle = '#eafff6'; const up = rr * (.2 + 1.3 * g + .5 * p.a); x.beginPath(); x.arc(p.x + p.nx * up, p.y + p.ny * up, Math.max(.5, rr * .035), 0, TAU); x.fill(); }
-    }
+  // sideways direction of every point taken from the path itself. The one kept by path() turns over where the path turns, which left a kink
+  const straight = P0 => P0.map((p, i) => { const a = P0[Math.max(0, i - 3)], b = P0[Math.min(P0.length - 1, i + 3)], d = Math.hypot(a.x - b.x, a.y - b.y) || 1; return { x: p.x, y: p.y, a: p.a, s: p.s, k: p.k, nx: (a.y - b.y) / d, ny: (b.x - a.x) / d }; });
+  // R446: the wind of a living world: streaming clouds above, a band of torn sea with spray below, a breath of green light on the clouds.
+  // P = path, newest first: {x, y, s = distance travelled there, a = age 0..1, nx, ny = up, k = 0..1 strength}
+  function wind(x, P0, rr, now, al) {
+    const P = straight(P0);
+    if (P.length < 2 || al < .01) return; const F = puffs(), t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1; x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; const hs = n => { const v = Math.sin(n * 127.1 + 3.3) * 43758.5453; return v - Math.floor(v); };
+    // the sea it drags along: one torn sheet of water that rolls and thins out, with foam on its crest
+    x.globalCompositeOperation = 'lighter'; const N = few > 1 ? 5 : 11, roll = f => .5 + .5 * Math.sin(f * 1.15 + t * .9), edge = (p, v) => { const f = p.s / rr, w = Math.pow(1 - p.a, .8); return rr * (-.62 + (.15 + .62 * roll(f)) * (v - .5) * w + .14 * Math.sin(f * .8 + t * .5) - .22 * p.a); };
+    for (let b = 0; b < 7; b++) { const i0 = Math.floor(P.length * b / 7), i1 = Math.min(P.length - 1, Math.floor(P.length * (b + 1) / 7)), m = (P[i0].a + P[i1].a) / 2; if (i1 <= i0) continue; x.beginPath(); for (let i = i0; i <= i1; i++) { const p = P[i], o = edge(p, 0); i === i0 ? x.moveTo(p.x + p.nx * o, p.y + p.ny * o) : x.lineTo(p.x + p.nx * o, p.y + p.ny * o); } for (let i = i1; i >= i0; i--) { const p = P[i], o = edge(p, 1); x.lineTo(p.x + p.nx * o, p.y + p.ny * o); } x.closePath(); x.globalAlpha = al * .42 * Math.pow(1 - m, 1.3) * Math.min(1, m * 9 + .3); x.fillStyle = b < 2 ? '#1c86c8' : '#155f9e'; x.fill(); }
+    for (let j = 0; j < N; j++) { const v = Math.pow(j / (N - 1), 1.6), h = hs(j + 60), top = j === N - 1; let i = 0; for (let b = 0; b < 6 && i < P.length; b++) { x.beginPath(); let on = 0; for (; i < P.length; i++) { const p = P[i], o = edge(p, v) + rr * .03 * Math.sin(p.s / rr * 5 + j * 2 + t * 2); on++ ? x.lineTo(p.x + p.nx * o, p.y + p.ny * o) : x.moveTo(p.x + p.nx * o, p.y + p.ny * o); if (p.a > (b + 1) / 6 && on > 1) break; }
+      if (on > 1) { const m = (b + .5) / 6; x.globalAlpha = al * (top ? .8 : .10 + .30 * h) * Math.min(1, m * 7) * Math.pow(1 - m, 1.5); x.strokeStyle = top ? '#dff9ff' : ['#1c7fd0', '#38c4e6', '#8fe9ff', '#1656a8'][(h * 4) | 0]; x.lineWidth = Math.max(.6, rr * (top ? .07 : .04 + .15 * (1 - h)) * (1.05 - m)); x.setLineDash(top ? [rr * .5, rr * .12, rr * .2, rr * .25] : [rr * (1 + 2 * h), rr * .3]); x.lineDashOffset = -t * rr * (.4 + h); x.stroke(); } } } x.setLineDash([]);
+    // spray: drops leave the crest, rise and fall back
+    for (let i = 1; i < P.length; i += few) { const p = P[i], k = Math.round(p.s / (rr * .13)); for (let j = 0; j < 2; j++) { const h = hs(k * 3 + j * 17), h2 = hs(k * 5 + j * 7); if (h2 > .55) continue; const u = cl(p.a * (1.6 + h), 0, 1), up = rr * (-.35 + (h - .3) * .6 + 1.3 * u * (1 - u) * h - .5 * u * u), z = rr * (.05 + .09 * h2) * (1 - .5 * u); x.globalAlpha = al * p.k * Math.sin(Math.PI * Math.min(1, u * 1.1 + .06)) * .95; x.drawImage(DROP, p.x + p.nx * up + (h - .5) * rr * .5 - z, p.y + p.ny * up - z, z * 2, z * 2); } }
+    // clouds: two layers, the near one lower and faster, torn into longer pieces with age
+    x.globalCompositeOperation = 'source-over'; for (let i = P.length - 1; i >= 0; i--) { const p = P[i], k = Math.round(p.s / (rr * .13)); if (k % (3 * few)) continue; const h = hs(k), h2 = hs(k + 91), up = rr * (.10 + .75 * h + .12 * Math.sin(t * .7 + k)), z = rr * (.55 + .55 * h2) * (.55 + .8 * p.a), q = al * p.k * Math.min(1, p.a * 8) * Math.pow(1 - p.a, 1.1) * .85, b = P[Math.min(P.length - 1, i + 3)], c = P[Math.max(0, i - 3)]; if (q < .02) continue; x.save(); x.translate(p.x + p.nx * up, p.y + p.ny * up); x.rotate(Math.atan2(c.y - b.y, c.x - b.x)); x.scale(1.25 + p.a * 1.1, .72); x.globalAlpha = q; x.drawImage(F[k % 3 < 0 ? 0 : (k / 3 | 0) % 3], -z, -z, z * 2, z * 2); x.restore(); }
+    // a little northern light on the cloud tops, no curtains: those belong to Hati now
+    x.globalCompositeOperation = 'lighter'; for (let i = 2; i < P.length; i += 6) { const p = P[i], X = p.x + p.nx * rr * .7, Y = p.y + p.ny * rr * .7, z = rr * 1.1, g = x.createRadialGradient(X, Y, 0, X, Y, z); g.addColorStop(0, 'rgba(70,255,190,.14)'); g.addColorStop(1, 'rgba(60,160,255,0)'); x.globalAlpha = al * p.k * (1 - p.a) * (.6 + .4 * Math.sin(t + i)); x.fillStyle = g; x.fillRect(X - z, Y - z, z * 2, z * 2); }
     x.restore();
   }
   // the tail remembers where the world was for 1.5 s, evenly spaced, so a slow and a fast phone show the same curtain
@@ -163,7 +165,7 @@ vec4 scene(vec2 u){
   }
   const PR = .80;   // planet radius in look units, as in the shader
   const NAMES = ['Asleep', 'First light', 'Wind', 'High tide', 'Migration', 'Heartbeat', 'Great wave', 'Seven stars', 'Living world'];
-  const TEXT = ['dim and calm, slow clouds', 'a warm sunrise line crosses the planet', 'clouds stream, and trail behind it in flight', '15% bigger, waves roll round it', 'flocks of light circle the planet', 'light pulses under sea and land', 'every hit sends a wave round the globe', 'seven stars join up; a hit scatters them', 'sea, forests and clouds glow, with an aurora tail'];
+  const TEXT = ['dim and calm, slow clouds', 'a warm sunrise line crosses the planet', 'clouds stream, and trail behind it in flight', '15% bigger, waves roll round it', 'flocks of light circle the planet', 'light pulses under sea and land', 'every hit sends a wave round the globe', 'seven stars join up; a hit scatters them', 'sea, forests and clouds glow, and a wind of clouds and sea spray follows it'];
   W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { sr_world: {
     names: NAMES, text: TEXT, glow: [90, 180, 255],
     // what the tiers do differently per stage (item 15)
@@ -172,9 +174,9 @@ vec4 scene(vec2 u){
       const T = o.T | 0, rr = o.rr; if (I.oT == null) I.oT = T >= 8 ? 1 : 0; const dt = Math.min(.1, (now - (I.oL || now)) / 1000); I.oL = now; I.oT += ((T >= 8 ? 1 : 0) - I.oT) * Math.min(1, dt * 2.5);
       I.S = I.S.filter(s => now - s.t0 < 3000); if (I.up && now - I.up.t0 > 1200) I.up = null;
       if (I.demo && T >= 6 && now - (I.oW || 0) > 5000) { I.oW = now; I.S.push({ x: o.cx, y: o.cy, t0: now, d: 1100, a: -2.5 }); }   // the shop shows the wave by itself
-      if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } x.save(); x.beginPath(); x.rect(o.cx - 900, o.cy - 900, 1800, 1800); x.arc(o.cx, o.cy, rr * (this.size || 1.0), 0, TAU, true); x.clip('evenodd'); aurora(x, P, rr, now, I.oT * .9); x.restore(); } return; }
-      const H = path(I, o, now); if (I.oT > .01) aurora(x, H, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
+      if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } x.save(); x.beginPath(); x.rect(o.cx - 900, o.cy - 900, 1800, 1800); x.arc(o.cx, o.cy, rr * (this.size || 1.0), 0, TAU, true); x.clip('evenodd'); wind(x, P, rr, now, I.oT * .9); x.restore(); } return; }
+      const H = path(I, o, now); if (I.oT > .01) wind(x, H, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
     },
-    flat, aurora, path
+    flat, wind, path, straight
   } });
 })(window);

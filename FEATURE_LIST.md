@@ -1721,3 +1721,9 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 ## Round 444 and 445: Hati as a real wolf, Heart of the Void
 - Hati: real fur, night-dark coat, burning blue eyes, crown of ice; breath, distant howl (own switch), snow, running, young wolves, silver at full moon. `FEATURES_V444_HATI_REAL_WOLF.md`.
 - Heart of the Void: five new stages and nine own day tiers, light really bends. `FEATURES_V445_HEART_OF_THE_VOID.md`.
+
+## Round 446: Hati's painted trail, Heart of the Void and The World Within refined
+- Painted northern-light whirls follow Hati from T5 on. The World Within has a wind of clouds and sea spray instead.
+- Heart of the Void: darker and softer, finer glass cracks, trail and hit sparks fall into the hole, the moon's edge bends, deep hum with a switch, the number is stretched when the hour changes.
+- Soft dark halo behind the number on these three looks.
+- The painted wolf (picture 2) is built but not live: the repository must be private first. Details: `FEATURES_V446_HATI_REFINEMENT_PLAN.md`, test `r446`.

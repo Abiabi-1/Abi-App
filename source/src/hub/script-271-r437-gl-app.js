@@ -2,7 +2,7 @@
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = 'a163f5da69';
+  const ART = 'ffbeee2f18';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };
@@ -20,7 +20,7 @@
       const im = eq('mlt'); let best = null, bd = 160;
       if (im && G.lightOf(im)) ml.forEach(m => { const d = Math.hypot(m.x - X, m.y - Y); if (d < bd && m.op > .1) { bd = d; best = m; } });
       if (best) Object.assign(o, near(im, best.x - X, best.y - Y, 22) || {});
-      if (W.hubR442 && W.hubR442.pose) W.hubR442.pose(id, o, X, Y);
+      if (W.hubR442 && W.hubR442.pose) W.hubR442.pose(id, o, X, Y, a.txt);
       return o;
     },
     mlt(id, m, a, ia, react, now) {

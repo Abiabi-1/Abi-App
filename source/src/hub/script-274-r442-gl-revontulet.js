@@ -152,7 +152,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     const seen = (x, y) => { const n = performance.now(); B.last = n; if (x != null) { B.x = x; B.y = y; B.pt = n; } };
     const listen = (w, off) => { try { if (!w || w.__r443) return; w.__r443 = 1; ['pointerdown', 'pointermove'].forEach(k => w.addEventListener(k, e => { const o = off(); seen(e.clientX + o[0], e.clientY + o[1]); }, { capture: true, passive: true })); w.addEventListener('keydown', () => seen(), true); w.addEventListener('scroll', () => seen(), { capture: true, passive: true }); } catch (e) {} };
     const frames = () => { listen(W, () => [0, 0]); ['fDay', 'fDeals'].forEach(q => { const f = document.getElementById(q); if (f) listen(f.contentWindow, () => { const r = f.getBoundingClientRect(); return [r.left, r.top]; }); }); }; frames(); setInterval(frames, 5000);
-    const pose = (id, o, X, Y) => {
+    const pose = (id, o, X, Y, txt) => {
       if (id !== ID) return; const n = performance.now(), dt = Math.min(.1, (n - (B.at || n)) / 1000); B.at = n; const to = (v, t, k) => v + (t - v) * Math.min(1, dt * k);
       if (n - B.rAt > 1500) { B.rAt = n; try { const g = document.getElementById('fDay').contentWindow.__r258.goalInfo(); B.ratio = Number.isFinite(g.ratio) ? g.ratio : null; } catch (e) { B.ratio = null; } }
       const sp = Math.hypot(o.vx || 0, o.vy || 0); if (sp > 60) B.last = n;
@@ -165,6 +165,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
       if (B.ratio === 0 && B.sl < .05 && n > B.yn) { B.yn = n + 17000; B.ya = n; } const y = (n - B.ya) / 2300; o.fl = B.ya && y < 1 && !near ? Math.sin(Math.PI * y) : 0; if (B.rn > .02) o.fl = -B.rn;
       o.fin = u < 1 ? Math.max(.002, u) : 0; o.tl = B.sl < .02 ? 0 : B.sl > .97 ? 1 + B.sn : B.sl; const al = shk > 0 ? 2 + shk : B.al; o.co = u < 1 ? [B.dx, B.dy, al] : B.rn > .02 ? [B.sd, 0, al] : [B.gx, B.gy, al]; o.bank = B.bk; o.seed = silver();
       voice(n);
+      if (txt !== B.tx) { if (B.tx != null && +txt > +B.tx) B.en = n; B.tx = txt; } const w = (n - (B.en || -1e9)) / 1500; o.fv = w < 1 ? Math.sin(w * 22) * (1 - w) * 1.3 : 0;   // a new entry: its ears turn
     };
     // the real moon: 0 = no extra silver, 1 = full moon tonight
     let mo = null, moAt = 0; const silver = d => { const n = d == null ? Date.now() : d; if (d == null && mo != null && n - moAt < 6e5) return mo; const f = ((n - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853 % 1 + 1) % 1, v = cl(((1 - Math.cos(TAU * f)) / 2 - .80) / .19, 0, 1); if (d == null) { mo = v; moAt = n; } return v; };
@@ -172,21 +173,32 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     let hw = -1e9, was = 99; const voice = n => { const r = n / 1000 % 46, go = r < 1 && was > 1; was = r; if (!go || n - hw < 300000 || L.cur(ID) < 4 || document.hidden || B.sl > .1 || B.rn > .3 || G.typing() || G.slow || !G.on()) return; if (howlOut(A.tierNow() >= 8 && L.cur(ID) === 5)) hw = n; };
     W.hubR442 = { keep, mate, pose, B, silver, howl: howlOut, num: id => id === ID ? [0, 0, 0, 0, .86, .92][L.cur(ID)] || 0 : 0 };   // the hour count sits under the wolf's chin, not on its face
   }
-  // ---------- wolf-tail trail (T8), paw prints (T4), snow (T2), ice chips ----------
-  const PALC = ['120,255,190', '80,235,225', '110,150,255', '205,90,245', '255,70,110'];
-  // long hairs that run ALONG the flight: thin at the rock, full in the middle, one point at the end
-  function tail(x, P, rr, now, al) {
-    const n = P.length; if (n < 6 || al < .01) return; const t = now / 1000, few = M && M.quality() ? 14 : 38; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
-    const wd = a => rr * 1.15 * (.28 + 1.0 * Math.sin(Math.PI * Math.pow(cl(a, 0, 1), .62))) * Math.pow(1 - cl(a, 0, 1), .35);
-    for (let q = 4; q < n; q += 5) { const p = P[q], z = wd(p.a) * 1.9; if (z < 1) continue; const c = PALC[Math.min(4, Math.floor(p.a * 5))], g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(' + c + ',.16)'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.globalAlpha = al * (1 - p.a); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, z, 0, TAU); x.fill(); }
-    // many fine hairs, cut flush where the colour changes so no bright knots appear
-    x.lineCap = 'butt'; for (let j = 0; j < few; j++) {
-      const r1 = Math.abs(Math.sin(j * 12.99 + 1) * 437.5) % 1, r2 = Math.abs(Math.sin(j * 78.2 + 2) * 437.5) % 1, v = few < 2 ? 0 : (j + r1 * .8) / few * 2 - 1, ln = 1 - .38 * Math.abs(v) - .16 * r2, fat = false;
-      let i = 0; for (let b = 0; b < 6; b++) {
-        x.beginPath(); let on = 0; for (; i < n; i++) { const p = P[i], a = p.a / ln; if (a > 1) { i = n; break; } const o = wd(a) * (v * (1 - .6 * a * a) + .15 * Math.sin(p.s / rr * 1.3 - t * 2.6 + v * 3) * a), X = p.x + p.nx * o, Y = p.y + p.ny * o; on ? x.lineTo(X, Y) : x.moveTo(X, Y); on++; if (a > (b + 1) / 6 && on > 1) break; }
-        if (on > 1) { const m = (b + .5) / 6; x.globalAlpha = al * (fat ? .19 : .16 + .42 * r2) * Math.min(1, m * 5) * Math.pow(1 - m, .8) * (.6 + .4 * Math.sin(j * 2.7 + t * 1.6)); x.strokeStyle = 'rgb(' + PALC[Math.min(4, b)] + ')'; x.lineWidth = Math.max(.5, rr * (fat ? .42 : .05 + .05 * r1) * (1 - m * .5)); x.stroke(); }
-      }
-    }
+  // ---------- northern-light trail (from T5), paw prints (T4), snow (T2), ice chips ----------
+  // R446: painted whirls. One whirl = many short brush strokes that wind into a spiral; painted once per colour, then only turned and placed
+  let WH = null; const rnd = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const HUES = [['40,255,150', '150,255,205', '20,190,150'], ['40,225,215', '165,250,255', '20,140,190'], ['80,130,255', '165,190,255', '120,70,235'], ['190,80,245', '240,165,255', '110,60,220'], ['255,60,120', '255,170,190', '170,40,190']];
+  function whirls() {
+    if (WH) return WH; return WH = HUES.map((H, k) => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'); x.translate(80, 80); x.lineCap = 'round';
+      for (let i = 0; i < 150; i++) { const u = rnd(i + k * 31), r = 5 + 68 * Math.pow(u, .75), arm = (i % 3) * TAU / 3, a = arm + r * .085 + (rnd(i * 3 + 1) - .5) * .9, ln = (.35 + .75 * rnd(i * 5 + 2)) * (1.1 - r / 110), steps = 7; x.strokeStyle = 'rgba(' + H[rnd(i * 7) < .22 ? 1 : rnd(i * 7) < .72 ? 0 : 2] + ',' + (.12 + .34 * rnd(i * 11)) * Math.pow(1 - r / 78, .9) + ')'; x.lineWidth = 1.5 + 7 * rnd(i * 13) * (.35 + r / 80);
+        x.beginPath(); for (let j = 0; j <= steps; j++) { const q = j / steps, b = a + ln * q, d = r + ln * q * 9; j ? x.lineTo(Math.cos(b) * d, Math.sin(b) * d) : x.moveTo(Math.cos(b) * d, Math.sin(b) * d); } x.stroke(); } return c; });
+  }
+  // P = path, newest first: {x, y, a = age 0..1, nx, ny = sideways, s = distance}. lv = 0..1 how far it has grown (T5 .. T8), hit = ms since the last hard hit
+  function tail(x, P0, rr, now, al, lv, hit) {
+    const n = P0.length, P = W.hubTierOwn.sr_world.straight(P0);
+    lv = lv == null ? 1 : lv; if (n < 6 || al < .01) return; const t = now / 1000, S = whirls(), low = M && M.quality(), end = .34 + .66 * lv, gp = rr * 2.2, age = p => p.a / end, hue = a => Math.min(4, a * (3.2 + 1.8 * lv)); x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
+    const wd = a => rr * (.45 + 1.05 * Math.sin(Math.PI * Math.pow(cl(a, 0, 1), .7)));
+    // soft light under everything
+    for (let q = 3; q < n; q += 5) { const p = P[q], a = age(p); if (a > 1) break; const z = wd(a) * 1.7, g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(' + HUES[hue(a) | 0][0] + ',.15)'); g.addColorStop(1, 'rgba(' + HUES[hue(a) | 0][0] + ',0)'); x.globalAlpha = al * (1 - a); x.fillStyle = g; x.fillRect(p.x - z, p.y - z, z * 2, z * 2); }
+    // broad bands: they flow over one whirl and under the next
+    x.lineCap = 'butt'; const LN = low ? 5 : 11; for (let j = 0; j < LN; j++) { const v = (j + .5) / LN * 2 - 1, r2 = rnd(j * 9 + 4); let i = 0; for (let b = 0; b < 7 && i < n; b++) { x.beginPath(); let on = 0; for (; i < n; i++) { const p = P[i], a = age(p); if (a > 1) { i = n; break; } const w = Math.cos(p.s / gp * Math.PI), o = wd(a) * (v * (.95 - .35 * Math.abs(w)) + .62 * w * (1 - v * v) + .05 * Math.sin(t * 1.2 + j)); on++ ? x.lineTo(p.x + p.nx * o, p.y + p.ny * o) : x.moveTo(p.x + p.nx * o, p.y + p.ny * o); if (a > (b + 1) / 7 && on > 1) break; }
+      if (on > 1) { const m = (b + .5) / 7, H = HUES[hue(m) | 0]; x.globalAlpha = al * (.42 - .20 * r2) * Math.min(1, m * 6) * Math.pow(1 - m, .9); x.strokeStyle = 'rgb(' + H[r2 < .3 ? 1 : r2 < .75 ? 0 : 2] + ')'; x.lineWidth = Math.max(.7, rr * (.07 + .24 * r2 * r2) * (1.1 - m * .4)); x.setLineDash([rr * (2.2 + 2 * r2), rr * (.3 + .5 * r2)]); x.lineDashOffset = -t * rr * (.5 + r2) + j * rr; x.stroke(); } } } x.setLineDash([]);
+    // the whirls stay where the light was left, on alternate sides, and turn slowly
+    let last = null; for (let i = 0; i < n; i++) { const p = P[i], a = age(p); if (a > 1) break; const k = Math.floor(p.s / gp); if (k === last) continue; const first = last == null; last = k; if (first) continue; const sd = k % 2 ? 1 : -1, z = rr * (1.75 + .7 * rnd(k)) * (.62 + .60 * Math.pow(a, .5)), o = wd(a) * .55 * sd, h = hue(a), q = Math.min(1, a * 7) * Math.pow(1 - a, .6) * al, X = p.x + p.nx * o, Y = p.y + p.ny * o;
+      for (let c = 0; c < 2; c++) { x.globalAlpha = q * (c ? h % 1 : 1 - h % 1); if (x.globalAlpha < .02) continue; x.save(); x.translate(X, Y); x.rotate(sd * t * (.5 + .4 * rnd(k + 5)) + k * 2.1); x.scale(sd, .82); x.drawImage(S[Math.min(4, (h | 0) + c)], -z, -z, z * 2, z * 2); x.restore(); } }
+    // T7: stars between the strokes
+    if (lv > .6) for (let i = 2; i < n; i += 4) { const p = P[i], a = age(p), k = Math.round(p.s / rr * 7); if (a > 1) break; const o = wd(a) * (rnd(k) * 2.4 - 1.2), u = .5 + .5 * Math.sin(t * 4 + k); x.globalAlpha = al * u * (1 - a) * cl((lv - .6) * 4, 0, 1); x.fillStyle = '#f2fffb'; x.beginPath(); x.arc(p.x + p.nx * o, p.y + p.ny * o, Math.max(.6, rr * .045 * (.6 + rnd(k + 3))), 0, TAU); x.fill(); }
+    // a hard hit sends one bright whirl down the trail
+    if (hit >= 0 && hit < 1100) { const u = hit / 1100, p = P[Math.min(n - 1, Math.floor(u * (n - 1) * end))], z = rr * (1.3 + 1.1 * u); x.globalAlpha = al * Math.sin(Math.PI * Math.min(1, u * 1.1)); x.translate(p.x, p.y); x.rotate(-hit / 130); for (let c = 0; c < 2; c++) x.drawImage(S[c], -z, -z, z * 2, z * 2); const g = x.createRadialGradient(0, 0, 0, 0, 0, z * .5); g.addColorStop(0, 'rgba(235,255,248,.8)'); g.addColorStop(1, 'rgba(90,255,200,0)'); x.fillStyle = g; x.fillRect(-z, -z, z * 2, z * 2); }
     x.restore();
   }
   function paw(x, X, Y, an, s, al, frost) {
@@ -199,7 +211,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
   function prints(I, x, o, now, T, st) {
     const L0 = I.pw || (I.pw = []), l = I.pl, rr = o.rr; if (!l || Math.hypot(o.cx - l.x, o.cy - l.y) > 160) I.pl = { x: o.cx, y: o.cy };
     else if (T >= 4) { const dx = o.cx - l.x, dy = o.cy - l.y, d = Math.hypot(dx, dy); if (d > rr * .95) { const sd = I.ps = -(I.ps || 1), an = Math.atan2(dy, dx); L0.push({ x: o.cx - Math.sin(an) * rr * .42 * sd, y: o.cy + Math.cos(an) * rr * .42 * sd, an, t: now }); I.pl = { x: o.cx, y: o.cy }; } } else I.pl = { x: o.cx, y: o.cy };
-    while (L0.length && now - L0[0].t > 4200 || L0.length > 24) L0.shift(); L0.forEach(p => { const u = (now - p.t) / 4200; paw(x, p.x, p.y, p.an, rr * .20, .85 * Math.min(1, u * 14) * Math.pow(1 - u, 1.2) * (o.vis == null ? 1 : o.vis), st < 4); });
+    while (L0.length && now - L0[0].t > 4200 || L0.length > 24) L0.shift(); L0.forEach(p => { const u = (now - p.t) / 4200; if (u < .5) { const z = rr * (.3 + 1.3 * u), g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(90,255,195,' + (.34 * (1 - u * 2)).toFixed(3) + ')'); g.addColorStop(.7, 'rgba(90,255,195,' + (.12 * (1 - u * 2)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(90,255,195,0)'); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, z, 0, TAU); x.fill(); } paw(x, p.x, p.y, p.an, rr * .20, .85 * Math.min(1, u * 14) * Math.pow(1 - u, 1.2) * (o.vis == null ? 1 : o.vis), st < 4); });
   }
   // a hit throws ice chips and powder snow, with the dry crack of lake ice (noise only, no tone)
   const chips = [], ghosts = [];
@@ -249,17 +261,17 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     if (on(8)) { glow(R * 1.75, 'rgba(255,50,110,.42)', on(8) * .8); glow(R * 1.4, 'rgba(150,70,255,.45)', on(8) * .8); }
   }
   const NAMES = ['Polar night', 'First glow', 'Snowfall', 'Curtains', 'Paw prints', 'Colour shift', 'Ice crack', 'Polar star', 'Solar storm'];
-  const TEXT = ['dark and quiet, one faint green glow', 'green light wakes along the frost edges', 'snow crystals fall round it and trail behind it', 'curtains of light rise from the rock', 'glowing prints follow its path and fade', 'green drifts to teal, violet and pink with a slow pulse', 'every hit cracks the ice with light, then it freezes again', 'the polar star and a halo of ice light stand over it', 'red and violet storm light, with a wide wolf tail behind it'];
+  const TEXT = ['dark and quiet, one faint green glow', 'green light wakes along the frost edges', 'snow crystals fall round it and trail behind it', 'curtains of light rise from the rock', 'glowing prints follow its path and fade', 'green drifts to teal, violet and pink; whirls of light begin to follow it', 'every hit cracks the ice with light, then it freezes again', 'the polar star and a halo of ice light stand over it', 'red and violet storm light, with great painted whirls behind it'];
   const wpath = () => W.hubTierOwn && W.hubTierOwn.sr_world && W.hubTierOwn.sr_world.path;
   W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { [ID]: {
     names: NAMES, text: TEXT, glow: [70, 235, 170],
-    note: (T, s) => T === 4 ? (s < 4 ? 'The prints are frost stars while the wolf sleeps.' : 'The wolf is awake: they are its paws.') : T === 3 && s === 3 ? 'They stand between the ice spires and grow taller.' : T === 5 && s === 5 ? 'Its tail changes colour too.' : T === 8 && s === 5 ? 'Two young wolves run with it.' : '',
+    note: (T, s) => T === 4 ? (s < 4 ? 'The prints are frost stars while the wolf sleeps.' : 'The wolf is awake: they are its paws.') : T === 3 && s === 3 ? 'They stand between the ice spires and grow taller.' : T === 7 ? 'The trail behind it is longer, with stars in it.' : T === 8 && s === 5 ? 'Two young wolves come with it.' : '',
     draw(I, x, o, now) {
-      const T = o.T | 0, rr = o.rr, st = L ? (I.demo ? L.view(ID) : L.cur(ID)) : 5; if (I.oT == null) I.oT = T >= 8 ? 1 : 0; const dt = Math.min(.1, (now - (I.oL || now)) / 1000); I.oL = now; I.oT += ((T >= 8 ? 1 : 0) - I.oT) * Math.min(1, dt * 2.5);
+      const T = o.T | 0, rr = o.rr, st = L ? (I.demo ? L.view(ID) : L.cur(ID)) : 5; const lvl = T >= 5 ? (T - 4) / 4 : 0; if (I.oT == null) I.oT = lvl; const dt = Math.min(.1, (now - (I.oL || now)) / 1000); I.oL = now; I.oT += (lvl - I.oT) * Math.min(1, dt * 2.5); const hq = I.S && I.S[I.S.length - 1], hit = T >= 5 && hq && hq.t0 <= now ? now - hq.t0 : -1, vis = Math.min(1, I.oT * 4);
       I.S = I.S.filter(s => now - s.t0 < 3000); if (I.up && now - I.up.t0 > 1200) I.up = null;
       if (I.demo && T >= 6 && now - (I.oW || 0) > 5000) { I.oW = now; I.S.push({ x: o.cx, y: o.cy, t0: now, d: 1100, a: -2.5 }); }
-      if (I.demo) { if (I.oT > .01) { const P = [], n = 60, v = rr * .11; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .5 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .06 + u * .92, nx: -.35, ny: -.94, k: 1 }); } tail(x, P, rr, now, I.oT * .9); } return; }
-      const f = wpath(), P = f ? f(I, o, now) : []; if (I.oT > .01) tail(x, P, rr, now, I.oT * (o.vis == null ? 1 : o.vis)); prints(I, x, o, now, T, st);
+      if (I.demo) { if (I.oT > .01) { const P = [], n = 60, v = rr * .11; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .5 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: now / 1000 * rr * 1.2 - i * v, a: .06 + u * .92, nx: -.35, ny: -.94, k: 1 }); } tail(x, P, rr, now, vis * .9, I.oT, hit); } return; }
+      const f = wpath(), P = f ? f(I, o, now) : []; if (I.oT > .01) tail(x, P, rr, now, vis * (o.vis == null ? 1 : o.vis), I.oT, hit); prints(I, x, o, now, T, st);
     },
     flat, tail, prints
   } });
