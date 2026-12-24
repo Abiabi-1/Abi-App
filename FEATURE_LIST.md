@@ -1711,3 +1711,6 @@ See `FEATURES_V440_THE_WORLD_WITHIN.md`.
 
 ## R441: The World Within always shows its own tiers, also without 3D
 See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
+
+## R442: Revontulet (was Aurora rock)
+- Same item, now Mythic: five stages from a black ice stone to a running fox of northern light, nine day tiers of its own, fox-tail trail, paw prints, ice chips and crack sound, matching set with the Aurora rockets and ability. Owners keep it; new owners get it from crates. See `FEATURES_V442_REVONTULET.md`.

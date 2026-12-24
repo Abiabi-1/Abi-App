@@ -41,7 +41,7 @@ async function audit(p) {
     return result;
   });
   console.log('stage audit',JSON.stringify(report));
-  assert.deepEqual([report.m,report.l,report.stages],[39,27,276]);
+  assert.deepEqual([report.m,report.l,report.stages],[40,27,281]);
   for(const k of ['issues','blank','duplicate','same'])assert.deepEqual(report[k],[],k);
 }
 async function exportSheets(p) {

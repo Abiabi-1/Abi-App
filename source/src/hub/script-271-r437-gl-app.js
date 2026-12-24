@@ -2,12 +2,12 @@
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = '0127672dc6';
+  const ART = 'fcefcb1d82';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };
   // ---- matching pairs: a short shared answer when both are worn
-  const PAIRS = [['liv', 'sr_phoenix', 'ast', 'cg_m2'], ['liv', 'rk_eclipse', 'ast', 'sr_solar'], ['liv', 'my_eclipse', 'mlt', 'lg_clockwork'], ['gun', 'gn_void', 'ast', 'sr_void']];
+  const PAIRS = [['liv', 'sr_phoenix', 'ast', 'cg_m2'], ['liv', 'rk_eclipse', 'ast', 'sr_solar'], ['liv', 'my_eclipse', 'mlt', 'lg_clockwork'], ['gun', 'gn_void', 'ast', 'sr_void'], ['liv', 'rk_aurora', 'ast', 'ast_aurora'], ['liv', 'sr_aurora_rk', 'ast', 'ast_aurora'], ['abl', 'ab_aurora', 'ast', 'ast_aurora']];
   let mo = null, lastFly = 0;
   function moment(from) { const p = PAIRS.find(q => q[0] === from && eq(q[0]) === q[1] && eq(q[2]) === q[3]); if (p) mo = { s: p[2], t0: performance.now() }; return !!p; }
   function flown() { const n = performance.now(); if (n - lastFly > 2500) moment('liv'); lastFly = n; }
