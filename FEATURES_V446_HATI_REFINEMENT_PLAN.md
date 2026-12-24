@@ -47,6 +47,7 @@ Other looks:
 ### Update, 24 December 2026: picture 2 chosen ("2 is fine without the eye trails")
 
 **Live in this round (no part of the wolf picture is needed):**
+- 2: each paw print in the trail leaves a short glow.
 - 3: a new entry makes his ears turn (the signal is there; the wolf that is live now does not show it, the painted one does).
 - 5, 6, 7, 8: Heart of the Void: hit sparks turn round the hole and fall in; the edge of the big moon is pulled towards it as it passes; a deep hum with its own switch in Settings > Rocket (at most once in three minutes); at a new hour the old number is stretched and swallowed and the new one comes out.
 - 20 to 23: the painted northern-light trail: whirls and broad bands, from T5, longer until T8, stars from T7, a hard hit sends one bright whirl.
@@ -58,6 +59,6 @@ Other looks:
 - The picture comes from Vecteezy (artist Abdullah AL Mamun, free licence with credit). It may be used in the app but not given out as a file, and this repository is public. So neither the picture nor the sheet may be committed until the repository is private, and the owner has to download the picture under their own name.
 - To put it live: make the repository private; `make.py` on the downloaded picture into `cloud/art/hati2d.webp`; copy `script-274-hati2d.js` over the live file; `node tools/gl/stills.cjs ast_aurora`; build; tests r442, r443, r444, r446. The credit line then shows by itself in Settings > Rocket.
 
-**Left out on purpose:** 2 is a glow under each paw print in the trail (he has no paws now). 9, 10, 11, 12, 15, 16 and 17 were about the 3D body and are replaced by the painted head. 13 (ice crown) and 14 (forehead lines) are not on him, because the owner wants this picture clean.
+**Left out on purpose:** 9, 10, 11, 12, 15, 16 and 17 were about the 3D body and are replaced by the painted head. 13 (ice crown) and 14 (forehead lines) are not on him, because the owner wants this picture clean.
 
 **Tests:** new `r446`; r440 to r445, r349, r351, r400, r401, r403, r437 pass (the r351 timing check failed once while other tests ran beside it and passes alone). The painted version passes r442, r443, r444, r446. Only still pictures were looked at. Not watched live, sounds never heard, not tried on a real iPhone or PC.
