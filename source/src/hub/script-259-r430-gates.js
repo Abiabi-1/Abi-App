@@ -66,7 +66,7 @@
   gun.body=function(x,now,col,flash,id){
     if(id!=='gn_void'){
       const result=original.apply(this,arguments);
-      if(id==='gn_solar' && M.finishes?.[id] && W.hubR351l.cur(id)>1)M.draw(x,id,14,0,50,now/1000,{react:flash});
+      if(id==='gn_solar' && !M.inPaint() && M.finishes?.[id] && W.hubR351l.cur(id)>1)M.draw(x,id,14,0,50,now/1000,{react:flash});
       return result;
     }
     M.draw(x,id,14,0,50,now/1000,{react:flash,beam:'rgb('+col.join(',')+')'});

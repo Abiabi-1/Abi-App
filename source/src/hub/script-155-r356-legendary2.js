@@ -287,7 +287,7 @@
     cmp.raf = 0; var cs = D.querySelectorAll('canvas[data-r356c]'); if (!cs.length || !W.hubCatalog.visible(cs[0])) return; var it = A.by[cmp.id] || (W.hubR312 && W.hubR312.byId[cmp.id]); if (!it) return; var t = performance.now() / 1000, u = cmp.at ?? (performance.now() - cmp.t0) / 1000, rx = u < 0.15 ? u / 0.15 : MX(0, 1 - (u - 0.15) / 1.4);
     if(cmp.at!=null)t=cmp.at;
     [].forEach.call(cs, function (c) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#04040a'; x.fillRect(0, 0, c.width, c.height); var st = c.getAttribute('data-r356c') === 'a' ? cmp.a : cmp.b; try { A.paint(x, it, c.width / 2, c.height / 2, it.s==='liv'?92:it.s==='mlt'?28:it.s==='gate'?62:34, t, { stage: st, age:u, fl:.8,bank:Math.sin(u*3)*.65,react: u < 1.6 ? rx : 0, rot: 0.4, ca: 0.6 }); } catch (e) {} x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '10px system-ui'; x.fillText('Stage ' + st, 6, 12); });
-    if(!W.hubMotion.reduced()&&!W.hubR349s.view().pz)cmp.raf = requestAnimationFrame(drawCmp);
+    if(cmp.at==null&&!W.hubMotion.reduced()&&!W.hubR349s.view().pz)cmp.raf = requestAnimationFrame(drawCmp);
   }
   function decorate() {
     var p = D.querySelector('#r312Shop .r349-meta, #r312Shop .r351-sd'); var host = D.querySelector('#r312Shop .r351-stg'); if (!host) return; var id = (host.querySelector('[data-i]') || {}).getAttribute ? host.querySelector('[data-i]').getAttribute('data-i') : ''; if (!id || !NS[id]) return;
@@ -295,8 +295,8 @@
     var it = A.by[id] || W.hubR312.byId[id]; var w = D.createElement('div'); w.innerHTML = infoFor(it); var el = w.firstChild; el.setAttribute('data-k', key); (host.closest('.r349-disp').querySelector('.tools430') ||host.parentNode).appendChild(el); if (cmp.id !== id) { cmp.id = id; cmp.at=null; cmp.a = 1; cmp.b = MN(2, NS[id]); } cmp.t0 = performance.now(); if (!cmp.raf) cmp.raf = requestAnimationFrame(drawCmp);
   }
   setInterval(function () { try { var r = D.getElementById('r312Shop'); if (r && !r.__r356) { r.__r356 = 1; var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { decorate(); } catch (e) {} }, 80); }).observe(r, { childList: true, subtree: true }); decorate(); } } catch (e) {} }, 600);
-  D.addEventListener('change', function (e) { var s = e.target, a = s.getAttribute && s.getAttribute('data-r356'); if (a === 'a') cmp.a = +s.value; else if (a === 'b') cmp.b = +s.value; });
-  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r356="rep"]'); if (b) { cmp.at=null;cmp.t0 = performance.now(); e.stopPropagation(); } }, true);
+  D.addEventListener('change', function (e) { var s = e.target, a = s.getAttribute && s.getAttribute('data-r356'); if (a === 'a') cmp.a = +s.value; else if (a === 'b') cmp.b = +s.value; if((a==='a'||a==='b')&&!cmp.raf)cmp.raf=requestAnimationFrame(drawCmp); });
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r356="rep"]'); if (b) { cmp.at=null;cmp.t0 = performance.now();if(!cmp.raf)cmp.raf=requestAnimationFrame(drawCmp); e.stopPropagation(); } }, true);
   D.addEventListener('input',function(e){
     if(e.target.matches('[data-scrub430]')){cmp.at=e.target.value/1000;if(!cmp.raf)cmp.raf=requestAnimationFrame(drawCmp);}
   });

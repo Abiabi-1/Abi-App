@@ -26,7 +26,7 @@
   function find() {
     var o = D.getElementById('r312Shop'); if (!o) { setTimeout(find, 500); return; }
     if (ov === o) return; ov = o;
-    new MutationObserver(function () { if (busy) return; busy = true; setTimeout(function () { busy = false; try { decorate(); } catch (e) {} }, 60); }).observe(ov, { childList: true, subtree: true });
+    new MutationObserver(function (changes) { if (busy || changes.every(m=>m.target.closest?.('.r349-disp'))) return; busy = true; setTimeout(function () { busy = false; try { decorate(); } catch (e) {} }, 60); }).observe(ov, { childList: true, subtree: true });
     try { decorate(); } catch (e) {}
   }
   find();

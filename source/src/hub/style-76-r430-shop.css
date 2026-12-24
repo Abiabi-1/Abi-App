@@ -143,3 +143,19 @@ html:root body #r312Shop#r312Shop#r312Shop#r312Shop#r312Shop#r312Shop#r312Shop .
 #r312Shop .r312-k[data-slot=liv] .r312-v{background:linear-gradient(67deg,transparent 40%,#d8f7ff0b 50%,transparent 58%)}
 @media(hover:hover){#r312Shop .r312-k:hover .r312-v{transform:translateY(-2px) scale(1.06);transition:transform .22s}}
 @media(max-width:820px){#r312Shop .r312-g .r312-k .r312-t b{min-height:0}}
+/* Limit invalidation while the sheet is active. Keep the grid in place for Back. */
+#r312Shop .r349-stage,#r312Shop .r312-cg .r312-k{contain:layout paint}
+#r312Shop .r349-disp .r349-pane{isolation:isolate}
+@media(max-width:820px){
+ #r312Shop.inspect430 .r312-g>.r312-cg{pointer-events:none}
+ #r312Shop .r312-g .r349-disp .r349-meta .r351-sd{min-height:0}
+}
+/* Skip painting covered cards while preserving measured rows and scroll position. */
+@supports (content-visibility:auto) {
+ #r312Shop .r312-g .r312-cg .r312-k{content-visibility:auto;contain-intrinsic-block-size:auto 205px}
+ #r312Shop .r312-g .r312-cg .r312-k:is([data-rarity=m],[data-rarity=l]){contain-intrinsic-block-size:auto 218px}
+}
+@media(max-width:820px){
+ #r312Shop.inspect430 .r312-g>:not(.r349-disp){visibility:hidden}
+ #r312Shop.inspect430 .r312-g{background:#03040a}
+}

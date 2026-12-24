@@ -47,7 +47,7 @@
       const gap = now-last;
       if (gap < 4 || !Number.isFinite(gap)) return;
       last=now;
-      if (gap > 250 || document.hidden || !start) {
+      if (gap > 1200 || document.hidden || !start) {
         start=now; stable=slow=frames=0; return;
       }
       frames++;
@@ -137,7 +137,7 @@
       const rotate=slot==='ast' ? build*.65 : slot==='mlt' ? build*-.32 : 0;
       x.rotate((reduced?0:o.rot||0)+rotate);
       if(slot==='liv') x.translate(0,build*size*.2);
-      x.scale(scale*(slot==='gate'?1-build*.7:1),scale);
+      x.scale(scale*(slot==='gate'?(1-build*.7)*(reduced?1:o.open??1):1),scale);
       x.globalAlpha*=.4+.6*asm; x.lineJoin='round';x.lineCap='round';
       const p=kit(x,st,reduced?1.28:t,reduced?{...o,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
       (painters[id]||M.finishes[id])(p);
@@ -150,8 +150,8 @@
   let insidePaint=false;
   A.paint=function(x,i,cx,cy,size,t,o) {
     if(!painters[i?.id]){
-      let result;insidePaint=true;
-      try{result=paint.apply(this,arguments);}finally{insidePaint=false;}
+      let result;const nested=insidePaint;insidePaint=true;
+      try{result=paint.apply(this,arguments);}finally{insidePaint=nested;}
       if(M.finishes?.[i?.id] && (o?.stage||o?.st||L.cur(i.id))>1){
         draw(x,i.id,cx,cy,size*({liv:.5,mlt:1.5,ast:1.16,gun:1.14}[i.s]||1),t,o);
       }
@@ -161,6 +161,7 @@
     const radius=size*(scale[i.s]||1);
     draw(x,i.id,cx,cy,radius,t,o);
   };
+  M.inPaint=()=>insidePaint;
   A.hull=function(x,id,t,o){
     if(!painters[id]){
       const result=hull.apply(this,arguments);
@@ -174,10 +175,11 @@
   };
   const trail=A.trail;
   A.trail=function(x,id,points,t,h,o={}){
-    if(id!=='sr_phoenix'&&id!=='my_weaver')return trail.apply(this,arguments);
+    if(id!=='sr_phoenix'&&id!=='my_weaver'&&id!=='rk_eclipse')return trail.apply(this,arguments);
     if(!points?.length||M.reduced())return;
     const s=o.stage||L.cur(id),bird=id==='sr_phoenix', n=Math.min(points.length,M.quality()?12:30);
-    const colors=bird?['#e69748','#ff5e16','#ffd763','#70bcff','#fff4ce']:['#bdeaff','#72ccff','#acd2ff','#88acff','#c8edff'];
+    const solar=id==='rk_eclipse';
+    const colors=solar?['#ffd683','#ffc859','#ff9d32','#ffcf8b','#fffbed']:bird?['#e69748','#ff5e16','#ffd763','#70bcff','#fff4ce']:['#bdeaff','#72ccff','#acd2ff','#88acff','#c8edff'];
     const strands=M.quality()?1:s>=3?3:1;
     x.save();
     const alpha=x.globalAlpha;
@@ -187,9 +189,10 @@
       let prev;
       for(let k=0;k<n;k++){
         const a=points[k],b=points[Math.min(k+1,n-1)],u=k/n,dx=b.x-a.x,dy=b.y-a.y;
-        const section=side*h*(bird?.09:.22)*(1-u)*sin(k*.34-t*3)/Math.max(.001,Math.hypot(dx,dy));
+        const width=bird?.09:solar?.12:.22;
+        const section=side*h*width*(1-u)*(solar?1:sin(k*.34-t*3))/Math.max(.001,Math.hypot(dx,dy));
         const px=a.x+dy*section,py=a.y-dx*section;
-        if(prev){x.globalAlpha=alpha*(1-u)*.62;x.lineWidth=Math.max(.5,h*(bird?.028:.012)*(1-u));
+        if(prev){x.globalAlpha=alpha*(1-u)*.62;x.lineWidth=Math.max(.5,h*(bird?.028:solar?.021:.012)*(1-u));
           x.beginPath();x.moveTo(prev.x,prev.y);x.lineTo(px,py);x.stroke();}
         prev={x:px,y:py};
       }
@@ -197,14 +200,29 @@
     x.restore();
   };
   const gate=A.portal;
-  A.portal=function(x,id,len,th,t,alpha,open,seed,c,rx,rp,T) {
+  A.portal=function(x,id,len,th,t,alpha,open,seed,c,rx,rp,T,passage) {
     if(!painters[id])return gate.apply(this,arguments);
     if(!(len>0&&th>0))return;
     x.save();
     try{
+      W.hubR392?.rim(x,id,len,th,alpha,open);
       x.globalAlpha*=(alpha??1)*clamp(open??1);
       x.scale(1,Math.max(.2,th/len));
-      draw(x,id,0,0,len,t,{react:rx,side:W.__r383side,T,stage:L.cur(id)});
+      const side=W.__r383side==='n'?'in':W.__r383side==='x'?'out':'';
+      draw(x,id,0,0,len,t,{react:rx,side,T,stage:L.cur(id)});
+      if(!passage||!side||M.reduced())return;
+      const age=(t*1000-passage.time)/540;
+      if(age<0||age>1)return;
+      // Collapse inward on entry and lift from the same tangent at the exit.
+      const u=side==='in'?Math.max(0,1-age*3):Math.min(1,age);
+      x.globalAlpha*=side==='in'?u:1-age;
+      x.translate(((passage.id%5)-2)*len*.16,(side==='in'?1:-1)*u*len*.5);
+      x.scale(len/50,len/50);
+      const mark=kit(x,1,t,{},len);
+      if(id==='my_timekeeper')mark.oval(0,0,3,5,'#ffe499');
+      else if(id==='my_mirror')mark.oval(0,0,8,3,null,'#dafcff',2);
+      else if(id==='my_cosmos')mark.line([0,-9,4,4,-4,6,0,-9],'#fcfaff',1,'#b083ff');
+      else mark.star(0,0,9,'#fff4bc');
     }finally{x.restore();}
   };
 })(window);

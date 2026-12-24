@@ -14,9 +14,10 @@
     const [dark,mid,hot,tip]=palettes[s-1], ice=s===4;
     const age=o.age??t, brake=clamp(o.fin??(1-(o.fl??.7)*2.5));
     const bank=o.bank??sin(t*1.45)*.26;
-    const phase=(age<1.2?age:t)*tau/.6;
+    // Flight phase stays continuous at the end of the second launch stroke.
+    const phase=(o.preview&&age===99?t:age)*tau/.6;
     const beat=u=>sin(u-.19*sin(u));
-    const glide=age<1.2?0:clamp(.8+sin(t*1.91)*.65);
+    const glide=age<1.2?0:clamp((age-1.2)*4)*clamp(.8+sin(t*1.91)*.65);
     const flap=u=>beat(u)*(1-.9*glide)*(1-brake);
     const lift=flap(phase), open=1-clamp((.45-(o.asm??1))*2);
     const fire=metal(0,19,tip,hot,mid,dark), breast=metal(-6,-5,dark,hot,tip,hot,dark);
@@ -32,6 +33,10 @@
       x.bezierCurveTo(bend-2,base+reach*.72,u*5+5,base+12,0,base);
       x.fillStyle=metal(0,base+8+reach,dark,mid,hot,tip);x.fill();
       x.strokeStyle=tip;x.lineWidth=.46;x.stroke();
+      if(s===5&&i===3){
+        x.beginPath();x.moveTo(1,base);x.quadraticCurveTo(bend-3,base+reach*.6,bend+drift,base+reach);
+        x.strokeStyle='#687de7';x.lineWidth=1.25;x.stroke();
+      }
       if(s===5)at(bend+drift*.7,base+reach-5,-bend*.018,()=>{
         oval(0,0,1.2,2.6,mid,tip,.45);star(0,0,1.3,tip);
       });
