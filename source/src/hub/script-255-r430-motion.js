@@ -123,7 +123,25 @@
     }
     const gold=metal(-19,-28,'#693719','#ffefab','#bd772c','#fff6c1','#9a4f1a');
     const silver=metal(-18,-31,'#303852','#f7fcff','#7f98bc','#e1f9ff','#364366');
-    return {x,s:stage,t,o,small,detail,hit,wave,oval,line,shape,metal,shine,star,ball,at,radial,stone,gold,silver,clamp,sin,cos,pi,tau};
+    function pair(fn){for(const d of [-1,1])at(0,0,0,()=>fn(d),d,1);}
+    function jewel(a,b,r,c,edge='#fff'){
+      at(a,b,0,()=>{
+        shape('M0 -1 L.82 -.23 L.5 .58 L0 1 L-.62 .6 L-.88 -.28Z',c,edge,.065);
+        shape('M-.88 -.28 L0 -1 L-.2 -.12 L.82 -.23 L0 .21Z','#ffffff83');
+        shape('M-.2 -.12 L.5 .58 L0 1Z','#13093270');
+      },r,r);
+    }
+    function arc(a,b,r,from,to,c,w=1){
+      x.beginPath();x.arc(a,b,r,from,to);x.strokeStyle=c;x.lineWidth=w;x.stroke();
+    }
+    function gear(a,b,r,ang,c=gold){
+      at(a,b,ang,()=>{
+        radial(8,0,()=>line([0,-r*.78,0,-r],c,r*.27));
+        oval(0,0,r*.74,r*.74,'#201833',c,r*.2);
+        line([0,-r*.65,0,r*.65],c,r*.17);line([-r*.65,0,r*.65,0],c,r*.17);
+      });
+    }
+    return {x,s:stage,t,o,small,detail,hit,pair,jewel,gear,arc,wave,oval,line,shape,metal,shine,star,ball,at,radial,stone,gold,silver,clamp,sin,cos,pi,tau};
   }
   function draw(x,id,cx,cy,size,t,o={}) {
     const st=Math.min(L.count[id]||1,Math.max(1,Math.round(o.stage||o.st||L.cur(id))));
@@ -140,34 +158,21 @@
       x.scale(scale*(slot==='gate'?(1-build*.7)*(reduced?1:o.open??1):1),scale);
       x.globalAlpha*=.4+.6*asm; x.lineJoin='round';x.lineCap='round';
       const p=kit(x,st,reduced?1.28:t,reduced?{...o,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
-      (painters[id]||M.finishes[id])(p);
+      painters[id](p);
     } finally {x.restore();}
   }
   M.draw=draw;
   const paint=A.paint, hull=A.hull, flame=A.flame, isNew=A.isNew, has=A.has;
   A.isNew=id=>!!painters[id] || isNew(id);
   A.has=i=>!!painters[i?.id] || has(i);
-  let insidePaint=false;
   A.paint=function(x,i,cx,cy,size,t,o) {
-    if(!painters[i?.id]){
-      let result;const nested=insidePaint;insidePaint=true;
-      try{result=paint.apply(this,arguments);}finally{insidePaint=nested;}
-      if(M.finishes?.[i?.id] && (o?.stage||o?.st||L.cur(i.id))>1){
-        draw(x,i.id,cx,cy,size*({liv:.5,mlt:1.5,ast:1.16,gun:1.14}[i.s]||1),t,o);
-      }
-      return result;
-    }
+    if(!painters[i?.id])return paint.apply(this,arguments);
     const scale={liv:.5,ast:1.15,mlt:1.5,gun:1.14,gate:.64,ttl:1.32,thm:1.15,abl:1.24};
     const radius=size*(scale[i.s]||1);
     draw(x,i.id,cx,cy,radius,t,o);
   };
-  M.inPaint=()=>insidePaint;
   A.hull=function(x,id,t,o){
-    if(!painters[id]){
-      const result=hull.apply(this,arguments);
-      if(!insidePaint && !o?.preview && M.finishes?.[id] && (o?.stage||L.cur(id))>1 && (id==='lg_starbreaker'||id==='lg_emberphoenix'))draw(x,id,23,42,46,t,o);
-      return result;
-    }
+    if(!painters[id])return hull.apply(this,arguments);
     draw(x,id,23,42,46,t,o);
   };
   A.flame=function(x,id){
@@ -210,7 +215,7 @@
       x.scale(1,Math.max(.2,th/len));
       const side=W.__r383side==='n'?'in':W.__r383side==='x'?'out':'';
       draw(x,id,0,0,len,t,{react:rx,side,T,stage:L.cur(id)});
-      if(!passage||!side||M.reduced())return;
+      if(!passage||!side)return;
       const age=(t*1000-passage.time)/540;
       if(age<0||age>1)return;
       // Collapse inward on entry and lift from the same tangent at the exit.

@@ -11,7 +11,7 @@
     ({s,t,at,shape,gold,silver,line,shine,o,sin})=>{
       const lift=(o.fl??.6)*(1-(o.fin||0));
       for(const d of [-1,1])at(0,0,0,()=>{
-        if(s>1)at(5,-8,.24-lift*.26,()=>{
+        if(s>1)at(5,-8,.24-lift*.26+d*(o.bank||0)*.4,()=>{
           shape('M0 0 L30 19 L32 31 L19 25 L23 21 L0 13Z',gold,'#ffe1a1',1);
           if(s===3)shape('M1 4 Q26 11 38 -9 L35 7 L25 14 L6 15Z',silver,gold,1.5);
         });
@@ -28,7 +28,7 @@
       for(const d of [-1,1])at(d*(s>1?3:0),0,0,()=>{
         shape('M1 -18 L16 5 L20 28 L2 18Z',coat,'#e8bdff',1);
         if(s>1)shape('M14 -9 L22 4 L25 26 L16 15Z','#56298a',silver,1.5);
-        if(s===3)at(25,20,((o.fin||0)-.6)*.4,()=>{
+        if(s===3)at(25,20,((o.fin||0)-.6)*.4+d*(o.bank||0)*.5,()=>{
           oval(0,0,6,13,coat,silver,1);shine(0,11,8,'#c450ff');
         });
       },d,1);
@@ -121,4 +121,78 @@
         star(0,clock?24:-26,5+sin(t*2)*2,'#ffdb83');
       });
   }
+  define('lg_emberphoenix',['Copper fledgling: a bronze firebird.','Pinions: copper blades slide past each other.','Reassembly: turbine hubs retract and the blades lock on landing.'],
+    ({s,o,t,hit,at,pair,line,gear,metal,shape,gold,silver,oval,shine,sin})=>{
+      const wing=metal(0,-14,'#ffedb3','#ca602b','#452037','#982f22');
+      const fin=o.fin||0,beat=sin(t*5)*.17,bank=o.bank||0;
+      pair(d=>{
+        at(6,-5,.18+beat+d*bank*.42+fin*.82,()=>{
+          shape('M0 0 L14 -15 L36 -24 L25 -8 L8 8Z',wing,gold,1.5);
+          for(let j=0;j<2+s*2;j++)at(9+j*2,-6-j*1.4,.16*j-.45,()=>{
+            shape('M0 0 L25 -7 L19 3 L0 6Z',wing,'#ffad5f',1.3);
+            if(s>1)line([4,2,18,-3],'#ffcf77',.9);
+          });
+          line([0,5,12,-4,23,-15],silver,2);
+          if(s===3){gear(13,-5,9,t*4*(1-fin),gold);shine(13,-5,7,'#32caff');}
+        });
+        at(4,12,-.2-fin*.36,()=>shape('M-4 -2 L7 2 L11 24 L4 17 L0 31Z',wing,gold,1.5));
+        shape('M6 9 L11 16 L8 23 L7 17 L4 22Z',gold);
+      });
+      shape('M-7 -22 L-11 3 L0 21 L11 3 L7 -17 L14 -26 L6 -25 L2 -38 L-7 -31Z',wing,gold,1.7);
+      for(let j=0;j<s;j++)at(0,1+j*5,0,()=>shape('M-9 -6 L0 -2 L9 -6 L0 3Z',gold));
+      shape('M4 -34 Q16 -35 14 -24 L9 -29 L4 -27Z',gold);
+      oval(2,-31,3,1.7,'#99faff');shine(0,-6,6+hit*4,'#52baff');
+    });
+  define('lg_starbreaker',['Siege craft: layered cobalt armour.','Rails: parallel capacitor banks.','Star piercer: retractable acceleration rails and fins.'],
+    ({s,o,pair,at,shape,line,silver,metal,shine,hit,wave})=>{
+      const steel=metal(-22,0,'#5683b0','#12325b','#5e82aa','#091427');
+      const thrust=(o.fl??.7)*(1-(o.fin||0));
+      pair(()=>at(0,0,0,()=>{
+        shape('M3 -30 L21 -5 L32 24 L17 19 L8 33 L2 24Z',steel,silver,1.5);
+        if(s>1)at(14,8-thrust*9+hit*6,0,()=>{
+          shape('M-5 -25 L3 -33 L7 28 L-5 24Z',steel,silver,2);
+          for(let i=0;i<4;i++)line([-2,i*7+1,3,i*7-1],'#72efff',1+wave(6,i)*2);
+          if(s===3){
+            shape('M-3 -19 V-42 L2 -49 L4 -19Z',silver);line([0,-20,0,-41],'#42e7ff',2);
+            shape('M8 1 L28 23 L28 31 L6 19Z',steel,silver,1);
+          }
+        });
+      }));
+      shape('M0 -42 L10 -10 L8 32 L-8 32 L-10 -10Z',silver);
+      shape('M0 -27 L6 4 L0 15 L-6 4Z',steel);
+      shine(0,15,10+thrust*4,'#23d9ff');
+    });
+  define('lg_clockwork',['Orrery: a gilded sun and its moon.','Escapement: two geared planetary arms.','Clockwork eclipse: the satellite passes across the sun.'],
+    ({s,t,gear,ball,gold,oval,line,radial,at,hit,sin,cos})=>{
+      oval(0,0,28,28,'#1c1633',gold,3);radial(12,0,()=>line([0,-22,0,-26],gold,2));
+      if(s>1){gear(-23,16,15,t+hit,gold);gear(20,-19,12,-t-hit,gold);}
+      if(s===3)at(0,0,-.44,()=>{oval(0,0,46,15,null,gold,2);oval(0,0,13,44,null,gold,2);});
+      const a=t*1.6,x=cos(a)*33,y=sin(a)*(s===3?2:16);
+      line([0,0,x,y],gold,2);ball(0,0,15,'#ffc462','#bf4927');
+      ball(x,y,s===3?14:8,'#928396','#1c152e','#fcde95');
+    });
+  define('lg_halo',['Diamond: a refracting inclusion.','Corolla: six individual petals.','Lotus: a double row unfolds on impact.'],
+    ({s,t,radial,shape,jewel,at,metal,star,hit,sin})=>{
+      const quartz=metal(-18,-13,'#e9ffff','#789aff','#deafff','#afffff');
+      for(let j=1;j<s;j++)radial(6,t*.24+j*.52,()=>at(0,-hit*5,0,()=>{
+        shape('M-9 -10 Q-13 -24 0 -38 L11 -19 L6 -8Z',quartz,'#dfffff',1);
+        shape('M0 -38 L5 -17 L-4 -10Z','#4239ae88');
+      },1,j===2?1.14:.86));
+      jewel(0,0,s===1?31:21,quartz);jewel(0,0,9,'#47eaff');star(-6,-5,6+sin(t*3)*3,'white');
+    });
+  define('gn_solar',['Sun bow: a brass focusing lens.','Collectors: heat chambers open.','Solar bloom: petals flare around the barrel on firing.'],
+    ({s,t,pair,shape,at,radial,ball,gold,oval,line,hit,metal,shine})=>{
+      const brass=metal(0,-9,'#ffec9d','#cd802d','#632234');
+      at(-12-hit*5,0,0,()=>{
+        if(s===3)radial(10,t*.33,()=>at(0,-hit*5,0,()=>{
+          shape('M-6 -9 Q-13 -23 0 -35 Q13 -23 6 -9Z',gold,'#ff8c30');
+          line([0,-12,0,-26],'#b46013',1.6);
+        }));
+        if(s>1)pair(()=>at(0,0,0,()=>shape('M-9 -12 L21 -23 L12 -7Z',brass,gold),1,1));
+        shape('M0 -10 L47 -6 V6 L0 10Z',brass,gold);
+        if(s>=2)for(let j=0;j<3;j++)line([19+j*6,-8,19+j*6,8],'#542030',3);
+        ball(0,0,15,'#ffbf3c','#d74623');oval(48,0,5,s===3?16:10,'#ffa21c',gold,2);
+        shine(48,0,6+hit*17,'#ff951e');
+      });
+    });
 })(window);

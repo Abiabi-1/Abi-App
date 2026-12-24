@@ -64,11 +64,7 @@
   };
   const gun=W.hubR352g, original=gun.body;
   gun.body=function(x,now,col,flash,id){
-    if(id!=='gn_void'){
-      const result=original.apply(this,arguments);
-      if(id==='gn_solar' && !M.inPaint() && M.finishes?.[id] && W.hubR351l.cur(id)>1)M.draw(x,id,14,0,50,now/1000,{react:flash});
-      return result;
-    }
+    if(id!=='gn_void'&&id!=='gn_solar')return original.apply(this,arguments);
     M.draw(x,id,14,0,50,now/1000,{react:flash,beam:'rgb('+col.join(',')+')'});
   };
   P.ab_aurora=function({s,t,line,star,metal,hit,sin}){

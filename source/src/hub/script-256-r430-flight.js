@@ -114,6 +114,11 @@
       if(s>=4)at(10+23*d-side*b*4,10+d*(7+5*sin(t*2+side)+side*b*12),side*b*.4,()=>shuttle(p,7),.46,.46);
     },side,1);
     at(0,-6,0,()=>shuttle(p,10*f),1.45,1.48);
+    if(s>=4)for(const d of [-1,1])at(0,0,0,()=>{
+      shape('M7 -19 L18 -5 L21 23 L11 26Z','#182549',gold,1.6);
+      for(let i=0;i<4;i++)line([12,i*5,17,i*5+1],'#c5eeff',1.6);
+      if(s===5)at(22,-13+sin(t+d)*3,.3,()=>shuttle(p,5),.36,.5);
+    },d,1);
     if(s===5)at(0,3+sin(t*2),0,()=>{
       shape('M-10 2 L-12 -9 L-4 -4 L0 -16 L4 -4 L12 -9 L10 2 L0 5Z',gold,'#fff3bd',.8);
       star(0,-4,4,'#4acedf');shine(0,-41,6,'#faaf45');
@@ -121,10 +126,15 @@
   };
   P.my_weaver=function(p) {
     const {x,s,t,o,at,shape,line,oval,star,shine,silver,sin,cos}=p;
-    const span=s<3?6:(s===5?37:22)*(1-.68*(o.fin||0)), slack=(1-(o.fl||.5))*7;
+    const span=s<3?6:(s===5?37:s===4?32:22)*(1-.68*(o.fin||0)), slack=(1-(o.fl||.5))*7;
     for(const side of [-1,1])at(0,0,0,()=>{
       const end=7+side*(o.bank||0)*13+sin(t*2+side)*3;
       if(s>=3){
+        if(s>=4){
+          line([2,16,span*.66,27+end*.4,span,end],silver,3);
+          oval(span*.66,27+end*.4,4,4,'#174274',silver,1.5);
+          if(s===5)line([0,-25,12,-8,23,-16,span,end,11,18,0,10],'#fff1c4',1.3);
+        }
         if(s===5)line([0,-34,span,end,0,29],'#a7dfff',.65,'#5c99fb30');
         for(let j=0;j<(s===5?9:3);j++){
           const y=-28+j*(s===5?7:24);
@@ -141,7 +151,11 @@
   P.my_eclipse=function({s,t,o,at,oval,shape,shine,silver,gold,star,clamp,sin}){
     const f=clamp(o.fl??.65),phase=o.totality??(s===5?.55+.45*sin(t*1.2):f);
     for(const side of [-1,1])at(0,-4,0,()=>{
-      if(s>=3)at(0,0,s>=4?.25*f:0,()=>{
+      if(s>=4)at(0,0,0,()=>{
+        shape('M2 -35 Q43 -28 43 18 L31 6 Q32 -13 2 -35',silver,'#bccdfa',1);
+        if(s===5)shape('M38 12 Q26 40 3 40 Q28 27 31 6Z',silver);
+      });
+      if(s>=3)at(s>=4?7:0,0,s>=4?.25*f:0,()=>{
         shape('M0 -25 Q12 0 45 19 Q25 16 29 29 Q8 19 0 34Z',side<0?gold:silver,'#dde5ff',1);
         for(let j=0;j<4;j++)at(0,0,j*.23,()=>shape('M3 -4 Q19 14 36 17 Q15 17 3 6Z',side<0?'#682f13':'#273454',null));
       });
@@ -150,27 +164,93 @@
     if(s===1){shape('M0 -16 L3 15 L0 7 L-3 15Z',gold);return;}
     shine(0,0,23,'#efae53');oval(0,0,12,12,'#ffd477');
     oval(8*(1-phase),-1,11.6,11.6,'#070814',s===5?'#fffeef':silver,.8);
-    if(s===5)star(-11,2,4+2*phase,'white');
+    if(s===5){
+      oval(0,0,21,21,'#050515','#e6dbff',1.4);
+      shape('M-19 -8 Q-3 -40 24 1 Q11 -22 -19 -8','#faf5ff');star(-19,2,4+2*phase,'white');
+    }
   };
-  P.rk_eclipse=function(p){
-    const {s,t,at,o,shape,gold,shine,star,sin}=p;
-    for(const side of [-1,1])if(s>=3 || s===2&&side===-1)at(side*(6+s*2),s>=4?side*7*(o.fin||0):0,side*(o.bank||0)*.23,()=>{
-      shape('M0 -33 Q33 0 0 33 Q20 0 0 -33',gold,'#ffb955',.75);
-      if(s>=4)shape('M2 -30 Q18 -15 17 0 L30 -14 Q19 8 3 26 Q18 0 2 -30',gold,'#ffce59',.7);
-      if(s===5){shine(13,sin(t*3)*14,10,'#ff7816');star(24,-11,6,'#fff2be');}
-    },side,1);
-    shape('M0 -46 Q13 -3 6 30 L0 24 L-6 30 Q-13 -3 0 -46',gold,'#fff0ce',1);
-    shape('M0 -35 L4 11 L0 21 L-4 11Z','#391811',gold,1);star(0,-8,5,'#ffb742');
-    if(s===5 && o.fin>.3)shine(0,28,19*o.fin,'#ffa43a');
+  const L=W.hubR351l;
+  L.stages.rk_eclipse=['Sun Pin: a reactor inside a folded lance.','Daybreak: collectors open from the keel.','Twin Horizons: a horned prow and overlapping scales.','Solar Shears: a segmented dragon extends its spars.','Crown of Day: a living solar engine banks, exhales and folds its wings.'];
+  P.rk_eclipse=function({s,t,o,at,pair,gold,metal,shine,star,sin,cos,clamp,oval,ball,shape,line,small}){
+    const bank=o.bank||0,age=o.age??99,land=clamp(o.fin||0),fast=clamp(((o.fl??.58)-.72)*3);
+    const beat=sin((age===99?t:age)*9)*(age<1.25?1:.33),heat=clamp(1-Math.abs(age-.48)*3);
+    const ember=metal(0,-22,'#fffab2','#ffb330','#dc3611','#621e2c');
+    if(s>1)pair(d=>at(4,-8,.12+land*.91+fast*.47+beat*.18+d*bank*.32,()=>{
+      if(s<4)shape('M1 -21 Q26 -6 15 29 L9 15 Q17 -7 1 -21',gold,'#ffe7a1',1);
+      else {
+        const f=s===5?1:.73;
+        at(0,0,0,()=>{
+          shape('M0 9 L15 -11 L43 -21 Q33 -6 39 7 Q25 1 25 21 Q14 11 10 29Z',ember,gold,1.6);
+          for(const [i,j] of [[43,-21],[39,7],[25,21],[10,29]])line([2,9,15,-11,i,j],gold,1.8);
+          shape('M0 10 L13 -15 L44 -23 L17 -8 L4 18Z','#432039',gold,1.4);
+          ball(15,-11,4,'#ffa023','#602316');
+          if(s===5){line([14,-13,21,-22,20,-13],gold,2);star(13+sin(t*3)*6,-10,4,'#fffcc8');}
+        },f*(1-d*bank*.23),f);
+      }
+    }));
+    if(s>=4){
+      const count=s===4?8:small?9:15;
+      for(let j=count-1;j>=0;j--){
+        const u=j/(count-1),a=(t*3-5*u),curl=land*u*2.1;
+        at(6*u*sin(a)-bank*u*19+21*sin(curl),7+35*u*cos(curl),.29*u*sin(a-1)+bank*u+curl,()=>{
+          shape('M-8 -6 L0 -8 L8 -6 L7 1 L0 7 L-7 1Z','#40132b',gold,1.4);
+          shape('M0 -6 L5 -2 L0 5 L-5 -2Z',ember);
+          if(j===count-1)shape('M-6 0 L0 21 L6 0 L0 6Z',gold);
+        },1-.7*u,1-.55*u);
+      }
+    }
+    shape('M0 -43 L10 -8 L7 21 L0 29 L-7 21 L-10 -8Z','#381427',gold,2);
+    if(s>=3){
+      for(let j=0;j<4;j++)at(0,j*6-15,0,()=>shape('M-10 -4 L0 1 L10 -4 L7 3 L0 7 L-7 3Z',gold));
+      at(bank*8,-25,bank*.52+sin(t*2)*.08,()=>{
+        pair(()=>{shape('M3 -6 L16 10 L11 7 L10 13 L3 5Z',gold);
+          if(s>=4)shape('M4 1 Q12 11 21 7 Q13 16 4 6',ember);
+          if(s===5)line([3,-12,15,-14+sin(t*4)*2,21,-7,23,3+cos(t*4)*3],'#fff495',1.3);
+        });
+        shape('M-4 -15 L0 -18 L5 -15 L10 1 L0 8 L-10 1Z',gold,'#ffdfa2');
+        pair(()=>shape('M1 -7 L8 -4 L4 -2Z','#42182b'));
+        star(0,0,4,'#fffed4');
+        if(s===5&&heat>0)at(0,-16,0,()=>shape('M-3 0 L-5 -10 L0 -20 L5 -10 L3 0Z',ember),1,heat);
+      });
+    }
+    ball(0,3,6+s,'#ffbe36','#ab211d');shine(0,3,7+heat*8,'#ffb124');
+    if(s===5)pair(()=>at(8,13,.28+land*.65,()=>shape('M-3 0 L3 -6 L8 4 L5 12 L4 5 L1 13 L1 6Z',gold)));
   };
-  for (const id of ['rk_sail','rk_aurora']) P[id]=function(p) {
-    const {s,t,at,line,shape,silver,gold,sin}=p;
-    for(const side of [-1,1])at(0,0,0,()=>{
-      if(s>1)line([1,-15,14*s,20,1,16],silver,1.5,s===3?(id==='rk_sail'?gold:'#39e3c687'):'#52698b');
-      if(s===3)for(let j=1;j<6;j++)line([0,-15,7*j,19],id==='rk_sail'?'#653012':'#9cffe9',.65);
-      if(s===3 && id==='rk_aurora')line([22,19,24+sin(t*5)*3,30,17,42],'#69ffd998',4);
-    },side,1);
-    at(0,-4,0,()=>shuttle(p,8),1.1,1.5);
-    if(id==='rk_aurora')shape('M0 -36 L4 10 L0 24 L-4 10Z','#61fff3');
+  L.stages.rk_sail=['Voyager: folded foil on a brass keel.','Twin masts: two tensioned triangular sails.','Regatta: four sails and a working compass.'];
+  P.rk_sail=function({s,t,o,pair,at,line,gold,shape,oval,gear,metal,clamp,sin}){
+    const open=clamp((o.age??99)*1.45)*(1-.82*(o.fin||0));
+    const foil=metal(-26,4,'#833716','#ffd771','#fffee0','#b85e19');
+    pair(d=>at(3,0,(o.bank||0)*d*.14,()=>{
+      const pieces=s===3?2:1;
+      for(let j=0;j<pieces;j++)at(0,j*36-9*(s===3?1:0),0,()=>{
+        const tip=sin(t*3+d)*3+7*d*(o.bank||0);
+        line([0,-26,41,7+tip,0,27],gold,1.2);
+        shape('M0 -26 Q14 -8 40 6 Q22 12 0 25 Q6 -2 0 -26',foil,'#fff0a6',1.3);
+        for(let k=1;k<5;k++)line([0,-26+10*k,14,-13+6*k,40,6],'#85441588',1);
+        oval(40,6,2,2,gold);
+      },s===1?.19:.14+open*(.84-j*.21),s===3?.65:1);
+    }));
+    shape('M0 -43 L7 -15 L6 29 L0 38 L-6 29 L-7 -15Z','#603d3e',gold,2);
+    gear(0,0,s===3?10:5,t,gold);if(s===3)at(0,0,-t*.7,()=>shape('M0 -9 L3 0 L0 9 L-3 0Z','#ff6251'));
+  };
+  L.stages.rk_aurora=['Ice keel: bioluminescent cockpit.','Ray: folding dorsal fins catch the current.','Northern spirit: flexible wings trail a polar curtain.'];
+  P.rk_aurora=function({s,t,o,at,pair,metal,shape,line,oval,shine,sin}){
+    const shell=metal(-12,-24,'#b9f8ff','#415ea2','#172150','#7035a6');
+    const f=sin(t*3),bank=o.bank||0;
+    line([0,7,3,24,bank*8+f*4,36,7*sin(t*3-1),48],'#56ffe1',2);
+    pair(d=>at(0,-6,.17*f+d*bank*.29,()=>{
+      if(s>=2){
+        shape('M3 0 Q20 -2 44 -17 C50 9 31 10 22 24 Q16 33 3 30Z',shell,'#80ffe8',1.3);
+        shape('M5 3 Q30 0 42 -12 Q37 4 15 8 L6 24Z','#5ee7fc66');
+        line([6,2,22,6,40,-7],'#9dfcfc',1.2);
+        if(s===3)for(let k=0;k<3;k++){
+          const a=30-k*6,b=sin(t*4+k)*6;
+          line([a,13+k*5,a+b,25+k*4,a-b,36+k*3],['#78ffbf97','#54dfff89','#c485ff82'][k],5);
+        }
+      }
+    },(s===2?.61:.98)*(1-.52*(o.fin||0)-bank*d*.2),1));
+    shape('M-12 -29 Q0 -39 12 -29 Q21 -4 0 26 Q-21 -4 -12 -29',shell,'#8cfff8',1.6);
+    pair(()=>shape('M4 -26 Q9 -44 19 -38 Q8 -39 10 -18Z','#8bffe9'));
+    oval(0,-18,6,10,'#122040','#7affd4',1.5);shine(0,1,9,'#48ffd4');
   };
 })(window);

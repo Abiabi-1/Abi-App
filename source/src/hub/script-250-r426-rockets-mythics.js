@@ -98,7 +98,7 @@
     var prev = path[path.length - 1];
     if (fly && (!prev || now - prev.t >= 15)) {
       if (prev && (now - prev.t > 140 || Math.hypot(a.x-prev.x,a.y-prev.y)>180)) path.length=0;
-      path.push({x:a.x,y:a.y,t:now});
+      path.push({x:a.x,y:a.y,t:now,rot:api.orientation||0});
     }
     while (path.length && now - path[0].t > keep) path.shift();
     if (path.length < 2) return;
@@ -109,11 +109,17 @@
     if (id === 'my_heart') {
       x.lineCap='round';
       var stride = W.__r348lean || W.hubMotion?.quality() ? 5 : 2;
+      var split=W.hubR351l?.cur(id)>=4;
       for (var i=0;i<path.length-1;i+=stride) {
         var p=path[i], q=path[Math.min(i+stride,path.length-1)], k=1-(now-p.t)/keep;
         x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y);
         x.strokeStyle=rgb([255,Math.round(64+137*k),45],k*k*0.8);
         x.lineWidth=1+10*k; x.stroke();
+        if(split){
+          var dx=q.x-p.x,dy=q.y-p.y,spacing=9*k/Math.max(1,Math.hypot(dx,dy));
+          x.beginPath();x.moveTo(p.x-dy*spacing,p.y+dx*spacing);x.lineTo(q.x-dy*spacing,q.y+dx*spacing);
+          x.lineWidth=1+5*k;x.strokeStyle=rgb([140,221,255],k*k*.8);x.stroke();
+        }
       }
     } else {
       // Open, staggered slate profiles. Never bridge a section or portal jump.
@@ -124,9 +130,8 @@
           if(at<p.t || at>q.t) continue;
           var w=(at-p.t)/(q.t-p.t);
           x.save(); x.translate(p.x+w*(q.x-p.x),p.y+w*(q.y-p.y));
-          x.rotate(-0.45); x.fillStyle=rgb([130,220,255],k?0.23:0.5);
-          var r=a?.rr||18;
-          for(var j=-1;j<=1;j++) x.fillRect(-r+3*Math.abs(j),j*r*0.45,r*2-6*Math.abs(j),r*0.27);
+          x.globalAlpha*=k?.26:.52;
+          B.paint(x,B.by[id],0,0,a?.rr||18,at/1000,{rot:p.rot+(q.rot-p.rot)*w,history:k+1,lean:true});
           x.restore(); break;
         }
       });
