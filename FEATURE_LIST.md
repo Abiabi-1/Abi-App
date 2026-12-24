@@ -1690,3 +1690,6 @@ See `FEATURES_V430_MYTHIC_MOTION.md` and `FEATURES_V433_PREMIUM.md`.
 
 ## R434: Codex premium looks, reviewed and merged
 See `FEATURES_V434_CODEX_PREMIUM_REVIEW.md`.
+
+## R435: 3D art for Mythics and Legendaries (proposal only)
+See `FEATURES_V435_3D_ART_PROPOSAL.md`.
