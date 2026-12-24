@@ -4,7 +4,7 @@
   'use strict';
   const D = W.document, LIB = `
 precision highp float;
-uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN;uniform vec3 L;uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL;uniform sampler2D TX;
+uniform vec4 W0;uniform vec2 R;uniform float T,S,H,HG,V,FL,FN,BK,SD,EN,YW,RT;uniform vec3 LL,PC;uniform vec4 PL;vec3 L=vec3(-.6,.6,.5);uniform mat3 Q;uniform vec2 HD,CK;uniform vec3 CO;uniform float TL;uniform sampler2D TX;
 #define PI 3.14159265
 #define G2 clamp(S-1.,0.,1.)
 #define G3 clamp(S-2.,0.,1.)
@@ -61,7 +61,7 @@ Mt pre(float m){Mt M=Mt(vec3(.5),0.,.5,vec3(0),0.,vec3(1));
  return M;}
 `, MARCH = `
 vec3 nor(vec3 p){vec2 e=vec2(.0016,-.0016);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
-vec4 scene(vec2 u){vec3 o=vec3(0,0,6.),d=normalize(vec3(u,-6.));float b=dot(o,d),q=b*b-36.+BR*BR;vec4 r=vec4(0);
+vec4 scene(vec2 u){vec3 o=vec3(0,0,6.),d=normalize(vec3(u,-6.));mat2 yw=ro(YW);o.xz*=yw;d.xz*=yw;L.xz*=yw;vec3 pl=PL.xyz;pl.xz*=yw;float b=dot(o,d),q=b*b-36.+BR*BR;vec4 r=vec4(0);
  if(q>0.){q=sqrt(q);float t=-b-q,e=-b+q;vec2 m=vec2(1);bool hit=false;MK=1.;
   for(int i=0;i<STEPS;i++){m=map(o+d*t);if(m.x<.0011){hit=true;break;}t+=m.x*SF;if(t>e)break;}
   MK=0.;
@@ -75,13 +75,14 @@ vec4 scene(vec2 u){vec3 o=vec3(0,0,6.),d=normalize(vec3(u,-6.));float b=dot(o,d)
    if(M.gl>.01){vec3 g=refract(d,n,.68),x=p-n*.01;float th=0.;vec3 ac=inner(p,g);for(int i=0;i<12;i++){float k=-map(x+g*th).x;th+=max(k,.02);if(k<.002&&i>1)break;}
     vec3 n2=-nor(x+g*th),g2=refract(g,n2,1.45);if(dot(g2,g2)<.1)g2=reflect(g,n2);c+=M.gl*(env(g2,.05)*.72+env(reflect(g,n2),.1)*.35)*pow(M.tc,vec3(th*2.6+.25))*(1.-fr);c+=ac;}
    c+=vec3(.35,.5,.95)*pow(1.-nv,3.)*sat(dot(n,normalize(vec3(-L.x,.1,-.35))))*.35*(1.-M.gl*.5);
+   if(PL.w>.01)c+=(M.c*(1.-M.gl)+.10)*PC*PL.w*(sat(dot(n,pl))+pow(sat(dot(rf,pl)),18.)*(1.-M.ro));
    c+=M.e;r=vec4(c,1);}
   r.rgb+=GA*smoothstep(BR,BR*.5,sqrt(max(36.-b*b,0.)));}
  return r;}
 `, MAIN = `
-void main(){vec2 u=W0.xy+(gl_FragCoord.xy/R*2.-1.)*W0.zw;vec4 r=scene(u);r=over(u,r);vec3 c=max(r.rgb,0.);
+void main(){L=LL;vec2 u=W0.xy+(gl_FragCoord.xy/R*2.-1.)*W0.zw;vec4 r=scene(u);L=LL;r=over(u,r);float hq=exp(-dot(u-HD*.62,u-HD*.62)*7.)*H;r.rgb+=(r.rgb*2.+vec3(.5,.45,.4))*hq*r.a;r.rgb+=show(u,r.a);vec3 c=max(r.rgb,0.);
  c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));
- float a=max(r.a,max(c.r,max(c.g,c.b)));vec2 e=smoothstep(vec2(1),vec2(.9),abs(gl_FragCoord.xy/R*2.-1.));float k=mix(e.x*e.y,1.,step(.5,r.a));gl_FragColor=vec4(c,sat(a))*k;}
+ float a=max(r.a,max(c.r,max(c.g,c.b)));vec2 e=smoothstep(vec2(1),vec2(.70),abs(gl_FragCoord.xy/R*2.-1.));float k=mix(e.x*e.y,1.,step(.5,r.a));gl_FragColor=vec4(c,sat(a))*k;}
 `, FX2 = `
 // flame: nozzle at o, pointing down (-y), half width w, length l
 vec4 jet(vec4 r,vec2 u,vec2 o,float w,float l,vec3 ho,vec3 co){float y=(o.y-u.y)/max(l,.01);if(y<-.05||y>1.2)return r;float s=sat(y);float x=(u.x-o.x+(ns(vec3(u.y*7.+T*11.,o.x*9.,2.))-.5)*w*s*1.6)/(w*(1.-.72*s)*(1.+.35*sin(s*9.)*(1.-s)));float f=exp(-x*x*1.7)*smoothstep(-.05,.03,y)*pow(1.-s,1.25);f*=.7+.6*ns(vec3(u.x/w*1.4,u.y*8.+T*14.,o.x));float dm=1.+.55*sin(s*30.-T*18.)*(1.-s);vec3 c=mix(co,ho,sat(f*1.6-s*.65))*f*(1.5*dm+.5);r.rgb+=c*(1.-r.a);return r;}
@@ -91,6 +92,10 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   const looks = Object.create(null), progs = new Map(), last = new Map();
   let cv = null, gl = null, par = null, dead = false, buf = null, busy = 0, cost = 0;
   const WIN = { liv: [0, -0.36, 1.3, 1.6], def: [0, 0, 1.4, 1.4] };
+  // a rare show never runs while she types
+  let tyAt = 0, ty = false;
+  function busyTyping() { const n = performance.now(); if (n - tyAt > 300) { tyAt = n; try { let a = D.activeElement; while (a && a.contentDocument) a = a.contentDocument.activeElement; ty = !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); } catch (e) { ty = false; } } return ty; }
+  let losses = 0, poll = 0;
   function kill() { dead = true; gl = null; progs.clear(); words.clear(); }
   function start() {
     if (gl || dead) return gl;
@@ -101,13 +106,20 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
       const info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
       if (/swiftshader|llvmpipe|software|basic render/i.test(name) && !W.__r437soft) { kill(); return null; }   // drawn by the processor = far too slow, the painters stay
       if (gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision < 20) { kill(); return null; }
-      par = gl.getExtension('KHR_parallel_shader_compile');
-      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); kill(); });
-      buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.enable(gl.SCISSOR_TEST);
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); progs.clear(); words.clear(); busy = 0; lost = true; if (++losses > 4) kill(); });   // iPhones drop it in the background and give it back
+      cv.addEventListener('webglcontextrestored', () => { if (!dead) { lost = false; init(); } });
+      init();
     } catch (e) { kill(); }
     return gl;
   }
-  function source(k) { const f = n => k[n] || DEF[n]; return LIB + FX2 + '\n#define STEPS ' + (k.steps || 84) + '\n#define SF ' + (k.sf || '.9') + '\n#define BR ' + (k.br || '1.2') + '\n' + (k.fn || '') + f('map') + f('mt') + f('inner') + (k.scene || MARCH) + f('over') + MAIN; }
+  let lost = false;
+  function init() {
+      par = gl.getExtension('KHR_parallel_shader_compile');
+      buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.enable(gl.SCISSOR_TEST);
+  }
+  function source(k) { const f = n => k[n] || DEF[n]; return LIB + FX2 + '\n#define STEPS ' + (k.steps || 84) + '\n#define SF ' + (k.sf || '.9') + '\n#define BR ' + (k.br || '1.2') + '\n' + (k.fn || '') + f('map') + f('mt') + f('inner') + (k.scene || MARCH) + f('over') + 'vec3 show(vec2 u,float al){vec3 c=vec3(0);if(S>4.5&&RT<4.){float t=RT,f=sin(sat(t/4.)*PI);' + (k.show || '') + '}return c;}' + MAIN; }
+  // looks that were asked for finish in the background; whoever drew a stand-in is told to draw again
+  function check() { poll = 0; let left = 0, done = 0; if (!gl || lost) return; progs.forEach((p, k) => { if (p && !p.ok) { if (prog(k)) done++; else if (progs.get(k)) left++; } }); if (done) try { W.dispatchEvent(new Event('hubgl')); } catch (e) {} if (left) poll = setTimeout(check, 90); }
   // returns a ready program, or null while it is still being compiled (never blocks a frame when the browser can compile aside)
   function prog(id, wait) {
     const key = looks[id].src || id; let p = progs.get(key);
@@ -117,14 +129,15 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
       const mk = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; };
       const h = gl.createProgram(), vs = mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'), fs = mk(gl.FRAGMENT_SHADER, source(looks[key]));
       gl.attachShader(h, vs); gl.attachShader(h, fs); gl.bindAttribLocation(h, 0, 'a'); gl.linkProgram(h);
-      p = { h, fs, ok: false, u: null }; progs.set(key, p); busy++;
-      if (!wait) return null;
+      p = { h, fs, ok: false, u: null, at: performance.now() }; progs.set(key, p); busy++;
+      if (progs.size > 30) { let old = null; progs.forEach((q, k) => { if (q && q.ok && (!old || q.at < progs.get(old).at)) old = k; }); if (old) { gl.deleteProgram(progs.get(old).h); progs.delete(old); } }
+      if (!wait) { if (!poll) poll = setTimeout(check, 90); return null; }
     }
-    if (p.ok) return p;
+    if (p.ok) { p.at = performance.now(); return p; }
     if (!wait && par && !gl.getProgramParameter(p.h, par.COMPLETION_STATUS_KHR)) return null;
     busy = Math.max(0, busy - 1);
     if (!gl.getProgramParameter(p.h, gl.LINK_STATUS)) { M.errors[key] = gl.getShaderInfoLog(p.fs) || 'link'; progs.set(key, 0); return null; }
-    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN L Q HD CK CO TL TX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
+    p.u = {}; 'W0 R T S H HG V FL FN BK SD EN YW RT LL PC PL Q HD CK CO TL TX'.split(' ').forEach(n => { p.u[n] = gl.getUniformLocation(p.h, n); }); p.ok = true; return p;
   }
   // lettering: the word is written once into a texture, the shader cuts it as relief
   const words = new Map();
@@ -140,20 +153,60 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   function turn(ax, ay, az, a) { const l = Math.hypot(ax, ay, az) || 1, x = ax / l, y = ay / l, z = az / l, c = Math.cos(a), s = Math.sin(a), k = 1 - c; return [k * x * x + c, k * x * y - s * z, k * x * z + s * y, k * x * y + s * z, k * y * y + c, k * y * z - s * x, k * x * z - s * y, k * y * z + s * x, k * z * z + c]; }
   function roll(id, dx, dy, r) { const d = Math.hypot(dx, dy); if (d < .05 || d > 200) return; let m = mul(turn(dy, dx, 0, d / Math.max(8, r)), rolls.get(id) || I3); rolls.set(id, m); }
   function render(id, st, px, t, o, wait) {
-    if (!looks[id] || !start()) return null;
+    if (!looks[id] || !start() || lost) return null;
     const p = prog(id, wait); if (!p) return null;
     const k = looks[id], w = k.win || WIN[k.slot] || WIN.def, wd = Math.max(8, Math.round(px * w[2])), ht = Math.max(8, Math.round(px * w[3]));
     if (cv.width < wd || cv.height < ht) { cv.width = Math.max(cv.width, wd); cv.height = Math.max(cv.height, ht); }
+    // the rare show of a final Mythic stage: its own scene where it has one, else it answers as if it was touched
+    const rt = busyTyping() && !o.preview ? 20 : t % 46; if (k.rare == null) k.rare = !!k.show || /\bRT\b/.test(source(k).replace(/uniform[^;]*;/g, ''));
+    if (!k.rare && !k.n && st > 4.6 && rt < 3 && k.slot !== 'gun') { const v = .85 * Math.sin(Math.PI * rt / 3); if (v > (o.react || 0)) o = Object.assign({}, o, { react: v, age: rt }); }
     const u = p.u, n = (v, d) => Number.isFinite(v) ? v : d, a = n(o.la, 0), lx = -.62, ly = .62, l = Math.hypot(lx, ly, .55), c = Math.cos(a), s = Math.sin(a);
     let mx = o.lvx, my = o.lvy; if (!Number.isFinite(mx)) { mx = lx; my = ly; } const l2 = Math.hypot(mx, my, .55); mx /= l2; my /= l2; const lz = .55 / l2;
-    gl.viewport(0, 0, wd, ht); gl.scissor(0, 0, wd, ht); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(p.h); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.viewport(0, 0, wd, ht); gl.scissor(0, 0, wd + 3, ht + 3); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(p.h); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform4f(u.W0, w[0], w[1], w[2], w[3]); gl.uniform2f(u.R, wd, ht); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, st); gl.uniform1f(u.H, n(o.react, 0)); gl.uniform1f(u.HG, n(o.age, 9)); gl.uniform1f(u.V, n(o.fv, 0)); gl.uniform1f(u.FL, n(o.fl, k.slot === 'liv' ? .6 : 0)); gl.uniform1f(u.FN, n(o.fin, 0)); gl.uniform1f(u.BK, n(o.bank, 0)); gl.uniform1f(u.SD, n(o.seed, 0)); gl.uniform1f(u.EN, n(o.en, 0));
-    gl.uniform3f(u.L, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
+    gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
+    gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
     const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
   }
-  const M = W.hubGL = { looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const lightOf = id => looks[id] && looks[id].lit;
+  // draws one look into a 2D canvas; the painter units (50) are 1.0 here. Returns false while the look is not ready: the caller uses the painter.
+  const morph = new WeakMap(); let slowAt = 0;
+  function drawOn(x, id, cx, cy, size, t, o, slot, st, asm) {
+    const k = looks[id]; if (!k) return false;
+    // cards and stage buttons in the shop use finished pictures; lighter mode and very old devices keep the painter
+    if (o.pic && !W.__r348lean && M.still) return M.still(x, id, cx, cy, size, o, slot, Math.round(st));
+    if (!M.on()) return false;
+    // a phone that stays too slow for 8 s goes back to the painted looks in the live sky until the next start
+    if (!o.preview && !W.__r437soft) { const n = performance.now(); if (W.hubMotion && W.hubMotion.quality() === 2) { slowAt = slowAt || n; if (n - slowAt > 8000) M.slow = true; } else slowAt = 0; if (M.slow) return false; }
+    const m = x.getTransform(), zx = Math.hypot(m.a, m.b), zy = Math.hypot(m.c, m.d), z = Math.max(zx, zy), low = W.hubMotion && W.hubMotion.quality();
+    const raw = size * z * 2, px = Math.min(low ? 160 : o.preview ? 420 : 340, raw * (low ? 1 : raw < 120 ? 1.8 : 1.35));   // drawn larger, then shrunk: smooth edges
+    x.imageSmoothingEnabled = true; if (!(px > 1)) return false;
+    const rock = slot === 'ast' && !k.face, big = o.preview && o.big; let S = st, q = null, inp = 0, yaw = 0;
+    if (big) { let g = morph.get(x.canvas); const n = performance.now(); if (!g || g.id !== id) { g = { id, to: st, from: st, t0: 0 }; morph.set(x.canvas, g); } else if (g.to !== st || g.kept) { g.kept = 1; asm = 1; } /* a stage change grows, it does not fade in again */ if (g.to !== st) { g.from = g.now || g.to; g.to = st; g.t0 = n; } const u = Math.min(1, (n - g.t0) / 1100), e = u * u * (3 - 2 * u); S = g.now = g.from + (g.to - g.from) * e; if (M.grow && M.grow.id === id) { S = g.now = M.grow.v; g.to = -1; } }
+    if (Number.isFinite(o.grow)) S = o.grow;
+    const rot = Number.isFinite(o.rot) ? o.rot : 0;
+    if (rock) { q = o.Q || turn(.25, 1, .12, t * .4); const yw = o.yaw || (o.Q ? 0 : rot); if (yw) q = mul(turn(0, 1, 0, yw), q); }
+    else if (slot === 'liv') { yaw = o.yaw || 0; inp = rot - yaw * .35; }
+    else if (slot === 'ast') yaw = o.yaw || .45 * Math.sin(rot);
+    else if (slot === 'mlt') { yaw = o.yaw || 0; inp = o.yaw ? 0 : Math.max(-.2, Math.min(.2, rot)); }
+    else yaw = o.yaw || 0;
+    x.save();
+    try {
+      x.imageSmoothingQuality = 'high'; x.translate(cx, cy); if (inp) x.rotate(inp);
+      const e = 1 - Math.pow(1 - asm, 3), g = (.72 + .28 * e) * (slot === 'gate' && Number.isFinite(o.open) ? .35 + .65 * o.open : 1); x.globalAlpha *= Math.min(1, .25 + asm);
+      const m2 = x.getTransform(), oo = Object.assign({}, o, { Q: q, yaw, la: Math.atan2(m2.b, m2.a) }); delete oo.rot; if (oo.en == null && M.en) oo.en = M.en(id); if (oo.bank == null && slot !== 'liv') oo.bank = 0;
+      const r = render(id, Math.max(1, S), px, t, oo); if (!r) return false;
+      const w = r.win, s = size * g; let sy = 1, sx = 1; if (slot === 'liv' && !o.preview && o.age < .7) { const b = Math.sin(o.age / .7 * Math.PI); sy = 1 + .10 * b; sx = 1 - .05 * b; }
+      const put = (dx, dy) => x.drawImage(r.c, 0, r.sy, r.w, r.h, (w[0] - w[2]) * s * sx + dx, (-w[1] - w[3]) * s * sy + dy, 2 * w[2] * s * sx, 2 * w[3] * s * sy);
+      if (o.vx != null && Math.hypot(o.vx, o.vy) > 650 && !low) { const a = x.globalAlpha; for (let i = 4; i > 0; i--) { x.globalAlpha = a * .20 * (1 - i / 5); put(-o.vx * .0075 * i, -o.vy * .0075 * i); } x.globalAlpha = a; }
+      put(0, 0); return true;
+    } finally { x.restore(); }
+  }
+  // can this look be drawn in 3D right now? asks for it when not
+  function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
+  const M = W.hubGL = { win: s => WIN[s] || WIN.def, drawOn, ready, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);

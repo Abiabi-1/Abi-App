@@ -33,12 +33,12 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
       mt: `void mt(float m,vec3 p,vec3 n,inout Mt M){float can=G2*(exp(-length(vec2(abs(p.x)-.98,p.y+.42))*2.6)*(.9+.12*sin(T*9.)*sin(T*5.3)));if(m<20.5){M=Mt(mix(vec3(.10,.095,.12),vec3(.26,.24,.28),fb(p*9.)),0.,.85,vec3(1.1,.45,.10)*can*.5,0.,vec3(1));}else if(m<21.5){vec2 q=p.xy-vec2(0,.42);float d=length(q);float a=atan(q.y,q.x)+T*.08*G3;float id=floor(a*1.2732);vec3 g=hsv(h1(id+floor(d*7.))*1.,.75,1.);g=mix(vec3(.05,.05,.12),g*(d<.31?1.:0.)+vec3(.10,.10,.24)*(d<.31?0.:1.),G3);M=Mt(vec3(.02),0.,.1,g*(.45+.5*fb(vec3(p.xy*9.,1.)))*(.35+.75*G3),0.,vec3(1));}else M=Mt(vec3(.85,.78,.62),0.,.6,vec3(.5,.25,.06),0.,vec3(1));}`,
       over: `vec4 over(vec2 u,vec4 r){if(G2>0.){vec2 q=vec2(abs(u.x)-.98,u.y+.44);q.x+=.012*sin(T*7.+u.y*20.);float f=exp(-pow(q.x*(20.+30.*sat(q.y*5.)),2.))*smoothstep(-.05,0.,q.y)*smoothstep(.17,.05,q.y);r.rgb+=vec3(2.2,1.2,.35)*f*G2+vec3(1.,.45,.1)*exp(-dot(q,q)*22.)*.45*G2;}return r;}` }),
     ct_myth: flat({ slot: 'ttl', fn: TXT, text(x) { x.font = 'italic bold 34px Georgia, "Times New Roman", serif'; x.fillText('Myth', 0, 0); },
-      scene: `vec4 scene(vec2 u){vec3 c=vec3(0);if(G3>0.)c+=vec3(.10,.14,.32)*tx((u-vec2(.05,.03))/1.45)*.16*G3+vec3(.08,.10,.2)*smoothstep(.02,.0,abs(fract(length(u*vec2(1.,1.4))*4.-T*.02)-.5)*.5)*smoothstep(1.2,.4,length(u))*G3*.5;vec4 l=let_(u,mix(vec3(.95,.97,1.05),vec3(1.1,1.2,1.7),G5),mix(vec3(.45,.52,.72),vec3(.35,.45,1.2),G5),.12);if(G5>0.)l.rgb+=vec3(.35,.5,1.2)*l.a*G5*(.35+.5*ns(vec3(u*22.,T*.7)))+strf(u,16.)*l.a*G5;c=mix(c,l.rgb,l.a);
+      scene: `vec4 scene(vec2 u){vec3 c=vec3(0);if(G3>0.)c+=vec3(.10,.14,.32)*tx((u-vec2(.05,.03))/1.45)*.05*G3+vec3(.08,.10,.2)*smoothstep(.02,.0,abs(fract(length(u*vec2(1.,1.4))*4.-T*.02)-.5)*.5)*smoothstep(1.2,.4,length(u))*G3*.5;vec4 l=let_(u,mix(vec3(.95,.97,1.05),vec3(1.1,1.2,1.7),G5),mix(vec3(.45,.52,.72),vec3(.35,.45,1.2),G5),.12);if(G5>0.)l.rgb+=vec3(.35,.5,1.2)*l.a*G5*(.35+.5*ns(vec3(u*22.,T*.7)))+strf(u,16.)*l.a*G5;c=mix(c,l.rgb,l.a);
  if(G2>0.){vec2 pv=vec2(0);for(int i=0;i<7;i++){float f=float(i);vec2 e=vec2(-.98+.33*f,(mod(f,2.)<.5?.52:.38)+.10*sin(f*2.7));if(mod(f,3.)>1.5)e.y=-.50+.06*sin(f);float w=.5+.5*sin(T*1.7+f*2.);c+=stars4(u-e,.16+.05*w)*vec3(.75,.88,1.3)*G2;if(i>0&&G4>0.)c+=vec3(.35,.5,.95)*smoothstep(.010,.0,seg(u,pv,e))*.7*G4;pv=e;}}
  if(G5>0.){float t=mod(T,9.);if(t<1.){vec2 q=(u-vec2(-1.2+2.4*t,.85-.9*t))*ro(-.36+.72);c+=vec3(1.4,1.5,2.)*exp(-q.y*q.y*4000.)*smoothstep(-.5,0.,q.x)*step(q.x,.01)*sin(t*PI)*1.6;}}return vec4(c,l.a);}` }),
     cg_m3: flat({ slot: 'ttl', fn: TXT, text(x) { x.font = 'bold 21px Georgia, "Times New Roman", serif'; x.fillText('Creation', 0, -4); },
       scene: `vec4 scene(vec2 u){vec3 c=vec3(0);float ht=G2*(.35+.65*pow(sat(sin(u.x*2.2-T*1.4)*.5+.5),4.));vec2 sp=vec2(0,.46+.03*sin(T));vec4 l=let_(u,vec3(1.05,.58,.30),vec3(.45,.17,.08),.26);l.rgb+=mix(vec3(1.2,.22,.02),vec3(2.4,1.3,.4),ht)*ht*l.a*.75;l.rgb+=vec3(1.7,.9,.3)*l.a*G5*exp(-length(u-sp)*2.)*1.1;
- if(G3>0.){float s=0.;for(int i=1;i<9;i++){float f=.03+float(i)*.026;vec2 q=u-vec2(.02*sin(u.y*20.+T*6.+u.x*9.),f);s+=tx(q)*(1.-float(i)/9.);}float n=ns(vec3(u.x*16.,u.y*9.-T*3.5,1.));c+=mix(vec3(1.5,.25,.02),vec3(2.3,1.2,.3),n)*s*.15*smoothstep(.40,.85,n)*G3*1.5;}c=mix(c,l.rgb,l.a);float a=l.a;
+ if(G3>0.){float s=0.;for(int i=1;i<9;i++){float f=.03+float(i)*.026;vec2 q=u-vec2(.02*sin(u.y*20.+T*6.+u.x*9.),f);s+=tx(q)*(1.-float(i)/9.);}float n=ns(vec3(u.x*16.,u.y*9.-T*3.5,1.));c+=mix(vec3(1.5,.25,.02),vec3(2.3,1.2,.3),n)*s*.10*smoothstep(.45,.9,n)*smoothstep(.10,.30,u.y)*G3*1.5;}c=mix(c,l.rgb,l.a);float a=l.a;
  if(G4>0.){vec2 q=vec2(abs(u.x),u.y+.52);float h=9.;float gx=.28;h=min(h,seg(q,vec2(.95,-.30),vec2(.52,-.10))-.075);h=U(h,length((q-vec2(.42,-.04))*vec2(.8,1.3))-.125,.08);for(int i=0;i<4;i++){float f=float(i);vec2 b=vec2(.36-.02*f,.0-.04*f),k=b+vec2(-.12-.01*f,.10-.05*f),e=k+vec2(-.09,.10-.04*f);h=U(h,seg(q,b,k)-.030,.025);h=U(h,seg(q,k,e)-.024,.02);}h=U(h,seg(q,vec2(.44,.04),vec2(.37,.20))-.030,.03);float in_=smoothstep(.006,-.006,h);float z=sat(-h*9.);vec3 n=normalize(vec3(sign(u.x)*.5*(1.-z),.6*(1.-z),.35+z));vec3 b=vec3(.95,.60,.28)*(env(reflect(vec3(0,0,-1),n),.3)*1.5+.35*sat(dot(n,L)))+vec3(1.3,.5,.1)*exp(-length(u-vec2(0,-.30))*3.)*.5*(1.+G5);c=mix(c,b,in_*G4*(1.-a));a=max(a,in_*G4);}
  if(G5>0.){vec2 q=u-sp;float d=length(q),R1=.17;if(d<R1){vec3 n=vec3(q,sqrt(R1*R1-d*d))/R1;n.xz*=ro(T*.8);float f=fb(n*4.+T*.2);c=mix(vec3(1.3,.35,.03),vec3(3.,2.,.8),f);a=1.;}else{float an=atan(q.y,q.x);c+=vec3(1.7,.8,.18)*(exp(-(d-R1)*8.)*.7+exp(-(d-R1)*4.)*pow(ns(vec3(cos(an)*4.,sin(an)*4.,T*.4)),2.))*G5;}}return vec4(c,a);}` }),
     ttl_legend: flat({ slot: 'ttl', n: 3, fn: TXT, text(x) { x.font = 'bold 21px Georgia, "Times New Roman", serif'; x.fillText('Hour', 0, -11); x.fillText('Legend', 0, 12); },
@@ -50,3 +50,24 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
  float sw=smoothstep(.10,.0,abs(u.x+u.y*.5-1.8+3.6*fract(T*.13)));l.rgb+=vec3(.9,.7,.4)*sw*l.a;c=mix(c,l.rgb,l.a);return vec4(c,a);}` })
   });
 })();
+
+// rare shows at stage 5 for looks without a scene of their own (every 46 s, about 4 s long)
+(function (W) {
+  'use strict';
+  const L = W.hubGL && W.hubGL.looks; if (!L) return;
+  const S = {
+    // a star chart opens around the stone
+    cg_m1: 'float d=length(u),R1=.35+t*.22;c+=vec3(1.3,1.,.45)*exp(-pow((d-R1)*30.,2.))*f*(1.-al*.7);for(int i=0;i<9;i++){float a=float(i)*.698+t*.25;vec2 e=vec2(cos(a),sin(a))*(R1+.06*sin(float(i)*4.));c+=stars4(u-e,.17)*vec3(1.2,1.1,.8)*f;}',
+    // rainbow fan from the open wings
+    cx_prism: 'float a=atan(u.y,u.x)+t*.7,d=length(u);vec3 h=.5+.5*cos(a*2.+vec3(0,2.1,4.2));c+=h*h*pow(.5+.5*sin(a*12.),3.)*smoothstep(1.35,.35,d)*f*1.1*(1.-al*.6);',
+    // everything falls in, then a flash runs out
+    my_core: 'float d=length(u),q=t<2.?1.25-t*.6:(t-2.)*.85;c+=vec3(1.,.45,2.2)*exp(-pow((d-q)*22.,2.))*f*1.6;c+=vec3(1.6,1.2,2.4)*exp(-d*d*6.)*exp(-pow((t-2.)*3.,2.))*1.4;',
+    // shooting stars run down the cloth
+    my_weaver: 'for(int i=0;i<4;i++){float g=float(i),k=t*.85-g*.45;vec2 e=vec2(-.45+.3*g+.12*sin(k*4.+g),.35-k*.95);vec2 q=u-e;c+=stars4(q,.20)*vec3(1.,1.3,2.)*step(0.,k)*f;c+=vec3(.5,.8,1.8)*exp(-q.x*q.x*900.)*smoothstep(.45,0.,q.y)*step(0.,q.y)*step(0.,k)*f;}',
+    // the dragon breathes a short flame
+    rk_eclipse: 'float y=u.y-.80;float w=.03+y*.24;float n=ns(vec3(u.x*9.,u.y*7.-T*7.,T));float q=smoothstep(w+.05,w*.3,abs(u.x+.05*sin(y*9.-T*8.)*y))*step(0.,y)*smoothstep(.45,.05,y);c+=mix(vec3(1.8,.35,.03),vec3(3.,1.9,.7),q*n)*q*(.4+n)*f*1.7;c+=vec3(1.5,.7,.15)*exp(-dot(u-vec2(0,.78),u-vec2(0,.78))*9.)*f*.6;',
+    // light climbs from the roots into every star of the willow
+    my_seed: 'float y=-.95+t*.55;c+=vec3(.35,1.5,1.2)*exp(-pow((u.y-y)*7.,2.))*al*1.6*f;for(int i=0;i<8;i++){float g=float(i),k=fract(h1(g)+t*.35);vec2 e=vec2(-.75+1.5*h1(g+5.),.95-1.2*k);c+=stars4(u-e,.13)*vec3(.7,1.5,1.4)*f*sin(k*PI);}'
+  };
+  for (const id in S) if (L[id]) L[id].show = S[id];
+})(window);

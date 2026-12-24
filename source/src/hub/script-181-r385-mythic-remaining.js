@@ -96,7 +96,7 @@
   A.paint = function (x, item, cx, cy, size, t, o) {
     P0.apply(this, arguments); if (M.off || !item) return; var f = BODY[item.id];
     if (f) { try { x.save(); f(x, cx, cy, size, t || 0, o || {}, stg(item.id, o)); } catch (e) {} try { x.restore(); } catch (e2) {} }
-    if (M.scene && THEME[item.id]) { try { var cv = x.canvas; if (cv && cv.classList && cv.classList.contains('r349-big')) scene(x, item.id, cv.width, cv.height, t || 0); } catch (e3) {} }
+    if (M.scene && THEME[item.id]) { try { var cv = x.canvas; if (cv && cv.classList && cv.classList.contains('r349-big')) scene(x, item.id, cv.width / (cv.__r || 1), cv.height / (cv.__r || 1), t || 0); } catch (e3) {} }
   };
   var PT0 = A.portal;
   A.portal = function (x, id, L0, th, t, al, e, sd, c, rx) { var r = PT0.apply(this, arguments); var f = !M.off && GATE[id]; if (f) { try { x.save(); x.globalAlpha *= al == null ? 1 : al; f(x, L0, th, t || 0, MX(0, MN(1, rx || 0)), stg(id)); } catch (e1) {} try { x.restore(); } catch (e2) {} } return r; };

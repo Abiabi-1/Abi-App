@@ -1,7 +1,7 @@
 // R339: the app's pages live in a local folder so the Windows app opens with no internet.
 // Pure helpers (no Electron here) so they can be tested: file list of a page, build id, download into a staging folder, promote it, pick the folder to serve.
 const fs = require('fs'), path = require('path');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const mime = f => MIME[path.extname(f).toLowerCase()] || 'application/octet-stream';
 const buildOf = html => { const m = /name="app-build" content="([a-f0-9]+)"/.exec(html || ''); return m ? m[1] : ''; };
 // every local file the page names (scripts, data-src bundles, icons, manifest) + the fixed extras
@@ -35,6 +35,7 @@ async function update({ base, live, bundled, next, ver, fetchText, fetchBuf }) {
       if (!b) { if (/^app-\d+\./.test(f) || f === 'config.js') throw new Error('missing ' + f); continue; }   // scripts must all arrive; optional extras may be missing
       fs.writeFileSync(dest, b);
     }
+    const art = path.join(root(live, bundled), 'art'); if (fs.existsSync(art)) fs.cpSync(art, path.join(next, 'art'), { recursive: true });   // R437: shop pictures are not named in the page; keep the ones we have
     fs.writeFileSync(path.join(next, '.build'), nb); fs.writeFileSync(path.join(next, '.done'), String(Date.now()));
     return 'ready';
   } catch (e) { try { fs.rmSync(next, { recursive: true, force: true }); } catch (x) {} return 'fail'; }

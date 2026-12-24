@@ -29,7 +29,7 @@
     var prism=d.getElementById('prism430');
     if(!prism){
       prism=d.createElement('style');prism.id='prism430';
-      prism.textContent='html[data-r312th="th_prism"] :is(.shift-card,.day-card,.r118-box){animation:none!important;outline:1px solid #7edbff40;outline-offset:-3px}'+
+      prism.textContent='html[data-r312th="th_prism"] :is(.shift-card,.day-card,.r118-box){animation:none!important;outline:1px solid #7edbff40;outline-offset:-3px;box-shadow:inset 3px 0 9px -5px #ff6fa6,inset -3px 0 9px -5px #6fd0ff,inset 0 3px 9px -5px #ffe08a,inset 0 -3px 9px -5px #a98bff!important}'+
         'html[data-prism430="3"] :is(.shift-card,.day-card,.r118-box){outline:3px double #9faaff5c}'+
         'html:is([data-prism430="4"],[data-prism430="5"]) :is(.shift-card,.day-card,.r118-box){outline:2px solid #a5e8ff5c;outline-offset:-5px}'+
         'html[data-prism430="5"] :is(.shift-card,.day-card,.r118-box){outline:4px double #b6bcfd73}'+

@@ -229,6 +229,7 @@ def deploy(outdir):
     mk = Image.new('RGB', (512, 512), (0, 0, 0)); inner = logo.resize((400, 400), Image.LANCZOS); mk.paste(inner, (56, 56))   # maskable: keep the art inside the safe zone
     mk.save(os.path.join(outdir, 'icon-maskable-512.png'), optimize=True)
     logo.resize((48, 48), Image.LANCZOS).save(os.path.join(outdir, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
+    shutil.copytree(os.path.join(ROOT, 'cloud', 'art'), os.path.join(outdir, 'art'), dirs_exist_ok=True)   # R437: finished shop pictures
     shutil.copy(os.path.join(ROOT, 'cloud', 'schema.sql'), os.path.join(outdir, 'schema.sql'))
     print('deploy folder', outdir)
 

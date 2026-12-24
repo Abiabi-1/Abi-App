@@ -26,7 +26,7 @@
   var CS = { gun: { c: 26, d: 90 }, ttl: { c: 24, d: 80 }, abl: { c: 24, d: 80 }, thm: { c: 24, d: 80 }, ast: { c: 22, d: 70 }, mlt: { c: 13, d: 40 }, liv: { c: 58, d: 230 }, gate: { c: 50, d: 120 } };
   function sizeFor(i, big) { var b = CS[i.s]; if (!b) return 20; var v = (big ? b.d : b.c) * (big ? zoom : 1); if (i.s === 'ast' && /sr_(eclipse|storm|bloom)/.test(i.id)) v *= big ? 0.74 : 0.8; if (i.s === 'mlt' && /sr_(halo|orrery)/.test(i.id)) v *= 0.82; return v; }
   function opts(i, t, big) {
-    var o = { c: i.c, preview:true }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
+    var o = { c: i.c, preview:true, big:big && i.id===sel, yaw:big && i.id===sel ? (rotOff[i.id]||0) : 0, pic:!big }, now = performance.now(), rx = tReact && i.id === sel ? Math.max(0, 1 - (now - tReact) / 1700) : 0; o.react = rx * (0.6 + 0.4 * Math.sin(rx * 3.1));
     if (big && i.id === sel) { o.rot = (rotOff[i.id] || 0); if (isNew(i)) o.asm = Math.min(1, (now - asmT0) / 820); if (tReact) { o.age = (now - tReact) / 1000; o.rp = [(now - tReact) / 1300, (now - tReact) / 1300 - 0.25]; } }
     if (A().L && (A().L.paint[i.id] || (W.hubR351l && W.hubR351l.count && W.hubR351l.count[i.id]))) {   /* R383: Pulsar / Seed / Mirror previews follow the chosen stage too */ o.stage = big && i.id === sel ? A().L.view(i.id) : A().L.cur(i.id); o.cut = big && i.id === sel && A().L.cut(); }
     if (i.s === 'ast') o.fv = big && i.id === sel ? (trans && trans.id === i.id ? Math.max(0, 1 - Math.min(1, (performance.now() - trans.t0) / 1300)) : 0.5 + 0.5 * Math.sin(t * 1.3)) : 0.55;   // R383: flight form (stage 4+) is shown in the showroom as a slow swell
@@ -42,7 +42,8 @@
   }
   function isNew(i) { return !!(A() && A().isNew(i.id)); }
   function paintOne(cv, i, t, big, tr) {
-    var x = cv.getContext('2d'), w = cv.width, h = cv.height; x.clearRect(0, 0, w, h); var o = opts(i, t, big), s = sizeFor(i, big), cx = w / 2, cy = h / 2;
+    if (!cv.__r) { cv.__r = W.hubGL && W.hubGL.looks[i.id] && !lean() ? 2 : 1; if (cv.__r > 1) { cv.width *= 2; cv.height *= 2; } }   // R437: sharp on phones
+    var x = cv.getContext('2d'), w = cv.width / cv.__r, h = cv.height / cv.__r; x.setTransform(cv.__r, 0, 0, cv.__r, 0, 0); x.clearRect(0, 0, w, h); var o = opts(i, t, big), s = sizeFor(i, big), cx = w / 2, cy = h / 2;
     if (big && sel===i.id) t=W.hubCatalog.pose(i,o,t);
     if (W.hubMotion.reduced()) {t=1.28;tr=null;o.asm=1;o.react=0;}
     if (!big && i.s==='liv')o.rot=-.38;
@@ -149,6 +150,7 @@
     } catch (e3) {}
     raf = requestAnimationFrame(frame);
   }
+  W.addEventListener('hubgl',function(){activeCards.forEach(function(c){if(c.__gl437===0)c.__drawn=false;});kick();});   // R437: a 3D look just became ready, replace the stand-in
   function kick() { if (!raf && ov && !ov.hidden) raf = requestAnimationFrame(frame); }
 
   // ---------- events ----------

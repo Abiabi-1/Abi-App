@@ -1,0 +1,22 @@
+// R437: 3D looks. Real app, software 3D forced on: every look compiles, live asteroid / moonlets / rocket use it, cards use finished pictures, the painter stays as stand-in
+process.env.LEGACY_DIST=process.argv[2];const H=require('./_h.cjs'),fs=require('fs'),shot=process.argv[3];let bad=0;const ok=(n,v,g)=>{if(!g)bad++;console.log((g?'ok   ':'FAIL ')+n,JSON.stringify(v).slice(0,400));};
+(async()=>{const b=await H.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await H.context(b,{viewport:{width:390,height:844}}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});
+await p.addInitScript(()=>{window.__r437soft=1;});
+await p.goto('http://legacy.local/index.html');await p.waitForTimeout(3500);
+const n=await p.evaluate(()=>{const G=hubGL,L=hubR351l,bad=[];Object.keys(G.looks).forEach(id=>{const i=hubR312.byId[id];if(!i||!hubMotion.painters[id])bad.push(id+' unknown');else if(i.s!==G.looks[id].slot)bad.push(id+' slot '+i.s+'/'+G.looks[id].slot);else if((G.looks[id].n||5)!==(L.count[id]||1))bad.push(id+' stages '+L.count[id]);});return{n:Object.keys(G.looks).length,bad,missing:Object.keys(hubMotion.painters).filter(id=>'lm'.includes(hubR312.byId[id].r)&&!G.looks[id])};});
+ok('66 looks, right slot and stage count',n,n.n===66&&!n.bad.length&&!n.missing.length);
+const w=await p.evaluate(()=>{const e=[];['sr_void','my_garden','sr_phoenix','lg_gilded','gn_void','ct_myth','my_pulsar'].forEach(id=>{const r=hubGL.render(id,3,60,2,{},true);if(!r)e.push(id+' '+hubGL.errors[id]);});return e;});ok('looks draw in the app',w,!w.length);
+const g=await p.evaluate(async()=>{const G=hubGL,L=hubR351l,s=hubR312.shop();for(const [id,k] of [['sr_void','ast'],['my_garden','mlt'],['sr_phoenix','liv'],['lg_gilded','gate']]){s.own[id]={t:1};s.eq[k]=id;}hubR312.shopSave(s);
+ const wait=async f=>{for(let k=0;k<60&&!f();k++)await new Promise(r=>setTimeout(r,250));return f();};
+ const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d'),A=hubR349;const lit=()=>{const d=x.getImageData(0,0,200,200).data;let m=0;for(let k=3;k<d.length;k+=4)if(d[k]>40)m++;return m;};
+ const out={};A.paint(x,hubR312.byId.sr_void,100,100,40,1,{});out.gl=await wait(()=>{x.clearRect(0,0,200,200);A.paint(x,hubR312.byId.sr_void,100,100,40,1,{});return c.__gl437===1;});
+ x.clearRect(0,0,200,200);W=window;W.__r437off=1;A.paint(x,hubR312.byId.sr_void,100,100,40,1,{});out.standIn=lit();W.__r437off=0;
+ out.pic=await wait(()=>{x.clearRect(0,0,200,200);A.paint(x,hubR312.byId.lg_gilded,100,100,40,1,{pic:true,preview:true,stage:2});return c.__gl437===1;});out.picLit=lit();
+ x.clearRect(0,0,200,200);x.save();x.translate(100,100);window.__r392c='o';A.portal(x,'lg_gilded',60,30,1,1,1,0,[1,1,1],0,null,0);window.__r392c='';x.restore();out.gate=lit();
+ const m0=JSON.stringify(G.rolls.get('ast')||0);for(let k=0;k<8;k++){A.feedAst({lx:.6,ly:-.8,x:100+k*9,y:300,S:1,op:1,gone:false,txt:'5'});A.frame();await new Promise(r=>setTimeout(r,20));}out.rolled=JSON.stringify(G.rolls.get('ast')||0)!==m0;
+ out.unlock=[hubGLfx.unlock(0,3),hubGLfx.unlock(1,3)];out.pair=(hubR312.shop().eq.ast='cg_m1',hubGLfx.pairs.length);return out;});
+ok('3D asteroid, stand-in painter, card picture, portal, rolling',g,g.gl&&g.standIn>300&&g.pic&&g.picLit>300&&g.gate>100&&g.rolled&&g.unlock[0]===2&&g.unlock[1]===3);
+const s=await p.evaluate(async()=>{hubR312.open();hubR312.tab&&hubR312.tab('ast');await new Promise(r=>setTimeout(r,2500));const card=document.querySelector('.r312-c[data-r349="sr_void"]');if(card)card.click();await new Promise(r=>setTimeout(r,2500));const d=document.querySelector('.r349-disp'),rg=d&&d.querySelector('.grow437 input');let grow=null;if(rg){rg.value=2.5;rg.oninput();await new Promise(r=>setTimeout(r,600));grow=hubGL.grow&&hubGL.grow.v;rg.value=2.7;rg.onchange();}return{sel:d&&d.dataset.r349d,rg:!!rg,grow,after:hubR351l.view('sr_void'),big:document.querySelector('.r349-big')?.__gl437,cards:[...document.querySelectorAll('canvas.r349-cv')].filter(c=>c.__gl437===1).length};});
+ok('shop: slider grows the look, cards show finished pictures',s,s.rg&&s.grow===2.5&&s.after===3&&s.big===1&&s.cards>0);
+if(shot)await p.screenshot({path:shot+'-shop.png'});
+await b.close();console.log(bad?bad+' FAIL':'ALL OK');process.exit(bad?1:0)})();

@@ -64,6 +64,7 @@
   };
   const gun=W.hubR352g, original=gun.body;
   gun.body=function(x,now,col,flash,id){
+    if(flash>.9)W.hubGLfx?.moment('gun');
     if(id!=='gn_void'&&id!=='gn_solar')return original.apply(this,arguments);
     M.draw(x,id,14,0,50,now/1000,{react:flash,beam:'rgb('+col.join(',')+')'});
   };

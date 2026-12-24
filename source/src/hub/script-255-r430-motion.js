@@ -148,6 +148,11 @@
     const reduced=prefers.matches&&!!o.preview;   // owner rule: only shop previews honour Reduce Motion, never the live sky
     const asm=reduced||o.asm==null?1:clamp(o.asm);
     const scale=(size/50)*(.72+.28*(1-(1-asm)**3));
+    if(W.hubGL&&W.hubGL.looks[id]&&!W.__r437off){   // R437: real 3D look; the painter below stays as the stand-in
+      const g=reduced?{...o,rot:o.yaw||0,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o;
+      if(W.hubGL.drawOn(x,id,cx,cy,size,reduced?1.28:t,g,H.byId[id].s,st,asm)){x.canvas.__gl437=1;return;}
+      x.canvas.__gl437=0;
+    }
     x.save();
     try {
       x.translate(cx,cy);
@@ -172,10 +177,12 @@
     draw(x,i.id,cx,cy,radius,t,o);
   };
   A.hull=function(x,id,t,o){
+    W.hubGLfx?.flown();
     if(!painters[id])return hull.apply(this,arguments);
     draw(x,id,23,42,46,t,o);
   };
   A.flame=function(x,id){
+    if(W.hubGL&&painters[id]&&W.hubGL.ready(id))return;   // R437: the 3D ship brings its own engine flame
     if(id!=='sr_phoenix')return flame.apply(this,arguments);
   };
   const trail=A.trail;
@@ -212,9 +219,11 @@
     try{
       W.hubR392?.rim(x,id,len,th,alpha,open);
       x.globalAlpha*=(alpha??1)*clamp(open??1);
+      const side=W.__r383side==='n'?'in':W.__r383side==='x'?'out':'', c437=W.__r392c==='o'?[1.5,.55,.08]:W.__r392c?[.12,.55,1.6]:null;
+      // R437: a real opening is tilted, not squashed; it carries the colour of its pair
+      const gl=W.hubGL&&W.hubGL.looks[id]&&W.hubGL.drawOn(x,id,0,0,len*1.04,t,{react:rx,age:rx>0?(1-rx)*1.5:9,side,co:c437,tl:Math.acos(clamp(Math.max(.2,th/len),0,1))},'gate',Math.min(L.count[id]||1,L.cur(id)),1);
       x.scale(1,Math.max(.2,th/len));
-      const side=W.__r383side==='n'?'in':W.__r383side==='x'?'out':'';
-      draw(x,id,0,0,len,t,{react:rx,side,T,stage:L.cur(id)});
+      if(!gl)draw(x,id,0,0,len,t,{react:rx,side,T,stage:L.cur(id)});
       if(!passage||!side)return;
       const age=(t*1000-passage.time)/540;
       if(age<0||age>1)return;

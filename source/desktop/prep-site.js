@@ -5,5 +5,6 @@ fs.rmSync(dst, { recursive: true, force: true }); fs.mkdirSync(dst, { recursive:
 const keep = f => /^(index\.html|sw\.js|manifest\.webmanifest|config\.js|favicon.*|icon-.*\.png|app-\d+\.[0-9a-f]+\.js)$/.test(f);
 const list = fs.readdirSync(src).filter(keep); let n = 0;
 list.forEach(f => { fs.copyFileSync(path.join(src, f), path.join(dst, f)); n++; });
+fs.cpSync(path.join(src, 'art'), path.join(dst, 'art'), { recursive: true });
 if (!fs.existsSync(path.join(dst, 'index.html'))) { console.error('index.html missing in ' + src); process.exit(1); }
 console.log('site: ' + n + ' files copied');

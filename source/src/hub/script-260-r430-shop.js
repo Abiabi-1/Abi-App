@@ -207,8 +207,8 @@
         b.setAttribute('aria-label','Stage '+n+' '+L.stages[i.id][n-1].split(':')[0]+' · '+b.lastChild.textContent);
         b.setAttribute('aria-pressed',String(b.classList.contains('on')));
         if(!M.painters[i.id])continue;
-        const c=el('canvas');c.width=86;c.height=66;
-        W.hubR349.paint(c.getContext('2d'),i,43,33,({liv:55,mlt:18,gate:38})[i.s]||21,1.2,{stage:n,lean:true,bank:(n-3)*.26,rot:i.s==='liv'?[0,-.47,-.16,0,.55,.05][n]:0,age:n*.5});
+        const c=el('canvas');c.width=172;c.height=132;c.getContext('2d').scale(2,2);
+        c.redraw=()=>{c.getContext('2d').clearRect(0,0,86,66);W.hubR349.paint(c.getContext('2d'),i,43,33,({liv:55,mlt:18,gate:38})[i.s]||21,1.2,{stage:n,lean:true,pic:true,bank:(n-3)*.26,rot:i.s==='liv'?[0,-.47,-.16,0,.55,.05][n]:0,age:n*.5});};c.redraw();
         b.prepend(c);
       }
       const txt=view.querySelector('.r351-sd');
