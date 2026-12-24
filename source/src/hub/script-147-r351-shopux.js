@@ -17,6 +17,7 @@
       if (cards.length < 2) return; var ix = cards.map(function (c, n) { var i = by[idOf(c)] || {}; return { c: c, k: key(i), n: n }; }); ix.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.n - b.n; });
       if (ix.every(function (q, n) { return q.n === n; })) return; var last = cards[cards.length - 1], next = last.nextSibling, fr = D.createDocumentFragment(); ix.forEach(function (q) { fr.appendChild(q.c); }); par.insertBefore(fr, next);
     });
+    W.hubCatalog?.sections(g,how,s);
   }
   function addSort() {
     var f = ov.querySelector('.r312-flt'); if (!f || f.querySelector('.r351-sort')) return; var sel = D.createElement('select'); sel.className = 'r351-sort'; sel.setAttribute('aria-label', 'Sort items');

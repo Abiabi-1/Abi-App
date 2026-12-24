@@ -61,6 +61,7 @@
     const grp=o.querySelector('.r312-g');
     grp.querySelectorAll('.r312-tl i').forEach(day=>day.setAttribute('aria-label',day.title));
     if(tab==='tree')branchList(grp);
+    if(tab==='looks')spotlight(grp);
     if(tab==='looks'&&o.querySelector('#find430')?.value)grp.querySelectorAll('[data-item]').forEach(c=>{
       const i=H.byId[c.dataset.item];c.querySelector('.r312-r').append(' · '+slots[i.s]);
     });
@@ -69,6 +70,60 @@
     grp.querySelectorAll('.r312-k .r312-w').forEach(b=>{
       b.setAttribute('aria-label','Favourite '+H.byId[b.dataset.i].n);b.setAttribute('aria-pressed',String(b.classList.contains('on')));
     });
+  }
+  const rarity={m:'Mythic',l:'Legendary',e:'Epic',r:'Rare',c:'Common'};
+  function sections(g,how,state){
+    const grid=g.querySelector('.r312-cg');
+    if(!grid)return;
+    grid.querySelectorAll('[data-group430]').forEach(b=>b.remove());
+    const cards=Array.from(grid.querySelectorAll('[data-rarity]'));
+    cards.forEach(c=>c.classList.remove('fold430'));
+    if(how!=='rarity')return;
+    const grouped=new Map();
+    for(const c of cards){
+      const r=c.dataset.rarity;
+      if(!grouped.has(r))grouped.set(r,[]);
+      grouped.get(r).push(c);
+    }
+    const results=root().querySelector('#find430')?.value;
+    for(const [r,list] of grouped){
+      const total=list.filter(c=>state.own[c.dataset.item]).length;
+      const b=el('button','group430',rarity[r]+' · '+total+' / '+list.length+' owned');
+      const key='hub430.fold.'+r;
+      b.dataset.group430=r;
+      list[0].before(b);
+      const fold=closed=>{
+        list.forEach(c=>c.classList.toggle('fold430',closed));
+        b.setAttribute('aria-expanded',String(!closed));
+      };
+      try{fold(!results && grouped.size>1 && localStorage.getItem(key)==='1');}catch(_){fold(false);}
+      b.onclick=()=>{
+        const closed=b.getAttribute('aria-expanded')==='true';
+        fold(closed);
+        try{localStorage.setItem(key,closed?'1':'0');}catch(_){}
+      };
+    }
+  }
+  function spotlight(group){
+    const state=H.shop(),mythics=Array.from(group.querySelectorAll('[data-rarity=m]'));
+    if(!mythics.length||group.querySelector('#find430')?.value)return;
+    const equipped=new Set(Object.values(state.eq));
+    function score(c,index){
+      const id=c.dataset.item,n=state.ep?.[id]||0;
+      if(equipped.has(id)&&n<800)return 1e14+n%200;
+      if(state.own[id]?.t)return 1e13+state.own[id].t;
+      if(state.wish.includes(id))return 1e12;
+      return (Math.floor(Date.now()/86400000)+index)%mythics.length;
+    }
+    const card=mythics.map((c,k)=>[c,score(c,k)]).sort((a,b)=>b[1]-a[1])[0][0];
+    const i=H.byId[card.dataset.item];
+    const feature=el('details','feature430');
+    feature.append(el('summary',null,'Featured · '+i.n));
+    const b=el('button','r312-b','Inspect '+i.n);
+    const detail=el('p',null,L.stages[i.id][L.cur(i.id)-1]);
+    b.onclick=()=>{feature.open=false;W.hubR349s.select(i.id);open(card);};
+    feature.append(detail,b);
+    group.querySelector('.r312-cg').before(feature);
   }
   function branchList(group){
     const tree=W.hubR312tree, list=el('details','branches430 r118-box');
@@ -91,7 +146,7 @@
     const o=root(),panel=o.querySelector('.r349-disp');if(!panel)return;
     returnTo=c;
     panel.scrollTop=0;
-    if(!mobile.matches)return;
+    if(!mobile.matches){panel.querySelector('canvas')?.focus({preventScroll:true});return;}
     o.classList.add('inspect430');
     o.querySelectorAll('.r312-g > :not(.r349-disp),.r312-tabs,.r312-h,.r312-f').forEach(n=>n.inert=true);
     const r=c.getBoundingClientRect();
@@ -130,7 +185,15 @@
         b.prepend(c);
       }
       const txt=view.querySelector('.r351-sd');
-      if(txt)txt.before(stg);
+      if(txt){
+        txt.before(stg);
+        if(txt.textContent.length>205){
+          const more=el('details','story430');
+          const description=L.stages[i.id][L.view(i.id)-1];
+          const heading=el('summary',null,(L.view(i.id)>L.unlocked(i.id)||!H.shop().own[i.id]?'Preview · ':'')+description.split(':')[0]);
+          more.append(heading,el('p',null,description.slice(description.indexOf(':')+1).trim()));txt.replaceChildren(more);
+        }
+      }
     }
     if(d.querySelector('.r349-big')){
       const flight=i.s==='liv', test=el('div','test430');
@@ -242,6 +305,20 @@
     if((e.key==='Enter'||e.key===' ')&&o.contains(e.target)&&e.target.matches('.r312-c[data-r349],[data-map430],.r312-tl i')){e.preventDefault();e.target.click();}
   },true);
   mobile.addEventListener('change',close);
+  // A touch that becomes a scroll must never open a card.
+  let hold=null;
+  function release(){if(hold)clearTimeout(hold.timer);hold=null;}
+  D.addEventListener('pointerdown',e=>{
+    const c=e.target.closest('#r312Shop .r312-c[data-item] .r312-v');
+    if(e.pointerType!=='touch'||!c)return;
+    release();hold={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+      if(c.isConnected&&!root().hidden){c.click();root().querySelector('[data-a=r349_zin]')?.click();}
+      release();
+    },500)};
+  });
+  D.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7)release();},{passive:true});
+  D.addEventListener('pointercancel',release);D.addEventListener('pointerup',release);
+  D.addEventListener('scroll',release,true);
   let swipe=null,ignoreBack=false;
   D.addEventListener('pointerdown',e=>{
     if(!e.target.matches('.back430'))return;
@@ -263,5 +340,5 @@
     if(!c||D.hidden || !c.closest('.tools430[open]'))return false;
     const r=c.getBoundingClientRect();return !!r.width&&r.bottom>0&&r.top<innerHeight;
   }
-  W.hubCatalog={visible,bar,open,close,reset,pose,panel,decorate,matches,style,validOffer};
+  W.hubCatalog={sections,visible,bar,open,close,reset,pose,panel,decorate,matches,style,validOffer};
 })(window,document);

@@ -34,7 +34,8 @@
     var on = ov.querySelector('.r312-ct.on'), cat = on ? on.getAttribute('data-i') : 'all', tb = ov.querySelector('.r312-tb.on'), tab = tb ? (tb.getAttribute('data-i') || tb.getAttribute('data-t') || 'looks') : 'looks', txt = '';
     if (tab && tab !== 'looks') { if (old) old.remove(); return; }
     function empty(s) { try { return !H.eqId(s); } catch (e) { return false; } }
-    if (KIND[cat]) { if (empty(cat)) txt = '<b>Default look in use</b> for the ' + KIND[cat].toLowerCase() + ': nothing is equipped here.'; }
+    if (ov.querySelector('#find430')?.value)txt='';
+    else if (KIND[cat]) { if (empty(cat)) txt = 'Default '+KIND[cat].toLowerCase()+' equipped'; }
     else if (cat === 'all') { var e = Object.keys(KIND).filter(empty).map(function (k) { return KIND[k].toLowerCase(); }); if (e.length) txt = '<b>Default looks in use</b> for: ' + e.join(', ') + '. Equip an item to replace one.'; }
     if (!txt) { if (old) old.remove(); return; }
     if (!old) { old = D.createElement('div'); old.className = 'r373-df'; g.parentNode.insertBefore(old, g); }

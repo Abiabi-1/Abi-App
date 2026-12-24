@@ -3,7 +3,7 @@
   var W = window, D = document; if (W.hubR349s) return;
   var RN = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legendary', m: 'Mythic' }, RCOL = { c: '154,164,178', r: '90,169,255', e: '179,107,255', l: '255,180,58', m: '255,90,122' };
   var CN = { ast: 'Asteroid', liv: 'Rocket', mlt: 'Moonlet', gate: 'Portal skin', thm: 'Theme', ttl: 'Title', abl: 'Ability', gun: 'Gun skin' };
-  var activeCards=new Set(), observer=null, cf = 0, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
+  var activeCards=new Set(), observer=null, hover=null, zoom = 1, spd = 1, pz = 0, bt = 0, ZM = [1, 1.35, 1.8, 2.4];
   var FXD = { sr_basalt: 'Changes the asteroid. Dark rock with faint red cracks; the cracks warm when it hits the moon.', sr_froststone: 'Changes the asteroid. Pale mineral patches and cool dust; shows best while it turns.', sr_ironstone: 'Changes the asteroid. Metallic flecks that catch the light as it rotates.', sr_dusttrail: 'Changes the rocket. Matte hull with a soft glowing dust trail.', sr_surveyor: 'Changes the rocket. Slim survey hull with a steady engine light.', sr_quiet: 'Changes the moonlets. Smooth grey bodies with craters of different sizes.', sr_glacier: 'Changes the asteroid. Blue-white ice seams over dark rock with a cold glow.', sr_emberforge: 'Changes the asteroid. Molten cracks and rising embers; brighter on impact.', sr_verdant: 'Changes the asteroid. Branching green veins with small fragments near them.', sr_comet: 'Changes the rocket. Swept fins and a narrow comet streak that widens behind it.', sr_twinflare: 'Changes the rocket. Two separate engines with two twisting trails.', sr_halo: 'Changes the moonlets. A thin broken ring around each one.', sr_tidal: 'Changes the portal. Slow idle ripples; a stronger wave when something crosses.', sr_eclipse: 'Changes the asteroid. Dark core with arches around it; the arches light up on impact.', sr_storm: 'Changes the asteroid. Fragments around a bright core with arcs between them; it brightens on impact and the fragments lag when it speeds up.', sr_bloom: 'Changes the asteroid. Blades that open around the core on impact.', sr_cathedral: 'Changes the rocket. Gothic hull with rings around the engine.', sr_phantom: 'Changes the rocket. A translucent echo behind the hull that ends in a star trail.', sr_orrery: 'Changes the moonlets. Small rings turning at different angles and speeds.', sr_horizon: 'Changes the portal. Fragments drift around the opening and spread when something crosses.' };
   var ov = null, obs = null, busy = false, sel = null, cmp = false, rotOff = {}, tReact = 0, asmT0 = 0, trans = null, raf = 0, last = 0, sky = null, stars = null, skyAt = 0;
   function A() { return W.hubR349; } function H() { return W.hubR312; }
@@ -42,6 +42,7 @@
     if (big && sel===i.id) t=W.hubCatalog.pose(i,o,t);
     if (W.hubMotion.reduced()) {t=1.28;tr=null;o.asm=1;o.react=0;}
     if (!big && i.s==='liv')o.rot=-.38;
+    if(!big && hover===cv && !W.hubMotion.reduced())o.rot=(o.rot||0)+Math.sin(t*1.4)*.22;
     if(!big && W.hubMotion.painters[i.id]) s*=({ast:1.27,mlt:1.39,liv:1.02,gate:.94,ttl:.95})[i.s]||1;
     if (i.id==='sr_phoenix') s*=big?.84:.89;
     var T54 = big && W.hubR354 ? W.hubR354.pvT() : 0; o.T = T54;
@@ -95,7 +96,7 @@
         if (isNew(i)) { var v = c.querySelector('.r312-v'); if (v && !v.querySelector('canvas')) { v.className = 'r312-v r349-v'; v.innerHTML = '<canvas class="r349-cv" width="150" height="64" data-r349c="' + id + '"></canvas>'; } }
         if (id === sel) mine = id;
       });
-      activeCards.clear();
+      activeCards.clear();hover=null;
       if(observer)observer.disconnect();
       observer=new IntersectionObserver(function(entries){
         for (var entry of entries) {
@@ -118,11 +119,11 @@
       bt += Math.min(0.1, dt / 1000) * (pz ? 0 : spd); var i0 = sel && item(sel); var big = ov.querySelector('.r349-big'); var showing=big && i0 && visible(big); if(showing) paintOne(big, i0, bt, true, trans);
       try { if (showing && W.hubR354) W.hubR354.tick(ov, i0); } catch (e5) {} var b2 = ov.querySelector('.r349-big2'); if (b2 && showing) { var e = eqFor(i0); if (e) paintOne(b2, e, bt, true, null); else b2.getContext('2d').clearRect(0, 0, b2.width, b2.height); }
       // Draw newly visible cards once. Keep a single model in motion.
-      var budget=4, first=activeCards.values().next().value;
+      var budget=4, first=hover||activeCards.values().next().value;
       for (var c of activeCards) {
         if(!c.isConnected){activeCards.delete(c);continue;}
         var id=c.dataset.r349c, it=item(id);
-        if(!it || (c.__drawn && (showing || c!==first || W.hubMotion.reduced() || pz)))continue;
+        if(!it || (c.__drawn && ((showing && !hover) || c!==first || W.hubMotion.reduced() || pz)))continue;
         paintOne(c,it,bt,false,null);c.__drawn=true;
         if(--budget===0)break;
       }
@@ -135,6 +136,10 @@
   var drag = null;
   D.addEventListener('visibilitychange',function(){if(!D.hidden)kick();});
   function wire() {
+    ov.addEventListener('pointerover',function(e){
+      if(e.pointerType==='mouse')hover=e.target.closest('.r312-k')?.querySelector('canvas.r349-cv');
+    });
+    ov.addEventListener('pointerleave',function(){hover=null;});
     ov.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-a]');
       if (b && /^r3(49|51)_/.test(b.getAttribute('data-a'))) { e.stopPropagation(); var a = b.getAttribute('data-a'); if (a === 'r349_try') { tReact = performance.now(); } else if (a === 'r349_cmp') { cmp = !cmp; select(sel, false); } else if (a === 'r351_stage') { var L = W.hubR351l; if (L) { L.setView(b.getAttribute('data-i'), +b.getAttribute('data-n')); asmT0 = performance.now(); select(sel, false); } } else if (a === 'r351_cut') { if (W.hubR351l) { W.hubR351l.cut(); select(sel, false); } } else if (a === 'r351_use') { var L2 = W.hubR351l; if (L2) { L2.setStage(b.getAttribute('data-i'), +b.getAttribute('data-n')); select(sel, false); } } else if (a === 'r349_zin') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; } else if (a === 'r349_zout') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; } else if (a === 'r349_pause') { pz = pz ? 0 : 1; b.classList.toggle('on', !!pz); b.textContent = pz ? 'Resume' : 'Pause'; } else if (a === 'r349_slow') { spd = spd < 1 ? 1 : 0.25; b.classList.toggle('on', spd < 1); } else if (a === 'r349_reset') { zoom = 1; spd = 1; pz = 0; if (sel) rotOff[sel] = 0; select(sel, false); } kick(); return; }
@@ -150,7 +155,7 @@
     ov.addEventListener('keydown', function (e) { var cv = e.target.closest && e.target.closest('canvas.r349-big'); if (!cv || !sel) return; if (e.key === '+' || e.key === '=') { zoom = ZM[Math.min(ZM.length - 1, Math.max(0, ZM.indexOf(zoom)) + 1)]; e.preventDefault(); } else if (e.key === '-') { zoom = ZM[Math.max(0, ZM.indexOf(zoom) - 1)]; e.preventDefault(); } else if (e.key === '0') { zoom = 1; spd = 1; pz = 0; rotOff[sel] = 0; e.preventDefault(); } else if (e.key === 'ArrowLeft') { rotOff[sel] = (rotOff[sel] || 0) - 0.2; e.preventDefault(); } else if (e.key === 'ArrowRight') { rotOff[sel] = (rotOff[sel] || 0) + 0.2; e.preventDefault(); } });
     obs = new MutationObserver(function () { if (busy) return; busy = true; var done = function () { busy = false; decorate(); }; Promise.resolve().then(done); });
     obs.observe(ov, { childList: true });
-    var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if(observer)observer.disconnect();activeCards.clear();if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    var hidObs = new MutationObserver(function () { if (!ov.hidden) { decorate(); kick(); } else { if(observer)observer.disconnect();activeCards.clear();hover=null;if (raf) { cancelAnimationFrame(raf); raf = 0; } } }); hidObs.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
     decorate();
   }
   function find() { var o = D.getElementById('r312Shop'); if (o) { if (ov !== o) { ov = o; wire(); } } else setTimeout(find, 500); }

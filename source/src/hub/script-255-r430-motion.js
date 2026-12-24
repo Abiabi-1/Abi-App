@@ -45,7 +45,7 @@
     // Observe active frames only. This deliberately creates no independent RAF.
     sample(now) {
       const gap = now-last;
-      if (gap < 4) return;
+      if (gap < 4 || !Number.isFinite(gap)) return;
       last=now;
       if (gap > 250 || document.hidden || !start) {
         start=now; stable=slow=frames=0; return;
@@ -140,21 +140,33 @@
       x.scale(scale*(slot==='gate'?1-build*.7:1),scale);
       x.globalAlpha*=.4+.6*asm; x.lineJoin='round';x.lineCap='round';
       const p=kit(x,st,reduced?1.28:t,reduced?{...o,asm:1,react:0,fl:.55,fin:0,fv:.4,bank:0,age:3}:o,size);
-      painters[id](p);
+      (painters[id]||M.finishes[id])(p);
     } finally {x.restore();}
   }
   M.draw=draw;
   const paint=A.paint, hull=A.hull, flame=A.flame, isNew=A.isNew, has=A.has;
   A.isNew=id=>!!painters[id] || isNew(id);
   A.has=i=>!!painters[i?.id] || has(i);
+  let insidePaint=false;
   A.paint=function(x,i,cx,cy,size,t,o) {
-    if(!painters[i?.id]) return paint.apply(this,arguments);
+    if(!painters[i?.id]){
+      let result;insidePaint=true;
+      try{result=paint.apply(this,arguments);}finally{insidePaint=false;}
+      if(M.finishes?.[i?.id] && (o?.stage||o?.st||L.cur(i.id))>1){
+        draw(x,i.id,cx,cy,size*({liv:.5,mlt:1.5,ast:1.16,gun:1.14}[i.s]||1),t,o);
+      }
+      return result;
+    }
     const scale={liv:.5,ast:1.15,mlt:1.5,gun:1.14,gate:.64,ttl:1.32,thm:1.15,abl:1.24};
     const radius=size*(scale[i.s]||1);
     draw(x,i.id,cx,cy,radius,t,o);
   };
   A.hull=function(x,id,t,o){
-    if(!painters[id]) return hull.apply(this,arguments);
+    if(!painters[id]){
+      const result=hull.apply(this,arguments);
+      if(!insidePaint && !o?.preview && M.finishes?.[id] && (o?.stage||L.cur(id))>1 && (id==='lg_starbreaker'||id==='lg_emberphoenix'))draw(x,id,23,42,46,t,o);
+      return result;
+    }
     draw(x,id,23,42,46,t,o);
   };
   A.flame=function(x,id){

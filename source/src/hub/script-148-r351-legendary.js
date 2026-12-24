@@ -81,11 +81,21 @@
   var PAINT = { sr_solar: solar, sr_abyss: abyss, sr_world: world };
 
   // ---- state: unlocked stage per item (1 = owning the item; 2+ wait for the unlock decision), selected stage per item ----
-  function unlocked(id) { var s = W.hubR312.shop(), u = (s.us && s.us[id]) || 1; var item = W.hubR312.byId[id];
+  // A live frame can draw the same moonlet many times. Reuse only an immutable
+  // read snapshot; writers still get a fresh object and sync invalidates by value.
+  var snapshot, raw;
+  function readStages(){
+    try {
+      var value=localStorage.getItem('hub_r312_shop');
+      if(!snapshot || value!==raw){snapshot=JSON.parse(value||'{}')||{};raw=value;}
+      return snapshot;
+    }catch(e){return W.hubR312.shop();}
+  }
+  function unlocked(id) { var s = readStages(), u = (s.us && s.us[id]) || 1; var item = W.hubR312.byId[id];
     // Reconcile previous capped registrations and synced saves without changing the worn stage.
     if (item && W.hubR352p) u = Math.max(u, W.hubR352p.stageFor(item, (s.ep && s.ep[id]) || 0));
     return Math.max(1, Math.min(NS[id] || 1, u)); }   // hub_r312_shop.us = unlocked stage; nothing writes it yet except the test helper
-  function cur(id) { var s = W.hubR312.shop(), c = (s.st && s.st[id]) || 1, u = unlocked(id); return Math.max(1, Math.min(u, c)); }
+  function cur(id) { var s = readStages(), c = (s.st && s.st[id]) || 1, u = unlocked(id); return Math.max(1, Math.min(u, c)); }
   function setStage(id, n) { if (!W.hubR312.shop().own[id]) return false; n = Math.round(n); if (!Number.isFinite(n) || !NS[id] || n < 1 || n > unlocked(id)) return false; var s = W.hubR312.shop(); s.st = s.st || {}; s.st[id] = n; W.hubR312.shopSave(s); return true; }   // changes only the chosen stage, never points or equipment
   function vw(id) { return view[id] || cur(id); }
   function gallery(i) {
