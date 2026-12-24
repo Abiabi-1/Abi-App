@@ -3416,7 +3416,7 @@
     function (m, mt) { mt.shower(m.x, -20, 12, false); }, function (m, mt) { mt.fx(m.x, m.y, 26, true); mt.shower(m.x, -20, 8, true); },
     function (m, mt) { for (var i = 0; i < 4; i++) setTimeout(function () { mt.fx(m.x + (Math.random() - .5) * 240, m.y + (Math.random() - .5) * 140, 14, true); }, i * 200); }, function (m, mt) { mt.shower(m.x, -20, 16, true); mt.fx(m.x, m.y, 30, true); }];
   function eclipse() { var m = moonXY(); if (ecl) ecl.remove(); ecl = D.createElement('div'); ecl.id = 'r312Ecl'; ecl.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(circle at ' + m.x + 'px ' + m.y + 'px,transparent ' + (m.R * .95) + 'px,rgba(0,0,0,.72) ' + (m.R * 2.6) + 'px);box-shadow:inset 0 0 0 0 transparent'; D.body.appendChild(ecl); requestAnimationFrame(function () { ecl.style.opacity = '1'; }); setTimeout(function () { ecl.style.opacity = '0'; setTimeout(function () { ecl && ecl.remove(); ecl = null; }, 1100); }, 4000); return true; }
-  function ritual(n) { var seen = rd(TK, {}); if (seen[n]) return false; seen[n] = Date.now(); wr(TK, seen); var nm = (H() && H().tierNames[n]) || ('Tier ' + n), o = D.createElement('div'); o.className = 'r312-rt'; o.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-14px);z-index:2147482000;background:#050505;padding:16px 26px;border-radius:22px;text-align:center;box-shadow:0 0 30px rgba(' + U.col() + ',.55);opacity:0;transition:opacity .5s,transform .5s;font:13px system-ui;color:#fff'; o.innerHTML = '<div style="font-size:11px;opacity:.7">FIRST TIME</div><div style="font-size:24px;font-weight:600;margin:4px 0">T' + n + ' · ' + esc(nm) + '</div><div style="opacity:.8">New frame on the Tiers tab</div>'; D.body.appendChild(o); requestAnimationFrame(function () { o.style.opacity = '1'; o.style.transform = 'translate(-50%,0)'; }); setTimeout(function () { o.style.opacity = '0'; setTimeout(function () { o.remove(); }, 600); }, 3200); return true; }
+  function ritual(n) { var seen = rd(TK, {}); if (seen[n]) return false; seen[n] = Date.now(); wr(TK, seen); var oq = W.hubR354 && W.hubR354.own(), nm = (oq && oq.names[n]) || (H() && H().tierNames[n]) || ('Tier ' + n), o = D.createElement('div'); o.className = 'r312-rt'; o.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-14px);z-index:2147482000;background:#050505;padding:16px 26px;border-radius:22px;text-align:center;box-shadow:0 0 30px rgba(' + U.col() + ',.55);opacity:0;transition:opacity .5s,transform .5s;font:13px system-ui;color:#fff'; o.innerHTML = '<div style="font-size:11px;opacity:.7">FIRST TIME</div><div style="font-size:24px;font-weight:600;margin:4px 0">T' + n + ' · ' + esc(nm) + '</div><div style="opacity:.8">New frame on the Tiers tab</div>'; D.body.appendChild(o); requestAnimationFrame(function () { o.style.opacity = '1'; o.style.transform = 'translate(-50%,0)'; }); setTimeout(function () { o.style.opacity = '0'; setTimeout(function () { o.remove(); }, 600); }, 3200); return true; }
   function tierUp(n) { var mt = W.hubR312mt, m = moonXY(); try { if (mt && SIG[n]) SIG[n](m, mt); if (n >= 8) eclipse(); ritual(n); chime(n); } catch (e) {} }
   setInterval(function () { var t = topNow(); if (prevT >= 0 && t > prevT) tierUp(t); prevT = t; evo(t); }, 500);
   // ---------- evolving themes + sounds ----------
@@ -6263,7 +6263,7 @@
     { id: 'lg_harrier', s: 'liv', n: 'Celestial Harrier', r: 'l', c: [240, 200, 100], n3: 3, f: harrier, k: 'rk', lore: 'A dark craft with gold-edged wings that open in flight, then fold away.', st: ['Flight ready: wings folded, gold lines along their edges.', 'Wings deployed: wings open during launch with lights running hull to tips.', 'Crowned flight: luminous arcs open behind the engine; a central flame and two curved wing streams form the trail.'] },
     { id: 'lg_clockwork', s: 'mlt', n: 'Clockwork Eclipse', r: 'l', c: [235, 185, 80], n3: 3, f: clock, k: 'mt', lore: 'A dark moonlet inside gold rings that briefly align into an eclipse.', st: ['Moon and ring: dark moonlet inside one broken gold ring.', 'Moving mechanism: a second ring rotates on another angle, markers travel around it.', 'Eclipse alignment: the rings align into a glowing eclipse on interaction, hold, then separate.'] },
     { id: 'lg_gilded', s: 'gate', n: 'The Gilded Threshold', r: 'l', c: [240, 195, 90], n3: 3, f: gilded, k: 'gt', lore: 'A gate of floating golden segments that turn toward whatever crosses.', st: ['Segmented gate: pieces float in a circle.', 'Living frame: light travels between segments, stars drift toward the centre.', 'Passage: nearby segments turn toward the crossing, a wave passes through and the frame settles.'] },
-    { id: 'sr_void', s: 'ast', n: 'Heart of the Void', r: 'm', c: [150, 110, 255], n3: 5, f: voidH, k: 'as', lore: 'A black heart ringed by shards, bending the light around it.', st: ['Dark heart: black core, thin luminous rim, a few shards.', 'Gathering: more shards in an uneven orbit, small stars curve inward.', 'Distortion: broken light bands turn on different planes, nearby light bends toward the core.', 'Event trail: in flight the shards stretch into formation.', 'Void pulse: impact contracts the light, holds, then releases an outward pulse and the shards re-form.'] },
+    { id: 'sr_void', s: 'ast', n: 'Heart of the Void', r: 'm', c: [150, 110, 255], n3: 5, f: voidH, k: 'as', lore: 'A black hole on a leash. Light bends round it, stars fall in, and nothing comes back.', st: ['Dark heart: black core, thin luminous rim, a few shards.', 'Gathering: more shards in an uneven orbit, small stars curve inward.', 'Distortion: broken light bands turn on different planes, nearby light bends toward the core.', 'Event trail: in flight the shards stretch into formation.', 'Void pulse: impact contracts the light, holds, then releases an outward pulse and the shards re-form.'] },
     { id: 'my_sovereign', s: 'liv', n: 'The Sovereign', r: 'm', c: [190, 170, 255], n3: 5, f: sovereign, k: 'rk', lore: 'A silent craft that unfolds wings, rings and floating structures.', st: ['Silent craft: sharp hull, narrow engine, folded side structures.', 'Wings of light: layered wings unfold to show lit patterns.', 'Orbiting engine: separate engine rings rotate.', 'Ascendant flight: wings extend, rings open, geometric fragments trail behind.', 'Sovereign form: a second set of floating structures joins the hull by lit lines.'] },
     { id: 'my_observatory', s: 'mlt', n: 'The Wandering Observatory', r: 'm', c: [150, 200, 255], n3: 5, f: observ, k: 'mt', lore: 'A moonlet with a turning lens, rings and satellites that line up on touch.', st: ['Observatory moon: lit surface structure.', 'First orbit: a broken ring and lights circle it.', 'Moving observatory: an arch turns, a narrow beam crosses the ring, a lens turns on its own.', 'Constellation: satellites join the orbit and briefly connect.', 'Grand alignment: on interaction rings, satellites and the observatory align, hold, then leave.'] },
     { id: 'my_infobs', s: 'gate', n: 'The Infinite Observatory', r: 'm', c: [170, 190, 255], n3: 5, f: infobs, k: 'gt', lore: 'A star window with instrument rings and a distant lit structure.', st: ['Star window: dark frame and deep moving stars.', 'Instrument rings: broken rings turn at different angles.', 'Looking inward: a distant structure and three star depths.', 'Passage mechanism: rings align briefly toward the crossing.', 'Infinite passage: a wave travels into the starfield and the instruments reassemble.'] },
@@ -13753,6 +13753,15 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
       w = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); words.set(id, w); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w);
   }
+  // R444: a look may bring a sheet of finished pictures (k.sheet) that its shader plays. Not loaded yet = the look is not ready.
+  const sheets = new Map();
+  function sheetOf(id, k) {
+    let q = sheets.get(id); const n = performance.now();
+    if (!q || q.bad && n - q.bad > 15000) { q = { im: new Image(), ok: false, bad: 0 }; sheets.set(id, q); const z = q; z.im.onload = () => { z.ok = true; try { W.dispatchEvent(new Event('hubgl')); } catch (e) {} }; z.im.onerror = () => { z.bad = performance.now(); }; z.im.src = k.sheet; }
+    if (!q.ok) return false; const key = 'sheet:' + id; let w = words.get(key); gl.activeTexture(gl.TEXTURE0);
+    if (!w) { w = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, w); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(a => gl.texParameteri(gl.TEXTURE_2D, a[0], a[1])); words.set(key, w); }
+    return true;
+  }
   // rolling: a rotation per look, turned by the distance it really travelled
   const rolls = new Map(), I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   function mul(a, b) { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return r; }
@@ -13760,6 +13769,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   function roll(id, dx, dy, r) { const d = Math.hypot(dx, dy); if (d < .05 || d > 200) return; let m = mul(turn(dy, dx, 0, d / Math.max(8, r)), rolls.get(id) || I3); rolls.set(id, m); }
   function render(id, st, px, t, o, wait) {
     if (!looks[id] || !start() || lost) return null;
+    const k0 = looks[id]; if (k0.sheet && !sheetOf(id, k0)) { prog(id, wait); return null; }
     const p = prog(id, wait); if (!p) return null;
     const k = looks[id], w = k.win || WIN[k.slot] || WIN.def, wd = Math.max(8, Math.round(px * w[2])), ht = Math.max(8, Math.round(px * w[3]));
     if (cv.width < wd || cv.height < ht) { cv.width = Math.max(cv.width, wd); cv.height = Math.max(cv.height, ht); }
@@ -13773,7 +13783,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
     gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
-    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); } else if (k.sheet) { gl.uniform1i(u.TX, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, words.get('sheet:' + id)); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
@@ -13837,8 +13847,8 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     const s = I.S && I.S[I.S.length - 1]; if (s) { o.wv = (n - s.t0) / 1000; o.wa = s.a; }
   }
   // can this look be drawn in 3D right now? asks for it when not
-  function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, pace, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id) && (!looks[id].sheet || sheetOf(id, looks[id]))); }
+  const M = W.hubGL = { typing: busyTyping, pace, sheet: id => !!(looks[id] && looks[id].sheet && start() && sheetOf(id, looks[id])), win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);
 
 ;
@@ -13846,22 +13856,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
 (function () {
   if (!window.hubGL) return;
   hubGL.add({
-    sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], scene: `
-vec4 scene(vec2 u){float zz=1.95-.28*G2-.1*G3;u*=zz*.84;vec3 o=vec3(0,.62+.1*sin(T*.3),4.2),f=normalize(-o),rt=normalize(cross(f,vec3(0,1,0))),up=cross(rt,f);u*=ro(-.28-.25*V*sin(T));vec3 d=normalize(f*3.35+rt*u.x+up*u.y),p=o,v=d,c=vec3(0);float al=0.,rs=.34,mr=9.;vec3 hv=cross(p,v);float h2=dot(hv,hv);bool in_=false;
- float ro1=mix(.80,mix(1.18,1.78,G3),G2),dn=mix(.45,1.,G2);
- for(int i=0;i<150;i++){float r=length(p);mr=min(mr,r);if(r<rs){in_=true;break;}if(r>6.)break;float st=.055*max(.3,r);v+=-1.5*rs*h2*p/pow(r,5.)*st;vec3 np=p+v*st;
-  if(p.y*np.y<0.){vec3 q=mix(p,np,p.y/(p.y-np.y));float rr=length(q.xz);if(rr>.6&&rr<ro1){float an=atan(q.z,q.x)+T*1.2/pow(rr,1.5);float s=fb(vec3(rr*(7.+4.*G3),cos(an)*2.6*rr,sin(an)*2.6*rr));s=pow(s*1.75,2.6);float ed=smoothstep(.6,.7,rr)*smoothstep(ro1,mix(ro1*.88,ro1*.62,G2),rr);float dop=pow(max(1.-.75*q.x/rr,.1),1.7);vec3 hot=mix(vec3(1.,.9,1.),mix(vec3(.93,.35,1.),vec3(.26,.08,.85),smoothstep(.95,1.6,rr)),smoothstep(.64,1.,rr));float k=sat(ed*(s*.9+.24))*dn;c+=(1.-al)*hot*k*dop*(2.+H*2.5);al+=(1.-al)*k*.85;}}
-  p=np;}
- float g=exp(-abs(mr-.52)*(24.-6.*G4))*(in_?0.:1.);c+=vec3(.95,.8,1.)*g*(.8+.5*G4);
- vec2 w=u/(zz*.84);float rad=length(u);
- if(!in_)c+=vec3(.30,.09,.75)*exp(-max(0.,rad-.5)*3.2)*(.22+.2*G2+.4*H)*(1.-al);
- // bent stars: pushed away from the hole
- vec2 b=u*(1.-.36/max(dot(u,u),.2));vec2 ce=floor(b*3.4),fr=fract(b*3.4)-.5;float hs=h3(vec3(ce,3.));if(hs>.86&&rad<1.5*zz*.84&&!in_){float tw=.6+.4*sin(T*2.+hs*40.);c+=vec3(.8,.85,1.)*exp(-dot(fr,fr)*240.)*tw*(1.-al)*1.4;}
- // cracked space (4)
- if(G4>0.&&!in_){float cr=0.;for(int i=0;i<5;i++){float f=float(i),a=f*1.257+.5+.05*sin(T+f);vec2 e=vec2(cos(a),sin(a));float al2=dot(u,e),pe=dot(u,vec2(-e.y,e.x))+.07*sin(al2*13.+f*3.)+.035*sin(al2*31.+f);cr+=(smoothstep(.022,.0,abs(pe))+.35*smoothstep(.09,.0,abs(pe)))*smoothstep(.66,.8,al2)*smoothstep(1.75,1.1,al2);}c+=vec3(.75,.55,1.)*cr*G4*(.7+.5*sin(T*1.7))*(1.-al);}
- // jets (5)
- if(G5>0.){float j=0.;vec2 q=u;float y=abs(q.y+.0);float wd=.05+.10*max(0.,y-.3);j=exp(-q.x*q.x/(wd*wd))*smoothstep(.42,.6,y)*smoothstep(1.9,.6,y)*(.6+.7*ns(vec3(q.x*9.,q.y*6.-T*6.*sign(q.y),1.)));c+=mix(vec3(.5,.35,1.),vec3(.9,.95,1.),j)*j*G5*(1.3+.6*sin(T*.13*6.28)*0.)*(1.-al*.8);float rs2=RT;vec2 sp=vec2(1.2-rs2*.6,.55-rs2*.25);if(rs2<2.){c+=stars4(u-sp*vec2(cos(rs2*2.),1.),.35)*vec3(1.,.85,.6)*(1.-rs2*.5);}else if(rs2<3.){c+=vec3(1.,.8,1.)*exp(-rad*rad*2.)*(3.-rs2);}}
- return vec4(c,in_?1.:sat(max(al,max(c.r,c.b)*.8)));}` },
+    // sr_void has its own file since Round 445 (script-275). Never leave an old copy: the look that is worn is prepared at start, and an old copy would be prepared instead
     // sr_world has its own file since Round 440 (script-273)
     cg_m2: { lit: [1.6, 0.35, 0.08], slot: 'ast', sf: '.8', br: '1.25', steps: 90, fn: `
 float drg(vec3 p,out float hd){float d=9.;float a0=1.05+.45*sin(T*.45);hd=9.;vec3 pv=vec3(0);for(int i=0;i<15;i++){float f=float(i)/14.;float a=a0-f*5.0;float R1=.98+.05*sin(f*9.+T*2.);vec3 q=vec3(cos(a)*R1,.42*sin(a*1.0+.6)+.10*sin(f*7.-T*2.),sin(a)*R1);float r1=mix(.15,.014,f*f)*(1.+.0*f);if(i>0)d=U(d,cap(p,pv,q,mix(.15,.014,(f-.07)*(f-.07)),r1),.03);else{vec3 dr=vec3(-sin(a),.3*cos(a+.6),cos(a));hd=ell(p-q-dr*.07,vec3(.175,.135,.175));hd=U(hd,cap(p,q+dr*.08,q+dr*.24-vec3(0,.03,0),.085,.04),.05);vec3 s=normalize(vec3(cos(a),0,sin(a)));for(int j=0;j<2;j++){float e=j==0?1.:-1.;vec3 h=q+s*e*.05+vec3(0,.07,0);hd=min(hd,cap(p,h,h-dr*.26+vec3(0,.15,0)+s*e*.06,.032,.004));hd=min(hd,sph(p-q-dr*.10-s*e*.10-vec3(0,.05,0),.030));}d=hd;}if(i==3||i==4){vec3 w=p-q;float fl=.35+.30*sin(T*3.);vec3 s=normalize(vec3(cos(a),0,sin(a)));vec3 up=normalize(vec3(0,1,0)*cos(fl)+s*sin(fl));vec3 k=vec3(dot(w,normalize(cross(up,s)+vec3(.001))),dot(w,up),dot(w,normalize(cross(up,normalize(cross(up,s)+vec3(.001))))));float y=sat(k.y/.52);d=min(d,bx(k-vec3(-.10*y,.26,0),vec3(.20*(1.-y)*(.75+.25*cos(k.x*40.))+.01,.26,.008),.006)*.6);}pv=q;}return d;}`,
@@ -14548,7 +14543,7 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
 (function (W) {
   'use strict';
   const G = W.hubGL, D = document, H = W.hubR312, L = W.hubR351l, C = W.hubCatalog; if (!G || W.hubGLfx) return;
-  const ART = '1e58b56610';
+  const ART = 'a163f5da69';
   const eq = s => { try { return H.eqId(s) || ''; } catch (e) { return ''; } };
   // goal hours grow the Tree of Life, entries of the latest hour speed up the Pulsar
   G.en = id => { const m = W.hubR343m; return !m ? 0 : id === 'my_seed' ? m.goals() : id === 'my_pulsar' ? m.latest() : 0; };
@@ -14645,8 +14640,8 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
     "Night Stone: black polished ice with frost edges. Real northern light moves deep inside.",
     "Frozen Sky: the stone clears. Every face shows another part of the aurora, ice horns grow and snow drifts round it.",
     "Crown of Lights: tall ice spires with curtains of light between them. A wolf sleeps deep in the ice.",
-    "The Stirring: the ice is open. A wolf looks out, golden-eyed, its tail of light round the rock. It watches your finger.",
-    "Moon Chaser: the wolf runs round the floating core and its tail is the aurora. Now and then it stops and howls, and the sky answers."
+    "The Stirring: the ice is open. A wolf looks out, dark as the night, with burning blue eyes, marks of light and a crown of ice. It watches your finger.",
+    "Moon Chaser: the whole wolf stands on the frozen rock while the sky turns behind it. In fast flight it runs. Now and then it howls, and the sky answers."
    ],
    "sr_forge": [
     "Banked Coals: dark iron ball, glow through the slits.",
@@ -15221,12 +15216,13 @@ vec4 scene(vec2 u){
 })(window);
 
 ;
-// ===== Round 442 / 443: Hati (was "Aurora rock", then "Revontulet"; id ast_aurora kept so nobody loses it). A Mythic: polar-night ice with a wolf of the northern lights asleep inside. 5 stages, its OWN day tiers, a wolf-tail trail, paw prints, ice chips; it looks at the finger, yawns, leaps ahead on a hard throw and falls asleep. See FEATURES_V443. =====
+// ===== Round 442 / 443 / 444: Hati (was "Aurora rock", then "Revontulet"; id ast_aurora kept so nobody loses it). A Mythic: polar-night ice with a wolf of the northern lights asleep inside (from stage 3 real pictures of a rendered animal, see tools/wolf and FEATURES_V444). 5 stages, its OWN day tiers, a wolf-tail trail, paw prints, ice chips; it looks at the finger, yawns, leaps ahead on a hard throw and falls asleep. See FEATURES_V443. =====
 (function (W) {
   'use strict';
   const G = W.hubGL, ID = 'ast_aurora'; if (!G) return;
+  const SHEET = W.__hubSheet || 'art/hati_sheet.webp?v=1';
   G.add({
-    ast_aurora: { slot: 'ast', win: [0, 0.06, 1.45, 1.45], tiers: true, pic: 9.6, lit: [.25, 1.1, .75], fn: `
+    ast_aurora: { slot: 'ast', win: [0, 0.06, 1.45, 1.45], tiers: true, pic: 9.6, sheet: SHEET, lit: [.25, 1.1, .75], fn: `
 #define t1 clamp(TR,0.,1.)
 #define t2 clamp(TR-1.,0.,1.)
 #define t3 clamp(TR-2.,0.,1.)
@@ -15235,7 +15231,7 @@ vec4 scene(vec2 u){
 #define t6 clamp(TR-5.,0.,1.)
 #define t7 clamp(TR-6.,0.,1.)
 #define t8 clamp(TR-7.,0.,1.)
-float hv,wake;
+float hv,wake,snws,G5s;
 float hs(float n){return fract(sin(n*12.9898+4.1)*4375.85);}
 // aurora light: h = height 0..1. Green foot, blue-green body, violet top; T5 drifts it to teal / violet / pink, T8 burns the top red
 vec3 pal(float h){vec3 a=mix(vec3(.08,1.45,.55),vec3(.20,.85,1.45),hv),b=mix(vec3(.10,.80,1.05),vec3(.95,.30,1.35),hv),c=mix(vec3(.60,.25,1.35),vec3(1.5,.28,.75),max(hv*.8,t8));c=mix(c,vec3(1.8,.12,.22),t8*.6);return h<.5?mix(a,b,h*2.):mix(b,c,h*2.-1.);}
@@ -15259,80 +15255,41 @@ float xt(vec2 u,vec3 b,vec3 ax,float r,float hh,out vec3 n,out float ed){vec3 e1
 vec3 ice(vec3 n,float ed,vec3 p,float clear,float shade){vec3 rf=reflect(vec3(0,0,-1),n);float nv=sat(n.z),fr=.05+.95*pow(1.-nv,4.),df=sat(dot(n,L));vec3 rd=refract(vec3(0,0,-1),n,.76);
  vec3 bd=mix(vec3(.004,.006,.014),vec3(.016,.050,.095),clear);vec3 c=bd*(.35+1.1*df)*shade+env(rf,.10)*(fr*.8+.035+.05*clear)*.85*shade;c+=clear*env(rd,.25)*vec3(.16,.40,.52)*.15;
  float fz=fb2(p*15.);float fst=smoothstep(.060+.025*clear,.0,ed+(fz-.5)*.10);c=mix(c,vec3(.62,.80,.96)*(.05+.62*df*shade+.05*n.y),fst*(.60+.2*clear));c+=vec3(.55,.8,1.)*exp(-ed*ed*6000.)*(.10+.75*df)*shade;c+=vec3(1.6,1.7,1.8)*pow(sat(dot(rf,L)),90.)*shade;return c;}
-// ===== R443: the wolf. A real 3D animal: one head and one body, marched and lit with fur. =====
-float jw,er,blk,MO,ph,rn,lie,hwl,NR;vec3 hp0;mat2 my_,mx_,mz_;
-// head: looks along +z, y up. x = distance, y = 20 fur, 21 nose, 22 inner ear, 24 teeth, 25 mouth
-vec2 wh(vec3 p){vec3 q=vec3(abs(p.x),p.yz);float d=ell(p-vec3(0,.045,-.05),vec3(.215,.20,.25));
- d=U(d,ell(q-vec3(.135,-.040,-.05),vec3(.125,.135,.165)),.09);d=U(d,ell(p-vec3(0,.030,.130),vec3(.135,.100,.130)),.07);
- vec3 m=p-vec3(0,-.045,.15);m.x*=.92;d=U(d,cap(m,vec3(0),vec3(0,-.036,.315),.090,.050),.055);
- d=U(d,ell(q-vec3(.082,.118,.150),vec3(.072,.030,.062)),.035);
- d=X(d,-(length(q-vec3(.112,.064,.232))-.034),.030);
- float f=smoothstep(.05,.0,abs(d));if(f>0.){float s=ns(vec3(q.x*34.+q.z*8.,q.y*12.+q.x*16.,q.z*13.));float ck=smoothstep(.12,.25,q.x+max(-p.z,0.)*.5);d-=.040*(s-.35)*ck+.030*(ns(vec3(q.x*10.+q.y*26.,q.y*9.-q.x*20.,q.z*9.))-.45)*ck+.004*s;}
- vec2 r=vec2(d,20.);
- vec3 j=p-vec3(0,-.115,.07);j.yz*=ro(-jw*.50);float jd=cap(j,vec3(0,-.012,0),vec3(0,-.010,.325),.068,.032);r.x=U(r.x,jd,jw>.02?.012:.022);
- if(jw>.02){A(r,ell(j-vec3(0,.018,.16),vec3(.050,.030,.150)),25.);A(r,ell(p-vec3(0,-.130-.05*jw,.17),vec3(.060,.022+.062*jw,.155)),25.);vec3 t=vec3(q.x-.031,p.y+.150,p.z-.415);A(r,cap(t,vec3(0,.05,0),vec3(0,-.002,0),.011,.003),24.);vec3 tb=vec3(abs(j.x)-.030,j.y-.026,j.z-.300);A(r,cap(tb,vec3(0,-.02,0),vec3(0,.026,.004),.009,.003),24.);}
- A(r,ell(p-vec3(0,-.046,.470),vec3(.040,.030,.032)),21.);
- vec3 e=q-vec3(.128,.175,-.075);e.xz*=ro(er*.9*(p.x>0.?1.:-1.)*sign(1.));e.xy*=ro(.20+.10*blk);e.yz*=ro(-.10-.55*max(-er,0.)*0.);float y=sat(e.y/.255),w=.104*pow(1.-y*.985,.66)+.002;float ed=(length(vec2(e.x,e.z*1.9))-w);float in_=length(vec2(e.x,(e.z-.055)*1.5))-w*.80;ed=max(ed,-in_);ed=max(ed,max(-e.y-.06,e.y-.256))*.55;
- if(ed<r.x&&in_<.012&&e.z>-.01&&e.y>.0){r.x=U(r.x,ed,.03);r.y=22.;}else r.x=U(r.x,ed,.04);
- return r;}
-float lg(vec3 p,vec3 h,vec3 a,vec3 l,float r){vec3 k=h+l.x*vec3(sin(a.x),-cos(a.x),0),m=k+l.y*vec3(sin(a.y),-cos(a.y),0),n=m+l.z*vec3(sin(a.z),-cos(a.z),0);float d=cap(p,h,k,r,r*.52);d=U(d,cap(p,k,m,r*.52,r*.27),.02);d=U(d,cap(p,m,n,r*.27,r*.27),.015);return U(d,ell(p-n-vec3(.018,.004,0),vec3(.040,.022,.028)),.015);}
-// body: runs along +x, about one unit long
-vec2 wb(vec3 p){float gx=p.x;p.y+=lie*.215;p.y-=rn*.028*sin(ph+.6)*cos(gx*2.6);p.y+=rn*.05*cos(ph)*gx*gx;
- float d=ell(p-vec3(.150,.030,0),vec3(.205,.158,.112));d=U(d,ell(p-vec3(-.050,.050,0),vec3(.220,.112,.088)),.09);d=U(d,ell(p-vec3(-.245,.045,0),vec3(.140,.122,.090)),.08);
- d=U(d,cap(p,vec3(.230,.085,0),mix(hp0,vec3(.3,.1,0),.22),.146,.122),.07);
- float s=0.;if(d<.09){s=ns(vec3(p.x*13.+p.y*7.,p.y*30.-p.x*9.,p.z*26.));float mane=smoothstep(.05,.25,p.x)+.7*smoothstep(.0,-.10,p.y)*step(-.1,p.x);d-=.012*s+.030*(s-.3)*mane;}
- float l=9.;for(int i=0;i<4;i++){float f=float(i),si=mod(f,2.)*2.-1.,fr=step(1.5,f);float o=ph+(1.-fr)*2.75+si*.42,sn=sin(o)*rn,fo=max(cos(o),0.)*rn;vec3 a,h,le;if(fr>.5){a=vec3(-.30+.85*sn,.02+.95*sn-1.15*fo,.05+.80*sn-2.0*fo);a=mix(a,vec3(-.55,1.50,1.56),lie);h=vec3(.170,-.040,si*.062);le=vec3(.165,.165,.095);}else{a=vec3(.45+.80*sn,-.55+.85*sn-.55*fo,.10+.95*sn-.9*fo);a=mix(a,vec3(1.25,-1.35,1.45),lie);h=vec3(-.265,.000,si*.060);le=vec3(.180,.170,.125);}l=min(l,lg(p,h,a,le,fr>.5?.076:.092));}
- d=U(d,l,.045);
- float ta=cap(p,vec3(-.350,.085,0),vec3(-.500,.035+.05*sin(ph)*rn,.02*sin(ph)),.050,.090);ta=U(ta,cap(p,vec3(-.500,.035+.05*sin(ph)*rn,.02*sin(ph)),vec3(-.690,.06-.05*lie+.09*sin(ph-.8)*rn,.04*sin(ph)),.088,.014),.04);if(ta<.06)ta-=.030*(ns(vec3(p.x*14.,p.y*34.-p.x*8.,p.z*24.))-.35);d=U(d,ta,.05);
- vec2 r=vec2(d,30.);vec3 q=p-hp0;if(length(q)<.42){q=vec3(-q.z,q.y,q.x);q.xz*=my_;q.yz*=mx_;q/=.56;vec2 h=wh(q);h.x*=.56;float k=U(r.x,h.x,.05);r=vec2(k,h.x<r.x+.004?h.y:r.y);}else r.x=min(r.x,length(q)-.28);return r;}
-// the head that looks out of the ice, with its mane and two paws on the edge
-vec3 hq(vec3 p){p.xy*=mz_;p.xz*=my_;p.yz*=mx_;return p;}
-vec2 wp(vec3 p){vec2 r=wh(hq(p-hp0));if(NR<.5){vec3 q=p-vec3(0,-.33,-.17);float d=ell(q,vec3(.33,.36,.24));if(d<.12){float a=atan(q.x,q.y+.75);d-=.050*(ns(vec3(a*15.,q.y*9.-abs(q.x)*3.,q.z*7.))-.4)+.030*(ns(vec3(a*34.+3.,q.y*17.,q.z*9.))-.4);}float k=U(r.x,d,.05);r=vec2(k,d<r.x?31.:r.y);
-  vec3 w=vec3(abs(p.x)-.235,p.y+.470,p.z-.205);float pw=ell(w,vec3(.088,.058,.115));for(int i=0;i<3;i++){float f=float(i)-1.;pw=U(pw,ell(w-vec3(f*.052,-.006,.092-.018*abs(f)),vec3(.030,.040,.045)),.012);}A(r,pw,32.);}return r;}
-vec2 wm(vec3 p){return MO<.5?wp(p):wb(p);}
-vec3 wn(vec3 p){vec2 e=vec2(.0022,-.0022);return normalize(e.xyy*wm(p+e.xyy).x+e.yyx*wm(p+e.yyx).x+e.yxy*wm(p+e.yxy).x+e.xxx*wm(p+e.xxx).x);}
-// fur lit by the moon, with northern light along the edge. w = how white, st = strand coordinate
-vec3 fur(vec3 n,vec3 st,float w,float ao,vec3 l,vec3 v,float h){float a=ns(st*.8),b=ns(st*vec3(2.1,1.3,2.1)+5.),g=ns(st*vec3(4.3,1.9,4.3)+9.);float str=.40+.38*a+.42*b+.55*g*g;a=mix(a,g,.55);vec3 c=mix(mix(vec3(.010,.016,.030),vec3(.085,.118,.165),sat(w*2.)),vec3(.70,.79,.86),sat(w*2.-1.));c*=str;
- n=normalize(n+vec3(a-.5,b-.5,.0)*.42);float df=dot(n,l),wr=sat(df*.72+.28);vec3 o=c*(vec3(2.05,2.0,1.9)*wr*wr*ao+vec3(.16,.25,.33)*ao+vec3(.03,.20,.15)*sat(.5-.5*n.y));
- float nv=sat(dot(n,v)),rm=pow(1.-nv,2.4);vec3 bl=normalize(vec3(-l.x*.9,.55,-.5));o+=pal(h)*rm*(.18+1.25*sat(dot(n,bl)+.35))*(.35+.9*a);o+=vec3(.75,.85,.95)*pow(sat(dot(reflect(-v,n),l)),14.)*.16*a*ao;return o;}
-// one wolf. uv = seen from its middle, in body lengths; f1 = where it runs, f2 = its side, pt = camera height
-vec4 wolf(vec2 uv,vec3 f1,vec3 f2,float pt,float px){float R=MO<.5?.86:.80;if(dot(uv,uv)>R*R)return vec4(0);vec3 ca=vec3(0,sin(pt),cos(pt)),cu=vec3(0,cos(pt),-sin(pt));mat3 B=mat3(f1,vec3(0,1,0),f2);
- vec3 o=(uv.x*vec3(1,0,0)+uv.y*cu+ca*1.)*B,d=-ca*B,l=normalize((L.x*vec3(1,0,0)+L.y*cu+L.z*ca)*B);float t=1.-R*.9,mn=9.;vec2 m;bool hit=false;for(int i=0;i<46;i++){m=wm(o+d*t);mn=min(mn,m.x);if(m.x<.0016){hit=true;break;}t+=m.x*.78;if(t>1.95)break;}
- if(!hit&&mn>px)return vec4(0);vec3 p=o+d*t;if(!hit){return vec4(pal(.35)*.35,sat(1.-mn/px)*.8);}vec3 n=wn(p),v=-d;float ao=sat(.30+.70*wm(p+n*.05).x/.05)*sat(.45+.55*wm(p+n*.13).x/.13);vec3 c;
- vec3 hh=MO<.5?hq(p-hp0):vec3(0);if(MO>.5){vec3 b=p;b.y+=lie*.215;b.y-=rn*.028*sin(ph+.6)*cos(p.x*2.6);b.y+=rn*.05*cos(ph)*p.x*p.x;p=b;hh=b-hp0;hh=vec3(-hh.z,hh.y,hh.x);hh.xz*=my_;hh.yz*=mx_;hh/=.56;}
- if(m.y>29.5){if(m.y<30.5){float sd=p.y-.06+.05*sin(p.x*9.);float w=mix(.80,.10,smoothstep(-.10,.07,sd));w=mix(w,.72,smoothstep(-.10,-.24,p.y));w=mix(w,.95,smoothstep(.02,.20,p.x)*smoothstep(.12,-.04,p.y+.1*(p.x-.2)));w=mix(w,.92,smoothstep(-.58,-.67,p.x));c=fur(n,vec3(p.x*22.+p.y*10.,p.y*60.-p.x*20.,p.z*52.),w,ao,l,v,sat(.15+p.y*1.5+.25*sin(p.x*4.-T)));
-   float vv=smoothstep(.10,.0,abs(p.y-.15-.02*sin(p.x*14.-T*3.)))*smoothstep(-.7,-.1,p.x)*ns(vec3(p.x*22.-T*2.,p.y*20.,2.));c+=pal(sat(.2+.5*ns(vec3(p.x*3.-T*.6,1.,2.))))*vv*vv*.85*wake;}
-  else if(m.y<31.5){c=fur(n,vec3(atan(p.x,p.y+1.08)*62.,p.y*15.,p.z*13.),mix(.62,.98,smoothstep(.30,.04,abs(p.x)))*mix(1.,.55,smoothstep(-.1,-.75,p.y)),ao,l,v,sat(.45+p.y));}
-  else{vec3 w=vec3(abs(p.x)-.235,p.y+.470,p.z-.205);c=fur(n,vec3(w.x*70.,w.y*50.,w.z*20.),.93,ao,l,v,.2);c*=1.-.7*smoothstep(.007,.0,min(abs(w.x-.026),abs(w.x+.026)))*step(.06,w.z);c=mix(c,vec3(.02,.03,.04),smoothstep(.006,.0,length(vec2(abs(abs(w.x)-.026)-.026,w.y+.028))-.010)*step(.09,w.z));}}
- else if(m.y>24.5){c=vec3(.20,.03,.055)*(.25+ao);}
- else if(m.y>23.5)c=vec3(.85,.88,.85)*(.35+.8*sat(dot(n,l)));
- else if(m.y>21.5){vec3 q=vec3(abs(hh.x),hh.yz);c=fur(n,vec3(q.x*60.,q.y*18.,q.z*20.),.40,ao*.75,l,v,.3)+vec3(.05,.03,.045);}
- else if(m.y>20.5){vec3 r=reflect(d,n);c=vec3(.010,.012,.017)+vec3(.9,1.,1.1)*pow(sat(dot(r,l)),26.)*.55+vec3(.05,.07,.09)*sat(n.y)+pal(.3)*.05;c*=1.-.8*smoothstep(.010,.004,length((vec2(abs(hh.x)-.022,hh.y+.052))*vec2(1.,1.4)));}
- else{vec3 q=vec3(abs(hh.x),hh.yz);
-  // the mask: pale cheeks, muzzle and brow marks; dark cap that runs down between the eyes
-  float w=.25-.17*smoothstep(.10,.0,q.x)*smoothstep(-.02,.12,q.y);w=mix(w,.97,smoothstep(.035,-.045,q.y+.030-.26*q.x+.10*smoothstep(.16,.36,q.z)));w=mix(w,.90,exp(-dot(q.xy-vec2(.070,.126),q.xy-vec2(.070,.126))*1500.));w=mix(w,.40,smoothstep(.052,.022,q.x)*smoothstep(.12,.24,q.z)*smoothstep(-.09,-.045,q.y));w=mix(w,.13,smoothstep(.17,.27,q.y)*step(q.z,.05));w=mix(w,.55,smoothstep(.17,.27,q.x)*.6);w=mix(w,.97,smoothstep(-.13,-.17,q.y));
-  vec3 st=mix(vec3(q.x*62.+q.y*18.,q.y*24.+q.x*20.,q.z*24.),vec3(q.x*70.,q.y*60.,q.z*16.),smoothstep(.16,.30,q.z));c=fur(n,st,w,ao,l,v,sat(.30+hh.y*1.6));
-  c*=1.-.75*smoothstep(.010,.001,abs(q.y+.112+.06*(.42-q.z)-.35*max(q.x-.045,0.)))*smoothstep(.17,.23,q.z)*(1.-step(.05,jw));
-  c*=1.-.55*smoothstep(.006,.0,q.x)*smoothstep(.38,.42,q.z)*step(q.y,-.06);
-  // eyes: dark rims drawn out to the nose, golden iris, round pupil
-  vec2 e=q.xy-vec2(.104,.062);e*=ro(-.52);e*=1.14;float op=1.-blk;float rim=length(e*vec2(1.,1.75))-.052;c=mix(c,vec3(.006,.009,.014),smoothstep(.014,-.006,rim)*step(.10,q.z)*(1.-.88*blk));c=mix(c,vec3(.004,.006,.010),blk*step(.10,q.z)*smoothstep(.0075,.0025,abs(e.y+.010-e.x*e.x*7.))*smoothstep(.052,.040,abs(e.x)));vec2 tl=q.xy-vec2(.066,.030);c*=1.-.75*smoothstep(.014,.002,abs(tl.x+tl.y*.4))*smoothstep(.045,.0,abs(tl.y))*step(.12,q.z);
-  float ey=max(length(vec2(e.x,e.y+.016))-.043,length(vec2(e.x,e.y-.016))-.043);vec2 lk=vec2((hh.x>0.?1.:-1.)*CO.x*.010,CO.y*.006);vec2 ii=e-lk*vec2(1.,1.);float ir=length(ii);vec3 ic=mix(vec3(1.55,.50,.035),vec3(1.25,1.10,.12),smoothstep(.006,.022,ir))*(.45+.55*ns(vec3(atan(ii.y,ii.x)*6.,ir*120.,1.)));ic=mix(ic,vec3(.004),smoothstep(.0105,.0080,ir));ic*=1.-.75*smoothstep(.019,.024,ir);ic*=1.-.7*smoothstep(-.004,.018,e.y);ic+=vec3(2.6)*smoothstep(.0055,.0030,length(e-vec2(-.0075*(hh.x>0.?1.:-1.),.0085)));
-  float lid=step(.10,q.z)*smoothstep(.003,-.003,ey+.0)*op;if(op>.12){float cut=smoothstep(-.002,.002,(.024*op)-abs(e.y));c=mix(c,ic*(1.+.45*sat(CO.z)),lid*cut);}c+=vec3(1.,.75,.2)*exp(-max(ey,0.)*70.)*.10*op*op*step(.10,q.z)*(1.+sat(CO.z));}
- vec3 fs=p*46.,fc=floor(fs);float fh=h3(fc+2.);c+=vec3(.8,1.,1.1)*step(.93,fh)*exp(-dot(fract(fs)-.5,fract(fs)-.5)*38.)*sat(dot(n,l)+.2)*.8*(.5+.5*sin(T*3.+fh*90.));
- return vec4(c,1.);}
-void still_(){ph=0.;rn=0.;lie=0.;hwl=0.;jw=0.;er=0.;blk=0.;NR=0.;my_=ro(0.);mx_=my_;mz_=my_;hp0=vec3(0);}
+// ===== R444: the wolf is a real animal with 200,000 hairs, rendered beforehand (tools/wolf). TX = 54 pictures, 8 per row. =====
+// screen colour -> the light value that comes out as this colour after the film curve in main
+vec3 lin(vec3 c){vec3 y=min(pow(c,vec3(2.2)),vec3(.965)),A=2.43*y-2.51,B=.59*y-.03;return (-B-sqrt(max(B*B-.56*A*y,0.)))/(2.*A);}
+vec4 cel1(float i,vec2 q){if(max(abs(q.x),abs(q.y))>.495)return vec4(0);vec2 g=vec2(mod(i,8.),floor(i/8.+.001));vec2 v=(g+vec2(q.x+.5,.5-q.y))/vec2(8.,7.);return texture2D(TX,vec2(v.x,1.-v.y));}
+// one picture, premultiplied, four taps so it stays calm when it is small. q = -.5 .. .5
+vec4 cel(float i,vec2 q,float px){i=floor(i+.5);vec2 e=vec2(px*.25,-px*.25);return .25*(cel1(i,q+e.xx)+cel1(i,q+e.xy)+cel1(i,q+e.yx)+cel1(i,q+e.yy));}
+vec4 cel2(float a,float b,float f,vec2 q,float px){return mix(cel(a,q,px),cel(b,q,px),sat(f));}
+// where it looks: 5 pictures wide, n high, starting at s. g = -1 .. 1
+vec4 gaze(float s,float n,vec2 g,vec2 q,float px){float x=(clamp(g.x,-1.,1.)*.5+.5)*4.,y=n<2.5?sat(g.y):clamp(g.y,-1.,1.)+1.,x0=min(floor(x),3.),y0=min(floor(y),n-2.);float fx=smoothstep(.44,.56,x-x0),fy=smoothstep(.44,.56,y-y0);return mix(cel2(s+y0*5.+x0,s+y0*5.+x0+1.,fx,q,px),cel2(s+y0*5.+5.+x0,s+y0*5.+6.+x0,fx,q,px),fy);}
+// what it looks at by itself: a quick turn of the head, then it holds still
+float idle(float o){float t=T/3.1+o,i=floor(t),a=floor(h1(i*1.7+o)*3.)-1.,b=floor(h1((i-1.)*1.7+o)*3.)-1.;return mix(b,a,smoothstep(0.,.09,t-i))*.5;}
+// k 0..1 through three pictures that start at s, from the picture b
+// a howl is taken from further away: h moves and scales the place in the picture
+vec2 hq(vec2 q,float o,float h){return (q-vec2(0,o*h))*(1.-.28*h);}
+vec4 step3(float b,float s,float k,vec2 q,float px){float x=sat(k)*3.,i=floor(min(x,2.999)),f=smoothstep(.15,.85,x-i);return mix(i<.5?cel(b,q,px):cel(s+i-1.,q,px),cel(s+i,q,px),f);}
+// into the light of the scene: eyes, marks and ice burn with the hour (al), the coat turns silver at full moon (SD)
+vec4 coat(vec4 t,float al){if(t.a<.004)return vec4(0);vec3 c=t.rgb/t.a;float hot=smoothstep(.18,.55,min(c.g,c.b)-c.r)*smoothstep(.45,.8,c.b);hot=max(hot,smoothstep(.62,.92,min(c.g,c.b)));hot*=smoothstep(.55,.97,t.a)*(1.-.85*step(.5,G5s)*snws);float y=dot(c,vec3(.3,.5,.2));vec3 o=lin(c)*1.75;o=mix(o,lin(sat(y*1.25+.02)*vec3(.93,.98,1.04))*1.3,SD*.62*(1.-hot));o+=o*hot*(.55+.9*al+.18*sin(T*2.4));return vec4(o,t.a);}
+void put(inout vec3 c,inout float a,vec4 w,float k){c=mix(c,w.rgb,w.a*k);a=max(a,w.a*k);}
+// cold breath from the mouth at m, drifting along d
+vec3 breath(vec2 u,vec2 m,vec2 d,float k){vec3 s=vec3(0);for(int i=0;i<3;i++){float f=float(i),t=fract(T*.42+f*.09),z=.05+.20*t;vec2 p=u-m-d*(.04+.42*t)-vec2(.03*f,.06*t*f);float n=ns(vec3(p*9.-d*t*3.,T*.7+f*3.));s+=vec3(.55,.75,.85)*exp(-dot(p,p)/(z*z))*smoothstep(.25,.75,n)*smoothstep(0.,.12,t)*pow(1.-t,1.7);}return s*k*.30;}
+// northern light turning in slow whirls behind the wolf, like brush strokes
+vec3 whirl(vec2 u){vec2 p=u;for(int i=0;i<3;i++){float f=float(i);vec2 o=i==0?vec2(-.62,.42):i==1?vec2(.66,.78):vec2(.55,-.10);vec2 d=p-o;float r=dot(d,d);p=o+d*ro((i==1?-1.:1.)*(2.9-.5*f)*exp(-r*(2.6+f*.6))+.10*sin(T*.23+f*2.));}
+ float w=ns(vec3(p.x*1.3+T*.05,p.y*3.2-T*.04,1.)),b=ns(vec3(p.x*2.1-T*.10,p.y*11.+w*3.,T*.09)),h=ns(vec3(p.x*4.-T*.16,p.y*30.+w*7.,T*.12+4.));float m=smoothstep(.40,.74,w*.55+b*.45)*(.30+1.15*h*h+.45*b);float r=length(u-vec2(0,.16));return pal(sat(.12+.95*w*w+.30*u.y))*m*smoothstep(1.32,.45,r);}
 `, scene: `
-vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv,.40+.40*sin(T));if(TL<-.5){still_();wake=1.;MO=1.;hp0=vec3(.375,.315,0.);jw=.45;blk=.9;mx_=ro(.85);return wolf((u-vec2(0,.02))/1.25,vec3(-1.,0.,0.),vec3(0.,0.,1.),.10,.012);}float slp=smoothstep(.5,1.,TL);wake=(.42+.58*(TR<-.5?1.:t1))*(1.-.55*slp)*(1.+.15*sat(CO.z));still_();float pl5=1.+t5*.28*sin(T*2.1);
+vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv,.40+.40*sin(T));float px=W0.w*2./R.y;if(TL<-.5){wake=1.;vec4 w=coat(cel(36.,(u-vec2(0,-.02))/1.9,px/1.9),0.);return vec4(w.rgb,w.a);}float slp=smoothstep(.5,1.,TL);wake=(.42+.58*(TR<-.5?1.:t1))*(1.-.55*slp)*(1.+.15*step(CO.z,1.5)*sat(CO.z));float al=CO.z<1.5?sat(CO.z):0.,shk=CO.z<1.5?0.:sat(CO.z-2.),snw=sat(TL-1.),runs=G5*sat(-FL),lea=sat(FN);snws=snw;G5s=G5;float pl5=1.+t5*.28*sin(T*2.1);
  vec3 c=vec3(0);float a=0.;vec3 gz=vec3(0);
- float r46=mod(T,46.),still=smoothstep(4.6,3.8,r46),run=1.-still,w=1.5708+6.28318*7.*max(r46-4.2,0.)/41.8,sweep=RT<4.?sin(sat(RT/4.)*PI):0.;
- float R0=mix(mix(mix(.86,.82,G2),.60,G3),mix(.68,.47,G5),G4);float rest5=G5*max(still*(1.-step(.5,slp)),step(.5,slp));float cy=mix(mix(0.,-.30,G3),mix(-.30,.02+.44*max(still,slp),G5),G4);
- vec2 k0=u-vec2(0,cy);float up=step(.01,G3);
+ float hwl=RT<4.?smoothstep(.2,1.3,RT)*smoothstep(4.,3.,RT)*(1.-slp)*(1.-runs):0.,sweep=RT<4.?sin(sat(RT/4.)*PI):0.;
+ float R0=mix(mix(mix(.86,.82,G2),.60,G3),mix(.68,.70-.14*runs,G5),G4);float cy=mix(mix(0.,-.30,G3),mix(-.30,-.76-.18*runs,G5),G4);
+ vec2 k0=(u-vec2(0,cy))*vec2(1.,mix(1.,1.55,G5));float up=step(.01,G3);
  // the light behind everything
  float lm=max(0.,length(k0)-R0);gz+=pal(sat(.25+u.y*.5))*exp(-lm*8.)*(.085+.03*G2+.10*t8)*wake;
  // curtains: far half first. T3 for every stage, the crown (3), the tail wrapped round the rock (4), the running tail (5)
  float cu=max(t3*.75,G3*(1.-G4)),hc=mix(.62,.80,G3*(1.-G4))*(1.+.45*t8)*(1.+.12*t3);float R1=mix(R0*1.10,.70,G3*(1.-G4)),y1=cy+mix(.10,.36,G3*(1.-G4));
- float tR=mix(R0*1.24,.94,G5),tL=mix(4.3,4.6+1.6*sweep,G5),tH=mix(.40,.50+.50*sweep+.14*t8,G5),th=mix(1.05+.05*sin(T*1.2),w-.30,G5),tY=mix(cy-.30,-.02,G5),tk=mix(.26,.30,G5);vec2 ut=u*ro(mix(.0,.16,G5));
- vec3 bk=vec3(0);if(cu>.01)bk+=curt(u,R1,y1,.26,hc,-1.,0.,6.2832,0.)*cu;if(G4>.01)bk+=curt(ut,tR,tY,tk,tH,-1.,th,tL,1.)*G4*.85;c+=bk*wake*pl5;
+ if(G4>.01){vec2 wd=(u-vec2(.05,mix(.02,.30,G5)))*vec2(1.,mix(1.,.8,G5));c+=whirl(u)*(1.-.62*exp(-dot(wd,wd)*3.2))*G4*(.42+.10*t3+.22*t8+.35*sweep)*wake*pl5;}
+ vec3 bk=vec3(0);if(cu>.01)bk+=curt(u,R1,y1,.26,hc,-1.,0.,6.2832,0.)*cu*(1.-.7*G4);c+=bk*wake*pl5;
  // ---- the ice core: a cut stone of twenty faces
  if(length(k0)<R0*1.25){mat3 M=Q;float yw=T*.16;vec3 ro3=M*vec3(k0,0),rd=M*vec3(0,0,1);if(up>.5){ro3=vec3(k0,0);rd=vec3(0,0,1);ro3.xz*=ro(yw);rd.xz*=ro(yw);}
   float zf=9.,zn=-9.;vec3 no=vec3(0,0,1);bool ot=false;for(int i=0;i<20;i++){float f=float(i),y=1.-2.*(f+.5)/20.,q=sqrt(1.-y*y),an=f*2.39996;vec3 m=vec3(q*cos(an),y,q*sin(an));float h=R0*(.84+.15*h1(f*1.7+2.)),b=dot(ro3,m),e=dot(rd,m);if(e>1e-3){float z=(h-b)/e;if(z<zf){zf=z;no=m;}}else if(e<-1e-3)zn=max(zn,(h-b)/e);}
@@ -15342,38 +15299,42 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
    ic+=dl*win*mix(.44,.62,G2)*wake*pl5*(1.-.55*smoothstep(.05,.0,ed));
    ic+=G2*(1.-.6*G3)*wake*pal(sat(P.y/R0*.5+.45))*exp(-ed*ed*4500.)*.55;
    // stage 3: the sleeper, curled up in the ice, breathing
-   if(G3>.01&&G4<.99){float zz=G3*(1.-G4);still_();MO=0.;NR=1.;blk=1.;mx_=ro(-.26);mz_=ro(.12+.02*sin(T*.9));vec2 q=(k0+g.xy*.05-vec2(-.01,-.06+.012*sin(T*1.3)))/1.22;vec4 h=wolf(q,vec3(1,0,0),vec3(0,0,1),0.,.02);ic*=1.-.80*zz*smoothstep(.62,.30,length(q));ic=mix(ic,h.rgb*vec3(.75,1.25,1.2)*1.25,h.a*zz*.95*(1.-.5*smoothstep(.03,.0,ed)));ic+=zz*pal(.15)*exp(-dot(q-vec2(.02,-.30),q-vec2(.02,-.30))*60.)*(.10+.12*sin(T*1.3));}
+   if(G3>.01&&G4<.99){float zz=G3*(1.-G4);vec2 q=(k0+g.xy*.04-vec2(.01,-.10+.008*sin(T*1.3)))/1.46;vec4 h=coat(cel(38.,q,px/1.46),0.);ic*=1.-.72*zz*smoothstep(.62,.30,length(q*vec2(.8,1.4)));ic=mix(ic,h.rgb*vec3(.85,1.15,1.15)*1.7,h.a*zz*.95*(1.-.5*smoothstep(.03,.0,ed)));ic+=zz*pal(.15)*exp(-dot(q-vec2(.25,-.10),q-vec2(.25,-.10))*60.)*(.10+.12*sin(T*1.3));}
    // T1: green light wakes along the frost edges
    float rn=pow(.5+.5*sin(dot(p,vec3(5.,3.,4.))-T*1.9),3.);ic+=t1*pal(.12)*exp(-ed*ed*1500.)*(.35+1.7*rn);
    // T6: a hit cracks the ice with light, then it freezes again
    vec3 wd=normalize(vec3(cos(WV.y),-sin(WV.y),.55));float far=acos(clamp(dot(normalize(P),wd),-1.,1.)),op=smoothstep(0.,.25,WV.x*5.-far)*smoothstep(2.4,.7,WV.x+far*.25);vec3 c1=normalize(cross(wd,vec3(.2,1.,.3))),c2=cross(wd,c1),pn=normalize(P);float ba=atan(dot(pn,c2),dot(pn,c1))+.55*(ns(p*3.2)-.5)+.22*(ns(p*9.)-.5);float cs=ba/6.28318*7.,cw=abs(fract(cs)-.5)*2.,dr=.45+.55*hs(floor(cs)+3.);float ck=(1.-cw)*(.30+far)*.42+max(far-dr*2.4,0.)*.4;float cb=abs(fract(cs*2.+far*1.3)-.5)*far*.5+step(far,.5)+step(hs(floor(cs*2.)),.45);ck=min(ck,cb+.01);ic+=t6*op*(mix(vec3(.9,1.6,1.4),pal(.2)*1.6,sat(WV.x))*smoothstep(.028,.0,ck)*1.8+pal(.2)*smoothstep(.12,.0,ck)*.45+vec3(1.,1.3,1.25)*exp(-far*7.));
-   c=mix(c,ic,1.);a=1.;}
+   c=mix(c,ic*(1.-.45*G5),1.);a=1.;}
  }
  if(G2>.01&&G3<.99){float bz=-9.,be=9.;vec3 bn=vec3(0),bp=bn;for(int i=0;i<7;i++){float f=float(i),y=1.-2.*(f+.5)/7.,q=sqrt(1.-y*y);vec3 ax=vec3(q*cos(f*2.4+.8),y,q*sin(f*2.4+.8))*Q;vec3 b=ax*R0*.60;b.y+=cy;float hh=(.62+.22*hs(f))*G2*(1.-G3);if(length(u-b.xy)>hh+.15)continue;vec3 n;float ed;float z=xt(u,b,ax,.105+.05*hs(f+3.),hh,n,ed);if(z>bz&&(z>0.||a<.5)){float zc=sqrt(max(R0*R0*.80-dot(k0,k0),0.));if(a>.5&&z<zc)continue;bz=z;bn=n;be=ed;bp=vec3(u-b.xy,z);}}
   if(bz>-8.){vec3 ic=ice(bn,be,bp*2.+3.,.8,bz>0.?1.:.6);ic+=pal(sat(u.y*.5+.45))*(.10+.45*pow(1.-sat(bn.z),2.)+.25*exp(-be*be*2600.))*wake;c=mix(c,ic,.92*(1.-G3));a=max(a,1.-G3);}}
  // ---- ice spires: a crown (3), pushed apart (4), free splinters round the core (5)
- if(G3>.01){float bz=-9.;vec3 bn=vec3(0),bp=bn;float be=9.;for(int i=0;i<7;i++){float f=float(i),an=f*.8976+T*mix(.16,.34,G5)+.3,hh=(.62+.34*h1(f+2.))*mix(1.,.55,G5)*G3;float til=mix(.30,.62,G4);vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*til);vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.62,.86,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.5,1.,dr.z*.5+.2*sin(T+f)),G5));b=mix(b,vec3(0,.02-.12+.17*sin(f*2.4+T*.7),0)+dr*.66,G5);}
+ if(G3>.01){float bz=-9.;vec3 bn=vec3(0),bp=bn;float be=9.;for(int i=0;i<7;i++){float f=float(i),an=f*.8976+T*.16*(1.-G5)+.3,hh=(.62+.34*h1(f+2.))*mix(1.,.34,G5)*G3;float til=mix(.30,.62,G4);vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*til);vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.62,.86,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.75,1.,dr.z*.5),G5));b=mix(b,vec3(0,cy+R0*.24,0)+dr*vec3(R0*.92,0.,R0*.6)+vec3(0,-dr.z*.10,0),G5);}
    if(f>5.5&&i==6){hh*=1.;}vec2 q=u-b.xy;float t=dot(q,normalize(ax.xy+1e-4));if(t<-.12||t>hh*1.15+.1||abs(q.x*ax.y-q.y*ax.x)>.24)continue;vec3 n;float ed;float z=xt(u,b,ax,mix(.105,.062,G5)*(.8+.4*h1(f+7.)),hh,n,ed);if(z>bz&&(z>0.||a<.5||length(k0)>R0*.96)){bz=z;bn=n;be=ed;bp=vec3(u-b.xy,z);}}
   if(bz>-8.){vec3 ic=ice(bn,be,bp*2.+3.,.8,bz>0.?1.:.55);float hy=sat((u.y-cy-R0*.2)*1.25);ic+=pal(hy*.95)*(.05+.40*exp(-hy*2.6)+.26*pow(1.-sat(bn.z),2.)+.30*pow(ns(vec3(bp.x*14.,bp.y*2.5-T*.7,bp.z*9.)),2.5))*wake*(1.+t8*.6)+t1*pal(.12)*exp(-be*be*2600.)*.9;float k=.86;c=mix(c,ic,k);a=1.;}}
  // ---- 4: the ice is open and the wolf looks out
  if(G4>.01&&G5<.99){float aw=G4*(1.-G5);vec2 f=(u-vec2(.02*sin(T*.7),cy+.06+.012*sin(T*1.7)))/.86;f*=ro(.05*sin(T*.5));vec2 cu2=u-vec2(0,cy);float ca=atan(cu2.y,cu2.x)/6.28318*9.+.35,ci=floor(ca),cf=fract(ca);float rm=length(cu2)-R0*mix(.62+.34*hs(mod(ci,9.)+2.),.62+.34*hs(mod(ci+1.,9.)+2.),cf);float ho=smoothstep(.02,-.02,rm);c=mix(c,vec3(.001,.005,.008)+pal(.2)*.045*exp(rm*9.)+vec3(.35,.60,.72)*smoothstep(.028,.0,abs(rm))*(.35+.65*hs(mod(ci,9.)+5.)),ho*aw*a);
-  still_();MO=0.;hwl=RT<4.?smoothstep(0.,.7,RT)*smoothstep(4.,3.2,RT)*(1.-slp):0.;float yn=sat(FL)*(1.-hwl),lp=sin(PI*sat(FN));blk=max(max(slp,yn*.9),max(hwl*.85,smoothstep(.10,.0,abs(mod(T,5.3)-.12))));jw=max(yn,hwl*.42);er=.16*sin(T*.9)*step(.6,ns(vec3(T*.5,1.,1.)))+CO.x*.35-.2*lp;
-  my_=ro((CO.x*.62+.16*sin(T*.43)*(1.-slp)));mx_=ro(-CO.y*.38-.16*slp*2.+.03*sin(T*1.7)+yn*.35+hwl*.95);mz_=ro(.05*sin(T*.37)+.10*slp+.08*CO.x);hp0=vec3(.02*sin(T*.7),.015*sin(T*1.7)-.10*slp+.10*hwl,.10+.05*lp);
-  vec2 wu=(u-vec2(0,cy+.20))/(1.42*(1.+.14*lp));vec4 h=wolf(wu,vec3(1,0,0),vec3(0,0,1),0.,.007);c=mix(c,h.rgb,h.a*aw);a=max(a,h.a*aw);
-  if(hwl>.01){for(int i=0;i<3;i++){float f=fract(RT*.55+float(i)/3.),rr=length(u-vec2(0,cy+.62))-f*1.1;c+=pal(.2+f*.6)*exp(-rr*rr*900.)*(1.-f)*hwl*.30*(1.-a*.6);}}}
+  // the head: looks, yawns (FL), snarls after a hit (HG), howls, sleeps
+  vec2 wu=(u-vec2(.012*sin(T*.7),cy+.42+.012*sin(T*1.7)-.05*slp+.05*sin(PI*lea)))/(2.16*(1.+.10*sin(PI*lea)));wu.x+=.012*shk*sin(T*46.);float pz=px/2.16;vec2 g=CO.xy*(1.-slp);g.x+=idle(0.)*(1.-slp)*step(abs(CO.x),.12);
+  vec4 w=gaze(0.,3.,g,wu,pz);float yn=sat(FL)*(1.-hwl);if(yn>.01)w=step3(7.,15.,yn,wu,pz);float sn=smoothstep(0.,.08,HG)*smoothstep(1.1,.7,HG)*step(.3,H+t6);if(sn>.01)w=mix(w,cel(21.,wu,pz),sn);if(hwl>.01)w=step3(7.,18.,hwl,hq(wu,.134,hwl),pz);if(slp>.01)w=slp<.5?mix(w,cel(22.,wu,pz),slp*2.):cel2(22.,23.,slp*2.-1.,wu,pz);
+  float ft=smoothstep(-.42,-.16,wu.y-.25*wu.x*wu.x);w=coat(w,al);w.rgb+=w.rgb*0.;if(snw>.01)w.rgb=mix(w.rgb,vec3(.62,.80,.95)*(.4+.8*ns(vec3(wu*60.,1.))),snw*.8*smoothstep(.02,.20,wu.y-.35*abs(wu.x)-.05+.12*(ns(vec3(wu*22.,2.))-.5)));put(c,a,w,ft*aw);
+  c+=breath(u,vec2(g.x*.42+.03,cy+.22+.12*g.y),vec2(g.x*1.3+.25,-.55),aw*(.55+.9*sat(BK))*(1.-hwl));
+  if(hwl>.01){for(int i=0;i<3;i++){float f=fract(RT*.55+float(i)/3.),rr=length(u-vec2(0,cy+1.05))-f*1.1;c+=pal(.2+f*.6)*exp(-rr*rr*900.)*(1.-f)*hwl*.30*(1.-a*.6);}}}
  // near halves
- vec3 nr=vec3(0);if(cu>.01)nr+=curt(u,R1,y1,.26,hc,1.,0.,6.2832,0.)*cu*mix(.75,.55,G3*(1.-G4));if(G4>.01)nr+=curt(ut,tR,tY,tk,tH,1.,th,tL,1.)*G4*.72;c+=nr*wake*pl5;
- // ---- 5: the wolf runs round the core; its tail is the aurora. Now and then it stops and howls. FN = leap, TL = sleep
- if(G5>.01){float ly=step(.5,slp),lea=sat(FN),lp=step(.001,lea)*step(lea,.999)*(1.-ly);for(int i=0;i<3;i++){float f=float(i);if(f>.5&&(t8<.01||ly>.5||lp>.5||still>.5))break;
-   float wi=w-(f>.5?.62+.50*f:0.),big=f>.5?.46+.05*f:1.;still_();MO=1.;float sg=1.;if(ly>.5)wi=1.5708;vec2 fp=vec2(cos(wi)*.92,-.05-sin(wi)*.92*.32);float dz=sin(wi),sc=big*.98*(1.+.16*dz)*(f>.5?t8:1.),pt=.32,al=1.;vec3 f1=vec3(-sin(wi),0.,cos(wi)),f2=vec3(cos(wi),0.,sin(wi));vec2 q;
-   ph=r46*8.6+f*2.;rn=run;hwl=f>.5?0.:smoothstep(.3,1.1,r46)*smoothstep(4.2,3.4,r46)*(1.-ly);
-   if(ly>.5){rn=0.;lie=1.;blk=1.;al=sat(slp*2.-1.);fp.y=-.44;}else{al=sat(1.-slp*2.);if(still>.01&&f<.5)fp.y-=.20*still;}
-   if(lp>.5){vec2 dr=normalize(CO.xy+vec2(1e-4,0.));sg=dr.x<0.?-1.:1.;fp=dr*vec2(.62,.70)*sin(PI*lea)+vec2(0,.16*sin(PI*lea));f1=vec3(sg,0.,.0);f2=vec3(0.,0.,sg);float an=atan(dr.y,abs(dr.x))*.55+.45*cos(PI*lea);pt=.10;sc=.92;rn=1.;ph=1.5708+.9*(lea-.5);dz=1.;al=smoothstep(0.,.10,lea)*smoothstep(1.,.90,lea);q=(u-fp)/sc;q*=ro(an*sg);}else q=(ut-fp-vec2(0,.16*sc))/sc;
-   float hid=dz<0.&&length(k0)<R0*.90?1.:0.;if(hid>.5||dot(q,q)>.64)continue;
-   float bob=.05*sin(ph-.5)*rn;hp0=vec3(.405+.02*sin(ph)*rn-.03*hwl,.265+bob-.16*lie+.05*hwl-.05*rn,0.);jw=max(.16*rn*(.5+.5*sin(ph*2.)),.45*hwl);blk=max(blk,.9*hwl);my_=ro(ly>.5?.0:(rn<.5?-.25*(1.-hwl):0.));mx_=ro(.95*hwl+.10*rn-.12*lie-.10);er=0.;
-   vec4 h=wolf(q,f1,f2,pt,.014/big);float fa=h.a*G5*al;c+=pal(.25)*exp(-dot(q,q)*7.)*smoothstep(.62,.15,dot(q,q))*.07*G5*al*(1.-a);c=mix(c,h.rgb*(dz<0.?.72:1.),fa);a=max(a,fa);}
-  if(still>.01){for(int i=0;i<3;i++){float f=fract(r46*.5+float(i)/3.),rr=length(u-vec2(-.50,.16))-f*1.2;c+=pal(.2+f*.6)*exp(-rr*rr*900.)*(1.-f)*still*smoothstep(.8,1.4,r46)*.28*(1.-a*.7);}}
-  c+=sweep*pal(sat(u.y*.55+.35))*pow(ns(vec3(atan(u.x,u.y+.9)*11.,T*1.2,4.)),2.2)*smoothstep(-.3,.5,u.y)*smoothstep(1.45,.6,length(u))*1.5*(1.-a*.7);}
+ vec3 nr=vec3(0);if(cu>.01)nr+=curt(u,R1,y1,.26,hc,1.,0.,6.2832,0.)*cu*mix(.75,.55,G3*(1.-G4))*(1.-.92*G4);c+=nr*wake*pl5;
+ // ---- 5: the whole wolf stands on the frozen rock. FL < 0 = it runs, CO.x = which way; FN = leap; TL = sleep, above 1 = snow falls on it
+ if(G5>.01){float up=1.-runs,sg=runs>.01||lea>.001?(CO.x<0.?-1.:1.):1.,fast=max(runs,step(.001,lea)*smoothstep(0.,.12,lea)*smoothstep(1.,.88,lea));
+  // two young wolves at T8
+  if(t8>.01&&slp<.5){for(int i=0;i<2;i++){float f=float(i),d=f*2.-1.;vec2 o=mix(vec2(d*.86,-.34-.05*f),vec2(-sg*(.62+.42*f),-.42+.30*f),fast);vec2 q=(u-o)/.92;float pz=px/.92;vec2 qs=vec2(q.x*(i==0?1.:-1.),q.y);vec4 w=hwl>.01?step3(26.,34.,smoothstep(.25*f,.6+.25*f,hwl),hq(qs,.140,smoothstep(.25*f,.6+.25*f,hwl)),pz):gaze(24.,2.,vec2(CO.x*(i==0?1.:-1.)+idle(5.+f*3.),CO.y),qs,pz);if(fast>.5)w=cel2(40.+mod(floor(T*21.+f*5.),12.),40.+mod(floor(T*21.+f*5.)+1.,12.),fract(T*21.),vec2(q.x*sg,q.y),pz);put(c,a,coat(w,al)*vec4(.82,.86,.92,1.),t8*G5);}}
+  vec2 lv=CO.xy*lea*(1.-lea)*4.;if(lea<.001)lv=vec2(0);vec2 o=mix(vec2(-.02,.29+.006*sin(T*1.9)),vec2(0,.12),fast)+lv*vec2(.42,.42)+vec2(0,.20*sin(PI*lea));float sc=2.05*(1.-.25*hwl);o.y-=.22*hwl;vec2 q=(u-o)/sc;q.x+=.010*shk*sin(T*46.)*(q.y+.5);float pz=px/sc;
+  vec4 w=vec4(0);if(fast<.99){vec2 g=CO.xy;g.x=mix(g.x,idle(2.)-.5,step(abs(CO.x),.12));w=gaze(24.,2.,g,q,pz);float yn=sat(FL)*(1.-hwl);if(yn>.01)w=yn<.5?cel2(26.,52.,yn*2.,q,pz):cel2(52.,53.,yn*2.-1.,q,pz);float sn=smoothstep(0.,.08,HG)*smoothstep(1.1,.7,HG)*step(.3,H+t6);if(sn>.01)w=mix(w,cel(37.,q,pz),sn);if(hwl>.01){w=step3(26.,34.,hwl,hq(q,.140,hwl),pz);}
+   if(slp>.01){vec2 qs=(u-vec2(0,-.20+.004*sin(T*1.2)))/1.70;w=mix(w,cel2(38.,39.,snw,qs,px/1.70),smoothstep(.2,.8,slp));}}
+  if(fast>.01){vec2 e=vec2(q.x*sg,q.y);if(lea>.001){float an=atan(CO.y,abs(CO.x)+.2)*.5+.4*cos(PI*lea);e*=ro(an);}e.y+=.010*(ns(vec3(e.x*9.+T*9.,e.y*14.,T*3.))-.5)*smoothstep(.1,-.4,e.x);float fr=T*20.,i0=mod(floor(fr),12.);if(lea>.001){i0=floor(5.+lea*3.);fr=lea*3.;}vec4 v=cel2(40.+i0,40.+mod(i0+1.,12.),fract(fr),e,pz);w=mix(w,v,smoothstep(.25,.75,fast));}
+  w=coat(w,al);w.rgb*=1.+.5*fast;put(c,a,w,G5);
+  c+=breath(u,mix(o+vec2(.20+CO.x*.18,.13)*sc,o+vec2(sg*.44,.13)*sc,fast),mix(vec2(.5+CO.x*.5,-.2),vec2(-sg*1.5,.12),fast),G5*(.5+1.*sat(BK)+.5*fast)*(1.-hwl)*(1.-.6*slp));
+  if(hwl>.01){for(int i=0;i<3;i++){float f=fract(RT*.55+float(i)/3.),rr=length(u-vec2(.16,1.05))-f*1.2;c+=pal(.2+f*.6)*exp(-rr*rr*900.)*(1.-f)*hwl*.28*(1.-a*.7);}}}
+ // the snow it shakes off
+ if(shk>.01){for(int i=0;i<10;i++){float f=float(i),t=fract(T*1.6+h1(f+2.)),an=f*2.4;vec2 e=u-vec2(0,.35*G5-.05)-vec2(cos(an),sin(an)*.8+.3)*(.35+.65*t)+vec2(0,.7*t*t);c+=vec3(.85,.95,1.)*exp(-dot(e,e)*1500.)*(1.-t)*shk*G4;}}
  c+=gz*(1.-a);
  // snow that drifts round it (from 2), more with T2
  float sn=max(G2,t2);if(sn>.01){for(int i=0;i<12;i++){float f=float(i);if(f>5.+7.*t2)break;float t=fract(T*(.07+.05*h1(f+3.))+h1(f+9.)),an=f*2.4+T*.25;vec2 q=vec2(cos(an)*(.75+.5*h1(f+1.))+.05*sin(T+f),1.15-2.2*t);vec2 e=u-q;float d2=dot(e,e),sz=mix(1700.,4200.,h1(f+5.));c+=sn*vec3(.85,.95,1.05)*(exp(-d2*sz)+.6*exp(-abs(e.x)*90.-abs(e.y)*300.)+.6*exp(-abs(e.y)*90.-abs(e.x)*300.))*sin(t*PI)*(.5+.5*sin(T*2.+f*3.));}}
@@ -15387,7 +15348,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
   });
   // ---------- the item: same id, now Mythic with five stages (script-116 holds its row in the shop list) ----------
   const L = W.hubR351l, A = W.hubR349, H = W.hubR312, M = W.hubMotion, TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  const STAGES = ['Night Stone: black polished ice with frost edges. Real northern light moves deep inside.', 'Frozen Sky: the stone clears. Every face shows another part of the aurora, and snow drifts round it.', 'Crown of Lights: tall ice spires with curtains between them. A wolf sleeps deep in the ice.', 'The Stirring: the ice is open. A wolf looks out, golden-eyed, its tail of light round the rock. It watches your finger.', 'Moon Chaser: the wolf runs round the floating core and its tail is the aurora. Now and then it stops and howls, and the sky answers.'];
+  const STAGES = ['Night Stone: black polished ice with frost edges. Real northern light moves deep inside.', 'Frozen Sky: the stone clears. Every face shows another part of the aurora, and snow drifts round it.', 'Crown of Lights: tall ice spires with curtains between them. A wolf sleeps deep in the ice.', 'The Stirring: the ice is open. A wolf looks out, dark as the night, with burning blue eyes, marks of light and a crown of ice. It watches your finger.', 'Moon Chaser: the whole wolf stands on the frozen rock while the sky turns behind it. In fast flight it runs. Now and then it howls, and the sky answers.'];
   if (L && H && M) {
     const it = H.byId[ID]; L.stages[ID] = STAGES; L.count[ID] = 5; const st0 = H.shop(), un = L.unlocked ? L.unlocked(ID) : 1; if (st0.own[ID] && un > ((st0.us || {})[ID] || 1)) { (st0.us = st0.us || {})[ID] = un; H.shopSave(st0); } if (A.by) A.by[ID] = it; M.oldNames[ID] = 'Aurora rock Revontulet';
     if (W.hubR386 && !W.hubR386.mythics.includes(ID)) W.hubR386.mythics.push(ID);
@@ -15405,7 +15366,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     const mate = () => { try { return ['rk_aurora', 'sr_aurora_rk'].includes(H.eqId('liv')) || H.eqAll('abl').includes('ab_aurora') ? 1 : 0; } catch (e) { return 0; } }; let mAt = 0, mV = 0;
     const en0 = G.en; G.en = id => { if (id !== ID) return en0 ? en0(id) : 0; const n = performance.now(); if (n - mAt > 500) { mAt = n; mV = mate(); } return mV; };
     // ---- the wolf notices things: finger, hour, hard throws, silence
-    const B = { x: 0, y: 0, pt: -1e9, last: performance.now(), sl: 0, gx: 0, gy: 0, al: 0, ya: 0, yn: 9000, lp: -1e9, dx: 1, dy: 0, at: 0, ratio: null, rAt: 0 };
+    const B = { rn: 0, sd: 1, sn: 0, sh: 0, bk: 0, ht: 0, x: 0, y: 0, pt: -1e9, last: performance.now(), sl: 0, gx: 0, gy: 0, al: 0, ya: 0, yn: 9000, lp: -1e9, dx: 1, dy: 0, at: 0, ratio: null, rAt: 0 };
     const seen = (x, y) => { const n = performance.now(); B.last = n; if (x != null) { B.x = x; B.y = y; B.pt = n; } };
     const listen = (w, off) => { try { if (!w || w.__r443) return; w.__r443 = 1; ['pointerdown', 'pointermove'].forEach(k => w.addEventListener(k, e => { const o = off(); seen(e.clientX + o[0], e.clientY + o[1]); }, { capture: true, passive: true })); w.addEventListener('keydown', () => seen(), true); w.addEventListener('scroll', () => seen(), { capture: true, passive: true }); } catch (e) {} };
     const frames = () => { listen(W, () => [0, 0]); ['fDay', 'fDeals'].forEach(q => { const f = document.getElementById(q); if (f) listen(f.contentWindow, () => { const r = f.getBoundingClientRect(); return [r.left, r.top]; }); }); }; frames(); setInterval(frames, 5000);
@@ -15415,12 +15376,19 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
       const sp = Math.hypot(o.vx || 0, o.vy || 0); if (sp > 60) B.last = n;
       if (sp > 850 && n - B.lp > 2600) { B.lp = n; B.dx = o.vx / sp; B.dy = -o.vy / sp; }   // a hard throw: it leaps ahead of the rock
       const u = (n - B.lp) / 950, near = n - B.pt < 2600 && Math.hypot(B.x - X, B.y - Y) < 420;
+      // fast flight: it runs, facing the way it flies. Its breath steams for a while afterwards
+      B.rn = to(B.rn, sp > (B.rn > .5 ? 150 : 260) ? 1 : 0, 6); if (Math.abs(o.vx || 0) > 90) B.sd = o.vx < 0 ? -1 : 1; B.bk = to(B.bk, B.rn > .5 ? 1 : 0, B.rn > .5 ? .6 : .09);
       B.gx = to(B.gx, near ? cl((B.x - X) / 90, -1, 1) : 0, 7); B.gy = to(B.gy, near ? cl((Y - B.y) / 90, -1, 1) : 0, 7);
-      B.sl = to(B.sl, n - B.last > 90000 ? 1 : 0, 1.4); B.al = to(B.al, B.ratio >= 1 ? 1 : 0, 2);
-      if (B.ratio === 0 && B.sl < .05 && n > B.yn) { B.yn = n + 17000; B.ya = n; } const y = (n - B.ya) / 2300; o.fl = B.ya && y < 1 && !near ? Math.sin(Math.PI * y) : 0;
-      o.fin = u < 1 ? Math.max(.002, u) : 0; o.tl = B.sl < .02 ? 0 : B.sl; o.co = u < 1 ? [B.dx, B.dy, B.al] : [B.gx, B.gy, B.al];
+      const zz = n - B.last > 90000; if (!zz && B.sn > .15) B.sh = n; B.sl = to(B.sl, zz ? 1 : 0, zz ? 1.4 : 2.6); B.sn = zz ? Math.min(1, B.sn + dt / 40) : to(B.sn, 0, 3.5); const shk = Math.max(0, 1 - (n - (B.sh || -1e9)) / 1100); B.al = to(B.al, B.ratio >= 1 ? 1 : 0, 2);
+      if (B.ratio === 0 && B.sl < .05 && n > B.yn) { B.yn = n + 17000; B.ya = n; } const y = (n - B.ya) / 2300; o.fl = B.ya && y < 1 && !near ? Math.sin(Math.PI * y) : 0; if (B.rn > .02) o.fl = -B.rn;
+      o.fin = u < 1 ? Math.max(.002, u) : 0; o.tl = B.sl < .02 ? 0 : B.sl > .97 ? 1 + B.sn : B.sl; const al = shk > 0 ? 2 + shk : B.al; o.co = u < 1 ? [B.dx, B.dy, al] : B.rn > .02 ? [B.sd, 0, al] : [B.gx, B.gy, al]; o.bank = B.bk; o.seed = silver();
+      voice(n);
     };
-    W.hubR442 = { keep, mate, pose, B, num: id => id === ID && L.cur(ID) === 4 ? .86 : 0 };   // the hour count sits under the wolf's chin, not on its face
+    // the real moon: 0 = no extra silver, 1 = full moon tonight
+    let mo = null, moAt = 0; const silver = d => { const n = d == null ? Date.now() : d; if (d == null && mo != null && n - moAt < 6e5) return mo; const f = ((n - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853 % 1 + 1) % 1, v = cl(((1 - Math.cos(TAU * f)) / 2 - .80) / .19, 0, 1); if (d == null) { mo = v; moAt = n; } return v; };
+    // a soft, far howl, at most once in five minutes and never while she types. Own switch: Settings > Rocket (howl in hub_r126_cfg)
+    let hw = -1e9, was = 99; const voice = n => { const r = n / 1000 % 46, go = r < 1 && was > 1; was = r; if (!go || n - hw < 300000 || L.cur(ID) < 4 || document.hidden || B.sl > .1 || B.rn > .3 || G.typing() || G.slow || !G.on()) return; if (howlOut(A.tierNow() >= 8 && L.cur(ID) === 5)) hw = n; };
+    W.hubR442 = { keep, mate, pose, B, silver, howl: howlOut, num: id => id === ID ? [0, 0, 0, 0, .86, .92][L.cur(ID)] || 0 : 0 };   // the hour count sits under the wolf's chin, not on its face
   }
   // ---------- wolf-tail trail (T8), paw prints (T4), snow (T2), ice chips ----------
   const PALC = ['120,255,190', '80,235,225', '110,150,255', '205,90,245', '255,70,110'];
@@ -15431,7 +15399,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     for (let q = 4; q < n; q += 5) { const p = P[q], z = wd(p.a) * 1.9; if (z < 1) continue; const c = PALC[Math.min(4, Math.floor(p.a * 5))], g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(' + c + ',.16)'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.globalAlpha = al * (1 - p.a); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, z, 0, TAU); x.fill(); }
     // many fine hairs, cut flush where the colour changes so no bright knots appear
     x.lineCap = 'butt'; for (let j = 0; j < few; j++) {
-      const r1 = Math.abs(Math.sin(j * 12.99 + 1) * 437.5) % 1, r2 = Math.abs(Math.sin(j * 78.2 + 2) * 437.5) % 1, v = few < 2 ? 0 : (j + r1 * .8) / few * 2 - 1, ln = 1 - .38 * Math.abs(v) - .16 * r2, fat = j % 6 === 0;
+      const r1 = Math.abs(Math.sin(j * 12.99 + 1) * 437.5) % 1, r2 = Math.abs(Math.sin(j * 78.2 + 2) * 437.5) % 1, v = few < 2 ? 0 : (j + r1 * .8) / few * 2 - 1, ln = 1 - .38 * Math.abs(v) - .16 * r2, fat = false;
       let i = 0; for (let b = 0; b < 6; b++) {
         x.beginPath(); let on = 0; for (; i < n; i++) { const p = P[i], a = p.a / ln; if (a > 1) { i = n; break; } const o = wd(a) * (v * (1 - .6 * a * a) + .15 * Math.sin(p.s / rr * 1.3 - t * 2.6 + v * 3) * a), X = p.x + p.nx * o, Y = p.y + p.ny * o; on ? x.lineTo(X, Y) : x.moveTo(X, Y); on++; if (a > (b + 1) / 6 && on > 1) break; }
         if (on > 1) { const m = (b + .5) / 6; x.globalAlpha = al * (fat ? .19 : .16 + .42 * r2) * Math.min(1, m * 5) * Math.pow(1 - m, .8) * (.6 + .4 * Math.sin(j * 2.7 + t * 1.6)); x.strokeStyle = 'rgb(' + PALC[Math.min(4, b)] + ')'; x.lineWidth = Math.max(.5, rr * (fat ? .42 : .05 + .05 * r1) * (1 - m * .5)); x.stroke(); }
@@ -15455,7 +15423,7 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
   const chips = [], ghosts = [];
   // a hard hit throws up powder snow; for a moment the drift has the shape of a howling wolf
   let shape = null;   // the howling wolf itself, drawn once (TL = -1), as a pale shadow
-  function howl() { if (shape || !G.ready(ID)) return shape; const q = G.render(ID, 5, 76, 47.6, { tl: -1 }); if (!q) return null; const c = document.createElement('canvas'); c.width = q.w; c.height = q.h; const k = c.getContext('2d'); k.drawImage(q.c, 0, q.sy, q.w, q.h, 0, 0, q.w, q.h); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(214,250,246,.62)'; k.fillRect(0, 0, c.width, c.height); return shape = c; }
+  function howl() { if (shape || !G.ready(ID)) return shape; const q = G.render(ID, 5, 110, 47.6, { tl: -1 }); if (!q) return null; const c = document.createElement('canvas'); c.width = q.w; c.height = q.h; const k = c.getContext('2d'); k.drawImage(q.c, 0, q.sy, q.w, q.h, 0, 0, q.w, q.h); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(214,250,246,.62)'; k.fillRect(0, 0, c.width, c.height); return shape = c; }
   function snow(x, g, u) {
     if (u >= 1) return false; if (u < 0) return true; const e = 1 - Math.pow(1 - u, 3), s = .42 + .30 * e, X = g.x + Math.cos(g.a) * 26 * e, Y = g.y + Math.sin(g.a) * 26 * e - 14 * e, al = Math.min(1, u * 7) * Math.pow(1 - u, 1.4); x.save();
     for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (12 + 26 * e) * (.4 + .6 * ((i * 7) % 5) / 4), px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r * .9, z = 9 + 15 * e, q = x.createRadialGradient(px, py, 0, px, py, z); q.addColorStop(0, 'rgba(205,240,248,' + (.20 * al).toFixed(3) + ')'); q.addColorStop(1, 'rgba(205,240,248,0)'); x.fillStyle = q; x.beginPath(); x.arc(px, py, z, 0, TAU); x.fill(); }
@@ -15467,6 +15435,13 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
     try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); if (ac.state !== 'running') { ac.resume(); return; } const t = ac.currentTime, B = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const hit = (at, f, q, g, len, type) => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), A0 = ac.createGain(); s.buffer = B; F.type = type; F.frequency.setValueAtTime(f, t + at); F.frequency.exponentialRampToValueAtTime(f * .45, t + at + len); F.Q.value = q; A0.gain.setValueAtTime(0, t + at); A0.gain.linearRampToValueAtTime(g * v, t + at + .003); A0.gain.exponentialRampToValueAtTime(.0001, t + at + len); s.connect(F); F.connect(A0); A0.connect(ac.destination); s.start(t + at, Math.random() * .1, len + .02); };
       hit(0, 170, .8, .5, .28, 'lowpass'); hit(.004, 2600, 1.4, .22, .05, 'bandpass'); hit(.05, 3900, 2, .12, .035, 'bandpass'); hit(.085, 1900, 1.6, .13, .06, 'bandpass'); hit(.15, 4600, 2, .06, .03, 'bandpass'); } catch (e) {}
+  }
+  // three breathy voices that slide up, hold and fall; the valley answers. pack = the young ones join in, higher and later
+  function howlOut(pack) {
+    try { const c = JSON.parse(localStorage.getItem('hub_r126_cfg') || '{}') || {}; if (c.sound === false || c.howl === false || (W.hubR367 && W.hubR367.cfg().snd === '0')) return false; } catch (e) {}
+    try { ac = ac || new (W.AudioContext || W.webkitAudioContext)(); if (ac.state !== 'running') { ac.resume(); return false; } const t0 = ac.currentTime + .7, out = ac.createGain(), far = ac.createBiquadFilter(), d = ac.createDelay(1), fb = ac.createGain(); out.gain.value = .05; far.type = 'lowpass'; far.frequency.value = 1100; d.delayTime.value = .31; fb.gain.value = .38; out.connect(far); far.connect(ac.destination); far.connect(d); d.connect(fb); fb.connect(d); d.connect(ac.destination);
+      const one = (at, k, len, g) => { const o = ac.createOscillator(), v = ac.createOscillator(), vg = ac.createGain(), f = ac.createBiquadFilter(), a = ac.createGain(), t = t0 + at; o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(420 * k, t); f.frequency.linearRampToValueAtTime(820 * k, t + len * .4); f.frequency.linearRampToValueAtTime(480 * k, t + len); o.frequency.setValueAtTime(210 * k, t); o.frequency.exponentialRampToValueAtTime(415 * k, t + len * .22); o.frequency.linearRampToValueAtTime(398 * k, t + len * .68); o.frequency.exponentialRampToValueAtTime(255 * k, t + len); v.frequency.value = 5.1; vg.gain.value = 5 * k; v.connect(vg); vg.connect(o.frequency); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + len * .25); a.gain.setValueAtTime(g, t + len * .65); a.gain.linearRampToValueAtTime(0, t + len); o.connect(f); f.connect(a); a.connect(out); o.start(t); v.start(t); o.stop(t + len + .05); v.stop(t + len + .05); };
+      one(0, 1, 2.9, 1); one(.02, 1.006, 2.9, .6); if (pack) { one(.7, 1.42, 1.7, .5); one(1.2, 1.6, 1.4, .4); } setTimeout(() => { try { d.disconnect(); fb.disconnect(); far.disconnect(); out.disconnect(); } catch (e) {} }, 8000); return true; } catch (e) { return false; }
   }
   if (A && H) {
     const h0 = A.hit; A.hit = function (kind, tier, launch, px, py) { const r = h0.apply(this, arguments); try { if (kind === 'ast' && px != null && !launch && H.eqId('ast') === ID) { const n = performance.now(), l = A.runtime && A.runtime.last(), an = l ? Math.atan2(l.y - py, l.x - px) : 0, N = tier >= 2 ? 14 : 8; for (let i = 0; i < N; i++) chips.push({ x: px, y: py, t: n, a: an + (Math.random() - .5) * 2.6, v: 40 + Math.random() * 130, s: 1.4 + Math.random() * 3, r: Math.random() * 6, p: i % 3 === 0 }); while (chips.length > 42) chips.shift(); if (tier >= 2 && (!ghosts.length || n - ghosts[ghosts.length - 1].t > 1200)) ghosts.push({ x: px, y: py, a: an, t: n }); crack(tier >= 2 ? .9 : tier === 1 ? .6 : .35); } } catch (e) {} return r; };
@@ -15505,6 +15480,126 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
       const f = wpath(), P = f ? f(I, o, now) : []; if (I.oT > .01) tail(x, P, rr, now, I.oT * (o.vis == null ? 1 : o.vis)); prints(I, x, o, now, T, st);
     },
     flat, tail, prints
+  } });
+})(window);
+
+;
+// R445: Heart of the Void (sr_void), Mythic. A real black hole: every light ray is bent on its way past it.
+// Stages 1 Singularity, 2 Event Horizon, 3 Accretion, 4 Reality Collapse, 5 Devourer of Worlds. Own day tiers T0 to T8.
+(function (W) {
+  'use strict';
+  const G = W.hubGL; if (!G) return;
+  G.add({ sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], tiers: true, map: `
+#define t1 clamp(TR,0.,1.)
+#define t2 clamp(TR-1.,0.,1.)
+#define t3 clamp(TR-2.,0.,1.)
+#define t4 clamp(TR-3.,0.,1.)
+#define t5 clamp(TR-4.,0.,1.)
+#define t6 clamp(TR-5.,0.,1.)
+#define t7 clamp(TR-6.,0.,1.)
+#define t8 clamp(TR-7.,0.,1.)
+vec2 map(vec3 p){return vec2(1);}
+vec3 eo,ef,er,eu;
+float hv(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+// a place in space -> the picture; z = how far behind (-) or in front (+) of the hole it is
+vec3 pj(vec3 p){vec3 q=p-eo;return vec3(vec2(dot(q,er),dot(q,eu))*3.35/dot(q,ef),dot(p,-ef));}
+// each rock falls in on its own tilted path, which sinks into the disc
+vec3 ob(float f,float a,float rr){float k=smoothstep(.7,1.7,rr)*(hv(vec2(f,6.))-.5)*1.7;vec3 p=vec3(cos(a),0.,sin(a))*rr;p.yz*=ro(k);return p;}
+// the disc: gas on real orbits (inside faster). Two layers take turns, so it never winds up into mush
+vec4 gas(vec3 q,float rr,float r1){float an=atan(q.z,q.x),s=0.;for(int j=0;j<2;j++){float f=fract(T/9.+float(j)*.5),w=1.-abs(2.*f-1.),a=an+(f*9.+float(j)*4.)*1.15/pow(rr,1.5);s+=w*(.62*ns(vec3(rr*9.+float(j)*7.,cos(a)*2.3*rr,sin(a)*2.3*rr))+.38*ns(vec3(rr*(17.+9.*G3),cos(a)*5.5*rr,sin(a)*5.5*rr)));}
+ s=pow(s*1.62,3.6);float ed=smoothstep(.58,.68,rr)*smoothstep(r1,r1*.62,rr);float x=smoothstep(.62,1.55,rr);
+ vec3 c=mix(vec3(1.,.90,1.),mix(vec3(.92,.34,1.),vec3(.20,.10,.95),smoothstep(.30,.9,x)),smoothstep(0.,.32,x));c=mix(c,mix(vec3(1.7,1.45,1.05),mix(vec3(1.6,.55,.55),vec3(.45,.16,1.25),smoothstep(.35,.9,x)),smoothstep(.02,.42,x)),max(t8,.35*G5));
+ return vec4(c,sat(ed*(s*1.05+.10)));}
+vec2 sg2(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return p-a-d*sat(dot(p-a,d)/max(dot(d,d),1e-5));}
+vec3 dot2(vec2 e,float k,vec3 c){float d=dot(e,e);return c*(exp(-d*k)*1.6+.30*exp(-d*k*.10)+.5*exp(-abs(e.x)*sqrt(k)*1.3-abs(e.y)*sqrt(k)*6.)+.5*exp(-abs(e.y)*sqrt(k)*1.3-abs(e.x)*sqrt(k)*6.));}`, scene: `
+vec4 scene(vec2 u){
+ float wake=1.-.88*clamp(1.-TR,0.,1.)*step(-.5,TR),r0=length(u);vec2 u0=u;vec3 add=vec3(0);
+ // T5: gravity breathes, a slow ring runs outwards through space. T6: a hit sends a ripple across
+ float bt=fract(T/3.4),bp=(r0-.35-bt*1.25)*8.;float beat=t5*(exp(-bt*bt*60.)+exp(-(1.-bt)*(1.-bt)*300.));u*=1.-t5*.075*exp(-bp*bp)*(1.-bt);add+=t5*vec3(.30,.20,.85)*exp(-bp*bp*2.)*(1.-bt)*.30*smoothstep(1.45,1.1,r0);
+ if(t6>.01&&WV.x<2.6){vec2 w=vec2(cos(WV.y),-sin(WV.y))*.62,e=u-w;float d=length(e),h=(d-WV.x*1.15),k=t6*exp(-WV.x*1.1)*exp(-h*h*22.);u+=e/max(d,.05)*sin(h*24.)*k*.085;add+=vec3(.75,.60,1.5)*k*pow(.5+.5*cos(h*24.),4.)*.55*smoothstep(1.48,1.2,r0);}
+ // 4: space is broken glass round the hole. Every splinter bends the light its own way
+ float ce=9.,cm=G4*smoothstep(.66,.84,r0)*smoothstep(1.46,1.22,r0),cid=0.;vec2 uj=u;
+ if(cm>.01){vec2 g=u0*2.7+vec2(3.3,1.7),ig=floor(g),gf=g-ig;float d1=9.,d2=9.;vec2 n1=vec2(0),o1=vec2(0),o2=vec2(0);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 k=vec2(float(i),float(j)),o=k+vec2(hv(ig+k),hv(ig+k+7.3))-gf;float d=dot(o,o);if(d<d1){d2=d1;o2=o1;d1=d;o1=o;n1=ig+k;}else if(d<d2){d2=d;o2=o;}}
+  ce=(d2-d1)*.5/max(length(o2-o1),.05);cid=hv(n1+3.1);float op=1.+.35*sin(T*.7+cid*6.);u+=(vec2(cid,hv(n1+5.7))-.5)*.20*cm*op*step(.22,hv(n1+1.9));}
+ float zz=(2.18-.30*G2-.12*G3+.10*G5)*.84;u*=zz;uj*=zz;
+ eo=vec3(0,.66+.07*sin(T*.3)-.30*G5,4.2);ef=normalize(-eo);er=normalize(cross(ef,vec3(0,1,0)));eu=cross(er,ef);float til=-.28-.22*V*sin(T)+.10*G5;u*=ro(til);uj*=ro(til);
+ vec3 d=normalize(ef*3.35+er*u.x+eu*u.y),p=eo+d*1.35,v=d,c=vec3(0);float al=0.,rs=.34*(1.+.11*t3+.03*beat),mr=9.;vec3 hq=cross(p,v);float h2=dot(hq,hq);bool in_=false;
+ float r1=mix(.80,mix(1.20,1.80,G3),G2),dn=G2*mix(1.,1.15,G5);
+ for(int i=0;i<110;i++){float r=length(p);mr=min(mr,r);if(r<rs){in_=true;break;}if(r>2.9&&dot(p,v)>0.)break;float st=.068*max(.27,r);v+=-1.5*rs*h2*p/pow(r,5.)*st;vec3 np=p+v*st;
+  if(p.y*np.y<0.){vec3 q=mix(p,np,p.y/(p.y-np.y));float rr=length(q.xz);if(rr>.58&&rr<r1){vec4 g=gas(q,rr,r1);float dop=pow(max(1.-.78*q.x/rr,.1),1.8),k=g.w*dn*(1.-al);c+=k*g.rgb*dop*(1.05+H*2.+1.25*t8+.7*beat)*wake;al+=k*.88;}}
+  p=np;}
+ vec3 sky=vec3(0);float open_=1.-al;
+ // the ring of light that circles the hole before it escapes (T1 makes it sharp)
+ float g0=abs(mr-1.5*rs);if(!in_)c+=vec3(.92,.82,1.15)*(exp(-g0*mix(24.,28.,t1))*(.75+.25*G4)*wake+t1*exp(-g0*70.)*1.5+.5*beat*exp(-g0*14.));
+ // what lies behind: stars and a faint cloud, seen along the bent ray. Near the edge they are pulled into arcs
+ if(!in_){vec3 n=normalize(v);float z=dot(n,ef);float m=smoothstep(1.42,.80,r0),dz=smoothstep(.55,.95,z);if(z>.05){vec2 s=vec2(dot(n,er),dot(n,eu))/z;vec3 st=(strf(s+vec2(.13+T*.0012,.07),9.)*1.7+max(strf(s*1.3+vec2(3.1-T*.0008,1.7),17.)-.25,0.)*.9)*dz;float cl=pow(fb(vec3(s*3.4+vec2(2.,5.),T*.02)),2.)*2.2;sky+=(st*(1.+.7*t3)+mix(vec3(.10,.05,.36),vec3(.42,.10,.42),ns(vec3(s*2.6,4.)))*cl*.30*wake)*m;}
+  float hz=exp(-max(0.,r0-.42)*3.4);sky+=vec3(.28,.09,.74)*hz*(.12+.12*G2+.4*H+.35*beat+.25*t8)*wake;}
+ c+=sky*open_*mix(.22,1.,wake);
+ // 3: rocks spiral in, are stretched into glowing threads, and are gone
+ if(G3>.01){for(int i=0;i<5;i++){float f=float(i),s=fract(T*.075+f*.2+.03*sin(f*5.)),sq=smoothstep(.30,.85,s);float sz=(.085+.045*hv(vec2(f,2.)))*(1.-.75*sq);vec3 hot=mix(vec3(.30,.22,.42),vec3(1.8,1.15,1.5),sq);
+   if(sq<.6){float rr=mix(2.05,.60,pow(s,1.5)),a=-(f*2.1+3.6*s+2.2*s*s*s);vec3 P=ob(f,a,rr),k=pj(P);vec2 e=(u-k.xy);float l=length(e);if(l<.17&&!(in_&&k.z<0.)){float w=ns(vec3(e*26.,f*7.+T*.6));float b=sz*(.72+.55*w);if(l<b){vec3 n=normalize(vec3(e,sqrt(max(b*b-l*l,1e-5))));vec3 tc=normalize(vec3(-k.xy,.35));float sh=(sat(dot(n,tc))*1.5+.10)*(.45+.8*ns(vec3(e*60.,f)));float m=(1.-sq*1.6)*G3*smoothstep(0.,.06,s);c=mix(c,(vec3(.42,.36,.50)*sh*vec3(1.2,.8,1.5)+hot*pow(1.-n.z,2.)*.25)*wake,sat(m));al=max(al,sat(m));}}}
+   if(sq>.02){vec3 k0=vec3(0);for(int j=0;j<12;j++){float sj=s-float(j)*.015*sq*(1.+float(j)*.05);float rr=mix(2.05,.60,pow(sj,1.5)),a=-(f*2.1+3.6*sj+2.2*sj*sj*sj);vec3 k=pj(ob(f,a,rr));vec3 q=k0;k0=k;if(j==0||in_&&k.z<0.)continue;vec2 e=sg2(u,q.xy,k.xy);c+=hot*exp(-dot(e,e)*mix(700.,2200.,sq))*sq*(1.-float(j)/12.)*.55*smoothstep(1.,.93,s)*G3*wake;}}}}
+ // T2: dust falls in on long spirals
+ if(t2>.01){for(int i=0;i<16;i++){float f=float(i),s=fract(T*(.10+.05*hv(vec2(f,4.)))+hv(vec2(f,8.))),rr=mix(1.95,.64,pow(s,1.4)),a=-(f*2.4+4.4*s*s+1.2*s);vec3 k=pj(vec3(cos(a)*rr,(hv(vec2(f,1.))-.5)*.5*(1.-s),sin(a)*rr));if(in_&&k.z<0.)continue;vec2 e=u-k.xy;c+=t2*mix(vec3(.75,.55,1.5),vec3(1.6,1.1,1.1),s)*(exp(-dot(e,e)*900.)*2.+.25*exp(-dot(e,e)*110.))*sin(PI*s);}}
+ // the cracks themselves: bright edges, glints that run along them
+ if(cm>.01){float eg=hv(floor(vec2(cid*37.,atan(u0.y,u0.x)*1.1)));float k=smoothstep(.030,.0,ce)*(.10+1.1*eg*eg),gl2=pow(.5+.5*sin(T*1.3+cid*30.+r0*5.),6.);c+=cm*(vec3(.80,.62,1.5)*k*(.55+1.5*gl2)+vec3(.30,.18,.75)*exp(-ce*9.)*.16+vec3(.5,.4,.9)*pow(cid,5.)*.12)*mix(.35,1.,wake)*(1.-al*.55);}
+ // 5: two jets from the poles, with a thread of light wound round each
+ if(G5>.01){float y=abs(uj.y),sg=sign(uj.y),x=uj.x,w=.045+.075*max(y-.7,0.);float m=smoothstep(.66,.86,y)*smoothstep(2.35,1.25,y)*(in_?0.:1.)*G5;if(m>.01){float n=ns(vec3(x/w*.9,y*4.5-T*5.,sg*3.)),b=exp(-x*x/(w*w));float hx=x-w*1.15*sin(y*8.-T*6.);vec3 jc=mix(vec3(1.1,1.05,1.7),vec3(.42,.20,1.25),smoothstep(.8,1.9,y));c+=(jc*b*(.35+1.1*n)*(1.+.8*t8+H)+vec3(1.3,.8,1.6)*exp(-hx*hx*2600.)*.55+vec3(.25,.12,.8)*exp(-abs(x)*7.)*.20)*m*(sg<0.?1.-al*.8:1.)*wake;}
+  // the rare show: a star comes too close, is pulled into a thread and swallowed
+  if(RT<5.4){float s=RT/4.4;if(s<1.){vec3 h=vec3(0),k0=vec3(0);for(int j=0;j<18;j++){float sj=s-float(j)*.011*smoothstep(.25,.9,s)*1.4;if(sj<0.)break;float rr=mix(2.5,.60,sj*sj*(1.6-.6*sj)),a=-(2.6+3.2*sj*sj+2.4*sj*sj*sj*sj);vec3 k=pj(vec3(cos(a)*rr,.30*(1.-sj),sin(a)*rr)),q=j==0?k:k0;k0=k;if(in_&&k.z<0.)continue;vec2 e=sg2(u,q.xy,k.xy);float z=mix(200.,1300.,smoothstep(.35,1.,sj));h+=mix(vec3(2.2,1.5,.7),vec3(2.,1.1,1.3),sj)*(exp(-dot(e,e)*z)+.10*exp(-dot(e,e)*z*.12))*(1.-float(j)/18.)*mix(1.,.42,smoothstep(.3,.7,s));}c+=h*G5*smoothstep(0.,.08,s);}
+   float fl=RT-4.3;if(fl>0.){float rr=(r0-.36-fl*1.05)*22.;c+=G5*(vec3(1.5,.95,1.8)*exp(-rr*rr)*(1.-fl/1.1)*.75+(in_?vec3(0):vec3(1.2,.9,1.6)*exp(-r0*r0*3.)*exp(-fl*4.)));}}}
+ // T4: a small star on its own orbit. Behind the hole you see it twice, bent round both sides
+ if(t4>.01){float a=T*.85;vec3 k=pj(vec3(cos(a)*1.55,sin(a)*.42,sin(a)*1.55));vec2 q=k.xy;float l=length(q);vec3 sc=vec3(1.7,1.35,.95);if(k.z<0.){float E=.80*sqrt(-k.z/1.6),b=.5*(l+sqrt(l*l+4.*E*E)),b2=b-l;vec2 dr=q/max(l,.02);if(!in_){vec2 e=u-dr*b;c+=t4*dot2(e,420.,sc)*(1.-.6*al);e=u+dr*b2;c+=t4*dot2(e,1000.,sc)*.55*(1.-.6*al);}}else c+=t4*dot2(u-q,420.,sc);}
+ // T7: seven stars that can never leave
+ if(t7>.01){for(int i=0;i<7;i++){float f=float(i),a=-T*1.25-f*.8976-.16*sin(f*2.3+T*.5);vec3 q=vec3(cos(a)*.80,0.,sin(a)*.80);q.xy*=ro(1.05);q.yz*=ro(.55);vec3 k=pj(q);float bk=smoothstep(.0,-.3,k.z);if(k.z<0.&&length(k.xy)<.72)k.xy=normalize(k.xy)*.72;if(in_&&k.z<0.)continue;c+=t7*dot2(u-k.xy,1300.,mix(vec3(.9,.95,1.7),vec3(1.7,1.3,.9),hv(vec2(f,3.))))*(1.-.45*bk)*1.15;}}
+ // T8: the disc blazes, arcs of fire leave its edge
+ if(t8>.01&&!in_){vec2 e=u*vec2(1.,2.1);float an=atan(e.y,e.x),rr=length(e);float n=fb(vec3(cos(an)*2.2,sin(an)*2.2,rr*1.6-T*.8));c+=t8*mix(vec3(1.5,.75,.55),vec3(.55,.20,1.4),smoothstep(1.1,2.1,rr))*pow(n*1.5,4.)*smoothstep(.8,1.1,rr)*smoothstep(2.4,1.3,rr)*.55*(1.-al)*max(G2,.35);}
+ c+=add*(in_?.15:1.);
+ float a=max(in_?1.:0.,al*G2);return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}` } });
+
+  const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  // T8: the trail of bent light. Stars in its wake are pulled into arcs round the hole and fall towards it. No bands.
+  // P = path, newest first: {x, y, a = age 0..1, nx, ny = sideways, s = distance}
+  const COL = ['255,236,205', '214,190,255', '150,130,255', '255,150,205'];
+  function trail(x, P, cx, cy, rr, now, al) {
+    if (P.length < 2 || al < .01) return; const t = now / 1000, few = W.hubMotion && W.hubMotion.quality() ? 2 : 1; x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    for (let i = 0; i < P.length; i += 4) { const p = P[i], z = rr * (1.5 - .5 * p.a), g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, z); g.addColorStop(0, 'rgba(130,80,255,' + (.15 * al * (1 - p.a) * p.k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(90,40,220,0)'); x.fillStyle = g; x.fillRect(p.x - z, p.y - z, z * 2, z * 2); }
+    for (let i = 0; i < P.length; i += few) {
+      const p = P[i], id = Math.round(p.s / (rr * .13)), life = Math.pow(1 - p.a, 1.2) * Math.min(1, p.a * 10) * p.k; if (life < .02) continue;
+      for (let j = 0; j < 3; j++) {
+        const h = rnd(id * 3.1 + j * 17), h2 = rnd(id * 7.7 + j * 5), sd = (h - .5) * 2, w = rr * (.25 + 1.25 * Math.sqrt(p.a)) * sd, pull = 1 - .10 * Math.sin(t * 1.3 + h * 9), X = p.x + p.nx * w, Y = p.y + p.ny * w, dx = X - cx, dy = Y - cy, d = Math.hypot(dx, dy) * pull; if (d < rr * .72) continue;
+        const f = rr / d, len = cl(.05 + 1.05 * f * f + .10 * h2, .02, 1.15), an = Math.atan2(dy, dx), tw = .55 + .45 * Math.sin(t * 4 + h * 50);
+        x.strokeStyle = 'rgba(' + COL[(h2 * 4) | 0] + ',' + cl(al * life * tw * (.7 + .9 * h2), 0, 1).toFixed(3) + ')'; x.lineWidth = Math.max(.6, rr * (.032 + .055 * h2 * h2)); x.beginPath(); x.arc(cx, cy, d, an - len * .5, an + len * .5); x.stroke();
+      }
+    }
+    x.restore();
+  }
+  // the same tiers over the finished picture, for phones without 3D. z = size, v = eased tier
+  function flat(x, v, z, t, o) {
+    const on = n => cl(v - n + 1, 0, 1), R = z * .42, dot = (a, b, r, c, al) => { x.globalAlpha = al * .35; x.fillStyle = c; x.beginPath(); x.arc(a, b, r * 2.4, 0, TAU); x.fill(); x.globalAlpha = al; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); }, ring = (r, w, c, al) => { x.globalAlpha = al; x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.stroke(); };
+    x.globalCompositeOperation = 'lighter';
+    if (on(1)) ring(R * 1.02, Math.max(.8, z * .022), '#efe4ff', on(1) * .85);
+    if (on(2)) for (let i = 0; i < 14; i++) { const s = (t * (.10 + .05 * rnd(i)) + rnd(i + 40)) % 1, q = z * (1.35 - .9 * Math.pow(s, 1.4)), a = i * 2.4 + 4.4 * s * s; dot(Math.cos(a) * q, Math.sin(a) * q * .5, Math.max(.5, z * .016), '#cdb4ff', on(2) * Math.sin(Math.PI * s)); }
+    if (on(3)) for (let i = 0; i < 10; i++) { const h = rnd(i + 7), q = z * (.62 + .5 * h), a = i * .63 + t * .05; x.globalAlpha = on(3) * .5; x.strokeStyle = i % 3 ? '#b9a5ff' : '#ffe6c4'; x.lineWidth = Math.max(.5, z * .014); x.beginPath(); x.arc(0, 0, q, a, a + .22 + .25 * (1 - h)); x.stroke(); }
+    if (on(4)) { const a = t * .85, d = Math.sin(a); if (d > -.2) dot(Math.cos(a) * z * 1.0, d * z * .28, Math.max(.8, z * .05), '#ffe2b0', on(4)); }
+    if (on(5)) { const b = t / 3.4 % 1; ring(z * (.42 + .85 * b), z * .035, '#8a6cff', on(5) * .6 * (1 - b)); }
+    if (on(6) && o.wv > 0 && o.wv < 2.4) { const a = -(o.wa || 0); x.save(); x.translate(Math.cos(a) * z * .6, -Math.sin(a) * z * .6); for (let i = 0; i < 3; i++) { const r = z * (o.wv * 1.1 - i * .16); if (r > 0) ring(r, z * .03, '#d9c8ff', on(6) * (1 - o.wv / 2.4) * (.7 - i * .2)); } x.restore(); }
+    if (on(7)) for (let i = 0; i < 7; i++) { const a = t * 1.25 + i * .8976, c = Math.cos(a) * z * .56, s = Math.sin(a) * z * .30; dot(c * .5 - s * .87, c * .87 + s * .5, Math.max(.7, z * .026), i % 2 ? '#dfe4ff' : '#ffe2b8', on(7) * (.7 + .3 * Math.sin(t * 3 + i))); }
+    if (on(8)) { const g = x.createRadialGradient(0, 0, R, 0, 0, z * 1.35); g.addColorStop(0, 'rgba(255,200,140,.55)'); g.addColorStop(.35, 'rgba(190,80,255,.28)'); g.addColorStop(1, 'rgba(90,40,255,0)'); x.globalAlpha = on(8) * (.8 + .2 * Math.sin(t * 2)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, z * 1.35, 0, TAU); x.arc(0, 0, R, 0, TAU, true); x.fill(); }
+  }
+  const world = () => W.hubTierOwn && W.hubTierOwn.sr_world;
+  W.hubTierOwn = Object.assign(W.hubTierOwn || {}, { sr_void: {
+    names: ['Silence', 'Ring of light', 'Infall', 'Deep pull', 'Captured sun', 'Gravity pulse', 'Torn space', 'Seven prisoners', 'Blazing disc'],
+    text: ['almost invisible, only the bent stars give it away', 'a thin sharp ring of light', 'dust falls in on long spirals', 'a stronger pull: the stars bend further', 'a small star circles it, and shows twice when it is behind', 'gravity breathes: a slow ring runs out through space', 'every hit sends a ripple through space', 'seven stars circle it and can never leave', 'the disc blazes white and gold, with a trail of bent starlight'],
+    glow: [150, 100, 255],
+    note: (T, s) => T === 8 && s === 1 ? 'There is no disc yet: the fire is a thin crown.' : T === 6 && s > 3 ? 'The splinters of space shake too.' : T === 2 && s > 2 ? 'The dust joins the falling rocks.' : T === 8 && s === 5 ? 'The jets burn brighter.' : '',
+    draw(I, x, o, now) {
+      const T = o.T | 0, rr = o.rr; if (I.oT == null) I.oT = T >= 8 ? 1 : 0; const dt = Math.min(.1, (now - (I.oL || now)) / 1000); I.oL = now; I.oT += ((T >= 8 ? 1 : 0) - I.oT) * Math.min(1, dt * 2.5);
+      I.S = I.S.filter(s => now - s.t0 < 3000); if (I.up && now - I.up.t0 > 1200) I.up = null;
+      if (I.demo && T >= 6 && now - (I.oW || 0) > 5000) { I.oW = now; I.S.push({ x: o.cx, y: o.cy, t0: now, d: 1100, a: -2.5 }); }   // the shop shows the ripple by itself
+      if (I.demo) { if (I.oT > .01) { const P = [], n = 46, v = rr * .13; for (let i = 0; i < n; i++) { const u = i / n, d = rr * .7 + i * v, a = -.42 + .30 * Math.sin(u * 3 + now / 1700); P.push({ x: o.cx - Math.cos(a) * d, y: o.cy - Math.sin(a) * d * .8, s: Math.round(now / 1000 * 9 - i) * v, a: .12 + u * .86, nx: -.18, ny: -.98, k: Math.min(1, u * 5) }); } trail(x, P, o.cx, o.cy, rr, now, I.oT * .9); } return; }
+      const w = world(); if (!w) return; const H = w.path(I, o, now); if (I.oT > .01) trail(x, H, o.cx, o.cy, rr, now, I.oT * (o.vis == null ? 1 : o.vis));
+    }, flat, trail
   } });
 })(window);
 

@@ -1717,3 +1717,7 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## R443: Hati, the wolf (was Revontulet / Aurora rock)
 - The fox is now a real 3D wolf. It looks at the finger, yawns in an empty hour, leaps ahead on a hard throw, howls, sleeps when nothing happens, leaves its shape in the snow after a hard hit, tints the moon, and has two young wolves behind it at T8. See `FEATURES_V443_HATI_THE_WOLF.md`.
+
+## Round 444 and 445: Hati as a real wolf, Heart of the Void
+- Hati: real fur, night-dark coat, burning blue eyes, crown of ice; breath, distant howl (own switch), snow, running, young wolves, silver at full moon. `FEATURES_V444_HATI_REAL_WOLF.md`.
+- Heart of the Void: five new stages and nine own day tiers, light really bends. `FEATURES_V445_HEART_OF_THE_VOID.md`.

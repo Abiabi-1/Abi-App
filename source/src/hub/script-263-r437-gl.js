@@ -147,6 +147,15 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
       w = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); words.set(id, w); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, w);
   }
+  // R444: a look may bring a sheet of finished pictures (k.sheet) that its shader plays. Not loaded yet = the look is not ready.
+  const sheets = new Map();
+  function sheetOf(id, k) {
+    let q = sheets.get(id); const n = performance.now();
+    if (!q || q.bad && n - q.bad > 15000) { q = { im: new Image(), ok: false, bad: 0 }; sheets.set(id, q); const z = q; z.im.onload = () => { z.ok = true; try { W.dispatchEvent(new Event('hubgl')); } catch (e) {} }; z.im.onerror = () => { z.bad = performance.now(); }; z.im.src = k.sheet; }
+    if (!q.ok) return false; const key = 'sheet:' + id; let w = words.get(key); gl.activeTexture(gl.TEXTURE0);
+    if (!w) { w = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, w); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(a => gl.texParameteri(gl.TEXTURE_2D, a[0], a[1])); words.set(key, w); }
+    return true;
+  }
   // rolling: a rotation per look, turned by the distance it really travelled
   const rolls = new Map(), I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   function mul(a, b) { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return r; }
@@ -154,6 +163,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   function roll(id, dx, dy, r) { const d = Math.hypot(dx, dy); if (d < .05 || d > 200) return; let m = mul(turn(dy, dx, 0, d / Math.max(8, r)), rolls.get(id) || I3); rolls.set(id, m); }
   function render(id, st, px, t, o, wait) {
     if (!looks[id] || !start() || lost) return null;
+    const k0 = looks[id]; if (k0.sheet && !sheetOf(id, k0)) { prog(id, wait); return null; }
     const p = prog(id, wait); if (!p) return null;
     const k = looks[id], w = k.win || WIN[k.slot] || WIN.def, wd = Math.max(8, Math.round(px * w[2])), ht = Math.max(8, Math.round(px * w[3]));
     if (cv.width < wd || cv.height < ht) { cv.width = Math.max(cv.width, wd); cv.height = Math.max(cv.height, ht); }
@@ -167,7 +177,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     gl.uniform1f(u.YW, n(o.yaw, 0)); gl.uniform1f(u.RT, rt); const pl = o.pl; if (pl) { const q = Math.hypot(pl[0], pl[1], .5); gl.uniform4f(u.PL, pl[0] / q, pl[1] / q, .5 / q, pl[2]); gl.uniform3f(u.PC, o.pc[0], o.pc[1], o.pc[2]); } else gl.uniform4f(u.PL, 0, 0, 1, 0);
     gl.uniform3f(u.LL, mx * c + my * s, -mx * s + my * c, lz); const ca = n(o.ca, 2.2); gl.uniform2f(u.HD, Math.cos(ca), -Math.sin(ca));
     const dt = new Date(), mi = dt.getMinutes() + dt.getSeconds() / 60; gl.uniform2f(u.CK, ((dt.getHours() % 12) + mi / 60) * Math.PI / 6, mi * Math.PI / 30);
-    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); }
+    const co = o.co || [0, 0, 0]; gl.uniform3f(u.CO, co[0], co[1], co[2]); gl.uniform1f(u.TL, n(o.tl, .3)); gl.uniform1f(u.TR, n(o.tr, -1)); gl.uniform1f(u.CP, n(o.cp, t * .05)); gl.uniform1f(u.HS, n(o.hs, 1)); gl.uniform2f(u.WV, n(o.wv, 9), n(o.wa, 0)); if (k.text) { gl.uniform1i(u.TX, 0); textOf(id, k.text); } else if (k.sheet) { gl.uniform1i(u.TX, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, words.get('sheet:' + id)); }
     const q = o.Q || I3; gl.uniformMatrix3fv(u.Q, false, new Float32Array(q));   // rows of the turn = columns here: the shader multiplies the point by the inverse turn
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return { c: cv, w: wd, h: ht, sy: cv.height - ht, win: w };
@@ -231,6 +241,6 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     const s = I.S && I.S[I.S.length - 1]; if (s) { o.wv = (n - s.t0) / 1000; o.wa = s.a; }
   }
   // can this look be drawn in 3D right now? asks for it when not
-  function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id)); }
-  const M = W.hubGL = { typing: busyTyping, pace, win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id) && (!looks[id].sheet || sheetOf(id, looks[id]))); }
+  const M = W.hubGL = { typing: busyTyping, pace, sheet: id => !!(looks[id] && looks[id].sheet && start() && sheetOf(id, looks[id])), win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);

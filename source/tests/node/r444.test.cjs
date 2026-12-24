@@ -1,0 +1,20 @@
+// R444: Hati as a real wolf: the sheet of finished pictures, run, breath, snow + shake, silver at full moon, howl switch, no sheet = no crash
+process.env.LEGACY_DIST=process.argv[2];const H=require('./_h.cjs');let bad=0;const ok=(n,v,g)=>{if(!g)bad++;console.log((g?'ok   ':'FAIL ')+n,JSON.stringify(v).slice(0,500));};
+(async()=>{const b=await H.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await H.context(b,{viewport:{width:390,height:844},deviceScaleFactor:1}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});
+await p.addInitScript(()=>{window.__r437soft=1;if(!localStorage.getItem('hub_r312_shop'))localStorage.setItem('hub_r312_shop',JSON.stringify({own:{ast_aurora:{t:1}},eq:{},us:{ast_aurora:5},st:{ast_aurora:5}}));});
+await p.goto('http://legacy.local/index.html');await p.waitForTimeout(3500);
+const a=await p.evaluate(()=>{const {pose,B,silver}=hubR442,o={},real=performance.now.bind(performance);let n=real();performance.now=()=>n;const run=(ms,f)=>{let q;for(let i=0;i<ms/30;i++){n+=30;q={vx:0,vy:0};if(f)f(q);pose('ast_aurora',q,200,300);}return q;};
+ B.last=n;let q=run(1500,q=>{q.vx=-400;});o.run=[q.fl,q.co[0],q.bank];q=run(1500);o.stand=[q.fl,q.bank];B.last=n-91000;q=run(45000);o.snow=q.tl;B.last=n;q=run(90);o.shake=q.co[2];q=run(5000);o.calm=[q.tl,q.co[2]];performance.now=real;
+ o.moon=[silver(Date.UTC(2026,11,24,1)),silver(Date.UTC(2026,11,9,1))];
+ let snd=0;const AC=window.AudioContext;const P=AC.prototype.createOscillator,Q=AC.prototype.createBufferSource;AC.prototype.createOscillator=function(){snd++;return P.call(this)};AC.prototype.createBufferSource=function(){snd++;return Q.call(this)};
+ localStorage.setItem('hub_r126_cfg',JSON.stringify({howl:false}));o.off=!!hubR442.howl(true);o.offN=snd;localStorage.setItem('hub_r126_cfg','{}');o.on=!!hubR442.howl(true);o.onN=snd;return o;});
+ok('runs the way it flies, breath steams afterwards',[a.run,a.stand],a.run[0]<-.9&&a.run[1]===-1&&a.run[2]>.4&&a.stand[0]>-.05&&a.stand[1]>.2);
+ok('snow settles while asleep, is shaken off on waking',[a.snow,a.shake,a.calm],a.snow>1.9&&a.shake>2.5&&a.calm[0]<.05&&a.calm[1]<=1);
+ok('silver only near the real full moon',a.moon,a.moon[0]>.9&&a.moon[1]===0);
+ok('howl has its own switch',[a.off,a.offN,a.on,a.onN],!a.off&&a.offN===0&&a.on&&a.onN>0);
+const d=await p.evaluate(async()=>{const id='ast_aurora',G=hubGL;for(let k=0;k<250&&!G.ready(id)&&!G.errors[id];k++)await new Promise(r=>setTimeout(r,100));const f=(s,t,o)=>{const q=G.render(id,s,60,t,o,true),c=document.createElement('canvas');c.width=q.w;c.height=q.h;const x=c.getContext('2d');x.drawImage(q.c,0,q.sy,q.w,q.h,0,0,q.w,q.h);return x.getImageData(0,0,q.w,q.h).data;},df=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)n++;return n;};
+ const z=f(5,9.6,{tl:0});return{err:G.errors[id],run:df(z,f(5,9.6,{tl:0,fl:-1,co:[1,0,0]})),left:df(f(5,9.6,{tl:0,fl:-1,co:[1,0,0]}),f(5,9.6,{tl:0,fl:-1,co:[-1,0,0]})),step:df(f(5,9.6,{tl:0,fl:-1,co:[1,0,0]}),f(5,9.75,{tl:0,fl:-1,co:[1,0,0]})),snow:df(f(5,9.6,{tl:1}),f(5,9.6,{tl:2})),silver:df(z,f(5,9.6,{tl:0,seed:1})),howl:df(z,f(5,48,{tl:0}))};});
+ok('every state changes the picture',d,!d.err&&Object.entries(d).every(([k,v])=>k==='err'||v>60));
+const e=await p.evaluate(async()=>{hubGL.add({zz_none:Object.assign({},hubGL.looks.ast_aurora,{sheet:'art/none.webp'})});hubGL.sheet('zz_none');await new Promise(r=>setTimeout(r,600));const r=hubGL.render('zz_none',5,60,1,{},true);delete hubGL.looks.zz_none;return r===null;});
+ok('a picture sheet that cannot load gives no picture and no error',e,e);
+await b.close();console.log(bad?bad+' FAIL':'ALL OK');process.exit(bad?1:0)})();

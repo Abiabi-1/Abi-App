@@ -5,8 +5,9 @@ const POSE = { ast: { fv: .15 }, mlt: { fv: .3 }, liv: { fl: .55, bank: .10, yaw
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage();
-  await p.evaluate(() => { window.__r437soft = 1; });
+  await p.evaluate(() => { window.__r437soft = 1; }); { const f = path.join(__dirname, '../../cloud/art/hati_sheet.webp'); if (fs.existsSync(f)) await p.evaluate(u => { window.__hubSheet = u; }, 'data:image/webp;base64,' + fs.readFileSync(f).toString('base64')); }
   for (const f of fs.readdirSync(hub).filter(f => /^script-(26[3-9]|270|27[3-9])-r4\d\d-gl/.test(f)).sort()) await p.addScriptTag({ content: fs.readFileSync(path.join(hub, f), 'utf8') });
+  await p.evaluate(async () => { for (const id in hubGL.looks) if (hubGL.looks[id].sheet) for (let i = 0; i < 80 && !hubGL.sheet(id); i++) await new Promise(r => setTimeout(r, 50)); });
   const ids = process.argv[2] ? process.argv[2].split(',') : await p.evaluate(() => Object.keys(hubGL.looks));
   for (const id of ids) {
     const r = await p.evaluate(({ id, POSE }) => { const G = hubGL, k = G.looks[id], n = k.n || 5, w = k.win || G.win(k.slot), W1 = 176, H1 = Math.round(W1 * w[3] / w[2]), c = document.createElement('canvas'); c.width = n * W1; c.height = H1; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
