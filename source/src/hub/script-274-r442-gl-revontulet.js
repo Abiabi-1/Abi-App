@@ -13,7 +13,7 @@
 #define t6 clamp(TR-5.,0.,1.)
 #define t7 clamp(TR-6.,0.,1.)
 #define t8 clamp(TR-7.,0.,1.)
-float hv,wake,snws,G5s;
+float hv,wake,snws,G5s,chip;
 float hs(float n){return fract(sin(n*12.9898+4.1)*4375.85);}
 // aurora light: h = height 0..1. Green foot, blue-green body, violet top; T5 drifts it to teal / violet / pink, T8 burns the top red
 vec3 pal(float h){vec3 a=mix(vec3(.08,1.45,.55),vec3(.20,.85,1.45),hv),b=mix(vec3(.10,.80,1.05),vec3(.95,.30,1.35),hv),c=mix(vec3(.60,.25,1.35),vec3(1.5,.28,.75),max(hv*.8,t8));c=mix(c,vec3(1.8,.12,.22),t8*.6);return h<.5?mix(a,b,h*2.):mix(b,c,h*2.-1.);}
@@ -26,17 +26,64 @@ vec3 deep(vec3 p){float f=p.x+.22*sin(p.z*4.+T*.45)+.10*sin(p.y*5.-T*.6+p.z*7.),
 vec3 curt(vec2 u,float R1,float y0,float k,float hg,float sg,float hd,float ln,float bush){float c=u.x/R1;if(abs(c)>.999)return vec3(0);float s=sqrt(1.-c*c)*sg,a=atan(s,c);float b=mod(hd-a,6.28318)/ln;if(b>1.)return vec3(0);
  float fo=.035*sin(a*5.+T*1.1)+.022*sin(a*9.-T*1.6);float base=y0-s*R1*k+fo*(1.-bush*.6);float hh=hg*mix(1.,.16+1.30*pow(max(sin(PI*pow(b,.72)),0.),.8),bush);if(bush>.5)base-=hh*.34;float h=(u.y-base)/hh;if(h<-.08||h>1.)return vec3(0);
  float ry=pow(ns(vec3(cos(a)*9.,sin(a)*9.,T*.8)),1.7)*1.5+.55*pow(ns(vec3(cos(a)*26.,sin(a)*26.,T*1.5)),2.);float fur=.45+1.1*ns(vec3(h*13.+sin(a*4.+T)*1.2,a*2.2+T*2.2,3.));ry=mix(ry,fur,bush*smoothstep(.75,.15,b));
- float v=mix(smoothstep(-.06,.05,h)*pow(max(1.-h,0.),1.35),smoothstep(-.08,.25,h)*smoothstep(1.,.62,h),bush*smoothstep(.85,.2,b));return pal(mix(h,sat(h*.55+b*.6),bush))*ry*v*(1.-b*b)*min(mix(1.6,1.,bush),.75/max(abs(s),.42))*(sg>0.?1.:.62)*smoothstep(.999,.93,abs(c));}
-// one ice crystal (six sides, three-sided tip): returns depth, sets normal and distance to the nearest edge
-float xt(vec2 u,vec3 b,vec3 ax,float r,float hh,out vec3 n,out float ed){vec3 e1=normalize(cross(ax,vec3(.31,.2,.93))),e2=cross(ax,e1),o=vec3(u,0.)-b;float zn=-9.,zf=9.;n=vec3(0,0,1);ed=9.;vec3 m;float q;
- for(int i=0;i<10;i++){float f=float(i),h=r;if(i<6){float a=f*1.0472;m=cos(a)*e1+sin(a)*e2;}else if(i<9){float a=(f-6.)*2.0944+.52;m=normalize((cos(a)*e1+sin(a)*e2)*.86+ax*.50);h=hh*.50;}else{m=-ax;h=hh*.06;}
-  q=dot(o,m);if(abs(m.z)<1e-3){if(q>h)return -9.;continue;}float z=(h-q)/m.z;if(m.z>0.){if(z<zf){zf=z;n=m;}}else zn=max(zn,z);}
- if(zf<zn)return -9.;vec3 p=o+vec3(0,0,zf);float s1=9.;
- for(int i=0;i<9;i++){float f=float(i),h=r;if(i<6){float a=f*1.0472;m=cos(a)*e1+sin(a)*e2;}else{float a=(f-6.)*2.0944+.52;m=normalize((cos(a)*e1+sin(a)*e2)*.86+ax*.50);h=hh*.50;}if(dot(m,n)<.999)s1=min(s1,(h-dot(p,m))/sqrt(max(1.-dot(m,n)*dot(m,n),.02)));}
- ed=s1;return b.z+zf;}
-vec3 ice(vec3 n,float ed,vec3 p,float clear,float shade){vec3 rf=reflect(vec3(0,0,-1),n);float nv=sat(n.z),fr=.05+.95*pow(1.-nv,4.),df=sat(dot(n,L));vec3 rd=refract(vec3(0,0,-1),n,.76);
- vec3 bd=mix(vec3(.004,.006,.014),vec3(.016,.050,.095),clear);vec3 c=bd*(.35+1.1*df)*shade+env(rf,.10)*(fr*.8+.035+.05*clear)*.85*shade;c+=clear*env(rd,.25)*vec3(.16,.40,.52)*.15;
- float fz=fb2(p*15.);float fst=smoothstep(.060+.025*clear,.0,ed+(fz-.5)*.10);c=mix(c,vec3(.62,.80,.96)*(.05+.62*df*shade+.05*n.y),fst*(.60+.2*clear));c+=vec3(.55,.8,1.)*exp(-ed*ed*6000.)*(.10+.75*df)*shade;c+=vec3(1.6,1.7,1.8)*pow(sat(dot(rf,L)),90.)*shade;return c;}
+ float v=mix(smoothstep(-.06,.05,h)*pow(max(1.-h,0.),1.35),smoothstep(-.08,.25,h)*smoothstep(1.,.62,h),bush*smoothstep(.85,.2,b));return pal(mix(h,sat(h*.55+b*.6),bush))*ry*v*(1.-b*b)*min(mix(1.6,1.,bush),.75/max(abs(s),.42))*(sg>0.?1.:.62)*smoothstep(.995,.55,abs(c));}
+// ===== R447: ice and stone =====
+// one quartz-like ice crystal: six uneven sides that lean in, six tip faces of different height, a break when it was hit. Returns depth, sets normal, distance to the nearest edge and the height along the crystal
+void xf(int i,vec3 e1,vec3 e2,vec3 ax,float r,float hh,float sd,out vec3 m,out float h){float f=float(i);
+ if(i<6){float a=f*1.0472;m=normalize(cos(a)*e1+sin(a)*e2+ax*.075);h=r*(.74+.40*hs(f*3.1+sd));}
+ else if(i<12){float a=(f-6.)*1.0472;m=normalize((cos(a)*e1+sin(a)*e2)*.90+ax*(.30+.34*hs(f+sd*2.)));h=hh*dot(m,ax)*(.90+.10*hs(f*1.7+sd));}
+ else if(i==12){m=normalize(ax+e1*(hs(sd)-.5)*1.3+e2*(hs(sd+4.)-.5)*1.3);h=hh*dot(m,ax)*(1.-chip*(.10+.24*hs(sd+9.)));}
+ else{m=-ax;h=hh*.10;}}
+float xt(vec2 u,vec3 b,vec3 ax,float r,float hh,float sd,out vec3 n,out float ed,out float hy){vec3 e1=normalize(cross(ax,vec3(.31,.2,.93))),e2=cross(ax,e1),o=vec3(u,0.)-b;float zn=-9.,zf=9.;n=vec3(0,0,1);ed=9.;hy=0.;vec3 m;float q,h;
+ for(int i=0;i<14;i++){xf(i,e1,e2,ax,r,hh,sd,m,h);q=dot(o,m);if(abs(m.z)<1e-3){if(q>h)return -9.;continue;}float z=(h-q)/m.z;if(m.z>0.){if(z<zf){zf=z;n=m;}}else zn=max(zn,z);}
+ if(zf<zn)return -9.;vec3 p=o+vec3(0,0,zf);hy=dot(p,ax)/hh;
+ for(int i=0;i<13;i++){xf(i,e1,e2,ax,r,hh,sd,m,h);float k=dot(m,n);if(k<.999)ed=min(ed,(h-dot(p,m))/sqrt(max(1.-k*k,.02)));}
+ return b.z+zf;}
+// clear ice: hardly any colour of its own. Flaws, bubbles and a thread of northern light hang inside. p = place in the crystal, hy = height along it, r = thickness
+vec3 ice(vec3 n,float ed,vec3 p,float hy,float r,float shade){vec3 v=vec3(0,0,-1),rf=reflect(v,n),g=refract(v,n,.76);float nv=sat(n.z),fr=.04+.96*pow(1.-nv,4.),df=sat(dot(n,L));
+ vec3 c=vec3(.004,.012,.022)+env(g,.12)*vec3(.10,.24,.32)*.30;c+=env(rf,.06)*fr*.9+env(rf,.03)*.035;
+ vec3 fl=vec3(0);for(int i=0;i<4;i++){float k=(float(i)+.6)*r*.55;vec3 x=p+g*k;float w=1.-float(i)*.2;
+  float cr=abs(ns(x*vec3(9.,6.,9.)+3.)-.5),m=smoothstep(.45,.75,ns(x*5.+11.));fl+=vec3(.55,.80,.95)*smoothstep(.030,.0,cr)*m*w*(.10+.5*df);          // flaws
+  vec3 q=x*34.,ic=floor(q),f=fract(q)-.5;float b=length(f+.3*(h3(ic+2.)-.5));fl+=vec3(.7,.9,1.)*smoothstep(.17,.12,b)*smoothstep(.02,.12,b)*step(.90,h3(ic))*w*.7;     // bubbles
+  float t=ns(vec3(x.x*16.,x.z*16.,T*.5+hy*2.));fl+=pal(sat(hy*1.05))*pow(t,3.)*1.15*w*(1.-hy*.55)*wake;}                                             // trapped light
+ c+=fl*.62;c+=vec3(.55,.80,1.)*exp(-ed*ed*9000.)*(.05+.60*df+.10*nv);c+=pal(sat(hy))*exp(-ed*ed*2200.)*.10*wake;
+ float fz=fb2(p*20.),fo=smoothstep(.34,.02,hy+(fz-.5)*.34);c=mix(c,vec3(.60,.76,.92)*(.10+.62*df)*(.55+.7*fz),fo*.80);                                  // frost at the foot
+ c+=vec3(1.9,2.,2.1)*pow(sat(dot(rf,L)),140.);return c*shade;}
+struct Xh{float z,ed,hy,sd,r;vec3 n,p;};
+// a cluster: one big crystal and three small ones that lean away from it
+void clus(vec2 u,vec3 b,vec3 ax,float r,float hh,float sd,inout Xh H){if(length(u-b.xy)>hh*1.12+r)return;vec3 e1=normalize(cross(ax,vec3(.31,.2,.93))),e2=cross(ax,e1);
+ for(int i=0;i<4;i++){float f=float(i),an=f*2.2+sd*5.,k=i==0?1.:.34+.36*hs(sd+f*2.),w=i==0?1.:.50+.28*hs(sd+f*5.);vec3 o=cos(an)*e1+sin(an)*e2,a2=i==0?ax:normalize(ax+o*(.34+.42*hs(sd+f)));vec3 b2=i==0?b:b+o*r*1.05;
+  vec2 q=u-b2.xy;if(length(q)>hh*k*1.1+r)continue;vec3 n;float ed,hy,z=xt(u,b2,a2,r*w,hh*k,sd+f*1.3,n,ed,hy);if(z>H.z){H.z=z;H.n=n;H.ed=ed;H.hy=hy;H.sd=sd+f;H.r=r*w;H.p=vec3(q,z-b2.z);}}}
+// a short four-pointed flash at a tip, each crystal at its own moment
+vec3 glint(vec2 u,vec3 tip,float sd){float t=fract(T*.13+hs(sd)*1.7),k=smoothstep(0.,.03,t)*smoothstep(.13,.04,t);return k<.01?vec3(0):stars4(u-tip.xy,.10+.08*hs(sd+2.))*vec3(.85,1.05,1.15)*k*.9;}
+// ---- dark stone: broken faces, ledges, chips, a few deep cracks
+float crk(vec3 p){vec3 w=p+.22*vec3(ns(p*2.3),ns(p*2.3+5.),ns(p*2.3+9.));float a=abs(ns(w*1.75+2.)-.5),b=abs(ns(w*3.6+7.)-.5)*.62+smoothstep(.05,.26,a)*.16;return min(a,b);}
+float stn(vec3 p){float d=-9.;for(int i=0;i<11;i++){float f=float(i),y=1.-2.*(f+.5)/11.,q=sqrt(1.-y*y),a=f*2.39996+1.9*hs(f+2.);vec3 m=normalize(vec3(q*cos(a),y+.35*(hs(f+7.)-.5),q*sin(a)));d=X(d,dot(p,m)-(.78+.24*hs(f*1.9+.5)),.05);}
+ float a=ns(p*1.7+4.),l=p.y*2.9+p.x*.55+1.9*a,b=fract(l);d+=(.085*b*b*smoothstep(1.,.86,b)-.03)*smoothstep(.25,.65,ns(p*2.6+12.))+(fb2(p*3.7)-.5)*.19+(ns(p*13.)-.5)*.022;return d;}
+vec3 stnN(vec3 p){vec2 e=vec2(.012,-.012);return normalize(e.xyy*stn(p+e.xyy)+e.yyx*stn(p+e.yyx)+e.yxy*stn(p+e.yxy)+e.xxx*stn(p+e.xxx));}
+// light mist that rolls off the rock and sinks
+vec3 mist(vec2 u,vec2 k0,float R0,float cy){float l=max(length(k0)-R0*.86,0.),dn=smoothstep(.50,-.70,u.y-cy);vec2 q=vec2(u.x*1.7+.15*sin(T*.2),u.y*3.4+T*.16);float n=fb2(vec3(q,T*.10)),m=ns(vec3(q*vec2(2.1,2.9)+n*2.6,T*.18+5.));float d=smoothstep(.40,.86,n*.58+m*.42);float ou=length(u*vec2(.95,1.))+.55*(n-.5);
+ return pal(sat(.16+.28*(u.y-cy)))*vec3(.62,.80,1.)*(d*.26*exp(-l*(4.2-1.6*dn))*(.22+dn)+.022*exp(-l*8.))*smoothstep(1.30,.70,ou);}
+// broken halo: ice dust in a few arcs, with two bright side suns
+vec3 dust(vec2 u){float r=length(u),a=atan(u.y,u.x),k=smoothstep(.40,.66,ns(vec3(cos(a)*2.1,sin(a)*2.1,T*.06+2.)));float w=(r-1.20-.02*sin(a*3.))*17.;vec2 q=vec2(a*62.,(r-1.2)*62.);vec2 c=floor(q),f=fract(q)-.5;float h=h3(vec3(c,3.));vec2 o=vec2(h3(vec3(c,5.)),h3(vec3(c,8.)))*.6-.3;float s=step(.52,h)*exp(-dot(f-o,f-o)*mix(26.,90.,h3(vec3(c,1.))))*(.35+.65*sin(T*(1.+2.*h)+h*40.));
+ vec2 g=vec2(abs(u.x)-1.2,u.y*.55);return (mix(vec3(.75,.80,.95),vec3(.50,.95,1.3),smoothstep(1.16,1.25,r))*exp(-w*w)*(max(s,0.)*2.4+.022)*k+vec3(.70,1.0,1.15)*exp(-dot(g,g)*vec2(1).x*260.)*.09);}
+// real snow: a far veil of small grains and a few near six-armed flakes that tumble
+float flk(vec2 e,float z){float r=length(e)/z;if(r>1.)return 0.;vec2 q=pr(e/z,6.);float m=smoothstep(.15,.05,abs(q.y))*smoothstep(1.,.86,q.x);vec2 v=vec2(q.x-.45,abs(q.y));m=max(m,smoothstep(.13,.04,abs(v.x-v.y*.58))*step(v.y,.36)*.85);return max(m,exp(-r*r*14.));}
+vec3 flakes(vec2 u,float k){vec3 s=vec3(0);for(int i=0;i<3;i++){float f=float(i),g=5.5-f*1.4;vec2 q=u*g+vec2(.35*sin(T*.4+f*2.+u.y*2.)+T*.10*(f-1.),T*(.34+.16*f)+f*7.3);vec2 c=floor(q),v=fract(q)-.5;float h=h3(vec3(c,f+2.));if(h<.72-.26*k)continue;v-=vec2(h3(vec3(c,6.)),h3(vec3(c,9.)))*.6-.3;s+=vec3(.75,.88,1.)*exp(-dot(v,v)*mix(420.,150.,f*.5))*(.20+.22*f);}
+ for(int i=0;i<4;i++){float f=float(i);if(f>1.5+2.5*k)break;float t=fract(T*(.055+.02*f)+hs(f+3.)),x=(hs(f*3.+floor(T*(.055+.02*f)+hs(f+3.)))-.5)*2.1;vec2 e=u-vec2(x+.10*sin(T*.7+f*2.),1.15-2.3*t);e*=ro(T*.5+f);e.y/=.62+.38*abs(cos(T*.8+f*1.7));s+=vec3(.82,.94,1.05)*flk(e,.075+.035*hs(f+8.))*sin(t*PI)*.55;}
+ return s*smoothstep(1.34,.95,length(u));}
+// 4: the shell is broken open. Thick plates of ice stand round the hole, broken at random, some already loose
+void rim(inout vec3 c,vec2 p,float R0,float k){if(k<.01)return;float r=length(p),hole=R0*.60;c=mix(c,vec3(.001,.004,.007)+pal(.2)*.06*exp((r-hole)*7.),k*smoothstep(hole+.10*R0,hole-.02,r));
+ vec2 q=ro(.5)*p/R0*3.7,i0=floor(q),mg=vec2(0),mi=mg;float md=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h3(vec3(i0+g,1.)),h3(vec3(i0+g,2.))),v=g+o-fract(q);float d=dot(v,v);if(d<md){md=d;mg=v;mi=i0+g;}}
+ float ed=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h3(vec3(i0+g,1.)),h3(vec3(i0+g,2.))),v=g+o-fract(q);vec2 w=v-mg;if(dot(w,w)>1e-4)ed=min(ed,dot(.5*(v+mg),normalize(w)));}
+ float h=h3(vec3(mi,4.)),rc=length(q+mg)/3.7;if(rc<.62-.05*h||rc>.90+.08*h)return;ed=(ed-.012-.030*h)*R0/3.7;if(ed<0.){c=mix(c,pal(.2)*.10*wake,.8*k);return;}
+ vec2 d=ro(-.5)*normalize(q+mg);vec3 n=normalize(vec3(-d*(.15+.5*h)+(vec2(h3(vec3(mi,5.)),h3(vec3(mi,6.)))-.5)*1.1,.80));float bev=smoothstep(.030,.018,ed);n=normalize(n+vec3(-normalize(p)*.0,0.)+vec3(normalize(mg+1e-4)*-1.1,0.)*bev);
+ vec3 b=ice(n,ed*1.6,vec3(p,h)*1.3,.34+.14*h,.12,1.);b=mix(b*(.45+.7*h),b*.5+vec3(.34,.60,.70)*(.06+.80*sat(dot(n,L))),.55*bev+.10*h);c=mix(c,b,k*.96*smoothstep(0.,.010,ed));}
+vec3 icelit(vec3 w,vec2 q){return (w*1.5+.010)*pal(.16)*smoothstep(-.02,-.42,q.y-.35*q.x*q.x)*.42;}
+// uneven faces of the ice block
+void fac(int i,float R0,out vec3 m,out float h){float f=float(i),y=1.-2.*(f+.5)/17.,q=sqrt(1.-y*y),a=f*2.39996+1.5*hs(f+1.);m=normalize(vec3(q*cos(a),y+.30*(hs(f+4.)-.5),q*sin(a)));h=R0*(.76+.24*hs(f*1.7+2.));}
+// T6: a hit cracks it with light, then it freezes again
+vec3 wound(vec3 p,vec3 P){if(t6<.01||WV.x>2.6)return vec3(0);vec3 wd=normalize(vec3(cos(WV.y),-sin(WV.y),.55));float far=acos(clamp(dot(normalize(P),wd),-1.,1.)),op=smoothstep(0.,.25,WV.x*5.-far)*smoothstep(2.4,.7,WV.x+far*.25);vec3 c1=normalize(cross(wd,vec3(.2,1.,.3))),c2=cross(wd,c1),pn=normalize(P);float ba=atan(dot(pn,c2),dot(pn,c1))+.55*(ns(p*3.2)-.5)+.22*(ns(p*9.)-.5);float cs=ba/6.28318*7.,cw=abs(fract(cs)-.5)*2.,dr=.45+.55*hs(floor(cs)+3.);float ck=(1.-cw)*(.30+far)*.42+max(far-dr*2.4,0.)*.4;float cb=abs(fract(cs*2.+far*1.3)-.5)*far*.5+step(far,.5)+step(hs(floor(cs*2.)),.45);ck=min(ck,cb+.01);return t6*op*(mix(vec3(.9,1.6,1.4),pal(.2)*1.6,sat(WV.x))*smoothstep(.028,.0,ck)*1.8+pal(.2)*smoothstep(.12,.0,ck)*.45+vec3(1.,1.3,1.25)*exp(-far*7.));}
 // ===== R444: the wolf is a real animal with 200,000 hairs, rendered beforehand (tools/wolf). TX = 54 pictures, 8 per row. =====
 // screen colour -> the light value that comes out as this colour after the film curve in main
 vec3 lin(vec3 c){vec3 y=min(pow(c,vec3(2.2)),vec3(.965)),A=2.43*y-2.51,B=.59*y-.03;return (-B-sqrt(max(B*B-.56*A*y,0.)))/(2.*A);}
@@ -59,7 +106,7 @@ void put(inout vec3 c,inout float a,vec4 w,float k){c=mix(c,w.rgb,w.a*k);a=max(a
 vec3 breath(vec2 u,vec2 m,vec2 d,float k){vec3 s=vec3(0);for(int i=0;i<3;i++){float f=float(i),t=fract(T*.42+f*.09),z=.05+.20*t;vec2 p=u-m-d*(.04+.42*t)-vec2(.03*f,.06*t*f);float n=ns(vec3(p*9.-d*t*3.,T*.7+f*3.));s+=vec3(.55,.75,.85)*exp(-dot(p,p)/(z*z))*smoothstep(.25,.75,n)*smoothstep(0.,.12,t)*pow(1.-t,1.7);}return s*k*.30;}
 // northern light turning in slow whirls behind the wolf, like brush strokes
 vec3 whirl(vec2 u){vec2 p=u;for(int i=0;i<3;i++){float f=float(i);vec2 o=i==0?vec2(-.62,.42):i==1?vec2(.66,.78):vec2(.55,-.10);vec2 d=p-o;float r=dot(d,d);p=o+d*ro((i==1?-1.:1.)*(2.9-.5*f)*exp(-r*(2.6+f*.6))+.10*sin(T*.23+f*2.));}
- float w=ns(vec3(p.x*1.3+T*.05,p.y*3.2-T*.04,1.)),b=ns(vec3(p.x*2.1-T*.10,p.y*11.+w*3.,T*.09)),h=ns(vec3(p.x*4.-T*.16,p.y*30.+w*7.,T*.12+4.));float m=smoothstep(.40,.74,w*.55+b*.45)*(.30+1.15*h*h+.45*b);float r=length(u-vec2(0,.16));return pal(sat(.12+.95*w*w+.30*u.y))*m*smoothstep(1.32,.45,r);}
+ float w=ns(vec3(p.x*1.3+T*.05,p.y*3.2-T*.04,1.)),b=ns(vec3(p.x*2.1-T*.10,p.y*11.+w*3.,T*.09)),h=ns(vec3(p.x*4.-T*.16,p.y*30.+w*7.,T*.12+4.));float m=smoothstep(.40,.74,w*.55+b*.45)*(.30+1.15*h*h+.45*b);float r=length((u-vec2(0,.16))*vec2(.96,1.05));r+=.75*(fb2(vec3(u*2.1+3.,T*.07))-.5)+.30*(ns(vec3(p*3.,T*.1))-.5);return pal(sat(.12+.95*w*w+.30*u.y))*m*smoothstep(1.16,.30,r);}
 `, scene: `
 vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv,.40+.40*sin(T));float px=W0.w*2./R.y;if(TL<-.5){wake=1.;vec4 w=coat(cel(36.,(u-vec2(0,-.02))/1.9,px/1.9),0.);return vec4(w.rgb,w.a);}float slp=smoothstep(.5,1.,TL);wake=(.42+.58*(TR<-.5?1.:t1))*(1.-.55*slp)*(1.+.15*step(CO.z,1.5)*sat(CO.z));float al=CO.z<1.5?sat(CO.z):0.,shk=CO.z<1.5?0.:sat(CO.z-2.),snw=sat(TL-1.),runs=G5*sat(-FL),lea=sat(FN);snws=snw;G5s=G5;float pl5=1.+t5*.28*sin(T*2.1);
  vec3 c=vec3(0);float a=0.;vec3 gz=vec3(0);
@@ -67,35 +114,54 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
  float R0=mix(mix(mix(.86,.82,G2),.60,G3),mix(.68,.70-.14*runs,G5),G4);float cy=mix(mix(0.,-.30,G3),mix(-.30,-.76-.18*runs,G5),G4);
  vec2 k0=(u-vec2(0,cy))*vec2(1.,mix(1.,1.55,G5));float up=step(.01,G3);
  // the light behind everything
- float lm=max(0.,length(k0)-R0);gz+=pal(sat(.25+u.y*.5))*exp(-lm*8.)*(.085+.03*G2+.10*t8)*wake;
+ float lm=max(0.,length(k0)-R0);gz+=mist(u,k0,R0,cy)*(1.+.35*G2+.9*t8)*wake;chip=HS*smoothstep(0.,.05,HG)*smoothstep(5.,1.2,HG);
  // curtains: far half first. T3 for every stage, the crown (3), the tail wrapped round the rock (4), the running tail (5)
  float cu=max(t3*.75,G3*(1.-G4)),hc=mix(.62,.80,G3*(1.-G4))*(1.+.45*t8)*(1.+.12*t3);float R1=mix(R0*1.10,.70,G3*(1.-G4)),y1=cy+mix(.10,.36,G3*(1.-G4));
  if(G4>.01){vec2 wd=(u-vec2(.05,mix(.02,.30,G5)))*vec2(1.,mix(1.,.8,G5));c+=whirl(u)*(1.-.62*exp(-dot(wd,wd)*3.2))*G4*(.42+.10*t3+.22*t8+.35*sweep)*wake*pl5;}
  vec3 bk=vec3(0);if(cu>.01)bk+=curt(u,R1,y1,.26,hc,-1.,0.,6.2832,0.)*cu*(1.-.7*G4);c+=bk*wake*pl5;
- // ---- the ice core: a cut stone of twenty faces
- if(length(k0)<R0*1.25){mat3 M=Q;float yw=T*.16;vec3 ro3=M*vec3(k0,0),rd=M*vec3(0,0,1);if(up>.5){ro3=vec3(k0,0);rd=vec3(0,0,1);ro3.xz*=ro(yw);rd.xz*=ro(yw);}
-  float zf=9.,zn=-9.;vec3 no=vec3(0,0,1);bool ot=false;for(int i=0;i<20;i++){float f=float(i),y=1.-2.*(f+.5)/20.,q=sqrt(1.-y*y),an=f*2.39996;vec3 m=vec3(q*cos(an),y,q*sin(an));float h=R0*(.84+.15*h1(f*1.7+2.)),b=dot(ro3,m),e=dot(rd,m);if(e>1e-3){float z=(h-b)/e;if(z<zf){zf=z;no=m;}}else if(e<-1e-3)zn=max(zn,(h-b)/e);}
-  if(zf>zn){vec3 p=ro3+rd*zf;float ed=9.;for(int i=0;i<20;i++){float f=float(i),y=1.-2.*(f+.5)/20.,q=sqrt(1.-y*y),an=f*2.39996;vec3 m=vec3(q*cos(an),y,q*sin(an));float dn=dot(m,no);if(dn<.999)ed=min(ed,(R0*(.84+.15*h1(f*1.7+2.))-dot(p,m))/sqrt(max(1.-dn*dn,.02)));}
-   vec3 n;if(up>.5){n=no;n.xz*=ro(-yw);}else n=no*M;vec3 P=vec3(k0,zf);float clr=mix(.0,1.,G2);
-   vec3 ic=ice(n,ed,p*1.3,clr,1.);vec3 g=refract(vec3(0,0,-1),n,.74);vec3 dl=vec3(0);float hsh=hs(dot(floor(no*9.),vec3(1.,7.,31.)));float win=mix(.10+1.05*smoothstep(.45,.75,hsh),1.,G2);for(int i=0;i<8;i++){vec3 x=P/R0+g*(.10+float(i)*.20);x.xz*=ro(hsh*6.28*G2*(1.-G3));x.y+=(hs(hsh*9.)-.5)*.5*G2*(1.-G3);if(dot(x,x)<1.05)dl+=deep(x*.92)*(1.-float(i)*.07);}
-   ic+=dl*win*mix(.44,.62,G2)*wake*pl5*(1.-.55*smoothstep(.05,.0,ed));
-   ic+=G2*(1.-.6*G3)*wake*pal(sat(P.y/R0*.5+.45))*exp(-ed*ed*4500.)*.55;
-   // stage 3: the sleeper, curled up in the ice, breathing
-   if(G3>.01&&G4<.99){float zz=G3*(1.-G4);vec2 q=(k0+g.xy*.04-vec2(.01,-.10+.008*sin(T*1.3)))/1.46;vec4 h=coat(cel(38.,q,px/1.46),0.);ic*=1.-.72*zz*smoothstep(.62,.30,length(q*vec2(.8,1.4)));ic=mix(ic,h.rgb*vec3(.85,1.15,1.15)*1.7,h.a*zz*.95*(1.-.5*smoothstep(.03,.0,ed)));ic+=zz*pal(.15)*exp(-dot(q-vec2(.25,-.10),q-vec2(.25,-.10))*60.)*(.10+.12*sin(T*1.3));}
+ // ---- the core. Stages 1 to 3: one block of ice with uneven faces. From 4: dark stone under snow
+ if(length(k0)<R0*1.28&&G4<.99){mat3 M=Q;float yw=T*.16;vec3 ro3=M*vec3(k0,0),rd=M*vec3(0,0,1);if(up>.5){ro3=vec3(k0,0);rd=vec3(0,0,1);ro3.xz*=ro(yw);rd.xz*=ro(yw);}
+  float zf=9.,zn=-9.;vec3 no=vec3(0,0,1),m;float h;for(int i=0;i<17;i++){fac(i,R0,m,h);float b=dot(ro3,m),e=dot(rd,m);if(e>1e-3){float z=(h-b)/e;if(z<zf){zf=z;no=m;}}else if(e<-1e-3)zn=max(zn,(h-b)/e);}
+  if(zf>zn){vec3 p=ro3+rd*zf;float ed=9.;for(int i=0;i<17;i++){fac(i,R0,m,h);float dn=dot(m,no);if(dn<.999)ed=min(ed,(h-dot(p,m))/sqrt(max(1.-dn*dn,.02)));}
+   vec3 bp=vec3(fb2(p*5.),fb2(p*5.+4.),fb2(p*5.+8.))-.5,nb=normalize(no+bp*.24+.5*bp*exp(-ed*30.)),n;if(up>.5){n=nb;n.xz*=ro(-yw);}else n=nb*M;vec3 P=vec3(k0,zf),v=vec3(0,0,-1),g=refract(v,n,.76),rf=reflect(v,n);float df=sat(dot(n,L)),fr=.03+.97*pow(1.-sat(n.z),5.);
+   // black, clear depth: stars far inside, northern light nearer, flaws under the skin
+   vec3 ic=vec3(.002,.004,.009);vec2 sp=k0/R0+g.xy*1.5+.02*T*vec2(.6,.2);ic+=strf(sp*1.25,4.)*(1.-.45*G2)*(1.-.6*G3);
+   vec3 dl=vec3(0);for(int i=0;i<9;i++){vec3 x=P/R0+g*(.12+float(i)*.18);if(dot(x,x)<1.05)dl+=deep(x*.92)*(1.-float(i)*.06);}ic+=dl*mix(.27,.40,G2)*wake*pl5*(1.-.55*G3);
+   ic+=G2*(1.-.55*G3)*vec3(.010,.034,.052)*(.4+df);
+   for(int i=0;i<3;i++){vec3 x=p/R0+(p-ro3)*.0+rd*-(.05+.13*float(i));float w=1.-.28*float(i),f=float(i);vec3 mj=normalize(vec3(cos(f*2.1+.6),.35-.5*f,sin(f*2.1+.6)));float cr=abs(dot(x,mj)-.16+.22*f+.10*(fb2(x*2.6+f)-.5)),mk=smoothstep(.44,.66,ns(x*2.1+9.+f*3.));ic+=vec3(.40,.66,.82)*(smoothstep(.007,.0,cr)*.55+smoothstep(.09,.0,cr)*.05*ns(x*22.))*mk*(.12+.45*df)*(1.-.5*G3);vec3 q=x*19.,qi=floor(q);float b=length(fract(q)-.5+.3*(h3(qi+2.)-.5));ic+=vec3(.6,.85,1.)*smoothstep(.16,.11,b)*smoothstep(.02,.10,b)*step(.965,h3(qi))*w*.22;}
+   ic+=env(rf,.05)*vec3(.62,.85,1.1)*(fr*.75+.030);ic+=vec3(1.8,1.9,2.)*pow(sat(dot(rf,L)),160.);
+   ic+=vec3(.45,.68,.88)*exp(-ed*ed*7000.)*(.03+.42*df)*(.5+fb2(p*14.));ic+=pal(sat(P.y/R0*.5+.45))*exp(-ed*ed*2500.)*(.05+.20*G2)*(1.-.5*G3)*wake;
+   float fz=fb2(p*13.),fo=smoothstep(.62,1.12,n.y*.75+P.y/R0*.35+(fz-.5)*.7);ic=mix(ic,vec3(.50,.68,.90)*(.08+.62*df)*(.7+.5*fb2(p*30.)),fo*.70);           // hoar frost on the top faces
+   // stage 3: clear ice, the sleeper is easy to see, breathing
+   if(G3>.01&&G4<.99){float zz=G3*(1.-G4);vec2 q=(k0+g.xy*.04-vec2(.01,-.10+.008*sin(T*1.3)))/1.46;vec4 h=coat(cel(38.,q,px/1.46),0.);ic*=1.-.86*zz*smoothstep(.62,.30,length(q*vec2(.8,1.4)));ic=mix(ic,h.rgb*vec3(.85,1.15,1.15)*2.3,h.a*zz*.97*(1.-.5*smoothstep(.03,.0,ed)));ic+=zz*pal(.15)*exp(-dot(q-vec2(.25,-.10),q-vec2(.25,-.10))*60.)*(.10+.12*sin(T*1.3));}
    // T1: green light wakes along the frost edges
-   float rn=pow(.5+.5*sin(dot(p,vec3(5.,3.,4.))-T*1.9),3.);ic+=t1*pal(.12)*exp(-ed*ed*1500.)*(.35+1.7*rn);
-   // T6: a hit cracks the ice with light, then it freezes again
-   vec3 wd=normalize(vec3(cos(WV.y),-sin(WV.y),.55));float far=acos(clamp(dot(normalize(P),wd),-1.,1.)),op=smoothstep(0.,.25,WV.x*5.-far)*smoothstep(2.4,.7,WV.x+far*.25);vec3 c1=normalize(cross(wd,vec3(.2,1.,.3))),c2=cross(wd,c1),pn=normalize(P);float ba=atan(dot(pn,c2),dot(pn,c1))+.55*(ns(p*3.2)-.5)+.22*(ns(p*9.)-.5);float cs=ba/6.28318*7.,cw=abs(fract(cs)-.5)*2.,dr=.45+.55*hs(floor(cs)+3.);float ck=(1.-cw)*(.30+far)*.42+max(far-dr*2.4,0.)*.4;float cb=abs(fract(cs*2.+far*1.3)-.5)*far*.5+step(far,.5)+step(hs(floor(cs*2.)),.45);ck=min(ck,cb+.01);ic+=t6*op*(mix(vec3(.9,1.6,1.4),pal(.2)*1.6,sat(WV.x))*smoothstep(.028,.0,ck)*1.8+pal(.2)*smoothstep(.12,.0,ck)*.45+vec3(1.,1.3,1.25)*exp(-far*7.));
-   c=mix(c,ic*(1.-.45*G5),1.);a=1.;}
+   float rn=pow(.5+.5*sin(dot(p,vec3(5.,3.,4.))-T*1.9),3.);ic+=t1*pal(.12)*exp(-ed*ed*1500.)*(.18+.95*rn);
+   ic+=wound(p,P);c=mix(c,ic,1.);a=1.;}
  }
- if(G2>.01&&G3<.99){float bz=-9.,be=9.;vec3 bn=vec3(0),bp=bn;for(int i=0;i<7;i++){float f=float(i),y=1.-2.*(f+.5)/7.,q=sqrt(1.-y*y);vec3 ax=vec3(q*cos(f*2.4+.8),y,q*sin(f*2.4+.8))*Q;vec3 b=ax*R0*.60;b.y+=cy;float hh=(.62+.22*hs(f))*G2*(1.-G3);if(length(u-b.xy)>hh+.15)continue;vec3 n;float ed;float z=xt(u,b,ax,.105+.05*hs(f+3.),hh,n,ed);if(z>bz&&(z>0.||a<.5)){float zc=sqrt(max(R0*R0*.80-dot(k0,k0),0.));if(a>.5&&z<zc)continue;bz=z;bn=n;be=ed;bp=vec3(u-b.xy,z);}}
-  if(bz>-8.){vec3 ic=ice(bn,be,bp*2.+3.,.8,bz>0.?1.:.6);ic+=pal(sat(u.y*.5+.45))*(.10+.45*pow(1.-sat(bn.z),2.)+.25*exp(-be*be*2600.))*wake;c=mix(c,ic,.92*(1.-G3));a=max(a,1.-G3);}}
- // ---- ice spires: a crown (3), pushed apart (4), free splinters round the core (5)
- if(G3>.01){float bz=-9.;vec3 bn=vec3(0),bp=bn;float be=9.;for(int i=0;i<7;i++){float f=float(i),an=f*.8976+T*.16*(1.-G5)+.3,hh=(.62+.34*h1(f+2.))*mix(1.,.34,G5)*G3;float til=mix(.30,.62,G4);vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*til);vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.62,.86,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.75,1.,dr.z*.5),G5));b=mix(b,vec3(0,cy+R0*.24,0)+dr*vec3(R0*.92,0.,R0*.6)+vec3(0,-dr.z*.10,0),G5);}
-   if(f>5.5&&i==6){hh*=1.;}vec2 q=u-b.xy;float t=dot(q,normalize(ax.xy+1e-4));if(t<-.12||t>hh*1.15+.1||abs(q.x*ax.y-q.y*ax.x)>.24)continue;vec3 n;float ed;float z=xt(u,b,ax,mix(.105,.062,G5)*(.8+.4*h1(f+7.)),hh,n,ed);if(z>bz&&(z>0.||a<.5||length(k0)>R0*.96)){bz=z;bn=n;be=ed;bp=vec3(u-b.xy,z);}}
-  if(bz>-8.){vec3 ic=ice(bn,be,bp*2.+3.,.8,bz>0.?1.:.55);float hy=sat((u.y-cy-R0*.2)*1.25);ic+=pal(hy*.95)*(.05+.40*exp(-hy*2.6)+.26*pow(1.-sat(bn.z),2.)+.30*pow(ns(vec3(bp.x*14.,bp.y*2.5-T*.7,bp.z*9.)),2.5))*wake*(1.+t8*.6)+t1*pal(.12)*exp(-be*be*2600.)*.9;float k=.86;c=mix(c,ic,k);a=1.;}}
+ vec3 rkP=vec3(0);if(G4>.01){vec2 w=(u-vec2(0,cy))/R0;vec3 sc=mix(vec3(1.02),vec3(1.40,.73,1.1),G5);if(length(w/sc.xy)<1.22){float yw=T*.10;vec3 o=vec3(w,1.7),d=vec3(0,0,-1);float t=0.;bool hit=false;vec3 q;
+  for(int i=0;i<26;i++){q=o+d*t;q.xz*=ro(yw);q/=sc;float m=stn(q);if(m<.006){hit=true;break;}t+=m*.80;if(t>3.4)break;}
+  if(hit){vec3 n=stnN(q);n/=sc;n.xz*=ro(-yw);n=normalize(n);vec3 P=o+d*t,rf=reflect(d,n);float df=sat(dot(n,L)),gr=fb2(q*9.),fi=fb2(q*26.),ao=sat(.35+2.6*stn(q+vec3(0,.16,0)+.10*normalize(q)));
+   vec3 sto=mix(vec3(.038,.042,.054),vec3(.165,.172,.195),gr*gr*1.6)*(.35+1.25*fi)*(.10+1.55*df+.22*sat(n.y))*ao+env(rf,.55)*.030*ao+env(rf,.16)*.10*smoothstep(.58,.70,gr)*ao;
+   // few deep cracks; light runs along them
+   float k=crk(q),run=.30+1.3*pow(.5+.5*sin(q.y*4.+q.x*3.-T*1.3),4.);sto*=1.-.85*smoothstep(.050,.012,k);sto+=pal(sat(.12+.35*run*.3+.2*q.y))*(smoothstep(.016,.0,k)*.85+exp(-k*30.)*.05)*run*wake*pl5*(1.+.6*t8);
+   // snow lies on what faces up, thicker on the top edges
+   float s=smoothstep(.34,.58,n.y+.30*(gr-.5)+.20*(q.y-.1)+.25*(ns(q*2.6+3.)-.5));vec3 sw=vec3(.70,.82,.96)*(.16+.80*sat(dot(normalize(n+vec3(0,.4,.2)),L)))*(.86+.24*fi)+vec3(.02,.05,.07);sw+=vec3(.9,1.,1.1)*step(.975,h3(floor(q*70.)))*.5*df;sto=mix(sto,sw*mix(.55,1.,ao),s);
+   sto+=vec3(.16,.30,.42)*pow(1.-sat(n.z),3.)*.12*ao+pal(.12)*sat(-n.y)*.022*wake+wound(q,P);c=mix(c,sto,smoothstep(0.,.35,G4)*smoothstep(1.8,1.2,t)+0.*a);c=mix(c,sto,G4);a=1.;rkP=vec3(1,k,s);}
+  // icicles under the ledges
+  if(a<.5)for(int i=0;i<8;i++){float f=float(i),x=(f/7.-.5)*1.30*sc.x+.07*sin(f*7.);float y0=-.42*sc.y,l=(.30+.34*hs(f+3.))*sc.y*sqrt(max(1.-x*x/(sc.x*sc.x),.05))+.12;l*=1.-.4*chip*hs(f);vec2 e=w-vec2(x,y0);float y=-e.y/l;if(y<0.||y>1.)continue;float r=(.050+.026*hs(f+6.))*(1.-y)+.002,z=e.x/r;if(abs(z)>1.)continue;vec3 n=normalize(vec3(z,.12,sqrt(max(1.-z*z,0.))));vec3 b=env(reflect(vec3(0,0,-1),n),.05)*.42+env(refract(vec3(0,0,-1),n,.7),.2)*vec3(.12,.30,.36)*.6+vec3(1.6)*pow(sat(dot(reflect(vec3(0,0,-1),n),L)),60.)+pal(.12)*.10*wake;c=mix(c,b,G4*smoothstep(1.,.75,abs(z))*.92);a=max(a,G4*smoothstep(1.,.75,abs(z)));}}}
+ // ---- ice crystals in clusters: burst out of the block (2), a crown (3), pushed apart (4), round the rock (5)
+ {Xh H;H.z=-9.;H.ed=9.;H.hy=0.;H.sd=0.;H.r=.1;H.n=vec3(0,0,1);H.p=vec3(0);vec3 gl=vec3(0);
+ if(G2>.01&&G3<.99){for(int i=0;i<6;i++){float f=float(i),y=1.-2.*(f+.5)/6.,q=sqrt(1.-y*y);vec3 ax=vec3(q*cos(f*2.4+.8),y,q*sin(f*2.4+.8))*Q;vec3 b=ax*R0*.62;b.y+=cy;float hh=(.52+.26*hs(f))*G2*(1.-G3),z0=H.z;clus(u,b,ax,.070+.050*hs(f+3.),hh,f+1.,H);if(ax.z>-.2)gl+=glint(u,b+ax*hh*.97,f+3.)*(1.-G3);}
+  if(H.z>-8.&&a>.5&&H.z<sqrt(max(R0*R0*.74-dot(k0,k0),0.)))H.z=-9.;}
+ if(G3>.01){for(int i=0;i<7;i++){float f=float(i),an=f*.8976+T*mix(.16,.10,G5)+.3,hh=(.58+.40*h1(f+2.))*mix(1.,.50,G5)*G3;vec3 dr=vec3(cos(an),0.,sin(an)),ax=normalize(vec3(0,1,0)+dr*mix(.26,.62,G4));vec3 b=vec3(0,cy+R0*.30,0)+dr*R0*mix(.58,.80,G4);if(G5>.01){ax=normalize(mix(ax,vec3(dr.x*.85,1.,dr.z*.5),G5));b=mix(b,vec3(0,cy+R0*(.10-.16*dr.z),0)+dr*vec3(R0*1.12,0.,R0*.75),G5);}
+   clus(u,b,ax,mix(.082,.058,G5)*(.75+.55*h1(f+7.)),hh,f*3.+2.,H);if(dr.z>-.3)gl+=glint(u,b+ax*hh*.97,f+9.);}
+  if(H.z>-8.&&H.z<0.&&a>.5&&length(k0)<R0*.96)H.z=-9.;}
+ if(H.z>-8.){vec3 ic=ice(H.n,H.ed,H.p+H.sd,sat(H.hy),H.r,H.z>0.?1.:.5);ic+=t1*pal(.12)*exp(-H.ed*H.ed*3000.)*.35;ic*=1.+.10*t8;c=mix(c,ic,a>.5?.97:.95);a=1.;}
+ c+=gl*wake;
+ // a hard hit breaks the tips off
+ if(chip>.02&&HG<1.1){for(int i=0;i<9;i++){float f=float(i),an=f*2.4+WV.y*0.,t=HG;vec2 v=vec2(cos(an),sin(an)*.7+.55)*(.45+.5*hs(f)),e=u-vec2(0,cy+R0*.55)-vec2(cos(an),.3)*R0*.7-v*t+vec2(0,1.1*t*t);e*=ro(f+T*(4.+f));float z=.022+.026*hs(f+5.);float d=max(abs(e.x)*1.7+e.y*.8,-e.y*1.1)-z;c+=(vec3(.55,.80,.95)*smoothstep(.006,-.006,d)*(.35+.65*abs(sin(T*9.+f)))+pal(.2)*exp(-max(d,0.)*60.)*.10)*smoothstep(1.1,.5,t)*HS;}}}
  // ---- 4: the ice is open and the wolf looks out
- if(G4>.01&&G5<.99){float aw=G4*(1.-G5);vec2 f=(u-vec2(.02*sin(T*.7),cy+.06+.012*sin(T*1.7)))/.86;f*=ro(.05*sin(T*.5));vec2 cu2=u-vec2(0,cy);float ca=atan(cu2.y,cu2.x)/6.28318*9.+.35,ci=floor(ca),cf=fract(ca);float rm=length(cu2)-R0*mix(.62+.34*hs(mod(ci,9.)+2.),.62+.34*hs(mod(ci+1.,9.)+2.),cf);float ho=smoothstep(.02,-.02,rm);c=mix(c,vec3(.001,.005,.008)+pal(.2)*.045*exp(rm*9.)+vec3(.35,.60,.72)*smoothstep(.028,.0,abs(rm))*(.35+.65*hs(mod(ci,9.)+5.)),ho*aw*a);
+ if(G4>.01&&G5<.99){float aw=G4*(1.-G5);vec2 f=(u-vec2(.02*sin(T*.7),cy+.06+.012*sin(T*1.7)))/.86;f*=ro(.05*sin(T*.5));rim(c,u-vec2(0,cy),R0,aw*a);
   // the head: looks, yawns (FL), snarls after a hit (HG), howls, sleeps
   vec2 wu=(u-vec2(.012*sin(T*.7),cy+.42+.012*sin(T*1.7)-.05*slp+.05*sin(PI*lea)))/(2.16*(1.+.10*sin(PI*lea)));wu.x+=.012*shk*sin(T*46.);float pz=px/2.16;vec2 g=CO.xy*(1.-slp);g.x+=idle(0.)*(1.-slp)*step(abs(CO.x),.12);
   vec4 w=gaze(0.,3.,g,wu,pz);float yn=sat(FL)*(1.-hwl);if(yn>.01)w=step3(7.,15.,yn,wu,pz);float sn=smoothstep(0.,.08,HG)*smoothstep(1.1,.7,HG)*step(.3,H+t6);if(sn>.01)w=mix(w,cel(21.,wu,pz),sn);if(hwl>.01)w=step3(7.,18.,hwl,hq(wu,.134,hwl),pz);if(slp>.01)w=slp<.5?mix(w,cel(22.,wu,pz),slp*2.):cel2(22.,23.,slp*2.-1.,wu,pz);
@@ -119,13 +185,13 @@ vec4 scene(vec2 u){hv=t5*(.42+.42*sin(T*.45+u.x*1.6+u.y*1.2));if(EN>.5)hv=max(hv
  if(shk>.01){for(int i=0;i<10;i++){float f=float(i),t=fract(T*1.6+h1(f+2.)),an=f*2.4;vec2 e=u-vec2(0,.35*G5-.05)-vec2(cos(an),sin(an)*.8+.3)*(.35+.65*t)+vec2(0,.7*t*t);c+=vec3(.85,.95,1.)*exp(-dot(e,e)*1500.)*(1.-t)*shk*G4;}}
  c+=gz*(1.-a);
  // snow that drifts round it (from 2), more with T2
- float sn=max(G2,t2);if(sn>.01){for(int i=0;i<12;i++){float f=float(i);if(f>5.+7.*t2)break;float t=fract(T*(.07+.05*h1(f+3.))+h1(f+9.)),an=f*2.4+T*.25;vec2 q=vec2(cos(an)*(.75+.5*h1(f+1.))+.05*sin(T+f),1.15-2.2*t);vec2 e=u-q;float d2=dot(e,e),sz=mix(1700.,4200.,h1(f+5.));c+=sn*vec3(.85,.95,1.05)*(exp(-d2*sz)+.6*exp(-abs(e.x)*90.-abs(e.y)*300.)+.6*exp(-abs(e.y)*90.-abs(e.x)*300.))*sin(t*PI)*(.5+.5*sin(T*2.+f*3.));}}
+ float sn=max(G2,t2);if(sn>.01)c+=sn*flakes(u,t2)*(1.-.96*a*step(.5,G4));
  // T4 in the picture itself: glowing marks circle under the rock (frost stars while the wolf sleeps, paws once it is awake)
  if(t4>.01){for(int i=0;i<5;i++){float f=float(i),an=f*1.2566-floor(T*1.6)*.0+T*.0,ag=fract(T*.32+f*.2),wv=an+.6;vec2 q=vec2(cos(wv+f*0.)*1.12,-.62-sin(wv)*.42);vec2 e=(u-q)*ro(wv*.6)*1.;float m=0.;if(S>3.5){m=smoothstep(.012,-.004,el2(e,vec2(.034,.027)));for(int j=0;j<4;j++){float b=(float(j)-1.5)*.55;m=max(m,smoothstep(.008,-.004,length(e-vec2(sin(b),cos(b))*.058)-.013));}}else{float r=length(e),b=atan(e.y,e.x);m=smoothstep(.010,.0,abs(sin(b*3.))*r)*smoothstep(.075,.05,r);}c+=t4*pal(.15)*m*pow(1.-ag,1.4)*1.5*(1.-a);}}
  // T7: the polar star and a halo of ice light
- if(t7>.01){vec2 q=u-vec2(0,1.23);c+=t7*stars4(q,.24)*vec3(.9,1.05,1.3)*(1.+.25*sin(T*1.7));float r=length(u-vec2(0,-.02)),h=exp(-pow((r-1.24)*60.,2.))*.13+exp(-pow((r-1.24)*13.,2.))*.03;float dg=exp(-dot(vec2(abs(u.x)-1.22,(u.y+.02)*.55),vec2(abs(u.x)-1.22,(u.y+.02)*.55))*170.);c+=t7*(1.-a)*(h*mix(vec3(1.2,.75,.5),vec3(.6,.9,1.4),smoothstep(1.21,1.27,r))+dg*vec3(1.2,1.05,.85)*.13);}
+ if(t7>.01){vec2 q=u-vec2(0,1.23);c+=t7*stars4(q,.24)*vec3(.9,1.05,1.3)*(1.+.25*sin(T*1.7));c+=t7*(1.-a)*dust(u-vec2(0,-.02));}
  // T8: solar storm, red and violet fans
- if(t8>.01){float an=atan(k0.x,k0.y);float ry=pow(ns(vec3(cos(an)*7.,sin(an)*7.,T*.7)),2.6)*2.2+.5*pow(ns(vec3(cos(an)*19.,sin(an)*19.,T*1.3)),3.);float rr=length(k0);c+=t8*(1.-a)*mix(vec3(.10,1.1,.6),mix(vec3(1.5,.12,.30),vec3(.75,.18,1.4),ns(vec3(cos(an)*2.,sin(an)*2.,T*.3))),smoothstep(R0,R0+.35,rr))*ry*exp(-max(rr-R0,0.)*3.6)*smoothstep(1.38,.95,rr)*.55;}
+ if(t8>.01){float an=atan(k0.x,k0.y);float ry=pow(ns(vec3(cos(an)*7.,sin(an)*7.,T*.7)),2.6)*2.2+.5*pow(ns(vec3(cos(an)*19.,sin(an)*19.,T*1.3)),3.);float rr=length(k0);c+=t8*(1.-a)*mix(vec3(.10,1.1,.6),mix(vec3(1.5,.12,.30),vec3(.75,.18,1.4),ns(vec3(cos(an)*2.,sin(an)*2.,T*.3))),smoothstep(R0,R0+.35,rr))*ry*exp(-max(rr-R0,0.)*3.6)*smoothstep(1.22,.55,rr+.8*(ns(vec3(cos(an)*3.,sin(an)*3.,T*.25+4.))-.5))*.62;}
  return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}` }
   });
   // ---------- the item: same id, now Mythic with five stages (script-116 holds its row in the shop list) ----------

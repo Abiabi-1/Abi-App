@@ -1761,9 +1761,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798132900.845189,
-    "seen": 1798132922.9890268,
-    "ast_hash": "ff746bb65c605d940ed70ce75cf37416",
+    "mtime": 1798134604.9997714,
+    "seen": 1798134612.2042315,
+    "ast_hash": "66044f61aaf53384798ea9c5b0c04cf7",
     "semantic_hash": ""
   },
   "DESIGN_BASE.md": {
@@ -2145,9 +2145,9 @@
     "semantic_hash": ""
   },
   "FEATURE_LIST.md": {
-    "mtime": 1798132900.8438578,
-    "seen": 1798132922.99813,
-    "ast_hash": "6a41a22673c6169249fba80edd16d1a5",
+    "mtime": 1798134604.9851677,
+    "seen": 1798134612.2097542,
+    "ast_hash": "e2998e4489554e1c4ff58fdd17679053",
     "semantic_hash": ""
   },
   "README.md": {
@@ -8379,9 +8379,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-271-r437-gl-app.js": {
-    "mtime": 1798132881.1014981,
-    "seen": 1798132922.971962,
-    "ast_hash": "248d9d8dc62d931af4668cf944761892",
+    "mtime": 1798134365.1443467,
+    "seen": 1798134612.1941693,
+    "ast_hash": "15fab5ac5b3a1d215551a8ce1063dcda",
     "semantic_hash": ""
   },
   "source/src/hub/script-272-r437-stage-text.js": {
@@ -9267,9 +9267,9 @@
     "semantic_hash": ""
   },
   "source/src/hub/script-274-r442-gl-revontulet.js": {
-    "mtime": 1798132881.0919986,
-    "seen": 1798132922.9720016,
-    "ast_hash": "9d441e626648ae7c416d461ef2c70ee6",
+    "mtime": 1798134588.6531012,
+    "seen": 1798134612.1942065,
+    "ast_hash": "2083b3ef0c44d87444378ce78c0e0ab5",
     "semantic_hash": ""
   },
   "source/tests/node/r442.test.cjs": {
@@ -9291,9 +9291,9 @@
     "semantic_hash": ""
   },
   "source/cloud/art/ast_aurora.webp": {
-    "mtime": 1798132881.0992203,
-    "seen": 1798132923.001141,
-    "ast_hash": "6f57962116ba7db67c7c74c43babc60b",
+    "mtime": 1798134365.1428134,
+    "seen": 1798134612.2124453,
+    "ast_hash": "98e3589fe186d02960b9b63c5611413a",
     "semantic_hash": ""
   },
   "source/tests/node/r443.test.cjs": {
@@ -9387,9 +9387,9 @@
     "semantic_hash": ""
   },
   "source/tests/node/r446.test.cjs": {
-    "mtime": 1798132487.8242488,
-    "seen": 1798132922.985548,
-    "ast_hash": "a66f9651d970f374fe93c9b0a231773b",
+    "mtime": 1798133028.1948693,
+    "seen": 1798134612.202055,
+    "ast_hash": "fd3d8c11c38c88ec240f92bac2d2d9e5",
     "semantic_hash": ""
   },
   "source/tools/wolf/face.py": {
@@ -9405,15 +9405,15 @@
     "semantic_hash": ""
   },
   "source/tools/wolf2d/script-274-hati2d.js": {
-    "mtime": 1798132900.6210694,
-    "seen": 1798132922.988952,
-    "ast_hash": "ba9f8fafab9afba2c7d8ef0c4b40bc9c",
+    "mtime": 1798134336.6748672,
+    "seen": 1798134612.204188,
+    "ast_hash": "edb5a3d1aa37ea2882a94d61925a60b9",
     "semantic_hash": ""
   },
   "FEATURES_V446_HATI_REFINEMENT_PLAN.md": {
-    "mtime": 1798132900.652526,
-    "seen": 1798132922.997225,
-    "ast_hash": "34cda98cfe2cb89101c2bb73d828b721",
+    "mtime": 1798133093.432912,
+    "seen": 1798134612.2092156,
+    "ast_hash": "a35220c3071a15441ae803e49d2bb71d",
     "semantic_hash": ""
   },
   "source/tools/wolf/ref/A.png": {
@@ -9438,6 +9438,18 @@
     "mtime": 1798129583.4319565,
     "seen": 1798132923.003073,
     "ast_hash": "b4eecd760b8670ffc728cc660c824e9f",
+    "semantic_hash": ""
+  },
+  "source/tests/node/r447.test.cjs": {
+    "mtime": 1798134545.9662993,
+    "seen": 1798134612.2020574,
+    "ast_hash": "a958c8cb18589efedb6962e435f81958",
+    "semantic_hash": ""
+  },
+  "FEATURES_V447_HATI_ICE_AND_ROCK.md": {
+    "mtime": 1798134604.9851677,
+    "seen": 1798134612.2092178,
+    "ast_hash": "11f0acecc69209353bbe64743eed346b",
     "semantic_hash": ""
   }
 }

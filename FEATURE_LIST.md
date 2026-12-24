@@ -1727,3 +1727,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 - Heart of the Void: darker and softer, finer glass cracks, trail and hit sparks fall into the hole, the moon's edge bends, deep hum with a switch, the number is stretched when the hour changes.
 - Soft dark halo behind the number on these three looks.
 - The painted wolf (picture 2) is built but not live: the repository must be private first. Details: `FEATURES_V446_HATI_REFINEMENT_PLAN.md`, test `r446`.
+
+## Round 447: Hati's crystals, rock, sky and snow
+- Uneven clear ice crystals in clusters that chip and grow back, rough dark stone with snow, icicles and glowing cracks, black star-filled ice at stage 1, thick broken ice at stage 4, mist, broken halo, real snowfall. Built, not live yet. `FEATURES_V447_HATI_ICE_AND_ROCK.md`, test `r447`.
