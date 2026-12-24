@@ -1,0 +1,34 @@
+# R446: Hati and other refinements (plan, nothing built)
+
+## Approved (24 Dec 2026), waits for the owner's go on the list below
+Hati: 1 smoother head turns, 2 paw steps leave light on the ice, 3 ears turn to a new entry, 4 rare white wolf on full moon nights. Void: 5 swallows the sparks of a hit, 6 the big moon's edge bends as it passes, 7 deep hum with its own switch, 8 the hour number stretches when the hour changes. Tide moonlet is the next look (list first, then a quick picture).
+
+## Seen when compared with the reference picture
+Thin, straight legs with small paws; flat grey-blue body; the crown is a flat comb; the forehead mark looks like a key; the sleeping wolf lies stretched out with its legs merged into the body; the running wolf has a stiff neck; no snarl at rest. The trail is a bundle of hairs that ends in a red thread.
+
+## Proposed, NOT approved
+Wolf look:
+9. Stronger body: thicker upper legs, clear joints, big paws with claws, deep chest, bushy tail visible while standing.
+10. Fur with depth: near-black back, dark blue shadows, longer and uneven tufts on neck, belly and legs, blue-green light only on the edges.
+11. Face: heavier brow, shorter and wider muzzle, cheek fur, teeth just visible.
+12. Eyes: deep blue with a bright centre, soft light on the fur around them, slow blink.
+13. Crown: ice crystals of different length growing backwards from the head and neck, clear, with light inside.
+14. Forehead: thin branching lines of light from brow to ears instead of the key shape; they brighten when it howls.
+15. Prowl pose at stage 5: head low, shoulders high, one paw on the edge of the rock.
+16. Sleep: really curled up, nose under the tail, slow breathing.
+17. Run: more reach and tuck, neck and tail that follow late, snow thrown up by the paws.
+18. Sharper: pictures twice as large (about 1.2 MB, loaded once).
+19. Rock: dark stone with snow and ice on top instead of the bright gem, so the wolf stands out.
+
+Aurora trail (replaces the hairs):
+20. Painted whirls like the sky in the reference picture: broad green and teal bands that curl into spirals, violet at the edges, slowly turning and fading.
+21. The trail flows out of the wolf's tail while it runs.
+22. Trail from T5 on, growing: T5 short glow, T6 longer, T7 with stars, T8 full whirls. (Today only at T8.)
+23. A hard hit sends one bright whirl through the trail.
+
+Other looks:
+24. Void: soft edge of the star window, so no round purple disc shows on the page; darker and deeper purple.
+25. Void: finer glass cracks, thinner at small size.
+26. Void: trail arcs fade and curve into the hole instead of lying in rows.
+27. World Within: its tail becomes streaming clouds and sea spray lit by the aurora, so the two looks no longer share the aurora trail.
+28. All three: the hour number gets a soft dark halo, so it is readable on bright art.
