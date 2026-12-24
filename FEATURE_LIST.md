@@ -1693,3 +1693,6 @@ See `FEATURES_V434_CODEX_PREMIUM_REVIEW.md`.
 
 ## R435: 3D art for Mythics and Legendaries (proposal only)
 See `FEATURES_V435_3D_ART_PROPOSAL.md`.
+
+## R436: stage and day-tier details for the 3D art (proposal only)
+See `FEATURES_V436_STAGE_AND_TIER_DETAILS.md`.
