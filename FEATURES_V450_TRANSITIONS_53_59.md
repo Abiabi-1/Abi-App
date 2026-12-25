@@ -21,3 +21,5 @@ Not included: the 12 level III skill ideas (still only noted).
 - Sound: uses the creak and howl switches, no new switch. Silent while typing, so a stage gained by typing an entry is silent.
 - Tested: new `r450` passes on the live and the painted build. `r126 r349 r352 r437 r440 r442` to `r449` pass on the live build; one timing check in `r448` rewritten because the break now ends earlier. `r268` and `r351l` fail as they did before. Painted build: `r443` still fails on the weak yawn, to be fixed before it goes live.
 - Looked at: still pictures of every change, and a live stage change in the app. Not watched moving, sound not heard, moonlet glow not seen (none in the test data), not on a real iPhone or PC.
+
+- R451: no. 59 was declined and taken out again (see FEATURES_V451_NO_59.md).

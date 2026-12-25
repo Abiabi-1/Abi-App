@@ -1739,3 +1739,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## Round 450: seven transition ideas
 - Hati: own break per stage, light wolf, leap, sound, moonlight, frost ring on a new day tier, arrival from snowfall. Heart of the Void and The World Within: own stage changes. `FEATURES_V450_TRANSITIONS_53_59.md`, test `r450`.
+
+## Round 451
+- No. 59 taken out on request: Heart of the Void and The World Within have no stage change animation again. Nos. 53-58 stay.

@@ -15051,10 +15051,7 @@ vec4 pane(vec2 u,vec2 b,float sd){float d=rb(u,b,.10);if(d>.12)return vec4(0);fl
   'use strict';
   const G = W.hubGL; if (!G) return;
   G.add({
-    sr_world: { slot: 'ast', win: [0, 0, 1.45, 1.45], tiers: true, morph: 2600, fn: `
-float Sg;
-#define S Sg
-
+    sr_world: { slot: 'ast', win: [0, 0, 1.45, 1.45], tiers: true, fn: `
 #define t1 clamp(TR,0.,1.)
 #define t2 clamp(TR-1.,0.,1.)
 #define t3 clamp(TR-2.,0.,1.)
@@ -15114,7 +15111,7 @@ vec3 atmc(){return mix(vec3(.25,.6,1.),vec3(.35,.85,1.),t8);}
 // the small world inside (5): its own land and sea, lit from within
 vec3 inner1(vec2 u,float r){float z=sqrt(max(r*r-dot(u,u),0.));vec3 n=vec3(u,z)/r,q=n;q.xz*=ro(-T*.5);float h=fb(q*2.8+20.),ld=smoothstep(.47,.50,h);vec3 c=mix(vec3(.10,.75,.95),mix(vec3(1.,.95,.45),vec3(.45,1.05,.30),smoothstep(.5,.6,h)),ld);
  c*=c*(.05+.40*n.z*n.z+.42*beat*t5);c=mix(c,vec3(.95,.90,.80),smoothstep(.55,.72,fb(q*vec3(3.,5.,3.)-T*.06))*.55*n.z);c=mix(c,vec3(1.7,.95,.30)*(.25+1.3*pow(fb(q*5.+T*.3)*1.5,2.)),t8*.75);c+=vec3(1.6,.95,.35)*pow(1.-n.z,2.2)*.9;return c;}`, scene: `
-vec4 form(vec2 u){
+vec4 scene(vec2 u){
  float RS=mix(.80,.70,G5),wake=1.-.30*clamp(1.-TR,0.,1.)*step(-.5,TR);float bt=fract(T*.62);beat=exp(-pow((bt-.10)*13.,2.))+.65*exp(-pow((bt-.30)*13.,2.));
  vec3 LQ=normalize(vec3(L.xy,mix(L.z,-.02,.85*G4)));wd=normalize(vec3(cos(WV.y),-sin(WV.y),.35));wvf=WV.x*1.35;
  l=Q*LQ;l.xz*=ro(T*.18);v=Q*vec3(0,0,1);v.xz*=ro(T*.18);
@@ -15155,13 +15152,7 @@ vec4 form(vec2 u){
  if(t4>.01){float air=G3;for(int i=0;i<3;i++){float f=float(i),w=T*(.42+.07*f)+f*2.2,ti=.5-.55*f;float R2=RS*mix(.985,1.10+.05*f,air)+.10*op*RS;vec3 bz=vec3(cos(w)*R2,0.,sin(w)*R2),tg=vec3(-sin(w),0.,cos(w));bz.xy*=ro(ti);tg.xy*=ro(ti);bz.y+=.05*sin(w*2.+f);vec2 bd2=u-bz.xy;if(dot(bd2,bd2)<.13&&(bz.z>-.05||d>RS)){for(int j=0;j<11;j++){float jj=float(j),sd=mod(jj,2.)*2.-1.,k=floor((jj+1.)*.5);vec3 sp=normalize(cross(bz,tg));vec3 bp=bz-tg*k*.046+sp*sd*k*.036+sp*.006*sin(T*7.+jj);vec2 e=u-bp.xy;vec2 tt=normalize(tg.xy+.0001);float al=dot(e,tt),pe=dot(e,vec2(-tt.y,tt.x));pe=abs(pe)-.0;float fl=.6+.4*sin(T*9.+jj*1.7);float b=exp(-(al*al*15000.+pe*pe*mix(20000.,4200.,air*fl)))*1.3+.16*exp(-dot(e,e)*1500.)+.20*exp(-pe*pe*30000.)*smoothstep(-.06,.0,al)*step(al,0.);vec3 bc=mix(vec3(.25,1.25,1.15),vec3(1.5,1.2,.62),air);c+=t4*bc*b*1.15;a=max(a,sat(b*t4));}}}}
  // T7: seven stars that belong together. A hit scatters them, then they find their places again
  if(t7>.01){vec3 s=vec3(0);vec2 pr0=vec2(0);float bk=smoothstep(0.,.18,HG)*(1.-smoothstep(.8,2.2,HG))*step(HG,2.2)*smoothstep(.3,.8,HS);for(int i=0;i<7;i++){float f=float(i);float an=2.70-f*.345+.13*sin(f*2.9)+.05*sin(T*.4),rr=1.11+.10*sin(f*1.75+2.4)+.015*sin(T*.7+f);vec2 q=vec2(cos(an),sin(an))*rr*mix(1.,.94,G5);q+=bk*vec2(cos(f*2.3+HG),sin(f*3.1+HG*.7))*.30;q=clamp(q,-1.30,1.30);vec2 e=u-q;float ee=dot(e,e),br=.75+.35*sin(T*1.6+f*1.9)+.5*h1(f+1.);s+=mix(vec3(.75,.88,1.35),vec3(1.4,1.1,.70),h1(f+5.))*br*(exp(-ee*3200.)*2.6+exp(-ee*240.)*.30+.55*exp(-abs(e.x)*70.-abs(e.y)*400.)+.55*exp(-abs(e.y)*70.-abs(e.x)*400.));if(i>0){vec2 pa=u-pr0,ba=q-pr0;float h=sat(dot(pa,ba)/dot(ba,ba));float ds=length(pa-ba*h);s+=vec3(.45,.65,1.1)*exp(-ds*ds*26000.)*.55*(1.-bk)*smoothstep(0.,.12,h)*smoothstep(1.,.88,h)*(.6+.7*exp(-pow(h-fract(T*.5-f*.17)*1.6,2.)*30.));}pr0=q;}c+=s*t7;a=max(a,sat(max(s.r,s.b)*t7));}
- c+=vec3(.5,.7,1.)*H*gl*2.;return vec4(c,max(a,sat(max(gl.r,max(gl.g,gl.b)))));}
-#undef S
-vec4 scene(vec2 u){float fr=fract(S),sA=floor(S),sB=sA+1.;if(EX.z>0.){fr=EX.z;sA=floor(EX.w*.1+.01);sB=EX.w-10.*sA;}else if(fr<.004||fr>.996){Sg=floor(S+.5);return form(u);}
- // R450: a sunrise line sweeps over the planet and leaves the new stage behind it
- float d=dot(u,vec2(.94,.34))-mix(-1.55,1.55,fr*fr*(3.-2.*fr));Sg=d<0.?sB:sA;vec4 r=form(u);
- float dk=smoothstep(1.35,.82,length(u)),ln=(exp(-d*d*220.)+.30*exp(-d*d*16.))*dk*smoothstep(0.,.08,fr)*smoothstep(1.,.92,fr);
- r.rgb+=vec3(1.75,1.20,.58)*ln*(.25+.75*r.a);r.a=max(r.a,sat(ln*.65));return r;}` }
+ c+=vec3(.5,.7,1.)*H*gl*2.;return vec4(c,max(a,sat(max(gl.r,max(gl.g,gl.b)))));}` }
   });
   // ---------- the day tiers of this world, for the shared engine (script-153): texts, wave, tail ----------
   const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -15675,10 +15666,7 @@ vec4 scene(vec2 u){float fr=fract(S),sA=floor(S),sB=sA+1.;if(EX.z>0.){fr=EX.z;sA
 (function (W) {
   'use strict';
   const G = W.hubGL; if (!G) return;
-  G.add({ sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], tiers: true, morph: 2600, map: `
-float Sg;
-#define S Sg
-
+  G.add({ sr_void: { lit: [0.7, 0.35, 1.6], slot: 'ast', win: [0, 0, 1.5, 1.5], tiers: true, map: `
 #define t1 clamp(TR,0.,1.)
 #define t2 clamp(TR-1.,0.,1.)
 #define t3 clamp(TR-2.,0.,1.)
@@ -15701,7 +15689,7 @@ vec4 gas(vec3 q,float rr,float r1){float an=atan(q.z,q.x),s=0.;for(int j=0;j<2;j
  return vec4(c,sat(ed*(s*1.05+.10)));}
 vec2 sg2(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return p-a-d*sat(dot(p-a,d)/max(dot(d,d),1e-5));}
 vec3 dot2(vec2 e,float k,vec3 c){float d=dot(e,e);return c*(exp(-d*k)*1.6+.30*exp(-d*k*.10)+.5*exp(-abs(e.x)*sqrt(k)*1.3-abs(e.y)*sqrt(k)*6.)+.5*exp(-abs(e.y)*sqrt(k)*1.3-abs(e.x)*sqrt(k)*6.));}`, scene: `
-vec4 form(vec2 u){
+vec4 scene(vec2 u){
  float wake=1.-.88*clamp(1.-TR,0.,1.)*step(-.5,TR),r0=length(u);vec2 u0=u;vec3 add=vec3(0);
  // T5: gravity breathes, a slow ring runs outwards through space. T6: a hit sends a ripple across
  float bt=fract(T/3.4),bp=(r0-.35-bt*1.25)*8.;float beat=t5*(exp(-bt*bt*60.)+exp(-(1.-bt)*(1.-bt)*300.));u*=1.-t5*.075*exp(-bp*bp)*(1.-bt);add+=t5*vec3(.30,.20,.85)*exp(-bp*bp*2.)*(1.-bt)*.30*smoothstep(1.45,1.1,r0);
@@ -15744,17 +15732,7 @@ vec4 form(vec2 u){
  // T8: the disc blazes, arcs of fire leave its edge
  if(t8>.01&&!in_){vec2 e=u*vec2(1.,2.1);float an=atan(e.y,e.x),rr=length(e);float n=fb(vec3(cos(an)*2.2,sin(an)*2.2,rr*1.6-T*.8));c+=t8*mix(vec3(1.5,.75,.55),vec3(.55,.20,1.4),smoothstep(1.1,2.1,rr))*pow(n*1.5,4.)*smoothstep(.8,1.1,rr)*smoothstep(2.4,1.3,rr)*.55*(1.-al)*max(G2,.35);}
  c+=add*(in_?.15:1.);
- float a=max(in_?1.:0.,al*G2);return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}
-#undef S
-vec4 scene(vec2 u){float fr=fract(S),sA=floor(S),sB=sA+1.;if(EX.z>0.){fr=EX.z;sA=floor(EX.w*.1+.01);sB=EX.w-10.*sA;}else if(fr<.004||fr>.996){Sg=floor(S+.5);return form(u);}
- // R450: the old form is swallowed into a point, and the new one unwinds out of it
- bool nw=fr>.5;Sg=nw?sB:sA;float e=nw?(1.-fr)*2.:fr*2.,k=e*e*(3.-2.*e),rr=length(u),shr=max(1.-k,.03);
- vec2 q=u*ro((nw?-1.:1.)*k*(1.6+5.*exp(-rr*2.2)))/shr;vec4 r=length(q)<1.6?form(q)*smoothstep(1.6,1.25,length(q)):vec4(0);
- float ring=exp(-pow((rr-1.18*shr)*20.,2.))*k*smoothstep(1.45,1.2,rr),pt=(exp(-rr*rr*160.)+.35*exp(-rr*rr*14.))*smoothstep(.55,1.,k);
- float an=atan(u.y,u.x),sg=nw?-1.:1.,wp=fb2(vec3(u*2.6,T*.4))-.5,ph=an*3.+sg*(rr*13.-e*9.)+wp*6.,grain=ns(vec3(cos(an+sg*rr*4.)*7.,sin(an+sg*rr*4.)*7.,rr*16.-T*2.));
- float arm=(pow(.5+.5*cos(ph),5.)*.75+pow(.5+.5*cos(ph*2.+1.7+wp*5.),14.)*.6)*(.10+1.7*grain*grain)*smoothstep(1.35,.20,rr+wp*.45)*smoothstep(.08,.34,rr)*smoothstep(.3,.9,k);
- r.rgb*=1.-.8*smoothstep(.20,.05,rr)*smoothstep(.55,.85,k)*(1.-smoothstep(.92,1.,k));pt*=.30+.70*smoothstep(.88,1.,k);
- r.rgb+=vec3(.75,.50,1.55)*ring*.9+vec3(.62,.36,1.40)*arm*.85+vec3(1.55,1.30,1.95)*pt*1.5;r.a=max(r.a,sat(ring*.8+pt+arm*.8));return r;}` } });
+ float a=max(in_?1.:0.,al*G2);return vec4(c,max(a,sat(max(c.r,max(c.g,c.b)))));}` } });
 
   const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   // T8: the trail of bent light. Stars in its wake are pulled into arcs round the hole and fall towards it. No bands.
