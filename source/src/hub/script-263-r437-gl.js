@@ -90,7 +90,9 @@ vec3 stars4(vec2 p,float r){float d=length(p);float a=max(0.,1.-abs(p.x*p.y)/(r*
 vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){float f=float(i);if(f>=n)break;float t=fract(T*sp*(.6+.7*h1(f+3.))+h1(f+9.));float a=h1(f*1.7+floor(T*sp*(.6+.7*h1(f+3.))+h1(f+9.))*.37)*6.283;vec2 q=vec2(cos(a),sin(a))*(.55+.75*t);float d=length(u-q);s+=c*exp(-d*d*2600.)*sin(t*PI)*1.6;}return s;}
 `, DEF = { map: 'vec2 map(vec3 p){return vec2(1);}', mt: 'void mt(float m,vec3 p,vec3 n,inout Mt M){}', inner: 'vec3 inner(vec3 p,vec3 d){return vec3(0);}', over: 'vec4 over(vec2 u,vec4 r){return r;}' };
   const looks = Object.create(null), progs = new Map(), last = new Map();
-  let cv = null, gl = null, par = null, dead = false, buf = null, busy = 0, cost = 0;
+  // R454 (owner): no 3D on phones and tablets, whatever the window width; they show the 2D painters and finished pictures. PC keeps 3D.
+  const phone = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+  let cv = null, gl = null, par = null, dead = phone, buf = null, busy = 0, cost = 0;
   const WIN = { liv: [0, -0.36, 1.3, 1.6], def: [0, 0, 1.4, 1.4] };
   // a rare show never runs while she types
   let tyAt = 0, ty = false;

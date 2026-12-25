@@ -1748,3 +1748,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## R453 - crash guard and safe start page
 - `safe.html` opens without the app (light or full art, crash report without contents). A crash is remembered after the tab is closed. See FEATURES_V453_CRASH_GUARD_AND_SAFE_START.md.
+
+## R454 - no 3D on phones
+- Phones and tablets use the 2D art and finished pictures; PC keeps 3D. See FEATURES_V454_NO_3D_ON_PHONES.md.
