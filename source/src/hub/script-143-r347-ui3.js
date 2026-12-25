@@ -15,16 +15,17 @@
     for (var i = 0; i < n; i++) {
       var z = .3 + rnd() * .7, el = D.createElement('i'), sz = 1.2 + z * 1.6, x = rnd() * 100, y = rnd() * 100;
       el.style.cssText = 'left:' + x + 'vw;top:' + y + 'vh;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (.25 + z * .5).toFixed(2) + ';box-shadow:0 0 ' + (4 + z * 4).toFixed(1) + 'px rgba(var(--accent-rgb),' + (.35 + z * .4).toFixed(2) + ')';
-      layer.appendChild(el); stars.push({ el: el, z: z, x: 0, y: 0 });
+      layer.appendChild(el); stars.push({ el: el, z: z, x: 0, y: 0, px: x / 100, py: y / 100, h: sz / 2 });
     }
     var sky = $('r191Sky'); if (sky && sky.parentNode) sky.parentNode.insertBefore(layer, sky.nextSibling); else D.body.insertBefore(layer, D.body.firstChild);
   }
+  // R455: star places come from their % and the window size; reading them from the page every frame stalled each section switch
+  var vw = innerWidth, vh = innerHeight; window.addEventListener('resize', function () { vw = innerWidth; vh = innerHeight; });
   function loop() {
-    raf = 0; var vw = innerWidth, vh = innerHeight, still = true, R = 150;
+    raf = 0; var still = true, R = 150;
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i], tx = 0, ty = 0, el = s.el;
-      if (!s.bx) { var r = el.getBoundingClientRect(); s.bx = r.left + r.width / 2 - s.x; s.by = r.top + r.height / 2 - s.y; }
-      if (ptr && ptr.on) { var dx = s.bx - ptr.x, dy = s.by - ptr.y, d = Math.sqrt(dx * dx + dy * dy); if (d < R && d > .1) { var k = Math.pow(1 - d / R, 2) * 16 * (.4 + s.z); tx += dx / d * k; ty += dy / d * k; } }
+      if (ptr && ptr.on) { var dx = s.px * vw + s.h - ptr.x, dy = s.py * vh + s.h - ptr.y, d = Math.sqrt(dx * dx + dy * dy); if (d < R && d > .1) { var k = Math.pow(1 - d / R, 2) * 16 * (.4 + s.z); tx += dx / d * k; ty += dy / d * k; } }
       if (drift) tx += drift * (6 + s.z * 16);
       s.x += (tx - s.x) * .14; s.y += (ty - s.y) * .14;
       if (Math.abs(s.x - tx) > .05 || Math.abs(s.y - ty) > .05) still = false;

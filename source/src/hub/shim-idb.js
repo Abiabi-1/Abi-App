@@ -61,7 +61,7 @@
       } catch (e) { back(); }
     });
   }
-  function flushNow() { if (timer) { clearTimeout(timer); timer = 0; } flush(); }
+  function flushNow() { if (timer) { clearTimeout(timer); timer = 0; } flush(); if (dtimer) { clearTimeout(dtimer); dflush(); } }   // R455: dtimer = the Windows app's file queue; closing right after a change lost it
   addEventListener('pagehide', flushNow); document.addEventListener('visibilitychange', function () { if (document.hidden) flushNow(); });
   function install(win) {
     if (DK) return installDesk(win);

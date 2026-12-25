@@ -198,6 +198,7 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
     const k = looks[id]; if (!k) return false;
     // cards and stage buttons in the shop use finished pictures; lighter mode and very old devices keep the painter
     if (o.pic && !W.__r348lean && M.still) return M.still(x, id, cx, cy, size, o, slot, Math.round(st));
+    if (phone && !W.__r437off && !W.__r348lean && M.live) return picture(x, id, cx, cy, size, t, o, slot, st);   // R455: phones: the PC picture as a moving 2D model
     if (k.tiers && !W.__r437off && flat(id, o.preview)) return picture(x, id, cx, cy, size, t, o, slot, st);
     if (!M.on()) return false;
     if (!o.preview && M.slow) return false;
@@ -233,7 +234,8 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   // R441: no 3D on this phone (or it rests): a look with its own tiers shows its finished picture with those tiers drawn over it
   function flat(id, preview) { return !M.on() || (!preview && !!M.slow) || !!M.errors[id] || (!W.__r437soft && !start()); }
   function picture(x, id, cx, cy, size, t, o, slot, st) {
-    if (!M.still || !M.still(x, id, cx, cy, size, o, slot, Math.round(st))) return false;
+    if (phone && M.live ? !M.live(x, id, cx, cy, size, t, o, slot, st) : !M.still || !M.still(x, id, cx, cy, size, o, slot, Math.round(st))) return false;
+    if (!looks[id].tiers) return true;
     const q = W.hubTierOwn && W.hubTierOwn[id], oo = Object.assign({}, o); tierOf(oo, t);
     if (q && q.flat && oo.tr > .01) { x.save(); try { x.translate(cx, cy); q.flat(x, oo.tr, size, t, oo); } finally { x.restore(); } } return true;
   }
@@ -246,5 +248,5 @@ vec3 motes(vec2 u,float n,float sp,vec3 c){vec3 s=vec3(0);for(int i=0;i<12;i++){
   }
   // can this look be drawn in 3D right now? asks for it when not
   function ready(id) { return !!(looks[id] && M.on() && !M.slow && start() && !lost && prog(looks[id].src || id) && (!looks[id].sheet || sheetOf(id, looks[id]))); }
-  const M = W.hubGL = { typing: busyTyping, pace, sheet: id => !!(looks[id] && looks[id].sheet && start() && sheetOf(id, looks[id])), win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
+  const M = W.hubGL = { phone, typing: busyTyping, pace, sheet: id => !!(looks[id] && looks[id].sheet && start() && sheetOf(id, looks[id])), win: s => WIN[s] || WIN.def, drawOn, ready, shown(id) { return ready(id) || stood.has(id); }, lightOf, grow: null, looks, errors: {}, source, render, roll, rolls, turn, mul, add(o) { Object.assign(looks, o); }, on() { return !W.__r437off && !W.__r348lean && !dead; }, dead() { return dead; }, progs() { return progs.size; } };
 })(window);

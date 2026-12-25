@@ -67,7 +67,8 @@
   function ensureFolders() { Object.keys(FOLD).forEach(folderId); }
 
   // ---------- Day End data -> message items ----------
-  function readDays() { var d = jget(DAYK, null); return d && d.days && typeof d.days === 'object' ? d.days : {}; }
+  var daysRaw, daysObj = {};   // R455: parse the days only when the stored text changed
+  function readDays() { var s = localStorage.getItem(DAYK); if (s !== daysRaw) { var d = jget(DAYK, null); daysObj = d && d.days && typeof d.days === 'object' ? d.days : {}; daysRaw = s; } return daysObj; }
   function numOf(e) {
     if (e && typeof e === 'object') return String(e.number || (Array.isArray(e.phones) ? e.phones[0] : '') || '');
     var m = String(e || '').match(/^\s*(\+?\d[\d\s().+-]{4,}?)\s*:/); return m ? m[1].trim() : '';

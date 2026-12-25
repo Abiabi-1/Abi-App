@@ -1751,3 +1751,8 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## R454 - no 3D on phones
 - Phones and tablets use the 2D art and finished pictures; PC keeps 3D. See FEATURES_V454_NO_3D_ON_PHONES.md.
+
+## R455: phone 2D models and lag check
+- Phones show the PC artwork as moving 2D pictures.
+- Quicker section switches (stars, message tasks).
+- Windows app: a change made just before closing is kept.

@@ -43,6 +43,34 @@
     const k = G.looks[id], w = k.win || G.win(k.slot), n = k.n || 5, cw = p.im.width / n, s = Math.min(n, Math.max(1, st)) - 1;
     x.save(); x.translate(cx, cy); if (slot === 'liv') x.rotate(o.rot || 0); x.imageSmoothingQuality = 'high'; x.drawImage(p.im, s * cw, 0, cw, p.im.height, (w[0] - w[2]) * size, (-w[1] - w[3]) * size, 2 * w[2] * size, 2 * w[3] * size); x.restore(); return true;
   };
+  // R455: phones show the PC picture as a 2D model: it breathes, glows and tilts, and by kind its wings beat, water sways, flames flicker or its face turns
+  const ROLL = /^(cg_m1|cg_m2|ast_nova|cx_solar|sr_prism|my_twin|my_core)$/, WING = /^(lg_emberphoenix|ml_crown|ml_mirror|rk_eclipse|rk_aurora|cg_l1)$/, WAVE = /^(ml_tide|sr_abyss|my_weaver|ab_aurora)$/, SPIN = /^(my_mirror|lg_frost|my_timekeeper|my_infobs)$/;
+  let rig = null;
+  G.live = function (x, id, cx, cy, size, t, o, slot, st) {
+    const k = G.looks[id], p = k && k.n !== 0 && still(id); if (!p) return false;
+    const w = k.win || G.win(k.slot), n = k.n || 5, cw = p.im.width / n, ch = p.im.height, sx = (Math.min(n, Math.max(1, Math.round(st))) - 1) * cw;
+    const wd = 2 * w[2] * size, ht = 2 * w[3] * size, L = (w[0] - w[2]) * size, T = (-w[1] - w[3]) * size, s = id.length * 1.7, hit = Math.max(0, Math.min(1, o.react || 0));
+    // the moved picture is put together in its own canvas from whole-pixel strips (no seams), then drawn like one image
+    const c = rig || (rig = D.createElement('canvas')), P = 24, fw = Math.round(cw), W2 = fw + 2 * P, H2 = ch + 2 * P; if (c.width !== W2 || c.height !== H2) { c.width = W2; c.height = H2; }
+    const g = c.getContext('2d'); g.clearRect(0, 0, W2, H2); const part = (x0, y0, x1, y1, dx, dy, h) => g.drawImage(p.im, sx + x0, y0, x1 - x0, y1 - y0, P + x0 + dx, P + y0 + dy, x1 - x0, h || y1 - y0);
+    if (WING.test(id)) for (let i = 0; i < 12; i++) { const u = (i + .5) / 6 - 1; part(Math.round(i * fw / 12), 0, Math.round((i + 1) * fw / 12), ch, 0, .07 * ch * Math.sin(t * 6 + s) * u * u); }
+    else if (WAVE.test(id)) for (let j = 0; j < 12; j++) { const v = (j + .5) / 12; part(0, Math.round(j * ch / 12), fw, Math.round((j + 1) * ch / 12), .035 * fw * Math.sin(t * 2.4 + v * 5) * v, 0); }
+    else if (slot === 'liv') { const y = Math.round(ch * .7); part(0, 0, fw, y, 0, 0); part(0, y, fw, ch, 0, 0, (ch - y) * (1 + .12 * Math.sin(t * 24) + .08 * Math.sin(t * 41))); }
+    else part(0, 0, fw, ch, 0, 0);
+    const body = () => x.drawImage(c, L - P / fw * wd, T - P / ch * ht, W2 / fw * wd, H2 / ch * ht);
+    x.save(); try {
+      x.translate(cx, cy); x.imageSmoothingQuality = 'high';
+      if (slot === 'liv') x.rotate(o.rot || 0);
+      else if (slot === 'ast' && ROLL.test(id)) x.rotate((o.rot || 0) + t * .25);
+      else if (slot === 'ast' || slot === 'mlt') x.rotate(.1 * Math.sin(t * 1.1 + s) + .12 * Math.sin(o.rot || 0));
+      if (slot === 'mlt') x.translate(0, size * .05 * Math.sin(t * 2.1 + s));
+      const br = (1 + .025 * Math.sin(t * 1.8 + s) + .08 * hit) * (slot === 'gate' && Number.isFinite(o.open) ? .35 + .65 * o.open : 1); x.scale(br, br);
+      body();
+      if (SPIN.test(id)) { const mx = w[0] * size, my = -w[1] * size; x.save(); x.beginPath(); x.arc(mx, my, Math.min(wd, ht) * .22, 0, Math.PI * 2); x.clip(); x.translate(mx, my); x.rotate(t * .6); x.translate(-mx, -my); body(); x.restore(); }
+      x.globalCompositeOperation = 'lighter'; x.globalAlpha *= Math.max(0, .035 + .035 * Math.sin(t * 2.3 + s)) + .3 * hit; body();
+    } finally { x.restore(); }
+    return true;
+  };
   W.addEventListener('hubgl', () => D.querySelectorAll('#r312Shop .r351-stg canvas').forEach(c => { if (c.redraw && c.__gl437 === 0) c.redraw(); }));
   // ---- R450: a stage change lights the big moon and the moonlets, and Hati is heard
   let lit = null;
@@ -54,7 +82,7 @@
   // ---- R440: what is worn is prepared at once (pictures first, then one 3D look after the other), and again after every change
   let worn = '', warm = 0;
   (function prep() {
-    if (G.on() && !W.__r348lean) { const L0 = ['ast', 'mlt', 'liv', 'gate', 'gun'].map(eq).filter(id => G.looks[id]), k = L0.join(); if (k !== worn) { worn = k; warm = 0; L0.forEach(still); } if (warm < L0.length && (G.ready(L0[warm]) || G.errors[L0[warm]])) warm++; }
+    if ((G.on() || G.phone) && !W.__r348lean) { const L0 = ['ast', 'mlt', 'liv', 'gate', 'gun'].map(eq).filter(id => G.looks[id]), k = L0.join(); if (k !== worn) { worn = k; warm = 0; L0.forEach(still); } if (warm < L0.length && (G.ready(L0[warm]) || G.errors[L0[warm]])) warm++; }
     setTimeout(prep, worn && warm < worn.split(',').length ? 120 : 1500);
   })();
   // ---- stage slider: the look grows under the finger
