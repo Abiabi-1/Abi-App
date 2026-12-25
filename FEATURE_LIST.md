@@ -1745,3 +1745,6 @@ See `FEATURES_V441_OWN_TIERS_ALWAYS.md`.
 
 ## Round 452
 - Painted wolf prepared with the owner's picture and a stronger yawn. Not live: waits for the private repository.
+
+## R453 - crash guard and safe start page
+- `safe.html` opens without the app (light or full art, crash report without contents). A crash is remembered after the tab is closed. See FEATURES_V453_CRASH_GUARD_AND_SAFE_START.md.

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Safe start</title>
+<style>body{margin:0;background:#000;color:#eee;font:16px/1.45 system-ui,sans-serif;padding:24px 18px}h1{font-size:20px}button{display:block;width:100%;margin:12px 0;padding:14px;border-radius:14px;border:1px solid #e0364b;background:#111;color:#fff;font:600 16px system-ui,sans-serif}pre{white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,monospace;color:#bbb}</style></head><body>
+<h1>Safe start</h1>
+<p>This page does not load the app, so it opens even when the app crashes. It changes nothing in your reports or deals.</p>
+<button id="lean">Open the app without 3D art</button>
+<button id="full">Open the app with full art</button>
+<p>If it still crashes, send a screenshot of this:</p>
+<pre id="rep">reading…</pre>
+<script>
+(function(){
+  var ls=window.localStorage, $=function(i){return document.getElementById(i)};
+  function drop(k){try{ls.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}
+  function clear(){['hub_r453_run','hub_r453_safe','hub_r348_run','hub_r348_crash'].forEach(drop)}
+  // only the app's saved copy of its own files is dropped, so the newest version loads; data is not touched
+  function go(){var done=function(){location.href='./'};if(!window.caches)return done();caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}).then(done,done)}
+  $('lean').onclick=function(){clear();try{ls.setItem('hub_r364_lean','1')}catch(e){}go()};
+  $('full').onclick=function(){clear();drop('hub_r364_lean');go()};
+  // names and sizes only: no contents
+  function report(build){
+    var o=['build '+build,navigator.userAgent.replace(/^Mozilla\/5\.0 /,'')],L=[],log=[],i,k,n=0;
+    try{for(i=0;i<ls.length;i++){k=ls.key(i);var z=(ls.getItem(k)||'').length;n+=z;L.push([k.slice(0,40),z])}log=JSON.parse(ls.getItem('hub_r348_log')||'[]')}catch(e){o.push('storage error '+e.name)}
+    o.push('light art '+(ls.getItem('hub_r364_lean')==='1'?'on':'off')+', after a crash '+(ls.getItem('hub_r453_safe')===build?'on':'off'));
+    o.push('saved here: '+L.length+' items, '+Math.round(n/1024)+' K characters');
+    L.sort(function(a,b){return b[1]-a[1]});L.slice(0,8).forEach(function(q){o.push('  '+q[0]+' '+Math.round(q[1]/1024)+' K')});
+    o.push('crashes recorded: '+log.length);log.slice(-6).forEach(function(c){o.push('  '+new Date(c.t).toLocaleString()+' | '+(c.s||'?')+' | up '+Math.round((c.up||0)/1000)+'s')});
+    var show=function(){$('rep').textContent=o.join('\n')};show();
+    if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){o.push('all storage '+Math.round((e.usage||0)/1048576)+' MB of '+Math.round((e.quota||0)/1048576)+' MB');show()},function(){});
+  }
+  fetch('index.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/name="app-build" content="([a-f0-9]+)"/.exec(t);report(m?m[1]:'?')},function(){report('offline')});
+})();
+</script></body></html>
